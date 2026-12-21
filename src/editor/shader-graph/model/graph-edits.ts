@@ -45,8 +45,8 @@ export type ConnectRefusal = 'same_node' | 'cycle' | 'types' | 'unknown';
  */
 export function connect(graph: ShaderGraph, from: PortRef, to: PortRef, types: ReadonlyMap<string, PortType>): { graph: ShaderGraph } | { refused: ConnectRefusal } {
   const fromNode = graph.nodes.find((n) => n.id === from.node), toNode = graph.nodes.find((n) => n.id === to.node);
-  const fromPort = fromNode && NodeRegistry.get(fromNode.type)?.outputs.find((p) => p.id === from.port);
-  const toPort = toNode && NodeRegistry.get(toNode.type)?.inputs.find((p) => p.id === to.port);
+  const fromPort = fromNode && NodeRegistry.forNode(fromNode)?.outputs.find((p) => p.id === from.port);
+  const toPort = toNode && NodeRegistry.forNode(toNode)?.inputs.find((p) => p.id === to.port);
   if (!fromPort || !toPort) return { refused: 'unknown' };
   if (from.node === to.node) return { refused: 'same_node' };
   const fromType = fromPort.type === 'dynamic' ? types.get(`${from.node}:${from.port}`) ?? 'float' : fromPort.type;

@@ -5,7 +5,7 @@
  */
 import { mat4 } from 'gl-matrix';
 import { BuiltinTextureUrls, CompiledShaderGraph, GRAPH_TEXTURE_UNITS, graphTextureUnits } from 'omega-game-engine';
-import { PREVIEW_VERTEX, previewFragment } from './graph-preview-source';
+import { previewFragment, previewVertex } from './graph-preview-source';
 import { PREVIEW_STRIDE, PreviewShape, previewMesh } from './preview-meshes';
 
 /** The camera around the shape. */
@@ -18,15 +18,27 @@ export interface PreviewView {
 /** Loads an `asset://` image for a texture property. */
 export type PreviewImageLoader = (uri: string) => Promise<Blob>;
 
+/** A graph compiled for drawing: one renderer keeps several (a graph window's Preview nodes). */
+interface PreviewSlot {
+  program: WebGLProgram;
+  graph: CompiledShaderGraph;
+  units: Map<string, number>;
+}
+
+/** A shape's buffers. */
+interface ShapeBuffers {
+  vao: WebGLVertexArrayObject;
+  vbo: WebGLBuffer;
+  ibo: WebGLBuffer;
+  count: number;
+}
+
 export class GraphPreviewRenderer {
   private readonly gl: WebGL2RenderingContext;
-  private readonly vao: WebGLVertexArrayObject;
-  private readonly vbo: WebGLBuffer;
-  private readonly ibo: WebGLBuffer;
-  private indexCount = 0;
-  private program: WebGLProgram | null = null;
-  private graph: CompiledShaderGraph | null = null;
-  private units = new Map<string, number>();
+  private readonly shapes = new Map<PreviewShape, ShapeBuffers>();
+  private shape: ShapeBuffers;
+  private readonly slots = new Map<string, PreviewSlot>();
+  private slot: PreviewSlot | null = null;
   private readonly textures = new Map<string, WebGLTexture | 'loading' | 'failed'>();
   private readonly white: WebGLTexture;
   private readonly started = performance.now();
@@ -49,59 +61,86 @@ export class GraphPreviewRenderer {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
     if (!gl) throw new Error('WebGL2 is not available.');
     this.gl = gl;
-    this.vao = gl.createVertexArray()!;
-    this.vbo = gl.createBuffer()!;
-    this.ibo = gl.createBuffer()!;
-    gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
-    const sizes = [3, 3, 2, 3, 3];
+    this.white = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, this.white);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
+    this.shape = this.buffers('sphere');
+  }
+
+  setShape(shape: PreviewShape): void {
+    this.shape = this.buffers(shape);
+  }
+
+  /** A shape's buffers, made the first time it is drawn. */
+  private buffers(shape: PreviewShape): ShapeBuffers {
+    const known = this.shapes.get(shape);
+    if (known) return known;
+    const gl = this.gl, mesh = previewMesh(shape);
+    const made: ShapeBuffers = { vao: gl.createVertexArray()!, vbo: gl.createBuffer()!, ibo: gl.createBuffer()!, count: mesh.indices.length };
+    gl.bindVertexArray(made.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, made.vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, made.ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
     let offset = 0;
-    sizes.forEach((size, i) => {
+    [3, 3, 2, 3, 3].forEach((size, i) => {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, size, gl.FLOAT, false, PREVIEW_STRIDE * 4, offset * 4);
       offset += size;
     });
     gl.bindVertexArray(null);
-    this.white = gl.createTexture()!;
-    gl.bindTexture(gl.TEXTURE_2D, this.white);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]));
-    this.setShape('sphere');
-  }
-
-  setShape(shape: PreviewShape): void {
-    const gl = this.gl, mesh = previewMesh(shape);
-    gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-    gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
-    gl.bindVertexArray(null);
-    this.indexCount = mesh.indices.length;
+    this.shapes.set(shape, made);
+    return made;
   }
 
   /**
-   * Compiles a graph for the preview.
+   * Compiles a graph for the preview, and draws it from now on.
+   * @param key Which of the graphs it keeps this one replaces ('' for a renderer with one).
    * @returns The GL compiler's message when it failed, otherwise null.
    */
-  setGraph(graph: CompiledShaderGraph): string | null {
+  setGraph(graph: CompiledShaderGraph, key = ''): string | null {
     const gl = this.gl;
     let program: WebGLProgram;
     try {
-      program = GraphPreviewRenderer.link(gl, PREVIEW_VERTEX, previewFragment(graph));
+      program = GraphPreviewRenderer.link(gl, previewVertex(graph), previewFragment(graph));
     } catch (error) {
       return (error as Error).message;
     }
-    if (this.program) gl.deleteProgram(this.program);
-    this.program = program;
-    this.graph = graph;
-    this.units = graphTextureUnits(graph.properties.slice(0, GRAPH_TEXTURE_UNITS.length));
+    this.forget(key);
+    const slot: PreviewSlot = { program, graph, units: graphTextureUnits(graph.properties.slice(0, GRAPH_TEXTURE_UNITS.length)) };
+    this.slots.set(key, slot);
+    this.slot = slot;
     return null;
+  }
+
+  /** Draws one of the graphs it keeps from now on; false when it has none by that key. */
+  select(key: string): boolean {
+    this.slot = this.slots.get(key) ?? null;
+    return !!this.slot;
+  }
+
+  /** Lets go of one of the graphs it keeps. */
+  forget(key: string): void {
+    const slot = this.slots.get(key);
+    if (!slot) return;
+    this.gl.deleteProgram(slot.program);
+    this.slots.delete(key);
+    if (this.slot === slot) this.slot = null;
   }
 
   /** Whether anything moves with time, so the preview keeps drawing. */
   get animated(): boolean {
-    return !!this.graph && /\bi\.time\b/.test(this.graph.body);
+    return !!this.slot && GraphPreviewRenderer.moves(this.slot.graph);
+  }
+
+  /** Whether a compiled graph moves with time. */
+  static moves(graph: CompiledShaderGraph): boolean {
+    return /\bi\.time\b/.test(graph.body);
+  }
+
+  /** The canvas it draws on. */
+  get surface(): HTMLCanvasElement {
+    return this.canvas;
   }
 
   draw(view: PreviewView): void {
@@ -116,7 +155,8 @@ export class GraphPreviewRenderer {
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (!this.program || !this.graph) return;
+    if (!this.slot) return;
+    const { program } = this.slot;
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -130,36 +170,47 @@ export class GraphPreviewRenderer {
     const proj = mat4.perspective(mat4.create(), (35 * Math.PI) / 180, w / h, 0.05, 50);
     const viewProj = mat4.multiply(mat4.create(), proj, mat4.lookAt(mat4.create(), eye, [0, 0, 0], [0, 1, 0]));
 
-    gl.useProgram(this.program);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.program, 'u_viewProj'), false, viewProj);
-    gl.uniform3fv(gl.getUniformLocation(this.program, 'u_cameraPosition'), eye);
-    gl.uniform1f(gl.getUniformLocation(this.program, 'u_time'), ((performance.now() - this.started) / 1000) % 3600);
+    gl.useProgram(program);
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, 'u_viewProj'), false, viewProj);
+    gl.uniform3fv(gl.getUniformLocation(program, 'u_cameraPosition'), eye);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_aspect'), w / h);
+    gl.uniform2f(gl.getUniformLocation(program, 'u_previewSize'), w, h);
+    gl.uniform1f(gl.getUniformLocation(program, 'u_time'), ((performance.now() - this.started) / 1000) % 3600);
     this.sendProperties();
-    gl.bindVertexArray(this.vao);
-    gl.drawElements(gl.TRIANGLES, this.indexCount, gl.UNSIGNED_SHORT, 0);
+    gl.bindVertexArray(this.shape.vao);
+    gl.drawElements(gl.TRIANGLES, this.shape.count, gl.UNSIGNED_SHORT, 0);
     gl.bindVertexArray(null);
   }
 
   /** The properties' defaults: the preview shows the graph as a new material has it. */
   private sendProperties(): void {
-    const gl = this.gl, program = this.program!;
-    for (const p of this.graph!.properties) {
+    const gl = this.gl, { program, graph, units } = this.slot!;
+    for (const p of graph.properties) {
       const at = gl.getUniformLocation(program, p.uniform);
       if (!at) continue;
       if (p.type === 'texture') {
-        const unit = this.units.get(p.uniform) ?? 0;
+        const unit = units.get(p.uniform) ?? 0;
         gl.activeTexture(gl.TEXTURE0 + unit);
         gl.bindTexture(gl.TEXTURE_2D, this.texture(p.default as string));
         gl.uniform1i(at, unit);
         continue;
       }
-      const n = p.default as number[];
-      if (p.type === 'float') gl.uniform1f(at, n[0] ?? 0);
-      else if (p.type === 'vec2') gl.uniform2fv(at, n);
-      else if (p.type === 'vec3') gl.uniform3fv(at, n);
-      else gl.uniform4fv(at, n);
+      this.sendNumbers(at, p.type, p.default as number[]);
+    }
+    // The game sets globals while it runs: the preview shows their defaults.
+    for (const g of graph.globals ?? []) {
+      const at = gl.getUniformLocation(program, g.uniform);
+      if (at) this.sendNumbers(at, g.type, g.default);
     }
     gl.activeTexture(gl.TEXTURE0);
+  }
+
+  private sendNumbers(at: WebGLUniformLocation, type: string, n: number[]): void {
+    const gl = this.gl;
+    if (type === 'float') gl.uniform1f(at, n[0] ?? 0);
+    else if (type === 'vec2') gl.uniform2fv(at, n);
+    else if (type === 'vec3') gl.uniform3fv(at, n);
+    else gl.uniform4fv(at, n);
   }
 
   /** A texture by URI, white while it loads. */
@@ -199,10 +250,12 @@ export class GraphPreviewRenderer {
 
   destroy(): void {
     const gl = this.gl;
-    if (this.program) gl.deleteProgram(this.program);
-    gl.deleteBuffer(this.vbo);
-    gl.deleteBuffer(this.ibo);
-    gl.deleteVertexArray(this.vao);
+    for (const key of [...this.slots.keys()]) this.forget(key);
+    for (const b of this.shapes.values()) {
+      gl.deleteBuffer(b.vbo);
+      gl.deleteBuffer(b.ibo);
+      gl.deleteVertexArray(b.vao);
+    }
     gl.deleteTexture(this.white);
     for (const t of this.textures.values()) if (typeof t === 'object') gl.deleteTexture(t);
     gl.getExtension('WEBGL_lose_context')?.loseContext();

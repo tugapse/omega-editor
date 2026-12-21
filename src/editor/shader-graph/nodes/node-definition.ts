@@ -2,10 +2,10 @@
  * @fileoverview What a kind of node is: its ports, its settings and the GLSL
  * it writes. The registry lists them; the compiler calls `emit`.
  */
-import { NodeValue, PortType } from '../model/graph-types';
+import { GraphNode, NodeValue, PortType, ShaderGraph } from '../model/graph-types';
 
 /** Where a node is listed in the palette. */
-export type NodeCategory = 'input' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'output';
+export type NodeCategory = 'input' | 'scene' | 'lighting' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'subgraph' | 'utility' | 'output';
 
 /** A port's type: fixed, or 'dynamic' (as wide as the widest dynamic input). */
 export type PortDefType = PortType | 'dynamic';
@@ -15,6 +15,8 @@ export interface PortDef {
   id: string;
   /** Key of its label (shader_graph catalog). */
   labelKey: string;
+  /** Its label as it is, for ports the user named (used instead of the key). */
+  label?: string;
   type: PortDefType;
   /** Inputs: the value used when nothing is linked (editable on the node). */
   default?: number[];
@@ -65,6 +67,11 @@ export interface EmitContext {
    * @returns The uniform's name, or null when the name is taken by another type (reported).
    */
   property(name: string, type: PortType | 'color', defaultValue: NodeValue): string | null;
+  /**
+   * A uniform for a global the game sets (ShaderGlobals), shared by every global node of that name.
+   * @returns The uniform's name, or null when the name is taken by another type (reported).
+   */
+  global(name: string, type: 'float' | 'vec2' | 'vec3' | 'vec4', defaultValue: NodeValue): string | null;
   /** Keeps a value in a local variable; returns its name. */
   temp(type: PortType, expr: string): string;
   /** Adds a statement to the graph's body. */
@@ -79,11 +86,28 @@ export interface NodeDef {
   type: string;
   category: NodeCategory;
   labelKey: string;
+  /** Its name as it is, for nodes the user made (used instead of the key). */
+  label?: string;
+  /** Its description as it is, for nodes the user made. */
+  description?: string;
   inputs: readonly PortDef[];
   outputs: readonly PortDef[];
   settings?: readonly SettingDef[];
   /** Only one in a graph (the output). */
   single?: boolean;
+  /** It reads what is drawn behind (the scene's colour or depth): the compiled graph says so. */
+  readsScene?: boolean;
+  /** Only lit graphs have what it reads (the lights' functions and shadows): an error in unlit ones. */
+  litOnly?: boolean;
+  /** For a subgraph: the graph it is made of (compiled inline where it is used). */
+  subgraph?: ShaderGraph;
+  /** It works only per pixel though its category does not say so (a subgraph with scene nodes in it). */
+  pixelOnly?: boolean;
+  /**
+   * The kind as one node has it, when its ports follow its settings (a
+   * subgraph's inputs and outputs). Use NodeRegistry.forNode.
+   */
+  specialize?(node: GraphNode): NodeDef;
   /** Writes the node's GLSL; returns each output's expression by port id. */
   emit(ctx: EmitContext): Record<string, string>;
 }

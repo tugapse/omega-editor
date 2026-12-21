@@ -11,6 +11,8 @@ import { NodeRegistry } from '../nodes/node-registry';
 import { OUTPUT_NODE } from '../nodes/output-node';
 import { linksByInput, orderFrom } from './graph-order';
 import { PropertyTable } from './graph-properties';
+import { GlobalTable } from './graph-globals';
+import { VERTEX_PORT, pixelOnly, stagesOf } from './graph-stages';
 
 /** Something that keeps a graph from compiling, on a node or on the whole graph. */
 export interface CompileProblem extends NodeProblem {
@@ -31,12 +33,16 @@ export function outputNodeOf(graph: ShaderGraph): GraphNode | undefined {
   return outputs.length === 1 ? outputs[0] : undefined;
 }
 
+/** Finds a kind of node by its type. */
+export type NodeLookup = (type: string) => NodeDef | undefined;
+
 /**
  * Compiles a graph.
  * @param graph The graph.
+ * @param lookup Where kinds of nodes are found: the registry, or one that also knows a node being edited.
  * @returns The compiled graph, or the problems that stopped it.
  */
-export function compileShaderGraph(graph: ShaderGraph): CompileResult {
+export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (type) => NodeRegistry.get(type)): CompileResult {
   const problems: CompileProblem[] = [];
   const portTypes = new Map<string, PortType>();
   const outputs = graph.nodes.filter((n) => n.type === OUTPUT_NODE.type);
@@ -51,74 +57,164 @@ export function compileShaderGraph(graph: ShaderGraph): CompileResult {
   const links = linksByInput(graph);
   const writer = new BodyWriter();
   const properties = new PropertyTable();
+  const globals = new GlobalTable();
   /** Each emitted output's GLSL, by "node:port". */
   const values = new Map<string, string>();
+  const mode: ShaderGraphMode = output.values['mode'] === 'unlit' ? 'unlit' : 'lit';
   const used = usedOutputs(graph);
+  const stages = stagesOf(graph, output.id);
+  let readsScene = false;
+
+  const sink: GlslSink = {
+    temp: (type, expr) => writer.temp(type, expr),
+    line: (statement) => writer.line(statement),
+    declare: (key, glsl) => writer.declare(key, glsl),
+    property: (name, kind, value) => properties.use(name, kind, value),
+    global: (name, type, value) => globals.use(name, type, value),
+  };
+  const env: EmitEnv = { links, values, portTypes, used, sink };
 
   for (const node of order) {
-    const def = NodeRegistry.get(node.type);
+    const def = defOf(node, lookup);
     if (!def) {
-      problems.push({ nodeId: node.id, code: 'unknown_node', args: { type: node.type } });
+      problems.push({ nodeId: node.id, ...unknownNode(node) });
       continue;
     }
-    const types = resolveInputs(node, def, links, portTypes, (p) => problems.push({ nodeId: node.id, ...p }));
-    const ctx = contextFor(node, def, types, links, values, portTypes, writer, properties, (p) => problems.push({ nodeId: node.id, ...p }));
-    const emitted = def.emit(ctx);
-    for (const port of def.outputs) {
-      const type = port.type === 'dynamic' ? types.dynamicType : port.type;
-      portTypes.set(`${node.id}:${port.id}`, type);
-      const expr = emitted[port.id];
-      if (expr === undefined) continue;
-      // A value read by several nodes is worked out once.
-      const keep = type !== 'texture' && used.has(`${node.id}:${port.id}`) && !isSimple(expr);
-      values.set(`${node.id}:${port.id}`, keep ? writer.temp(type, expr) : expr);
-    }
+    if (def.readsScene && stages.fragment.has(node.id)) readsScene = true;
+    if (def.litOnly && mode !== 'lit') problems.push({ nodeId: node.id, code: 'lit_only' });
+    if (stages.vertex.has(node.id) && pixelOnly(def)) problems.push({ nodeId: node.id, code: 'pixel_only' });
+    writer.at(node.id);
+    emitNode(node, def, env, (p) => problems.push({ nodeId: node.id, ...p }));
   }
 
   const textures = properties.list().filter((p) => p.type === 'texture').length;
   if (textures > GRAPH_TEXTURE_UNITS.length) problems.push({ nodeId: null, code: 'too_many_textures', args: { max: GRAPH_TEXTURE_UNITS.length } });
   if (problems.length) return { compiled: null, problems, portTypes };
 
-  const mode: ShaderGraphMode = output.values['mode'] === 'unlit' ? 'unlit' : 'lit';
+  const uniforms = [...properties.declarations(), ...globals.declarations()];
+  const offset = links.get(`${output.id}:${VERTEX_PORT}`);
+  let vertex: CompiledShaderGraph['vertex'];
+  if (offset) {
+    const from = `${offset.from.node}:${offset.from.port}`;
+    const set = `offset = ${castExpr(values.get(from)!, portTypes.get(from)!, 'vec3')};`;
+    const reach = settingOf(output, OUTPUT_NODE, 'vertex_reach');
+    vertex = {
+      declarations: [...uniforms, ...writer.declarations(stages.vertex)].join('\n'),
+      body: writer.body(stages.vertex, [set]),
+      reach: Math.max(0, Number(Array.isArray(reach) ? reach[0] : reach) || 0),
+    };
+  }
   return {
     compiled: {
       version: COMPILED_SHADER_GRAPH_VERSION,
       mode,
-      declarations: [...properties.declarations(), ...writer.declarations()].join('\n'),
-      body: writer.body(),
+      declarations: [...uniforms, ...writer.declarations(stages.fragment)].join('\n'),
+      body: writer.body(stages.fragment),
       properties: properties.list(),
+      ...(readsScene ? { readsScene: true } : {}),
+      ...(globals.list().length ? { globals: globals.list() } : {}),
+      ...(vertex ? { vertex } : {}),
     },
     problems,
     portTypes,
   };
 }
 
-/** The statements and declarations being written. */
+/** The statements and declarations being written, each kept with the node that wrote it. */
 class BodyWriter {
-  private readonly lines: string[] = [];
-  private readonly declared = new Map<string, string>();
+  private readonly lines: { node: string; text: string }[] = [];
+  private readonly declared = new Map<string, { glsl: string; nodes: Set<string> }>();
+  private node = '';
   private count = 0;
+
+  /** The node whose GLSL comes next. */
+  at(nodeId: string): void {
+    this.node = nodeId;
+  }
 
   temp(type: PortType, expr: string): string {
     const name = `t${this.count++}`;
-    this.lines.push(`${glslType(type)} ${name} = ${expr};`);
+    this.line(`${glslType(type)} ${name} = ${expr};`);
     return name;
   }
 
   line(statement: string): void {
-    this.lines.push(statement);
+    this.lines.push({ node: this.node, text: statement });
   }
 
   declare(key: string, glsl: string): void {
-    if (!this.declared.has(key)) this.declared.set(key, glsl);
+    const known = this.declared.get(key);
+    if (known) known.nodes.add(this.node);
+    else this.declared.set(key, { glsl, nodes: new Set([this.node]) });
   }
 
-  declarations(): string[] {
-    return [...this.declared.values()];
+  /** The declarations the nodes of a stage asked for. */
+  declarations(stage: ReadonlySet<string>): string[] {
+    return [...this.declared.values()].filter((d) => [...d.nodes].some((n) => stage.has(n))).map((d) => d.glsl);
   }
 
-  body(): string {
-    return this.lines.map((l) => `    ${l}`).join('\n');
+  /** The statements of a stage's nodes, then some of its own. */
+  body(stage: ReadonlySet<string>, after: readonly string[] = []): string {
+    return [...this.lines.filter((l) => stage.has(l.node)).map((l) => l.text), ...after].map((l) => `    ${l}`).join('\n');
+  }
+}
+
+/** Where emitted GLSL goes: a graph's body, or the graph a subgraph is inlined into. */
+export interface GlslSink {
+  temp(type: PortType, expr: string): string;
+  line(statement: string): void;
+  declare(key: string, glsl: string): void;
+  /** A property's uniform, or null when the name is taken by another type. */
+  property(name: string, type: PortType | 'color', value: NodeValue): string | null;
+  /** A global's uniform, or null when the name is taken by another type. */
+  global(name: string, type: 'float' | 'vec2' | 'vec3' | 'vec4', value: NodeValue): string | null;
+}
+
+/** What emitting a graph's nodes keeps between them. */
+export interface EmitEnv {
+  links: Map<string, GraphLink>;
+  /** Each emitted output's GLSL, by "node:port". */
+  values: Map<string, string>;
+  /** The resolved type of each port, by "node:port". */
+  portTypes: Map<string, PortType>;
+  /** Outputs some link reads. */
+  used: Set<string>;
+  sink: GlslSink;
+}
+
+/** A node's kind, as that node has it (its ports may follow its settings). */
+export function defOf(node: GraphNode, lookup: NodeLookup): NodeDef | undefined {
+  const def = lookup(node.type);
+  return def?.specialize ? def.specialize(node) : def;
+}
+
+/** The problem of a node this editor does not know: a user node whose file is gone says so (its type is only an id). */
+export function unknownNode(node: GraphNode): NodeProblem {
+  return { code: node.type.startsWith('user.') ? 'missing_user_node' : 'unknown_node', args: { type: node.type } };
+}
+
+/**
+ * Writes one node's GLSL and keeps its outputs' values and types.
+ * @param node The node.
+ * @param def Its kind, as the node has it.
+ * @param env What the graph's nodes share.
+ * @param report Where its problems go.
+ * @param emit Its GLSL, if not the kind's own (a subgraph's Input inlined).
+ */
+export function emitNode(
+  node: GraphNode, def: NodeDef, env: EmitEnv, report: (p: NodeProblem) => void, emit: (ctx: EmitContext) => Record<string, string> = def.emit,
+): void {
+  const types = resolveInputs(node, def, env.links, env.portTypes, report);
+  const ctx = contextFor(node, def, types, env, report);
+  const emitted = emit.call(def, ctx);
+  for (const port of def.outputs) {
+    const type = port.type === 'dynamic' ? types.dynamicType : port.type;
+    env.portTypes.set(`${node.id}:${port.id}`, type);
+    const expr = emitted[port.id];
+    if (expr === undefined) continue;
+    // A value read by several nodes is worked out once.
+    const keep = type !== 'texture' && env.used.has(`${node.id}:${port.id}`) && !isSimple(expr);
+    env.values.set(`${node.id}:${port.id}`, keep ? env.sink.temp(type, expr) : expr);
   }
 }
 
@@ -151,10 +247,8 @@ function unlinkedSize(node: GraphNode, port: PortDef): number {
   return Array.isArray(value) && value.length ? value.length : port.default?.length ?? 1;
 }
 
-function contextFor(
-  node: GraphNode, def: NodeDef, types: ResolvedInputs, links: Map<string, GraphLink>, values: Map<string, string>,
-  portTypes: Map<string, PortType>, writer: BodyWriter, properties: PropertyTable, report: (p: NodeProblem) => void,
-): EmitContext {
+function contextFor(node: GraphNode, def: NodeDef, types: ResolvedInputs, env: EmitEnv, report: (p: NodeProblem) => void): EmitContext {
+  const { links, values, portTypes, sink } = env;
   const portOf = (id: string): PortDef => def.inputs.find((p) => p.id === id)!;
   return {
     dynamicType: types.dynamicType,
@@ -175,14 +269,19 @@ function contextFor(
       return castExpr(literal(typeOfSize(numbers.length), numbers), typeOfSize(numbers.length), type);
     },
     setting: (id) => settingOf(node, def, id),
-    declare: (key, glsl) => writer.declare(key, glsl),
+    declare: (key, glsl) => sink.declare(key, glsl),
     property: (name, kind, value) => {
-      const uniform = properties.use(name, kind, value);
+      const uniform = sink.property(name, kind, value);
       if (!uniform) report({ code: 'property_conflict', args: { name } });
       return uniform;
     },
-    temp: (type, expr) => writer.temp(type, expr),
-    line: (statement) => writer.line(statement),
+    global: (name, type, value) => {
+      const uniform = sink.global(name, type, value);
+      if (!uniform) report({ code: 'global_conflict', args: { name } });
+      return uniform;
+    },
+    temp: (type, expr) => sink.temp(type, expr),
+    line: (statement) => sink.line(statement),
     problem: report,
   };
 
@@ -194,7 +293,7 @@ export function settingOf(node: GraphNode, def: NodeDef, id: string): NodeValue 
 }
 
 /** Outputs some link reads. */
-function usedOutputs(graph: ShaderGraph): Set<string> {
+export function usedOutputs(graph: ShaderGraph): Set<string> {
   return new Set(graph.links.map((l) => `${l.from.node}:${l.from.port}`));
 }
 

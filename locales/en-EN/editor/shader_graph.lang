@@ -546,3 +546,602 @@ Group name
 
 @[title.group_header]
 Drag to move the group; double click to rename it
+
+@[info.input_uv]
+The surface's texture coordinates (UV), 0 to 1 across the mesh. Feed them to textures, noise or gradients, or change them first with Tiling and offset or Panner.
+
+@[info.input_time]
+The time in seconds since the game started. Use it to animate: with Sine for something that pulses, with Panner for something that flows.
+
+@[info.input_position]
+Where the pixel is in the world (X, Y, Z in metres). Useful for effects that stay in place as the object moves, such as bands by height.
+
+@[info.input_normal]
+The direction the surface faces at this pixel, in the world (a vector of length 1). Up is (0, 1, 0): take Y with Split to colour what faces the sky.
+
+@[info.input_view_dir]
+The direction from the pixel towards the camera (length 1). With the normal and Dot product it tells whether the surface is seen face on or at a grazing angle.
+
+@[info.constant_float]
+A fixed number, typed on the node. A material cannot change it: for that, use a Number property.
+
+@[info.constant_vec2]
+Two fixed numbers (X, Y), for example a tiling or a direction for UVs. A material cannot change them.
+
+@[info.constant_vec3]
+Three fixed numbers (X, Y, Z): a position, a direction or a colour without alpha. A material cannot change them.
+
+@[info.constant_color]
+A fixed colour with alpha, picked on the node. A material cannot change it: for that, use a Color property.
+
+@[info.property_float]
+A number every material of this graph can set in the inspector. Give it a name; the default is used until a material changes it.
+
+@[info.property_vec2]
+Two numbers every material of this graph can set in the inspector, under the name you give it.
+
+@[info.property_vec3]
+Three numbers every material of this graph can set in the inspector, under the name you give it.
+
+@[info.property_vec4]
+Four numbers every material of this graph can set in the inspector, under the name you give it.
+
+@[info.property_color]
+A colour every material of this graph can pick in the inspector. Property nodes with the same name are the same value.
+
+@[info.property_texture]
+A texture every material of this graph can choose in the inspector. Connect it to Sample texture or Normal map to read it.
+
+@[info.math_add]
+A + B. Brightens a colour, moves a value up or puts two effects together.
+
+@[info.math_subtract]
+A − B. Darkens, or gives the difference between two values.
+
+@[info.math_multiply]
+A × B. Scales a value, tints a colour by another, or masks: multiplying by 0 removes, by 1 keeps.
+
+@[info.math_divide]
+A ÷ B. Dividing by 0 gives no usable value: keep B away from 0.
+
+@[info.math_one_minus]
+1 − X: turns 0 into 1 and 1 into 0. Inverts a mask or a black and white picture.
+
+@[info.math_power]
+X raised to B. Above 1 it makes the darks bigger and the bright parts thinner; below 1 the opposite. X under 0 counts as 0.
+
+@[info.math_abs]
+The value without its sign: −0.5 becomes 0.5. With Sine it gives bounces instead of waves.
+
+@[info.math_fract]
+The part after the decimal point: 2.75 gives 0.75. It repeats from 0 to 1, so it makes stripes and loops.
+
+@[info.math_sine]
+The sine of X, a smooth wave between −1 and 1 that repeats every 6.28 (2π). With Time it pulses; use Remap to bring it to 0 to 1.
+
+@[info.math_saturate]
+Keeps the value between 0 and 1, so a colour or a mask never goes past black or white.
+
+@[info.math_min]
+The smaller of A and B. Puts a ceiling on a value.
+
+@[info.math_max]
+The larger of A and B. Puts a floor under a value.
+
+@[info.math_lerp]
+Blends from A to B by T: 0 gives A, 1 gives B, 0.5 half of each. Mixes two colours or textures through a mask.
+
+@[info.math_clamp]
+Keeps X between Min and Max.
+
+@[info.math_smoothstep]
+0 below Edge 0, 1 above Edge 1, and a smooth curve between them. Turns a ramp into a soft edge; close edges give a sharp one.
+
+@[info.math_remap]
+Moves X from one range to another: In min becomes Out min and In max becomes Out max. For example −1..1 of a Sine to 0..1.
+
+@[info.math_dot]
+The dot product of A and B. For two directions of length 1 it is 1 when they point the same way, 0 at a right angle and −1 when opposite.
+
+@[info.math_length]
+How long a vector is. The length of UV − (0.5, 0.5) is the distance from the middle: circles and vignettes.
+
+@[info.math_step]
+0 where X is below Edge, 1 from Edge up: a hard cut. Smoothstep gives a soft one.
+
+@[info.vector_split]
+Takes a vector or a colour apart into its numbers X, Y, Z, W (or R, G, B, A).
+
+@[info.vector_combine]
+Puts numbers together into a vector or a colour, given as XY, XYZ and XYZW.
+
+@[info.vector_normalize]
+The same direction with length 1. Directions that were added or scaled need it before Dot product or lighting.
+
+@[info.texture_sample]
+Reads a texture's colour at the UV (the mesh's own if nothing is linked). Gives the colour, the RGB and each channel apart.
+
+@[info.texture_normal_map]
+Reads a normal map and bends the surface's normal with it, so light shows bumps that the mesh does not have. Connect it to the output's Normal.
+
+@[info.effect_fresnel]
+Bright at the edges as the camera sees them, dark where the surface faces it. Power makes the rim thinner. For glows, shields and glass.
+
+@[info.effect_noise]
+A smooth random pattern between 0 and 1 over the UV; Scale sets how many blobs. Add a few at different scales for clouds, rock or lava.
+
+@[info.effect_tiling_offset]
+UV × Tiling + Offset: repeats a texture more often and slides it.
+
+@[info.effect_panner]
+Moves the UV over time at Speed (per second), so textures and noise flow: water, lava, clouds.
+
+@[info.effect_gradient]
+A colour from a ramp of colours, by T from 0 to 1. Edit the colours in the panel, blended smoothly or in steps. Lava, fire, bands by height.
+
+@[info.output_surface]
+What the graph draws: its colour, alpha and glow and, when lit, how light falls on it (normal, roughness, metallic…). Pixels with less alpha than Alpha clip are not drawn. Linking Lit color lights it your own way (the Lighting nodes) in place of the engine's lighting. Vertex offset moves each vertex by a distance in the world (wind, waves, flags): what feeds it runs per vertex; shadows still use the mesh as it is.
+
+@[category.scene]
+Scene
+
+@[node.scene_camera]
+Camera
+
+@[node.scene_object]
+Object
+
+@[node.scene_screen]
+Screen position
+
+@[node.scene_main_light]
+Main light
+
+@[node.scene_ambient_light]
+Ambient light
+
+@[port.distance]
+Distance
+
+@[port.forward]
+Forward
+
+@[port.random]
+Random
+
+@[port.aspect]
+Aspect
+
+@[port.direction]
+Direction
+
+@[port.color]
+Color
+
+@[port.facing]
+Facing
+
+@[info.scene_camera]
+The camera that draws the pixel: where it is, how far the pixel is from it (in metres) and where it looks. Fade things out with the distance, or show them only up close.
+
+@[info.scene_object]
+The object drawn: its origin and scale in the world, and a random number from 0 to 1 that is the same for an object while it stays put. Copies of one material can each look a little different.
+
+@[info.scene_screen]
+Where the pixel is on the screen, 0,0 at the bottom left and 1,1 at the top right, and the screen's width over its height. For patterns that stay on the screen: scanlines, dithering, holograms.
+
+@[info.scene_main_light]
+The sun or the scene's first directional light: the direction towards it, its colour and strength, and Facing, from 0 where the surface turns away from it to 1 where it faces it. Cut Facing with Step or a Gradient for cartoon light.
+
+@[info.scene_ambient_light]
+The light that comes from all around (the scene's ambient light and the sky's) on a surface facing Normal. With Main light it lets an unlit graph light itself.
+
+@[category.user]
+Project nodes
+
+@[node.user]
+Project node
+
+@[port.user]
+Port
+
+@[error.user_node_invalid]
+The node "{name}" has problems: open its file to fix them.
+
+@[user_error.no_name]
+Give the node a name.
+
+@[user_error.no_outputs]
+Add at least one output.
+
+@[user_error.bad_id]
+"{id}" is not a GLSL name: use letters, digits and _, not starting with a digit, at most 32 characters.
+
+@[user_error.duplicate_id]
+Two ports are called "{id}".
+
+@[user_error.reserved_id]
+"{id}" is a word of GLSL or of the graph: choose another name.
+
+@[user_error.texture_output]
+The output "{id}" cannot be a texture.
+
+@[label.description]
+Description
+
+@[placeholder.node_description]
+What the node does, shown when it is selected.
+
+@[title.inputs]
+Inputs
+
+@[title.outputs]
+Outputs
+
+@[label.port_id]
+Name in the code
+
+@[title.port_id]
+The name the code uses for this port.
+
+@[label.port_name]
+Label
+
+@[label.port_type]
+Type
+
+@[title.move_up]
+Move up
+
+@[title.remove_port]
+Remove
+
+@[label.when_unlinked]
+Value when nothing is linked
+
+@[option.own_value]
+This value
+
+@[option.mesh_uv]
+Mesh UV
+
+@[option.mesh_position]
+World position
+
+@[option.mesh_normal]
+Normal
+
+@[option.mesh_view_dir]
+View direction
+
+@[option.mesh_time]
+Time
+
+@[label.default_value]
+Value
+
+@[button.add_input]
+Input
+
+@[button.add_output]
+Output
+
+@[label.show_output]
+Show
+
+@[status.glsl_error_line]
+Line {line}: {text}
+
+@[status.saved_graphs_compiled]
+Saved; {count} graph(s) that use it compiled again.
+
+@[info.user_node_hint]
+The node compiles. Save it to use it in "Add node", under Project nodes; the graphs that use it are compiled again.
+
+@[node.scene_scene_color]
+Scene color
+
+@[node.scene_scene_depth]
+Scene depth
+
+@[node.scene_depth_fade]
+Depth fade
+
+@[port.thickness]
+Thickness
+
+@[port.fade]
+Fade
+
+@[info.scene_scene_color]
+The colour already drawn behind the pixel. Add a small offset to its UV (from a normal map or noise) to bend what is seen through: glass, water, heat haze. Only on transparent objects (the Transparent render layer); the preview shows a checkerboard.
+
+@[info.scene_scene_depth]
+How far from the camera what is behind the pixel is, and Thickness: how far behind the surface it is, in metres. Only on transparent objects (the Transparent render layer).
+
+@[info.scene_depth_fade]
+0 where the surface touches what is behind it, up to 1 at Distance metres away. Multiply the alpha by it for soft edges, or use One minus for foam or a glow where water or a shield meets the ground. Only on transparent objects (the Transparent render layer).
+
+@[category.lighting]
+Lighting
+
+@[node.lighting_lighting]
+Lighting
+
+@[node.lighting_shadow]
+Shadow
+
+@[node.lighting_local_lights]
+Point lights
+
+@[port.light]
+Light
+
+@[port.ambient]
+Ambient
+
+@[port.amount]
+Amount
+
+@[port.shadow]
+Shadow
+
+@[port.lit_color]
+Lit color
+
+@[error.lit_only]
+This node reads the lights, which only lit graphs have: set the output's mode to Lit.
+
+@[info.lighting_lighting]
+The light that reaches a surface facing Normal: Light from every light of the scene (with shadows), Ambient from all around, and Amount, how bright Light is (0 to about 1). For toon shading put Amount through Step or a Gradient, multiply the colour by it and link the result to the output's Lit color. Lit graphs only.
+
+@[info.lighting_shadow]
+How much the main light is hidden here: 0 in its light, 1 in full shadow (of objects or clouds). Paint shadows a colour of your own with Lerp. Lit graphs only; the preview has no shadows.
+
+@[info.lighting_local_lights]
+The light of the nearby point and spot lights only, on a surface facing Normal: for glows that answer torches and lamps. Lit graphs only; the preview has a warm lamp on the left.
+
+@[node.global_float]
+Global number
+
+@[node.global_vec3]
+Global vector 3
+
+@[node.global_color]
+Global color
+
+@[setting.global_name]
+Name in the game
+
+@[error.global_without_name]
+Give this global value the name the game sets it by.
+
+@[error.global_conflict]
+Another global value named {name} has another type.
+
+@[info.global_float]
+A number the game sets once for every graph that reads it: ShaderGlobals.set('name', 0.5) in a script. Until then the graph uses the default. For a water level, how wet the world is, a storm's strength.
+
+@[info.global_vec3]
+Three numbers the game sets once for every graph that reads them: ShaderGlobals.set('name', [x, y, z]) in a script. Until then the graph uses the default. For the player's position (grass that bends around them), the wind's direction.
+
+@[info.global_color]
+A colour the game sets once for every graph that reads it: ShaderGlobals.set('name', [r, g, b, a]) in a script, each 0 to 1. Until then the graph uses the default. For a world tint, the colour of a magic in the air.
+
+@[port.vertex_offset]
+Vertex offset
+
+@[error.pixel_only]
+This node works per pixel (the scene, the lights, the screen): it cannot move the vertices.
+
+@[node.math_cosine]
+Cosine
+
+@[node.math_exp]
+Exponential
+
+@[node.math_floor]
+Floor
+
+@[node.math_sign]
+Sign
+
+@[node.math_negate]
+Negate
+
+@[node.vector_reflect]
+Reflect
+
+@[node.vector_cross]
+Cross product
+
+@[node.vector_rotate_2d]
+Rotate 2D
+
+@[node.effect_random]
+Random
+
+@[node.effect_slope_noise]
+Noise with slopes
+
+@[node.effect_cells]
+Cells
+
+@[node.scene_front_face]
+Front face
+
+@[node.scene_scene_reflection]
+Scene reflection
+
+@[node.scene_environment]
+Environment
+
+@[node.scene_fog]
+Fog
+
+@[node.lighting_highlight]
+Highlight
+
+@[port.angle]
+Angle
+
+@[port.center]
+Center
+
+@[port.seed]
+Seed
+
+@[port.slope]
+Slope
+
+@[port.phase]
+Phase
+
+@[port.cell]
+Cell
+
+@[port.front]
+Front
+
+@[port.found]
+Found
+
+@[port.blur]
+Blur
+
+@[port.sharpness]
+Sharpness
+
+@[setting.fog]
+Fog
+
+@[option.fog_on]
+Scene fog
+
+@[option.fog_off]
+None (use the Fog node)
+
+@[info.math_cosine]
+The cosine of X: the same wave as Sine, a quarter turn later. Sine and Cosine of the same angle give a point on a circle, or a direction.
+
+@[info.math_exp]
+e to the power X. exp(−X × k) fades smoothly from 1 towards 0: how light dies in deep water or thick fog.
+
+@[info.math_floor]
+X rounded down to a whole number: steps, grids and cells (Floor of UV × 10 gives the same value over each tile).
+
+@[info.math_sign]
+−1 where X is below 0, 1 where it is above, 0 at 0.
+
+@[info.math_negate]
+−X: the same value pointing the other way.
+
+@[info.vector_reflect]
+A direction bounced off a surface facing Normal. With nothing linked it is the view mirrored by the surface: where a mirror's reflection comes from. Link it to Environment or Scene reflection.
+
+@[info.vector_cross]
+A direction at a right angle to both A and B (its length is the area they span). From a normal and a tangent it gives the third axis.
+
+@[info.vector_rotate_2d]
+Turns a 2D point around Center by Angle (radians, 6.28 a full turn). Turn the UV of noise a few ways and add them so no grid shows.
+
+@[info.effect_random]
+A random number between 0 and 1 for each Seed: the same Seed always gives the same number. Floor the UV first to get one value per tile.
+
+@[info.effect_slope_noise]
+Smooth noise between 0 and 1, with its Slope along X and Y. Use the slope to bend a normal (ripples on water) without sampling the noise three times.
+
+@[info.effect_cells]
+Cells around scattered points: Distance is 0 at a point and grows towards the edges, Cell is a random value of each cell. Phase makes the points sway (link Time). For foam bubbles, scales, cracks and stones.
+
+@[info.scene_front_face]
+1 where the pixel shows the mesh's front, 0 where it shows its back. Set the renderer's faces to none culled to see the back: the underside of water, the inside of a leaf.
+
+@[info.scene_scene_reflection]
+What the scene drawn so far shows in Direction from the pixel, found on the screen (the view mirrored by the surface if nothing is linked). Found is how sure it is, 0 where nothing is there: lerp from Environment to Color by Found. Only on transparent objects; the quality's reflections setting turns it off. The preview has no scene, so it finds nothing.
+
+@[info.scene_environment]
+The sky (or the nearest reflection probe) in Direction, the view mirrored by the surface if nothing is linked. Blur goes from 0 (sharp) to 1 (only its colours): blur it more far away, where waves turn every way. Lit graphs only.
+
+@[info.scene_fog]
+Color with the scene's fog over it, as far as the pixel is. With the output's fog set to none the graph decides what gets fog: the water, but not the bottom seen through it, which has its own. Lit graphs only.
+
+@[info.lighting_highlight]
+The sharp shine of every directional light on a surface facing Normal, as seen from the camera. The higher Sharpness, the smaller the spot: about 800 for sun glints on water. It has no shadows: multiply it by One minus Shadow. Lit graphs only.
+@[error.missing_user_node]
+This node's file is not in the project: it was deleted, or the graph came from another project. Delete the node, or add the .shadernode file again.
+
+@[category.subgraph]
+Subgraph
+
+@[node.subgraph_input]
+Subgraph input
+
+@[node.subgraph_output]
+Subgraph output
+
+@[port.default]
+Default
+
+@[setting.port_name]
+Name
+
+@[setting.value_type]
+Type
+
+@[option.value_type_1]
+Number
+
+@[option.value_type_2]
+Vector 2
+
+@[option.value_type_3]
+Vector 3
+
+@[option.value_type_4]
+Vector 4
+
+@[label.subgraph_name]
+Name
+
+@[label.subgraph_description]
+Description
+
+@[error.subgraph_in_itself]
+This subgraph is inside itself, through this node: it would never end.
+
+@[error.subgraph_invalid]
+This subgraph does not compile: open its file to see why.
+
+@[error.subgraph_no_outputs]
+A subgraph needs at least one Subgraph output: it is what the node gives.
+
+@[info.subgraph_input]
+A value the node that this subgraph makes is given: one of its inputs, named and typed here, in the order the inputs sit from top to bottom. When nothing is linked to it in a graph it is Default, which may be a number or a link (the UV, the time...).
+
+@[info.subgraph_output]
+A value the node that this subgraph makes gives back: one of its outputs, named and typed here, in the order they sit from top to bottom. The preview shows the top one.
+
+@[setting.vertex_reach]
+Vertex reach (m)
+
+@[category.utility]
+Utility
+
+@[node.preview]
+Preview
+
+@[info.preview]
+Shows what goes into it on a small shape under its ports, as the preview of the whole graph does, and passes it on unchanged: put it anywhere in a chain to see a step. The arrow in its title folds the picture away.
+
+@[setting.preview_shape]
+Shape
+
+@[status.preview_node_empty]
+Link a value to see it.
+
+@[button.show_preview]
+Show the preview
+
+@[button.hide_preview]
+Hide the preview

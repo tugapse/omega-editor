@@ -34,6 +34,32 @@ function property(kind: PropertyKind, value: NodeValue): NodeDef {
   };
 }
 
+type GlobalKind = 'float' | 'vec3' | 'color';
+
+/** A value the game sets for every graph (`ShaderGlobals.set(name, value)`), with the default used until then. */
+function global(kind: GlobalKind, value: number[]): NodeDef {
+  const type = kind === 'color' ? 'vec4' : kind;
+  return {
+    type: `global.${kind}`,
+    category: 'property',
+    labelKey: `node.global_${kind}`,
+    inputs: [],
+    outputs: [{ id: 'out', labelKey: 'port.value', type }],
+    settings: [
+      { id: 'name', labelKey: 'setting.global_name', kind: 'text', default: '' },
+      { id: 'value', labelKey: 'setting.default', kind: kind === 'color' ? 'color' : kind === 'float' ? 'number' : 'vector', default: value },
+    ],
+    emit: (ctx) => {
+      const name = String(ctx.setting('name')).trim();
+      if (!name) {
+        ctx.problem({ code: 'global_without_name' });
+        return { out: `${type}(0.0)` };
+      }
+      return { out: ctx.global(name, type, ctx.setting('value')) ?? `${type}(0.0)` };
+    },
+  };
+}
+
 export const PROPERTY_NODES: readonly NodeDef[] = [
   property('float', [0]),
   property('vec2', [0, 0]),
@@ -41,4 +67,7 @@ export const PROPERTY_NODES: readonly NodeDef[] = [
   property('vec4', [0, 0, 0, 0]),
   property('color', [1, 1, 1, 1]),
   property('texture', 'builtin://white'),
+  global('float', [0]),
+  global('vec3', [0, 0, 0]),
+  global('color', [1, 1, 1, 1]),
 ];

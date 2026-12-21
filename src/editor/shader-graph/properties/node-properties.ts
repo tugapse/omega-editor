@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { NodeRegistry } from '../nodes/node-registry';
 import { GradientField } from './gradient-field';
 import { PortDef, SettingDef } from '../nodes/node-definition';
+import { nodeDescription, nodeLabel, portLabel } from '../nodes/node-description';
 import { NodeValue } from '../model/graph-types';
 import { settingOf } from '../compiler/graph-compiler';
 import { visibleInputs } from '../canvas/node-layout';
@@ -42,6 +43,9 @@ interface InputField {
 })
 export class NodeProperties {
   protected readonly tr = tr;
+  protected readonly label = nodeLabel;
+  protected readonly description = nodeDescription;
+  protected readonly portName = portLabel;
   protected readonly state = inject(ShaderGraphState);
   /** The project's images, for texture settings. */
   readonly images = input<readonly TextureOption[]>([]);
@@ -49,7 +53,7 @@ export class NodeProperties {
   protected readonly node = this.state.selectedNode;
   protected readonly def = computed(() => {
     const node = this.node();
-    return node ? NodeRegistry.get(node.type) ?? null : null;
+    return node ? NodeRegistry.forNode(node) ?? null : null;
   });
 
   protected readonly settings = computed(() => this.def()?.settings ?? []);

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input, forwardRef } from '@angular/core';
 import { BehaviourPanel } from '@editor/inspectors/behaviour-panel/behaviour-panel';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
-import { EntityBehaviour, GraphMaterial, MeshRendererBehaviour, SkinnedMeshRendererBehaviour } from 'omega-game-engine';
+import { EntityBehaviour, GraphMaterial, MeshRendererBehaviour, RenderLayer, SkinnedMeshRendererBehaviour } from 'omega-game-engine';
 import { MaterialAssetBar } from '@editor/materials/asset-bar/material-asset-bar';
 import { INSPECTED_BEHAVIOUR } from '../behaviour-inspector/inspected-behaviour';
 import { MaterialInspector } from '../material-inspector/material-inspector';
@@ -58,6 +58,11 @@ export class RendererInspector {
   protected get hasKnownMaterial(): boolean {
     const { shader } = this.renderer;
     return !!shader && MaterialSettings.shows(shader);
+  }
+
+  /** Its graph reads what is drawn behind it, which only transparent objects get. */
+  protected get graphNeedsTransparent(): boolean {
+    return !!this.graphMaterial?.graph?.readsScene && this.renderer.renderLayer !== RenderLayer.TRANSPARENT;
   }
 
   /** Its material is a shader graph's: the graph's values, above the shader. */

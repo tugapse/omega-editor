@@ -1,3 +1,4 @@
+import { previewCollapsed } from '../nodes/preview-node';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
 import { PortRef } from '../model/graph-types';
 import { NodeRegistry } from '../nodes/node-registry';
@@ -111,9 +112,14 @@ export class GraphCanvas {
     return map;
   });
 
-  protected readonly unavailable = computed(() => new Set(
-    NodeRegistry.all().filter((d) => d.single && this.state.graph().nodes.some((n) => n.type === d.type)).map((d) => d.type),
-  ));
+  protected readonly unavailable = computed(() => {
+    const own = this.state.subgraphType();
+    return new Set(NodeRegistry.all().filter((d) => {
+      // A subgraph has Inputs and Outputs instead of the surface, and is no node of its own.
+      if (own) return d.type === own || d.category === 'output';
+      return d.category === 'subgraph' || (d.single && this.state.graph().nodes.some((n) => n.type === d.type));
+    }).map((d) => d.type));
+  });
 
   protected readonly noLinks: ReadonlySet<string> = new Set();
 
@@ -213,6 +219,7 @@ export class GraphCanvas {
     if (!group) return;
     this.state.selectMany(group.nodes, event.shiftKey || event.ctrlKey || event.metaKey);
     this.capture(event);
+    this.loose.set(null);
     this.gesture = { kind: 'move', id: event.pointerId, x: event.clientX, y: event.clientY, drag: `d${++drags}` };
   }
 
@@ -249,11 +256,18 @@ export class GraphCanvas {
     this.closePopups();
     if (event.button > 2) return;
     this.capture(event);
+    this.loose.set(null);
     if (event.button === 0) {
       this.gesture = { kind: 'box', id: event.pointerId, x: event.clientX, y: event.clientY, add: event.shiftKey || event.ctrlKey || event.metaKey, moved: false };
     } else {
       this.gesture = { kind: 'pan', id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, button: event.button };
     }
+  }
+
+  /** Folds a Preview node's picture away, or shows it again. */
+  protected onFold(nodeId: string): void {
+    const node = this.state.graph().nodes.find((n) => n.id === nodeId);
+    if (node) this.state.setValue(nodeId, 'collapsed', previewCollapsed(node) ? 'off' : 'on');
   }
 
   protected onGrab(nodeId: string, event: PointerEvent): void {
@@ -263,6 +277,7 @@ export class GraphCanvas {
     if (event.shiftKey || event.ctrlKey || event.metaKey) this.state.select(nodeId, true);
     else if (!selected) this.state.select(nodeId, false);
     this.capture(event);
+    this.loose.set(null);
     this.gesture = { kind: 'move', id: event.pointerId, x: event.clientX, y: event.clientY, drag: `d${++drags}` };
   }
 
@@ -310,6 +325,8 @@ export class GraphCanvas {
 
   protected onUp(event: PointerEvent): void {
     const g = this.gesture;
+    // A link being drawn never outlives a released button, whichever gesture it was.
+    if (g?.kind !== 'link') this.loose.set(null);
     if (!g || g.id !== event.pointerId) return;
     this.gesture = null;
     if (g.kind === 'box') {

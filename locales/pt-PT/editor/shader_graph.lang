@@ -546,3 +546,602 @@ Nome do grupo
 
 @[title.group_header]
 Arraste para mover o grupo; duplo clique para lhe mudar o nome
+
+@[info.input_uv]
+As coordenadas de textura (UV) da superfície, de 0 a 1 ao longo da mesh. Ligue-as a texturas, ruído ou gradientes, ou altere-as antes com Repetição e deslocamento ou Deslizar UV.
+
+@[info.input_time]
+O tempo em segundos desde que o jogo começou. Use-o para animar: com Seno para algo que pulsa, com Deslizar UV para algo que corre.
+
+@[info.input_position]
+Onde o píxel está no mundo (X, Y, Z em metros). Útil para efeitos que ficam no lugar quando o objeto se move, como faixas por altura.
+
+@[info.input_normal]
+A direção para onde a superfície está virada neste píxel, no mundo (um vetor de comprimento 1). Para cima é (0, 1, 0): tire o Y com Separar para pintar o que está virado para o céu.
+
+@[info.input_view_dir]
+A direção do píxel para a câmara (comprimento 1). Com a normal e o Produto escalar diz se a superfície é vista de frente ou de raspão.
+
+@[info.constant_float]
+Um número fixo, escrito no node. Um material não o pode mudar: para isso, use uma Propriedade número.
+
+@[info.constant_vec2]
+Dois números fixos (X, Y), por exemplo uma repetição ou uma direção para as UV. Um material não os pode mudar.
+
+@[info.constant_vec3]
+Três números fixos (X, Y, Z): uma posição, uma direção ou uma cor sem alfa. Um material não os pode mudar.
+
+@[info.constant_color]
+Uma cor fixa com alfa, escolhida no node. Um material não a pode mudar: para isso, use uma Propriedade cor.
+
+@[info.property_float]
+Um número que cada material deste grafo pode definir no inspetor. Dê-lhe um nome; o valor por omissão é usado até um material o mudar.
+
+@[info.property_vec2]
+Dois números que cada material deste grafo pode definir no inspetor, com o nome que lhe der.
+
+@[info.property_vec3]
+Três números que cada material deste grafo pode definir no inspetor, com o nome que lhe der.
+
+@[info.property_vec4]
+Quatro números que cada material deste grafo pode definir no inspetor, com o nome que lhe der.
+
+@[info.property_color]
+Uma cor que cada material deste grafo pode escolher no inspetor. Nodes de propriedade com o mesmo nome são o mesmo valor.
+
+@[info.property_texture]
+Uma textura que cada material deste grafo pode escolher no inspetor. Ligue-a a Ler textura ou Mapa de normais para a ler.
+
+@[info.math_add]
+A + B. Clareia uma cor, sobe um valor ou junta dois efeitos.
+
+@[info.math_subtract]
+A − B. Escurece, ou dá a diferença entre dois valores.
+
+@[info.math_multiply]
+A × B. Escala um valor, tinge uma cor com outra, ou serve de máscara: multiplicar por 0 apaga, por 1 mantém.
+
+@[info.math_divide]
+A ÷ B. Dividir por 0 não dá um valor que sirva: mantenha B longe de 0.
+
+@[info.math_one_minus]
+1 − X: transforma 0 em 1 e 1 em 0. Inverte uma máscara ou uma imagem a preto e branco.
+
+@[info.math_power]
+X elevado a B. Acima de 1 aumenta os escuros e afina as partes claras; abaixo de 1 o contrário. Um X abaixo de 0 conta como 0.
+
+@[info.math_abs]
+O valor sem sinal: −0,5 passa a 0,5. Com Seno dá saltos em vez de ondas.
+
+@[info.math_fract]
+A parte depois da vírgula: 2,75 dá 0,75. Repete-se de 0 a 1, por isso faz riscas e ciclos.
+
+@[info.math_sine]
+O seno de X, uma onda suave entre −1 e 1 que se repete a cada 6,28 (2π). Com o Tempo pulsa; use Remapear para a levar a 0 a 1.
+
+@[info.math_saturate]
+Mantém o valor entre 0 e 1, para uma cor ou máscara nunca passar do preto ou do branco.
+
+@[info.math_min]
+O menor de A e B. Põe um teto num valor.
+
+@[info.math_max]
+O maior de A e B. Põe um chão num valor.
+
+@[info.math_lerp]
+Mistura de A para B segundo T: 0 dá A, 1 dá B, 0,5 metade de cada. Mistura duas cores ou texturas através de uma máscara.
+
+@[info.math_clamp]
+Mantém X entre Mín. e Máx.
+
+@[info.math_smoothstep]
+0 abaixo do Limiar 0, 1 acima do Limiar 1, e uma curva suave entre elas. Transforma uma rampa numa borda suave; limiares próximos dão uma borda nítida.
+
+@[info.math_remap]
+Passa X de um intervalo para outro: a Entrada mín. passa a ser a Saída mín., e a Entrada máx. a Saída máx. (por exemplo, −1..1 de um Seno para 0..1).
+
+@[info.math_dot]
+O produto escalar de A e B. Para duas direções de comprimento 1 é 1 quando apontam para o mesmo lado, 0 em ângulo reto e −1 quando opostas.
+
+@[info.math_length]
+O comprimento de um vetor. O comprimento de UV − (0,5; 0,5) é a distância ao centro: círculos e vinhetas.
+
+@[info.math_step]
+0 onde X está abaixo do Limiar, 1 a partir dele: um corte seco. O Smoothstep dá um suave.
+
+@[info.vector_split]
+Separa um vetor ou uma cor nos seus números X, Y, Z, W (ou R, G, B, A).
+
+@[info.vector_combine]
+Junta números num vetor ou numa cor, dados como XY, XYZ e XYZW.
+
+@[info.vector_normalize]
+A mesma direção com comprimento 1. Direções que foram somadas ou escaladas precisam dele antes do Produto escalar ou da luz.
+
+@[info.texture_sample]
+Lê a cor de uma textura nas UV (as da mesh se nada estiver ligado). Dá a cor, o RGB e cada canal à parte.
+
+@[info.texture_normal_map]
+Lê um mapa de normais e curva com ele a normal da superfície, para a luz mostrar relevo que a mesh não tem. Ligue-o à Normal da saída.
+
+@[info.effect_fresnel]
+Claro nas bordas vistas pela câmara, escuro onde a superfície está virada para ela. A Potência afina a orla. Para brilhos, escudos e vidro.
+
+@[info.effect_noise]
+Um padrão aleatório suave entre 0 e 1 sobre as UV; a Escala define quantas manchas. Some vários a escalas diferentes para nuvens, rocha ou lava.
+
+@[info.effect_tiling_offset]
+UV × Repetição + Deslocamento: repete uma textura mais vezes e desliza-a.
+
+@[info.effect_panner]
+Move as UV ao longo do tempo à Velocidade (por segundo), para texturas e ruído correrem: água, lava, nuvens.
+
+@[info.effect_gradient]
+Uma cor de uma rampa de cores, segundo T de 0 a 1. Edite as cores no painel, misturadas suavemente ou em degraus. Lava, fogo, faixas por altura.
+
+@[info.output_surface]
+O que o grafo desenha: a cor, o alfa e o brilho próprio e, com luz, como a luz lhe cai (normal, rugosidade, metálico…). Os píxeis com menos alfa do que o Corte de alfa não são desenhados. Ligar a Cor iluminada ilumina-o à sua maneira (os nós de Luz), em vez da iluminação do motor. O Desvio dos vértices move cada vértice por uma distância no mundo (vento, ondas, bandeiras): o que o alimenta corre por vértice; as sombras continuam a usar a malha como está.
+
+@[category.scene]
+Cena
+
+@[node.scene_camera]
+Câmara
+
+@[node.scene_object]
+Objeto
+
+@[node.scene_screen]
+Posição no ecrã
+
+@[node.scene_main_light]
+Luz principal
+
+@[node.scene_ambient_light]
+Luz ambiente
+
+@[port.distance]
+Distância
+
+@[port.forward]
+Frente
+
+@[port.random]
+Aleatório
+
+@[port.aspect]
+Proporção
+
+@[port.direction]
+Direção
+
+@[port.color]
+Cor
+
+@[port.facing]
+Virado
+
+@[info.scene_camera]
+A câmara que desenha o píxel: onde está, a que distância o píxel está dela (em metros) e para onde olha. Desvaneça coisas com a distância, ou mostre-as só de perto.
+
+@[info.scene_object]
+O objeto desenhado: a origem e a escala no mundo, e um número aleatório de 0 a 1 que é o mesmo para um objeto enquanto ele não se mexe. Cópias de um material podem ficar cada uma um pouco diferente.
+
+@[info.scene_screen]
+Onde o píxel está no ecrã, 0,0 em baixo à esquerda e 1,1 em cima à direita, e a largura do ecrã a dividir pela altura. Para padrões que ficam no ecrã: linhas de varrimento, pontilhado, hologramas.
+
+@[info.scene_main_light]
+O sol ou a primeira luz direcional da cena: a direção para ela, a cor e a força, e Virado, de 0 onde a superfície está de costas para ela a 1 onde está de frente. Corte o Virado com Degrau ou um Gradiente para luz de desenho animado.
+
+@[info.scene_ambient_light]
+A luz que vem de todo o lado (a luz ambiente da cena e a do céu) numa superfície virada para a Normal. Com a Luz principal deixa um grafo sem luz iluminar-se a si próprio.
+
+@[category.user]
+Nós do projeto
+
+@[node.user]
+Nó do projeto
+
+@[port.user]
+Porta
+
+@[error.user_node_invalid]
+O nó "{name}" tem problemas: abra o ficheiro dele para os corrigir.
+
+@[user_error.no_name]
+Dê um nome ao nó.
+
+@[user_error.no_outputs]
+Acrescente pelo menos uma saída.
+
+@[user_error.bad_id]
+"{id}" não é um nome de GLSL: use letras, algarismos e _, sem começar por um algarismo, no máximo 32 caracteres.
+
+@[user_error.duplicate_id]
+Há duas portas chamadas "{id}".
+
+@[user_error.reserved_id]
+"{id}" é uma palavra do GLSL ou do grafo: escolha outro nome.
+
+@[user_error.texture_output]
+A saída "{id}" não pode ser uma textura.
+
+@[label.description]
+Descrição
+
+@[placeholder.node_description]
+O que o nó faz, mostrado quando é selecionado.
+
+@[title.inputs]
+Entradas
+
+@[title.outputs]
+Saídas
+
+@[label.port_id]
+Nome no código
+
+@[title.port_id]
+O nome que o código usa para esta porta.
+
+@[label.port_name]
+Rótulo
+
+@[label.port_type]
+Tipo
+
+@[title.move_up]
+Subir
+
+@[title.remove_port]
+Remover
+
+@[label.when_unlinked]
+Valor quando nada está ligado
+
+@[option.own_value]
+Este valor
+
+@[option.mesh_uv]
+UV da mesh
+
+@[option.mesh_position]
+Posição no mundo
+
+@[option.mesh_normal]
+Normal
+
+@[option.mesh_view_dir]
+Direção da vista
+
+@[option.mesh_time]
+Tempo
+
+@[label.default_value]
+Valor
+
+@[button.add_input]
+Entrada
+
+@[button.add_output]
+Saída
+
+@[label.show_output]
+Mostrar
+
+@[status.glsl_error_line]
+Linha {line}: {text}
+
+@[status.saved_graphs_compiled]
+Guardado; {count} grafo(s) que o usam compilado(s) de novo.
+
+@[info.user_node_hint]
+O nó compila. Guarde-o para o usar em "Adicionar nó", em Nós do projeto; os grafos que o usam são compilados de novo.
+
+@[node.scene_scene_color]
+Cor da cena
+
+@[node.scene_scene_depth]
+Profundidade da cena
+
+@[node.scene_depth_fade]
+Esbater na profundidade
+
+@[port.thickness]
+Espessura
+
+@[port.fade]
+Esbatido
+
+@[info.scene_scene_color]
+A cor já desenhada atrás do píxel. Some um pequeno desvio às UV (de um mapa de normais ou de ruído) para entortar o que se vê através: vidro, água, ar quente. Só em objetos transparentes (camada de desenho Transparente); a pré-visualização mostra um xadrez.
+
+@[info.scene_scene_depth]
+A que distância da câmara está o que fica atrás do píxel, e a Espessura: quanto está atrás da superfície, em metros. Só em objetos transparentes (camada de desenho Transparente).
+
+@[info.scene_depth_fade]
+0 onde a superfície toca no que está atrás dela, até 1 a Distância metros. Multiplique o alfa por ele para bordas suaves, ou use Um menos para espuma ou brilho onde a água ou um escudo tocam no chão. Só em objetos transparentes (camada de desenho Transparente).
+
+@[category.lighting]
+Luz
+
+@[node.lighting_lighting]
+Iluminação
+
+@[node.lighting_shadow]
+Sombra
+
+@[node.lighting_local_lights]
+Luzes pontuais
+
+@[port.light]
+Luz
+
+@[port.ambient]
+Ambiente
+
+@[port.amount]
+Quantidade
+
+@[port.shadow]
+Sombra
+
+@[port.lit_color]
+Cor iluminada
+
+@[error.lit_only]
+Este nó lê as luzes, que só os grafos iluminados têm: mude o modo da saída para Iluminado.
+
+@[info.lighting_lighting]
+A luz que chega a uma superfície virada para a Normal: Luz de todas as luzes da cena (com sombras), Ambiente de todo o lado, e Quantidade, o brilho da Luz (de 0 a cerca de 1). Para um estilo cartoon passe a Quantidade por um Degrau ou um Gradiente, multiplique a cor por ela e ligue o resultado à Cor iluminada da saída. Só em grafos iluminados.
+
+@[info.lighting_shadow]
+Quanto a luz principal está tapada aqui: 0 à luz, 1 em sombra total (de objetos ou nuvens). Pinte as sombras com uma cor sua com Interpolar. Só em grafos iluminados; a pré-visualização não tem sombras.
+
+@[info.lighting_local_lights]
+A luz só das luzes pontuais e focos próximos, numa superfície virada para a Normal: para brilhos que respondem a tochas e candeeiros. Só em grafos iluminados; a pré-visualização tem uma luz quente à esquerda.
+
+@[node.global_float]
+Número global
+
+@[node.global_vec3]
+Vetor 3 global
+
+@[node.global_color]
+Cor global
+
+@[setting.global_name]
+Nome no jogo
+
+@[error.global_without_name]
+Dê a este valor global o nome com que o jogo o define.
+
+@[error.global_conflict]
+Outro valor global chamado {name} tem outro tipo.
+
+@[info.global_float]
+Um número que o jogo define uma vez para todos os grafos que o leem: ShaderGlobals.set('nome', 0.5) num script. Até lá o grafo usa o valor por omissão. Para o nível da água, o quão molhado está o mundo, a força de uma tempestade.
+
+@[info.global_vec3]
+Três números que o jogo define uma vez para todos os grafos que os leem: ShaderGlobals.set('nome', [x, y, z]) num script. Até lá o grafo usa o valor por omissão. Para a posição do jogador (erva que se dobra à sua volta), a direção do vento.
+
+@[info.global_color]
+Uma cor que o jogo define uma vez para todos os grafos que a leem: ShaderGlobals.set('nome', [r, g, b, a]) num script, cada um de 0 a 1. Até lá o grafo usa o valor por omissão. Para uma tinta do mundo, a cor de uma magia no ar.
+
+@[port.vertex_offset]
+Desvio dos vértices
+
+@[error.pixel_only]
+Este nó funciona por píxel (a cena, as luzes, o ecrã): não pode mover os vértices.
+
+@[node.math_cosine]
+Cosseno
+
+@[node.math_exp]
+Exponencial
+
+@[node.math_floor]
+Arredondar para baixo
+
+@[node.math_sign]
+Sinal
+
+@[node.math_negate]
+Simétrico
+
+@[node.vector_reflect]
+Refletir
+
+@[node.vector_cross]
+Produto vetorial
+
+@[node.vector_rotate_2d]
+Rodar 2D
+
+@[node.effect_random]
+Aleatório
+
+@[node.effect_slope_noise]
+Ruído com inclinação
+
+@[node.effect_cells]
+Células
+
+@[node.scene_front_face]
+Face da frente
+
+@[node.scene_scene_reflection]
+Reflexo da cena
+
+@[node.scene_environment]
+Ambiente
+
+@[node.scene_fog]
+Nevoeiro
+
+@[node.lighting_highlight]
+Brilho
+
+@[port.angle]
+Ângulo
+
+@[port.center]
+Centro
+
+@[port.seed]
+Semente
+
+@[port.slope]
+Inclinação
+
+@[port.phase]
+Fase
+
+@[port.cell]
+Célula
+
+@[port.front]
+Frente
+
+@[port.found]
+Encontrado
+
+@[port.blur]
+Desfoque
+
+@[port.sharpness]
+Nitidez
+
+@[setting.fog]
+Nevoeiro
+
+@[option.fog_on]
+Nevoeiro da cena
+
+@[option.fog_off]
+Nenhum (usar o nó Nevoeiro)
+
+@[info.math_cosine]
+O cosseno de X: a mesma onda do Seno, um quarto de volta depois. Seno e Cosseno do mesmo ângulo dão um ponto numa circunferência, ou uma direção.
+
+@[info.math_exp]
+e elevado a X. exp(−X × k) desce suavemente de 1 para 0: como a luz se perde em água funda ou nevoeiro espesso.
+
+@[info.math_floor]
+X arredondado para baixo a um número inteiro: degraus, grelhas e células (Arredondar para baixo de UV × 10 dá o mesmo valor em cada quadrado).
+
+@[info.math_sign]
+−1 onde X é menor que 0, 1 onde é maior, 0 em 0.
+
+@[info.math_negate]
+−X: o mesmo valor no sentido contrário.
+
+@[info.vector_reflect]
+Uma direção refletida por uma superfície virada para Normal. Sem nada ligado é a vista espelhada pela superfície: de onde vem o reflexo de um espelho. Ligue-a a Ambiente ou Reflexo da cena.
+
+@[info.vector_cross]
+Uma direção em ângulo reto com A e com B (o seu comprimento é a área que abrangem). De uma normal e de uma tangente dá o terceiro eixo.
+
+@[info.vector_rotate_2d]
+Roda um ponto 2D em volta do Centro pelo Ângulo (radianos, 6,28 uma volta inteira). Rode as UV de um ruído de várias maneiras e some-as para não se ver a grelha.
+
+@[info.effect_random]
+Um número aleatório entre 0 e 1 para cada Semente: a mesma Semente dá sempre o mesmo número. Arredonde as UV para baixo primeiro para ter um valor por quadrado.
+
+@[info.effect_slope_noise]
+Ruído suave entre 0 e 1, com a sua Inclinação em X e em Y. Use a inclinação para dobrar uma normal (ondulação na água) sem ler o ruído três vezes.
+
+@[info.effect_cells]
+Células em volta de pontos espalhados: Distância é 0 num ponto e cresce para as bordas, Célula é um valor aleatório de cada célula. Fase faz os pontos oscilar (ligue o Tempo). Para bolhas de espuma, escamas, fendas e pedras.
+
+@[info.scene_front_face]
+1 onde o píxel mostra a frente da malha, 0 onde mostra as costas. Ponha as faces do renderer sem nenhuma escondida para ver as costas: a água vista de baixo, o interior de uma folha.
+
+@[info.scene_scene_reflection]
+O que a cena desenhada até agora mostra na Direção a partir do píxel, procurado no ecrã (a vista espelhada pela superfície se nada estiver ligado). Encontrado diz quão certo é, 0 onde nada há: interpole de Ambiente para Cor por Encontrado. Só em objetos transparentes; a opção de reflexos da qualidade desliga-o. A pré-visualização não tem cena, por isso não encontra nada.
+
+@[info.scene_environment]
+O céu (ou a sonda de reflexos mais próxima) na Direção, a vista espelhada pela superfície se nada estiver ligado. Desfoque vai de 0 (nítido) a 1 (só as cores): desfoque mais ao longe, onde as ondas viram para todos os lados. Só em grafos iluminados.
+
+@[info.scene_fog]
+Cor com o nevoeiro da cena por cima, à distância a que o píxel está. Com o nevoeiro da saída a nenhum é o grafo que decide o que leva nevoeiro: a água, mas não o fundo visto através dela, que já tem o seu. Só em grafos iluminados.
+
+@[info.lighting_highlight]
+O brilho nítido de cada luz direcional numa superfície virada para Normal, visto da câmara. Quanto maior a Nitidez, mais pequeno o ponto: cerca de 800 para reflexos do sol na água. Não tem sombras: multiplique-o por Um menos Sombra. Só em grafos iluminados.
+@[error.missing_user_node]
+O ficheiro deste nó não está no projeto: foi apagado, ou o grafo veio de outro projeto. Apague o nó, ou volte a adicionar o ficheiro .shadernode.
+
+@[category.subgraph]
+Subgrafo
+
+@[node.subgraph_input]
+Entrada do subgrafo
+
+@[node.subgraph_output]
+Saída do subgrafo
+
+@[port.default]
+Predefinido
+
+@[setting.port_name]
+Nome
+
+@[setting.value_type]
+Tipo
+
+@[option.value_type_1]
+Número
+
+@[option.value_type_2]
+Vetor 2
+
+@[option.value_type_3]
+Vetor 3
+
+@[option.value_type_4]
+Vetor 4
+
+@[label.subgraph_name]
+Nome
+
+@[label.subgraph_description]
+Descrição
+
+@[error.subgraph_in_itself]
+Este subgrafo está dentro de si próprio, através deste nó: nunca acabaria.
+
+@[error.subgraph_invalid]
+Este subgrafo não compila: abra o seu ficheiro para ver porquê.
+
+@[error.subgraph_no_outputs]
+Um subgrafo precisa de pelo menos uma Saída do subgrafo: é o que o nó dá.
+
+@[info.subgraph_input]
+Um valor que o nó feito por este subgrafo recebe: uma das suas entradas, com o nome e o tipo dados aqui, pela ordem em que as entradas estão de cima para baixo. Quando nada lhe está ligado num grafo é o Predefinido, que pode ser um número ou uma ligação (as UV, o tempo...).
+
+@[info.subgraph_output]
+Um valor que o nó feito por este subgrafo devolve: uma das suas saídas, com o nome e o tipo dados aqui, pela ordem em que estão de cima para baixo. A pré-visualização mostra a de cima.
+
+@[setting.vertex_reach]
+Alcance dos vértices (m)
+
+@[category.utility]
+Utilitários
+
+@[node.preview]
+Pré-visualização
+
+@[info.preview]
+Mostra o que lhe chega numa pequena forma por baixo das portas, como a pré-visualização do grafo inteiro, e passa-o sem mudanças: ponha-o em qualquer ponto de uma cadeia para ver um passo. A seta no título recolhe a imagem.
+
+@[setting.preview_shape]
+Forma
+
+@[status.preview_node_empty]
+Ligue um valor para o ver.
+
+@[button.show_preview]
+Mostrar a pré-visualização
+
+@[button.hide_preview]
+Esconder a pré-visualização

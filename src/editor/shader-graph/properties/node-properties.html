@@ -1,6 +1,9 @@
 @if (node(); as n) {
   @if (def(); as d) {
-    <h3 class="title">{{ tr(d.labelKey) }}</h3>
+    <h3 class="title">{{ label(d) }}</h3>
+    @if (description(d); as text) {
+      <p class="description">{{ text }}</p>
+    }
     @for (s of settings(); track s.id) {
       <label class="field">
         <span>{{ tr(s.labelKey) }}</span>
@@ -50,7 +53,7 @@
     }
     @for (f of inputs(); track f.port.id) {
       <label class="field">
-        <span>{{ tr(f.port.labelKey) }}</span>
+        <span>{{ portName(f.port) }}</span>
         <span class="numbers">
           @if (f.dynamic) {
             <select class="size" [attr.aria-label]="tr('label.value_size')" (change)="setSize(f, $any($event.target).value)">

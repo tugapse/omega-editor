@@ -12,13 +12,24 @@
   <button type="button" (click)="addNode()" [attr.title]="tr('title.add_node')"><i class="fa-solid fa-plus"></i>{{ tr('button.add_node') }}</button>
   <button type="button" (click)="frame()" [attr.title]="tr('title.frame')" [attr.aria-label]="tr('title.frame')"><i class="fa-solid fa-expand"></i></button>
   <span class="sep"></span>
-  <label class="mode">
-    <span>{{ tr('setting.mode') }}</span>
-    <select (change)="setMode($any($event.target).value)">
-      <option value="lit" [selected]="mode() === 'lit'">{{ tr('option.lit') }}</option>
-      <option value="unlit" [selected]="mode() === 'unlit'">{{ tr('option.unlit') }}</option>
-    </select>
-  </label>
+  @if (kind() === 'subgraph') {
+    <label class="mode">
+      <span>{{ tr('label.subgraph_name') }}</span>
+      <input type="text" [value]="subgraphName()" (input)="setSubgraphText('name', $any($event.target).value)" />
+    </label>
+    <label class="mode description">
+      <span>{{ tr('label.subgraph_description') }}</span>
+      <input type="text" [value]="subgraphDescription()" (input)="setSubgraphText('description', $any($event.target).value)" />
+    </label>
+  } @else {
+    <label class="mode">
+      <span>{{ tr('setting.mode') }}</span>
+      <select (change)="setMode($any($event.target).value)">
+        <option value="lit" [selected]="mode() === 'lit'">{{ tr('option.lit') }}</option>
+        <option value="unlit" [selected]="mode() === 'unlit'">{{ tr('option.unlit') }}</option>
+      </select>
+    </label>
+  }
   <span class="grow"></span>
   @if (notice(); as n) {
     <span class="notice">{{ n }}</span>
