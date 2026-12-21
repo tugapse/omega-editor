@@ -13,6 +13,7 @@ import { FileDownloadService } from 'src/shared/file-download.service';
 import { PropDefaults } from '@editor/props/prop-defaults';
 import { PropDocumentFile } from '@editor/props/prop-document-file';
 import { ShaderGraphDocumentFile } from '@editor/shader-graph/document/shader-graph-document-file';
+import { UserNodeFile } from '@editor/shader-graph/user-nodes/user-node-file';
 import { defaultShaderGraph } from '@editor/shader-graph/document/default-graph';
 import { AppUrl } from 'src/app/app-url';
 import { ScriptTemplates } from 'src/code-editor/script-templates';
@@ -738,6 +739,29 @@ export class AssetsExplorerService {
       this.editorState.openProp(created.id, created.virtualPath);
     } catch (err) {
       this.fail(err, tr('error.create_asset_failed', { name: file.name }));
+    }
+  }
+
+  /**
+   * Creates a node for shader graphs, written by the user (in the current folder, or Shaders/ at the root).
+   * @returns The file made, for the caller to open; null when it failed.
+   */
+  async newShaderNode(): Promise<{ id: string; path: string } | null> {
+    const id = this.projectId();
+    if (!id) return null;
+    const folder = this.currentFolder() || AssetKinds.ofType('shadernode').folder || '';
+    const name = AssetPaths.free(`${tr('list.new_shader_node')}.shadernode`, this.namesIn(folder));
+    const node = UserNodeFile.starter(name.replace(/\.shadernode$/i, ''));
+    const file = new File([UserNodeFile.write(node)], name, { type: 'application/json' });
+    try {
+      const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'shadernode', 'rename'));
+      if (this.currentFolder() !== folder) this.navigate(folder);
+      await this.refresh();
+      this.select(created.id);
+      return { id: created.id, path: created.virtualPath };
+    } catch (err) {
+      this.fail(err, tr('error.create_asset_failed', { name: file.name }));
+      return null;
     }
   }
 

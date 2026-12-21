@@ -5,7 +5,7 @@
 import { NodeValue, PortType } from '../model/graph-types';
 
 /** Where a node is listed in the palette. */
-export type NodeCategory = 'input' | 'scene' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'output';
+export type NodeCategory = 'input' | 'scene' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'output';
 
 /** A port's type: fixed, or 'dynamic' (as wide as the widest dynamic input). */
 export type PortDefType = PortType | 'dynamic';
@@ -15,6 +15,8 @@ export interface PortDef {
   id: string;
   /** Key of its label (shader_graph catalog). */
   labelKey: string;
+  /** Its label as it is, for ports the user named (used instead of the key). */
+  label?: string;
   type: PortDefType;
   /** Inputs: the value used when nothing is linked (editable on the node). */
   default?: number[];
@@ -79,6 +81,10 @@ export interface NodeDef {
   type: string;
   category: NodeCategory;
   labelKey: string;
+  /** Its name as it is, for nodes the user made (used instead of the key). */
+  label?: string;
+  /** Its description as it is, for nodes the user made. */
+  description?: string;
   inputs: readonly PortDef[];
   outputs: readonly PortDef[];
   settings?: readonly SettingDef[];

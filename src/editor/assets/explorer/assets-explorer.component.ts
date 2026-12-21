@@ -17,6 +17,7 @@ import { EngineQualityService } from '@editor/quality/engine-quality.service';
 import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
 import { WindowService } from '@editor/shell/window/window.service';
 import { ShaderGraphWindow } from '@editor/shader-graph/window/shader-graph-window';
+import { UserNodeWindow } from '@editor/shader-graph/user-nodes/window/user-node-window';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { PropCategory } from '@editor/props/prop-types';
 import { AssetContextMenuComponent, MenuAction } from './components/asset-context-menu/asset-context-menu';
@@ -282,12 +283,21 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'shadergraph':
         this.openShaderGraph({ id: entry.id, path: entry.path });
         return;
+      case 'shadernode':
+        this.openShaderNode({ id: entry.id, path: entry.path });
+        return;
     }
     if (AssetPlacementService.isPlaceable(entry)) {
       await this.placeInScene(entry);
       return;
     }
     await this.svc.download(entry);
+  }
+
+  /** Opens a node written by the user in its window. */
+  openShaderNode(file: { id: string; path: string }): void {
+    const project = this.svc.projectId();
+    if (project) UserNodeWindow.open(this.windows, project, file);
   }
 
   /** Opens a shader graph in its window. */
@@ -699,6 +709,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'prop': return tr('menu.open_in_prop_creator');
       case 'quality': return tr('menu.open_quality_profiles');
       case 'shadergraph': return tr('menu.open_shader_graph');
+      case 'shadernode': return tr('menu.open_shader_node');
     }
     if (AssetPlacementService.isPlaceable(entry)) return tr('menu.add_to_scene');
     return tr('menu.download');
@@ -837,7 +848,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | 'material' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | 'shadernode' | 'material' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
@@ -847,6 +858,10 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (kind === 'shadergraph') {
       const created = await this.svc.newShaderGraph();
       if (created) this.openShaderGraph(created);
+    }
+    if (kind === 'shadernode') {
+      const created = await this.svc.newShaderNode();
+      if (created) this.openShaderNode(created);
     }
     if (kind === 'material') await this.newMaterial();
   }
