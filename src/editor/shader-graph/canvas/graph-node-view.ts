@@ -1,3 +1,4 @@
+import { nodeLabel, portLabel } from '../nodes/node-description';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { GraphNode, PortType } from '../model/graph-types';
 import { NodeRegistry } from '../nodes/node-registry';
@@ -70,7 +71,7 @@ export class GraphNodeView {
     const def = this.def();
     if (!def) return tr('node.unknown', { type: this.node().type });
     const name = def.category === 'property' ? String(this.node().values['name'] ?? '').trim() : '';
-    return name ? `${tr(def.labelKey)}: ${name}` : tr(def.labelKey);
+    return name ? `${nodeLabel(def)}: ${name}` : nodeLabel(def);
   });
 
   protected readonly inputs = computed<PortView[]>(() => {
@@ -88,7 +89,7 @@ export class GraphNodeView {
     const hint = side === 'in' && !linked && !port.implicit && port.type !== 'texture'
       ? formatValue(Array.isArray(own) ? own : port.default ?? [])
       : '';
-    return { id: port.id, label: tr(port.labelKey), color: PORT_COLORS[type], linked, hint };
+    return { id: port.id, label: portLabel(port), color: PORT_COLORS[type], linked, hint };
   }
 
   protected press(event: PointerEvent, port: string, side: 'in' | 'out'): void {

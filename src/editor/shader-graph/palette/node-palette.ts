@@ -1,4 +1,4 @@
-import { descriptionKey } from '../nodes/node-description';
+import { nodeDescription, nodeLabel } from '../nodes/node-description';
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { Place, placeInside } from './palette-place';
 import { NodeRegistry, NODE_CATEGORIES } from '../nodes/node-registry';
@@ -53,7 +53,7 @@ export class NodePalette implements AfterViewInit, OnDestroy {
     for (const category of NODE_CATEGORIES) {
       const nodes = NodeRegistry.inCategory(category)
         .filter((d) => !this.unavailable().has(d.type))
-        .map((def) => ({ kind: 'node' as const, def, label: tr(def.labelKey), hint: tr(descriptionKey(def)) }))
+        .map((def) => ({ kind: 'node' as const, def, label: nodeLabel(def), hint: nodeDescription(def) }))
         .filter((r) => !q || r.label.toLowerCase().includes(q) || r.def.type.includes(q));
       if (!nodes.length) continue;
       if (!q) rows.push({ kind: 'category', label: tr(`category.${category}`) });

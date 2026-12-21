@@ -31,12 +31,16 @@ export function outputNodeOf(graph: ShaderGraph): GraphNode | undefined {
   return outputs.length === 1 ? outputs[0] : undefined;
 }
 
+/** Finds a kind of node by its type. */
+export type NodeLookup = (type: string) => NodeDef | undefined;
+
 /**
  * Compiles a graph.
  * @param graph The graph.
+ * @param lookup Where kinds of nodes are found: the registry, or one that also knows a node being edited.
  * @returns The compiled graph, or the problems that stopped it.
  */
-export function compileShaderGraph(graph: ShaderGraph): CompileResult {
+export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (type) => NodeRegistry.get(type)): CompileResult {
   const problems: CompileProblem[] = [];
   const portTypes = new Map<string, PortType>();
   const outputs = graph.nodes.filter((n) => n.type === OUTPUT_NODE.type);
@@ -56,7 +60,7 @@ export function compileShaderGraph(graph: ShaderGraph): CompileResult {
   const used = usedOutputs(graph);
 
   for (const node of order) {
-    const def = NodeRegistry.get(node.type);
+    const def = lookup(node.type);
     if (!def) {
       problems.push({ nodeId: node.id, code: 'unknown_node', args: { type: node.type } });
       continue;

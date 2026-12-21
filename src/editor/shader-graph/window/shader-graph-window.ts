@@ -11,6 +11,7 @@ import { NodeProperties, TextureOption } from '../properties/node-properties';
 import { GraphPreview } from '../preview/graph-preview';
 import { PreviewImageLoader } from '../preview/graph-preview-renderer';
 import { tr } from '../shader-graph.i18n';
+import { UserNodesService } from '../user-nodes/user-nodes.service';
 
 type Status = 'loading' | 'ready' | 'saving' | 'failed';
 
@@ -33,6 +34,7 @@ export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
   protected readonly state = inject(ShaderGraphState);
   private readonly files = inject(ShaderGraphFilesService);
   private readonly thumbnails = inject(ShaderGraphThumbnails);
+  private readonly userNodes = inject(UserNodesService);
   private readonly editor = inject(EditorService);
 
   readonly projectId = input.required<string>();
@@ -81,6 +83,8 @@ export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
 
   private async load(): Promise<void> {
     try {
+      // The project's own nodes first: the graph's links to their ports are checked as it is read.
+      await this.userNodes.load(this.projectId(), true);
       this.state.load(await this.files.load(this.projectId(), this.file()));
       this.status.set('ready');
       requestAnimationFrame(() => this.canvas()?.frame());

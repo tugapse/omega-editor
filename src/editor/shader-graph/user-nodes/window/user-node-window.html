@@ -1,0 +1,71 @@
+<div class="toolbar">
+  <button type="button" (click)="save()" [disabled]="status() !== 'ready'" [attr.title]="tr('title.save_shortcut')">
+    <i class="fa-solid fa-floppy-disk"></i>{{ tr('button.save') }}@if (dirty()) {<span class="dot"></span>}
+  </button>
+  <span class="grow"></span>
+  @if (notice(); as n) {
+    <span class="notice">{{ n }}</span>
+  } @else if (problems().length) {
+    <span class="problems">{{ tr('status.problems', { count: problems().length }) }}</span>
+  } @else if (status() === 'ready') {
+    <span class="ok">{{ tr('status.compiles') }}</span>
+  }
+</div>
+@switch (status()) {
+  @case ('loading') {
+    <p class="message">{{ tr('status.loading') }}</p>
+  }
+  @case ('failed') {
+    <p class="message error">{{ tr('error.load_failed', { path: file().path }) }}</p>
+  }
+  @default {
+    @if (node(); as n) {
+      <div class="body">
+        <div class="form">
+          <label class="field">
+            <span>{{ tr('setting.name') }}</span>
+            <input type="text" [value]="n.name" (input)="edit({ name: $any($event.target).value })" />
+          </label>
+          <label class="field">
+            <span>{{ tr('label.description') }}</span>
+            <textarea rows="3" [value]="n.description" [placeholder]="tr('placeholder.node_description')"
+              (input)="edit({ description: $any($event.target).value })"></textarea>
+          </label>
+          <h4>{{ tr('title.inputs') }}</h4>
+          <editor-user-node-ports [ports]="n.inputs" [inputs]="true" (changed)="setPorts('inputs', $event)"></editor-user-node-ports>
+          <h4>{{ tr('title.outputs') }}</h4>
+          <editor-user-node-ports [ports]="n.outputs" (changed)="setPorts('outputs', $event)"></editor-user-node-ports>
+        </div>
+        <div class="code">
+          <code class="signature">{{ signature() }}</code>
+          <editor-glsl-editor class="editor" [path]="'ShaderNodes/' + file().id + '.frag'" [text]="n.glsl"
+            [errors]="trial()?.errors ?? []" (changed)="edit({ glsl: $event })" (save)="save()"></editor-glsl-editor>
+          <code class="signature">{{ '}' }}</code>
+        </div>
+        <div class="side">
+          <editor-graph-preview class="preview" [compiled]="trial()?.compiled ?? null" [loadImage]="loadImage"></editor-graph-preview>
+          @if (n.outputs.length > 1) {
+            <label class="field">
+              <span>{{ tr('label.show_output') }}</span>
+              <select (change)="shown.set($any($event.target).value)">
+                @for (o of n.outputs; track o.id) {
+                  <option [value]="o.id" [selected]="o.id === output()">{{ o.name || o.id }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (problems().length) {
+            <h4>{{ tr('title.problems') }}</h4>
+            <ul class="problem-list">
+              @for (p of problems(); track $index) {
+                <li>{{ p }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="hint">{{ tr('info.user_node_hint') }}</p>
+          }
+        </div>
+      </div>
+    }
+  }
+}
