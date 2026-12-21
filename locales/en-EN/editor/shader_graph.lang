@@ -546,3 +546,138 @@ Group name
 
 @[title.group_header]
 Drag to move the group; double click to rename it
+
+@[info.input_uv]
+The surface's texture coordinates (UV), 0 to 1 across the mesh. Feed them to textures, noise or gradients, or change them first with Tiling and offset or Panner.
+
+@[info.input_time]
+The time in seconds since the game started. Use it to animate: with Sine for something that pulses, with Panner for something that flows.
+
+@[info.input_position]
+Where the pixel is in the world (X, Y, Z in metres). Useful for effects that stay in place as the object moves, such as bands by height.
+
+@[info.input_normal]
+The direction the surface faces at this pixel, in the world (a vector of length 1). Up is (0, 1, 0): take Y with Split to colour what faces the sky.
+
+@[info.input_view_dir]
+The direction from the pixel towards the camera (length 1). With the normal and Dot product it tells whether the surface is seen face on or at a grazing angle.
+
+@[info.constant_float]
+A fixed number, typed on the node. A material cannot change it: for that, use a Number property.
+
+@[info.constant_vec2]
+Two fixed numbers (X, Y), for example a tiling or a direction for UVs. A material cannot change them.
+
+@[info.constant_vec3]
+Three fixed numbers (X, Y, Z): a position, a direction or a colour without alpha. A material cannot change them.
+
+@[info.constant_color]
+A fixed colour with alpha, picked on the node. A material cannot change it: for that, use a Color property.
+
+@[info.property_float]
+A number every material of this graph can set in the inspector. Give it a name; the default is used until a material changes it.
+
+@[info.property_vec2]
+Two numbers every material of this graph can set in the inspector, under the name you give it.
+
+@[info.property_vec3]
+Three numbers every material of this graph can set in the inspector, under the name you give it.
+
+@[info.property_vec4]
+Four numbers every material of this graph can set in the inspector, under the name you give it.
+
+@[info.property_color]
+A colour every material of this graph can pick in the inspector. Property nodes with the same name are the same value.
+
+@[info.property_texture]
+A texture every material of this graph can choose in the inspector. Connect it to Sample texture or Normal map to read it.
+
+@[info.math_add]
+A + B. Brightens a colour, moves a value up or puts two effects together.
+
+@[info.math_subtract]
+A − B. Darkens, or gives the difference between two values.
+
+@[info.math_multiply]
+A × B. Scales a value, tints a colour by another, or masks: multiplying by 0 removes, by 1 keeps.
+
+@[info.math_divide]
+A ÷ B. Dividing by 0 gives no usable value: keep B away from 0.
+
+@[info.math_one_minus]
+1 − X: turns 0 into 1 and 1 into 0. Inverts a mask or a black and white picture.
+
+@[info.math_power]
+X raised to B. Above 1 it makes the darks bigger and the bright parts thinner; below 1 the opposite. X under 0 counts as 0.
+
+@[info.math_abs]
+The value without its sign: −0.5 becomes 0.5. With Sine it gives bounces instead of waves.
+
+@[info.math_fract]
+The part after the decimal point: 2.75 gives 0.75. It repeats from 0 to 1, so it makes stripes and loops.
+
+@[info.math_sine]
+The sine of X, a smooth wave between −1 and 1 that repeats every 6.28 (2π). With Time it pulses; use Remap to bring it to 0 to 1.
+
+@[info.math_saturate]
+Keeps the value between 0 and 1, so a colour or a mask never goes past black or white.
+
+@[info.math_min]
+The smaller of A and B. Puts a ceiling on a value.
+
+@[info.math_max]
+The larger of A and B. Puts a floor under a value.
+
+@[info.math_lerp]
+Blends from A to B by T: 0 gives A, 1 gives B, 0.5 half of each. Mixes two colours or textures through a mask.
+
+@[info.math_clamp]
+Keeps X between Min and Max.
+
+@[info.math_smoothstep]
+0 below Edge 0, 1 above Edge 1, and a smooth curve between them. Turns a ramp into a soft edge; close edges give a sharp one.
+
+@[info.math_remap]
+Moves X from one range to another: In min becomes Out min and In max becomes Out max. For example −1..1 of a Sine to 0..1.
+
+@[info.math_dot]
+The dot product of A and B. For two directions of length 1 it is 1 when they point the same way, 0 at a right angle and −1 when opposite.
+
+@[info.math_length]
+How long a vector is. The length of UV − (0.5, 0.5) is the distance from the middle: circles and vignettes.
+
+@[info.math_step]
+0 where X is below Edge, 1 from Edge up: a hard cut. Smoothstep gives a soft one.
+
+@[info.vector_split]
+Takes a vector or a colour apart into its numbers X, Y, Z, W (or R, G, B, A).
+
+@[info.vector_combine]
+Puts numbers together into a vector or a colour, given as XY, XYZ and XYZW.
+
+@[info.vector_normalize]
+The same direction with length 1. Directions that were added or scaled need it before Dot product or lighting.
+
+@[info.texture_sample]
+Reads a texture's colour at the UV (the mesh's own if nothing is linked). Gives the colour, the RGB and each channel apart.
+
+@[info.texture_normal_map]
+Reads a normal map and bends the surface's normal with it, so light shows bumps that the mesh does not have. Connect it to the output's Normal.
+
+@[info.effect_fresnel]
+Bright at the edges as the camera sees them, dark where the surface faces it. Power makes the rim thinner. For glows, shields and glass.
+
+@[info.effect_noise]
+A smooth random pattern between 0 and 1 over the UV; Scale sets how many blobs. Add a few at different scales for clouds, rock or lava.
+
+@[info.effect_tiling_offset]
+UV × Tiling + Offset: repeats a texture more often and slides it.
+
+@[info.effect_panner]
+Moves the UV over time at Speed (per second), so textures and noise flow: water, lava, clouds.
+
+@[info.effect_gradient]
+A colour from a ramp of colours, by T from 0 to 1. Edit the colours in the panel, blended smoothly or in steps. Lava, fire, bands by height.
+
+@[info.output_surface]
+What the graph draws: its colour, alpha and glow and, when lit, how light falls on it (normal, roughness, metallic…). Pixels with less alpha than Alpha clip are not drawn.

@@ -5,7 +5,7 @@
     @if (row.kind === 'category') {
       <div class="category">{{ row.label }}</div>
     } @else {
-      <button type="button" class="node" [class.active]="isActive(row.def)" (click)="pick.emit(row.def.type)">{{ row.label }}</button>
+      <button type="button" class="node" [class.active]="isActive(row.def)" [title]="row.hint" (click)="pick.emit(row.def.type)">{{ row.label }}</button>
     }
   } @empty {
     <div class="empty">{{ tr('status.no_nodes_found') }}</div>
