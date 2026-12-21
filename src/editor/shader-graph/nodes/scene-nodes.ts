@@ -74,4 +74,42 @@ const AMBIENT_LIGHT: NodeDef = {
   emit: (ctx) => ({ color: `graphAmbientLight(${ctx.input('normal')})` }),
 };
 
-export const SCENE_NODES: readonly NodeDef[] = [CAMERA, OBJECT, SCREEN, MAIN_LIGHT, AMBIENT_LIGHT];
+const SCENE_UV: PortDef = { id: 'uv', labelKey: 'port.uv', type: 'vec2', implicit: 'graphSceneUv()' };
+
+/** How far behind the pixel what is drawn there is (metres), never below 0. */
+const thicknessAt = (uv: string) => `max(graphSceneDistance(${uv}) - graphPixelDistance(i.position), 0.0)`;
+
+const SCENE_COLOR: NodeDef = {
+  type: 'scene.scene_color',
+  category: 'scene',
+  labelKey: 'node.scene_scene_color',
+  readsScene: true,
+  inputs: [SCENE_UV],
+  outputs: [{ id: 'color', labelKey: 'port.color', type: 'vec3' }],
+  emit: (ctx) => ({ color: `graphSceneColor(${ctx.input('uv')})` }),
+};
+
+const SCENE_DEPTH: NodeDef = {
+  type: 'scene.scene_depth',
+  category: 'scene',
+  labelKey: 'node.scene_scene_depth',
+  readsScene: true,
+  inputs: [SCENE_UV],
+  outputs: [
+    { id: 'distance', labelKey: 'port.distance', type: 'float' },
+    { id: 'thickness', labelKey: 'port.thickness', type: 'float' },
+  ],
+  emit: (ctx) => ({ distance: `graphSceneDistance(${ctx.input('uv')})`, thickness: thicknessAt(ctx.input('uv')) }),
+};
+
+const DEPTH_FADE: NodeDef = {
+  type: 'scene.depth_fade',
+  category: 'scene',
+  labelKey: 'node.scene_depth_fade',
+  readsScene: true,
+  inputs: [{ id: 'distance', labelKey: 'port.distance', type: 'float', default: [1] }],
+  outputs: [{ id: 'fade', labelKey: 'port.fade', type: 'float' }],
+  emit: (ctx) => ({ fade: `clamp(${thicknessAt('graphSceneUv()')} / max(${ctx.input('distance')}, 0.0001), 0.0, 1.0)` }),
+};
+
+export const SCENE_NODES: readonly NodeDef[] = [CAMERA, OBJECT, SCREEN, MAIN_LIGHT, AMBIENT_LIGHT, SCENE_COLOR, SCENE_DEPTH, DEPTH_FADE];

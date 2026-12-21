@@ -58,6 +58,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
   /** Each emitted output's GLSL, by "node:port". */
   const values = new Map<string, string>();
   const used = usedOutputs(graph);
+  let readsScene = false;
 
   for (const node of order) {
     const def = lookup(node.type);
@@ -67,6 +68,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
     }
     const types = resolveInputs(node, def, links, portTypes, (p) => problems.push({ nodeId: node.id, ...p }));
     const ctx = contextFor(node, def, types, links, values, portTypes, writer, properties, (p) => problems.push({ nodeId: node.id, ...p }));
+    if (def.readsScene) readsScene = true;
     const emitted = def.emit(ctx);
     for (const port of def.outputs) {
       const type = port.type === 'dynamic' ? types.dynamicType : port.type;
@@ -91,6 +93,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
       declarations: [...properties.declarations(), ...writer.declarations()].join('\n'),
       body: writer.body(),
       properties: properties.list(),
+      ...(readsScene ? { readsScene: true } : {}),
     },
     problems,
     portTypes,

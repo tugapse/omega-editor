@@ -47,6 +47,15 @@ vec3 graphCameraForward() { return -normalize(u_cameraPosition); }
 vec3 graphMainLightDirection() { return PREVIEW_SUN; }
 vec3 graphMainLightColor() { return pow(PREVIEW_SUN_COLOR, vec3(1.0 / 2.2)); }
 vec3 graphAmbientLight(vec3 n) { return pow(previewSky(normalize(n)), vec3(1.0 / 2.2)); }
+// No scene behind the preview: a checkerboard far away, so distortion shows.
+uniform vec2 u_previewSize;
+vec2 graphSceneUv() { return gl_FragCoord.xy / u_previewSize; }
+vec3 graphSceneColor(vec2 screenUv) {
+  vec2 cell = floor(screenUv * vec2(u_aspect, 1.0) * 10.0);
+  return mod(cell.x + cell.y, 2.0) < 1.0 ? vec3(0.24) : vec3(0.42);
+}
+float graphSceneDistance(vec2 screenUv) { return 50.0; }
+float graphPixelDistance(vec3 position) { return -dot(position - u_cameraPosition, normalize(u_cameraPosition)); }
 `;
 
 /**

@@ -63,6 +63,22 @@ describe('user shader nodes', () => {
     expect(NodeRegistry.inCategory('user').map((d) => d.label)).toEqual(['Dots']);
   });
 
+  it('make the compiled graph ask for the scene behind only when a node reads it', () => {
+    const graph = (type: string, port: string): ShaderGraph => ({
+      nodes: [
+        { id: 'out', type: OUTPUT_NODE.type, x: 0, y: 0, values: {} },
+        { id: 'n', type, x: 0, y: 0, values: {} },
+      ],
+      links: [{ id: 'l', from: { node: 'n', port }, to: { node: 'out', port: 'base_color' } }],
+    });
+    expect(compileShaderGraph(graph('scene.scene_color', 'color')).compiled!.readsScene).toBe(true);
+    expect(compileShaderGraph(graph('scene.depth_fade', 'fade')).compiled!.readsScene).toBe(true);
+    expect('readsScene' in compileShaderGraph(graph('scene.camera', 'distance')).compiled!).toBe(false);
+    const glass = { ...hexNode(), glsl: 'cell = uv;\nresult = graphSceneColor(graphSceneUv()).r;' };
+    NodeRegistry.putUserNode(userNodeDef(ID, glass));
+    expect(compileShaderGraph(graph(userNodeType(ID), 'result')).compiled!.readsScene).toBe(true);
+  });
+
   it('put GLSL errors on the lines of the body', () => {
     const log = 'ERROR: 0:42: \'nope\' : undeclared identifier\nERROR: 0:7: \'x\' : syntax error\nERROR: 2 compilation errors.  No code generated.';
     expect(parseGlslLog(log, 40, 3)).toEqual([
