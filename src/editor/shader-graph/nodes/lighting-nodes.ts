@@ -51,4 +51,15 @@ const LOCAL_LIGHTS: NodeDef = {
   emit: (ctx) => ({ light: `graphLocalLight(${ctx.input('normal')})` }),
 };
 
-export const LIGHTING_NODES: readonly NodeDef[] = [LIGHTING, SHADOW, LOCAL_LIGHTS];
+/** The sharp shine of every directional light on a surface facing Normal (sun glints on water). */
+const HIGHLIGHT: NodeDef = {
+  type: 'lighting.highlight',
+  category: 'lighting',
+  labelKey: 'node.lighting_highlight',
+  litOnly: true,
+  inputs: [NORMAL_IN, { id: 'sharpness', labelKey: 'port.sharpness', type: 'float', default: [200] }],
+  outputs: [{ id: 'light', labelKey: 'port.light', type: 'vec3' }],
+  emit: (ctx) => ({ light: `graphHighlight(${ctx.input('normal')}, i.viewDir, ${ctx.input('sharpness')})` }),
+};
+
+export const LIGHTING_NODES: readonly NodeDef[] = [LIGHTING, SHADOW, LOCAL_LIGHTS, HIGHLIGHT];

@@ -36,9 +36,17 @@ export const OUTPUT_NODE: NodeDef = {
     kind: 'select',
     default: 'lit',
     options: [{ value: 'lit', labelKey: 'option.lit' }, { value: 'unlit', labelKey: 'option.unlit' }],
+  }, {
+    // Lit graphs: the scene's fog over the result, or none (the graph adds it itself, with the Fog node).
+    id: 'fog',
+    labelKey: 'setting.fog',
+    kind: 'select',
+    default: 'on',
+    options: [{ value: 'on', labelKey: 'option.fog_on' }, { value: 'off', labelKey: 'option.fog_off' }],
   }],
   emit: (ctx) => {
     const mode = String(ctx.setting('mode'));
+    if (mode === 'lit' && ctx.setting('fog') === 'off') ctx.declare('graph_no_fog', '#define GRAPH_NO_FOG');
     for (const f of OUTPUT_FIELDS) {
       if (!f.field || !ctx.linked(f.id) || (f.modes && !f.modes.includes(mode))) continue;
       ctx.line(`o.${f.field} = ${ctx.input(f.id)};`);

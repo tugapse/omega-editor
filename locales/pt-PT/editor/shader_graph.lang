@@ -934,5 +934,139 @@ Desvio dos vértices
 @[error.pixel_only]
 Este nó funciona por píxel (a cena, as luzes, o ecrã): não pode mover os vértices.
 
+@[node.math_cosine]
+Cosseno
+
+@[node.math_exp]
+Exponencial
+
+@[node.math_floor]
+Arredondar para baixo
+
+@[node.math_sign]
+Sinal
+
+@[node.math_negate]
+Simétrico
+
+@[node.vector_reflect]
+Refletir
+
+@[node.vector_cross]
+Produto vetorial
+
+@[node.vector_rotate_2d]
+Rodar 2D
+
+@[node.effect_random]
+Aleatório
+
+@[node.effect_slope_noise]
+Ruído com inclinação
+
+@[node.effect_cells]
+Células
+
+@[node.scene_front_face]
+Face da frente
+
+@[node.scene_scene_reflection]
+Reflexo da cena
+
+@[node.scene_environment]
+Ambiente
+
+@[node.scene_fog]
+Nevoeiro
+
+@[node.lighting_highlight]
+Brilho
+
+@[port.angle]
+Ângulo
+
+@[port.center]
+Centro
+
+@[port.seed]
+Semente
+
+@[port.slope]
+Inclinação
+
+@[port.phase]
+Fase
+
+@[port.cell]
+Célula
+
+@[port.front]
+Frente
+
+@[port.found]
+Encontrado
+
+@[port.blur]
+Desfoque
+
+@[port.sharpness]
+Nitidez
+
+@[setting.fog]
+Nevoeiro
+
+@[option.fog_on]
+Nevoeiro da cena
+
+@[option.fog_off]
+Nenhum (usar o nó Nevoeiro)
+
+@[info.math_cosine]
+O cosseno de X: a mesma onda do Seno, um quarto de volta depois. Seno e Cosseno do mesmo ângulo dão um ponto numa circunferência, ou uma direção.
+
+@[info.math_exp]
+e elevado a X. exp(−X × k) desce suavemente de 1 para 0: como a luz se perde em água funda ou nevoeiro espesso.
+
+@[info.math_floor]
+X arredondado para baixo a um número inteiro: degraus, grelhas e células (Arredondar para baixo de UV × 10 dá o mesmo valor em cada quadrado).
+
+@[info.math_sign]
+−1 onde X é menor que 0, 1 onde é maior, 0 em 0.
+
+@[info.math_negate]
+−X: o mesmo valor no sentido contrário.
+
+@[info.vector_reflect]
+Uma direção refletida por uma superfície virada para Normal. Sem nada ligado é a vista espelhada pela superfície: de onde vem o reflexo de um espelho. Ligue-a a Ambiente ou Reflexo da cena.
+
+@[info.vector_cross]
+Uma direção em ângulo reto com A e com B (o seu comprimento é a área que abrangem). De uma normal e de uma tangente dá o terceiro eixo.
+
+@[info.vector_rotate_2d]
+Roda um ponto 2D em volta do Centro pelo Ângulo (radianos, 6,28 uma volta inteira). Rode as UV de um ruído de várias maneiras e some-as para não se ver a grelha.
+
+@[info.effect_random]
+Um número aleatório entre 0 e 1 para cada Semente: a mesma Semente dá sempre o mesmo número. Arredonde as UV para baixo primeiro para ter um valor por quadrado.
+
+@[info.effect_slope_noise]
+Ruído suave entre 0 e 1, com a sua Inclinação em X e em Y. Use a inclinação para dobrar uma normal (ondulação na água) sem ler o ruído três vezes.
+
+@[info.effect_cells]
+Células em volta de pontos espalhados: Distância é 0 num ponto e cresce para as bordas, Célula é um valor aleatório de cada célula. Fase faz os pontos oscilar (ligue o Tempo). Para bolhas de espuma, escamas, fendas e pedras.
+
+@[info.scene_front_face]
+1 onde o píxel mostra a frente da malha, 0 onde mostra as costas. Ponha as faces do renderer sem nenhuma escondida para ver as costas: a água vista de baixo, o interior de uma folha.
+
+@[info.scene_scene_reflection]
+O que a cena desenhada até agora mostra na Direção a partir do píxel, procurado no ecrã (a vista espelhada pela superfície se nada estiver ligado). Encontrado diz quão certo é, 0 onde nada há: interpole de Ambiente para Cor por Encontrado. Só em objetos transparentes; a opção de reflexos da qualidade desliga-o. A pré-visualização não tem cena, por isso não encontra nada.
+
+@[info.scene_environment]
+O céu (ou a sonda de reflexos mais próxima) na Direção, a vista espelhada pela superfície se nada estiver ligado. Desfoque vai de 0 (nítido) a 1 (só as cores): desfoque mais ao longe, onde as ondas viram para todos os lados. Só em grafos iluminados.
+
+@[info.scene_fog]
+Cor com o nevoeiro da cena por cima, à distância a que o píxel está. Com o nevoeiro da saída a nenhum é o grafo que decide o que leva nevoeiro: a água, mas não o fundo visto através dela, que já tem o seu. Só em grafos iluminados.
+
+@[info.lighting_highlight]
+O brilho nítido de cada luz direcional numa superfície virada para Normal, visto da câmara. Quanto maior a Nitidez, mais pequeno o ponto: cerca de 800 para reflexos do sol na água. Não tem sombras: multiplique-o por Um menos Sombra. Só em grafos iluminados.
 @[error.missing_user_node]
 O ficheiro deste nó não está no projeto: foi apagado, ou o grafo veio de outro projeto. Apague o nó, ou volte a adicionar o ficheiro .shadernode.

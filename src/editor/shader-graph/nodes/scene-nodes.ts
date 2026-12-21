@@ -112,4 +112,55 @@ const DEPTH_FADE: NodeDef = {
   emit: (ctx) => ({ fade: `clamp(${thicknessAt('graphSceneUv()')} / max(${ctx.input('distance')}, 0.0001), 0.0, 1.0)` }),
 };
 
-export const SCENE_NODES: readonly NodeDef[] = [CAMERA, OBJECT, SCREEN, MAIN_LIGHT, AMBIENT_LIGHT, SCENE_COLOR, SCENE_DEPTH, DEPTH_FADE];
+/** Which side of the mesh the pixel shows: 1 its front, 0 its back (when the renderer draws both). */
+const FRONT_FACE: NodeDef = {
+  type: 'scene.front_face',
+  category: 'scene',
+  labelKey: 'node.scene_front_face',
+  inputs: [],
+  outputs: [{ id: 'front', labelKey: 'port.front', type: 'float' }],
+  emit: () => ({ front: '(gl_FrontFacing ? 1.0 : 0.0)' }),
+};
+
+/** The view mirrored from the pixel: what is drawn on the screen and a ray meets. */
+const REFLECTED_DIR: PortDef = { id: 'direction', labelKey: 'port.direction', type: 'vec3', implicit: 'reflect(-i.viewDir, i.normal)' };
+
+const SCENE_REFLECTION: NodeDef = {
+  type: 'scene.scene_reflection',
+  category: 'scene',
+  labelKey: 'node.scene_scene_reflection',
+  readsScene: true,
+  inputs: [REFLECTED_DIR],
+  outputs: [
+    { id: 'color', labelKey: 'port.color', type: 'vec3' },
+    { id: 'found', labelKey: 'port.found', type: 'float' },
+  ],
+  emit: (ctx) => {
+    const r = ctx.temp('vec4', `graphSceneReflection(i.position, normalize(${ctx.input('direction')}))`);
+    return { color: `${r}.rgb`, found: `${r}.a` };
+  },
+};
+
+const ENVIRONMENT: NodeDef = {
+  type: 'scene.environment',
+  category: 'scene',
+  labelKey: 'node.scene_environment',
+  litOnly: true,
+  inputs: [REFLECTED_DIR, { id: 'blur', labelKey: 'port.blur', type: 'float', default: [0] }],
+  outputs: [{ id: 'color', labelKey: 'port.color', type: 'vec3' }],
+  emit: (ctx) => ({ color: `graphEnvironment(i.position, normalize(${ctx.input('direction')}), ${ctx.input('blur')})` }),
+};
+
+const FOG: NodeDef = {
+  type: 'scene.fog',
+  category: 'scene',
+  labelKey: 'node.scene_fog',
+  litOnly: true,
+  inputs: [{ id: 'color', labelKey: 'port.color', type: 'vec3', default: [1, 1, 1] }],
+  outputs: [{ id: 'color', labelKey: 'port.color', type: 'vec3' }],
+  emit: (ctx) => ({ color: `graphFog(${ctx.input('color')}, i.position)` }),
+};
+
+export const SCENE_NODES: readonly NodeDef[] = [
+  CAMERA, OBJECT, SCREEN, MAIN_LIGHT, AMBIENT_LIGHT, SCENE_COLOR, SCENE_DEPTH, DEPTH_FADE, FRONT_FACE, SCENE_REFLECTION, ENVIRONMENT, FOG,
+];
