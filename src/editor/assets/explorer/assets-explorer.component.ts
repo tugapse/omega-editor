@@ -37,6 +37,7 @@ import { ScriptPaths } from 'src/code-editor/script-paths';
 import { GraphMaterial, LitMaterial, PrefabImportSettings, Prefabs } from 'omega-game-engine';
 import { MaterialFilesService } from '@editor/materials/material-files.service';
 import { ShaderGraphFilesService } from '@editor/shader-graph/files/shader-graph-files.service';
+import { ShaderGraphThumbnails } from '@editor/shader-graph/files/shader-graph-thumbnails.service';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetEntry, FileEntry, AssetPaths } from './asset-paths';
@@ -97,6 +98,7 @@ export class AssetsExplorerComponent implements OnDestroy {
 
   readonly svc = inject(AssetsExplorerService);
   readonly thumbs = inject(AssetThumbnailService);
+  private readonly graphThumbs = inject(ShaderGraphThumbnails);
   private uploads = inject(AssetsUploadTriggerService);
   private placement = inject(AssetPlacementService);
   protected readonly audioPreview = inject(AudioPreviewService);
@@ -429,6 +431,8 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (file.type === 'image') this.thumbs.request(id, file.id, file.sha256, file.size);
     else if (file.type === 'font') this.thumbs.request(id, file.id, file.sha256, file.size, false, true);
     else if (file.thumbnailAt) this.thumbs.request(id, file.id, file.thumbnailAt, 0, true);
+    // A graph without its picture yet (from a template, or saved by an older editor) gets one.
+    if (file.type === 'shadergraph' && !file.thumbnailAt) this.graphThumbs.ensure(id, { id: file.id, path: file.path });
   }
 
   // ----------------------------------------------------------------- preview

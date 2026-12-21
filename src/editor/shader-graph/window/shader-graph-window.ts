@@ -4,6 +4,7 @@ import { EditorService } from '@editor/core/editor.service';
 import { OUTPUT_NODE } from '../nodes/output-node';
 import { ShaderGraphState } from '../state/shader-graph.state';
 import { ShaderGraphFile, ShaderGraphFilesService } from '../files/shader-graph-files.service';
+import { ShaderGraphThumbnails } from '../files/shader-graph-thumbnails.service';
 import { refreshShaderGraph } from '../scene/shader-graph-scene';
 import { GraphCanvas } from '../canvas/graph-canvas';
 import { NodeProperties, TextureOption } from '../properties/node-properties';
@@ -31,6 +32,7 @@ export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
   protected readonly tr = tr;
   protected readonly state = inject(ShaderGraphState);
   private readonly files = inject(ShaderGraphFilesService);
+  private readonly thumbnails = inject(ShaderGraphThumbnails);
   private readonly editor = inject(EditorService);
 
   readonly projectId = input.required<string>();
@@ -100,6 +102,7 @@ export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
       const uri = await this.files.save(this.projectId(), this.file(), graph, compiled);
       if (this.state.graph() === graph) this.state.markSaved();
       if (uri && compiled) await refreshShaderGraph(this.editor.gl, this.editor.scene, uri, compiled);
+      if (compiled) void this.thumbnails.take(this.projectId(), this.file().id, compiled);
       this.show(compiled ? tr('status.saved') : tr('status.saved_not_compiled'));
     } catch (error) {
       console.error('[ShaderGraphWindow]', error);

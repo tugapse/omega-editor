@@ -3,9 +3,9 @@ import { FileEntry, FolderEntry, AssetEntry, FolderNode, AssetLike, SortKey, Ass
 
 /** The folders and files of the explorer. */
 export class AssetTree {
-  /** A file shown by a picture: images and fonts are drawn here, scenes and prefabs have one taken when saved. */
+  /** A file shown by a picture: images and fonts are drawn here, scenes and prefabs have one taken when saved, shader graphs get one made when they have none. */
   static hasPicture(file: FileEntry): boolean {
-    return file.type === 'image' || file.type === 'font' || !!file.thumbnailAt;
+    return file.type === 'image' || file.type === 'font' || file.type === 'shadergraph' || !!file.thumbnailAt;
   }
 
   /**

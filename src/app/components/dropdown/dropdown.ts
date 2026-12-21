@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, OnInit, HostListener, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ChangeDetectionStrategy, ElementRef, Injector, afterNextRender, inject } from '@angular/core';
+import { listShift } from './dropdown-place';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('app.dropdown');
@@ -51,6 +52,8 @@ export class DropdownComponent implements OnInit, OnDestroy {
 
   /** Listener function bound to the document's mouseup event. */
   private mouseListener: (() => void) | null = null;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   /**
    * @constructor
@@ -87,6 +90,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
    */
   toggleDropdown(): void {
     this.isOpen = !this.isOpen;
+    if (this.isOpen) afterNextRender(() => this.keepInWindow(), { injector: this.injector });
   }
 
   /**
@@ -94,6 +98,16 @@ export class DropdownComponent implements OnInit, OnDestroy {
    * @description Handles the selection of an item. Updates the internal state, emits the selection event, and closes the dropdown.
    * @param item The DropdownItem that was selected by the user.
    */
+  /** The open list stays whole inside the window: above the button when there is no room below it. */
+  private keepInWindow(): void {
+    const list = this.host.nativeElement.querySelector<HTMLElement>('.dropdown-items-wrapper');
+    const button = this.host.nativeElement.querySelector<HTMLElement>('.dropdown-button');
+    if (!list || !button) return;
+    list.style.transform = '';
+    const shift = listShift(list.getBoundingClientRect(), button.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight });
+    if (shift.x || shift.y) list.style.transform = `translate(${shift.x}px, ${shift.y}px)`;
+  }
+
   selectItem(item: DropdownItem): void {
     
     this.selectedItem = item;

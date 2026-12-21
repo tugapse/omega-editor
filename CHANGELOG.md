@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Drop-down lists (the inspector's render layer, cull face, depth mode…) opened below the window near its bottom: they now open against their button, above it when there is no room below.
+
 ### Added
 
 - Shader graphs: "New → Shader graph" in the assets makes a `.shadergraph` file, and opening it shows the graph editor. Nodes come from a palette (right click or Space): inputs, properties, constants, math, vectors, textures, fresnel, noise, tiling and panning, with one surface output, lit or unlit. The palette always opens whole inside the graph. Links are checked as they are drawn, problems show on their nodes, and a ball, cube or plane previews the graph as it changes. Undo, redo, copy, paste and duplicate.
@@ -12,6 +16,8 @@
 - A Gradient node in shader graphs: up to 8 colours (each with its place and alpha) blended smoothly or in steps, edited under a bar that shows the result.
 - Shader graph canvas: drag a box on the background with the left button to select the nodes it touches (Shift or Ctrl adds them to the selection). The right button now moves the view; a right click without moving opens a menu: add a node, group the selection, duplicate, delete, and on a group rename or ungroup.
 - Groups in shader graphs (Ctrl+G or the menu): a named frame around some nodes that follows them; drag its title to move them all, double click it to rename. Saved in the `.shadergraph`, copied and pasted with their nodes.
+- A shader graph's icon in the assets is the graph drawn on a ball, taken when it is saved (and made once for a graph that has none, as in a new project from a template).
+- The files the editor writes for the engine beside its own (a shader graph's `.shader.json`, a prop's `.prop.bin`, a relief's `.relief.bin`) are no longer shown in the assets. They go with their file when it is moved to the trash, restored, deleted, renamed or moved, and what uses them counts as using it.
 - Drop a shader graph on an object in the viewport to draw its mesh with the graph (undoable). Its material in the inspector shows the graph, a button to edit it and the values of the graph's properties, each of which can go back to the graph's default.
 
 ## 0.22.0 (2026-12-19)

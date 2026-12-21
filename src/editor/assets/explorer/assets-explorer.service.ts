@@ -23,6 +23,7 @@ import { AssetKinds } from './asset-kinds';
 import { ErrorText } from '../../../shared/error-text';
 import { DefaultScene } from '@editor/scene/default-scene';
 import { AssetTree } from './asset-tree';
+import { AssetCompanions } from './asset-companions';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
 
@@ -127,8 +128,18 @@ export class AssetsExplorerService {
       : this.searching()
         ? AssetTree.search(this.query(), this.files(), this.folderPaths())
         : AssetTree.entriesIn(this.currentFolder(), this.files(), this.folderPaths());
-    return AssetTree.sort(raw, this.sortKey(), this.sortDesc());
+    // The engine's files beside the editor's (a graph's .shader.json, a prop's .bin) are not shown.
+    const hidden = this.showTrash() ? AssetCompanions.hidden(this.trash()) : this.hiddenCompanions();
+    return AssetTree.sort(raw.filter((e) => e.kind !== 'file' || !hidden.has(e.id)), this.sortKey(), this.sortDesc());
   });
+
+  /** Ids of the engine files that go with an editor file beside them. */
+  private readonly hiddenCompanions = computed(() => AssetCompanions.hidden(this.files()));
+
+  /** Some files and the engine files that go with them (among `among`, the project's files by default). */
+  private withCompanions(files: FileEntry[], among: readonly FileEntry[] = this.files()): FileEntry[] {
+    return [...files, ...AssetCompanions.of(files, among).filter((c) => !files.some((f) => f.id === c.id))];
+  }
 
   /**
    * Computes the subset of entries that match the currently selected keys.
@@ -438,7 +449,12 @@ export class AssetsExplorerService {
         await this.refresh();
         this.select('folder:' + to);
       } else {
+        const companions = AssetCompanions.of([entry], this.files());
         const updated = await firstValueFrom(this.api.updateAsset(id, entry.id, { virtualPath: AssetPaths.join(folder, newName) }));
+        const companionName = AssetCompanions.nameFor(AssetPaths.baseName(updated.virtualPath));
+        for (const c of companions) {
+          if (companionName) await firstValueFrom(this.api.updateAsset(id, c.id, { virtualPath: AssetPaths.join(folder, companionName), onConflict: 'rename' }));
+        }
         if (this.freshScripts.delete(entry.id) && entry.type === 'code') {
           await firstValueFrom(this.api.updateRawAssetContent(id, entry.id, { text: ScriptTemplates.create('behaviour', ScriptPaths.className(AssetPaths.baseName(updated.virtualPath))) }));
         }
@@ -487,7 +503,12 @@ export class AssetsExplorerService {
         if (entry.kind === 'folder') {
           await firstValueFrom(this.api.moveFolder(id, entry.path, AssetPaths.join(folder, entry.name)));
         } else {
-          await firstValueFrom(this.api.updateAsset(id, entry.id, { virtualPath: AssetPaths.join(folder, entry.name), onConflict: keepBoth ? 'rename' : 'fail' }));
+          const companions = AssetCompanions.of([entry], this.files());
+          const moved = await firstValueFrom(this.api.updateAsset(id, entry.id, { virtualPath: AssetPaths.join(folder, entry.name), onConflict: keepBoth ? 'rename' : 'fail' }));
+          const companionName = AssetCompanions.nameFor(AssetPaths.baseName(moved.virtualPath));
+          for (const c of companions) {
+            if (companionName) await firstValueFrom(this.api.updateAsset(id, c.id, { virtualPath: AssetPaths.join(folder, companionName), onConflict: 'rename' }));
+          }
         }
       }
       this.notify(tr('status.items_moved', { length: movable.length, value1: movable.length > 1 ? 's' : '', value2: folder || this.projectName() }));
@@ -530,8 +551,9 @@ export class AssetsExplorerService {
     lines.push('', tr('info.can_restore_from_trash'));
     if (!(await this.ask(tr('button.move_to_trash'), lines.join('\n'), tr('button.move_to_trash')))) return;
     const scripts = this.files().some((f) => ScriptPaths.isScript({ virtualPath: f.path }) && deletable.some((e) => AssetPaths.isInside(f.path, e.path)));
+    const companions = AssetCompanions.of(files, this.files());
     try {
-      for (const entry of deletable) {
+      for (const entry of [...deletable, ...companions]) {
         if (entry.kind === 'folder') await firstValueFrom(this.api.deleteFolder(id, entry.path));
         else await firstValueFrom(this.api.deleteAsset(id, entry.id));
         if (entry.kind === 'file' && this.editorState.selectedAsset()?.id === entry.id) this.editorState.setSelectedAsset(null);
@@ -556,6 +578,8 @@ export class AssetsExplorerService {
     const restored: AssetResponse[] = [];
     try {
       for (const e of entries) if (e.kind === 'file') restored.push(await firstValueFrom(this.api.restoreAsset(id, e.id)));
+      const sources = entries.filter((e): e is FileEntry => e.kind === 'file');
+      for (const c of AssetCompanions.of(sources, this.trash())) await firstValueFrom(this.api.restoreAsset(id, c.id));
       const renamed = restored.filter((r, i) => (entries[i] as FileEntry).originalPath && r.virtualPath !== (entries[i] as FileEntry).originalPath);
       this.notify(
         tr('status.files_restored', { length: restored.length, value1: restored.length > 1 ? 's' : '', value2: (renamed.length ? ` ${renamed.map((r) => r.virtualPath).join(', ')} got a new name (the old one was taken).` : '') }),
@@ -580,7 +604,7 @@ export class AssetsExplorerService {
     const what = files.length === 1 ? `"${files[0].name}"` : `${files.length} files`;
     if (!(await this.ask(tr('question.delete_for_good'), tr('question.delete_for_good_details', { what: what }), tr('button.delete')))) return;
     try {
-      for (const f of files) await firstValueFrom(this.api.deleteAsset(id, f.id, true));
+      for (const f of this.withCompanions(files, this.trash())) await firstValueFrom(this.api.deleteAsset(id, f.id, true));
       this.notify(tr('status.files_deleted', { what: what }));
     } catch (err) {
       this.fail(err, tr('error.delete_files_failed'));
@@ -831,8 +855,11 @@ export class AssetsExplorerService {
     const cached = this.usages().get(file.id);
     if (cached || !id) return cached ?? [];
     try {
-      const { usages } = await firstValueFrom(this.api.getAssetUsages(id, file.id));
-      const list = usages.map(AssetTree.toFile);
+      // What uses the engine's file beside it uses this one (a scene drawn with a graph's .shader.json).
+      const asked = this.withCompanions([file]);
+      const answers = await Promise.all(asked.map((f) => firstValueFrom(this.api.getAssetUsages(id, f.id))));
+      const ids = new Set(asked.map((f) => f.id));
+      const list = answers.flatMap((a) => a.usages).filter((u, i, all) => !ids.has(u.id) && all.findIndex((x) => x.id === u.id) === i).map(AssetTree.toFile);
       this.usages.update((m) => new Map(m).set(file.id, list));
       return list;
     } catch {

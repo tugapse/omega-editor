@@ -30,14 +30,22 @@ export class GraphPreviewRenderer {
   private readonly textures = new Map<string, WebGLTexture | 'loading' | 'failed'>();
   private readonly white: WebGLTexture;
   private readonly started = performance.now();
+  /** Textures still loading. */
+  private readonly pending = new Set<Promise<unknown>>();
 
   /**
    * @param canvas The canvas to draw on.
    * @param loadImage Reads project images.
    * @param redraw Asked for when a texture finishes loading.
+   * @param fixedSize Draw at this many pixels square instead of the canvas's size on the page (a canvas not on the page).
    * @throws Error when the browser has no WebGL2.
    */
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly loadImage: PreviewImageLoader, private readonly redraw: () => void) {
+  constructor(
+    private readonly canvas: HTMLCanvasElement,
+    private readonly loadImage: PreviewImageLoader,
+    private readonly redraw: () => void,
+    private readonly fixedSize: number | null = null,
+  ) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: false });
     if (!gl) throw new Error('WebGL2 is not available.');
     this.gl = gl;
@@ -99,7 +107,8 @@ export class GraphPreviewRenderer {
   draw(view: PreviewView): void {
     const gl = this.gl;
     const dpr = window.devicePixelRatio || 1;
-    const w = Math.max(1, Math.round(this.canvas.clientWidth * dpr)), h = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
+    const w = this.fixedSize ?? Math.max(1, Math.round(this.canvas.clientWidth * dpr));
+    const h = this.fixedSize ?? Math.max(1, Math.round(this.canvas.clientHeight * dpr));
     if (this.canvas.width !== w || this.canvas.height !== h) {
       this.canvas.width = w;
       this.canvas.height = h;
@@ -159,10 +168,12 @@ export class GraphPreviewRenderer {
     if (known && known !== 'loading' && known !== 'failed') return known;
     if (!known) {
       this.textures.set(uri, 'loading');
-      void this.load(uri).then(
+      const loading = this.load(uri).then(
         (texture) => { this.textures.set(uri, texture); this.redraw(); },
         () => this.textures.set(uri, 'failed'),
       );
+      this.pending.add(loading);
+      void loading.finally(() => this.pending.delete(loading));
     }
     return this.white;
   }
@@ -179,6 +190,11 @@ export class GraphPreviewRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
     return texture;
+  }
+
+  /** Resolves when the textures asked for so far have loaded (or failed). */
+  async texturesLoaded(): Promise<void> {
+    while (this.pending.size) await Promise.all([...this.pending]);
   }
 
   destroy(): void {
