@@ -3,6 +3,8 @@ import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/in
 import {
   Color,
   NumberRange,
+  GraphShader,
+  GraphUnlitShader,
   Shader,
 } from 'omega-game-engine';
 import { ShaderFiles } from './shader-files';
@@ -51,6 +53,11 @@ export class ShaderInspector extends ObjectInspector {
    */
   _shader!: Shader;
 
+  /** A shader graph's shader takes its sources from the graph: no source to pick. */
+  get isGraph(): boolean {
+    return this._shader instanceof GraphShader || this._shader instanceof GraphUnlitShader;
+  }
+
   /**
    * @private
    * @description List of available fragment shader source files for selection.
@@ -82,6 +89,17 @@ export class ShaderInspector extends ObjectInspector {
    * loads properties, and populates the available shader source file dropdowns.
    * @param {Shader} value The Shader object to inspect.
    */
+  /** Properties the inspector around this one already shows (a renderer shows the material). */
+  @Input() set hidden(keys: string[]) {
+    this._hidden = keys;
+    if (this._shader) this.loadProperties();
+  }
+  private _hidden: string[] = [];
+
+  protected override isPropertyValid(key: string): boolean {
+    return !this._hidden.includes(key) && super.isPropertyValid(key);
+  }
+
   @Input() set shader(value: Shader) {
     this._shader = value;
     this._selectedObject = {
@@ -89,6 +107,8 @@ export class ShaderInspector extends ObjectInspector {
       type: 'shader',
       property: value,
     };
+    // A graph shader's binding is its own working state, not a setting.
+    if (this.isGraph && !this.denyProperties.includes('binding')) this.denyProperties = [...this.denyProperties, 'binding'];
     this.loadProperties();
     this._shaderFraList = ShaderFiles.list('frag');
     this._shaderVertList = ShaderFiles.list('vertex');

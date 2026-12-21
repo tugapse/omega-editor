@@ -1,0 +1,22 @@
+@if (filePath(); as path) {
+  <div class="bar shared" [attr.title]="tr('title.shared_material', { path: path })">
+    <span class="name"><i class="fa-solid fa-palette"></i>{{ fileName() }}</span>
+    <span class="actions">
+      @if (renderer()) {
+        <button type="button" [disabled]="busy()" (click)="makeInstance()" [attr.title]="tr('title.make_instance')">
+          <i class="fa-solid fa-clone"></i> {{ tr('button.make_instance') }}
+        </button>
+      }
+      <button type="button" [disabled]="busy()" (click)="save()" [attr.title]="tr('title.save_material')">
+        <i class="fa-solid fa-floppy-disk"></i> {{ tr('button.save_material') }}
+      </button>
+    </span>
+  </div>
+} @else {
+  <div class="bar">
+    <span class="name own">{{ tr('label.own_material') }}</span>
+    <button type="button" [disabled]="busy()" (click)="saveAsFile()" [attr.title]="tr('title.save_as_material')">
+      <i class="fa-solid fa-palette"></i> {{ tr('button.save_as_material') }}
+    </button>
+  </div>
+}

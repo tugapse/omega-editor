@@ -1,7 +1,11 @@
 <editor-behaviour-panel [behaviour]="renderer" [heading]="title">
   @if (renderer.shader; as shader) {
     @if (hasKnownMaterial) {
+      <editor-material-asset-bar [material]="shader.material"></editor-material-asset-bar>
       <editor-material-settings [material]="shader.material"></editor-material-settings>
+    } @else if (graphMaterial; as material) {
+      <editor-material-inspector [isChild]="true" [material]="material" [label]="material.name || tr('title.material')"></editor-material-inspector>
+      <editor-shader-inspector [isChild]="true" [label]="tr('title.shader')" [shader]="shader" [hidden]="shownAbove"></editor-shader-inspector>
     } @else {
       <editor-shader-inspector [isChild]="true" [label]="tr('title.shader')" [shader]="shader"></editor-shader-inspector>
     }

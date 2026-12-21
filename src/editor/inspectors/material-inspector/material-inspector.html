@@ -3,6 +3,12 @@
     [title]="_selectedObject.property.name || tr('title.material')"
     [collapsed]="true"
   >
+    @if (fileable) {
+      <editor-material-asset-bar [material]="_material"></editor-material-asset-bar>
+    }
+    @if (graphMaterial; as gm) {
+      <editor-graph-material-fields [material]="gm"></editor-graph-material-fields>
+    }
     @for (key of textureKeys; track key) {
       <editor-texture-slot
         [label]="key.capitalize()"

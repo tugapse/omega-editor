@@ -3,7 +3,7 @@
   [collapsed]="false"
   [isChild]="true"
 >
-  @if (_shader) {
+  @if (_shader && !isGraph) {
     <div class="line-item">
       <span>{{ tr('label.frag_source') }} </span>
       <app-dropdown

@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, forwardRef } from '@angular/core';
 import { BehaviourPanel } from '@editor/inspectors/behaviour-panel/behaviour-panel';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
-import { EntityBehaviour, MeshRendererBehaviour, SkinnedMeshRendererBehaviour } from 'omega-game-engine';
+import { EntityBehaviour, GraphMaterial, MeshRendererBehaviour, SkinnedMeshRendererBehaviour } from 'omega-game-engine';
+import { MaterialAssetBar } from '@editor/materials/asset-bar/material-asset-bar';
+import { INSPECTED_BEHAVIOUR } from '../behaviour-inspector/inspected-behaviour';
+import { MaterialInspector } from '../material-inspector/material-inspector';
 import { scoped } from '../../../i18n/i18n';
 import { MaterialSettings } from '../material-settings/material-settings';
 import { SettingSections } from '../settings/setting-sections/setting-sections';
@@ -14,7 +17,9 @@ const tr = scoped('editor.inspectors.renderer_inspector');
 /** The inspector of what draws a mesh: its material, its shadows and, folded, how it is drawn. */
 @Component({
   selector: 'editor-renderer-inspector',
-  imports: [BehaviourPanel, InpectorTogglePanel, MaterialSettings, SettingSections, ShaderInspector],
+  imports: [BehaviourPanel, InpectorTogglePanel, MaterialAssetBar, MaterialInspector, MaterialSettings, SettingSections, ShaderInspector],
+  // The material's file bar makes an instance for this renderer.
+  providers: [{ provide: INSPECTED_BEHAVIOUR, useExisting: forwardRef(() => RendererInspector) }],
   templateUrl: './renderer-inspector.html',
   styleUrl: '../settings/settings.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -32,6 +37,14 @@ export class RendererInspector {
     return this.target.behaviour;
   }
 
+  /** The renderer, for the inspectors nested here. */
+  get behaviour(): MeshRendererBehaviour {
+    return this.renderer;
+  }
+
+  /** The shader's settings shown here already, not again in the shader's inspector. */
+  protected readonly shownAbove = ['material'];
+
   /** Whether a behaviour has its settings here. A script that extends one may have more, so it does not. */
   static shows(behaviour: EntityBehaviour): boolean {
     return behaviour.constructor === MeshRendererBehaviour || behaviour.constructor === SkinnedMeshRendererBehaviour;
@@ -45,5 +58,11 @@ export class RendererInspector {
   protected get hasKnownMaterial(): boolean {
     const { shader } = this.renderer;
     return !!shader && MaterialSettings.shows(shader);
+  }
+
+  /** Its material is a shader graph's: the graph's values, above the shader. */
+  protected get graphMaterial(): GraphMaterial | null {
+    const material = this.renderer.shader?.material;
+    return material instanceof GraphMaterial ? material : null;
   }
 }

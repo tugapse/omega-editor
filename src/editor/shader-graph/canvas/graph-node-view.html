@@ -1,0 +1,28 @@
+<div class="header" [style.height.px]="headerHeight" (pointerdown)="grabHeader($event)">
+  <span class="title">{{ title() }}</span>
+</div>
+<div class="rows" (pointerdown)="grabHeader($event)">
+  <div class="side inputs">
+    @for (port of inputs(); track port.id) {
+      <div class="port in" [style.height.px]="rowHeight">
+        <span class="dot" [class.linked]="port.linked" [style.--color]="port.color"
+          [attr.data-node]="node().id" [attr.data-port]="port.id" data-side="in"
+          (pointerdown)="press($event, port.id, 'in')"></span>
+        <span class="label">{{ port.label }}</span>
+        @if (port.hint) {
+          <span class="hint">{{ port.hint }}</span>
+        }
+      </div>
+    }
+  </div>
+  <div class="side outputs">
+    @for (port of outputs(); track port.id) {
+      <div class="port out" [style.height.px]="rowHeight">
+        <span class="label">{{ port.label }}</span>
+        <span class="dot" [style.--color]="port.color"
+          [attr.data-node]="node().id" [attr.data-port]="port.id" data-side="out"
+          (pointerdown)="press($event, port.id, 'out')"></span>
+      </div>
+    }
+  </div>
+</div>

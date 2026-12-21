@@ -1,0 +1,10 @@
+<div class="header" [style.height.px]="headerHeight" [attr.data-group]="group().id"
+  (pointerdown)="press($event)" (dblclick)="startRename.emit()">
+  @if (editing()) {
+    <input #field class="title-field" type="text" maxlength="80" [value]="group().title"
+      [attr.aria-label]="tr('label.group_title')"
+      (pointerdown)="$event.stopPropagation()" (keydown)="onKey($event, field.value)" (blur)="onBlur(field.value)" />
+  } @else {
+    <span class="title" [attr.title]="tr('title.group_header')">{{ group().title || tr('label.untitled_group') }}</span>
+  }
+</div>

@@ -1,0 +1,55 @@
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  outline: none;
+  cursor: default;
+  background-color: #1b1c21;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  touch-action: none;
+}
+
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+.links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  path {
+    fill: none;
+    stroke-width: 2.5;
+    opacity: 0.9;
+  }
+  .loose { stroke-dasharray: 6 4; }
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.marquee {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  border: 1px solid var(--editor-accent, #6ea8fe);
+  background: color-mix(in srgb, var(--editor-accent, #6ea8fe) 14%, transparent);
+}

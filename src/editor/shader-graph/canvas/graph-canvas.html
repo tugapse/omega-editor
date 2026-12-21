@@ -1,0 +1,44 @@
+<div class="world" [style.transform]="transform()">
+  @for (g of groups(); track g.group.id) {
+    <editor-graph-group-view
+      [group]="g.group"
+      [box]="g.box"
+      [selected]="g.selected"
+      [editing]="renaming() === g.group.id"
+      (grab)="onGroupGrab(g.group.id, $event)"
+      (startRename)="renaming.set(g.group.id)"
+      (renamed)="onRenamed(g.group.id, $event)"
+    ></editor-graph-group-view>
+  }
+  <svg class="links">
+    @for (link of links(); track link.id) {
+      <path [attr.d]="link.path" [attr.stroke]="link.color"></path>
+    }
+    @if (loose(); as l) {
+      <path class="loose" [attr.d]="l.path" [attr.stroke]="l.color"></path>
+    }
+  </svg>
+  @for (node of state.graph().nodes; track node.id) {
+    <editor-graph-node-view
+      [node]="node"
+      [selected]="state.selection().has(node.id)"
+      [problem]="problems().get(node.id) ?? null"
+      [linkedInputs]="linkedInputs().get(node.id) ?? noLinks"
+      [portTypes]="state.result().portTypes"
+      (grab)="onGrab(node.id, $event)"
+      (portPress)="onPortPress($event)"
+    ></editor-graph-node-view>
+  }
+</div>
+@if (marquee(); as m) {
+  <div class="marquee" [style.left.px]="m.x" [style.top.px]="m.y" [style.width.px]="m.width" [style.height.px]="m.height"></div>
+}
+@if (menu(); as m) {
+  <editor-canvas-menu [x]="m.x" [y]="m.y" [items]="menuItems()" (pick)="onMenuPick($event)" (close)="closeMenu()"></editor-canvas-menu>
+}
+@if (palette(); as p) {
+  <editor-node-palette [x]="p.x" [y]="p.y" [unavailable]="unavailable()" (pick)="addFromPalette($event)" (close)="closePalette()"></editor-node-palette>
+}
+@if (!state.graph().nodes.length) {
+  <p class="empty">{{ tr('status.empty_graph') }}</p>
+}

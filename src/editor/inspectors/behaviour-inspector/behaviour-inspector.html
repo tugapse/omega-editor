@@ -20,10 +20,18 @@
             }"
           ></editor-object-inspector>
         }
+        @case ("material") {
+          <editor-material-inspector
+            [isChild]="true"
+            [material]="item.value"
+            [label]="item.value.name || tr('label.material')"
+          ></editor-material-inspector>
+        }
         @case ("shader") {
           <editor-shader-inspector
             [isChild]="true"
             [label]="item.value?.name || item.key.capitalize()"
+            [hidden]="shownAbove"
             [shader]="item.value"
           >
           </editor-shader-inspector>

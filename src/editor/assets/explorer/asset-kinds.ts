@@ -9,7 +9,7 @@
  */
 
 /** What opening a file of a kind does. */
-export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'quality' | 'place' | 'listen' | 'download';
+export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'quality' | 'shadergraph' | 'place' | 'listen' | 'download';
 
 /** An editor document: a JSON envelope with a format id and version (see editor-document.ts). */
 export interface AssetDocumentFormat {
@@ -64,7 +64,14 @@ export const ASSET_KINDS: readonly AssetKind[] = [
     type: 'quality', extensions: ['quality'], icon: 'fa-gauge-high', labelKey: 'type_label.quality', folder: 'Settings',
     text: true, editorOnly: true, open: 'quality', document: { id: 'omega.quality', version: 1 },
   },
-  { type: 'text', extensions: ['mat', 'json', 'txt', 'md', 'glsl', 'vert', 'frag', 'mtl'], icon: 'fa-file-lines', labelKey: 'type_label.text', text: true },
+  {
+    // The nodes; the compiled .shader.json beside it is what the game reads (stored as text).
+    type: 'shadergraph', extensions: ['shadergraph'], icon: 'fa-diagram-project', labelKey: 'type_label.shadergraph', folder: 'Shaders',
+    text: true, editorOnly: true, open: 'shadergraph', document: { id: 'omega.shadergraph', version: 1 },
+  },
+  // One material shared by the objects drawn with it; the game reads it as it is.
+  { type: 'material', extensions: ['mat'], icon: 'fa-palette', labelKey: 'type_label.material', folder: 'Materials', text: true },
+  { type: 'text', extensions: ['json', 'txt', 'md', 'glsl', 'vert', 'frag', 'mtl'], icon: 'fa-file-lines', labelKey: 'type_label.text', text: true },
   { type: 'raw', extensions: [], icon: 'fa-file', labelKey: 'type_label.file' },
 ];
 

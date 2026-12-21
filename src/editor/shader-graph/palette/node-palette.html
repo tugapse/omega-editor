@@ -1,0 +1,13 @@
+<input #search class="search" type="text" [placeholder]="tr('placeholder.search_nodes')" [attr.aria-label]="tr('label.search_nodes')"
+  (input)="onInput($any($event.target).value)" (keydown)="onKey($event)" />
+<div class="list">
+  @for (row of rows(); track $index) {
+    @if (row.kind === 'category') {
+      <div class="category">{{ row.label }}</div>
+    } @else {
+      <button type="button" class="node" [class.active]="isActive(row.def)" (click)="pick.emit(row.def.type)">{{ row.label }}</button>
+    }
+  } @empty {
+    <div class="empty">{{ tr('status.no_nodes_found') }}</div>
+  }
+</div>

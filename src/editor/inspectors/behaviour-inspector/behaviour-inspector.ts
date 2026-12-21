@@ -1,4 +1,5 @@
-import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
+import { INSPECTED_BEHAVIOUR } from './inspected-behaviour';
+import { Component, Input, ChangeDetectionStrategy, forwardRef } from "@angular/core";
 import { InpectorTogglePanel } from "@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel";
 import { BooleanInspector } from "@editor/inspectors/controls/boolean-inspector/boolean-inspector";
 import { TextInputInspector } from "@editor/inspectors/controls/text-input-inspector/text-input-inspector";
@@ -19,7 +20,9 @@ import {
   ITargetProperty,
   ObjectInspector,
 } from "../object-inspector/object-inspector";
+import type { Shader } from "omega-game-engine";
 import { ShaderInspector } from "../shader-inspector/shader-inspector";
+import { MaterialInspector } from "../material-inspector/material-inspector";
 import { scoped } from "../../../i18n/i18n";
 
 const tr = scoped("editor.inspectors.behaviour_inspector");
@@ -33,6 +36,7 @@ const tr = scoped("editor.inspectors.behaviour_inspector");
  */
 @Component({
   selector: "editor-behaviour-inspector",
+  providers: [{ provide: INSPECTED_BEHAVIOUR, useExisting: forwardRef(() => BehaviourInspector) }],
   imports: [
     ObjectInspector,
     InpectorTogglePanel,
@@ -41,6 +45,7 @@ const tr = scoped("editor.inspectors.behaviour_inspector");
     EnumInspector,
     BehaviourPanel,
     ShaderInspector,
+    MaterialInspector,
     DefaultInspector,
   ],
   templateUrl: "./behaviour-inspector.html",
@@ -117,6 +122,8 @@ export class BehaviourInspector extends ObjectInspector {
    */
   override denyProperties: string[] = [
     "active",
+    // A renderer's hold on its material file: state, not a setting.
+    "materialHandle",
     "parent",
     "enableLights",
     "mesh",
@@ -150,14 +157,30 @@ export class BehaviourInspector extends ObjectInspector {
     return this._selectedObject?.property;
   }
 
+  /** Puts the shader's material beside the shader, so a renderer shows its material at once. */
+  private liftMaterial(): void {
+    const material = (this._selectedObject?.property as { shader?: Shader } | undefined)?.shader?.material;
+    if (!material) return;
+    const at = this._properties.findIndex((p) => p.type === "shader");
+    const item: ITargetProperty = { key: "material", type: "material", value: material, name: material.name || "", property: {} };
+    this._properties.splice(at < 0 ? this._properties.length : at, 0, item);
+  }
+
   /**
    * @override
    * @description Overrides the base loadProperties method. It first calls the super implementation,
    * then iterates through defined drawing enums and boolean properties to populate
    * _renderProperties and _renderEnable arrays respectively.
    */
+  /**
+   * What the shader's inspector leaves out because this one shows it: a
+   * renderer's material is shown at the renderer, not inside its shader.
+   */
+  protected readonly shownAbove = ["material"];
+
   protected override loadProperties(): void {
     super.loadProperties();
+    this.liftMaterial();
     this._renderProperties = [];
     this._renderEnable = [];
 
