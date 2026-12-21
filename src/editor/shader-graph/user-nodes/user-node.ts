@@ -60,6 +60,9 @@ export const USER_BODY_MARK = '// user node body:';
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
+/** GLSL that reads what is drawn behind (graph-scene.glsl): the graph then asks for a copy of the scene. */
+const READS_SCENE = /\bgraphScene(Uv|Color|Distance)\s*\(/;
+
 /** Words a parameter may not be named: GLSL ES 3.00 keywords and the names the graph's GLSL uses. */
 const RESERVED = new Set([
   'attribute', 'const', 'uniform', 'varying', 'layout', 'centroid', 'flat', 'smooth', 'break', 'continue', 'do', 'for', 'while',
@@ -142,6 +145,7 @@ export function userNodeDef(assetId: string, node: UserNode): NodeDef {
     labelKey: 'node.user',
     label: node.name || assetId,
     description: node.description,
+    readsScene: READS_SCENE.test(node.glsl),
     inputs: node.inputs.map(inputPort),
     outputs: node.outputs.map((p) => ({ id: p.id, labelKey: 'port.user', label: p.name || p.id, type: p.type })),
     emit: (ctx) => {

@@ -134,6 +134,7 @@ export class GraphPreviewRenderer {
     gl.uniformMatrix4fv(gl.getUniformLocation(this.program, 'u_viewProj'), false, viewProj);
     gl.uniform3fv(gl.getUniformLocation(this.program, 'u_cameraPosition'), eye);
     gl.uniform1f(gl.getUniformLocation(this.program, 'u_aspect'), w / h);
+    gl.uniform2f(gl.getUniformLocation(this.program, 'u_previewSize'), w, h);
     gl.uniform1f(gl.getUniformLocation(this.program, 'u_time'), ((performance.now() - this.started) / 1000) % 3600);
     this.sendProperties();
     gl.bindVertexArray(this.vao);

@@ -90,6 +90,8 @@ export interface NodeDef {
   settings?: readonly SettingDef[];
   /** Only one in a graph (the output). */
   single?: boolean;
+  /** It reads what is drawn behind (the scene's colour or depth): the compiled graph says so. */
+  readsScene?: boolean;
   /** Writes the node's GLSL; returns each output's expression by port id. */
   emit(ctx: EmitContext): Record<string, string>;
 }
