@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { compileShaderGraph } from '../compiler/graph-compiler';
+import { compileSubgraph } from '../compiler/subgraph-compiler';
 import {
   ConnectRefusal, GraphClip, addNode, connect, copyNodes, disconnect, moveNodes, pasteClip, removeNodes, setValue,
 } from '../model/graph-edits';
@@ -23,8 +24,11 @@ export class ShaderGraphState {
   /** Bumped on every change, for undo/redo buttons. */
   private readonly version = signal(0);
 
-  /** What the graph compiles to now. Cheap: it runs on every change. */
-  readonly result = computed(() => compileShaderGraph(this.graph()));
+  /** When the graph is a subgraph (a node made of a graph): its node type; null for a shader graph. */
+  readonly subgraphType = signal<string | null>(null);
+
+  /** What the graph compiles to now (a subgraph: alone, its first output shown). Cheap: it runs on every change. */
+  readonly result = computed(() => (this.subgraphType() ? compileSubgraph(this.graph()) : compileShaderGraph(this.graph())));
   readonly canUndo = computed(() => (this.version(), this.history.canUndo));
   readonly canRedo = computed(() => (this.version(), this.history.canRedo));
   /** The one selected node, when exactly one is. */
@@ -46,6 +50,11 @@ export class ShaderGraphState {
 
   markSaved(): void {
     this.dirty.set(false);
+  }
+
+  /** Something kept with the graph but outside it changed (a subgraph's name). */
+  markDirty(): void {
+    this.dirty.set(true);
   }
 
   /** Applies a change and keeps the graph before it for undo. */

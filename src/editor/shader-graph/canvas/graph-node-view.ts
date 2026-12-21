@@ -64,7 +64,7 @@ export class GraphNodeView {
   protected readonly width = NODE_WIDTH;
   protected readonly headerHeight = HEADER_HEIGHT;
   protected readonly rowHeight = ROW_HEIGHT;
-  protected readonly def = computed(() => NodeRegistry.get(this.node().type));
+  protected readonly def = computed(() => NodeRegistry.forNode(this.node()));
   protected readonly height = computed(() => nodeHeight(this.node()));
 
   protected readonly title = computed(() => {

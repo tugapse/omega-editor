@@ -7,6 +7,10 @@ import { EditorDocuments } from '@editor/assets/documents/editor-document';
 import { AssetKinds } from '@editor/assets/explorer/asset-kinds';
 import { portSize } from '../model/port-types';
 import { IMPLICIT_INPUTS, UserImplicit, UserNode, UserPort, UserPortType } from './user-node';
+import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
+import { ShaderGraph } from '../model/graph-types';
+import { subgraphPorts } from '../compiler/subgraph-compiler';
+import { SUBGRAPH_INPUT, SUBGRAPH_OUTPUT } from '../nodes/subgraph-nodes';
 
 const FORMAT = AssetKinds.ofType('shadernode').document!;
 const TYPES: readonly UserPortType[] = ['float', 'vec2', 'vec3', 'vec4', 'texture'];
@@ -33,13 +37,45 @@ export class UserNodeFile {
 
   /** A node from untrusted data. */
   static from(raw: any): UserNode {
-    return {
+    const node: UserNode = {
       name: UserNodeFile.text(raw?.name, TEXT_MAX),
       description: UserNodeFile.text(raw?.description, TEXT_MAX),
       inputs: UserNodeFile.ports(raw?.inputs, true),
       outputs: UserNodeFile.ports(raw?.outputs, false),
       glsl: UserNodeFile.text(raw?.glsl, GLSL_MAX),
     };
+    if (raw?.graph && typeof raw.graph === 'object') node.graph = ShaderGraphDocumentFile.from(raw.graph);
+    return node;
+  }
+
+  /**
+   * A subgraph as its file keeps it: the graph, and its ports described from
+   * its Input and Output nodes (for whoever reads the file).
+   */
+  static subgraph(name: string, description: string, graph: ShaderGraph): UserNode {
+    const ports = subgraphPorts(graph);
+    const described = (list: typeof ports.inputs): UserPort[] =>
+      list.map((p) => ({ id: p.id, name: p.label ?? '', type: p.type === 'dynamic' ? 'float' : p.type }));
+    return { name, description, inputs: described(ports.inputs), outputs: described(ports.outputs), glsl: '', graph };
+  }
+
+  /**
+   * The subgraph a new file starts with: one input, doubled, to one output.
+   * @param name Its name.
+   */
+  static starterSubgraph(name: string): UserNode {
+    const graph: ShaderGraph = {
+      nodes: [
+        { id: 'in', type: SUBGRAPH_INPUT, x: 0, y: 0, values: { name: 'In', size: '1', default: [0.5] } },
+        { id: 'twice', type: 'math.multiply', x: 260, y: 0, values: { b: [2] } },
+        { id: 'out', type: SUBGRAPH_OUTPUT, x: 520, y: 0, values: { name: 'Out', size: '1' } },
+      ],
+      links: [
+        { id: 'l1', from: { node: 'in', port: 'out' }, to: { node: 'twice', port: 'a' } },
+        { id: 'l2', from: { node: 'twice', port: 'out' }, to: { node: 'out', port: 'value' } },
+      ],
+    };
+    return UserNodeFile.subgraph(name, '', graph);
   }
 
   /**

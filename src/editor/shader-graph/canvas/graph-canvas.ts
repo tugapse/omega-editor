@@ -111,9 +111,14 @@ export class GraphCanvas {
     return map;
   });
 
-  protected readonly unavailable = computed(() => new Set(
-    NodeRegistry.all().filter((d) => d.single && this.state.graph().nodes.some((n) => n.type === d.type)).map((d) => d.type),
-  ));
+  protected readonly unavailable = computed(() => {
+    const own = this.state.subgraphType();
+    return new Set(NodeRegistry.all().filter((d) => {
+      // A subgraph has Inputs and Outputs instead of the surface, and is no node of its own.
+      if (own) return d.type === own || d.category === 'output';
+      return d.category === 'subgraph' || (d.single && this.state.graph().nodes.some((n) => n.type === d.type));
+    }).map((d) => d.type));
+  });
 
   protected readonly noLinks: ReadonlySet<string> = new Set();
 

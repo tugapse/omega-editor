@@ -21,7 +21,7 @@ export function visibleInputs(node: GraphNode, def: NodeDef): readonly PortDef[]
 
 /** A node's height. */
 export function nodeHeight(node: GraphNode): number {
-  const def = NodeRegistry.get(node.type);
+  const def = NodeRegistry.forNode(node);
   const rows = def ? Math.max(visibleInputs(node, def).length, def.outputs.length, 1) : 1;
   return HEADER_HEIGHT + rows * ROW_HEIGHT + NODE_PADDING;
 }
@@ -29,7 +29,7 @@ export function nodeHeight(node: GraphNode): number {
 /** Where a port's dot is, in canvas units; null for a port the node does not show. */
 export function portPosition(graph: ShaderGraph, ref: PortRef, side: 'in' | 'out'): { x: number; y: number } | null {
   const node = graph.nodes.find((n) => n.id === ref.node);
-  const def = node && NodeRegistry.get(node.type);
+  const def = node && NodeRegistry.forNode(node);
   if (!node || !def) return null;
   const ports = side === 'in' ? visibleInputs(node, def) : def.outputs;
   const index = ports.findIndex((p) => p.id === ref.port);

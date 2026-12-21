@@ -18,6 +18,7 @@ import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engin
 import { WindowService } from '@editor/shell/window/window.service';
 import { ShaderGraphWindow } from '@editor/shader-graph/window/shader-graph-window';
 import { UserNodeWindow } from '@editor/shader-graph/user-nodes/window/user-node-window';
+import { UserNodesService } from '@editor/shader-graph/user-nodes/user-nodes.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { PropCategory } from '@editor/props/prop-types';
 import { AssetContextMenuComponent, MenuAction } from './components/asset-context-menu/asset-context-menu';
@@ -100,6 +101,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   readonly svc = inject(AssetsExplorerService);
   readonly thumbs = inject(AssetThumbnailService);
   private readonly graphThumbs = inject(ShaderGraphThumbnails);
+  private readonly userNodes = inject(UserNodesService);
   private uploads = inject(AssetsUploadTriggerService);
   private placement = inject(AssetPlacementService);
   protected readonly audioPreview = inject(AudioPreviewService);
@@ -284,7 +286,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.openShaderGraph({ id: entry.id, path: entry.path });
         return;
       case 'shadernode':
-        this.openShaderNode({ id: entry.id, path: entry.path });
+        await this.openShaderNode({ id: entry.id, path: entry.path });
         return;
     }
     if (AssetPlacementService.isPlaceable(entry)) {
@@ -294,10 +296,13 @@ export class AssetsExplorerComponent implements OnDestroy {
     await this.svc.download(entry);
   }
 
-  /** Opens a node written by the user in its window. */
-  openShaderNode(file: { id: string; path: string }): void {
+  /** Opens a node made by the user in its window: the graph's for a subgraph, the GLSL's otherwise. */
+  async openShaderNode(file: { id: string; path: string }): Promise<void> {
     const project = this.svc.projectId();
-    if (project) UserNodeWindow.open(this.windows, project, file);
+    if (!project) return;
+    const node = await this.userNodes.read(project, file.id).catch(() => null);
+    if (node?.graph) ShaderGraphWindow.open(this.windows, project, file, 'subgraph');
+    else UserNodeWindow.open(this.windows, project, file);
   }
 
   /** Opens a shader graph in its window. */
@@ -848,7 +853,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | 'shadernode' | 'material' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | 'shadernode' | 'shadersubgraph' | 'material' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
@@ -859,9 +864,9 @@ export class AssetsExplorerComponent implements OnDestroy {
       const created = await this.svc.newShaderGraph();
       if (created) this.openShaderGraph(created);
     }
-    if (kind === 'shadernode') {
-      const created = await this.svc.newShaderNode();
-      if (created) this.openShaderNode(created);
+    if (kind === 'shadernode' || kind === 'shadersubgraph') {
+      const created = await this.svc.newShaderNode(kind === 'shadersubgraph');
+      if (created) await this.openShaderNode(created);
     }
     if (kind === 'material') await this.newMaterial();
   }
