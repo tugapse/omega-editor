@@ -97,7 +97,12 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
   if (offset) {
     const from = `${offset.from.node}:${offset.from.port}`;
     const set = `offset = ${castExpr(values.get(from)!, portTypes.get(from)!, 'vec3')};`;
-    vertex = { declarations: [...uniforms, ...writer.declarations(stages.vertex)].join('\n'), body: writer.body(stages.vertex, [set]) };
+    const reach = settingOf(output, OUTPUT_NODE, 'vertex_reach');
+    vertex = {
+      declarations: [...uniforms, ...writer.declarations(stages.vertex)].join('\n'),
+      body: writer.body(stages.vertex, [set]),
+      reach: Math.max(0, Number(Array.isArray(reach) ? reach[0] : reach) || 0),
+    };
   }
   return {
     compiled: {
