@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Every shader graph node has a description: shown under its name when it is selected, and as a tip in "Add node".
+
 ## 0.23.0 (2026-12-21)
 
 ### Added

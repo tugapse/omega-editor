@@ -1,6 +1,7 @@
 @if (node(); as n) {
   @if (def(); as d) {
     <h3 class="title">{{ tr(d.labelKey) }}</h3>
+    <p class="description">{{ tr(description(d)) }}</p>
     @for (s of settings(); track s.id) {
       <label class="field">
         <span>{{ tr(s.labelKey) }}</span>

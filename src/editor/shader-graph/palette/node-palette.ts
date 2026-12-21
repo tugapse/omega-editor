@@ -1,3 +1,4 @@
+import { descriptionKey } from '../nodes/node-description';
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { Place, placeInside } from './palette-place';
 import { NodeRegistry, NODE_CATEGORIES } from '../nodes/node-registry';
@@ -5,7 +6,7 @@ import { NodeDef } from '../nodes/node-definition';
 import { tr } from '../shader-graph.i18n';
 
 /** A row of the palette: a category title or a node to add. */
-type PaletteRow = { kind: 'category'; label: string } | { kind: 'node'; def: NodeDef; label: string };
+type PaletteRow = { kind: 'category'; label: string } | { kind: 'node'; def: NodeDef; label: string; hint: string };
 
 /**
  * The list of nodes to add, opened where the canvas was clicked: type to
@@ -52,7 +53,7 @@ export class NodePalette implements AfterViewInit, OnDestroy {
     for (const category of NODE_CATEGORIES) {
       const nodes = NodeRegistry.inCategory(category)
         .filter((d) => !this.unavailable().has(d.type))
-        .map((def) => ({ kind: 'node' as const, def, label: tr(def.labelKey) }))
+        .map((def) => ({ kind: 'node' as const, def, label: tr(def.labelKey), hint: tr(descriptionKey(def)) }))
         .filter((r) => !q || r.label.toLowerCase().includes(q) || r.def.type.includes(q));
       if (!nodes.length) continue;
       if (!q) rows.push({ kind: 'category', label: tr(`category.${category}`) });
