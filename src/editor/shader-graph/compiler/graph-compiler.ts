@@ -68,7 +68,9 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
   for (const node of order) {
     const def = lookup(node.type);
     if (!def) {
-      problems.push({ nodeId: node.id, code: 'unknown_node', args: { type: node.type } });
+      // A user node whose file is gone says so: its type is only an id.
+      const code = node.type.startsWith('user.') ? 'missing_user_node' : 'unknown_node';
+      problems.push({ nodeId: node.id, code, args: { type: node.type } });
       continue;
     }
     const types = resolveInputs(node, def, links, portTypes, (p) => problems.push({ nodeId: node.id, ...p }));

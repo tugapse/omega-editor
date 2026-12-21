@@ -2986,6 +2986,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.shader_graph.info.scene_environment": "The sky (or the nearest reflection probe) in Direction, the view mirrored by the surface if nothing is linked. Blur goes from 0 (sharp) to 1 (only its colours): blur it more far away, where waves turn every way. Lit graphs only.",
   "editor.shader_graph.info.scene_fog": "Color with the scene's fog over it, as far as the pixel is. With the output's fog set to none the graph decides what gets fog: the water, but not the bottom seen through it, which has its own. Lit graphs only.",
   "editor.shader_graph.info.lighting_highlight": "The sharp shine of every directional light on a surface facing Normal, as seen from the camera. The higher Sharpness, the smaller the spot: about 800 for sun glints on water. It has no shadows: multiply it by One minus Shadow. Lit graphs only.",
+  "editor.shader_graph.error.missing_user_node": "This node's file is not in the project: it was deleted, or the graph came from another project. Delete the node, or add the .shadernode file again.",
   "editor.shell.settings_window.mcp_tokens_section.title.mcp_tokens": "MCP & API Tokens",
   "editor.shell.settings_window.mcp_tokens_section.status.intro": "Connect AI agents to your Omega projects via MCP. Use the endpoint URL with OAuth or create a personal access token.",
   "editor.shell.settings_window.mcp_tokens_section.label.mcp_endpoint": "MCP Endpoint URL",

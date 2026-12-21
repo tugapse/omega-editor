@@ -10,6 +10,7 @@ import { GraphGroup, GraphLink, GraphNode, NodeValue, ShaderGraph } from '../mod
 import { cleanTitle } from '../model/graph-groups';
 import { GRADIENT_MAX_STOPS, GRADIENT_STRIDE } from '../model/gradient';
 import { NodeRegistry } from '../nodes/node-registry';
+import { currentNodeType } from '../user-nodes/user-node';
 
 /** The most numbers a value holds: a gradient's stops (8 of 5). */
 const MAX_NUMBERS = GRADIENT_STRIDE * GRADIENT_MAX_STOPS;
@@ -46,7 +47,7 @@ export class ShaderGraphDocumentFile {
       ids.add(n.id);
       nodes.push({
         id: n.id,
-        type: n.type,
+        type: currentNodeType(n.type),
         x: Number.isFinite(n.x) ? n.x : 0,
         y: Number.isFinite(n.y) ? n.y : 0,
         values: ShaderGraphDocumentFile.values(n.values),
