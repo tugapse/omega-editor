@@ -41,6 +41,7 @@ describe('Graph stages', () => {
     expect(vertex.declarations).toContain('uniform float p_height;');
     expect(vertex.declarations).toContain('float sgNoise(vec2 p)');
     expect(vertex.body).toContain('offset = vec3(');
+    expect(vertex.reach).toBe(1);
     expect(vertex.body).not.toContain('i.time');
     expect(compiled!.body).not.toContain('p_height');
     expect(compiled!.body).toContain('sgNoise(');

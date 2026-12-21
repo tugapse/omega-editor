@@ -43,6 +43,12 @@ export const OUTPUT_NODE: NodeDef = {
     kind: 'select',
     default: 'on',
     options: [{ value: 'on', labelKey: 'option.fog_on' }, { value: 'off', labelKey: 'option.fog_off' }],
+  }, {
+    // With a vertex offset: how far (m) it may move a vertex, so the object is not culled while still in view.
+    id: 'vertex_reach',
+    labelKey: 'setting.vertex_reach',
+    kind: 'number',
+    default: [1],
   }],
   emit: (ctx) => {
     const mode = String(ctx.setting('mode'));

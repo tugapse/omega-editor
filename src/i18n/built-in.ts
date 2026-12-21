@@ -3005,6 +3005,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.shader_graph.error.subgraph_no_outputs": "A subgraph needs at least one Subgraph output: it is what the node gives.",
   "editor.shader_graph.info.subgraph_input": "A value the node that this subgraph makes is given: one of its inputs, named and typed here, in the order the inputs sit from top to bottom. When nothing is linked to it in a graph it is Default, which may be a number or a link (the UV, the time...).",
   "editor.shader_graph.info.subgraph_output": "A value the node that this subgraph makes gives back: one of its outputs, named and typed here, in the order they sit from top to bottom. The preview shows the top one.",
+  "editor.shader_graph.setting.vertex_reach": "Vertex reach (m)",
   "editor.shell.settings_window.mcp_tokens_section.title.mcp_tokens": "MCP & API Tokens",
   "editor.shell.settings_window.mcp_tokens_section.status.intro": "Connect AI agents to your Omega projects via MCP. Use the endpoint URL with OAuth or create a personal access token.",
   "editor.shell.settings_window.mcp_tokens_section.label.mcp_endpoint": "MCP Endpoint URL",
