@@ -680,7 +680,7 @@ Moves the UV over time at Speed (per second), so textures and noise flow: water,
 A colour from a ramp of colours, by T from 0 to 1. Edit the colours in the panel, blended smoothly or in steps. Lava, fire, bands by height.
 
 @[info.output_surface]
-What the graph draws: its colour, alpha and glow and, when lit, how light falls on it (normal, roughness, metallic…). Pixels with less alpha than Alpha clip are not drawn. Linking Lit color lights it your own way (the Lighting nodes) in place of the engine's lighting.
+What the graph draws: its colour, alpha and glow and, when lit, how light falls on it (normal, roughness, metallic…). Pixels with less alpha than Alpha clip are not drawn. Linking Lit color lights it your own way (the Lighting nodes) in place of the engine's lighting. Vertex offset moves each vertex by a distance in the world (wind, waves, flags): what feeds it runs per vertex; shadows still use the mesh as it is.
 
 @[category.scene]
 Scene
@@ -927,3 +927,9 @@ Three numbers the game sets once for every graph that reads them: ShaderGlobals.
 
 @[info.global_color]
 A colour the game sets once for every graph that reads it: ShaderGlobals.set('name', [r, g, b, a]) in a script, each 0 to 1. Until then the graph uses the default. For a world tint, the colour of a magic in the air.
+
+@[port.vertex_offset]
+Vertex offset
+
+@[error.pixel_only]
+This node works per pixel (the scene, the lights, the screen): it cannot move the vertices.

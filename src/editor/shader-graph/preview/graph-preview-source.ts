@@ -4,28 +4,43 @@
  * What the graph computes is exactly what a game computes; only the lights
  * are simpler.
  */
-import { CompiledShaderGraph, fillGraphTemplate, graphInputSource } from 'omega-game-engine';
+import { CompiledShaderGraph, fillGraphTemplate, graphInputSource, graphVertexSource } from 'omega-game-engine';
 
-export const PREVIEW_VERTEX = `#version 300 es
+/**
+ * The preview's vertex shader; with the graph's vertex stage when it moves
+ * the vertices (the object sits at the origin: its space is the world's).
+ * @param graph The compiled graph, if any.
+ */
+export function previewVertex(graph?: CompiledShaderGraph | null): string {
+  const moves = !!graph?.vertex;
+  return `#version 300 es
 layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec3 a_normal;
 layout(location = 2) in vec2 a_uv;
 layout(location = 3) in vec3 a_tangent;
 layout(location = 4) in vec3 a_bitangent;
 uniform mat4 u_viewProj;
+${moves ? 'uniform float u_time;\nvec3 graphVertexOffset(vec3 position, vec3 normal, vec2 uv);' : ''}
 out vec2 v_uv;
 out vec3 v_normal;
 out vec3 v_position;
 out vec3 v_tangent;
 out vec3 v_bitangent;
 void main() {
+  vec3 position = a_position;
+${moves ? '  position += graphVertexOffset(position, normalize(a_normal), a_uv);' : ''}
   v_uv = a_uv;
   v_normal = a_normal;
-  v_position = a_position;
+  v_position = position;
   v_tangent = a_tangent;
   v_bitangent = a_bitangent;
-  gl_Position = u_viewProj * vec4(a_position, 1.0);
-}`;
+  gl_Position = u_viewProj * vec4(position, 1.0);
+}
+${moves ? graphVertexSource(graph!) : ''}`;
+}
+
+/** The preview's vertex shader for a graph that does not move its vertices. */
+export const PREVIEW_VERTEX = previewVertex(null);
 
 /**
  * The preview's scene, as the engine's graph-scene.glsl gives it to a game: the

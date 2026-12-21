@@ -5,7 +5,7 @@
  */
 import { mat4 } from 'gl-matrix';
 import { BuiltinTextureUrls, CompiledShaderGraph, GRAPH_TEXTURE_UNITS, graphTextureUnits } from 'omega-game-engine';
-import { PREVIEW_VERTEX, previewFragment } from './graph-preview-source';
+import { previewFragment, previewVertex } from './graph-preview-source';
 import { PREVIEW_STRIDE, PreviewShape, previewMesh } from './preview-meshes';
 
 /** The camera around the shape. */
@@ -88,7 +88,7 @@ export class GraphPreviewRenderer {
     const gl = this.gl;
     let program: WebGLProgram;
     try {
-      program = GraphPreviewRenderer.link(gl, PREVIEW_VERTEX, previewFragment(graph));
+      program = GraphPreviewRenderer.link(gl, previewVertex(graph), previewFragment(graph));
     } catch (error) {
       return (error as Error).message;
     }

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Vertex offset on the shader graph output: it moves each vertex by a distance in the world (wind, waves, flags). The nodes that feed it run per vertex, and those that only work per pixel (scene, lighting) are refused there. The preview shows the moved mesh.
 - Global value nodes (number, vector 3, colour): a value a script sets once for every graph that reads it, with `ShaderGlobals.set('name', value)`; the graph uses the node's default until then.
 - Lighting nodes for lit shader graphs (toon and custom lighting): "Lighting" (the light that reaches the pixel, the ambient light and how bright it is), "Shadow" (the main light's) and "Point lights". Linking the output's new "Lit color" replaces the engine's lighting with the graph's. In an unlit graph they are an error; a user node that calls the same functions is lit only too.
 - Shader graph nodes for what is behind a transparent object: "Scene color" (bend its UV for glass, water or heat haze), "Scene depth" and "Depth fade" (soft edges, foam where a surface meets the ground). The renderer inspector warns when such a graph is not on the Transparent render layer.
