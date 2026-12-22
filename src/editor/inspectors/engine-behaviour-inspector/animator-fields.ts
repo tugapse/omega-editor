@@ -1,5 +1,5 @@
 import { Animator } from 'omega-game-engine';
-import { amount, choice, SettingOption, SettingSection, text, toggle } from '../settings/setting-fields';
+import { amount, choice, SettingOption, SettingSection, toggle } from '../settings/setting-fields';
 
 /** The clips that can be the first to play; a name that is not loaded stays in the list. */
 const clipOptions = (animator: Animator): SettingOption[] => {
@@ -8,7 +8,7 @@ const clipOptions = (animator: Animator): SettingOption[] => {
   return [{ value: '', label: 'option.first_clip' }, ...[...names].map((name) => ({ value: name, text: name }))];
 };
 
-/** What an animator sets. Labels are catalog keys. */
+/** What an animator sets (its clips are in their own list). Labels are catalog keys. */
 export const animatorSections = (animator: Animator): SettingSection[] => [
   {
     fields: [
@@ -20,5 +20,4 @@ export const animatorSections = (animator: Animator): SettingSection[] => [
       toggle('play_in_editor', 'playInEditor'),
     ],
   },
-  { title: 'title.clips', fields: animator.clipUris.map((_, i) => text('clip', `clipUris.${i}`, { hint: 'info.clip' })) },
 ];
