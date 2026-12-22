@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.2 (2026-12-22)
+
+### Fixed
+
+- Opening a project with many scripts on shared hosting really works now: the editor starts at most 12 requests to the API a second (the host refuses more than 20 new database connections a second), and sends a GET again, waiting a little longer each time, when the API answers that it is busy (503).
+
 ## 0.26.1 (2026-12-22)
 
 ### Fixed
