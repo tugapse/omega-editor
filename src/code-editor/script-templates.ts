@@ -30,7 +30,7 @@ export class Game extends Engine {
 }
 `;
       case "behaviour":
-        return `import { ClassMetadata, ClassType, EntityBehaviour, JsonSerializedData, NumberRange } from "omega-game-engine";
+        return `import { ClassMetadata, ClassType, EntityBehaviour, JsonSerializedData, header, range, tooltip } from "omega-game-engine";
 
 export class ${className} extends EntityBehaviour {
 
@@ -41,8 +41,12 @@ export class ${className} extends EntityBehaviour {
         description: "",
     };
 
-    /** Value, minimum, maximum and step: a slider in the inspector. Read it with this.speed.value. */
-    speed = new NumberRange(1, 0, 10, 0.1);
+    // Inspector attributes shape how the inspector shows a field: type @ to see them all
+    // (@hidden, @readOnly, @enumOf, @description...). They change nothing in what is saved.
+    @header("Movement")
+    @range(0, 10, 0.1)
+    @tooltip("Metres per second")
+    speed = 1;
 
     constructor() {
         super();

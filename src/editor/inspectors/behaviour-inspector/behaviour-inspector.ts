@@ -23,7 +23,13 @@ import {
 import type { Shader } from "omega-game-engine";
 import { ShaderInspector } from "../shader-inspector/shader-inspector";
 import { MaterialInspector } from "../material-inspector/material-inspector";
-import { scoped } from "../../../i18n/i18n";
+import { scoped, Translate } from "../../../i18n/i18n";
+import { InspectorLayout, InspectorLayouts, InspectorRow } from "../inspector-spec/inspector-layout";
+import { BehaviourTarget } from "../settings/behaviour-target";
+import { SettingRow } from "../settings/setting-row/setting-row";
+
+/** The texts of a spec's rows are already for people. */
+const asWritten: Translate = (key) => key;
 
 const tr = scoped("editor.inspectors.behaviour_inspector");
 
@@ -47,8 +53,10 @@ const tr = scoped("editor.inspectors.behaviour_inspector");
     ShaderInspector,
     MaterialInspector,
     DefaultInspector,
+    SettingRow,
   ],
   templateUrl: "./behaviour-inspector.html",
+  styleUrl: "./behaviour-inspector.scss",
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class BehaviourInspector extends ObjectInspector {
@@ -58,6 +66,12 @@ export class BehaviourInspector extends ObjectInspector {
    * @description Translation helper instance.
    */
   protected readonly tr = tr;
+  protected readonly asWritten = asWritten;
+
+  /** The fields as the class's inspector attributes lay them out (their order, sections, sliders). */
+  protected layout: InspectorLayout<ITargetProperty> = { description: "", rows: [] };
+  /** What a slider row sets. */
+  protected target?: BehaviourTarget;
 
   /**
    * @private
@@ -181,6 +195,9 @@ export class BehaviourInspector extends ObjectInspector {
   protected override loadProperties(): void {
     super.loadProperties();
     this.liftMaterial();
+    const behaviour = this._selectedObject?.property as EntityBehaviour | undefined;
+    this.layout = behaviour ? InspectorLayouts.of(behaviour, this._properties) : { description: "", rows: [] };
+    if (behaviour && this.target?.behaviour !== behaviour) this.target = new BehaviourTarget(behaviour);
     this._renderProperties = [];
     this._renderEnable = [];
 
@@ -235,11 +252,11 @@ export class BehaviourInspector extends ObjectInspector {
    * @param {string | number | boolean | NumberRange | Color} value - The new value assigned to the property.
    */
   onDefaultChanged(
-    item: ITargetProperty,
+    row: InspectorRow<ITargetProperty>,
     value: string | number | boolean | NumberRange | Color,
   ) {
-    if (value instanceof Event) return;
+    if (value instanceof Event || row.readOnly) return;
 
-    this.behaviour[item.key] = value;
+    this.behaviour[row.item.key] = InspectorLayouts.clamp(row, value);
   }
 }

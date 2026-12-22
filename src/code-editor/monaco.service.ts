@@ -1,6 +1,7 @@
 import { Injectable, inject, NgZone } from '@angular/core';
 import { scoped } from '../i18n/i18n';
 import { AppUrl } from 'src/app/app-url';
+import { registerInspectorAttributeSnippets } from './inspector-attribute-snippets';
 
 const tr = scoped('code_editor.monaco');
 
@@ -296,6 +297,7 @@ export class MonacoService {
 
     if (!this.glslRegistered) {
       this.registerGlslLanguageFeatures(monaco);
+      registerInspectorAttributeSnippets(monaco);
       this.glslRegistered = true;
     }
 

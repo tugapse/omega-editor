@@ -28,7 +28,7 @@
 
     @case ("color") {
       <editor-color-inspector
-        [label]="item.key"
+        [label]="label"
         [selectedColor]="item.value"
         (colorChange)="onColorChanged(item, $event)"
       ></editor-color-inspector>
@@ -36,7 +36,7 @@
 
     @case ("vector234") {
       <editor-vector-inspector
-        [label]="item.key"
+        [label]="label"
         [vector]="item.value"
         (vectorChanged)="onVectorChanged(item, $event)"
       ></editor-vector-inspector>
@@ -44,7 +44,7 @@
 
     @case ("enum") {
       <editor-enum-inspector
-        [label]="item.key"
+        [label]="label"
         [items]="item.property"
         [selected]="item.value"
         (change)="onEnumChange(item.key, $event)"
