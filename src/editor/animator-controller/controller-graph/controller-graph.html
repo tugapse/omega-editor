@@ -1,0 +1,31 @@
+<svg #svg tabindex="0" class="graph" (pointerdown)="onBackgroundDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp($event)" (pointercancel)="onUp($event)">
+  <defs>
+    <pattern id="controller-grid" width="20" height="20" patternUnits="userSpaceOnUse" [attr.x]="pan().x" [attr.y]="pan().y">
+      <path d="M 20 0 L 0 0 0 20" class="grid-line" />
+    </pattern>
+  </defs>
+  <rect class="grid" width="100%" height="100%" fill="url(#controller-grid)" />
+  <g [attr.transform]="'translate(' + pan().x + ' ' + pan().y + ')'">
+    @for (a of arrows(); track a.index) {
+      <g class="arrow" [class.selected]="isSelectedArrow(a.index)" (pointerdown)="onArrowDown($event, a.index)">
+        <line class="hit" [attr.x1]="a.x1" [attr.y1]="a.y1" [attr.x2]="a.x2" [attr.y2]="a.y2" />
+        <line class="shaft" [attr.x1]="a.x1" [attr.y1]="a.y1" [attr.x2]="a.x2" [attr.y2]="a.y2" />
+        <path class="head" d="M 6 0 L -5 -5 L -5 5 Z" [attr.transform]="'translate(' + a.mx + ' ' + a.my + ') rotate(' + a.angle + ')'" />
+      </g>
+    }
+    @if (linkLine(); as l) {
+      <line class="linking" [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" />
+    }
+    @for (box of boxes(); track box.name) {
+      <g class="state" [class.any]="box.name === ANY" [class.default]="box.name === session.controller().defaultState"
+        [class.selected]="isSelectedState(box.name)" [class.current]="session.live()?.state === box.name"
+        [attr.transform]="'translate(' + box.x + ' ' + box.y + ')'" (pointerdown)="onBoxDown($event, box)">
+        <rect [attr.width]="W" [attr.height]="H" rx="6" />
+        <text [attr.x]="W / 2" [attr.y]="H / 2 + 4" text-anchor="middle">{{ label(box) }}</text>
+        <circle class="handle" [attr.cx]="W" [attr.cy]="H / 2" r="6" (pointerdown)="onHandleDown($event, box)">
+          <title>{{ tr('info.drag_to_link') }}</title>
+        </circle>
+      </g>
+    }
+  </g>
+</svg>

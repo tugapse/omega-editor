@@ -1,0 +1,44 @@
+<h5>{{ tr('title.parameters') }}</h5>
+@for (p of session.controller().parameters; track p.name) {
+  <div class="param">
+    <div class="line">
+      <input type="text" class="name" [value]="p.name" spellcheck="false" (change)="rename(p, $event)" [attr.aria-label]="tr('label.name')">
+      <select [value]="p.type" (change)="setType(p, $event)" [attr.aria-label]="tr('label.type')">
+        @for (t of types; track t) {
+          <option [value]="t" [selected]="t === p.type">{{ tr('option.' + t) }}</option>
+        }
+      </select>
+      <button type="button" class="icon" [title]="tr('button.remove_parameter')" [attr.aria-label]="tr('button.remove_parameter')" (click)="remove(p)">✕</button>
+    </div>
+    <div class="line sub">
+      @if (session.live()) {
+        <span class="caption live">{{ tr('label.now') }}</span>
+        @if (p.type === 'float') {
+          <input type="number" step="0.1" [value]="liveValue(p)" (change)="setLive(p, $event)">
+        } @else if (p.type === 'bool') {
+          <input type="checkbox" [checked]="liveValue(p) === true" (change)="setLive(p, $event)">
+        } @else {
+          <button type="button" class="action small" [class.on]="liveValue(p) === true" (click)="fire(p)">{{ tr('button.fire') }}</button>
+        }
+      } @else {
+        @if (p.type === 'float') {
+          <span class="caption">{{ tr('label.starts_at') }}</span>
+          <input type="number" step="0.1" [value]="p.default" (change)="setDefault(p, $event)">
+        } @else if (p.type === 'bool') {
+          <span class="caption">{{ tr('label.starts_at') }}</span>
+          <input type="checkbox" [checked]="p.default === true" (change)="setDefault(p, $event)">
+        } @else {
+          <span class="caption">{{ tr('info.trigger') }}</span>
+        }
+      }
+    </div>
+  </div>
+} @empty {
+  <p class="hint">{{ tr('info.no_parameters') }}</p>
+}
+<div class="line add">
+  <span class="caption">{{ tr('button.add_parameter') }}</span>
+  @for (t of types; track t) {
+    <button type="button" class="action small" (click)="add(t)">{{ tr('option.' + t) }}</button>
+  }
+</div>

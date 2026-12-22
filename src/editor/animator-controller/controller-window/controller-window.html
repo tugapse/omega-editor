@@ -1,0 +1,35 @@
+@if (session.found()) {
+  <div class="layout">
+    <aside class="side left">
+      <editor-controller-parameters></editor-controller-parameters>
+    </aside>
+    <section class="middle">
+      <div class="toolbar">
+        <select (change)="addState($event)" [attr.aria-label]="tr('button.add_state')">
+          <option value="" selected>{{ tr('button.add_state') }}</option>
+          @for (c of session.clips(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        <button type="button" class="action small" (click)="center()" [title]="tr('button.center')"><i class="fa-solid fa-crosshairs"></i></button>
+        @if (session.live(); as live) {
+          <span class="caption live"><i class="fa-solid fa-play"></i> {{ live.state }}</span>
+        } @else {
+          <span class="caption">{{ tr('info.graph_help') }}</span>
+        }
+      </div>
+      <editor-controller-graph></editor-controller-graph>
+    </section>
+    <aside class="side right">
+      @if (session.selectedState()) {
+        <editor-controller-state></editor-controller-state>
+      } @else if (session.selectedTransition()) {
+        <editor-controller-transition></editor-controller-transition>
+      } @else {
+        <p class="hint">{{ tr('info.select_something') }}</p>
+      }
+    </aside>
+  </div>
+} @else {
+  <p class="hint gone">{{ tr('info.animator_gone') }}</p>
+}

@@ -1,0 +1,56 @@
+@if (selected(); as sel) {
+  <h5>{{ tr('title.transition') }}</h5>
+  <p class="route">{{ stateLabel(sel.transition.from) }} → {{ sel.transition.to }}</p>
+  @if (siblings().length > 1) {
+    <div class="tabs">
+      @for (s of siblings(); track s.index; let i = $index) {
+        <button type="button" class="action small" [class.on]="s.index === sel.index" (click)="select(s.index)">{{ i + 1 }}</button>
+      }
+    </div>
+  }
+  <div class="row">
+    <span [title]="tr('title.blend_help')">{{ tr('label.blend') }}</span>
+    <span class="amount"><input type="number" min="0" step="0.05" [value]="sel.transition.duration" (change)="setDuration($event)"> s</span>
+  </div>
+  <div class="row">
+    <span [title]="tr('title.exit_time_help')">{{ tr('label.exit_time') }}</span>
+    <span class="amount">
+      <input type="checkbox" [checked]="sel.transition.exitTime !== null" (change)="toggleExit($event)">
+      @if (sel.transition.exitTime !== null) {
+        <input type="number" min="0" step="0.05" [value]="sel.transition.exitTime" (change)="setExit($event)">
+      }
+    </span>
+  </div>
+
+  <h5>{{ tr('title.conditions') }}</h5>
+  @for (c of sel.transition.conditions; track $index; let at = $index) {
+    <div class="line condition">
+      <select (change)="setParameter(at, $event)" [attr.aria-label]="tr('label.parameter')">
+        @for (p of session.controller().parameters; track p.name) {
+          <option [value]="p.name" [selected]="p.name === c.parameter">{{ p.name }}</option>
+        }
+      </select>
+      <select (change)="setMode(at, $event)" [attr.aria-label]="tr('label.mode')">
+        @for (m of modes(c); track m) {
+          <option [value]="m" [selected]="m === c.mode">{{ tr('option.' + m) }}</option>
+        }
+      </select>
+      @if (showsValue(c)) {
+        <input type="number" step="0.1" [value]="c.value" (change)="setValue(at, $event)" [attr.aria-label]="tr('label.value')">
+      }
+      <button type="button" class="icon" [title]="tr('button.remove_condition')" [attr.aria-label]="tr('button.remove_condition')" (click)="removeCondition(at)">✕</button>
+    </div>
+  } @empty {
+    <p class="hint">{{ sel.transition.exitTime === null ? tr('info.never_taken') : tr('info.no_conditions') }}</p>
+  }
+  @if (session.controller().parameters.length) {
+    <button type="button" class="action small" (click)="addCondition()"><i class="fa-solid fa-plus"></i> {{ tr('button.add_condition') }}</button>
+  } @else {
+    <p class="hint">{{ tr('info.add_parameter_first') }}</p>
+  }
+  <div class="footer">
+    <button type="button" class="action small" [title]="tr('title.order_help')" (click)="move(-1)" [disabled]="sel.index === 0">↑</button>
+    <button type="button" class="action small" [title]="tr('title.order_help')" (click)="move(1)" [disabled]="sel.index === session.controller().transitions.length - 1">↓</button>
+    <button type="button" class="action danger" (click)="remove()"><i class="fa-solid fa-trash"></i> {{ tr('button.remove_transition') }}</button>
+  </div>
+}
