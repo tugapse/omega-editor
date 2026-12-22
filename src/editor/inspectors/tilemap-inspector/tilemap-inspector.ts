@@ -84,8 +84,9 @@ export class TilemapInspector implements OnDestroy {
   }
 
   private startPainting(): void {
-    // One brush at a time: the terrain's stops.
+    // One brush at a time: the terrain's and the shape points' stop.
     if (this.editor.terrainTool.value) this.editor.terrainTool.next(null);
+    if (this.editor.shapeEdit.value) this.editor.shapeEdit.next(null);
     this.editor.tilePaint.next({
       tilemap: this.map,
       tile: this.tile,

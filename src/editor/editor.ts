@@ -25,6 +25,7 @@ import { EditorGridBehaviour } from "@editor/viewport/scene-editor/grid-behaviou
 import { ToastService } from "@editor/shell/toast/toast.service";
 import { TerrainEditBehaviour } from "@editor/terrain/tools/terrain-edit.behaviour";
 import { TilePaintTool } from "@editor/sprites/tile-paint-tool";
+import { ShapeEditTool } from "@editor/sprites/shape-edit-tool";
 import { ColliderGizmo } from "@editor/viewport/scene-editor/collider-gizmo";
 import { EngineQualityService } from "@editor/quality/engine-quality.service";
 import { AssetsExplorerComponent } from "@editor/assets/explorer/assets-explorer.component";
@@ -187,10 +188,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   protected editorPickerBehaviour!: EditorEntityPicker;
   protected terrainEditBehaviour?: TerrainEditBehaviour;
   protected tilePaintTool?: TilePaintTool;
+  protected shapeEditTool?: ShapeEditTool;
 
-  /** A tool (terrain brush, tile brush) has the mouse: no gizmo or picking. */
+  /** A tool (terrain brush, tile brush, shape points) has the mouse: no gizmo or picking. */
   private get toolHasMouse(): boolean {
-    return !!this.terrainEditBehaviour?.mouseClaimed || !!this.tilePaintTool?.mouseClaimed;
+    return !!this.terrainEditBehaviour?.mouseClaimed || !!this.tilePaintTool?.mouseClaimed || !!this.shapeEditTool?.mouseClaimed;
   }
   protected colliderGizmo?: ColliderGizmo;
   protected sceneIcons?: SceneIcons;
@@ -899,6 +901,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.terrainEditBehaviour?.destroy();
     this.tilePaintTool?.destroy();
     this.editorService.tilePaint.next(null);
+    this.shapeEditTool?.destroy();
+    this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
     this.sceneIcons?.destroy();
     this.cameraPreview?.destroy();
@@ -1261,6 +1265,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (this.outOfSceneView) return;
     this.terrainEditBehaviour?.updateEditor(ellapsed);
     this.tilePaintTool?.updateEditor();
+    this.shapeEditTool?.updateEditor();
     if (!this.toolHasMouse)
       this.gizmosBehaviour?.updateEditor(ellapsed);
     this.editorPickerBehaviour?.update(ellapsed);
@@ -1321,12 +1326,14 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     // A new viewport (back from the code view): the old tools and their overlays go.
     this.terrainEditBehaviour?.destroy();
     this.tilePaintTool?.destroy();
+    this.shapeEditTool?.destroy();
     this.colliderGizmo?.destroy();
     this.terrainEditBehaviour = new TerrainEditBehaviour(
       this.gl,
       this.editorService,
     );
     this.tilePaintTool = new TilePaintTool(this.gl, this.editorService);
+    this.shapeEditTool = new ShapeEditTool(this.gl, this.editorService);
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
     this.sceneIcons = new SceneIcons(this.gl);
@@ -1618,7 +1625,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
         this.editorService.terrainTool.next(null);
       if (this.editorService.tilePaint.value)
         this.editorService.tilePaint.next(null);
+      if (this.editorService.shapeEdit.value)
+        this.editorService.shapeEdit.next(null);
       this.tilePaintTool?.updateEditor();
+      this.shapeEditTool?.updateEditor();
       this.terrainEditBehaviour?.updateEditor(0);
       this.colliderGizmo?.setTarget(null);
       this.colliderGizmo?.update();

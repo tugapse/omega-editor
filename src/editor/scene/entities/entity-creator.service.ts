@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { BuiltinTextures, Camera, ClassMetadata, ClassType, ObjectInstanciator, SceneEntity, TerrainBehaviour } from 'omega-game-engine';
+import { BuiltinTextures, Camera, ClassMetadata, ClassType, ObjectInstanciator, SceneEntity, SpotLight, TerrainBehaviour } from 'omega-game-engine';
 import { PRIMITIVES, PrimitiveFactory } from '@editor/scene/entities/primitive-factory';
 import { scoped } from '../../../i18n/i18n';
 import { EditorService } from '@editor/core/editor.service';
@@ -57,6 +57,9 @@ export class EntityCreatorService {
     this.kind('2d', tr('label.sprite_circle'), tr('label.group_2d'), tr('label.sprite_circle_description'), (name) => SpriteEntities.shape(this.editor.gl, name, BuiltinTextures.spriteCircle)),
     this.kind('2d', tr('label.sprite_triangle'), tr('label.group_2d'), tr('label.sprite_triangle_description'), (name) => SpriteEntities.shape(this.editor.gl, name, BuiltinTextures.spriteTriangle)),
     this.kind('2d', tr('label.tilemap'), tr('label.group_2d'), tr('label.tilemap_description'), (name) => SpriteEntities.tilemap(this.editor.gl, name)),
+    this.kind('2d', tr('label.sprite_shape'), tr('label.group_2d'), tr('label.sprite_shape_description'), (name) => SpriteEntities.spriteShape(this.editor.gl, name)),
+    this.kind('2d', tr('label.light_2d_point'), tr('label.group_2d'), tr('label.light_2d_point_description'), (name) => SpriteEntities.pointLight2D(name)),
+    this.kind('2d', tr('label.light_2d_spot'), tr('label.group_2d'), tr('label.light_2d_spot_description'), (name) => SpriteEntities.spotLight2D(name)),
     this.kind('2d', tr('label.camera_2d'), tr('label.group_2d'), tr('label.camera_2d_description'), (name) => DefaultScene.camera2D(name)),
     ...PRIMITIVES.map((p) =>
       this.kind('primitive', p.name, tr('label.primitives'), p.description, (name) => PrimitiveFactory.create(this.editor.gl, p, name)),
@@ -106,13 +109,14 @@ export class EntityCreatorService {
     await this.ops.added(entity, tr('label.history_create', { name: entity.name }));
   }
 
-  /** Puts a new 2D entity on the XY plane where it was placed (a camera 10 units in front of it, looking at it). */
+  /** Puts a new 2D entity on the XY plane where it was placed (a camera 10 units in front of it, looking at it; a spot light pointing down it). */
   static ontoPlane(entity: SceneEntity): void {
     const [x, y] = entity.transform.worldPosition;
     const camera = entity instanceof Camera;
     entity.transform.setWorldPosition(x, y, camera ? 10 : 0);
     entity.transform.setLocalRotation(0, camera ? 180 : 0, 0);
     entity.transform.updateMatrices();
+    if (entity instanceof SpotLight) SpriteEntities.pointDown(entity);
   }
 
   /** 2D projects see the 2D kinds first and the 3D-only ones (terrain, water, probes) last; 3D projects the other way. */

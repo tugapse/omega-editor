@@ -12,6 +12,7 @@ export const SPRITE_SECTIONS: readonly SettingSection[] = [
       toggle('flip_x', 'flipX'),
       toggle('flip_y', 'flipY'),
       toggle('pixel_art', 'pixelArt', { hint: 'info.pixel_art' }),
+      toggle('lit', 'lit', { hint: 'info.lit' }),
     ],
   },
   {

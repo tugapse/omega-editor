@@ -1,4 +1,5 @@
 import type { TilePaintState } from '@editor/sprites/tile-paint-state';
+import type { ShapeEditState } from '@editor/sprites/shape-edit-state';
 import { ProjectSettingsService } from '@editor/project/project-settings.service';
 import { effect, EventEmitter, inject, Injectable, signal, untracked } from "@angular/core";
 import {
@@ -99,6 +100,8 @@ export class EditorService {
   public terrainTool = new BehaviorSubject<TerrainToolState | null>(null);
   /** The tile brush, while a tilemap inspector has it on. */
   public tilePaint = new BehaviorSubject<TilePaintState | null>(null);
+  /** The sprite shape whose points the Scene view edits, while its inspector has that on. */
+  public shapeEdit = new BehaviorSubject<ShapeEditState | null>(null);
   /** Emitted when the terrain history (undo/redo) has changed. */
   public terrainHistoryChanged = new EventEmitter<void>();
   /** BehaviorSubject controlling the current transformation space (Local/World). */

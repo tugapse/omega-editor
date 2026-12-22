@@ -9,6 +9,7 @@ export const TILEMAP_SECTIONS: readonly SettingSection[] = [
       number('columns', 'columns', '', 1, 64, 1),
       number('rows', 'rows', '', 1, 64, 1),
       toggle('pixel_art', 'pixelArt', { hint: 'info.pixel_art' }),
+      toggle('lit', 'lit', { hint: 'info.lit' }),
     ],
   },
   {
