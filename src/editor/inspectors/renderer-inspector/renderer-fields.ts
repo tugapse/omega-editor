@@ -1,5 +1,5 @@
 import { CullFace, DephFunction, FaceWinding, RenderLayer } from 'omega-game-engine';
-import { choice, SettingChoice, SettingSection, text, toggle } from '../settings/setting-fields';
+import { choice, SettingChoice, SettingSection, toggle } from '../settings/setting-fields';
 import { ShaderFiles } from '../shader-inspector/shader-files';
 
 /** The engine's files, and the one in use when it is a project's. */
@@ -44,7 +44,6 @@ export const DRAWING_SECTIONS: readonly SettingSection[] = [
     fields: [
       shaderFile('fragment_shader', 'shader.fragUri', 'frag'),
       shaderFile('vertex_shader', 'shader.vertexUri', 'vertex'),
-      text('mesh_file', 'meshUri', { hint: 'info.mesh_file', when: (r) => !!r.get('meshUri') }),
     ],
   },
 ];
