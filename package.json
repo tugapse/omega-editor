@@ -11,7 +11,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "pretest": "node scripts/locales.mjs && npx tsc -p player",
-    "test": "ng test",
+    "test": "ng test --watch=false --browsers=ChromeHeadless",
+    "test:watch": "ng test",
     "check-templates": "node scripts/check-templates.mjs",
     "build-docs": "npx typedoc && node scripts/docs-postbuild.mjs"
   },
