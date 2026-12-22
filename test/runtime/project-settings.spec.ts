@@ -24,4 +24,11 @@ describe('ProjectSettingsData', () => {
     expect(SortingLayers.names).toEqual(['Background', 'Default', 'Foreground']);
     expect(ScenePhysics.dimension).toBe('2d');
   });
+
+  it('keeps a template\'s own settings for a new project, changing only the kind of game', () => {
+    const template = { dimension: '2d' as const, sortingLayers: ['Sky', 'Default'], pixelsPerUnit: 16 };
+    expect(ProjectSettingsData.forNewProject(template, '2d')).toBeNull();
+    expect(ProjectSettingsData.forNewProject(template, '3d')).toEqual({ ...template, dimension: '3d' });
+    expect(ProjectSettingsData.forNewProject(null, '2d')).toEqual(ProjectSettingsData.defaults('2d'));
+  });
 });

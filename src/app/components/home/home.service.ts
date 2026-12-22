@@ -187,7 +187,10 @@ export class HomeService {
     );
     if (dimension) {
       try {
-        await this.projectSettings.write(project.id, ProjectSettingsData.defaults(dimension));
+        // A template may bring its own settings (sorting layers, pixels per unit): they stay.
+        const { settings, path } = await this.projectSettings.read(project.id);
+        const chosen = ProjectSettingsData.forNewProject(path ? settings : null, dimension);
+        if (chosen) await this.projectSettings.write(project.id, chosen, path ?? undefined);
       } catch (err) {
         console.error('The new project\'s settings could not be written.', err);
       }

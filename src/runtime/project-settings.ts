@@ -25,6 +25,16 @@ export class ProjectSettingsData {
   }
 
   /** Settings from saved data, anything missing or wrong replaced by the defaults. */
+  /**
+   * The settings a new project gets for the kind of game picked: a template's
+   * own settings with that kind, or the defaults when it brought none. Null
+   * when the template's already are of that kind (nothing to write).
+   */
+  static forNewProject(existing: ProjectSettings | null, dimension: ProjectDimension): ProjectSettings | null {
+    if (!existing) return ProjectSettingsData.defaults(dimension);
+    return existing.dimension === dimension ? null : { ...existing, dimension };
+  }
+
   static read(data: unknown): ProjectSettings {
     const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
     const dimension: ProjectDimension = d['dimension'] === '2d' ? '2d' : '3d';
