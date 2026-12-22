@@ -5,9 +5,9 @@ describe('TemplateGroups', () => {
   const template = (id: string, category?: ProjectTemplate['category']): ProjectTemplate => ({ id, name: id, order: 0, category });
 
   it('puts starting points before examples, each in the order they came', () => {
-    const groups = TemplateGroups.of([template('bowling', 'example'), template('empty', 'template'), template('golf', 'example'), template('sample', 'template')]);
+    const groups = TemplateGroups.of([template('bowling', 'example'), template('empty', 'template'), template('golf', 'example'), template('starter-2d', 'template')]);
     expect(groups.map((g) => [g.category, g.templates.map((t) => t.id)])).toEqual([
-      ['template', ['empty', 'sample']],
+      ['template', ['empty', 'starter-2d']],
       ['example', ['bowling', 'golf']],
     ]);
   });
