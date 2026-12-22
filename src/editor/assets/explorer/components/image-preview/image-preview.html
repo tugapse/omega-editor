@@ -1,0 +1,41 @@
+<div class="backdrop" (click)="closed.emit()">
+  <figure (click)="$event.stopPropagation()">
+    <div
+      #box
+      class="box"
+      [class.dragging]="dragging()"
+      (wheel)="onWheel($event)"
+      (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerUp($event)"
+      (dblclick)="onDoubleClick()"
+    >
+      <img
+        [src]="url()"
+        [alt]="name()"
+        [class.pixelated]="pixelated()"
+        [class.ready]="view() !== null"
+        [style.transform]="transform()"
+        draggable="false"
+        (load)="onLoad($event)"
+      />
+    </div>
+    <figcaption>
+      <span class="name">
+        {{ name() }}
+        @if (size(); as s) {
+          <small>{{ s.width }} × {{ s.height }}</small>
+        }
+      </span>
+      <span class="tools">
+        <button class="tb" [title]="tr('title.zoom_out')" (click)="stepZoom(-1)"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+        <span class="zoom">{{ zoom() }}</span>
+        <button class="tb" [title]="tr('title.zoom_in')" (click)="stepZoom(1)"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button class="tb" [title]="tr('title.fit')" (click)="fit()">{{ tr('button.fit') }}</button>
+        <button class="tb" [title]="tr('title.actual_size')" (click)="actualSize()">1:1</button>
+        <button class="tb" (click)="closed.emit()">{{ tr('button.close') }}</button>
+      </span>
+    </figcaption>
+  </figure>
+</div>

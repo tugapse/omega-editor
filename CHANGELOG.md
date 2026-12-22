@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- 2D or 3D projects: "New project" asks which kind of game it is and lists the templates for it. The choice is saved in `Settings/Project.project` (with the sorting layers and pixels per unit), travels with the build, and shapes the editor: 2D scenes have an orthographic camera with a plain background and no sky, the Scene view looks straight at the XY plane, the create menu offers 2D entities and physics runs in 2D (Rapier 2D). "Project settings" changes them later.
+- Sprites, sprite animations, tilemaps (painted in the Scene view, with solid tiles that collide) and sorting layers.
+- Sprite shapes: a shape through points, filled with one image and edged with another, straight or smooth, open or closed, solid if wanted. Its points are edited in the Scene view (drag to move, click a side to add, Shift+click to remove, Ctrl+click to add at the end) or in the inspector, with undo.
+- 2D point and spot lights, and a "Lit" switch on sprites, tilemaps and sprite shapes: lit ones take the scene's lights in the XY plane.
+- The image preview in the Asset Explorer zooms: it opens as large as fits (small pixel art grows by whole sizes and stays sharp), the wheel zooms around the pointer, dragging moves it, double-click switches between fit and actual size, with buttons and the keys + − 0 1.
+
+### Changed
+
+- A project made from a template keeps the template's own project settings.
+
 ## 0.24.0 (2026-12-21)
 
 ### Added
