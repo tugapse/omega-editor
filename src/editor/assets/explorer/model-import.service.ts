@@ -10,7 +10,7 @@ import { scoped } from '../../../i18n/i18n';
 const tr = scoped('editor.asset_explorer.model_import');
 
 /** Model files the engine can read (and so import as prefabs). */
-export const IMPORTABLE_MODEL = /\.(fbx|dae)$/i;
+export const IMPORTABLE_MODEL = /\.(fbx|dae|obj)$/i;
 
 /**
  * Defines the report structure returned after attempting to import a model.

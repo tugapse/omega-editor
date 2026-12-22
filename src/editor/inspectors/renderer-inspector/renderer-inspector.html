@@ -1,4 +1,7 @@
 <editor-behaviour-panel [behaviour]="renderer" [heading]="title">
+  @if (picksMesh) {
+    <editor-mesh-slot [meshUri]="renderer.meshUri" [hasOwnMesh]="hasOwnMesh" (meshSelected)="onMesh($event)"></editor-mesh-slot>
+  }
   @if (renderer.shader; as shader) {
     @if (hasKnownMaterial) {
       <editor-material-asset-bar [material]="shader.material"></editor-material-asset-bar>

@@ -4,6 +4,7 @@ import { EditorService } from '@editor/core/editor.service';
 import { ScriptRegistryService } from '@editor/core/script-registry.service';
 import { SceneHistoryService } from '@editor/scene/history/scene-history.service';
 import { scoped } from '../../../i18n/i18n';
+import { RendererDefaults } from './renderer-defaults';
 
 const tr = scoped('editor.scene_tree');
 
@@ -53,6 +54,7 @@ export class BehaviourCreatorService {
     for (const entity of entities) {
       const behaviour = ObjectInstanciator.instanciateObjectFromJsonData<EntityBehaviour>(kind.name, [this.editor.gl]);
       if (!behaviour) continue;
+      RendererDefaults.prepare(behaviour, this.editor.gl);
       entity.addBehaviour(behaviour);
       added.push(behaviour.uuid);
     }
