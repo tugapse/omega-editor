@@ -1,7 +1,7 @@
 import { INSPECTED_BEHAVIOUR } from './inspected-behaviour';
 import { Component, Input, ChangeDetectionStrategy, forwardRef } from "@angular/core";
 import { TextInputInspector } from "@editor/inspectors/controls/text-input-inspector/text-input-inspector";
-import { Color, EntityBehaviour, NumberRange } from "omega-game-engine";
+import { Color, EntityBehaviour, NumberRange, RendererBehaviour } from "omega-game-engine";
 import type { Shader } from "omega-game-engine";
 import { BehaviourPanel } from "@editor/inspectors/behaviour-panel/behaviour-panel";
 import { DefaultInspector } from "../default-inspector/default-inspector";
@@ -87,10 +87,21 @@ export class BehaviourInspector extends ObjectInspector {
 
   protected override loadProperties(): void {
     super.loadProperties();
-    this.liftMaterial();
     const behaviour = this._selectedObject?.property as EntityBehaviour | undefined;
+    this._properties = this._properties.filter((p) => !BehaviourInspector.baseField(behaviour, p.key));
+    this.liftMaterial();
     this.layout = behaviour ? InspectorLayouts.of(behaviour, this._properties) : { description: "", rows: [] };
     if (behaviour && this.target?.behaviour !== behaviour) this.target = new BehaviourTarget(behaviour);
+  }
+
+  /**
+   * A field every behaviour gets from its base classes and that is no setting of its own: the
+   * serializer's `name`, and the `renderLayer` of a behaviour that draws nothing (only renderers
+   * are drawn by layer).
+   */
+  static baseField(behaviour: EntityBehaviour | undefined, key: string): boolean {
+    if (key === "name") return true;
+    return key === "renderLayer" && !(behaviour instanceof RendererBehaviour);
   }
 
   /**

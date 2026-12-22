@@ -44,6 +44,12 @@ describe('BehaviourInspector with inspector attributes', () => {
     expect(text()).not.toContain('Secret');
   });
 
+  it('leaves out what every behaviour gets from its base classes', () => {
+    expect(text()).not.toContain('Render Layer');
+    expect(text()).not.toContain('Name');
+    expect(BehaviourInspector.baseField(walker, 'renderLayer')).toBeTrue();
+  });
+
   it('draws a range as a slider that sets the field', () => {
     const slider = (fixture.nativeElement as HTMLElement).querySelector('input[type="range"]') as HTMLInputElement;
     expect([slider.min, slider.max, slider.step]).toEqual(['0', '10', '0.5']);
