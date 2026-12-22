@@ -17,7 +17,7 @@ export interface InspectorRow<P extends InspectedProperty = InspectedProperty> {
   tooltip: string;
   /** A paragraph before the field. */
   description: string;
-  /** A section's title that starts at this field. */
+  /** The title of the section this field opens (its first field). */
   header: string;
   /** Space before the field, in pixels. */
   space: number;
@@ -46,21 +46,33 @@ export class InspectorLayouts {
   static of<P extends InspectedProperty>(target: object, properties: readonly P[], lookup?: TextLookup): InspectorLayout<P> {
     const spec = getInspectorSpec(target);
     const texts = new InspectorTexts(spec.namespace, lookup);
-    const rows = properties
-      .map((item, index) => ({ item, field: spec.fields[item.key], index }))
-      .filter(({ field }) => !field?.hidden)
-      .sort((a, b) => InspectorLayouts.rank(a.field, a.index) - InspectorLayouts.rank(b.field, b.index) || a.index - b.index)
-      .map(({ item, field }) => InspectorLayouts.row(item, field, texts));
+    // A field is in the section its header names, or in the one of the field declared before it;
+    // the sections keep the order they first appear in, and each sorts its own fields.
+    const sections = new Map<string, { item: P; field: FieldSpec | undefined; index: number }[]>();
+    let section = '';
+    properties.forEach((item, index) => {
+      const field = spec.fields[item.key];
+      if (field?.header) section = field.header;
+      if (field?.hidden) return;
+      const list = sections.get(section) ?? [];
+      list.push({ item, field, index });
+      sections.set(section, list);
+    });
+    const rows: InspectorRow<P>[] = [];
+    for (const [title, list] of sections) {
+      list.sort((a, b) => InspectorLayouts.rank(a.field, a.index) - InspectorLayouts.rank(b.field, b.index) || a.index - b.index);
+      list.forEach(({ item, field }, i) => rows.push(InspectorLayouts.row(item, field, texts, i === 0 && title ? texts.header(title) : '')));
+    }
     return { description: texts.classDescription(spec.description), rows };
   }
 
-  /** Fields with an order come first, by it; the rest keep their place after them. */
+  /** Fields with an order come first in their section, by it; the rest keep their place after them. */
   private static rank(field: FieldSpec | undefined, index: number): number {
     return field?.order !== undefined ? field.order - 1e9 : index;
   }
 
-  private static row<P extends InspectedProperty>(source: P, field: FieldSpec | undefined, texts: InspectorTexts): InspectorRow<P> {
-    const item = field?.enum ? { ...source, type: 'enum', property: InspectorLayouts.enumItems(field.enum) } : source;
+  private static row<P extends InspectedProperty>(source: P, field: FieldSpec | undefined, texts: InspectorTexts, header: string): InspectorRow<P> {
+    const item = field?.enum ? { ...source, type: 'enum', property: InspectorLayouts.enumItems(field.enum, texts) } : source;
     const label = texts.label(source.key, field);
     const tooltip = texts.tooltip(source.key, field);
     const numeric = typeof source.value === 'number';
@@ -71,7 +83,7 @@ export class InspectorLayouts {
       label: unit && !range ? `${label} (${unit})` : label,
       tooltip,
       description: texts.description(source.key, field),
-      header: field?.header ? texts.header(field.header) : '',
+      header,
       space: field?.space === true ? DEFAULT_SPACE : field?.space ?? 0,
       readOnly: !!field?.readOnly,
       slider: range ? InspectorLayouts.slider(source.key, label, tooltip, range, unit) : null,
@@ -91,8 +103,10 @@ export class InspectorLayouts {
   }
 
   /** An enum's names and values for a dropdown (a numeric enum's reverse names left out). */
-  static enumItems(values: Record<string, string | number>): { key: string; value: string | number }[] {
-    return Object.keys(values).filter((k) => Number.isNaN(+k)).map((key) => ({ key, value: values[key] }));
+  static enumItems(values: Record<string, string | number>, texts?: InspectorTexts): { key: string; value: string | number }[] {
+    return Object.keys(values)
+      .filter((k) => Number.isNaN(+k))
+      .map((name) => ({ key: texts ? texts.option(name) : name, value: values[name] }));
   }
 
   /** A typed number kept inside the row's ends. */

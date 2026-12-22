@@ -35,6 +35,11 @@ export class InspectorTexts {
     return this.find(`title.header_${FieldNames.snake(header)}`) ?? header;
   }
 
+  /** One of an enum's names, as a list shows it. */
+  option(name: string): string {
+    return this.find(`option.${FieldNames.snake(name)}`) ?? name;
+  }
+
   /** The paragraph under the inspector's title. */
   classDescription(text: string | undefined): string {
     return this.find('info.description') ?? text ?? '';

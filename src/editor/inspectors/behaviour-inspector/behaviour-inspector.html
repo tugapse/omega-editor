@@ -5,56 +5,43 @@
     }
     @for (row of layout.rows; track row.item.key) {
       @let item = row.item;
-      @if (row.header) {
-        <h5 class="spec-header">{{ row.header }}</h5>
-      }
-      @if (row.space) {
-        <div [style.height.px]="row.space"></div>
-      }
-      @if (row.description) {
-        <p class="spec-field-description">{{ row.description }}</p>
-      }
-      <div class="spec-row" [class.read-only]="row.readOnly" [attr.inert]="row.readOnly ? '' : null" [title]="row.tooltip">
-      @switch (item.type) {
-        @case ("entity") {
-          <editor-text-input-inspector
-            [label]="row.label"
-            [value]="behaviour[item.key].uuid"
-            readonly
-          ></editor-text-input-inspector>
-        }
-        @case ("object") {
-          <editor-object-inspector
-            [isChild]="true"
-            [label]="item.value?.name || row.label"
-            [targetObject]="{
-              key: item.key,
-              type: item.type,
-              property: item.value,
-            }"
-          ></editor-object-inspector>
-        }
-        @case ("material") {
-          <editor-material-inspector
-            [isChild]="true"
-            [material]="item.value"
-            [label]="item.value.name || tr('label.material')"
-          ></editor-material-inspector>
-        }
-        @case ("shader") {
-          <editor-shader-inspector
-            [isChild]="true"
-            [label]="item.value?.name || row.label"
-            [hidden]="shownAbove"
-            [shader]="item.value"
-          >
-          </editor-shader-inspector>
-        }
-
-        @default {
-          @if (row.slider && target) {
-            <editor-setting-row [field]="row.slider" [target]="target" [tr]="asWritten"></editor-setting-row>
-          } @else {
+      <editor-spec-row [row]="row" [target]="target">
+        @switch (item.type) {
+          @case ("entity") {
+            <editor-text-input-inspector
+              [label]="row.label"
+              [value]="behaviour[item.key].uuid"
+              readonly
+            ></editor-text-input-inspector>
+          }
+          @case ("object") {
+            <editor-object-inspector
+              [isChild]="true"
+              [label]="item.value?.name || row.label"
+              [targetObject]="{
+                key: item.key,
+                type: item.type,
+                property: item.value,
+              }"
+            ></editor-object-inspector>
+          }
+          @case ("material") {
+            <editor-material-inspector
+              [isChild]="true"
+              [material]="item.value"
+              [label]="item.value.name || tr('label.material')"
+            ></editor-material-inspector>
+          }
+          @case ("shader") {
+            <editor-shader-inspector
+              [isChild]="true"
+              [label]="item.value?.name || row.label"
+              [hidden]="shownAbove"
+              [shader]="item.value"
+            >
+            </editor-shader-inspector>
+          }
+          @default {
             <editor-default-inspector
               [item]="item"
               [labelText]="row.label"
@@ -62,32 +49,7 @@
             ></editor-default-inspector>
           }
         }
-      }
-      </div>
-    }
-
-    @if (_renderProperties.length > 0) {
-      <editor-inpector-toggle-panel
-        [title]="tr('title.render_settings')"
-        [isChild]="true"
-        [collapsed]="true"
-      >
-        @for (item of _renderEnable; track $index) {
-          <app-boolean-inspector
-            [label]="item.key.capitalize()"
-            [active]="behaviour[item.key]"
-            (change)="onValueChanged(item, $event)"
-          ></app-boolean-inspector>
-        }
-        @for (item of _renderProperties; track $index) {
-          <editor-enum-inspector
-            [label]="item.key"
-            [items]="item.property"
-            [selected]="item.value.value"
-            (change)="onEnumChanged(item, $event)"
-          ></editor-enum-inspector>
-        }
-      </editor-inpector-toggle-panel>
+      </editor-spec-row>
     }
   </editor-behaviour-panel>
 }

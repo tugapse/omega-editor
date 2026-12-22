@@ -23,37 +23,30 @@
         ></editor-texture-inspector>
       }
     }
-    @for (item of _properties; track $index) {
-      @switch (item.type) {
-        @case ("texture") {
-          <editor-texture-inspector
-            [label]="item.key.capitalize() + ' ' + item.value.name"
-            [isChild]="true"
-            [targetObject]="{
-              key: item.key,
-              type: item.type,
-              property: item.value,
-            }"
-          ></editor-texture-inspector>
+    @for (row of layout.rows; track row.item.key) {
+      @let item = row.item;
+      <editor-spec-row [row]="row" [target]="target">
+        @switch (item.type) {
+          @case ("object") {
+            <editor-object-inspector
+              [label]="row.label + ' ' + item.value.name"
+              [isChild]="true"
+              [targetObject]="{
+                key: item.key,
+                type: item.type,
+                property: item.value,
+              }"
+            ></editor-object-inspector>
+          }
+          @default {
+            <editor-default-inspector
+              [item]="item"
+              [labelText]="row.label"
+              (change)="onDefaultChanged(row, $event)"
+            ></editor-default-inspector>
+          }
         }
-        @case ("object") {
-          <editor-object-inspector
-            [label]="item.key.capitalize() + ' ' + item.value.name"
-            [isChild]="true"
-            [targetObject]="{
-              key: item.key,
-              type: item.type,
-              property: item.value,
-            }"
-          ></editor-object-inspector>
-        }
-        @default {
-          <editor-default-inspector
-            [item]="item"
-            (change)="onDefaultChanged(item, $event)"
-          ></editor-default-inspector>
-        }
-      }
+      </editor-spec-row>
     }
   </editor-inpector-toggle-panel>
 }

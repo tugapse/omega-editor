@@ -46,7 +46,8 @@ describe('InspectorLayouts', () => {
     const mover = new Mover();
     const rows = InspectorLayouts.of(mover, properties(mover)).rows;
     const speed = rows.find((r) => r.item.key === 'speed')!;
-    expect(speed.header).toBe('Movement');
+    expect(rows[0].header).toBe('Movement');
+    expect(speed.header).toBe('');
     expect(speed.tooltip).toBe('On flat ground');
     expect(speed.slider).toEqual(jasmine.objectContaining({ kind: 'number', at: 'speed', min: 0, max: 20, step: 0.1, unit: 'm/s', label: 'Speed' }));
     const mode = rows.find((r) => r.item.key === 'mode')!;
@@ -68,7 +69,29 @@ describe('InspectorLayouts', () => {
     const fast = new FastMover();
     const speed = InspectorLayouts.of(fast, properties(fast)).rows.find((r) => r.item.key === 'speed')!;
     expect(speed.slider).toEqual(jasmine.objectContaining({ max: 40, step: 0.5 }));
-    expect(speed.header).toBe('Movement');
+  });
+
+  it('gathers the fields of one header into one section, ordered in it', () => {
+    class Parts {
+      static readonly inspector = defineInspector<Parts>({
+        fields: {
+          a: { header: 'One' }, b: { header: 'Two' }, c: { header: 'One', order: 0 }, d: {},
+        },
+      });
+      top = 0; a = 0; b = 0; c = 0; d = 0;
+    }
+    const rows = InspectorLayouts.of(new Parts(), properties(new Parts())).rows;
+    // d has no header: it stays in the section of c, declared before it.
+    expect(rows.map((r) => [r.item.key, r.header])).toEqual([['top', ''], ['c', 'One'], ['a', ''], ['d', ''], ['b', 'Two']]);
+  });
+
+  it('names the options of a namespaced class from the catalog', () => {
+    class Lamp {
+      static readonly inspector = defineInspector<Lamp>({ namespace: 'lamp', fields: { mode: { enum: Mode as unknown as Record<string, number> } } });
+      mode = Mode.Walk;
+    }
+    const row = InspectorLayouts.of(new Lamp(), properties(new Lamp()), (key) => (key === 'engine.lamp.option.walk' ? 'Andar' : undefined)).rows[0];
+    expect(row.item.property).toEqual([{ key: 'Andar', value: 0 }, { key: 'Run', value: 1 }]);
   });
 
   it('keeps every field of a class without a spec, in order', () => {
