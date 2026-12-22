@@ -1,0 +1,25 @@
+<editor-behaviour-panel [behaviour]="map" [heading]="tr('title.tilemap')">
+  <editor-texture-slot [label]="tr('label.tile_set')" [textureUri]="map.tilesetUri" [showCameraTextures]="false" (textureSelected)="setTileset($event)"></editor-texture-slot>
+
+  <div class="brush">
+    <button type="button" class="btn" [class.on]="painting && !erase" (click)="togglePainting()" [title]="tr('info.paint')">
+      <i class="fa-solid fa-paintbrush"></i> {{ painting ? tr('button.stop_painting') : tr('button.paint') }}
+    </button>
+    <button type="button" class="btn" [class.on]="erase" (click)="toggleErase()" [title]="tr('info.erase')">
+      <i class="fa-solid fa-eraser"></i> {{ tr('button.erase') }}
+    </button>
+    <button type="button" class="btn" (click)="clear()"><i class="fa-solid fa-broom"></i> {{ tr('button.clear') }}</button>
+  </div>
+
+  @if (map.tilesetUri) {
+    <div class="palette" [style.grid-template-columns]="'repeat(' + map.columns + ', 1fr)'">
+      @for (i of tiles; track i) {
+        <button type="button" class="tile" [class.selected]="i === tile && !erase" [ngStyle]="tileStyle(i)" [title]="tr('label.tile', { n: i })" (click)="pick(i)"></button>
+      }
+    </div>
+  } @else {
+    <p class="hint">{{ tr('info.no_tile_set') }}</p>
+  }
+
+  <editor-setting-sections [sections]="sections" [target]="target" [tr]="tr"></editor-setting-sections>
+</editor-behaviour-panel>

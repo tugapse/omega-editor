@@ -96,6 +96,8 @@ export interface ProjectTemplate {
   description?: string;
   order: number;
   category?: 'template' | 'example';
+  /** What it is for: 2D games, 3D games or both (absent: 3D, an older API). */
+  dimension?: '2d' | '3d' | 'both';
   /** It has a picture (GET /api/project-templates/{id}/preview). */
   preview?: boolean;
 }
@@ -138,7 +140,7 @@ export interface UpdateAssetRequest {
 }
 
 /** Asset types the API derives from the extension. */
-export type AssetTypeName = 'code' | 'image' | 'audio' | 'model' | 'font' | 'text' | 'raw' | 'scene' | 'prefab' | 'relief' | 'prop' | 'quality';
+export type AssetTypeName = 'code' | 'image' | 'audio' | 'model' | 'font' | 'text' | 'raw' | 'scene' | 'prefab' | 'relief' | 'prop' | 'quality' | 'project';
 
 /** What an upload does when the path is taken: replace (keeps the id), rename ("x (1).png") or fail (409). */
 export type UploadConflictMode = 'replace' | 'rename' | 'fail';

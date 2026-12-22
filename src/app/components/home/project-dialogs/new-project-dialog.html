@@ -20,9 +20,16 @@
       </label>
 
       <div class="field">
+        <span>{{ tr('label.kind_of_game') }}</span>
+        <app-dimension-picker [selected]="dimension()" (picked)="pickDimension($event)"></app-dimension-picker>
+      </div>
+
+      <div class="field">
         <span>{{ tr('label.start_from') }}</span>
-        @if (home.templates().length) {
-          <app-template-picker [templates]="home.templates()" [selected]="template()" (picked)="template.set($event)" (confirmed)="template.set($event); submit()"></app-template-picker>
+        @if (templates().length) {
+          <app-template-picker [templates]="templates()" [selected]="template()" (picked)="template.set($event)" (confirmed)="template.set($event); submit()"></app-template-picker>
+        } @else if (home.templates().length) {
+          <small class="muted">{{ tr('status.no_templates_for_kind') }}</small>
         } @else {
           <small class="muted">{{ tr('status.empty_project') }}</small>
         }

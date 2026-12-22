@@ -6,6 +6,8 @@ import { AssetCodeService } from 'src/code-editor/asset-code.service';
 import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service';
 import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
 import { QualityDocument } from '@editor/quality/quality-document';
+import { ProjectSettingsDocument } from '@editor/project/project-settings-document';
+import { ProjectSettings } from 'src/runtime/project-settings';
 import { QualityProfileSet } from 'omega-game-engine';
 import { scoped } from '../i18n/i18n';
 import { AssetClosure } from './asset-closure';
@@ -124,6 +126,7 @@ export class GameBuildService {
 
     const sound = await this.readSound(projectId, files);
     const quality = await this.readQuality(projectId, files);
+    const project = await this.readProjectSettings(projectId, files);
     GameBuildService.check(signal);
 
     const zip = new GameZip();
@@ -136,6 +139,7 @@ export class GameBuildService {
           background: options.background,
           sound,
           ...(quality ? { quality } : {}),
+          ...(project ? { project } : {}),
           startScene: options.startScene,
           scenes: GameAssets.scenes(closure.assets.filter((a) => options.scenes.includes(a.id))),
           scripts: scripts === null ? null : SCRIPTS_FILE,
@@ -182,6 +186,19 @@ export class GameBuildService {
       return SoundSettingsReader.read(JSON.parse(text));
     } catch {
       return SoundSettingsReader.read(null);
+    }
+  }
+
+  /** The project's settings (2D or 3D, sorting layers), or null when it has none (a 3D game). */
+  private async readProjectSettings(projectId: string, files: readonly BuildAsset[]): Promise<ProjectSettings | null> {
+    const file = ProjectSettingsDocument.find(files);
+    if (!file) return null;
+    const text = await firstValueFrom(this.api.getTextAssetContent(projectId, file.id));
+    try {
+      return ProjectSettingsDocument.read(text);
+    } catch (error) {
+      console.error(error);
+      throw new BuildError(tr('error.project_file_unreadable', { path: GameAssets.path(file) }));
     }
   }
 

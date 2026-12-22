@@ -13,6 +13,8 @@ import { FileDownloadService } from 'src/shared/file-download.service';
 import { ProjectNames } from './project-names';
 import { ErrorText } from 'src/shared/error-text';
 import { DefaultScene } from '@editor/scene/default-scene';
+import { ProjectSettingsStore } from '@editor/project/project-settings-store';
+import { ProjectDimension, ProjectSettingsData } from 'src/runtime/project-settings';
 
 const tr = scoped('app.home');
 
@@ -63,6 +65,7 @@ export class HomeService {
   private router = inject(Router);
   private loadingOverlay = inject(LoadingService);
   private downloads = inject(FileDownloadService);
+  private projectSettings = inject(ProjectSettingsStore);
 
   /** The observable signal holding the list of all projects. */
   readonly projects = signal<ProjectResponse[]>([]);
@@ -174,13 +177,21 @@ export class HomeService {
    * @param {string} name The name for the new project.
    * @param {string} template The template identifier to use.
    * @param {string} [description] Optional description for the project.
+   * @param {ProjectDimension} [dimension] 2D or 3D: written to its settings, which its scenes and the editor follow.
    * @returns {Promise<ProjectResponse>} A promise that resolves with the newly created project.
    * @throws {Error} Throws with the API's message if creation fails.
    */
-  async create(name: string, template: string, description?: string): Promise<ProjectResponse> {
+  async create(name: string, template: string, description?: string, dimension?: ProjectDimension): Promise<ProjectResponse> {
     const project = await firstValueFrom(
       this.projectsApi.createProject({ name: name.trim(), template, description: description?.trim() || undefined }),
     );
+    if (dimension) {
+      try {
+        await this.projectSettings.write(project.id, ProjectSettingsData.defaults(dimension));
+      } catch (err) {
+        console.error('The new project\'s settings could not be written.', err);
+      }
+    }
     this.projects.update((list) => [...list, project]);
     this.notify(tr('button.created_project', { name: project.name }));
     return project;
@@ -404,7 +415,8 @@ export class HomeService {
     const base = ProjectNames.sceneDisplay(ProjectNames.sceneFile(name));
     const free = ProjectNames.freeCopy(base, existing.filter((s) => HomeService.folderOf(s.virtualPath) === SCENES_FOLDER).map((s) => ProjectNames.sceneDisplay(s.filename)));
     const file = ProjectNames.sceneFile(free);
-    const blob = new File([JSON.stringify(DefaultScene.file(free))], file, { type: 'application/json' });
+    const dimension = await this.projectSettings.read(project.id).then((r) => r.settings.dimension, () => '3d' as const);
+    const blob = new File([JSON.stringify(DefaultScene.file(free, dimension))], file, { type: 'application/json' });
     return firstValueFrom(this.assets.uploadAsset(project.id, blob, `${SCENES_FOLDER}/${file}`, EngineAssetType.Scene, 'rename'));
   }
 

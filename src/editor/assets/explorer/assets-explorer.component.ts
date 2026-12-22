@@ -1,3 +1,4 @@
+import { ProjectSettingsWindow } from '@editor/project/project-settings-window/project-settings-window';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -281,6 +282,9 @@ export class AssetsExplorerComponent implements OnDestroy {
         return;
       case 'quality':
         this.openQualityProfiles();
+        return;
+      case 'project':
+        ProjectSettingsWindow.open(this.windows);
         return;
       case 'shadergraph':
         this.openShaderGraph({ id: entry.id, path: entry.path });
@@ -713,6 +717,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'terrain': return tr('menu.open_in_terrain');
       case 'prop': return tr('menu.open_in_prop_creator');
       case 'quality': return tr('menu.open_quality_profiles');
+      case 'project': return tr('menu.open_project_settings');
       case 'shadergraph': return tr('menu.open_shader_graph');
       case 'shadernode': return tr('menu.open_shader_node');
     }

@@ -4,6 +4,7 @@ import { SceneTreeMenuService } from '@editor/scene/tree/scene-tree-menu.service
 import { EditorService } from '@editor/core/editor.service';
 import { EntityCreatorService, EntityGroup, EntityKind } from '@editor/scene/entities/entity-creator.service';
 import { scoped } from '../../../../i18n/i18n';
+import { ProjectSettingsService } from '@editor/project/project-settings.service';
 
 const tr = scoped('editor.editor_main_menu');
 
@@ -24,15 +25,20 @@ export class EntityMenu {
   private readonly creator = inject(EntityCreatorService);
   private readonly tree = inject(SceneTreeMenuService);
   private readonly editor = inject(EditorService);
+  private readonly projectSettings = inject(ProjectSettingsService);
 
   items(): MenuNode[] {
     const kinds = this.creator.kinds();
     const add = (group: EntityGroup, icon: string) => kinds.filter((k) => k.group === group).map((k) => this.row(k, icon));
     const group = (id: string, label: string, icon: string, children: MenuNode[]): MenuNode[] =>
       children.length ? [{ id, label, icon, children }] : [];
+    const twoD = group('add-2d', tr('menu.group_2d'), 'fa-shapes', add('2d', 'fa-shapes'));
+    const is2D = this.projectSettings.is2D();
     return [
       ...add('empty', 'fa-object-group'),
+      ...(is2D ? twoD : []),
       ...group('add-primitive', tr('menu.primitives'), 'fa-cube', add('primitive', 'fa-cube')),
+      ...(is2D ? [] : twoD),
       ...group('add-light', tr('menu.lights'), 'fa-lightbulb', [...add('light', 'fa-lightbulb'), ...add('probe', 'fa-globe')]),
       ...add('camera', 'fa-camera'),
       ...add('sound', 'fa-volume-high'),

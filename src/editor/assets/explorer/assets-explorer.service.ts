@@ -23,6 +23,7 @@ import { WindowService } from '@editor/shell/window/window.service';
 import { AssetKinds } from './asset-kinds';
 import { ErrorText } from '../../../shared/error-text';
 import { DefaultScene } from '@editor/scene/default-scene';
+import { ProjectSettingsService } from '@editor/project/project-settings.service';
 import { AssetTree } from './asset-tree';
 import { AssetCompanions } from './asset-companions';
 
@@ -55,6 +56,7 @@ export class AssetsExplorerService {
   private downloads = inject(FileDownloadService);
   private scriptBuild = inject(ScriptBuildService);
   private windows = inject(WindowService);
+  private projectSettings = inject(ProjectSettingsService);
 
   // --- data
   /** The ID of the currently loaded project. */
@@ -658,7 +660,7 @@ export class AssetsExplorerService {
   async newScene(): Promise<void> {
     const folder = this.currentFolder() || AssetKinds.ofType('scene').folder || '';
     const name = AssetPaths.free(tr('button.new_scene'), this.namesIn(folder));
-    const file = new File([JSON.stringify(DefaultScene.file(name.replace(/\.scene$/, '')))], name, { type: 'application/json' });
+    const file = new File([JSON.stringify(DefaultScene.file(name.replace(/\.scene$/, ''), this.projectSettings.settings().dimension))], name, { type: 'application/json' });
     await this.createFile(file, folder, 'scene');
   }
 

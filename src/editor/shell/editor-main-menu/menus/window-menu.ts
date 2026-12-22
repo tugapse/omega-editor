@@ -1,3 +1,4 @@
+import { ProjectSettingsWindow } from '@editor/project/project-settings-window/project-settings-window';
 import { inject, Injectable } from '@angular/core';
 import { MenuNode } from '@editor/shell/context-menu/context-menu.model';
 import { EditorStateService } from '@editor/core/editor-state.service';
@@ -27,6 +28,7 @@ export class WindowMenu {
         id: 'mixer', label: tr('menu.sound_mixer'), icon: 'fa-sliders',
         run: () => this.windows.openOnce({ component: SoundMixerComponent, title: tr('window.sounds_mixer'), iconName: 'fa-sliders', footer: '' }),
       },
+      { id: 'project-settings', label: tr('menu.project_settings'), icon: 'fa-sliders', run: () => ProjectSettingsWindow.open(this.windows) },
       { id: 'quality', label: tr('menu.engine_quality'), icon: 'fa-gauge-high', run: () => EngineQualityWindow.open(this.windows) },
       { id: 'close-all', label: tr('menu.close_windows'), icon: 'fa-xmark', separatorBefore: true, disabled: !this.windows.count, run: () => this.windows.closeAll() },
     ];

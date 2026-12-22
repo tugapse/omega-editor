@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { ClassMetadata, ClassType, ObjectInstanciator, SceneEntity, TerrainBehaviour } from 'omega-game-engine';
+import { BuiltinTextures, Camera, ClassMetadata, ClassType, ObjectInstanciator, SceneEntity, TerrainBehaviour } from 'omega-game-engine';
 import { PRIMITIVES, PrimitiveFactory } from '@editor/scene/entities/primitive-factory';
 import { scoped } from '../../../i18n/i18n';
 import { EditorService } from '@editor/core/editor.service';
@@ -16,12 +16,15 @@ import { ProbeEntities } from '@editor/scene/entities/probe-entities';
 import { WaterEntities } from '@editor/scene/entities/water-entities';
 import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { EntityTree } from '@editor/scene/entities/entity-tree';
+import { SpriteEntities } from '@editor/scene/entities/sprite-entities';
+import { DefaultScene } from '@editor/scene/default-scene';
+import { ProjectSettingsService } from '@editor/project/project-settings.service';
 
 const tr = scoped('editor.scene_tree');
 const uiTr = scoped('editor.ui_kinds');
 
 /** What kind of thing an entity is, for grouping them in menus. */
-export type EntityGroup = 'empty' | 'primitive' | 'sound' | 'terrain' | 'water' | 'text' | 'ui' | 'light' | 'probe' | 'camera' | 'other';
+export type EntityGroup = 'empty' | '2d' | 'primitive' | 'sound' | 'terrain' | 'water' | 'text' | 'ui' | 'light' | 'probe' | 'camera' | 'other';
 
 /** Something that can be added to a scene. */
 export interface EntityKind {
@@ -45,10 +48,16 @@ export class EntityCreatorService {
   private readonly terrainDialog = inject(TerrainDialogService);
   private readonly files = inject(HeightmapFileService);
   private readonly ui = inject(UiEntitiesService);
+  private readonly projectSettings = inject(ProjectSettingsService);
 
   /** What the editor makes itself. */
   private readonly builtIn: EntityKind[] = [
     this.kind('empty', tr('label.empty_object'), 'Built-in', tr('label.empty_object_description'), (name) => SceneEntity.instanciate(name)),
+    this.kind('2d', tr('label.sprite_square'), tr('label.group_2d'), tr('label.sprite_square_description'), (name) => SpriteEntities.shape(this.editor.gl, name, BuiltinTextures.spriteSquare)),
+    this.kind('2d', tr('label.sprite_circle'), tr('label.group_2d'), tr('label.sprite_circle_description'), (name) => SpriteEntities.shape(this.editor.gl, name, BuiltinTextures.spriteCircle)),
+    this.kind('2d', tr('label.sprite_triangle'), tr('label.group_2d'), tr('label.sprite_triangle_description'), (name) => SpriteEntities.shape(this.editor.gl, name, BuiltinTextures.spriteTriangle)),
+    this.kind('2d', tr('label.tilemap'), tr('label.group_2d'), tr('label.tilemap_description'), (name) => SpriteEntities.tilemap(this.editor.gl, name)),
+    this.kind('2d', tr('label.camera_2d'), tr('label.group_2d'), tr('label.camera_2d_description'), (name) => DefaultScene.camera2D(name)),
     ...PRIMITIVES.map((p) =>
       this.kind('primitive', p.name, tr('label.primitives'), p.description, (name) => PrimitiveFactory.create(this.editor.gl, p, name)),
     ),
@@ -67,7 +76,7 @@ export class EntityCreatorService {
   kinds(): EntityKind[] {
     const registered = ObjectInstanciator.getMetadata([ClassType.Entity, ClassType.Light]).filter((m) => !HIDDEN.has(m.name));
     return [
-      ...this.builtIn,
+      ...EntityCreatorService.ordered(this.builtIn, this.projectSettings.is2D()),
       ...registered.map((metadata): EntityKind => ({
         group: metadata.type === ClassType.Light ? 'light' : metadata.name === 'Camera' ? 'camera' : 'other',
         metadata,
@@ -90,9 +99,28 @@ export class EntityCreatorService {
     const under = parent && scene.objects.includes(parent) ? parent : null;
     // A child starts at its parent; a new terrain has its place beside the others.
     if (!under && kind.group !== 'terrain') FrontPlacement.place(entity, scene, this.editor.camera);
+    // 2D things go on the XY plane, wherever the view looked from.
+    if (!under && kind.group === '2d') EntityCreatorService.ontoPlane(entity);
     scene.addEntity(entity);
     if (under) entity.transform.setParent(under.transform);
     await this.ops.added(entity, tr('label.history_create', { name: entity.name }));
+  }
+
+  /** Puts a new 2D entity on the XY plane where it was placed (a camera 10 units in front of it, looking at it). */
+  static ontoPlane(entity: SceneEntity): void {
+    const [x, y] = entity.transform.worldPosition;
+    const camera = entity instanceof Camera;
+    entity.transform.setWorldPosition(x, y, camera ? 10 : 0);
+    entity.transform.setLocalRotation(0, camera ? 180 : 0, 0);
+    entity.transform.updateMatrices();
+  }
+
+  /** 2D projects see the 2D kinds first and the 3D-only ones (terrain, water, probes) last; 3D projects the other way. */
+  static ordered(kinds: readonly EntityKind[], is2D: boolean): EntityKind[] {
+    const late = new Set<EntityGroup>(is2D ? ['primitive', 'terrain', 'water', 'probe'] : ['2d']);
+    const first = is2D ? kinds.filter((k) => k.group === 'empty' || k.group === '2d') : kinds.filter((k) => !late.has(k.group));
+    const rest = kinds.filter((k) => !first.includes(k) && !late.has(k.group));
+    return [...first, ...rest, ...kinds.filter((k) => late.has(k.group))];
   }
 
   private kind(group: EntityGroup, name: string, path: string, description: string, make: (name: string) => ReturnType<EntityKind['create']>): EntityKind {
