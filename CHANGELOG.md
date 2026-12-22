@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.25.0 (2026-12-22)
 
 ### Added
 
@@ -11,9 +11,19 @@
 - 2D point and spot lights, and a "Lit" switch on sprites, tilemaps and sprite shapes: lit ones take the scene's lights in the XY plane.
 - The image preview in the Asset Explorer zooms: it opens as large as fits (small pixel art grows by whole sizes and stays sharp), the wheel zooms around the pointer, dragging moves it, double-click switches between fit and actual size, with buttons and the keys + − 0 1.
 
+- Inspector attributes for scripts: `@header`, `@space`, `@label`, `@tooltip`, `@description`, `@hidden`, `@readOnly`, `@range`, `@min`, `@max`, `@unit`, `@enumOf` and `@order` on a script's fields shape its inspector (sections, sliders, units, tooltips, read-only rows) without writing an inspector; the code editor completes them after `@` and adds the import. The engine's renderers and materials use them too.
+- Meshes like textures: a Mesh Renderer has a mesh slot (pick a mesh of any model file, or drop a model on it), and OBJ files are imported as models that can be placed in the scene.
+- The Animator's clips: a list with a name for each clip, where it comes from, a button to take it out and a ▶ to play it in the Scene view; drop model files (or animation-only files) on it, or pick them, to add their clips. The clip chosen to play first plays at once.
+
 ### Changed
 
 - A project made from a template keeps the template's own project settings.
+
+### Fixed
+
+- Playing an animation in the editor (▶, "Play in editor") no longer turns on its entity's "Update in editor", which ran the entity's game scripts while editing.
+- A model imported again keeps its prefab's ids, so the scene's linked instances keep their changes (before, they lost them when the scene opened).
+- The generic inspector no longer shows the Name and Render Layer every behaviour gets from its base classes (Render Layer stays on renderers).
 
 ## 0.24.0 (2026-12-21)
 
