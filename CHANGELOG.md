@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.25.0 (2026-12-22)
+
+### Added
+
+- Animator controller: the Animator inspector creates one from the clips (a state per clip, Idle first when there is one) and opens it in a window: parameters (number, switch, trigger) on the left, a graph of states and transitions in the middle (drag a state to move it, its dot onto another to add a transition, Delete removes the selection; "any state" transitions too), and the selected state (clip, speed, loop, first state) or transition (blend, exit time, conditions, order) on the right. While the game runs it lights the current state and shows, and lets you change, the parameters' values.
+- 2D or 3D projects: "New project" asks which kind of game it is and lists the templates for it. The choice is saved in `Settings/Project.project` (with the sorting layers and pixels per unit), travels with the build, and shapes the editor: 2D scenes have an orthographic camera with a plain background and no sky, the Scene view looks straight at the XY plane, the create menu offers 2D entities and physics runs in 2D (Rapier 2D). "Project settings" changes them later.
+- Sprites, sprite animations, tilemaps (painted in the Scene view, with solid tiles that collide) and sorting layers.
+- Sprite shapes: a shape through points, filled with one image and edged with another, straight or smooth, open or closed, solid if wanted. Its points are edited in the Scene view (drag to move, click a side to add, Shift+click to remove, Ctrl+click to add at the end) or in the inspector, with undo.
+- 2D point and spot lights, and a "Lit" switch on sprites, tilemaps and sprite shapes: lit ones take the scene's lights in the XY plane.
+- The image preview in the Asset Explorer zooms: it opens as large as fits (small pixel art grows by whole sizes and stays sharp), the wheel zooms around the pointer, dragging moves it, double-click switches between fit and actual size, with buttons and the keys + − 0 1.
+
+- Inspector attributes for scripts: `@header`, `@space`, `@label`, `@tooltip`, `@description`, `@hidden`, `@readOnly`, `@range`, `@min`, `@max`, `@unit`, `@enumOf` and `@order` on a script's fields shape its inspector (sections, sliders, units, tooltips, read-only rows) without writing an inspector; the code editor completes them after `@` and adds the import. The engine's renderers and materials use them too.
+- Meshes like textures: a Mesh Renderer has a mesh slot (pick a mesh of any model file, or drop a model on it), and OBJ files are imported as models that can be placed in the scene.
+- The Animator's clips: a list with a name for each clip, where it comes from, a button to take it out and a ▶ to play it in the Scene view; drop model files (or animation-only files) on it, or pick them, to add their clips. The clip chosen to play first plays at once.
+
+### Changed
+
+- A project made from a template keeps the template's own project settings.
+
+### Fixed
+
+- Playing an animation in the editor (▶, "Play in editor") no longer turns on its entity's "Update in editor", which ran the entity's game scripts while editing.
+- A model imported again keeps its prefab's ids, so the scene's linked instances keep their changes (before, they lost them when the scene opened).
+- The generic inspector no longer shows the Name and Render Layer every behaviour gets from its base classes (Render Layer stays on renderers).
+
 ## 0.24.0 (2026-12-21)
 
 ### Added

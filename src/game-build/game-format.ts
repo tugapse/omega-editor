@@ -9,6 +9,7 @@
  *   game/assets/          scenes, prefabs, images, models…, named by their content
  */
 import type { QualityProfileSet } from 'omega-game-engine';
+import type { ProjectSettings } from '../runtime/project-settings';
 import type { SoundSettings } from '../runtime/sound-settings-reader';
 
 export const GAME_FORMAT = 'omega-game';
@@ -42,6 +43,8 @@ export interface GameManifest {
   sound?: SoundSettings;
   /** Its quality profiles, and those it starts with. Absent: the scenes as they are. */
   quality?: QualityProfileSet;
+  /** 2D or 3D, and the sorting layers (ProjectSettingsData.read). Absent: a 3D game. */
+  project?: ProjectSettings;
   /** The compiled scripts' file, or null. */
   scripts: string | null;
   /** Where each asset is, by id. */

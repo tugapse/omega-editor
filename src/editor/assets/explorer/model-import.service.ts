@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ModelColliderKind, PrefabData, PrefabImportSettings, Prefabs } from 'omega-game-engine';
+import { ModelColliderKind, PrefabData, PrefabIdMatch, PrefabImportSettings, Prefabs } from 'omega-game-engine';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorService } from '@editor/core/editor.service';
 import { AssetsExplorerService } from './assets-explorer.service';
@@ -10,7 +10,7 @@ import { scoped } from '../../../i18n/i18n';
 const tr = scoped('editor.asset_explorer.model_import');
 
 /** Model files the engine can read (and so import as prefabs). */
-export const IMPORTABLE_MODEL = /\.(fbx|dae)$/i;
+export const IMPORTABLE_MODEL = /\.(fbx|dae|obj)$/i;
 
 /**
  * Defines the report structure returned after attempting to import a model.
@@ -132,9 +132,11 @@ export class ModelImportService {
     }
     try {
       const existing = await this.prefabFor(model);
-      if (existing && !settings) {
+      let previous: PrefabData | null = null;
+      if (existing) {
         try {
-          report.settings = (await this.readPrefab(existing)).source?.settings ?? {};
+          previous = await this.readPrefab(existing);
+          if (!settings) report.settings = previous.source?.settings ?? {};
         } catch {
           /* unreadable prefab: import with defaults and overwrite it */
         }
@@ -148,7 +150,9 @@ export class ModelImportService {
         sha256: model.sha256 || undefined,
         resolveImage: (path) => this.resolveProjectImage(path),
       });
-      const text = JSON.stringify(result.prefab);
+      // The ids of the prefab it replaces: the scenes' instances keep their overrides.
+      const prefab = previous ? PrefabIdMatch.keepIds(previous, result.prefab) : result.prefab;
+      const text = JSON.stringify(prefab);
       if (existing) {
         await firstValueFrom(this.api.updateRawAssetContent(projectId, existing.id, { text }));
         report.prefab = { id: existing.id, path: existing.path };

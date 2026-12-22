@@ -3,4 +3,8 @@
     <p class="hint">{{ info }}</p>
   }
   <editor-setting-sections [sections]="sections" [target]="target" [tr]="tr"></editor-setting-sections>
+  @if (animator) {
+    <editor-animator-clips [behaviour]="animator"></editor-animator-clips>
+    <editor-animator-controller-section [behaviour]="animator"></editor-animator-controller-section>
+  }
 </editor-behaviour-panel>

@@ -1,0 +1,60 @@
+<div class="texture-slot" [class.drag-over]="isDragOver()">
+  <span class="slot-label">{{ label }}</span>
+  <button
+    type="button"
+    class="slot-field"
+    [class.empty]="isEmpty"
+    [title]="tr('title.slot_field')"
+    (click)="toggle($event)"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+  >
+    <span class="thumb mesh"><i class="fa-solid fa-cube"></i></span>
+    <span class="slot-name">{{ displayName }}</span>
+  </button>
+
+  @if (isOpen()) {
+    <div class="picker" (click)="$event.stopPropagation()">
+      <input
+        class="picker-search"
+        type="text"
+        [placeholder]="tr('placeholder.search')"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+      <div class="picker-list">
+        @if (error()) {
+          <div class="picker-empty">{{ error() }}</div>
+        }
+        @if (openModel(); as model) {
+          <div class="picker-item" (click)="back($event)">
+            <span class="thumb"><i class="fa-solid fa-arrow-left"></i></span>
+            <span>{{ tr('button.all_models') }}</span>
+          </div>
+          <div class="picker-group">{{ model.name }}</div>
+          @for (mesh of filtered(meshes()); track mesh.uri) {
+            <div class="picker-item" [class.current]="mesh.uri === meshUri" (click)="choose(mesh, $event)">
+              <span class="thumb mesh"><i class="fa-solid fa-cube"></i></span>
+              <span>{{ mesh.name }}</span>
+            </div>
+          }
+        } @else {
+          <div class="picker-group">{{ tr('label.models') }}</div>
+          @if (isLoading()) {
+            <div class="picker-empty">{{ tr('status.loading') }}</div>
+          } @else {
+            @for (model of filtered(models()); track model.uri) {
+              <div class="picker-item" (click)="pickModel(model, $event)">
+                <span class="thumb asset"></span>
+                <span>{{ model.name }}</span>
+              </div>
+            } @empty {
+              <div class="picker-empty">{{ tr('status.no_models') }}</div>
+            }
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

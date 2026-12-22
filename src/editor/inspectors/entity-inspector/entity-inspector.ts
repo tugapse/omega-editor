@@ -28,6 +28,10 @@ import {
   SkyboxRenderer,
   SunBehaviour,
   WaterBehaviour,
+  SpriteRendererBehaviour,
+  SpriteAnimatorBehaviour,
+  TilemapBehaviour,
+  SpriteShapeBehaviour,
   WaterVolumeBehaviour,
 } from 'omega-game-engine';
 
@@ -48,6 +52,10 @@ import { ReflectionProbeInspector } from '@editor/inspectors/reflection-probe-in
 import { DayCycleInspector } from '@editor/inspectors/day-cycle-inspector/day-cycle-inspector';
 import { SkyInspector } from '@editor/inspectors/sky-inspector/sky-inspector';
 import { WaterInspector } from '@editor/inspectors/water-inspector/water-inspector';
+import { SpriteInspector } from '@editor/inspectors/sprite-inspector/sprite-inspector';
+import { SpriteAnimatorInspector } from '@editor/inspectors/sprite-animator-inspector/sprite-animator-inspector';
+import { TilemapInspector } from '@editor/inspectors/tilemap-inspector/tilemap-inspector';
+import { SpriteShapeInspector } from '@editor/inspectors/sprite-shape-inspector/sprite-shape-inspector';
 import { WaterVolumeInspector } from '@editor/inspectors/water-inspector/water-volume-inspector';
 import { UiInspector } from '@editor/inspectors/ui-inspector/ui-inspector';
 import { EngineBehaviourInspector } from '@editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector';
@@ -81,7 +89,7 @@ const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, Terrai
     TextInputInspector,
     TerrainInspector,
     PhysicsInspector,
-    AudioInspector, WaterInspector, WaterVolumeInspector, SkyInspector, DayCycleInspector, ReflectionProbeInspector, UiInspector,
+    AudioInspector, WaterInspector, SpriteInspector, SpriteAnimatorInspector, TilemapInspector, SpriteShapeInspector, WaterVolumeInspector, SkyInspector, DayCycleInspector, ReflectionProbeInspector, UiInspector,
     EntitySettings, RendererInspector, EngineBehaviourInspector,
   ],
   templateUrl: './entity-inspector.html',
@@ -397,6 +405,22 @@ export class EntityInspector extends ObjectInspector {
   }
 
   /** Whether a behaviour is a sheet of water, which has its own inspector. */
+  isSprite(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof SpriteRendererBehaviour;
+  }
+
+  isSpriteAnimator(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof SpriteAnimatorBehaviour;
+  }
+
+  isTilemap(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof TilemapBehaviour;
+  }
+
+  isSpriteShape(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof SpriteShapeBehaviour;
+  }
+
   isWater(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof WaterBehaviour;
   }

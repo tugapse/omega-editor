@@ -121,6 +121,14 @@
           <editor-physics-inspector [behaviour]="$any(behaviour)"></editor-physics-inspector>
         } @else if (isAudio(behaviour)) {
           <editor-audio-inspector [behaviour]="$any(behaviour)"></editor-audio-inspector>
+        } @else if (isSprite(behaviour)) {
+          <editor-sprite-inspector [sprite]="$any(behaviour)"></editor-sprite-inspector>
+        } @else if (isSpriteAnimator(behaviour)) {
+          <editor-sprite-animator-inspector [behaviour]="$any(behaviour)"></editor-sprite-animator-inspector>
+        } @else if (isTilemap(behaviour)) {
+          <editor-tilemap-inspector [tilemap]="$any(behaviour)"></editor-tilemap-inspector>
+        } @else if (isSpriteShape(behaviour)) {
+          <editor-sprite-shape-inspector [shape]="$any(behaviour)"></editor-sprite-shape-inspector>
         } @else if (isWater(behaviour)) {
           <editor-water-inspector [water]="$any(behaviour)"></editor-water-inspector>
         } @else if (isWaterVolume(behaviour)) {

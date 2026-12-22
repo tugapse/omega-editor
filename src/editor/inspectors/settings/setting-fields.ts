@@ -13,7 +13,8 @@ interface SettingFieldBase {
   when?: (target: SettingsTarget) => boolean;
 }
 
-export type SettingUnit = '' | 'm' | 'km' | 'h' | '°' | '%' | '×' | 'px';
+/** Any other text is shown as it is, after the number. */
+export type SettingUnit = '' | 'm' | 'km' | 'h' | '°' | '%' | '×' | 'px' | (string & {});
 
 /** A number and the range its slider covers. */
 export interface SettingNumber extends SettingFieldBase {

@@ -13,6 +13,9 @@ import { TextureSlot } from '../texture-slot/texture-slot';
 import { TextureChoice } from '@editor/assets/texture-refs';
 import { TextureInspector } from '../texture-inspector/texture-inspector';
 import { scoped } from '../../../i18n/i18n';
+import { InspectorLayout, InspectorLayouts, InspectorRow } from '../inspector-spec/inspector-layout';
+import { SpecRow } from '../inspector-spec/spec-row/spec-row';
+import { SettingsTarget } from '../settings/settings-target';
 
 const tr = scoped('editor.inspectors.material_inspector');
 
@@ -32,6 +35,7 @@ const tr = scoped('editor.inspectors.material_inspector');
     TextureSlot,
     GraphMaterialFields,
     MaterialAssetBar,
+    SpecRow,
   ],
   templateUrl: './material-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -61,6 +65,11 @@ export class MaterialInspector extends ObjectInspector {
    * @property {ColorMaterial} _material - The currently selected material instance.
    */
   _material!: ColorMaterial;
+
+  /** The fields as the material's inspector attributes lay them out. */
+  protected layout: InspectorLayout<ITargetProperty> = { description: '', rows: [] };
+  /** What a slider row sets. */
+  protected target = new SettingsTarget(() => this._material);
 
   /** The material, when a shader graph draws it. */
   get graphMaterial(): GraphMaterial | null {
@@ -105,6 +114,7 @@ export class MaterialInspector extends ObjectInspector {
     ]);
     this.textureKeys = graph ? [] : [...texKeys];
     this._properties = properties.filter((p) => p.type !== 'texture');
+    this.layout = InspectorLayouts.of(object, this._properties);
   }
 
   /**
@@ -142,11 +152,11 @@ export class MaterialInspector extends ObjectInspector {
    * @param {string | number | boolean | NumberRange | Color} value - The new value for the property.
    */
   onDefaultChanged(
-    item: ITargetProperty,
+    row: InspectorRow<ITargetProperty>,
     value: string | number | boolean | NumberRange | Color,
   ) {
-    if (value instanceof Event) return;
+    if (value instanceof Event || row.readOnly) return;
 
-    this._material[item.key] = value;
+    this._material[row.item.key] = InspectorLayouts.clamp(row, value);
   }
 }

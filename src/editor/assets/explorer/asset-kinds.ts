@@ -9,7 +9,7 @@
  */
 
 /** What opening a file of a kind does. */
-export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'quality' | 'shadergraph' | 'shadernode' | 'place' | 'listen' | 'download';
+export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'quality' | 'project' | 'shadergraph' | 'shadernode' | 'place' | 'listen' | 'download';
 
 /** An editor document: a JSON envelope with a format id and version (see editor-document.ts). */
 export interface AssetDocumentFormat {
@@ -63,6 +63,11 @@ export const ASSET_KINDS: readonly AssetKind[] = [
     // The game gets the profiles in game.json, not the file.
     type: 'quality', extensions: ['quality'], icon: 'fa-gauge-high', labelKey: 'type_label.quality', folder: 'Settings',
     text: true, editorOnly: true, open: 'quality', document: { id: 'omega.quality', version: 1 },
+  },
+  {
+    // 2D or 3D and the sorting layers; the game gets them in game.json, not the file.
+    type: 'project', extensions: ['project'], icon: 'fa-sliders', labelKey: 'type_label.project', folder: 'Settings',
+    text: true, editorOnly: true, open: 'project', document: { id: 'omega.project', version: 1 },
   },
   {
     // The nodes; the compiled .shader.json beside it is what the game reads (stored as text).

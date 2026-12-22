@@ -83,6 +83,17 @@ export function translate(key: string, params?: TextParams): string {
 }
 
 /**
+ * Whether the loaded texts have this key: for texts that fall back to something else when
+ * there is none (`translate` gives the key back).
+ *
+ * @param {string} key The translation key.
+ * @returns {boolean} Whether a text exists for the key.
+ */
+export function hasText(key: string): boolean {
+  return texts[key] !== undefined;
+}
+
+/**
  * Creates a scoped translation function for a specific namespace.
  *
  * This allows keys to be looked up as `namespace.key` (e.g., `home.button.open`).

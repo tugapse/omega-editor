@@ -1,0 +1,13 @@
+<h5>{{ tr('title.controller') }}</h5>
+@if (animator.controller) {
+  <p class="hint">{{ summary() }}</p>
+  <div class="footer">
+    <button type="button" class="action" (click)="edit()"><i class="fa-solid fa-diagram-project"></i> {{ tr('button.edit_controller') }}</button>
+    <button type="button" class="action danger" (click)="remove()" [title]="tr('button.remove_controller')" [attr.aria-label]="tr('button.remove_controller')"><i class="fa-solid fa-trash"></i></button>
+  </div>
+} @else {
+  <p class="hint">{{ tr('info.no_controller') }}</p>
+  <div class="footer">
+    <button type="button" class="action" (click)="create()"><i class="fa-solid fa-plus"></i> {{ tr('button.create_controller') }}</button>
+  </div>
+}

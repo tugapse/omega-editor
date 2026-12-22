@@ -3,6 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { ProjectResponse } from '../../../api/models/omega-api.models';
 import { HomeService } from '../home.service';
 import { TemplatePicker } from '../template-picker';
+import { DimensionPicker } from '../dimension-picker';
+import { TemplateDimensions } from '../template-dimensions';
+import type { ProjectDimension } from 'src/runtime/project-settings';
 import { scoped } from '../../../../i18n/i18n';
 import { ProjectNames } from '../project-names';
 import { ErrorText } from 'src/shared/error-text';
@@ -17,7 +20,7 @@ const tr = scoped('app.home.project_dialogs.new_project_dialog');
  */
 @Component({
   selector: 'app-new-project-dialog',
-  imports: [FormsModule, TemplatePicker],
+  imports: [FormsModule, TemplatePicker, DimensionPicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './new-project-dialog.html',
   styleUrl: './home-dialogs.scss',
@@ -44,6 +47,11 @@ export class NewProjectDialog implements OnInit, AfterViewInit {
   readonly description = signal('');
   /** Signal holding the selected template name, defaults to 'empty'. */
   readonly template = signal('empty');
+  /** The kind of game: it picks the templates shown and the project's settings. */
+  readonly dimension = signal<ProjectDimension>('3d');
+  /** The templates that suit the kind of game. */
+  readonly templates = computed(() => TemplateDimensions.filter(this.home.templates(), this.dimension()));
+
   /** Signal indicating whether the editor should be opened upon creation. */
   readonly openEditor = signal(true);
   /** Signal holding any API error message encountered during submission. */
@@ -66,7 +74,17 @@ export class NewProjectDialog implements OnInit, AfterViewInit {
    */
   ngOnInit(): void {
     const t = this.initialTemplate();
-    if (t) this.template.set(t);
+    if (t) {
+      this.template.set(t);
+      this.dimension.set(TemplateDimensions.suggested(this.home.templates().find((x) => x.id === t)));
+    }
+  }
+
+  /** Changes the kind of game; a template that does not suit it gives way to the first one that does. */
+  pickDimension(dimension: ProjectDimension): void {
+    this.dimension.set(dimension);
+    const list = this.templates();
+    if (list.length && !list.some((t) => t.id === this.template())) this.template.set(list[0].id);
   }
 
   /**
@@ -88,7 +106,7 @@ export class NewProjectDialog implements OnInit, AfterViewInit {
     this.busy.set(true);
     this.apiError.set(null);
     try {
-      const project = await this.home.create(this.name(), this.template(), this.description());
+      const project = await this.home.create(this.name(), this.template(), this.description(), this.dimension());
       this.created.emit({ project, openEditor: this.openEditor() });
     } catch (err) {
       this.apiError.set(ErrorText.of(err, tr('error.project_creation_failed')));

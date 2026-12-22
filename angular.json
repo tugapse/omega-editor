@@ -73,9 +73,14 @@
                   "maximumError": "15kb"
                 },
                 {
+                  "type": "anyScript",
+                  "maximumWarning": "4.5mb",
+                  "maximumError": "5mb"
+                },
+                {
                   "type": "all",
-                  "maximumWarning": "6mb",
-                  "maximumError": "9mb"
+                  "maximumWarning": "12mb",
+                  "maximumError": "13mb"
                 }
               ],
               "outputHashing": "all",
@@ -115,6 +120,7 @@
           "options": {
             "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
+            "include": ["../test/**/*.spec.ts"],
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",

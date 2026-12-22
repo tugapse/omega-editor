@@ -48,8 +48,11 @@ export class DefaultInspector {
    * @returns {string} The displayable label for the property.
    */
   get label(): string {
-    return this.item.key.capitalize();
+    return this.labelText || this.item.key.capitalize();
   }
+
+  /** The label to show, in place of the key (an inspector attribute's, or the key in Title Case). */
+  @Input() labelText = '';
   /**
    * @description Emits a change event whenever a property value is modified.
    * @event change Emits the new value of the changed property.

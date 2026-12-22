@@ -1,0 +1,29 @@
+<h5>{{ tr('title.clips') }}</h5>
+<div class="clips" [class.drag-over]="isDragOver()" (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+  @for (row of rows(); track $index; let i = $index) {
+    <div class="clip" [class.playing]="playing() === (row.name || row.own)">
+      <button type="button" class="play" [title]="tr('button.preview_clip')" [attr.aria-label]="tr('button.preview_clip')" (click)="preview(i)"><i class="fa-solid fa-play"></i></button>
+      <input type="text" [value]="row.name" [placeholder]="row.own || row.source" [title]="row.source" spellcheck="false" (change)="rename(i, $event)">
+      <span class="source" [title]="row.uri">{{ row.source }}</span>
+      <button type="button" class="remove" [title]="tr('button.remove_clip')" [attr.aria-label]="tr('button.remove_clip')" (click)="remove(i)">✕</button>
+    </div>
+  } @empty {
+    <p class="hint">{{ tr('info.no_clips_yet') }}</p>
+  }
+  <div class="add">
+    <button type="button" class="action" (click)="toggle($event)"><i class="fa-solid fa-plus"></i> {{ tr('button.add_clips') }}</button>
+    <span class="hint">{{ tr('info.drop_here') }}</span>
+    @if (isOpen()) {
+      <div class="picker" (click)="$event.stopPropagation()">
+        @for (file of models(); track file.uri) {
+          <div class="picker-item" (click)="addFile(file, $event)">{{ file.name }}</div>
+        } @empty {
+          <div class="picker-empty">{{ tr('info.no_models') }}</div>
+        }
+      </div>
+    }
+  </div>
+  @if (message()) {
+    <p class="hint warn">{{ message() }}</p>
+  }
+</div>

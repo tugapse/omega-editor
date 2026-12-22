@@ -1,0 +1,139 @@
+@use '../shared/styles/inspector-controls' as controls;
+
+:host {
+  display: block;
+  color: var(--editor-panel-color);
+  font-size: 12px;
+}
+h5 {
+  margin: 10px 4px 4px;
+  font-size: inherit;
+  font-weight: 600;
+}
+.row {
+  @include controls.row;
+
+  > span:first-child {
+    text-align: left;
+  }
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+
+  &.sub {
+    padding-left: 12px;
+  }
+  &.add {
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+}
+input[type='checkbox'] {
+  @include controls.switch-checkbox;
+}
+select {
+  @include controls.select-field;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+input[type='number'],
+input[type='text'] {
+  @include controls.field;
+  min-width: 0;
+}
+input[type='number'] {
+  width: 70px;
+}
+input[type='text'] {
+  flex: 1 1 auto;
+  text-align: left;
+}
+.row input[type='text'],
+.row select {
+  width: 60%;
+  flex: none;
+}
+button.action {
+  @include controls.button;
+
+  &.small {
+    padding: 2px 8px;
+  }
+  &.danger:hover {
+    background: #7a2e2e;
+  }
+}
+button.icon {
+  flex: none;
+  padding: 2px 6px;
+  background: var(--editor-icon-button-background);
+  color: var(--editor-panel-color);
+  border: var(--editor-panel-text-input-border);
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+}
+.amount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.caption {
+  opacity: 0.65;
+  font-size: 0.95em;
+
+  &.live {
+    color: #f0b429;
+    opacity: 1;
+  }
+}
+.hint {
+  margin: 4px;
+  opacity: 0.65;
+}
+.param {
+  padding: 2px 0 4px;
+  border-bottom: 1px solid var(--editor-panel-border);
+
+  select {
+    flex: 0 0 92px;
+  }
+}
+.route {
+  margin: 0 4px 6px;
+  font-weight: 600;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 4px 6px;
+}
+.link-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 3px 6px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--editor-icon-button-hover-background);
+  }
+}
+.condition select {
+  flex: 1 1 40%;
+}
+.footer {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-top: 12px;
+  padding: 0 4px;
+}
