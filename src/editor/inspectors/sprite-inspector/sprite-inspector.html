@@ -1,0 +1,5 @@
+<editor-behaviour-panel [behaviour]="target.behaviour" [heading]="tr('title.sprite')">
+  <editor-texture-slot [label]="tr('label.image')" [textureUri]="target.behaviour.textureUri" [showCameraTextures]="false" (textureSelected)="setImage($event)"></editor-texture-slot>
+  <p class="hint">{{ tr('info.size', { size: size, frames: target.behaviour.frameCount }) }}</p>
+  <editor-setting-sections [sections]="sections" [target]="target" [tr]="tr"></editor-setting-sections>
+</editor-behaviour-panel>

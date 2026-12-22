@@ -9,6 +9,8 @@ import { ModelImportService } from './model-import.service';
 import { scoped } from '../../../i18n/i18n';
 import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
+import { SpriteEntities } from '@editor/scene/entities/sprite-entities';
+import { ProjectSettingsService } from '@editor/project/project-settings.service';
 
 const tr = scoped('editor.asset_explorer.asset_placement');
 
@@ -25,6 +27,7 @@ export class AssetPlacementService {
   private editorService = inject(EditorService);
   private sceneTree = inject(SceneTreeService);
   private imports = inject(ModelImportService);
+  private projectSettings = inject(ProjectSettingsService);
 
   /**
    * Places a prefab, or a model's prefab, and selects it. With `parent` the
@@ -37,6 +40,7 @@ export class AssetPlacementService {
    */
   async place(file: FileEntry, parent?: Transform | null, at?: vec3): Promise<SceneEntity | null> {
     if (AudioEntities.isAudioFile(file)) return this.placeSound(file, parent, at);
+    if (file.type === 'image') return this.placeSprite(file, parent, at);
     if (ModelImportService.isImportable(file.name)) {
       let prefab = await this.imports.prefabFor(file);
       if (!prefab) {
@@ -94,6 +98,23 @@ export class AssetPlacementService {
   }
 
   /** Puts something new where it was dropped (or in front of the camera), and selects it. */
+  /** An image dropped in the scene: a sprite of it, on the XY plane, at the project's pixels per unit. */
+  private placeSprite(file: FileEntry, parent?: Transform | null, at?: vec3): SceneEntity | null {
+    const scene = this.editorService.scene;
+    const gl = this.editorService.gl;
+    if (!scene || !gl) return null;
+    const name = file.name.replace(/\.[^.]+$/, '');
+    const entity = SpriteEntities.image(gl, name, `asset://${file.id}`, this.projectSettings.settings().pixelsPerUnit);
+    if (parent) entity.transform.setParent(parent);
+    scene.addEntity(entity);
+    this.settle(entity, parent, at);
+    if (!parent) {
+      const [x, y] = entity.transform.worldPosition;
+      entity.transform.setWorldPosition(x, y, 0);
+    }
+    return entity;
+  }
+
   private settle(root: SceneEntity, parent?: Transform | null, at?: vec3): void {
     if (!parent && at) root.transform.setWorldPosition(at[0], at[1], at[2]);
     else if (!parent) FrontPlacement.place(root, this.editorService.scene, this.editorService.camera);
@@ -107,7 +128,7 @@ export class AssetPlacementService {
    * @returns True if the file can be placed.
    */
   static isPlaceable(file: Pick<FileEntry, 'name' | 'type'>): boolean {
-    return file.type === 'prefab' || /\.prefab$/i.test(file.name) || ModelImportService.isImportable(file.name) || AudioEntities.isAudioFile(file);
+    return file.type === 'prefab' || file.type === 'image' || /\.prefab$/i.test(file.name) || ModelImportService.isImportable(file.name) || AudioEntities.isAudioFile(file);
   }
 
   /**

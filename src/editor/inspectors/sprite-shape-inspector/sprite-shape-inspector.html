@@ -1,0 +1,34 @@
+<editor-behaviour-panel [behaviour]="behaviour" [heading]="tr('title.sprite_shape')">
+  <div class="tools">
+    <button type="button" class="btn" [class.on]="editing" (click)="toggleEditing()" [title]="tr('info.edit_points')">
+      <i class="fa-solid fa-bezier-curve"></i> {{ editing ? tr('button.stop_editing') : tr('button.edit_points') }}
+    </button>
+  </div>
+  @if (editing) {
+    <p class="hint">{{ tr('info.edit_points') }}</p>
+  }
+
+  <editor-setting-sections [sections]="outline" [target]="target" [tr]="tr"></editor-setting-sections>
+  <div class="points">
+    @for (p of behaviour.points; track $index; let i = $index) {
+      <div class="point">
+        <span class="index">{{ i + 1 }}</span>
+        <label>X <input type="number" step="0.1" [value]="p[0]" (change)="setCoordinate(i, 0, $event)" /></label>
+        <label>Y <input type="number" step="0.1" [value]="p[1]" (change)="setCoordinate(i, 1, $event)" /></label>
+        <button type="button" class="btn icon" [title]="tr('button.remove_point')" (click)="remove(i)"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    }
+    <button type="button" class="btn" (click)="add()"><i class="fa-solid fa-plus"></i> {{ tr('button.add_point') }}</button>
+  </div>
+
+  <editor-setting-sections [sections]="fill" [target]="target" [tr]="tr"></editor-setting-sections>
+  <editor-texture-slot [label]="tr('label.fill_image')" [textureUri]="behaviour.fillUri" [showCameraTextures]="false" (textureSelected)="setFill($event)"></editor-texture-slot>
+
+  <editor-setting-sections [sections]="edge" [target]="target" [tr]="tr"></editor-setting-sections>
+  <editor-texture-slot [label]="tr('label.edge_image')" [textureUri]="behaviour.edgeUri" [showCameraTextures]="false" (textureSelected)="setEdge($event)"></editor-texture-slot>
+  @if (!behaviour.edgeUri) {
+    <p class="hint">{{ tr('info.no_edge') }}</p>
+  }
+
+  <editor-setting-sections [sections]="look" [target]="target" [tr]="tr"></editor-setting-sections>
+</editor-behaviour-panel>

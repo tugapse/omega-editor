@@ -1,4 +1,7 @@
-import { EventEmitter, inject, Injectable, signal } from "@angular/core";
+import type { TilePaintState } from '@editor/sprites/tile-paint-state';
+import type { ShapeEditState } from '@editor/sprites/shape-edit-state';
+import { ProjectSettingsService } from '@editor/project/project-settings.service';
+import { effect, EventEmitter, inject, Injectable, signal, untracked } from "@angular/core";
 import {
   DependencyManager,
   Camera,
@@ -95,6 +98,10 @@ export class EditorService {
   public gizmoMode = new BehaviorSubject<GizmoMode>(GizmoMode.Translate);
   /** BehaviorSubject holding the currently selected terrain tool state. */
   public terrainTool = new BehaviorSubject<TerrainToolState | null>(null);
+  /** The tile brush, while a tilemap inspector has it on. */
+  public tilePaint = new BehaviorSubject<TilePaintState | null>(null);
+  /** The sprite shape whose points the Scene view edits, while its inspector has that on. */
+  public shapeEdit = new BehaviorSubject<ShapeEditState | null>(null);
   /** Emitted when the terrain history (undo/redo) has changed. */
   public terrainHistoryChanged = new EventEmitter<void>();
   /** BehaviorSubject controlling the current transformation space (Local/World). */
@@ -150,6 +157,7 @@ export class EditorService {
   private currentScene!: Scene;
   private _camera!: Camera;
   private readonly editorSettings = inject(EditorSettingsService);
+  private readonly projectSettings = inject(ProjectSettingsService);
   constructor() {
     // Register the engine's core classes up front. Loading a saved scene
     // needs them, and they were otherwise only registered when a project's
@@ -161,7 +169,11 @@ export class EditorService {
     this.editorSettings.onSettingsChanged.subscribe((settings) => {
       this.applyViewportCamera(settings.viewportCamera);
       this.applyPreviewQuality(settings.preview);
-      this.setViewport2D(!!settings.viewport.is2D, false);
+      this.setViewport2D(!!settings.viewport.is2D || this.projectSettings.is2D(), false);
+    });
+    // A 2D project opens in the 2D view (the toggle still peeks at it in 3D).
+    effect(() => {
+      if (this.projectSettings.ready() && this.projectSettings.is2D()) untracked(() => this.setViewport2D(true, false));
     });
     this.onRenderingContextCreated.subscribe(
       this.onGlContextCreated.bind(this),
@@ -272,6 +284,9 @@ export class EditorService {
    */
   public readonly viewport2D = signal(false);
 
+  /** What the Scene view's 2D mode clears to (sRGB): a neutral grey, not the game's colour. */
+  static readonly BACKGROUND_2D: readonly [number, number, number, number] = [0.19, 0.19, 0.2, 1];
+
   /**
    * Switches the editor camera (never a scene's) between the 3D and the 2D
    * view, remembering the choice in the editor settings unless `persist` is false.
@@ -283,6 +298,9 @@ export class EditorService {
     cancelAnimationFrame(this.focusFrame);
     if (on) this.view2D.enter();
     else this.view2D.exit();
+    // The 2D view looks at the XY plane over a plain colour, as Unity's does: a sky seen side on is a band.
+    this._camera.drawSkybox = !on;
+    this._camera.background = on ? [...EditorService.BACKGROUND_2D] : null;
     this.viewport2D.set(on);
     if (!persist) return;
     this.editorSettings.settings.viewport.is2D = on;

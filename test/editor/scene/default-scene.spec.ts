@@ -11,6 +11,22 @@ describe('DefaultScene', () => {
     expect(sky.shader.material.atmosphere).toBe(true);
   });
 
+  it('a 2D scene has an orthographic camera over a plain colour and no sky', () => {
+    const { objects } = JSON.parse(JSON.stringify(DefaultScene.file('Flat', '2d')));
+    expect(objects.map((o: { className: string }) => o.className)).toEqual(['Camera', 'Light']);
+    const camera = objects[0];
+    expect([camera.cameraType, camera.orthoSize, camera.isMain, camera.drawSkybox]).toEqual([1, 5, true, false]);
+    expect(camera.background).toEqual([...DefaultScene.BACKGROUND_2D]);
+  });
+
+  it('the 2D camera looks down -Z at the XY plane from 10 units away', () => {
+    const camera = DefaultScene.camera2D('C');
+    camera.transform.updateMatrices();
+    const f = camera.transform.forward;
+    expect([f[0], f[1], f[2]].map((v) => Math.round(v))).toEqual([0, 0, -1]);
+    expect(camera.transform.worldPosition[2]).toBeCloseTo(10);
+  });
+
   it('prefabs are edited in an even light, with no sky', () => {
     expect(DefaultScene.create('P').objects.length).toBe(2);
   });

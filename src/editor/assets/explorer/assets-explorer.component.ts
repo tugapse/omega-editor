@@ -1,3 +1,4 @@
+import { ProjectSettingsWindow } from '@editor/project/project-settings-window/project-settings-window';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,6 +34,7 @@ import { DroppedFiles, DroppedFilesReader } from './dropped-files-reader';
 import { ModelImportReport, ModelImportService } from './model-import.service';
 import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
 import { ScriptSettingsDialog } from './components/script-settings/script-settings-dialog';
+import { ImagePreview } from './components/image-preview/image-preview';
 import { ScriptSettings, ScriptSettingsService } from './script-settings.service';
 import { ScriptMetadata } from 'src/code-editor/script-metadata-literal';
 import { ScriptPaths } from 'src/code-editor/script-paths';
@@ -87,7 +89,7 @@ const PROP_MENU: Record<'newPropTree' | 'newPropGrass' | 'newPropStone' | 'newPr
 @Component({
   selector: 'app-assets-explorer',
   standalone: true,
-  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent, ScriptSettingsDialog],
+  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent, ScriptSettingsDialog, ImagePreview],
   templateUrl: './assets-explorer.component.html',
   styleUrls: ['./assets-explorer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -281,6 +283,9 @@ export class AssetsExplorerComponent implements OnDestroy {
         return;
       case 'quality':
         this.openQualityProfiles();
+        return;
+      case 'project':
+        ProjectSettingsWindow.open(this.windows);
         return;
       case 'shadergraph':
         this.openShaderGraph({ id: entry.id, path: entry.path });
@@ -713,6 +718,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'terrain': return tr('menu.open_in_terrain');
       case 'prop': return tr('menu.open_in_prop_creator');
       case 'quality': return tr('menu.open_quality_profiles');
+      case 'project': return tr('menu.open_project_settings');
       case 'shadergraph': return tr('menu.open_shader_graph');
       case 'shadernode': return tr('menu.open_shader_node');
     }
@@ -1058,7 +1064,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    */
   onKeydown(event: KeyboardEvent): void {
     if (this.svc.renaming() || this.preview() || this.importReports()) {
-      if (this.preview() && event.key === 'Escape') this.closePreview();
+      // The preview handles its own keys (Escape closes it).
       return;
     }
     const target = event.target as HTMLElement;

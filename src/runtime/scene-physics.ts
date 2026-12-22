@@ -1,17 +1,25 @@
 import {
   ColliderBehaviour,
+  PhysicsBackend,
   PhysicsWorld,
+  Rapier2DBackend,
   RapierBackend,
   RigidBodyBehaviour,
   Scene,
   TerrainBehaviour,
+  TilemapBehaviour,
 } from 'omega-game-engine';
+import type { ProjectDimension } from './project-settings';
 
-/** Rapier, loaded the first time a scene with physics plays. */
-let rapier: Promise<RapierBackend> | null = null;
+/** Rapier (3D, or 2D for 2D projects), loaded the first time a scene with physics plays. */
+let rapier: Promise<PhysicsBackend> | null = null;
+let rapier2d: Promise<PhysicsBackend> | null = null;
 
 /** A scene's physics. */
 export class ScenePhysics {
+  /** The project's kind: a 2D project's worlds are Rapier 2D (the XY plane). Set from its settings. */
+  static dimension: ProjectDimension = '3d';
+
   /**
    * Whether a scene needs a physics world: it has a body, a collider or a terrain.
    * @param scene The scene to check.
@@ -21,7 +29,8 @@ export class ScenePhysics {
       (e) =>
         e.getBehaviour(RigidBodyBehaviour) ||
         e.getBehaviour(ColliderBehaviour) ||
-        e.getBehaviour(TerrainBehaviour),
+        e.getBehaviour(TerrainBehaviour) ||
+        e.getBehaviour(TilemapBehaviour)?.['solid'],
     );
   }
 
@@ -35,13 +44,15 @@ export class ScenePhysics {
   static async start(scene: Scene): Promise<PhysicsWorld | null> {
     if (!ScenePhysics.needed(scene)) return null;
     try {
-      rapier ??= import('@dimforge/rapier3d-compat').then((m) => RapierBackend.load(m.default));
-      const world = new PhysicsWorld(await rapier);
+      const backend = ScenePhysics.dimension === '2d'
+        ? (rapier2d ??= import('@dimforge/rapier2d-compat').then((m) => Rapier2DBackend.load(m.default)))
+        : (rapier ??= import('@dimforge/rapier3d-compat').then((m) => RapierBackend.load(m.default)));
+      const world = new PhysicsWorld(await backend);
       PhysicsWorld.main = world;
       scene.addBehaviour(world);
       return world;
     } catch (err) {
-      rapier = null;
+      rapier = rapier2d = null;
       console.error('[physics] Rapier did not load; the scene plays without physics.', err);
       return null;
     }

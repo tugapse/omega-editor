@@ -24,6 +24,8 @@ import { TerrainOverlay } from "@editor/terrain/tools/terrain-overlay";
 import { EditorGridBehaviour } from "@editor/viewport/scene-editor/grid-behaviour";
 import { ToastService } from "@editor/shell/toast/toast.service";
 import { TerrainEditBehaviour } from "@editor/terrain/tools/terrain-edit.behaviour";
+import { TilePaintTool } from "@editor/sprites/tile-paint-tool";
+import { ShapeEditTool } from "@editor/sprites/shape-edit-tool";
 import { ColliderGizmo } from "@editor/viewport/scene-editor/collider-gizmo";
 import { EngineQualityService } from "@editor/quality/engine-quality.service";
 import { AssetsExplorerComponent } from "@editor/assets/explorer/assets-explorer.component";
@@ -185,6 +187,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   protected gizmosBehaviour!: GizmosBoxBehaviour;
   protected editorPickerBehaviour!: EditorEntityPicker;
   protected terrainEditBehaviour?: TerrainEditBehaviour;
+  protected tilePaintTool?: TilePaintTool;
+  protected shapeEditTool?: ShapeEditTool;
+
+  /** A tool (terrain brush, tile brush, shape points) has the mouse: no gizmo or picking. */
+  private get toolHasMouse(): boolean {
+    return !!this.terrainEditBehaviour?.mouseClaimed || !!this.tilePaintTool?.mouseClaimed || !!this.shapeEditTool?.mouseClaimed;
+  }
   protected colliderGizmo?: ColliderGizmo;
   protected sceneIcons?: SceneIcons;
   protected cameraPreview?: CameraPreview;
@@ -779,7 +788,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (
       event.button !== 0 ||
       this.outOfSceneView ||
-      this.terrainEditBehaviour?.mouseClaimed ||
+      this.toolHasMouse ||
       !this.scene
     )
       return;
@@ -890,6 +899,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.destroy$.complete();
     this.editorService.gameEngine?.destroy();
     this.terrainEditBehaviour?.destroy();
+    this.tilePaintTool?.destroy();
+    this.editorService.tilePaint.next(null);
+    this.shapeEditTool?.destroy();
+    this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
     this.sceneIcons?.destroy();
     this.cameraPreview?.destroy();
@@ -1234,7 +1247,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.cameraPreview?.end();
     // The Game view shows the game alone.
     if (this.outOfSceneView) return;
-    if (!this.terrainEditBehaviour?.mouseClaimed) {
+    if (!this.toolHasMouse) {
       this.gizmosBehaviour?.draw();
       this.editorPickerBehaviour?.draw();
     }
@@ -1251,7 +1264,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.onViewModeChanged(this.outOfSceneView);
     if (this.outOfSceneView) return;
     this.terrainEditBehaviour?.updateEditor(ellapsed);
-    if (!this.terrainEditBehaviour?.mouseClaimed)
+    this.tilePaintTool?.updateEditor();
+    this.shapeEditTool?.updateEditor();
+    if (!this.toolHasMouse)
       this.gizmosBehaviour?.updateEditor(ellapsed);
     this.editorPickerBehaviour?.update(ellapsed);
     this.editorGridBehaviour?.update(ellapsed);
@@ -1310,11 +1325,15 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.editorPickerBehaviour.boundingBehaviour = this.gizmosBehaviour;
     // A new viewport (back from the code view): the old tools and their overlays go.
     this.terrainEditBehaviour?.destroy();
+    this.tilePaintTool?.destroy();
+    this.shapeEditTool?.destroy();
     this.colliderGizmo?.destroy();
     this.terrainEditBehaviour = new TerrainEditBehaviour(
       this.gl,
       this.editorService,
     );
+    this.tilePaintTool = new TilePaintTool(this.gl, this.editorService);
+    this.shapeEditTool = new ShapeEditTool(this.gl, this.editorService);
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
     this.sceneIcons = new SceneIcons(this.gl);
@@ -1604,6 +1623,12 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (game) {
       if (this.editorService.terrainTool.value)
         this.editorService.terrainTool.next(null);
+      if (this.editorService.tilePaint.value)
+        this.editorService.tilePaint.next(null);
+      if (this.editorService.shapeEdit.value)
+        this.editorService.shapeEdit.next(null);
+      this.tilePaintTool?.updateEditor();
+      this.shapeEditTool?.updateEditor();
       this.terrainEditBehaviour?.updateEditor(0);
       this.colliderGizmo?.setTarget(null);
       this.colliderGizmo?.update();

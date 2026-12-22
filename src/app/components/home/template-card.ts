@@ -7,7 +7,7 @@ import { Picture } from './picture';
  * @type {Record<string, string>}
  * @description Maps template IDs to their corresponding Font Awesome icon class names.
  */
-const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file', sample: 'fa-shapes', showcase: 'fa-wand-magic-sparkles' };
+const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file' };
 
 /**
  * A template's picture (or icon), name and description, inside a template button.

@@ -1,0 +1,34 @@
+<editor-behaviour-panel [behaviour]="animator" [heading]="tr('title.sprite_animator')">
+  <p class="hint">{{ tr('info.clips') }}</p>
+  @for (clip of animator.clips; track clip) {
+    <div class="clip">
+      <div class="clip-head">
+        <input type="text" class="name" [value]="clip.name" (change)="rename(clip, $event)" [attr.aria-label]="tr('label.clip_name')" />
+        <button type="button" class="icon" [title]="tr('button.remove_clip')" (click)="remove(clip)"><i class="fa-solid fa-trash"></i></button>
+      </div>
+      <label class="row">{{ tr('label.frames') }}
+        <input type="text" [class.bad]="badFrames.has(clip)" [value]="frames(clip)" (change)="setFrames(clip, $event)" [title]="tr('info.frames')" />
+      </label>
+      <label class="row">{{ tr('label.fps') }}
+        <input type="number" min="1" step="1" [value]="clip.fps" (change)="setFps(clip, $event)" />
+      </label>
+      <label class="row">{{ tr('label.loop') }}
+        <input type="checkbox" [checked]="clip.loop" (change)="setLoop(clip, $event)" />
+      </label>
+    </div>
+  }
+  <button type="button" class="btn add" (click)="add()"><i class="fa-solid fa-plus"></i> {{ tr('button.add_clip') }}</button>
+  @if (animator.clips.length) {
+    <label class="row">{{ tr('label.default_clip') }}
+      <select (change)="setDefault($event)">
+        <option value="" [selected]="!animator.defaultClip">{{ tr('option.first_clip') }}</option>
+        @for (clip of animator.clips; track clip) {
+          <option [value]="clip.name" [selected]="clip.name === animator.defaultClip">{{ clip.name }}</option>
+        }
+      </select>
+    </label>
+  }
+  <label class="row">{{ tr('label.speed') }}
+    <input type="number" min="0" step="0.1" [value]="animator.speed" (change)="setSpeed($event)" />
+  </label>
+</editor-behaviour-panel>

@@ -56,5 +56,5 @@ export class GameAssets {
 }
 
 /** Recipes the editor bakes into other files, and what goes in game.json: no game reads them. */
-const SOURCE_EXTENSIONS = new Set(['ts', 'prop', 'relief', 'quality']);
+const SOURCE_EXTENSIONS = new Set(['ts', 'prop', 'relief', 'quality', 'project']);
 

@@ -1,0 +1,100 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.88);
+}
+
+figure {
+  margin: 0;
+  width: 92%;
+  height: 92%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 3px;
+  background: repeating-conic-gradient(#8883 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+
+  &.dragging {
+    cursor: grabbing;
+  }
+}
+
+img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  user-select: none;
+  visibility: hidden;
+
+  &.ready {
+    visibility: visible;
+  }
+
+  &.pixelated {
+    image-rendering: pixelated;
+  }
+}
+
+figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #fff;
+}
+
+.name small {
+  margin-left: 8px;
+  opacity: 0.7;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.zoom {
+  min-width: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tb {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--editor-icon-button-color);
+  background: var(--editor-icon-button-background);
+  border: 1px solid transparent;
+  border-radius: 3px;
+
+  &:hover {
+    background: var(--editor-icon-button-hover-background);
+    color: var(--editor-icon-button-hover-color);
+  }
+}

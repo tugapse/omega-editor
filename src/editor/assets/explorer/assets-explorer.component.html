@@ -246,14 +246,6 @@
   }
 
   @if (preview(); as p) {
-    <div class="preview" (click)="closePreview()">
-      <figure (click)="$event.stopPropagation()">
-        <img [src]="p.url" [alt]="p.name" />
-        <figcaption>
-          {{ p.name }}
-          <button class="tb" (click)="closePreview()">{{ tr('button.preview_close') }}</button>
-        </figcaption>
-      </figure>
-    </div>
+    <app-image-preview [name]="p.name" [url]="p.url" (closed)="closePreview()"></app-image-preview>
   }
 </div>
