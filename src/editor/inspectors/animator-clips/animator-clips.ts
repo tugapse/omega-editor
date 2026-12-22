@@ -7,6 +7,7 @@ import { DraggedAsset, OMEGA_ASSET_DRAG_TYPE } from '@editor/assets/texture-refs
 import { IMPORTABLE_MODEL } from '@editor/assets/explorer/model-import.service';
 import { scoped } from '../../../i18n/i18n';
 import { ClipNames } from './clip-names';
+import { AnimatorPreview } from './animator-preview';
 
 const tr = scoped('editor.inspectors.animator_clips');
 
@@ -59,6 +60,18 @@ export class AnimatorClips {
     this.message.set('');
     this.refresh();
     this.loadModels();
+  }
+
+  /** The name of the clip that plays now. */
+  protected playing = signal('');
+
+  /** Plays a clip in the scene view, to see it. */
+  preview(index: number): void {
+    const row = this.rows()[index];
+    if (!row) return;
+    AnimatorPreview.play(this.animator, row.name || row.own);
+    this.playing.set(this.animator.currentClip?.name ?? '');
+    this.editor.onSceneUpdated.emit(this.editor.scene);
   }
 
   /** Gives a clip a name of its own; an empty one goes back to the name in its file. */
@@ -145,6 +158,7 @@ export class AnimatorClips {
   private async apply(): Promise<void> {
     this.refresh();
     await this.animator.reloadClips();
+    AnimatorPreview.keepPlaying(this.animator);
     this.refresh();
     this.editor.onSceneUpdated.emit(this.editor.scene);
   }
@@ -154,6 +168,7 @@ export class AnimatorClips {
     const animator = this.animator;
     const rows = animator.clipUris.map((uri, i) => ({ uri, name: animator.clipNames[i] ?? '', own: '', source: this.source(uri) }));
     this.rows.set(rows);
+    this.playing.set(animator.currentClip?.name ?? '');
     rows.forEach(async (row, i) => {
       const part = ModelPartUri.parse(row.uri);
       if (!part) return;
@@ -161,6 +176,7 @@ export class AnimatorClips {
         const own = (await Resources.for(this.editor.gl).getModel(part.modelUri)).clips[part.index]?.name ?? '';
         if (this.animator !== animator || this.rows()[i]?.uri !== row.uri) return;
         this.rows.update((list) => list.map((r, k) => (k === i ? { ...r, own } : r)));
+        this.playing.set(animator.currentClip?.name ?? '');
       } catch {
         /* shown by its uri */
       }

@@ -878,6 +878,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.inspectors.animator_clips.info.no_clips": "{name} has no animations",
   "editor.inspectors.animator_clips.info.not_a_model": "{name} is not a model file",
   "editor.inspectors.animator_clips.error.unreadable": "Cannot read {name}",
+  "editor.inspectors.animator_clips.button.preview_clip": "Play this clip in the scene view",
   "editor.inspectors.audio_inspector.title.emitter": "Audio emitter",
   "editor.inspectors.audio_inspector.title.listener": "Audio listener",
   "editor.inspectors.audio_inspector.title.sound": "Sound",
