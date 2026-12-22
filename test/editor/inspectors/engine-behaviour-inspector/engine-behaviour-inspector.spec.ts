@@ -31,12 +31,12 @@ describe('EngineBehaviourInspector', () => {
     expect([rotate.rotationAngle.x, rotate.rotationAngle.y]).toEqual([2, 1]);
   });
 
-  it('an animation plays in the editor only in an entity that is updated there', () => {
+  it('an animation plays in the editor on its own, leaving the entity\'s scripts off there', () => {
     const animator = new Animator();
     open(animator);
     const boxes = el.querySelectorAll<HTMLInputElement>('editor-setting-row input[type=checkbox]');
     boxes[boxes.length - 1].click();
-    expect([animator.playInEditor, animator.parent.updateInEditor]).toEqual([true, true]);
+    expect([animator.playInEditor, animator.updatesInEditor, animator.parent.updateInEditor]).toEqual([true, true, false]);
   });
 
   it('leaves a script that extends one to the general inspector', () => {

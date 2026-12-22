@@ -8,11 +8,13 @@ export class AnimatorPreview {
     if (name !== undefined) animator.play(name);
   }
 
-  /** Plays a clip and lets it move in the editor (turns on "play in editor"). */
+  /**
+   * Plays a clip and lets it move in the editor (turns on "play in editor"). The animator moves on
+   * its own there: the entity's other behaviours (game scripts) do not run.
+   */
   static play(animator: Animator, name: string): void {
     if (!animator.getClip(name)) return;
     animator.playInEditor = true;
-    if (animator.parent) animator.parent.updateInEditor = true;
     animator.play(name);
   }
 

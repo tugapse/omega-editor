@@ -12,12 +12,15 @@ describe('AnimatorPreview', () => {
     return { entity, animator };
   };
 
-  it('plays a clip and lets it move in the editor', () => {
+  it('plays a clip and lets it move in the editor, without running the entity\'s scripts', () => {
     const { entity, animator } = rig();
     AnimatorPreview.play(animator, 'Walk');
     expect(animator.currentClip?.name).toBe('Walk');
     expect(animator.playInEditor).toBeTrue();
-    expect(entity.updateInEditor).toBeTrue();
+    expect(animator.updatesInEditor).toBeTrue();
+    expect(entity.updateInEditor).toBeFalse();
+    new BehaviourTarget(animator).set('playInEditor', true);
+    expect(entity.updateInEditor).toBeFalse();
   });
 
   it('plays the clip chosen to play first as soon as it is chosen', () => {
