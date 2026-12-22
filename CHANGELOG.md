@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.26.0 (2026-12-22)
+
+### Added
+
+- "Casts 2D shadows" on sprites, tilemaps and sprite shapes: with a 2D light's "Casts shadows" on, lit pictures behind them fall in shadow. The light's switch now says what casts shadows in 2D and in 3D.
+
+### Fixed
+
+- Clicking in a 2D scene picks what is drawn on top (by sorting layer and order in layer), not the first thing in the scene: a big tilemap no longer takes every click meant for the sprites on it, and a sprite's clear margin lets the click through.
+
 ## 0.25.0 (2026-12-22)
 
 ### Added

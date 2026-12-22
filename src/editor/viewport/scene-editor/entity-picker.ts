@@ -15,10 +15,13 @@ import {
   Transform,
   SceneEntity,
   PrefabInstances,
+  SpriteRendererBehaviour,
+  TilemapBehaviour,
 } from "omega-game-engine";
 import { Subscription } from "rxjs";
 import { AsyncPixelReader } from "./async-pixel-reader";
 import { GizmosBoxBehaviour } from "../gizmos/gizmos-behaviour";
+import { PickItem, PickOrder } from "./pick-order";
 
 /**
  * Picks the entity under the mouse when the left button goes down: the scene
@@ -214,61 +217,35 @@ export class EntityPicker extends RendererBehaviour {
     }
     this.pickedFrom = obs.slice();
 
-    let count = 0;
-    this.shader.use();
+    const shader = this.shader;
+    shader.use();
+    const attribute = (name: string) => this._gl.getAttribLocation(shader._shaderProgram!, name);
+    const posLoc = attribute(ShaderUniformsEnum.A_POSITION);
+    const uvLoc = attribute("a_uv");
 
-    const posLoc = this._gl.getAttribLocation(
-      this.shader._shaderProgram,
-      ShaderUniformsEnum.A_POSITION,
-    );
-
-    for (const ob of obs) {
-      count += 1;
+    const pickable = PickOrder.of(obs, (ob) => {
       // Hidden and locked entities are not picked: the click goes to what is behind.
-      if (!ob.show || this.skip?.(ob)) continue;
+      if (!ob.show || this.skip?.(ob)) return undefined;
       const renderer = ob.getBehaviour(RendererBehaviour);
-
       // Trees, grass and rocks are many instances of a mesh: drawn once, without
       // them, it would be a stray one at the terrain's origin. The click goes to
       // the terrain they stand on.
-      if (ob.transient && renderer instanceof InstancedMeshRendererBehaviour) continue;
+      if (ob.transient && renderer instanceof InstancedMeshRendererBehaviour) return undefined;
+      return renderer?.shader?._shaderProgram && renderer.shader.buffers.position ? renderer : undefined;
+    });
 
-      if (
-        renderer?.shader?._shaderProgram &&
-        renderer.shader.buffers.position
-      ) {
-        if (posLoc !== -1) {
-          this._gl.bindBuffer(
-            this._gl.ARRAY_BUFFER,
-            renderer.shader.buffers.position,
-          );
-          this._gl.vertexAttribPointer(posLoc, 3, this._gl.FLOAT, false, 0, 0);
-          this._gl.enableVertexAttribArray(posLoc);
-        }
-
-        if (renderer.shader.buffers.indices) {
-          this._gl.bindBuffer(
-            this._gl.ELEMENT_ARRAY_BUFFER,
-            renderer.shader.buffers.indices,
-          );
-        }
-
-        this.shader.setFloat("u_entity_id", count);
-        this.setMatrices(ob.transform);
-        // The renderer's own count and index type (a terrain chunk's are
-        // its level of detail's, in 32 bits).
-        this._gl.drawElements(
-          this._gl.TRIANGLES,
-          renderer.indexCount,
-          renderer.shader.indexType,
-          0,
-        );
-
-        if (posLoc !== -1) {
-          this._gl.disableVertexAttribArray(posLoc);
-        }
+    let flat = false;
+    for (const item of pickable) {
+      // 2D is drawn over what is drawn before it, whatever its depth (as in the game).
+      if (item.flat !== flat) {
+        flat = item.flat;
+        gl.depthFunc(flat ? gl.LEQUAL : gl.LESS);
+        gl.depthMask(!flat);
       }
+      this.drawPick(item, posLoc, uvLoc);
     }
+    gl.depthFunc(gl.LESS);
+    gl.depthMask(true);
 
     this.shader.setFloat("u_entity_id", 0);
 
@@ -277,6 +254,35 @@ export class EntityPicker extends RendererBehaviour {
 
     this.endPass();
     return true;
+  }
+
+  /** Draws one renderer of the pass in its id's colour. */
+  private drawPick(item: PickItem<SceneEntity>, posLoc: number, uvLoc: number): void {
+    const gl = this._gl, shader = this.shader!, { renderer } = item;
+    const buffers = renderer.shader!.buffers;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
+    gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(posLoc);
+    const material = (renderer as SpriteRendererBehaviour | TilemapBehaviour).material;
+    const texture = item.alphaTest ? material?.mainTex : undefined;
+    const alphaTest = !!texture?.glTexture && !!buffers.uv && uvLoc !== -1;
+    if (alphaTest) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.uv!);
+      gl.vertexAttribPointer(uvLoc, 2, gl.FLOAT, false, 0, 0);
+      gl.enableVertexAttribArray(uvLoc);
+      shader.setTexture("u_mainTex", texture!, 0);
+      shader.setVec2("u_uvScale", [material.uvScale.x, material.uvScale.y]);
+      shader.setVec2("u_uvOffset", [material.uvOffset.x, material.uvOffset.y]);
+    }
+    shader.setInt("u_alphaTest", alphaTest ? 1 : 0);
+    if (buffers.indices) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
+    shader.setFloat("u_entity_id", item.id);
+    this.setMatrices(item.entity.transform);
+    // The renderer's own count and index type (a terrain chunk's are
+    // its level of detail's, in 32 bits).
+    gl.drawElements(gl.TRIANGLES, renderer.indexCount, renderer.shader!.indexType, 0);
+    gl.disableVertexAttribArray(posLoc);
+    if (alphaTest) gl.disableVertexAttribArray(uvLoc);
   }
 
   /**

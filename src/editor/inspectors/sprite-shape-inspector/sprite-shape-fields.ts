@@ -30,6 +30,7 @@ export const SHAPE_LOOK_SECTIONS: readonly SettingSection[] = [
     fields: [
       toggle('pixel_art', 'pixelArt', { hint: 'info.pixel_art' }),
       toggle('lit', 'lit', { hint: 'info.lit' }),
+      toggle('casts_shadows_2d', 'castShadows2D', { hint: 'info.casts_shadows_2d' }),
       toggle('solid', 'solid', { hint: 'info.solid' }),
     ],
   },

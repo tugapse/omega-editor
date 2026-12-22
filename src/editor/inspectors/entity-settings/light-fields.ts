@@ -28,7 +28,7 @@ export const LIGHT_SECTIONS: readonly SettingSection[] = [
   {
     title: 'title.shadows',
     fields: [
-      toggle('cast_shadows', 'castShadows', { when: placed }),
+      toggle('cast_shadows', 'castShadows', { when: placed, hint: 'info.cast_shadows' }),
       number('shadow_strength', 'shadowStrength', '%', 0, 1, 0.01, { when: shadowed }),
       number('shadow_depth_bias', 'shadowDepthBias', '', 0, 5, 0.05, { hint: 'info.shadow_depth_bias', when: shadowed }),
       number('shadow_normal_bias', 'shadowNormalBias', '', 0, 5, 0.05, { hint: 'info.shadow_normal_bias', when: shadowed }),
