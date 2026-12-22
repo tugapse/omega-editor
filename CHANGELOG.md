@@ -4,6 +4,7 @@
 
 ### Added
 
+- Animator controller: the Animator inspector creates one from the clips (a state per clip, Idle first when there is one) and opens it in a window: parameters (number, switch, trigger) on the left, a graph of states and transitions in the middle (drag a state to move it, its dot onto another to add a transition, Delete removes the selection; "any state" transitions too), and the selected state (clip, speed, loop, first state) or transition (blend, exit time, conditions, order) on the right. While the game runs it lights the current state and shows, and lets you change, the parameters' values.
 - 2D or 3D projects: "New project" asks which kind of game it is and lists the templates for it. The choice is saved in `Settings/Project.project` (with the sorting layers and pixels per unit), travels with the build, and shapes the editor: 2D scenes have an orthographic camera with a plain background and no sky, the Scene view looks straight at the XY plane, the create menu offers 2D entities and physics runs in 2D (Rapier 2D). "Project settings" changes them later.
 - Sprites, sprite animations, tilemaps (painted in the Scene view, with solid tiles that collide) and sorting layers.
 - Sprite shapes: a shape through points, filled with one image and edged with another, straight or smooth, open or closed, solid if wanted. Its points are edited in the Scene view (drag to move, click a side to add, Shift+click to remove, Ctrl+click to add at the end) or in the inspector, with undo.
