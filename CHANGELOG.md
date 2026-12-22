@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.26.1 (2026-12-22)
+
+### Fixed
+
+- Opening a project with many scripts (such as one made from the Mini RPG template) no longer fails with server errors: the editor now sends at most 6 requests to the API at once and queues the rest.
+
 ## 0.26.0 (2026-12-22)
 
 ### Added

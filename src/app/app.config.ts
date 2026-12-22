@@ -4,6 +4,7 @@ import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS, withXhr }
 
 import { routes } from './app.routes';
 import { AuthInterceptor } from './api/auth.interceptor';
+import { RequestLimitInterceptor } from './api/request-limit.interceptor';
 import { environment } from '../environment';
 import { API_URL } from './api/api-url.token';
 import { AppUrl } from './app-url';
@@ -40,6 +41,12 @@ export const appConfig: ApplicationConfig = {
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,
+      multi: true,
+    },
+    // Last, so that it gates each request as it is really sent: at most a few in flight at once.
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: RequestLimitInterceptor,
       multi: true,
     },
     // The API's address: environment.apiUrl when set, else next to the editor at <base href>api
