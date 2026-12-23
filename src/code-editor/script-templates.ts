@@ -30,9 +30,9 @@ export class Game extends Engine {
 }
 `;
       case "behaviour":
-        return `import { ClassMetadata, ClassType, EntityBehaviour, JsonSerializedData, header, range, tooltip } from "omega-game-engine";
+        return `import { ClassMetadata, ClassType, ScriptBehaviour, header, range, tooltip } from "omega-game-engine";
 
-export class ${className} extends EntityBehaviour {
+export class ${className} extends ScriptBehaviour {
 
     static metadata: ClassMetadata = {
         name: "${className}",
@@ -41,34 +41,23 @@ export class ${className} extends EntityBehaviour {
         description: "",
     };
 
-    // Inspector attributes shape how the inspector shows a field: type @ to see them all
-    // (@hidden, @readOnly, @enumOf, @description...). They change nothing in what is saved.
+    // Public fields show in the inspector and are saved with the scene (fields starting with _ are not).
+    // Inspector attributes shape how a field is shown: type @ to see them all (@hidden, @readOnly, @enumOf...).
     @header("Movement")
     @range(0, 10, 0.1)
     @tooltip("Metres per second")
     speed = 1;
 
-    constructor() {
-        super();
-        this._className = "${className}";
+    // The game starts: find what this script needs (this.need(OtherScript)) and listen to it (this.own(...)).
+    protected override onStart(): void {
     }
 
-    override initialize(): boolean {
-        return super.initialize();
-    }
-
+    // Every frame of the game, after onStart.
     override update(elapsed: number): void {
-        super.update(elapsed);
     }
 
-    // Saves the fields with the scene, and loads them.
-    override toJsonObject(): JsonSerializedData {
-        return this.serializeAutomatically();
-    }
-
-    override fromJson(jsonObject: JsonSerializedData): void {
-        super.fromJson(jsonObject);
-        this.deserializeAutomatically(jsonObject);
+    // The game is over for this script (Stop, or its entity was removed).
+    protected override onStop(): void {
     }
 
 }
