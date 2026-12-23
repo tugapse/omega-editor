@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { defineInspector, EntityBehaviour } from 'omega-game-engine';
+import { defineInspector, EntityBehaviour, EntityRefs, SceneEntity } from 'omega-game-engine';
 import { BehaviourInspector } from 'src/editor/inspectors/behaviour-inspector/behaviour-inspector';
 import { testProviders } from '../../../testing/test-providers';
 
@@ -65,5 +65,62 @@ describe('BehaviourInspector with inspector attributes', () => {
     const steps = component.layout.rows.find((r: any) => r.item.key === 'steps');
     component.onDefaultChanged(steps, 9);
     expect(walker.steps).toBe(3);
+  });
+});
+
+class Spawner extends EntityBehaviour {
+  static readonly inspector = defineInspector<Spawner>({
+    fields: {
+      enemy: { reference: { kind: 'prefab' } },
+      target: { reference: { kind: 'entity' } },
+    },
+  });
+  enemy = '';
+  target: SceneEntity | null = null;
+  count = 2;
+  home: SceneEntity = new SceneEntity('Home');
+}
+
+describe('BehaviourInspector with references', () => {
+  let fixture: ComponentFixture<BehaviourInspector>;
+  let spawner: Spawner;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [BehaviourInspector], providers: testProviders }).compileComponents();
+    fixture = TestBed.createComponent(BehaviourInspector);
+    spawner = new Spawner();
+    fixture.componentRef.setInput('behaviour', spawner);
+    fixture.componentRef.setInput('label', 'Spawner');
+    fixture.detectChanges();
+  });
+
+  const rows = () => (fixture.componentInstance as any).layout.rows as any[];
+  const row = (key: string) => rows().find((r) => r.item.key === key);
+
+  it('shows a slot for each reference, empty ones too, in the declared order', () => {
+    expect(rows().map((r) => [r.item.key, r.item.type])).toEqual([
+      ['enemy', 'reference'],
+      ['target', 'reference'],
+      ['count', 'number'],
+      ['home', 'reference'],
+    ]);
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('editor-reference-slot').length).toBe(3);
+  });
+
+  it('sets the field to what was picked, and a cleared prefab to an empty address', () => {
+    const component = fixture.componentInstance;
+    const door = new SceneEntity('Door');
+    component.onReferencePicked(row('target'), door);
+    expect(spawner.target).toBe(door);
+    component.onReferencePicked(row('enemy'), 'asset://car');
+    expect(spawner.enemy).toBe('asset://car');
+    component.onReferencePicked(row('enemy'), null);
+    expect(spawner.enemy).toBe('');
+  });
+
+  it('forgets a reference that was not found once the field is given another', () => {
+    EntityRefs.wait(spawner, 'target', 'gone');
+    fixture.componentInstance.onReferencePicked(row('target'), null);
+    expect(EntityRefs.waitingFor(spawner, 'target')).toBeUndefined();
   });
 });

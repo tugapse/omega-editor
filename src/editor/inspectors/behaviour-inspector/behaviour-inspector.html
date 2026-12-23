@@ -7,12 +7,14 @@
       @let item = row.item;
       <editor-spec-row [row]="row" [target]="target">
         @switch (item.type) {
-          @case ("entity") {
-            <editor-text-input-inspector
+          @case ("reference") {
+            <editor-reference-slot
               [label]="row.label"
-              [value]="behaviour[item.key].uuid"
-              readonly
-            ></editor-text-input-inspector>
+              [reference]="item.property"
+              [value]="behaviour[item.key]"
+              [missing]="missingOf(item.key)"
+              (picked)="onReferencePicked(row, $event)"
+            ></editor-reference-slot>
           }
           @case ("object") {
             <editor-object-inspector
