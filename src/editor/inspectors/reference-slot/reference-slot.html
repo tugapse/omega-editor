@@ -1,0 +1,57 @@
+<div class="reference-slot" [class.drag-over]="isDragOver()">
+  <span class="slot-label">{{ label }}</span>
+  <button
+    type="button"
+    class="slot-field"
+    [class.empty]="isEmpty"
+    [class.missing]="isEmpty && !!missing"
+    [title]="isPrefab ? tr('button.slot_prefab') : tr('button.slot_entity')"
+    (click)="toggle($event)"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+  >
+    <i class="fa {{ icon }} slot-icon"></i>
+    <span class="slot-name">{{ displayName }}</span>
+    <i class="fa fa-search slot-search"></i>
+  </button>
+  @if (!isEmpty || missing) {
+    <button type="button" class="slot-clear" [title]="tr('button.clear')" (click)="choose(null, $event)">✕</button>
+  }
+
+  @if (isOpen()) {
+    <div class="picker" (click)="$event.stopPropagation()">
+      <input
+        #searchBox
+        class="picker-search"
+        type="text"
+        [placeholder]="isPrefab ? tr('placeholder.search_prefabs') : tr('placeholder.search_entities')"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+        (keydown)="onSearchKey($event)"
+      />
+      <div class="picker-list">
+        <div class="picker-item none" (click)="choose(null, $event)">
+          <i class="fa fa-ban"></i>
+          <span>{{ tr('label.none') }}</span>
+        </div>
+        <div class="picker-group">{{ isPrefab ? tr('label.group_prefabs') : tr('label.group_scene') }}</div>
+        @if (isLoading()) {
+          <div class="picker-empty">{{ tr('status.loading') }}</div>
+        } @else {
+          @for (choice of shown; track choice.id) {
+            <div class="picker-item" [class.chosen]="choice.value === value" (click)="choose(choice.value, $event)">
+              <i class="fa {{ icon }}"></i>
+              <span class="item-name">{{ choice.name }}</span>
+              @if (choice.where) {
+                <span class="item-where">{{ choice.where }}</span>
+              }
+            </div>
+          } @empty {
+            <div class="picker-empty">{{ isPrefab ? tr('status.no_prefabs') : tr('status.no_entities') }}</div>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>
