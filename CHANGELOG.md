@@ -8,6 +8,7 @@
 
 ### Changed
 
+- New behaviour scripts extend the engine's `ScriptBehaviour` (engine 9.5): they start with `onStart`, `update` and `onStop`, and no saving code (public fields are saved by themselves).
 - A script field that holds an entity is shown as a reference slot instead of its id, and empty reference fields are shown too.
 
 ## 0.26.2 (2026-12-22)
