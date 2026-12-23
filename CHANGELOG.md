@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Reference slots in the inspector for script fields marked `@entity` or `@prefab` (engine 9.5): drop an entity from the scene tree or a prefab from the Asset Explorer, or click to search the scene's entities or the project's prefabs (with their parents or folders; Enter takes the first match). `@entity(Behaviour)` offers only entities with that behaviour. A reference to an entity that is not in the scene is shown as missing.
+
+### Changed
+
+- A script field that holds an entity is shown as a reference slot instead of its id, and empty reference fields are shown too.
+
 ## 0.26.2 (2026-12-22)
 
 ### Fixed

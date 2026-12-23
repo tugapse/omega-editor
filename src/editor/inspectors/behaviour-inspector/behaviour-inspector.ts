@@ -1,7 +1,7 @@
 import { INSPECTED_BEHAVIOUR } from './inspected-behaviour';
 import { Component, Input, ChangeDetectionStrategy, forwardRef } from "@angular/core";
 import { TextInputInspector } from "@editor/inspectors/controls/text-input-inspector/text-input-inspector";
-import { Color, EntityBehaviour, NumberRange, RendererBehaviour } from "omega-game-engine";
+import { Color, EntityBehaviour, EntityRefs, getInspectorSpec, InspectorReference, NumberRange, RendererBehaviour } from "omega-game-engine";
 import type { Shader } from "omega-game-engine";
 import { BehaviourPanel } from "@editor/inspectors/behaviour-panel/behaviour-panel";
 import { DefaultInspector } from "../default-inspector/default-inspector";
@@ -12,6 +12,7 @@ import { scoped } from "../../../i18n/i18n";
 import { InspectorLayout, InspectorLayouts, InspectorRow } from "../inspector-spec/inspector-layout";
 import { SpecRow } from "../inspector-spec/spec-row/spec-row";
 import { BehaviourTarget } from "../settings/behaviour-target";
+import { ReferenceSlot, ReferenceValue } from "../reference-slot/reference-slot";
 
 const tr = scoped("editor.inspectors.behaviour_inspector");
 
@@ -33,6 +34,7 @@ const tr = scoped("editor.inspectors.behaviour_inspector");
     MaterialInspector,
     DefaultInspector,
     SpecRow,
+    ReferenceSlot,
   ],
   templateUrl: "./behaviour-inspector.html",
   styleUrl: "./behaviour-inspector.scss",
@@ -89,9 +91,41 @@ export class BehaviourInspector extends ObjectInspector {
     super.loadProperties();
     const behaviour = this._selectedObject?.property as EntityBehaviour | undefined;
     this._properties = this._properties.filter((p) => !BehaviourInspector.baseField(behaviour, p.key));
+    if (behaviour) this._properties = this.withReferences(behaviour, this._properties);
     this.liftMaterial();
     this.layout = behaviour ? InspectorLayouts.of(behaviour, this._properties) : { description: "", rows: [] };
     if (behaviour && this.target?.behaviour !== behaviour) this.target = new BehaviourTarget(behaviour);
+  }
+
+  /**
+   * The fields with the reference slots in their declared places: an `@entity` or `@prefab`
+   * field is shown even when it is empty, and an entity field without the attribute is one too.
+   */
+  private withReferences(behaviour: EntityBehaviour, found: ITargetProperty[]): ITargetProperty[] {
+    const fields = getInspectorSpec(behaviour).fields, byKey = new Map(found.map((p) => [p.key, p]));
+    return Object.keys(behaviour)
+      .filter((key) => this.isPropertyValid(key) && !BehaviourInspector.baseField(behaviour, key))
+      .flatMap((key): ITargetProperty[] => {
+        const seen = byKey.get(key);
+        const reference: InspectorReference | undefined = fields[key]?.reference ?? (seen?.type === "entity" ? { kind: "entity" } : undefined);
+        if (reference) return [{ key, type: "reference", value: behaviour[key], name: "", property: reference }];
+        return seen ? [seen] : [];
+      })
+      .concat(found.filter((p) => !(p.key in behaviour)));
+  }
+
+  /** The id of the entity a field points at that was not found in the scene. */
+  protected missingOf(key: string): string | undefined {
+    return this.behaviour ? EntityRefs.waitingFor(this.behaviour, key) : undefined;
+  }
+
+  /** Gives a reference field what was dropped in or picked. */
+  onReferencePicked(row: InspectorRow<ITargetProperty>, value: ReferenceValue): void {
+    if (row.readOnly) return;
+    const behaviour = this.behaviour as EntityBehaviour & Record<string, unknown>;
+    EntityRefs.forget(behaviour, row.item.key);
+    behaviour[row.item.key] = (row.item.property as InspectorReference).kind === "prefab" ? (value ?? "") : value;
+    row.item.value = behaviour[row.item.key];
   }
 
   /**
