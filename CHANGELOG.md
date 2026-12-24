@@ -4,12 +4,13 @@
 
 ### Added
 
-- **Editor guide**: 28 pages about using the editor, with pictures and a search, in English and Portuguese. **F1** opens it on the page about what is under the pointer; windows have a **?** button for theirs; it is also in the Help menu and on the home page. It can be docked beside the scene, or moved to its own window.
+- **Editor guide**: 32 pages, four of them examples with code to copy, about using the editor, with pictures and a search, in English and Portuguese. **F1** opens it on the page about what is under the pointer; windows have a **?** button for theirs; it is also in the Help menu and on the home page. It can be docked beside the scene, or moved to its own window.
 
 ### Fixed
 
 - **Ctrl+P** plays and pauses the scene, and **Ctrl+O** stops it, as the buttons said. They work in the game too, and the Game menu and the shortcuts window show them.
 - The **Arctic Light** theme was in the list but did nothing.
+- Selected code is a faint shade of the theme's colour, no longer bright red in most themes. The code editor is light in a light theme, and changes with the theme while it is open.
 
 ## 0.28.0 (2026-12-24)
 
