@@ -3,19 +3,21 @@
   "version": "0.29.0",
   "scripts": {
     "ng": "ng",
-    "build-player": "node scripts/player.mjs",
+    "build-rapier": "node scripts/rapier.mjs",
+    "build-player": "npm run build-rapier && node scripts/player.mjs",
     "build-help": "node scripts/help.mjs",
     "prestart": "node scripts/locales.mjs && npm run build-player && npm run build-help",
     "start": "ng serve",
     "dev": "scripts/dev.sh",
     "prebuild": "node scripts/locales.mjs && npm run build-player && npm run build-help",
     "build": "ng build",
+    "compress": "node scripts/compress.mjs",
     "watch": "ng build --watch --configuration development",
-    "pretest": "node scripts/locales.mjs && node scripts/help.mjs --check && npx tsc -p player",
+    "pretest": "node scripts/locales.mjs && node scripts/help.mjs --check && npm run build-rapier && npx tsc -p player",
     "test": "ng test --watch=false --browsers=ChromeHeadless",
     "test:watch": "ng test",
     "check-templates": "node scripts/check-templates.mjs",
-    "build-docs": "npx typedoc && node scripts/docs-postbuild.mjs"
+    "build-docs": "npm run build-rapier && npx typedoc && node scripts/docs-postbuild.mjs"
   },
   "prettier": {
     "overrides": [

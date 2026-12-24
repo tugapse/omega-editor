@@ -3,6 +3,7 @@
 //   node scripts/player.mjs
 // files.json lists what goes in a game (the chunks' names change with their content).
 import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild-wasm';
 
@@ -25,7 +26,11 @@ await esbuild.build({
   legalComments: 'none',
   logLevel: 'warning',
 });
+// Read from beside the scripts (scripts/rapier.mjs).
+await cp(`${root}build/rapier/wasm`, `${out}/player/wasm`, { recursive: true });
 await cp(`${root}player/index.html`, `${out}/index.html`);
-const files = (await readdir(`${out}/player`)).map((f) => `player/${f}`);
+const files = (await readdir(`${out}/player`, { recursive: true, withFileTypes: true }))
+  .filter((f) => f.isFile())
+  .map((f) => relative(out, join(f.parentPath, f.name)).replaceAll('\\', '/'));
 await writeFile(`${out}/files.json`, JSON.stringify({ page: 'index.html', files }, null, 2));
 console.log(`player: ${files.length} files in build/player`);

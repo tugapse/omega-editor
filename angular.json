@@ -33,6 +33,11 @@
                 "output": "/assets"
               },
               {
+                "glob": "*.wasm",
+                "input": "build/rapier/wasm",
+                "output": "/wasm"
+              },
+              {
                 "glob": "**/*",
                 "input": "node_modules/monaco-editor/min/vs",
                 "output": "/assets/monaco/vs"
@@ -130,7 +135,13 @@
               {
                 "glob": "**/*",
                 "input": "assets",
+                "ignore": ["wasm/**"],
                 "output": "/assets"
+              },
+              {
+                "glob": "*.wasm",
+                "input": "build/rapier/wasm",
+                "output": "/base/wasm"
               },
               {
                 "glob": "**/*",
