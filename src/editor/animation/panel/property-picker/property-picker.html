@@ -1,0 +1,20 @@
+<button type="button" class="toggle" (click)="toggle($event)" [attr.aria-expanded]="open()"><i class="fa-solid fa-plus"></i> {{ tr('button.add_property') }}</button>
+@if (open()) {
+  <div class="menu" [style.left.px]="place().left" [style.bottom.px]="place().bottom" (pointerdown)="$event.stopPropagation()">
+    @if (entities().length > 1) {
+      <select [attr.aria-label]="tr('label.entity')" (change)="choose($event)">
+        @for (e of entities(); track e.entity.uuid) {
+          <option [selected]="e.entity === entity()">{{ e.name }}</option>
+        }
+      </select>
+    }
+    <input type="text" [placeholder]="tr('placeholder.search')" [value]="search()" (input)="search.set($any($event.target).value)" spellcheck="false">
+    <div class="list">
+      @for (c of choices(); track c.id) {
+        <button type="button" (click)="add(c)">{{ c.label }}</button>
+      } @empty {
+        <p>{{ tr('info.nothing') }}</p>
+      }
+    </div>
+  </div>
+}

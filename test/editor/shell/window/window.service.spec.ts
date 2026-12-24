@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import { WindowService } from 'src/editor/shell/window/window.service';
 
 /**
@@ -32,7 +33,10 @@ describe('WindowService layers', () => {
    * @beforeEach
    * @description Sets up a fresh instance of WindowService before each test.
    */
-  beforeEach(() => (service = new WindowService()));
+  beforeEach(() => {
+    localStorage.removeItem('omg_workspace_layout');
+    service = TestBed.inject(WindowService);
+  });
 
   /**
    * @it
@@ -107,5 +111,24 @@ describe('WindowService layers', () => {
     service.openOnce(config);
     expect(service.count).toBe(1);
     expect(service.hasMinimized).toBeFalse();
+  });
+
+  it('opens a window docked where the last of its kind was', () => {
+    const script = { title: 't', iconName: 'i', footer: '', component: DummyComponent, kind: 'script' };
+    service.open(script);
+    const list = () => windows() as { id: string; place?: string }[];
+    expect(list()[0].place).toBeUndefined();
+    service.dock(list()[0].id, 'right');
+    service.open(script);
+    expect(list()[1].place).toBe('right');
+    service.float(list()[1].id);
+    service.open(script);
+    expect(list()[2].place).toBeUndefined();
+  });
+
+  it('does not count docked windows among those over the editor', () => {
+    open();
+    service.dock(windows()[0].id, 'left');
+    expect([service.count, service.hasVisible]).toEqual([1, false]);
   });
 });

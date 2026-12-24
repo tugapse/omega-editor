@@ -1,0 +1,78 @@
+:host {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  height: 28px;
+  font-size: 12px;
+  color: var(--editor-panel-color);
+  background: var(--editor-panel-background-50);
+  border-bottom: var(--editor-panel-border);
+  user-select: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: none;
+
+  &:hover {
+    color: var(--editor-icon-button-hover-color);
+  }
+}
+
+.tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 70px;
+  max-width: 200px;
+  padding: 0 8px;
+  border-right: var(--editor-panel-border);
+  border-bottom: 2px solid transparent;
+
+  &.active {
+    color: var(--editor-panel-header-title-color);
+    background: var(--editor-panel-background);
+    border-bottom-color: var(--editor-panel-H-color);
+  }
+
+  .name {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .close {
+    padding: 2px;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.tool {
+  padding: 0 8px;
+}

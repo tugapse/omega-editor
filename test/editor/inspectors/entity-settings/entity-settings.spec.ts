@@ -35,6 +35,18 @@ describe('EntitySettings', () => {
       }
     });
 
+  it('a scene asks for its gravity only when it has its own', () => {
+    const scene = new Scene();
+    open(scene);
+    expect(row('Gravity')).toBeUndefined();
+    row('Its own gravity')!.querySelector('input')!.click();
+    refresh();
+    const y = row('Gravity')!.querySelectorAll('input')[1];
+    y.value = '-1.62';
+    y.dispatchEvent(new Event('change'));
+    expect(scene.physics.over({ gravity: [0, -9.81, 0] }).gravity).toEqual([0, -1.62, 0]);
+  });
+
   it('a camera asks for the field of view or for the height, not for both', () => {
     const camera = new Camera();
     open(camera);

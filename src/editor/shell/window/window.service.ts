@@ -1,5 +1,7 @@
-import { Injectable, Type } from '@angular/core';
-import { WindowConfig } from '@editor/shell/window/window.interface';
+import { inject, Injectable } from '@angular/core';
+import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
+import type { DockZone } from '@editor/shell/docking/dock-zones';
+import { WindowBounds, WindowConfig, WindowPlace } from '@editor/shell/window/window.interface';
 import { BehaviorSubject } from 'rxjs';
 import { RandomId } from 'src/app/random-id';
 
@@ -11,6 +13,7 @@ import { RandomId } from 'src/app/random-id';
  */
 @Injectable({ providedIn: 'root' })
 export class WindowService {
+  private readonly layout = inject(WorkspaceLayoutService);
   /**
    * @description Subject holding the current array of all open window configurations.
    * @private
@@ -52,15 +55,17 @@ export class WindowService {
    * @param config Configuration object for the new window, excluding ID and zIndex.
    * @returns void
    */
-  open(config: Omit<WindowConfig, 'id' | 'zIndex'>) {
+  open(config: Omit<WindowConfig, 'id' | 'zIndex'>): string {
     const newWindow: WindowConfig = {
       ...config,
       id: RandomId.create(),
       zIndex: ++this.zIndexCounter, // Assign top-most z-index
+      place: config.place ?? (config.kind ? this.layout.placeOf(config.kind) ?? undefined : undefined),
     };
 
     this.windowsSubject.next([...this.windowsSubject.value, newWindow]);
     this.activeWindowIdSubject.next(newWindow.id); // Focus on open
+    return newWindow.id;
   }
 
   /**
@@ -97,7 +102,7 @@ export class WindowService {
 
   /** Whether some window is on screen. */
   get hasVisible(): boolean {
-    return this.windowsSubject.value.some((w) => !w.isMinimized);
+    return this.windowsSubject.value.some((w) => !w.isMinimized && !w.place);
   }
 
   /** Sends a window to the dock; the next one on top gets the focus. focus() brings it back. */
@@ -188,8 +193,65 @@ export class WindowService {
   /** Gives the focus to the window on top (highest z-index) of those on screen, if any. */
   private activateTop(): void {
     const top = this.windowsSubject.value
-      .filter((w) => !w.isMinimized)
+      .filter((w) => !w.isMinimized && !w.place)
       .reduce<WindowConfig | null>((best, w) => (best && best.zIndex > w.zIndex ? best : w), null);
     this.activeWindowIdSubject.next(top?.id ?? null);
+  }
+
+  /** Brings a window of a kind to the front; false when none is open. */
+  focusKind(kind: string): boolean {
+    const open = this.windowsSubject.value.find((w) => w.kind === kind);
+    if (open) this.focus(open.id);
+    return !!open;
+  }
+
+  /** The open window with an id. */
+  find(id: string): WindowConfig | undefined {
+    return this.windowsSubject.value.find((w) => w.id === id);
+  }
+
+  /** Docks a window in the workspace; the next one of its kind opens there too. */
+  dock(id: string, zone: DockZone): void {
+    this.remember(id, zone);
+    this.place(id, zone);
+  }
+
+  /** Takes a window out of the workspace, to float over it. */
+  float(id: string, at?: WindowBounds): void {
+    this.remember(id, null);
+    if (at) this.setBounds(id, { ...this.find(id)?.bounds, ...at });
+    this.place(id, undefined);
+  }
+
+  /** Moves a window without changing where the next of its kind opens, and brings it to the front. */
+  place(id: string, place: WindowPlace | undefined): void {
+    this.update(id, { place, isMinimized: false, isMaximized: false });
+    this.unfocus([id]);
+    this.focus(id);
+  }
+
+  /** Makes a floating window fill the editor, or puts it back. */
+  maximize(id: string, isMaximized: boolean): void {
+    this.update(id, { isMaximized });
+  }
+
+  /** Notes where a window floats, for when it floats again. */
+  setBounds(id: string, bounds: WindowBounds): void {
+    this.update(id, { bounds });
+  }
+
+  /** The focus leaves these windows, if one of them has it. */
+  unfocus(ids: readonly string[]): void {
+    const active = this.activeWindowIdSubject.value;
+    if (active && ids.includes(active)) this.activeWindowIdSubject.next(null);
+  }
+
+  private remember(id: string, zone: DockZone | null): void {
+    const kind = this.find(id)?.kind;
+    if (kind) this.layout.setPlace(kind, zone);
+  }
+
+  private update(id: string, change: Partial<WindowConfig>): void {
+    this.windowsSubject.next(this.windowsSubject.value.map((w) => (w.id === id ? { ...w, ...change } : w)));
   }
 }

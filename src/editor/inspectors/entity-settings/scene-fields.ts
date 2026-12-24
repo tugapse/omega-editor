@@ -1,9 +1,15 @@
-import { FogType, SpatialIndexMode } from 'omega-game-engine';
-import { amount, choice, color, number, SettingSection, toggle } from '../settings/setting-fields';
+import { FogType, ScenePhysicsSettings, SpatialIndexMode } from 'omega-game-engine';
+import { ScenePhysics } from 'src/runtime/scene-physics';
+import { amount, choice, color, number, SettingSection, toggle, vector } from '../settings/setting-fields';
 import { SettingsTarget } from '../settings/settings-target';
 
 const foggy = (scene: SettingsTarget) => !!scene.get('sceneFog.enabled');
 const indexed = (scene: SettingsTarget) => scene.get('spatialIndex.mode') !== SpatialIndexMode.None;
+const [minRate, maxRate] = ScenePhysicsSettings.STEPS_PER_SECOND;
+const [minSteps, maxSteps] = ScenePhysicsSettings.STEPS_PER_FRAME;
+const ownGravity = (scene: SettingsTarget) => !!scene.get('physics.ownGravity');
+const ownSteps = (scene: SettingsTarget) => !!scene.get('physics.ownSteps');
+const flat = () => ScenePhysics.dimension === '2d';
 
 /** What the scene sets. Labels are catalog keys. */
 export const SCENE_SECTIONS: readonly SettingSection[] = [
@@ -19,6 +25,17 @@ export const SCENE_SECTIONS: readonly SettingSection[] = [
       number('height_falloff', 'sceneFog.heightFalloff', '', 0, 1, 0.005, { hint: 'info.height_falloff', when: foggy }),
       amount('base_height', 'sceneFog.baseHeight', 'm', 1, undefined, { hint: 'info.base_height', when: foggy }),
       amount('fog_distance', 'sceneFog.distance', 'm', 1, undefined, { hint: 'info.fog_distance', when: foggy }),
+    ],
+  },
+  {
+    title: 'title.physics',
+    fields: [
+      toggle('own_gravity', 'physics.ownGravity', { hint: 'info.own_gravity' }),
+      vector('gravity', 'physics.gravity', ['x', 'y', 'z'], 0.1, { hint: 'info.gravity', when: (s) => ownGravity(s) && !flat() }),
+      vector('gravity', 'physics.gravity', ['x', 'y'], 0.1, { hint: 'info.gravity', when: (s) => ownGravity(s) && flat() }),
+      toggle('own_steps', 'physics.ownSteps', { hint: 'info.own_steps' }),
+      number('steps_per_second', 'physics.stepsPerSecond', '', minRate, maxRate, 10, { when: ownSteps }),
+      number('max_steps', 'physics.maxStepsPerFrame', '', minSteps, maxSteps, 1, { when: ownSteps }),
     ],
   },
   {

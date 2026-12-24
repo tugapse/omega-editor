@@ -1,0 +1,18 @@
+<editor-animation-toolbar></editor-animation-toolbar>
+@if (session.clip()) {
+  @if (session.skeleton()) {
+    <editor-pose-bar></editor-pose-bar>
+  }
+  <editor-animation-timeline></editor-animation-timeline>
+} @else {
+  <div class="empty">
+    @if (!session.root()) {
+      <p>{{ tr('info.select_an_entity') }}</p>
+    } @else if (session.uri()) {
+      <p>{{ tr('status.opening') }}</p>
+    } @else {
+      <p>{{ tr('info.no_clip', { name: session.root()!.name }) }}</p>
+      <button type="button" (click)="session.create()" [disabled]="session.busy()"><i class="fa-solid fa-plus"></i> {{ tr('button.create_clip') }}</button>
+    }
+  </div>
+}

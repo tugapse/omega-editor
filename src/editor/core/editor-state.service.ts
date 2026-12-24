@@ -26,10 +26,7 @@ export class EditorStateService {
   /** Defines the primary view displayed in the central panel ('canvas', 'assets', 'code' or the Prop Creator). */
   public centralView = signal<CentralView>('canvas');
   /** Tab of the bottom panel; null until the panel reads the saved choice. */
-  public footerTab = signal<'console' | 'assets' | null>(null);
-  /** A script path (under Scripts/) that the code editor should open; this is cleared once the script is opened. */
-  public requestedScript = signal<string | null>(null);
-
+  public footerTab = signal<'console' | 'assets' | 'animation' | null>(null);
   /** How many times the scripts were compiled outside the code editor; the scene reloads with them when it changes. */
   public scriptBuilds = signal(0);
 
@@ -57,15 +54,6 @@ export class EditorStateService {
   public openProp(id: string, path: string): void {
     this.requestedProp.set({ id, path });
     this.centralView.set('prop');
-  }
-
-  /**
-   * Shows the code editor with the specified script path.
-   * @param scriptPath The path to the script file under the Scripts/ directory (e.g., "player.ts").
-   */
-  public openScript(scriptPath: string): void {
-    this.requestedScript.set(scriptPath);
-    this.centralView.set('code');
   }
 
   /**

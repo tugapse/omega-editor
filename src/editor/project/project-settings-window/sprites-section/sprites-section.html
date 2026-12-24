@@ -1,0 +1,21 @@
+<h5>{{ tr('title.sprites') }}</h5>
+<label class="row">{{ tr('label.pixels_per_unit') }}
+  <input type="number" min="1" step="1" [value]="project.settings().pixelsPerUnit" (change)="setPixelsPerUnit($event)" [title]="tr('info.pixels_per_unit')" />
+</label>
+<label class="row" [title]="tr('info.pixel_art')">{{ tr('label.pixel_art') }}
+  <input type="checkbox" [checked]="project.settings().pixelArt" (change)="setPixelArt($event)" />
+</label>
+
+<h5>{{ tr('title.sorting_layers') }}</h5>
+<p class="hint">{{ tr('info.sorting_layers') }}</p>
+<ol class="layers">
+  @for (layer of layers(); track layer; let first = $first; let last = $last) {
+    <li>
+      <input type="text" [value]="layer" [disabled]="layer === defaultLayer" (change)="rename(layer, $event)" [attr.aria-label]="tr('label.layer_name')" />
+      <button type="button" class="icon" [disabled]="first" [title]="tr('button.move_back')" (click)="move(layer, -1)"><i class="fa-solid fa-arrow-up"></i></button>
+      <button type="button" class="icon" [disabled]="last" [title]="tr('button.move_front')" (click)="move(layer, 1)"><i class="fa-solid fa-arrow-down"></i></button>
+      <button type="button" class="icon" [disabled]="layer === defaultLayer" [title]="tr('button.remove_layer')" (click)="remove(layer)"><i class="fa-solid fa-trash"></i></button>
+    </li>
+  }
+</ol>
+<button type="button" class="btn" (click)="add()"><i class="fa-solid fa-plus"></i> {{ tr('button.add_layer') }}</button>

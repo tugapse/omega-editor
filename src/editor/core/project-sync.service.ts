@@ -118,6 +118,19 @@ export class ProjectSyncService {
     return true;
   }
 
+  /**
+   * Runs a write of the editor's own that happens by itself (an autosave), so it is not
+   * announced as a change from outside. What others changed before it is still noticed.
+   */
+  async own<T>(write: () => Promise<T>): Promise<T> {
+    await this.poll();
+    try {
+      return await write();
+    } finally {
+      if (this.projectId) await this.captureRevision(this.projectId);
+    }
+  }
+
   private async bootstrap(projectId: string): Promise<void> {
     await this.captureRevision(projectId);
     try {

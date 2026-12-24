@@ -5,5 +5,8 @@
     <editor-texture-slot [label]="tr(t.label)" [texture]="textureOf(t)" (textureSelected)="setTexture(t, $event)"></editor-texture-slot>
     <editor-texture-sampling [texture]="textureOf(t)"></editor-texture-sampling>
   </div>
+  @if (t.key === 'mainTex') {
+    <editor-setting-sections [sections]="cutout" [target]="target" [tr]="tr"></editor-setting-sections>
+  }
 }
 <editor-setting-sections [sections]="surface" [target]="target" [tr]="tr"></editor-setting-sections>

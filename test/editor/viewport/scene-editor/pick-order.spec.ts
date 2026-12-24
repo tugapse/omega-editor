@@ -1,4 +1,4 @@
-import { MeshRendererBehaviour, RendererBehaviour, SortingLayers, SpriteRendererBehaviour, TilemapBehaviour } from 'omega-game-engine';
+import { LitMaterial, LitShader, MeshRendererBehaviour, RendererBehaviour, SortingLayers, SpriteRendererBehaviour, TilemapBehaviour } from 'omega-game-engine';
 import { PickOrder } from 'src/editor/viewport/scene-editor/pick-order';
 
 describe('pick order', () => {
@@ -26,7 +26,16 @@ describe('pick order', () => {
     expect(items.map((item) => [item.entity, item.id, item.flat])).toEqual([['rock', 2, false], ['hero', 1, true]]);
   });
 
-  it('lets clear pixels through on sprites and tiles only', () => {
+  it('lets clear pixels through on a mesh whose material is cut out', () => {
+    const mesh = new MeshRendererBehaviour(gl), material = new LitMaterial();
+    mesh.shader = new LitShader(gl, material);
+    const alphaTest = () => PickOrder.of(['cloth'], () => mesh)[0].alphaTest;
+    expect(alphaTest()).toBe(false);
+    material.alphaCutoff = 0.5;
+    expect(alphaTest()).toBe(true);
+  });
+
+  it('lets clear pixels through on sprites and tiles, not on solid meshes', () => {
     const items = PickOrder.of(['map', 'hero', 'rock'], (name) => ({ map: tilemap('Background'), hero: sprite('Default', 0), rock: new MeshRendererBehaviour(gl) } as Record<string, RendererBehaviour>)[name]);
     expect(items.map((item) => [item.entity, item.alphaTest])).toEqual([['rock', false], ['map', true], ['hero', true]]);
   });

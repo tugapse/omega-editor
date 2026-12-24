@@ -16,7 +16,7 @@ export interface PickItem<T> {
    * over the earlier whatever their depth (it does not write depth).
    */
   flat: boolean;
-  /** Its clear pixels let the click through (sprites and tiles). */
+  /** Its clear pixels let the click through (sprites, tiles and materials cut out by their alpha). */
   alphaTest: boolean;
 }
 
@@ -39,7 +39,7 @@ export class PickOrder {
       const isFlat = PickOrder.isFlat(renderer);
       const item = {
         id: index + 1, entity, renderer, flat: isFlat,
-        alphaTest: renderer instanceof SpriteRendererBehaviour || renderer instanceof TilemapBehaviour,
+        alphaTest: renderer instanceof SpriteRendererBehaviour || renderer instanceof TilemapBehaviour || renderer.alphaThreshold > 0,
       };
       (isFlat ? flat : solid).push(item);
     });

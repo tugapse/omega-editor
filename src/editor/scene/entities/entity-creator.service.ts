@@ -16,6 +16,7 @@ import { ProbeEntities } from '@editor/scene/entities/probe-entities';
 import { WaterEntities } from '@editor/scene/entities/water-entities';
 import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { EntityTree } from '@editor/scene/entities/entity-tree';
+import { SpriteDefaults } from '@editor/scene/entities/sprite-defaults';
 import { SpriteEntities } from '@editor/scene/entities/sprite-entities';
 import { DefaultScene } from '@editor/scene/default-scene';
 import { ProjectSettingsService } from '@editor/project/project-settings.service';
@@ -56,11 +57,11 @@ export class EntityCreatorService {
     this.kind('2d', tr('label.sprite_square'), tr('label.group_2d'), tr('label.sprite_square_description'), (name) => SpriteEntities.shape(this.editor.gl, name, BuiltinTextures.spriteSquare)),
     this.kind('2d', tr('label.sprite_circle'), tr('label.group_2d'), tr('label.sprite_circle_description'), (name) => SpriteEntities.shape(this.editor.gl, name, BuiltinTextures.spriteCircle)),
     this.kind('2d', tr('label.sprite_triangle'), tr('label.group_2d'), tr('label.sprite_triangle_description'), (name) => SpriteEntities.shape(this.editor.gl, name, BuiltinTextures.spriteTriangle)),
-    this.kind('2d', tr('label.tilemap'), tr('label.group_2d'), tr('label.tilemap_description'), (name) => SpriteEntities.tilemap(this.editor.gl, name)),
-    this.kind('2d', tr('label.sprite_shape'), tr('label.group_2d'), tr('label.sprite_shape_description'), (name) => SpriteEntities.spriteShape(this.editor.gl, name)),
+    this.kind('2d', tr('label.tilemap'), tr('label.group_2d'), tr('label.tilemap_description'), (name) => this.asProject(SpriteEntities.tilemap(this.editor.gl, name))),
+    this.kind('2d', tr('label.sprite_shape'), tr('label.group_2d'), tr('label.sprite_shape_description'), (name) => this.asProject(SpriteEntities.spriteShape(this.editor.gl, name))),
     this.kind('2d', tr('label.light_2d_point'), tr('label.group_2d'), tr('label.light_2d_point_description'), (name) => SpriteEntities.pointLight2D(name)),
     this.kind('2d', tr('label.light_2d_spot'), tr('label.group_2d'), tr('label.light_2d_spot_description'), (name) => SpriteEntities.spotLight2D(name)),
-    this.kind('2d', tr('label.camera_2d'), tr('label.group_2d'), tr('label.camera_2d_description'), (name) => DefaultScene.camera2D(name)),
+    this.kind('2d', tr('label.camera_2d'), tr('label.group_2d'), tr('label.camera_2d_description'), (name) => DefaultScene.camera2D(name, this.projectSettings.settings().camera2D)),
     ...PRIMITIVES.map((p) =>
       this.kind('primitive', p.name, tr('label.primitives'), p.description, (name) => PrimitiveFactory.create(this.editor.gl, p, name)),
     ),
@@ -134,6 +135,11 @@ export class EntityCreatorService {
   private uiKind(key: string, icon: string, add: NonNullable<EntityKind['add']>): EntityKind {
     const metadata = { name: uiTr(`label.${key}`), type: ClassType.Entity, path: uiTr('label.group'), description: uiTr(`info.${key}`) };
     return { group: 'ui', icon, metadata, add, create: () => null };
+  }
+
+  /** A new 2D entity with what the project's settings say it starts with. */
+  private asProject(entity: SceneEntity): SceneEntity {
+    return SpriteDefaults.prepareEntity(entity, this.projectSettings.settings());
   }
 
   private freeName(base: string): string {

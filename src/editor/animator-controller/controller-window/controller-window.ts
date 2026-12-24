@@ -34,7 +34,7 @@ export class AnimatorControllerWindow implements OnInit, AfterViewInit {
   /** Opens the controller of an Animator, or brings its window to the front. */
   static open(windows: WindowService, animatorId: string, entityName: string): void {
     windows.openOnceWhere(
-      { component: AnimatorControllerWindow, title: tr('title.window', { name: entityName }), iconName: 'fa-diagram-project', footer: entityName, inputs: { animatorId } },
+      { component: AnimatorControllerWindow, kind: 'animator-controller', title: tr('title.window', { name: entityName }), iconName: 'fa-diagram-project', footer: entityName, inputs: { animatorId } },
       (w) => w.component === AnimatorControllerWindow && w.inputs?.['animatorId'] === animatorId,
     );
   }

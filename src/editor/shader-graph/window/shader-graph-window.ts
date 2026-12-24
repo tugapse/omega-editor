@@ -80,7 +80,7 @@ export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
   static open(windows: WindowService, projectId: string, file: ShaderGraphFile, kind: GraphWindowKind = 'graph'): void {
     const iconName = kind === 'subgraph' ? 'fa-cubes' : 'fa-diagram-project';
     windows.openOnceWhere(
-      { component: ShaderGraphWindow, title: file.path.split('/').pop() ?? file.path, iconName, footer: file.path, inputs: { projectId, file, kind } },
+      { component: ShaderGraphWindow, kind: 'shader-graph', title: file.path.split('/').pop() ?? file.path, iconName, footer: file.path, inputs: { projectId, file, kind } },
       (w) => w.component === ShaderGraphWindow && (w.inputs?.['file'] as ShaderGraphFile | undefined)?.id === file.id,
     );
   }

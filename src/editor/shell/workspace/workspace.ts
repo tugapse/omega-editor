@@ -1,112 +1,83 @@
-import { Component, Input, HostListener, ChangeDetectionStrategy } from '@angular/core';
-
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, input, OnDestroy, viewChild } from '@angular/core';
 import { EditorService } from '@editor/core/editor.service';
+import { DockDragService } from '../docking/dock-drag.service';
+import { Box } from '../docking/dock-guides';
+import { DockOverlay } from '../docking/dock-overlay';
+import { DockPane } from '../docking/dock-pane';
+import { DockPanel } from '../docking/dock-tabs';
+import { DockZone } from '../docking/dock-zones';
+import { DockService } from '../docking/dock.service';
+import { WorkspaceLayoutService } from '../docking/workspace-layout.service';
+import { PaneResizer } from './pane-resizer';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.docking');
 
 /**
- * @description Component responsible for managing the layout and resizing behavior of the editor workspace.
- * It controls the dimensions of the left panel, right panel, and footer area, allowing users to drag
- * boundaries to resize these sections dynamically.
+ * The editor's layout: the panels around the scene, the windows docked with
+ * them, and the bars that size them. The sizes are remembered.
  */
 @Component({
   selector: 'workspace',
-  standalone: true,
-  imports: [],
+  imports: [DockPane, DockOverlay, PaneResizer],
   templateUrl: './workspace.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./workspace.scss'],
 })
-export class WorkspaceComponent {
-  /**
-   * @description Controls the visibility of the left panel.
-   * @type {boolean}
-   */
-  @Input() showLeft = true;
-  /**
-   * @description Controls the visibility of the right panel.
-   * @type {boolean}
-   */
-  @Input() showRight = true;
-  /**
-   * @description Controls the visibility of the footer area.
-   * @type {boolean}
-   */
-  @Input() showFooter = true;
+export class WorkspaceComponent implements AfterViewInit, OnDestroy {
+  readonly showLeft = input(true);
+  readonly showRight = input(true);
+  readonly showFooter = input(true);
+  /** Only the scene, without panels or docked windows. */
+  readonly sceneOnly = input(false);
 
-  leftWidth = 250;
-  rightWidth = 340;
-  footerHeight = 240;
+  private readonly editor = inject(EditorService);
+  private readonly dock = inject(DockService);
+  private readonly drag = inject(DockDragService);
+  protected readonly layout = inject(WorkspaceLayoutService);
+  private readonly area = viewChild.required<ElementRef<HTMLElement>>('area');
+  private readonly main = viewChild.required('main', { read: ElementRef });
 
-  private resizing: 'left' | 'right' | 'footer' | null = null;
+  protected readonly panels: Record<Exclude<DockZone, 'split'>, DockPanel> = {
+    left: { title: tr('label.scene_tree'), icon: 'fa-sitemap' },
+    right: { title: tr('label.inspector'), icon: 'fa-sliders' },
+    bottom: { title: tr('label.bottom_panel'), icon: 'fa-terminal' },
+    center: { title: tr('label.scene'), icon: 'fa-cube' },
+  };
 
-  // Track starting mouse coordinates and initial sizes
-  private startX = 0;
-  private startY = 0;
-  private startLeftWidth = 0;
-  private startRightWidth = 0;
-  private startFooterHeight = 0;
+  private resizing = false;
+  private observer?: ResizeObserver;
 
-  /**
-   * @description Constructs the WorkspaceComponent, injecting the EditorService for canvas resizing requests.
-   * @param {EditorService} editorService - Service responsible for editor operations.
-   */
-  constructor(private editorService: EditorService) {}
-
-  /**
-   * @description Initiates the resizing process when a resize handle is clicked.
-   * Captures the initial mouse position and current dimensions to calculate subsequent changes.
-   * @param {('left' | 'right' | 'footer')} panel - The panel boundary being resized.
-   * @param {MouseEvent} event - The mouse event object from the click.
-   */
-  startResize(panel: 'left' | 'right' | 'footer', event: MouseEvent) {
-    event.preventDefault();
-    this.resizing = panel;
-
-    // Capture starting state
-    this.startX = event.clientX;
-    this.startY = event.clientY;
-    this.startLeftWidth = this.leftWidth;
-    this.startRightWidth = this.rightWidth;
-    this.startFooterHeight = this.footerHeight;
-
-    document.body.style.cursor = panel === 'footer' ? 'ns-resize' : 'ew-resize';
+  ngAfterViewInit(): void {
+    this.drag.measure = () => ({
+      workspace: WorkspaceComponent.boxOf(this.area()),
+      main: WorkspaceComponent.boxOf(this.main()),
+      sizes: this.layout.sizes(),
+    });
+    // The scene follows any change of its room, except on the way (it would flicker).
+    this.observer = new ResizeObserver(() => {
+      if (!this.resizing && this.main().nativeElement.clientWidth) this.editor.requestCanvasResize();
+    });
+    this.observer.observe(this.main().nativeElement);
   }
 
-  /**
-   * @description Handles mouse movement across the document while resizing is active.
-   * Updates the component's width/height properties based on mouse delta.
-   * @param {MouseEvent} event - The current mouse event object.
-   */
-  @HostListener('document:mousemove', ['$event'])
-  onMouseMove(event: MouseEvent) {
-    if (!this.resizing) return;
-
-    // Calculate how far the mouse has moved from the initial click point
-    const deltaX = event.clientX - this.startX;
-    const deltaY = event.clientY - this.startY;
-
-    if (this.resizing === 'left') {
-      // Moving right increases left width
-      this.leftWidth = Math.max(50, this.startLeftWidth + deltaX);
-    } else if (this.resizing === 'right') {
-      // Moving left increases right width (hence subtracting deltaX)
-      this.rightWidth = Math.max(50, this.startRightWidth - deltaX);
-    } else if (this.resizing === 'footer') {
-      // Moving up increases footer height (hence subtracting deltaY)
-      this.footerHeight = Math.max(50, this.startFooterHeight - deltaY);
-    }
+  ngOnDestroy(): void {
+    this.drag.measure = null;
+    this.observer?.disconnect();
   }
 
-  /**
-   * @description Finalizes the resizing operation when the mouse button is released.
-   * Resets the resizing state and notifies the EditorService to adjust the canvas size.
-   * @hostListener
-   */
-  @HostListener('document:mouseup')
-  onMouseUp() {
-    if (this.resizing) {
-      this.resizing = null;
-      document.body.style.cursor = 'default';
-      this.editorService.requestCanvasResize();
-    }
+  /** Whether a zone is on screen: with its panel, or with windows docked in it. */
+  protected has(zone: DockZone, panel: boolean): boolean {
+    return !this.sceneOnly() && (panel || this.dock.windowsIn(zone).length > 0);
+  }
+
+  protected onResizing(resizing: boolean): void {
+    this.resizing = resizing;
+    if (!resizing) this.editor.requestCanvasResize();
+  }
+
+  private static boxOf(ref: ElementRef<HTMLElement>): Box {
+    const { x, y, width, height } = ref.nativeElement.getBoundingClientRect();
+    return { x, y, width, height };
   }
 }

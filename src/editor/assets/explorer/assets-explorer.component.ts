@@ -1,4 +1,5 @@
-import { ProjectSettingsWindow } from '@editor/project/project-settings-window/project-settings-window';
+import { AnimationSession } from '@editor/animation/animation-session.service';
+import { AnimationPreviewService } from '@editor/animation/preview/animation-preview.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,8 +15,7 @@ import {
 } from '@angular/core';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 import { EditorService } from '@editor/core/editor.service';
-import { EngineQualityService } from '@editor/quality/engine-quality.service';
-import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
+import { SettingsNavigation } from '@editor/shell/settings-window/settings-navigation.service';
 import { WindowService } from '@editor/shell/window/window.service';
 import { ShaderGraphWindow } from '@editor/shader-graph/window/shader-graph-window';
 import { UserNodeWindow } from '@editor/shader-graph/user-nodes/window/user-node-window';
@@ -109,11 +109,13 @@ export class AssetsExplorerComponent implements OnDestroy {
   protected readonly audioPreview = inject(AudioPreviewService);
   private settings = inject(EditorSettingsService);
   private windows = inject(WindowService);
-  private quality = inject(EngineQualityService);
+  private settingsPages = inject(SettingsNavigation);
   private editor = inject(EditorService);
   private editorState = inject(EditorStateService);
   private materialFiles = inject(MaterialFilesService);
   private shaderGraphFiles = inject(ShaderGraphFilesService);
+  private readonly animation = inject(AnimationSession);
+  private readonly animationPreview = inject(AnimationPreviewService);
   private imports = inject(ModelImportService);
   private api = inject(AssetService);
   private scripts = inject(ScriptSettingsService);
@@ -285,10 +287,13 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.openQualityProfiles();
         return;
       case 'project':
-        ProjectSettingsWindow.open(this.windows);
+        this.settingsPages.open('project');
         return;
       case 'shadergraph':
         this.openShaderGraph({ id: entry.id, path: entry.path });
+        return;
+      case 'animation':
+        this.openAnimation(entry);
         return;
       case 'shadernode':
         await this.openShaderNode({ id: entry.id, path: entry.path });
@@ -316,10 +321,16 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (project) ShaderGraphWindow.open(this.windows, project, file);
   }
 
+  /** Opens a clip in the Animation panel, on an entity of the scene that plays it. */
+  openAnimation(entry: FileEntry): void {
+    if (this.animation.openFile(TextureRefs.uri(entry.id))) this.editorState.footerTab.set('animation');
+    else this.svc.notify(tr('info.animation_not_used', { name: entry.name }));
+  }
+
   /** Opens the project's quality profiles: they are made there when it has none. */
   openQualityProfiles(): void {
     this.newMenuOpen.set(false);
-    EngineQualityWindow.openProfiles(this.windows, this.quality);
+    this.settingsPages.openQualityProfiles();
   }
 
   /**
@@ -425,7 +436,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     const entity = this.editor.scene?.objects.find((e) => e.uuid === entityId);
     if (!projectId || !entity) return;
     try {
-      const data = Prefabs.fromEntity(entity);
+      const data = this.animationPreview.atRest(() => Prefabs.fromEntity(entity));
       const name = `${entity.name || 'Entity'}.prefab`.replace(/[<>:"|?*\\/]/g, '_');
       const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
       const created = await firstValueFrom(this.api.uploadAsset(projectId, file, `${folder}/`, 'prefab', 'rename'));
@@ -720,6 +731,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'quality': return tr('menu.open_quality_profiles');
       case 'project': return tr('menu.open_project_settings');
       case 'shadergraph': return tr('menu.open_shader_graph');
+      case 'animation': return tr('menu.open_animation');
       case 'shadernode': return tr('menu.open_shader_node');
     }
     if (AssetPlacementService.isPlaceable(entry)) return tr('menu.add_to_scene');
@@ -1168,7 +1180,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.settings.settings.workspace.footerTab = 'console';
       this.settings.saveSettings();
       this.editorState.footerTab.set('console');
-      this.windows.openOnce({ component: AssetsExplorerComponent, title: tr('title.asset_explorer'), iconName: 'fa-folder', footer: '' });
+      this.windows.openOnce({ component: AssetsExplorerComponent, kind: 'assets', title: tr('title.asset_explorer'), iconName: 'fa-folder', footer: '' });
     } else {
       AssetsExplorerComponent.showDocked(this.settings, this.windows, this.editor, this.editorState);
     }

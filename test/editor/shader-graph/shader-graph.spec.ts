@@ -66,6 +66,13 @@ describe('shader graph', () => {
       expect(() => parseCompiledShaderGraph(JSON.parse(JSON.stringify(compiled)))).not.toThrow();
     });
 
+    it('sets the output inputs typed on the node, and leaves the others to the material', () => {
+      const graph: ShaderGraph = { nodes: [node('out', 'output.surface', { alpha_clip: [0.8] })], links: [] };
+      const { compiled } = compileShaderGraph(graph);
+      expect(compiled!.body).toContain('o.alphaClip = 0.8;');
+      expect(compiled!.body).not.toContain('o.alpha =');
+    });
+
     it('leaves out nodes the output does not reach', () => {
       const graph = defaultShaderGraph();
       graph.nodes.push(node('lost', 'effect.noise'));

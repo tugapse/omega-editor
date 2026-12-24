@@ -101,6 +101,7 @@ export class ProjectPage {
       { id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', shortcut: 'F2' },
       { id: 'description', label: tr('menu.edit_description'), icon: 'fa-align-left' },
       { id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone', separated: true },
+      { id: 'settings', label: tr('menu.settings'), icon: 'fa-sliders' },
       { id: 'build', label: tr('menu.build'), icon: 'fa-rocket' },
       { id: 'export', label: tr('menu.export'), icon: 'fa-file-zipper' },
       this.archived()
@@ -263,6 +264,10 @@ export class ProjectPage {
     this.home.dialog.set({ kind: 'build', project: this.project() });
   }
 
+  openSettings(): void {
+    this.home.dialog.set({ kind: 'settings', project: this.project() });
+  }
+
   /**
    * Opens the project context menu at the cursor's position relative to the element.
    * @param {MouseEvent} event The mouse event that triggered the menu opening.
@@ -296,6 +301,7 @@ export class ProjectPage {
       if (id === 'rename') this.startEditName();
       else if (id === 'description') this.startEditDescription();
       else if (id === 'duplicate') this.duplicateProject();
+      else if (id === 'settings') this.openSettings();
       else if (id === 'build') this.openBuild();
       else if (id === 'export') this.home.exportZip(this.project());
       else if (id === 'archive') this.home.setArchived(this.project(), true);

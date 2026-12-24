@@ -1,0 +1,28 @@
+<div class="backdrop" (mousedown)="close()">
+  <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="ps-title" (mousedown)="$event.stopPropagation()">
+    <header>
+      <h3 id="ps-title"><i class="fa-solid fa-sliders"></i> {{ tr('title.settings', { name: project().name }) }}</h3>
+      <button type="button" class="icon" [title]="tr('title.close_esc')" (click)="close()"><i class="fa-solid fa-xmark"></i></button>
+    </header>
+    <nav role="tablist">
+      @for (p of pages; track p.id) {
+        <button type="button" role="tab" [class.on]="page() === p.id" [attr.aria-selected]="page() === p.id" (click)="page.set(p.id)"><i [class]="'fa-solid ' + p.icon"></i> {{ p.label }}</button>
+      }
+    </nav>
+    <div class="page">
+      @switch (page()) {
+        @case ('project') { <editor-project-settings-window /> }
+        @case ('sound') { <editor-project-sound-window /> }
+      }
+    </div>
+    <footer>
+      @if (toast.message(); as message) {
+        <span class="error" role="alert">{{ message }}</span>
+      } @else {
+        <span class="muted">{{ tr('info.saved_at_once') }}</span>
+      }
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" (click)="close()">{{ tr('button.done') }}</button>
+    </footer>
+  </div>
+</div>

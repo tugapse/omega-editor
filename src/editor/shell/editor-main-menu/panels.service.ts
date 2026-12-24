@@ -4,6 +4,8 @@ import { EditorHostService } from '@editor/core/editor-host.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { EditorService } from '@editor/core/editor.service';
 import { EditorSettingsService } from '@editor/core/editor.settings';
+import { DockService } from '@editor/shell/docking/dock.service';
+import { DockZone } from '@editor/shell/docking/dock-zones';
 import { WindowService } from '@editor/shell/window/window.service';
 import { scoped } from '../../../i18n/i18n';
 import { AssetsExplorerComponent } from '@editor/assets/explorer/assets-explorer.component';
@@ -12,11 +14,14 @@ const tr = scoped('editor.editor_main_menu');
 
 export type PanelKey = 'showLeftpanel' | 'showRightpanel' | 'showFooter' | 'inspectorFloating';
 
+const PANEL_ZONES: Partial<Record<PanelKey, DockZone>> = { showLeftpanel: 'left', showRightpanel: 'right', showFooter: 'bottom' };
+
 /** Shows and hides the panels around the viewport, and remembers it. */
 @Injectable({ providedIn: 'root' })
 export class PanelsService {
   private readonly settings = inject(EditorSettingsService);
   private readonly windows = inject(WindowService);
+  private readonly dock = inject(DockService);
   private readonly editor = inject(EditorService);
   private readonly state = inject(EditorStateService);
   private readonly host = inject(EditorHostService);
@@ -42,14 +47,24 @@ export class PanelsService {
 
   showAssets(): void {
     this.leaveViewportOnly();
+    this.dock.select('bottom', null);
     AssetsExplorerComponent.showDocked(this.settings, this.windows, this.editor, this.state);
   }
 
   showConsole(): void {
+    this.showTab('console');
+  }
+
+  showAnimation(): void {
+    this.showTab('animation');
+  }
+
+  private showTab(tab: 'console' | 'animation'): void {
     this.leaveViewportOnly();
+    this.dock.select('bottom', null);
     this.settings.settings.workspace.showFooter = true;
-    this.settings.settings.workspace.footerTab = 'console';
-    this.state.footerTab.set('console');
+    this.settings.settings.workspace.footerTab = tab;
+    this.state.footerTab.set(tab);
     this.changed();
   }
 
@@ -66,6 +81,9 @@ export class PanelsService {
     this.leaveViewportOnly();
     const { workspace } = this.settings.settings;
     workspace[key] = show;
+    // Not behind a window docked in its place.
+    const zone = PANEL_ZONES[key];
+    if (show && zone) this.dock.select(zone, null);
     // The inspector is in its panel or in its window.
     if (key === 'inspectorFloating' && !show) workspace.showRightpanel = true;
     if (key === 'showRightpanel' && show) workspace.inspectorFloating = false;

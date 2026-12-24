@@ -660,7 +660,7 @@ export class AssetsExplorerService {
   async newScene(): Promise<void> {
     const folder = this.currentFolder() || AssetKinds.ofType('scene').folder || '';
     const name = AssetPaths.free(tr('button.new_scene'), this.namesIn(folder));
-    const file = new File([JSON.stringify(DefaultScene.file(name.replace(/\.scene$/, ''), this.projectSettings.settings().dimension))], name, { type: 'application/json' });
+    const file = new File([JSON.stringify(DefaultScene.file(name.replace(/\.scene$/, ''), this.projectSettings.settings()))], name, { type: 'application/json' });
     await this.createFile(file, folder, 'scene');
   }
 
@@ -915,15 +915,6 @@ export class AssetsExplorerService {
     );
     // A full page load gives the new scene a clean engine and WebGL context.
     if (ok) window.location.assign(AppUrl.to(`editor/${project.id}/${entry.id}`));
-  }
-
-  /**
-   * Opens a script file directly in the code editor workspace.
-   * @param entry The script file entry.
-   */
-  openScript(entry: FileEntry): void {
-    const path = this.editablePath(entry);
-    if (path !== null) this.editorState.openScript(path);
   }
 
   /**

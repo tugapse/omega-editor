@@ -1,0 +1,15 @@
+<div class="group">
+  <button type="button" class="pose" [class.on]="session.posing()" [attr.aria-pressed]="session.posing()" (click)="session.setPosing(!session.posing())" [title]="tr('title.pose')"><i class="fa-solid fa-person"></i> {{ tr('button.pose') }}</button>
+</div>
+@if (session.posing()) {
+  <div class="group">
+    <button type="button" class="ik" [class.on]="tools.ik()" [attr.aria-pressed]="tools.ik()" (click)="tools.ik.set(!tools.ik())" [title]="tr('title.ik')"><i class="fa-solid fa-hand"></i> {{ tr('button.ik') }}</button>
+  </div>
+  <div class="group">
+    <button type="button" (click)="tools.key()" [title]="tr('title.key_pose')"><i class="fa-solid fa-diamond"></i> {{ tr('button.key_pose') }}</button>
+    <button type="button" (click)="tools.copy()" [title]="tr('title.copy_pose')"><i class="fa-solid fa-copy"></i> {{ tr('button.copy_pose') }}</button>
+    <button type="button" (click)="tools.paste()" [disabled]="!tools.copied()" [title]="tr('title.paste_pose')"><i class="fa-solid fa-paste"></i> {{ tr('button.paste_pose') }}</button>
+    <button type="button" (click)="tools.paste(true)" [disabled]="!tools.copied()" [title]="tr('title.paste_mirrored')"><i class="fa-solid fa-right-left"></i> {{ tr('button.paste_mirrored') }}</button>
+    <button type="button" (click)="tools.reset()" [title]="tr('title.reset_pose')"><i class="fa-solid fa-rotate-left"></i> {{ tr('button.reset_pose') }}</button>
+  </div>
+}

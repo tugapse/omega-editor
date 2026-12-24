@@ -11,8 +11,8 @@ describe('KnowledgeWindow', () => {
     frame = fixture.nativeElement.querySelector('iframe');
   });
 
-  it('shows the viewer the build copies to the assets', () => {
-    expect(frame.getAttribute('src')).toBe('assets/knowledge/index.html');
+  it('shows the viewer of the engine', () => {
+    expect(frame.getAttribute('src')).toBe('https://tugapse.github.io/omega-game-engine/knowledge/');
   });
 
   it('lets the pointer through the frame while something is dragged', () => {

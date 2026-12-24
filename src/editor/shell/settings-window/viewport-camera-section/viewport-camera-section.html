@@ -1,0 +1,43 @@
+<header>
+  <h3>{{ tr('title.viewport_camera') }}</h3>
+  <button class="reset" (click)="resetCamera()" [title]="tr('title.camera_defaults')">{{ tr('button.reset') }}</button>
+</header>
+<p class="intro">{{ tr('status.camera_intro') }}</p>
+
+<h4>{{ tr('label.lens') }}</h4>
+<ng-container *ngTemplateOutlet="fields; context: { $implicit: lensFields }"></ng-container>
+
+<h4>{{ tr('label.movement') }}</h4>
+<ng-container *ngTemplateOutlet="fields; context: { $implicit: moveFields }"></ng-container>
+
+<h4>{{ tr('label.mouse') }}</h4>
+<label class="field">
+  <span class="label">{{ tr('label.look_around') }}<small>{{ tr('label.look_around_hint') }}</small></span>
+  <select [value]="camera.lookButton" (change)="setButton('lookButton', $event)">
+    @for (b of buttons; track b.value) {
+      <option [value]="b.value" [selected]="camera.lookButton === b.value">{{ tr('label.button_option', { label: b.label }) }}</option>
+    }
+  </select>
+</label>
+<label class="field">
+  <span class="label">{{ tr('label.pan') }}<small>{{ tr('label.pan_hint') }}</small></span>
+  <select [value]="camera.panButton" (change)="setButton('panButton', $event)">
+    @for (b of buttons; track b.value) {
+      <option [value]="b.value" [selected]="camera.panButton === b.value">{{ tr('label.button_option', { label: b.label }) }}</option>
+    }
+  </select>
+</label>
+@if (camera.lookButton === 0 || camera.panButton === 0) {
+  <p class="warn">{{ tr('warn.left_button_function') }}</p>
+}
+
+<ng-template #fields let-list>
+  @for (f of list; track f.key) {
+    <label class="field">
+      <span class="label">{{ f.label }}<small>{{ f.hint }}</small></span>
+      <input type="range" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (input)="setNumber(f, $event)" />
+      <input type="number" [min]="f.min" [max]="f.max" [step]="f.step" [value]="value(f)" (change)="setNumber(f, $event)" />
+      <span class="unit">{{ f.unit }}</span>
+    </label>
+  }
+</ng-template>

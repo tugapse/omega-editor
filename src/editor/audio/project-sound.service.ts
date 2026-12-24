@@ -5,8 +5,8 @@ import { AssetService } from 'src/app/api/services/asset.service';
 import { PROJECT_SOUND_DIR, PROJECT_SOUND_FILE, PROJECT_SOUND_PATH } from 'src/game-build/project-sound-file';
 import { DEFAULT_SOUND_SETTINGS, SoundSettings, SoundSettingsReader } from 'src/runtime/sound-settings-reader';
 import { scoped } from '../../i18n/i18n';
-import { EditorStateService } from '@editor/core/editor-state.service';
-import { ToastService } from '@editor/shell/toast/toastr.service';
+import { SettingsProject } from '@editor/project/settings-project.service';
+import { ToastService } from '@editor/shell/toast/toast.service';
 import { GameAssets } from 'src/game-build/game-assets';
 import { GameSound } from 'src/runtime/game-sound';
 
@@ -26,7 +26,7 @@ export interface FilterPreset {
 @Injectable({ providedIn: 'root' })
 export class ProjectSoundService {
   private readonly assets = inject(AssetService);
-  private readonly state = inject(EditorStateService);
+  private readonly project = inject(SettingsProject);
   private readonly toast = inject(ToastService);
 
   readonly settings = signal<SoundSettings>({ ...DEFAULT_SOUND_SETTINGS });
@@ -41,14 +41,14 @@ export class ProjectSoundService {
 
   constructor() {
     effect(() => {
-      const id = this.state.activeProject()?.id ?? null;
+      const id = this.project.id();
       untracked(() => void this.open(id));
     });
   }
 
   /** Resolves once the open project's sound is known. */
   async whenReady(): Promise<void> {
-    await this.open(this.state.activeProject()?.id ?? null);
+    await this.open(this.project.id());
   }
 
   /** Changes a setting, heard at once when the game is playing. `save` keeps it. */
@@ -100,7 +100,7 @@ export class ProjectSoundService {
         await firstValueFrom(this.assets.uploadAsset(projectId, file, PROJECT_SOUND_DIR, 'text'));
       } catch (error) {
         console.error(error);
-        this.toast.show(tr('error.not_saved'), 'error');
+        this.toast.error(tr('error.not_saved'));
       }
     });
     return this.saving;

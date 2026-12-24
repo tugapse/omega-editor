@@ -56,6 +56,8 @@ export interface EmitContext {
   inputType(port: string): PortType;
   /** Whether an input has a link. */
   linked(port: string): boolean;
+  /** Whether an input has a link or a value typed on the node. */
+  given(port: string): boolean;
   /** The type of the node's dynamic outputs. */
   readonly dynamicType: PortType;
   /** A setting's value, or its default. */

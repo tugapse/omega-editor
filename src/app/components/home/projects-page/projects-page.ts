@@ -62,6 +62,7 @@ export class ProjectsPage {
       { id: 'code', label: tr('menu.code_editor'), icon: 'fa-code' },
       { id: 'rename', label: tr('menu.rename'), icon: 'fa-pen', separated: true, shortcut: 'F2' },
       { id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone' },
+      { id: 'settings', label: tr('menu.settings'), icon: 'fa-sliders' },
       { id: 'build', label: tr('menu.build'), icon: 'fa-rocket' },
       { id: 'export', label: tr('menu.export'), icon: 'fa-file-zipper' },
       ProjectList.isArchived(project)
@@ -166,6 +167,9 @@ export class ProjectsPage {
         break;
       case 'duplicate':
         this.home.duplicate(project);
+        break;
+      case 'settings':
+        this.home.dialog.set({ kind: 'settings', project });
         break;
       case 'build':
         this.home.dialog.set({ kind: 'build', project });

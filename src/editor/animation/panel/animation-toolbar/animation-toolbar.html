@@ -1,0 +1,46 @@
+@let s = session;
+@let clip = s.clip();
+<div class="group">
+  <span class="entity" [title]="tr('title.entity')"><i class="fa-solid fa-person-running"></i> {{ s.root()?.name ?? '—' }}</span>
+  @if (s.clips().length) {
+    <select [attr.aria-label]="tr('label.clip')" [title]="tr('label.clip')" (change)="openClip($event)">
+      @for (c of s.clips(); track c.uri) {
+        <option [value]="c.uri" [selected]="c.uri === s.uri()">{{ c.name }}</option>
+      }
+    </select>
+  }
+  <button type="button" (click)="s.create()" [disabled]="!s.root() || s.busy()" [title]="tr('title.new_clip')" [attr.aria-label]="tr('title.new_clip')"><i class="fa-solid fa-plus"></i></button>
+  <editor-model-clip-picker></editor-model-clip-picker>
+</div>
+@if (clip) {
+  <div class="group">
+    <button type="button" class="record" [class.on]="s.recording()" [attr.aria-pressed]="s.recording()" (click)="s.setRecording(!s.recording())" [title]="tr('title.record')"><i class="fa-solid fa-circle"></i> {{ tr('button.record') }}</button>
+    <button type="button" [class.on]="s.previewing()" [attr.aria-pressed]="s.previewing()" (click)="s.togglePreview()" [title]="tr('title.preview')" [attr.aria-label]="tr('title.preview')"><i class="fa-solid fa-eye"></i></button>
+  </div>
+  <div class="group">
+    <button type="button" (click)="s.seek(0)" [title]="tr('title.to_start')" [attr.aria-label]="tr('title.to_start')"><i class="fa-solid fa-backward-fast"></i></button>
+    <button type="button" (click)="s.seekKey(-1)" [title]="tr('title.previous_key')" [attr.aria-label]="tr('title.previous_key')"><i class="fa-solid fa-backward-step"></i></button>
+    <button type="button" class="play" (click)="s.togglePlay()" [title]="tr(s.playing() ? 'title.pause' : 'title.play')" [attr.aria-label]="tr(s.playing() ? 'title.pause' : 'title.play')"><i class="fa-solid" [class.fa-play]="!s.playing()" [class.fa-pause]="s.playing()"></i></button>
+    <button type="button" (click)="s.seekKey(1)" [title]="tr('title.next_key')" [attr.aria-label]="tr('title.next_key')"><i class="fa-solid fa-forward-step"></i></button>
+    <label [title]="tr('title.frame')"><input type="number" min="0" step="1" [value]="s.frame()" (change)="setFrame($event)" [attr.aria-label]="tr('title.frame')"></label>
+  </div>
+  <div class="group">
+    <label>{{ tr('label.duration') }} <input type="number" min="0.01" step="0.1" [value]="clip.duration" (change)="setDuration($event)"> s</label>
+    <label>{{ tr('label.fps') }} <input type="number" min="1" max="240" step="1" [value]="clip.fps" (change)="setFps($event)"></label>
+    <button type="button" [class.on]="clip.loop" [attr.aria-pressed]="clip.loop" (click)="s.toggleLoop()" [title]="tr('title.loop')" [attr.aria-label]="tr('title.loop')"><i class="fa-solid fa-repeat"></i></button>
+  </div>
+  <div class="group">
+    <button type="button" (click)="s.addKeys()" [disabled]="!clip.tracks.length" [title]="tr('title.add_keys')" [attr.aria-label]="tr('title.add_keys')"><i class="fa-solid fa-diamond"></i></button>
+    <button type="button" (click)="s.removeSelected()" [disabled]="!s.selection().length" [title]="tr('title.remove_keys')" [attr.aria-label]="tr('title.remove_keys')"><i class="fa-solid fa-trash"></i></button>
+    <select [disabled]="!s.selection().length" [title]="tr('title.ease')" [attr.aria-label]="tr('title.ease')" (change)="setEase($event)">
+      <option value="" [selected]="!ease()">{{ tr('option.ease') }}</option>
+      @for (e of eases; track e) {
+        <option [value]="e" [selected]="e === ease()">{{ tr('option.ease_' + e.toLowerCase()) }}</option>
+      }
+    </select>
+  </div>
+  <div class="group end">
+    <button type="button" (click)="s.undo()" [disabled]="!s.canUndo()" [title]="tr('title.undo')" [attr.aria-label]="tr('title.undo')"><i class="fa-solid fa-rotate-left"></i></button>
+    <button type="button" (click)="s.redo()" [disabled]="!s.canRedo()" [title]="tr('title.redo')" [attr.aria-label]="tr('title.redo')"><i class="fa-solid fa-rotate-right"></i></button>
+  </div>
+}

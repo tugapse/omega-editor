@@ -1,86 +1,94 @@
-import { NgComponentOutlet } from '@angular/common';
-import { Component, ElementRef, HostListener, inject, Input, Type, ChangeDetectionStrategy, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, input, signal, viewChild } from '@angular/core';
 import { MovableDirective } from '@editor/shared/directives/moveable.directive';
-import { WindowService } from '@editor/shell/window/window.service';
+import { dockMenu } from '@editor/shell/docking/dock-zone-labels';
+import { DockDragService } from '@editor/shell/docking/dock-drag.service';
+import { PopOutService } from '@editor/shell/pop-out/pop-out.service';
+import { PopupMenu } from '@editor/shell/popup-menu/popup-menu';
 import { Icon } from 'src/app/components/icon/icon';
 import { scoped } from '../../../i18n/i18n';
+import { WindowContentDirective } from './window-content.directive';
+import { WindowContents } from './window-contents.service';
+import { WindowConfig } from './window.interface';
+import { WindowService } from './window.service';
 
 const tr = scoped('editor.window');
 
 /**
- * @description Represents a draggable and configurable window component within the editor interface.
- * This component manages the display and interaction of a specific window instance,
- * handling events like focus and closing via the WindowService.
- * @component
+ * A window floating over the editor: moved by its title bar, resized by its
+ * corner, and docked in the workspace by dropping it on a guide or from its menu.
  */
 @Component({
   selector: 'editor-window',
-  imports: [MovableDirective, Icon, NgComponentOutlet],
+  imports: [MovableDirective, Icon, PopupMenu, WindowContentDirective],
   templateUrl: './window.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './window.scss',
 })
 export class AssetExplorerWindow {
-  /** Translation object for window-related strings. */
   protected readonly tr = tr;
 
-  /** Unique identifier for this window instance. */
-  @Input() windowId!: string;
-  /** The title displayed on the window bar. */
-  @Input() windowtitle = '';
-  /** The name of the icon to display on the window. */
-  @Input() windowIconName = '';
-  /** Content to be displayed in the window's footer area. */
-  @Input() windowFooter = '';
-  /** The Angular component type to render inside the window body. */
-  @Input() childComponentType!: Type<any>;
-  /** Input properties to pass down to the child component. */
-  @Input() childInputs?: Record<string, unknown>;
-  /** Determines if the window should be active/focused. */
-  @Input() isActive = false;
-  /** Determines if the window is in a maximized state. */
-  @Input() isMaximized = false;
-  /** In the dock: hidden, but what it shows stays alive. */
-  @Input() isMinimized = false;
-  /** Stacking order from WindowService; set on the positioned box so it takes effect. */
-  @Input() zIndex?: number;
+  readonly win = input.required<WindowConfig>();
+  readonly isActive = input(false);
 
-  /**
-   * Creates an instance of AssetExplorerWindow.
-   * @param windowService Service responsible for managing window state (focus, close).
-   */
-  constructor(private windowService: WindowService) {}
-
+  private readonly windows = inject(WindowService);
+  private readonly drag = inject(DockDragService);
+  protected readonly contents = inject(WindowContents);
+  protected readonly popOut = inject(PopOutService);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
-  /** A click inside a frame never reaches this page: the page losing the focus to it is what tells. */
+  protected readonly maximized = computed(() => !!this.win().isMaximized);
+  /** Where the menu with the places to dock in is open. */
+  protected readonly dockMenuAt = signal<{ x: number; y: number } | null>(null);
+  protected readonly dockItems = computed(() => dockMenu((zone) => {
+    this.keepBounds();
+    this.windows.dock(this.win().id, zone);
+  }));
+
+  /** An iframe keeps its own events: the page losing the focus to one inside this window is a click on it. */
   @HostListener('window:blur')
-  onPageBlur() {
+  onPageBlur(): void {
     const active = document.activeElement;
     if (active instanceof HTMLIFrameElement && this.element.nativeElement.contains(active)) this.onWindowClick();
   }
 
-  /**
-   * Handles the mousedown event on the window element.
-   * Calls the window service to bring this window into focus.
-   * @event mousedown
-   */
   @HostListener('mousedown')
-  onWindowClick() {
-    this.windowService.focus(this.windowId);
+  onWindowClick(): void {
+    this.windows.focus(this.win().id);
   }
 
-  /** Sends the window to the dock. */
-  minimizeWindow() {
-    this.windowService.minimize(this.windowId);
+  protected minimize(): void {
+    this.windows.minimize(this.win().id);
   }
 
-  @ViewChild(NgComponentOutlet) private outlet?: NgComponentOutlet;
+  protected toggleMaximized(): void {
+    this.windows.maximize(this.win().id, !this.maximized());
+  }
 
-  /** Closes the window, unless what it shows has a canClose() that says no (unsaved work). */
-  closeWindow() {
-    const child = this.outlet?.componentInstance as { canClose?: () => boolean } | null | undefined;
-    if (child?.canClose && !child.canClose()) return;
-    this.windowService.close(this.windowId);
+  protected openDockMenu(event: MouseEvent): void {
+    const { left, bottom } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.dockMenuAt.set({ x: left, y: bottom });
+  }
+
+  protected openOutside(): void {
+    this.keepBounds();
+    void this.popOut.open(this.win().id);
+  }
+
+  protected dragged({ x, y }: { x: number; y: number }): void {
+    if (!this.maximized()) this.drag.move(x, y);
+  }
+
+  protected dropped({ x, y }: { x: number; y: number }): void {
+    if (this.maximized()) return;
+    this.keepBounds();
+    this.drag.drop(this.win().id, x, y);
+  }
+
+  /** Notes its position and size, to float there again. */
+  private keepBounds(): void {
+    if (this.maximized()) return;
+    const { x, y, width, height } = this.frame().nativeElement.getBoundingClientRect();
+    this.windows.setBounds(this.win().id, { x, y, width, height });
   }
 }
