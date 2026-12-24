@@ -54,7 +54,7 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 * **The editor itself:**
   * Gizmos, a scene tree, an inspector and an Asset Explorer; undo for all of it.
   * Windows that dock, minimise, or move to a window of the browser's own.
-  * An [editor guide](#-documentation) with pictures, opened with F1 on the page about what is under the pointer.
+  * An [editor guide](https://tugapse.github.io/omega-editor/guide/) with pictures, opened with F1 on the page about what is under the pointer.
   * Draws, triangles and frame times while you work, and quality settings for desktop and mobile.
   * English and Portuguese, and seven themes, one of them light.
   * AI assistants that speak MCP can read and change a project, when you let them.
@@ -65,7 +65,7 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 
 | | Link |
 | :--- | :--- |
-| **Editor guide** | How to use the editor, page by page: in the editor itself (**Help ▸ Editor Guide**, or F1 over anything). Its pages are in [`help/`](help/en-EN) |
+| **📖 Editor guide** | [tugapse.github.io/omega-editor/guide](https://tugapse.github.io/omega-editor/guide/): how to use the editor, page by page, in English and [Portuguese](https://tugapse.github.io/omega-editor/guide/pt-PT/start/first-project.html). Also in the editor itself: **Help ▸ Editor Guide**, or F1 over anything |
 | **🧠 Knowledge Viewer** | [tugapse.github.io/omega-editor/knowledge](https://tugapse.github.io/omega-editor/knowledge/): the editor's code as an explorable 3D graph (folders, files and how they depend on each other) |
 | **Editor API reference** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): TypeDoc pages for the editor's classes, services and functions |
 | **Engine docs** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): the `omega-game-engine` API the editor is built on, with a guide and examples. Also in the editor: **Help ▸ Engine Documentation** |
@@ -222,6 +222,6 @@ All routes are on the API, under `/api` on the editor's origin. All except auth 
 | `node scripts/help-draft.mjs` | Has the AI server draft pages of the guide, or compare them with the code (`status` lists those whose code changed) |
 | `node scripts/help-translate.mjs` | Has the AI server translate the pages that are new or changed (`--check` lists them) |
 | `node scripts/help-images.mjs` | Takes the guide's pictures in the running editor |
-| `npm run build-docs` | TypeDoc API docs into `docs/` (published at [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/), with the Knowledge viewer at [/knowledge/](https://tugapse.github.io/omega-editor/knowledge/)) |
+| `npm run build-docs` | The API docs (TypeDoc) and the editor guide into `docs/` (published at [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/), with the Knowledge viewer at [/knowledge/](https://tugapse.github.io/omega-editor/knowledge/)) |
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) 20.1.3. Run `ng generate component <name>` to scaffold (also `directive`, `pipe`, `service`, `class`, `guard`, `interface`, `enum`, `module`). See the [Angular CLI reference](https://angular.dev/tools/cli).
