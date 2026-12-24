@@ -204,7 +204,7 @@
 <h2 id="🖥️-self-hosting" class="tsd-anchor-link">🖥️ Self-hosting<a href="#🖥️-self-hosting" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>The API repository has scripts that install the API and serve this editor from your own Linux server, at the root or under a sub-path such as <code>/omega/</code>: see <a href="https://github.com/tugapse/omega-api/blob/master/deploy/server/README.md"><code>deploy/server/README.md</code></a> there.</p>
 <p>For a sub-path, build the editor with the same base path; asset URLs, links and the API address (<code>&lt;base&gt;/api</code>) follow it:</p>
-<pre><code class="bash"><span class="hl-2">npx</span><span class="hl-1"> </span><span class="hl-7">ng</span><span class="hl-1"> </span><span class="hl-7">build</span><span class="hl-1"> </span><span class="hl-6">--base-href</span><span class="hl-1"> </span><span class="hl-7">/omega/</span>
+<pre><code class="bash"><span class="hl-2">npm</span><span class="hl-1"> </span><span class="hl-7">run</span><span class="hl-1"> </span><span class="hl-7">build</span><span class="hl-1"> </span><span class="hl-6">--</span><span class="hl-1"> </span><span class="hl-6">--base-href</span><span class="hl-1"> </span><span class="hl-7">/omega/</span><br/><span class="hl-2">npm</span><span class="hl-1"> </span><span class="hl-7">run</span><span class="hl-1"> </span><span class="hl-7">compress</span><span class="hl-1">      </span><span class="hl-8"># optional: for nginx&#39;s gzip_static, which the API&#39;s scripts turn on</span>
 </code><button type="button">Copy</button></pre>
 
 <hr>
@@ -284,8 +284,16 @@
 <td style="text-align:left">Production build into <code>dist/</code></td>
 </tr>
 <tr>
+<td style="text-align:left"><code>npm run compress</code></td>
+<td style="text-align:left">After a build: a <code>.gz</code> beside each large file, for a server that sends them as they are (nginx's <code>gzip_static</code>)</td>
+</tr>
+<tr>
 <td style="text-align:left"><code>npm run build-player</code></td>
 <td style="text-align:left">The player of exported games into <code>build/player/</code></td>
+</tr>
+<tr>
+<td style="text-align:left"><code>npm run build-rapier</code></td>
+<td style="text-align:left">The physics (Rapier) with its WebAssembly in a file of its own, into <code>build/rapier/</code> (part of <code>start</code>, <code>build</code> and <code>npm test</code>)</td>
 </tr>
 <tr>
 <td style="text-align:left"><code>npm run watch</code></td>
