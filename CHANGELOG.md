@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.29.0 (2026-12-24)
 
 ### Added
 
@@ -8,7 +8,8 @@
 
 ### Changed
 
-- Help ▸ **Engine Documentation** opens in a window of the editor, which can be docked or moved to its own window, instead of a new tab.
+- Help ▸ **Engine Documentation** opens in a window of the editor, which can be docked or moved to its own window, instead of a new tab. It has a guide with examples now.
+- Engine 9.7.1: loading another scene no longer turns the one on screen black meanwhile.
 
 ### Fixed
 
