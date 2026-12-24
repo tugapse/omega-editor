@@ -12,7 +12,7 @@
 - **Docking**: the editor's windows (scripts, shader graphs, the mixer, the Asset Explorer…) can be docked in the workspace: beside the scene, in its place, or as tabs with the scene tree, the inspector and the bottom panel. Drag a window onto a guide, or use its dock button; drag a tab out to float it again. Each kind of window opens where it was last docked, and the panels keep their sizes.
 - **Windows of their own**: a window can leave the page for a browser window, for another screen. In Chrome and Edge the first has no address bar; its title bar minimizes it to a strip, or maximizes it as an ordinary window. It goes on working with the scene, and closing it brings it back to the editor.
 - The whole code editor can be opened in a window of its own too (Window menu, or the button on its page), and its file list can be resized.
-- **Project settings** show what the kind of game needs. Both: gravity and the physics' steps, which were fixed. 2D: pixel art for new sprites, and the size and background of new scenes' camera, besides the pixels per unit and sorting layers. 3D: whether new scenes start with a sky, a sun, an ambient light and a camera.
+- **Project settings** show what the kind of game needs. Both: gravity and the physics' steps, which were fixed; a scene can have its own in its settings (the title of the scene tree). 2D: pixel art for new sprites, and the size and background of new scenes' camera, besides the pixels per unit and sorting layers. 3D: whether new scenes start with a sky, a sun, an ambient light and a camera.
 - A project's settings and sound can be changed from the home page too (**Settings** on the project's page, or its menu), without opening it.
 
 ### Changed

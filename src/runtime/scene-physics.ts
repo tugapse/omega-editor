@@ -20,7 +20,7 @@ let rapier2d: Promise<PhysicsBackend> | null = null;
 export class ScenePhysics {
   /** The project's kind: a 2D project's worlds are Rapier 2D (the XY plane). Set from its settings. */
   static dimension: ProjectDimension = '3d';
-  /** The project's gravity and steps, for the worlds started from now on. */
+  /** The project's gravity and steps, for the worlds started from now on; a scene may have its own. */
   static options: PhysicsWorldOptions = {};
 
   /**
@@ -50,7 +50,7 @@ export class ScenePhysics {
       const backend = ScenePhysics.dimension === '2d'
         ? (rapier2d ??= import('@dimforge/rapier2d-compat').then((m) => Rapier2DBackend.load(m.default)))
         : (rapier ??= import('@dimforge/rapier3d-compat').then((m) => RapierBackend.load(m.default)));
-      const world = new PhysicsWorld(await backend, ScenePhysics.options);
+      const world = new PhysicsWorld(await backend, scene.physics.over(ScenePhysics.options));
       PhysicsWorld.main = world;
       scene.addBehaviour(world);
       return world;

@@ -9,12 +9,13 @@ describe('ScenePhysics', () => {
   });
 
   /** How far a body falls in half a second. */
-  const fall = async (dimension: ProjectDimension, gravityY: number) => {
+  const fall = async (dimension: ProjectDimension, gravityY: number, sceneGravityY?: number) => {
     PhysicsWorld.main = null;
     const settings = ProjectSettingsData.defaults(dimension);
     settings.physics = { gravity: [0, gravityY, 0], stepsPerSecond: 100, maxStepsPerFrame: 20 };
     ProjectSettingsData.apply(settings);
     const scene = new Scene();
+    if (sceneGravityY !== undefined) Object.assign(scene.physics, { ownGravity: true, gravity: { x: 0, y: sceneGravityY, z: 0 } });
     const entity = SceneEntity.instanciate('Ball');
     const body = new RigidBodyBehaviour();
     const collider = new ColliderBehaviour();
@@ -34,4 +35,9 @@ describe('ScenePhysics', () => {
       expect(await fall(dimension, 0)).toBeCloseTo(0, 5);
       expect(await fall(dimension, -4)).toBeCloseTo(-0.5, 1);
     });
+
+  it("a scene's own gravity goes over the project's", async () => {
+    expect(await fall('3d', -4, 4)).toBeCloseTo(0.5, 1);
+    expect(await fall('2d', -4, 0)).toBeCloseTo(0, 5);
+  });
 });
