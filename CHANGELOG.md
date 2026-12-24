@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The editor no longer starts a .NET runtime when it opens, left from an experiment, and its 36 MB are out of the build.
+
 ## 0.29.0 (2026-12-24)
 
 ### Added
