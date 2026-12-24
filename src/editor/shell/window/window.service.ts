@@ -230,6 +230,11 @@ export class WindowService {
     this.focus(id);
   }
 
+  /** Makes a floating window fill the editor, or puts it back. */
+  maximize(id: string, isMaximized: boolean): void {
+    this.update(id, { isMaximized });
+  }
+
   /** Notes where a window floats, for when it floats again. */
   setBounds(id: string, bounds: WindowBounds): void {
     this.update(id, { bounds });

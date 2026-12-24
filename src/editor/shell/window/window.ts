@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, HostListener, inject, input, signal, viewChild } from '@angular/core';
 import { MovableDirective } from '@editor/shared/directives/moveable.directive';
 import { dockMenu } from '@editor/shell/docking/dock-zone-labels';
 import { DockDragService } from '@editor/shell/docking/dock-drag.service';
@@ -37,7 +37,7 @@ export class AssetExplorerWindow {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
-  protected readonly maximized = linkedSignal(() => !!this.win().isMaximized);
+  protected readonly maximized = computed(() => !!this.win().isMaximized);
   /** Where the menu with the places to dock in is open. */
   protected readonly dockMenuAt = signal<{ x: number; y: number } | null>(null);
   protected readonly dockItems = computed(() => dockMenu((zone) => {
@@ -59,6 +59,10 @@ export class AssetExplorerWindow {
 
   protected minimize(): void {
     this.windows.minimize(this.win().id);
+  }
+
+  protected toggleMaximized(): void {
+    this.windows.maximize(this.win().id, !this.maximized());
   }
 
   protected openDockMenu(event: MouseEvent): void {

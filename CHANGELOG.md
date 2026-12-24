@@ -17,6 +17,7 @@
 
 - The code editor button goes to the code editor's page (`/code/…`). The scene waits as it was, unsaved changes included, and loads the scripts once, when you go back, instead of at each save. Scripts opened from the Asset Explorer still open in a window, where each save reloads the scene.
 - The Help menu is about the engine: its documentation, its knowledge graph (instead of the editor's) and its version. The keyboard shortcuts are now in Edit, and the editor's version at the bottom of its Settings.
+- The scene takes no work while something covers it (a maximized window, a window docked in its place, the Prop Creator), and is drawn only a few times a second behind a window in use. A game that plays goes on.
 - "Close all windows" asks before closing windows with unsaved changes.
 
 ## 0.27.0 (2026-12-23)

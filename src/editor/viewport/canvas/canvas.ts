@@ -18,6 +18,7 @@ import { EditorSettingsService } from "@editor/core/editor.settings";
 import { Camera, CanvasViewport, Colors, Engine, Scene, InputFrame } from "omega-game-engine";
 import { fromEvent, Subject } from "rxjs";
 import { debounceTime, filter, takeUntil } from "rxjs/operators";
+import { ViewportPace } from "./viewport-pace.service";
 import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/viewport/engine-stats/frame-stats.service";
 import { PopOutService } from "@editor/shell/pop-out/pop-out.service";
@@ -133,6 +134,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
     private cdr: ChangeDetectorRef,
     private uiStage: UiStageService,
     private popOuts: PopOutService,
+    private pace: ViewportPace,
   ) {
     // Play switches to the Game view from elsewhere: the screen shape follows any switch.
     effect(() => {
@@ -239,7 +241,8 @@ export class Canvas implements OnDestroy, AfterViewInit {
     const delta = (timestamp - this.lastTime) / 1000;
     this.lastTime = timestamp;
 
-    if (!this.shouldRender()) {
+    const work = this.shouldRender() ? this.pace.next(timestamp) : "nothing";
+    if (work === "nothing") {
       this.loopNextFrame();
       return;
     }
@@ -259,9 +262,10 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.editorService.onUpdateFrame.next(delta);
     let editorTime = performance.now() - editorStart;
 
-    if (timeSinceLastDraw >= this.frameInterval) {
+    if (work === "draw" && timeSinceLastDraw >= this.frameInterval) {
       this.lastDrawTime = timestamp - (timeSinceLastDraw % this.frameInterval);
       const { render: currentRenderTime, editor } = this.executeRenderPass();
+      this.pace.drawn(timestamp);
       editorTime += editor;
       // A hidden tab or a breakpoint leaves a gap that is not a frame.
       const gap = timestamp - this.lastFrameStamp;
@@ -494,6 +498,8 @@ export class Canvas implements OnDestroy, AfterViewInit {
         "height",
         displayHeight.toString(),
       );
+      // A new size clears the canvas.
+      this.pace.wake();
       this.gl?.viewport(0, 0, displayWidth, displayHeight);
       CanvasViewport.rendererWidth = displayWidth;
       CanvasViewport.rendererHeight = displayHeight;

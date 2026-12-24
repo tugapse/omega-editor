@@ -107,6 +107,7 @@ import { applyMaterialAsset } from "@editor/materials/material-scene";
 import { SceneRaycast } from "@editor/assets/explorer/scene-raycast";
 import { DefaultScene } from "./scene/default-scene";
 import { EditorViews } from "@editor/viewport/camera/editor-views";
+import { ViewportPace } from "@editor/viewport/canvas/viewport-pace.service";
 import { ThumbnailCapture } from "@editor/viewport/camera/thumbnail-capture";
 import { GameAssets } from "src/game-build/game-assets";
 import { GameSound } from "src/runtime/game-sound";
@@ -221,6 +222,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private destroy$ = new Subject<void>();
   private projectService = inject(ProjectService);
   private projectSync = inject(ProjectSyncService);
+  private viewportPace = inject(ViewportPace);
   /** Saves waiting for the next frame's picture (taken before gizmos and the grid are drawn). */
   private thumbnailWaiters: ((picture: Blob | null) => void)[] = [];
   /** The scene or prefab whose camera view is remembered. */
@@ -1585,6 +1587,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
         resolve(picture);
       };
       this.thumbnailWaiters.push(finish);
+      this.viewportPace.wake();
       setTimeout(() => {
         this.thumbnailWaiters = this.thumbnailWaiters.filter(
           (w) => w !== finish,
