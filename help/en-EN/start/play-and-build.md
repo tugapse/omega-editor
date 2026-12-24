@@ -29,7 +29,7 @@ To see the game on another kind of screen, such as a phone, choose a shape in {{
 | {{app.home.project_dialogs.build_dialog.build_options.label.scenes}} | Only the scenes you tick go in the game |
 | {{app.home.project_dialogs.build_dialog.build_options.label.version}} | The number that tells one release from another |
 | {{app.home.project_dialogs.build_dialog.build_options.label.background}} | The colour behind the scene |
-| Always include | Files a script finds in its own way. The others are included when something in the game refers to them |
+| {{app.home.project_dialogs.build_dialog.build_options.label.always_include}} | Files a script finds in its own way. The others are included when something in the game refers to them |
 
 After the build, the window lists what is worth checking and the files that were left out because nothing refers to them.
 
