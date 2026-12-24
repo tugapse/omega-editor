@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.2 (2026-12-24)
+
+### Added
+
+- Help ▸ **Engine Guide**: how to write scripts with the engine, with examples, in a window of the editor. It is read from the web, so it is always the newest.
+
 ## 0.29.1 (2026-12-24)
 
 ### Changed
