@@ -29,6 +29,8 @@ export class ShortcutsWindow {
         { label: tr('label.save'), keys: [['Ctrl', 'S']] },
         { label: tr('label.undo'), keys: [['Ctrl', 'Z']] },
         { label: tr('label.redo'), keys: [['Ctrl', 'Y'], ['Ctrl', 'Shift', 'Z']] },
+        { label: tr('label.play'), keys: [['Ctrl', 'P']] },
+        { label: tr('label.stop'), keys: [['Ctrl', 'O']] },
         { label: tr('label.viewport_only'), keys: [['Shift', tr('key.space')]] },
       ],
     },
@@ -69,6 +71,7 @@ export class ShortcutsWindow {
     {
       title: tr('title.menus'),
       shortcuts: [
+        { label: tr('label.guide'), keys: [['F1']] },
         { label: tr('label.open_menu'), keys: [['F10']] },
         { label: tr('label.first_letter'), keys: [[tr('key.letter')]] },
       ],

@@ -6,9 +6,9 @@ You can play a scene inside the editor at any moment, to try what you just made.
 
 ## Play in the editor
 
-1. Choose the play button at the top of the editor, or {{editor.editor_main_menu.menu.game}} ▸ {{editor.editor_main_menu.menu.play}}.
+1. Press <kbd>Ctrl</kbd>+<kbd>P</kbd>, or choose the play button at the top of the editor or {{editor.editor_main_menu.menu.game}} ▸ {{editor.editor_main_menu.menu.play}}.
 2. The scene runs with its scripts, physics and sound.
-3. The same button pauses the game. The one beside it stops it.
+3. The two buttons beside it pause the game and stop it. <kbd>Ctrl</kbd>+<kbd>P</kbd> also pauses, and <kbd>Ctrl</kbd>+<kbd>O</kbd> stops.
 
 When you stop, the scene goes back to how it was before. What you change while it plays is not kept, and you cannot save until you stop.
 

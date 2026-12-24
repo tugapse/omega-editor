@@ -10,6 +10,8 @@ These are the keys that save you the most time. The same list is in the editor, 
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Undo |
 | <kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Redo |
 | <kbd>Shift</kbd>+<kbd>Space</kbd> | Show only the viewport |
+| <kbd>Ctrl</kbd>+<kbd>P</kbd> | Play or pause the scene |
+| <kbd>Ctrl</kbd>+<kbd>O</kbd> | Stop the scene |
 | <kbd>F1</kbd> | Open this guide on what is under the mouse |
 | <kbd>F10</kbd> | Open the main menu. A letter goes to the row that starts with it |
 
