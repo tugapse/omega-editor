@@ -1,3 +1,5 @@
+import { AnimationSession } from "@editor/animation/animation-session.service";
+import { AnimationPreviewService } from "@editor/animation/preview/animation-preview.service";
 import { SceneLoadWatchdog } from "@editor/core/scene-load-watchdog";
 import { CommonModule } from "@angular/common";
 import {
@@ -20,6 +22,8 @@ import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
 import { EntityPicker as EditorEntityPicker } from "@editor/viewport/scene-editor/entity-picker";
 import { SceneIcons } from "@editor/viewport/scene-editor/scene-icons";
+import { SkeletonGizmo } from "./viewport/scene-editor/skeleton-gizmo";
+import { PoseTools } from "@editor/animation/pose/pose-tools.service";
 import { TerrainOverlay } from "@editor/terrain/tools/terrain-overlay";
 import { EditorGridBehaviour } from "@editor/viewport/scene-editor/grid-behaviour";
 import { ToastService } from "@editor/shell/toast/toast.service";
@@ -175,6 +179,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private shaderGraphFiles = inject(ShaderGraphFilesService);
   private materialFiles = inject(MaterialFilesService);
   private sceneDirty = inject(SceneDirtyService);
+  private animation = inject(AnimationSession);
+  private animationPreview = inject(AnimationPreviewService);
+  private poseTools = inject(PoseTools);
   private confirmation = inject(ConfirmationService);
   /** Set while a prefab is open on its own (prefab mode) instead of a scene. */
   editingPrefab: { id: string; name: string; data: PrefabData } | null = null;
@@ -196,6 +203,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   }
   protected colliderGizmo?: ColliderGizmo;
   protected sceneIcons?: SceneIcons;
+  protected skeletonGizmo?: SkeletonGizmo;
   protected cameraPreview?: CameraPreview;
   /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
   private physics: PhysicsWorld | null = null;
@@ -589,7 +597,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     const project = this.editorState.activeProject();
     const editing = this.editingPrefab;
     if (!project || !editing || !this.scene) return;
-    const data = this.currentPrefabData(editing.data);
+    const data = this.animationPreview.atRest(() => this.currentPrefabData(editing.data));
     if (!data) {
       this.showToast(tr("error.prefab_no_entities"));
       return;
@@ -904,6 +912,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.shapeEditTool?.destroy();
     this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
+    this.skeletonGizmo?.destroy();
     this.sceneIcons?.destroy();
     this.cameraPreview?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
@@ -939,6 +948,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       // Playing: back to the scene as it was before Play first.
       if (this.playing)
         await this.onSceneStop(this.scene);
+      this.animation.stopPreview();
       const selectedId = this.inspectorSelectedEntity?.uuid ?? null;
       const editing = this.editingPrefab;
       const prefabData = editing ? this.currentPrefabData(editing.data) : null;
@@ -1035,13 +1045,15 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       if (this.physics) this.physics.paused = false;
       return;
     }
+    // The scene as it is saved, without the clip being edited; its file is written before the game reads it.
+    const animationSaved = this.animation.beforePlay();
     this.viewBeforePlay = this.editorService.viewMode();
     this.editorService.setViewMode("game");
     this.sceneState = SceneManager.creatSceneSnapshot(scene);
     this.playing = true;
     // The world first: bodies and colliders join it when the scene initialises.
     this.physics = await ScenePhysics.start(scene);
-    await Promise.all([this.hostGameScenes(), this.projectSound.whenReady(), this.projectQuality.reload()]);
+    await Promise.all([animationSaved, this.hostGameScenes(), this.projectSound.whenReady(), this.projectQuality.reload()]);
     // Stopped, or left the editor, while it was getting ready.
     if (!this.playing || this.scene !== scene) return;
     // Files may have been replaced since the last Play.
@@ -1272,6 +1284,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.editorGridBehaviour?.update(ellapsed);
     this.colliderGizmo?.update();
     this.sceneIcons?.update(this.scene);
+    this.skeletonGizmo?.update(this.poseTools.skeleton(), this.inspectorSelectedEntity ?? null);
   }
 
   /**
@@ -1281,7 +1294,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   onEditorSaveInStorage(): void {
     const data = {
       scene: this.visibility.withSavedVisibility(() =>
-        this.scene.toJsonObject(),
+        this.animationPreview.atRest(() => this.scene.toJsonObject()),
       ),
     };
     const jsonString = JSON.stringify(data);
@@ -1337,10 +1350,19 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
     this.sceneIcons = new SceneIcons(this.gl);
+    this.skeletonGizmo?.destroy();
+    this.skeletonGizmo = new SkeletonGizmo(this.gl);
+    this.gizmosBehaviour.place = (bone, position) => this.poseTools.pull(bone, position);
+    this.gizmosBehaviour.clicked = ({ x, y }) => {
+      const bone = this.skeletonGizmo?.boneAt(x, y);
+      if (bone && bone !== this.inspectorSelectedEntity) this.sceneTreeService.onEntitySelected.emit(bone);
+    };
     this.cameraPreview?.destroy();
     this.cameraPreview = new CameraPreview(this.gl);
     this.editorPickerBehaviour.skip = (e) => this.visibility.isLockedEntity(e);
     this.editorPickerBehaviour.iconAt = (x, y) => {
+      const bone = this.skeletonGizmo?.boneAt(x, y);
+      if (bone) return bone;
       const entity = this.sceneIcons?.entityAt(x, y) ?? null;
       return entity && entity.show && !this.visibility.isLockedEntity(entity)
         ? entity
@@ -1465,6 +1487,23 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (!event.repeat) this.saveSceneToApi();
   };
 
+  /** The scene as its file has it: its prefab instances' changes noted and its material files written. */
+  private async readSceneToSave(projectId: string): Promise<JsonSerializedData> {
+    // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
+    await this.prefabLinks.storeOverrides(this.scene);
+    // Material files edited in the inspector are saved with the scene that shows them.
+    try {
+      await this.materialFiles.saveChanged(projectId, this.scene);
+    } catch (error) {
+      console.error("Failed to save material files", error);
+      this.showToast(tr("error.material_files_save_failed"));
+    }
+    // Hidden in the editor is not hidden in the scene.
+    return this.visibility.withSavedVisibility(() =>
+      this.scene.toJsonObject(),
+    );
+  }
+
   /**
    * @method saveSceneToApi
    * @description Orchestrates the saving of the current scene or prefab to the backend API.
@@ -1494,19 +1533,14 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.toast.show(tr("status.saving_scene"), 0);
     this.cdr.detectChanges();
 
-    // Prefab instances keep what they change from their prefab, so a newer prefab does not undo it.
-    await this.prefabLinks.storeOverrides(this.scene);
-    // Material files edited in the inspector are saved with the scene that shows them.
+    // The scene is read as it is without the clip in the Animation panel, shown again afterwards.
+    const showAnimation = this.animationPreview.suspend();
+    let sceneData: JsonSerializedData;
     try {
-      await this.materialFiles.saveChanged(project.id, this.scene);
-    } catch (error) {
-      console.error("Failed to save material files", error);
-      this.showToast(tr("error.material_files_save_failed"));
+      sceneData = await this.readSceneToSave(project.id);
+    } finally {
+      showAnimation();
     }
-    // Hidden in the editor is not hidden in the scene.
-    const sceneData = this.visibility.withSavedVisibility(() =>
-      this.scene.toJsonObject(),
-    );
     // Where the editor's camera is: the scene reopens there (the engine ignores it).
     const view = this.editorService.currentView();
     if (view) {
@@ -1633,6 +1667,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.colliderGizmo?.setTarget(null);
       this.colliderGizmo?.update();
       this.sceneIcons?.clear();
+      this.skeletonGizmo?.clear();
     } else {
       this.colliderGizmo?.setTarget(this.inspectorSelectedEntity ?? null);
     }

@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
+import { EntityBehaviour, SceneEntity } from 'omega-game-engine';
+import { AnimationPreviewService } from '@editor/animation/preview/animation-preview.service';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { Translate } from '../../../../i18n/i18n';
@@ -12,14 +14,23 @@ import { SettingsTarget } from '../settings-target';
   templateUrl: './setting-row.html',
   styleUrl: '../settings.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
+  host: { '[class.animated]': 'animated()' },
 })
 export class SettingRow {
   protected readonly fields = SettingFields;
+  private readonly animation = inject(AnimationPreviewService);
 
   @Input({ required: true }) field!: SettingField;
   @Input({ required: true }) target!: SettingsTarget;
   /** Where the inspector's texts are. */
   @Input({ required: true }) tr!: Translate;
+
+  /** The clip in the Animation panel moves it. */
+  protected animated(): boolean {
+    if (!this.animation.showing()) return false;
+    const { behaviour, entity } = this.target as { behaviour?: EntityBehaviour; entity?: SceneEntity };
+    return behaviour ? this.animation.animates(behaviour.parent, behaviour.className, this.field.at) : this.animation.animates(entity, 'Entity', this.field.at);
+  }
 
   setNumber(field: SettingNumber, event: Event): void {
     const value = Number((event.target as HTMLInputElement).value);

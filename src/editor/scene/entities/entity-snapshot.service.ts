@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { PrefabData, PrefabOverrideSet, SceneEntity, Transform, PrefabInstances, Prefabs } from 'omega-game-engine';
 import { PrefabLinkService } from '@editor/assets/explorer/prefab-link.service';
+import { AnimationPreviewService } from '@editor/animation/preview/animation-preview.service';
 import { EditorService } from '@editor/core/editor.service';
 
 /** A linked prefab instance, rebuilt from its prefab with its changes on top. */
@@ -27,6 +28,7 @@ export interface EntitySnapshot {
 export class EntitySnapshotService {
   private readonly editorService = inject(EditorService);
   private readonly links = inject(PrefabLinkService);
+  private readonly animation = inject(AnimationPreviewService);
 
   /**
    * Captures the current state of an entity as a snapshot.
@@ -34,7 +36,7 @@ export class EntitySnapshotService {
    * @returns A promise that resolves to the EntitySnapshot.
    */
   async take(entity: SceneEntity): Promise<EntitySnapshot> {
-    const data = Prefabs.fromEntity(entity);
+    const data = this.animation.atRest(() => Prefabs.fromEntity(entity));
     let link: SnapshotLink | null = null;
     if (PrefabInstances.is(entity)) {
       const prefab = await this.links.read(entity.prefabUri);
@@ -42,7 +44,7 @@ export class EntitySnapshotService {
         link = {
           uri: entity.prefabUri,
           prefab,
-          overrides: PrefabInstances.overrides(entity, prefab),
+          overrides: this.animation.atRest(() => PrefabInstances.overrides(entity, prefab)),
           ids: { ...entity.prefabIds },
         };
       }

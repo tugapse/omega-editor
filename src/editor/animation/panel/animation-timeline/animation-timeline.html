@@ -1,0 +1,54 @@
+<div class="scroller" #scroller (wheel)="onWheel($event)" (pointerdown)="pressLanes($event)">
+  <div class="sheet" [style.width.px]="260 + lane()">
+    <div class="head">
+      <div class="name">
+        <editor-property-picker></editor-property-picker>
+        <button type="button" (click)="fit()" [title]="tr('title.fit')" [attr.aria-label]="tr('title.fit')"><i class="fa-solid fa-left-right"></i></button>
+      </div>
+      <div class="ruler" (pointerdown)="scrub($event)">
+        @for (m of marks(); track m.time) {
+          <span class="mark" [class.big]="m.label" [style.left.px]="m.x">{{ m.label }}</span>
+        }
+      </div>
+    </div>
+    @if (times().length) {
+      <div class="row all">
+        <div class="name"><span class="label">{{ tr('label.all_keys') }}</span></div>
+        <div class="lane">
+          @for (time of times(); track time) {
+            <span class="key" [class.selected]="allSelected(time)" [style.left.px]="x(time)" [title]="tr('title.all_keys')" (pointerdown)="pressTime($event, time)"></span>
+          }
+        </div>
+      </div>
+    }
+    @for (row of rows(); track row.key) {
+      <div class="row" [class.missing]="row.missing" [class.first]="row.entity">
+        <div class="name" [title]="row.missing ? tr('info.missing') : row.track.path.join(' / ')">
+          <span class="texts">
+            @if (row.entity) {
+              <small>{{ row.entity }}</small>
+            }
+            <span class="label">{{ row.label }}</span>
+          </span>
+          <span class="value">{{ value(row) }}</span>
+          <button type="button" (click)="session.addKey(row.track)" [title]="tr('title.add_key')" [attr.aria-label]="tr('title.add_key')"><i class="fa-solid fa-diamond"></i></button>
+          <button type="button" (click)="session.removeTrack(row.key)" [title]="tr('title.remove_property')" [attr.aria-label]="tr('title.remove_property')">✕</button>
+        </div>
+        <div class="lane" (dblclick)="addAt($event, row)">
+          @for (k of row.track.keys; track k.time) {
+            <span class="key" [class.step]="k.ease === 'step'" [class.selected]="selected(row, k.time)" [style.left.px]="x(k.time)" [title]="text(k.value)" (pointerdown)="pressKey($event, row, k.time)"></span>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="hint">{{ tr('info.no_properties') }}</p>
+    }
+    <div class="over">
+      <div class="after" [style.left.px]="x(session.clip()?.duration ?? 0)"></div>
+      <div class="cursor" [class.recording]="session.recording()" [style.left.px]="cursor()"></div>
+      @if (marquee(); as m) {
+        <div class="marquee" [style.left.px]="m.x0" [style.top.px]="m.y0" [style.width.px]="m.x1 - m.x0" [style.height.px]="m.y1 - m.y0"></div>
+      }
+    </div>
+  </div>
+</div>

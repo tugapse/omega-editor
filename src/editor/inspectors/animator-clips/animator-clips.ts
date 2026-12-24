@@ -5,11 +5,14 @@ import { EditorService } from '@editor/core/editor.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { DraggedAsset, OMEGA_ASSET_DRAG_TYPE } from '@editor/assets/texture-refs';
 import { IMPORTABLE_MODEL } from '@editor/assets/explorer/model-import.service';
+import { AnimatorClipList } from '@editor/animation/animator-clip-list';
+import { AnimationSession } from '@editor/animation/animation-session.service';
 import { scoped } from '../../../i18n/i18n';
 import { ClipNames } from './clip-names';
 import { AnimatorPreview } from './animator-preview';
 
 const tr = scoped('editor.inspectors.animator_clips');
+const ANIMATION = /\.anim$/i;
 
 /** One clip of the list: where it comes from and the name it plays by. */
 interface ClipRow {
@@ -22,7 +25,7 @@ interface ClipRow {
   source: string;
 }
 
-/** A model file of the project. */
+/** A model or animation file of the project. */
 interface ModelFile {
   uri: string;
   name: string;
@@ -44,6 +47,7 @@ export class AnimatorClips {
   private assets = inject(AssetService);
   private editor = inject(EditorService);
   private editorState = inject(EditorStateService);
+  private animation = inject(AnimationSession);
 
   protected rows = signal<ClipRow[]>([]);
   protected isDragOver = signal(false);
@@ -69,6 +73,11 @@ export class AnimatorClips {
   preview(index: number): void {
     const row = this.rows()[index];
     if (!row) return;
+    // A clip made here is shown by its panel, which puts the scene back afterwards.
+    if (AnimatorClipList.isFile(row.uri)) {
+      if (this.animation.openFile(row.uri)) this.editorState.footerTab.set('animation');
+      return;
+    }
     AnimatorPreview.play(this.animator, row.name || row.own);
     this.playing.set(this.animator.currentClip?.name ?? '');
     this.editor.onSceneUpdated.emit(this.editor.scene);
@@ -101,6 +110,11 @@ export class AnimatorClips {
     event?.stopPropagation();
     this.isOpen.set(false);
     this.message.set('');
+    if (ANIMATION.test(file.name)) {
+      this.names.set(file.uri, file.name);
+      AnimatorClipList.add(this.animator, { uri: file.uri, name: ClipNames.stem(file.name) });
+      return this.apply();
+    }
     try {
       const model = await Resources.for(this.editor.gl).getModel(file.uri);
       if (!model.clips.length) {
@@ -147,7 +161,7 @@ export class AnimatorClips {
     if (!raw) return;
     event.preventDefault();
     const asset = JSON.parse(raw) as DraggedAsset;
-    if (!IMPORTABLE_MODEL.test(asset.name)) {
+    if (!IMPORTABLE_MODEL.test(asset.name) && !ANIMATION.test(asset.name)) {
       this.message.set(tr('info.not_a_model', { name: asset.name }));
       return;
     }
@@ -185,7 +199,7 @@ export class AnimatorClips {
 
   private source(uri: string): string {
     const part = ModelPartUri.parse(uri);
-    if (!part) return uri;
+    if (!part) return this.names.get(uri) ?? uri;
     return `${this.names.get(part.modelUri) ?? part.modelUri.replace(/^asset:\/\//, '')} › #${part.index}`;
   }
 
@@ -194,7 +208,7 @@ export class AnimatorClips {
     if (!projectId) return;
     this.assets.listAssets(projectId).subscribe({
       next: (index) => {
-        const models = index.assets.filter((a) => IMPORTABLE_MODEL.test(a.filename)).map((a) => ({ uri: `asset://${a.id}`, name: a.filename }));
+        const models = index.assets.filter((a) => IMPORTABLE_MODEL.test(a.filename) || ANIMATION.test(a.filename)).map((a) => ({ uri: `asset://${a.id}`, name: a.filename }));
         for (const m of models) this.names.set(m.uri, m.name);
         this.models.set(models);
         this.refresh();

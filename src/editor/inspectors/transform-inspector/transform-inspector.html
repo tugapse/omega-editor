@@ -9,7 +9,7 @@
 
   @if (transform) {
     @for (r of rows; track r.row) {
-      <div class="vector-row">
+      <div class="vector-row" [class.animated]="animated(r.row)">
         <span class="row-label">{{ tr(r.labelKey) }}</span>
         <div class="axes">
           @for (axis of axes; track axis; let a = $index) {

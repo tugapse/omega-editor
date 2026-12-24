@@ -2,16 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 import { OmegaLoggerPanelComponent } from '../problems-panel/problems-panel';
+import { AnimationPanel } from '@editor/animation/panel/animation-panel';
 import { AssetsExplorerComponent } from '@editor/assets/explorer/assets-explorer.component';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.footer_panel');
 
 /**
- * @typedef {'console' | 'assets'} FooterTab
+ * @typedef {'console' | 'assets' | 'animation'} FooterTab
  * @description Defines the possible tabs available in the editor's footer panel.
  */
-type FooterTab = 'console' | 'assets';
+type FooterTab = 'console' | 'assets' | 'animation';
 
 /**
  * The bottom panel component, which displays either the console output or the Asset Explorer,
@@ -21,7 +22,7 @@ type FooterTab = 'console' | 'assets';
 @Component({
   selector: 'editor-footer-panel',
   standalone: true,
-  imports: [OmegaLoggerPanelComponent, AssetsExplorerComponent],
+  imports: [OmegaLoggerPanelComponent, AssetsExplorerComponent, AnimationPanel],
   template: `
     <div class="footer-panel">
       <nav class="tabs" role="tablist">
@@ -31,10 +32,15 @@ type FooterTab = 'console' | 'assets';
         <button role="tab" [class.active]="tab() === 'assets'" [attr.aria-selected]="tab() === 'assets'" (click)="select('assets')">
           <i class="fa-solid fa-folder"></i> {{ tr('label.assets') }}
         </button>
+        <button role="tab" [class.active]="tab() === 'animation'" [attr.aria-selected]="tab() === 'animation'" (click)="select('animation')">
+          <i class="fa-solid fa-person-running"></i> {{ tr('label.animation') }}
+        </button>
       </nav>
       <div class="tab-body">
         @if (tab() === 'assets') {
           <app-assets-explorer [docked]="true"></app-assets-explorer>
+        } @else if (tab() === 'animation') {
+          <editor-animation-panel></editor-animation-panel>
         } @else {
           <editor-problems-panel></editor-problems-panel>
         }
@@ -113,7 +119,7 @@ export class EditorFooterPanelComponent {
 
   /**
    * Selects a new tab for the footer panel, updates the state, and persists the change in settings.
-   * @param {FooterTab} tab The tab to select ('console' or 'assets').
+   * @param {FooterTab} tab The tab to select ('console', 'assets' or 'animation').
    */
   select(tab: FooterTab): void {
     this.state.footerTab.set(tab);

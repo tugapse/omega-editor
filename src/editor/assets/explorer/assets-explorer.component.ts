@@ -1,3 +1,5 @@
+import { AnimationSession } from '@editor/animation/animation-session.service';
+import { AnimationPreviewService } from '@editor/animation/preview/animation-preview.service';
 import { ProjectSettingsWindow } from '@editor/project/project-settings-window/project-settings-window';
 import {
   ChangeDetectionStrategy,
@@ -114,6 +116,8 @@ export class AssetsExplorerComponent implements OnDestroy {
   private editorState = inject(EditorStateService);
   private materialFiles = inject(MaterialFilesService);
   private shaderGraphFiles = inject(ShaderGraphFilesService);
+  private readonly animation = inject(AnimationSession);
+  private readonly animationPreview = inject(AnimationPreviewService);
   private imports = inject(ModelImportService);
   private api = inject(AssetService);
   private scripts = inject(ScriptSettingsService);
@@ -290,6 +294,9 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'shadergraph':
         this.openShaderGraph({ id: entry.id, path: entry.path });
         return;
+      case 'animation':
+        this.openAnimation(entry);
+        return;
       case 'shadernode':
         await this.openShaderNode({ id: entry.id, path: entry.path });
         return;
@@ -314,6 +321,12 @@ export class AssetsExplorerComponent implements OnDestroy {
   openShaderGraph(file: { id: string; path: string }): void {
     const project = this.svc.projectId();
     if (project) ShaderGraphWindow.open(this.windows, project, file);
+  }
+
+  /** Opens a clip in the Animation panel, on an entity of the scene that plays it. */
+  openAnimation(entry: FileEntry): void {
+    if (this.animation.openFile(TextureRefs.uri(entry.id))) this.editorState.footerTab.set('animation');
+    else this.svc.notify(tr('info.animation_not_used', { name: entry.name }));
   }
 
   /** Opens the project's quality profiles: they are made there when it has none. */
@@ -425,7 +438,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     const entity = this.editor.scene?.objects.find((e) => e.uuid === entityId);
     if (!projectId || !entity) return;
     try {
-      const data = Prefabs.fromEntity(entity);
+      const data = this.animationPreview.atRest(() => Prefabs.fromEntity(entity));
       const name = `${entity.name || 'Entity'}.prefab`.replace(/[<>:"|?*\\/]/g, '_');
       const file = new File([JSON.stringify(data)], name, { type: 'application/json' });
       const created = await firstValueFrom(this.api.uploadAsset(projectId, file, `${folder}/`, 'prefab', 'rename'));
@@ -720,6 +733,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'quality': return tr('menu.open_quality_profiles');
       case 'project': return tr('menu.open_project_settings');
       case 'shadergraph': return tr('menu.open_shader_graph');
+      case 'animation': return tr('menu.open_animation');
       case 'shadernode': return tr('menu.open_shader_node');
     }
     if (AssetPlacementService.isPlaceable(entry)) return tr('menu.add_to_scene');

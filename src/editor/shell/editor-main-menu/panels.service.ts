@@ -46,10 +46,18 @@ export class PanelsService {
   }
 
   showConsole(): void {
+    this.showTab('console');
+  }
+
+  showAnimation(): void {
+    this.showTab('animation');
+  }
+
+  private showTab(tab: 'console' | 'animation'): void {
     this.leaveViewportOnly();
     this.settings.settings.workspace.showFooter = true;
-    this.settings.settings.workspace.footerTab = 'console';
-    this.state.footerTab.set('console');
+    this.settings.settings.workspace.footerTab = tab;
+    this.state.footerTab.set(tab);
     this.changed();
   }
 
