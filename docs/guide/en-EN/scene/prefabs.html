@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prefabs · Editor Guide</title>
+  <meta name="description" content="A prefab is an entity saved as a file, with everything inside it. Use one for anything you need many of, such as a tree, an enemy or a lamp. Change the prefab, and every copy of it changes too.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/scene/prefabs.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html" aria-current="page">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Prefabs</h1>
+<p>A prefab is an entity saved as a file, with everything inside it. Use one for anything you need many of, such as a tree, an enemy or a lamp. Change the prefab, and every copy of it changes too.</p>
+<h2 id="get-a-prefab"><a class="anchor" href="#get-a-prefab">Get a prefab</a></h2>
+<p>Every 3D model you import can become one. When you upload a model, keep <b class="ui">Create a prefab for each 3D model</b> ticked. For a model that is already in the project, open its menu in the Asset Explorer and choose <b class="ui">Import as prefab</b>.</p>
+<h2 id="put-copies-in-the-scene"><a class="anchor" href="#put-copies-in-the-scene">Put copies in the scene</a></h2>
+<p>Drag the prefab from the <a href="../content/asset-explorer.html">Asset Explorer</a> to the viewport or to the scene tree. Drag it again for another copy.</p>
+<h2 id="change-every-copy"><a class="anchor" href="#change-every-copy">Change every copy</a></h2>
+<ol>
+<li>In the Asset Explorer, open the menu of the prefab and choose <b class="ui">Open prefab</b>. A bar above the viewport shows that you are editing it.</li>
+<li>Make your changes.</li>
+<li>Choose <b class="ui">Save</b>, or press <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+<li>Choose <b class="ui">Back to scene</b>.</li>
+</ol>
+<h2 id="change-one-copy"><a class="anchor" href="#change-one-copy">Change one copy</a></h2>
+<p>Select it in the scene and change it as you would any other entity. It keeps the difference, and still follows the prefab in everything else. The bar at the top of the inspector shows what you can do next:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Apply to prefab</b></td>
+<td>Writes this copy&#39;s changes into the prefab, for all copies</td>
+</tr>
+<tr>
+<td><b class="ui">Revert</b></td>
+<td>Drops this copy&#39;s changes. It stays where it is</td>
+</tr>
+<tr>
+<td><b class="ui">Unlink</b></td>
+<td>Makes it an ordinary entity that no longer follows the prefab</td>
+</tr>
+</tbody></table>
+<p>The same actions are in the scene tree, in the <b class="ui">Prefab</b> menu of the entity.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>Where a copy is does not count as a change. You can place each one freely.</li>
+<li>When you import a model again, its prefab stays linked to your scenes.</li>
+<li>If you leave a prefab without saving, its changes are lost. The editor asks first.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/physics.html"><small>Previous</small>Physics</a><a class="next" href="../content/asset-explorer.html"><small>Next</small>Files and the Asset Explorer</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#get-a-prefab">Get a prefab</a></li><li><a href="#put-copies-in-the-scene">Put copies in the scene</a></li><li><a href="#change-every-copy">Change every copy</a></li><li><a href="#change-one-copy">Change one copy</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

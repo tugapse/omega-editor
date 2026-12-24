@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materiais e texturas · Guia do editor</title>
+  <meta name="description" content="Um material decide o aspeto de uma superfície: a cor, se é áspera ou brilhante, e as imagens que tem. Está no inspetor, na secção do que desenha a entidade.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/content/materials.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html" aria-current="page">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Materiais e texturas</h1>
+<p>Um material decide o aspeto de uma superfície: a cor, se é áspera ou brilhante, e as imagens que tem. Está no inspetor, na secção do que desenha a entidade.</p>
+<h2 id="change-how-something-looks"><a class="anchor" href="#change-how-something-looks">Mudar o aspeto de uma coisa</a></h2>
+<ol>
+<li>Seleciona a entidade.</li>
+<li>Abre <b class="ui">Material</b> no inspetor.</li>
+<li>Escolhe a <b class="ui">Cor</b>, ou põe uma imagem na textura de cor: carrega no campo para escolher uma, ou arrasta uma do Explorador de Recursos.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Rugosidade</b></td>
+<td>0% é polido, 100% é mate</td>
+</tr>
+<tr>
+<td><b class="ui">Metálico</b></td>
+<td>Dá-lhe o aspeto de metal</td>
+</tr>
+<tr>
+<td><b class="ui">Relevo</b></td>
+<td>A profundidade da textura de relevo</td>
+</tr>
+<tr>
+<td><b class="ui">Luz própria</b></td>
+<td>O que tem luz própria, mesmo no escuro</td>
+</tr>
+<tr>
+<td><b class="ui">Reflexo</b></td>
+<td>Quanto espelha do céu à volta</td>
+</tr>
+<tr>
+<td><b class="ui">Repetições</b></td>
+<td>Quantas vezes as texturas se repetem</td>
+</tr>
+</tbody></table>
+<h2 id="share-a-material"><a class="anchor" href="#share-a-material">Partilhar um material</a></h2>
+<p>Um objeto começa com um material próprio. Para usar o mesmo noutros:</p>
+<ol>
+<li>Escolhe <b class="ui">Guardar como material</b>. Torna-se um ficheiro do projeto.</li>
+<li>Coloca esse ficheiro no campo de material dos outros objetos.</li>
+</ol>
+<p>A partir desse momento, uma alteração aparece em todos eles. Se um tiver de ser diferente, seleciona-o e escolhe <b class="ui">Instanciar</b>. Fica com uma cópia só dele.</p>
+<h2 id="leaves-torn-cloth-and-glass"><a class="anchor" href="#leaves-torn-cloth-and-glass">Folhas, tecido rasgado e vidro</a></h2>
+<p><strong>Buracos com contornos nítidos</strong>, como em folhas, cabelo ou tecido rasgado: usa uma textura com partes transparentes, e aumenta <b class="ui">Recorte</b>. O que fica recortado não esconde nada do que está atrás, nem faz sombra. Para coisas finas, desliga também <b class="ui">Esconder faces</b> em <b class="ui">Desenho</b>, para as ver dos dois lados.</p>
+<p><strong>Coisas transparentes</strong>, como o vidro: baixa <b class="ui">Opacidade</b>. Depois, em <b class="ui">Desenho</b>, muda <b class="ui">Ordem</b> para <b class="ui">Transparente</b>.</p>
+<h2 id="textures-that-look-wrong"><a class="anchor" href="#textures-that-look-wrong">Texturas com mau aspeto</a></h2>
+<p>Abre <b class="ui">Filtro e repetição</b> na textura.</p>
+<ul>
+<li><strong>Pixel art desfocada:</strong> escolhe um <b class="ui">Filtro</b> pixelizado.</li>
+<li><strong>Uma linha na margem, ou uma imagem repetida:</strong> muda <b class="ui">Para lá da margem</b>. <b class="ui">Repete</b> repete o mosaico, e <b class="ui">Estica a margem</b> não o faz.</li>
+</ul>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Para efeitos que as definições normais não dão, como água, escudos ou padrões em movimento, cria um <a href="shader-graph.html">shader graph</a>.</li>
+<li>Guardar a cena também guarda os materiais que alteraste.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../content/asset-explorer.html"><small>Anterior</small>Os ficheiros e o Explorador de Recursos</a><a class="next" href="../content/shader-graph.html"><small>Seguinte</small>Shader graphs</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#change-how-something-looks">Mudar o aspeto de uma coisa</a></li><li><a href="#share-a-material">Partilhar um material</a></li><li><a href="#leaves-torn-cloth-and-glass">Folhas, tecido rasgado e vidro</a></li><li><a href="#textures-that-look-wrong">Texturas com mau aspeto</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

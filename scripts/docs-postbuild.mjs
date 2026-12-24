@@ -41,6 +41,13 @@ function copyGuide() {
   if (!existsSync(GUIDE)) return console.warn(`[docs-postbuild] ${GUIDE} not found, guide skipped`);
   rmSync(join(DOCS, 'guide'), { recursive: true, force: true });
   cpSync(GUIDE, join(DOCS, 'guide'), { recursive: true });
+  // In the editor the icon is the site's; here the guide brings its own.
+  const out = join(DOCS, 'guide');
+  cpSync('src/favicon.svg', join(out, 'favicon.svg'));
+  for (const file of readdirSync(out, { recursive: true }).filter((f) => f.endsWith('.html'))) {
+    const path = join(out, file);
+    writeFileSync(path, readFileSync(path, 'utf8').replace('href="../../../../favicon.svg"', 'href="../../favicon.svg"'));
+  }
   console.log('[docs-postbuild] editor guide copied to docs/guide');
 }
 

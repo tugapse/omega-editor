@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menus and on-screen text · Editor Guide</title>
+  <meta name="description" content="The interface is what the player sees over the game: a score, a life bar, a menu with buttons. You build it in the UI view, on a flat screen of its own.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/two-d/interface.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html" aria-current="page">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Menus and on-screen text</h1>
+<p>The interface is what the player sees over the game: a score, a life bar, a menu with buttons. You build it in the <b class="ui">UI</b> view, on a flat screen of its own.</p>
+<h2 id="start-an-interface"><a class="anchor" href="#start-an-interface">Start an interface</a></h2>
+<ol>
+<li>Open the <b class="ui">UI</b> tab above the viewport.</li>
+<li>Choose <b class="ui">Add a canvas</b>. The canvas is the screen that everything else goes on.</li>
+<li>With the canvas selected, choose <b class="ui">Entity</b> ▸ <b class="ui">Interface</b>, and add a <b class="ui">Text</b>, a <b class="ui">Button</b> or another element.</li>
+<li>Drag it into place, and drag its corners to resize it.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>What it is for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Panel</b></td>
+<td>A box behind other elements</td>
+</tr>
+<tr>
+<td><b class="ui">Text</b> and <b class="ui">Image</b></td>
+<td>Words and pictures</td>
+</tr>
+<tr>
+<td><b class="ui">Button</b></td>
+<td>Something to press</td>
+</tr>
+<tr>
+<td><b class="ui">Toggle</b>, <b class="ui">Slider</b> and <b class="ui">Text field</b></td>
+<td>Options the player sets</td>
+</tr>
+<tr>
+<td><b class="ui">Progress bar</b></td>
+<td>Life, energy or loading</td>
+</tr>
+<tr>
+<td><b class="ui">Layout</b></td>
+<td>Puts what is inside it in a row, a column or a grid</td>
+</tr>
+<tr>
+<td><b class="ui">Scroll list</b></td>
+<td>A list longer than its space</td>
+</tr>
+</tbody></table>
+<h2 id="make-it-fit-every-screen"><a class="anchor" href="#make-it-fit-every-screen">Make it fit every screen</a></h2>
+<ul>
+<li><strong><b class="ui">Anchor</b>:</strong> ties an element to a corner, a side or the centre. A score tied to the top right stays there on any screen.</li>
+<li><strong><b class="ui">Scaling</b>:</strong> on the canvas, <b class="ui">Grows with the screen</b> makes everything grow with the screen.</li>
+<li><strong><b class="ui">Avoids the notch</b>:</strong> keeps away from the notch of a phone.</li>
+</ul>
+<p>Choose another screen in the toolbar, such as <b class="ui">Phone</b>, to check it.</p>
+<h2 id="a-pause-menu"><a class="anchor" href="#a-pause-menu">A pause menu</a></h2>
+<p>On the canvas of the menu, turn on <b class="ui">Takes all the input</b>. While it shows, the game gets neither clicks nor keys, and the menu can be used with the arrows or a gamepad.</p>
+<h2 id="signs-in-the-world"><a class="anchor" href="#signs-in-the-world">Signs in the world</a></h2>
+<p>A <b class="ui">World canvas</b> is an interface on a surface in the scene, such as a control panel. <b class="ui">3D text</b> is for a name over a character: turn on <b class="ui">Faces the camera</b>, and it can always be read.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>A button does nothing until a script on the same entity says what it does. See <a href="../code/scripts.html">Scripts</a>.</li>
+<li>Inside a layout, the order in the scene tree decides the place of each element.</li>
+<li>Upload a font to the project to have the same letters on every device.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../two-d/tilemaps.html"><small>Previous</small>Tilemaps</a><a class="next" href="../code/scripts.html"><small>Next</small>Scripts</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#start-an-interface">Start an interface</a></li><li><a href="#make-it-fit-every-screen">Make it fit every screen</a></li><li><a href="#a-pause-menu">A pause menu</a></li><li><a href="#signs-in-the-world">Signs in the world</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

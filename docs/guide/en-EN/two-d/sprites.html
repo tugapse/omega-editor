@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprites · Editor Guide</title>
+  <meta name="description" content="A sprite is a picture in the scene: a character, a coin, a tree in a 2D game. Drop an image from the Asset Explorer on the viewport, and it becomes a sprite.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/two-d/sprites.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html" aria-current="page">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Sprites</h1>
+<p>A sprite is a picture in the scene: a character, a coin, a tree in a 2D game. Drop an image from the Asset Explorer on the viewport, and it becomes a sprite.</p>
+<p><a class="picture" href="../../images/sprites.webp" target="_blank"><img src="../../images/sprites.webp" alt="A 2D scene, with the settings of the player&amp;#39;s sprite in the inspector" loading="lazy"></a></p>
+<h2 id="use-a-sprite-sheet"><a class="anchor" href="#use-a-sprite-sheet">Use a sprite sheet</a></h2>
+<p>A sheet is one image with many frames, side by side.</p>
+<ol>
+<li>Select the sprite.</li>
+<li>Under <b class="ui">Sprite sheet</b>, set how many <b class="ui">Columns</b> and <b class="ui">Rows</b> it has.</li>
+<li><b class="ui">Frame</b> picks the one that shows. They count from 0, left to right and top to bottom.</li>
+</ol>
+<h3 id="make-it-move"><a class="anchor" href="#make-it-move">Make it move</a></h3>
+<ol>
+<li>Add a sprite animator to the entity.</li>
+<li>Choose <b class="ui">Add clip</b>, and name it, for example &quot;walk&quot;.</li>
+<li>In <b class="ui">Frames</b>, write which ones it plays, such as <code>0-3, 6</code>.</li>
+<li>Set the <b class="ui">Frames per second</b>, and <b class="ui">Loop</b> if it repeats.</li>
+<li><b class="ui">Starts with</b> is the clip that plays when the game starts.</li>
+</ol>
+<h2 id="what-is-in-front"><a class="anchor" href="#what-is-in-front">What is in front</a></h2>
+<p>Sprites are drawn in layers, from back to front, such as sky, ground and characters.</p>
+<ul>
+<li>Make the layers in the <a href="../workspace/settings.html">settings</a>, under <b class="ui">Sorting layers</b>.</li>
+<li>On each sprite, choose its <b class="ui">Sorting layer</b>. Inside a layer, a higher <b class="ui">Order in layer</b> is in front.</li>
+</ul>
+<h2 id="settings-of-a-sprite"><a class="anchor" href="#settings-of-a-sprite">Settings of a sprite</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Tint</b></td>
+<td>Tints the picture</td>
+</tr>
+<tr>
+<td><b class="ui">Pixels per unit</b></td>
+<td>How big it is. More pixels in a unit make it smaller</td>
+</tr>
+<tr>
+<td><b class="ui">Flip X</b> and <b class="ui">Flip Y</b></td>
+<td>Mirror it</td>
+</tr>
+<tr>
+<td><b class="ui">Pixel art</b></td>
+<td>Keeps the pixels sharp</td>
+</tr>
+<tr>
+<td><b class="ui">Lit</b></td>
+<td>2D lights change how it looks</td>
+</tr>
+<tr>
+<td><b class="ui">Casts 2D shadows</b></td>
+<td>It blocks the light of 2D lights</td>
+</tr>
+</tbody></table>
+<h2 id="hills-roads-and-platforms"><a class="anchor" href="#hills-roads-and-platforms">Hills, roads and platforms</a></h2>
+<p>A <b class="ui">Sprite shape</b> fills an outline that you draw. Add it from <b class="ui">Entity</b> ▸ <b class="ui">2D</b>, choose <b class="ui">Edit points</b>, and drag the points in the scene. Press on a side to add a point. Give it a <b class="ui">Fill image</b> and an <b class="ui">Edge image</b>, and turn on <b class="ui">Solid</b> if things should stand on it.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>For a pixel art game, turn on <b class="ui">Pixel art</b> in the project settings before you add sprites. New ones then come out sharp.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../animation/sound.html"><small>Previous</small>Sound and music</a><a class="next" href="../two-d/tilemaps.html"><small>Next</small>Tilemaps</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#use-a-sprite-sheet">Use a sprite sheet</a></li><li><a href="#what-is-in-front">What is in front</a></li><li><a href="#settings-of-a-sprite">Settings of a sprite</a></li><li><a href="#hills-roads-and-platforms">Hills, roads and platforms</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

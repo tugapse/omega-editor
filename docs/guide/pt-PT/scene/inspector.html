@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O inspetor · Guia do editor</title>
+  <meta name="description" content="O inspetor, à direita, mostra as definições da entidade selecionada. O que mudas aparece logo na cena, e Ctrl+Z anula a alteração.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/scene/inspector.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html" aria-current="page">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>O inspetor</h1>
+<p>O inspetor, à direita, mostra as definições da entidade selecionada. O que mudas aparece logo na cena, e <kbd>Ctrl</kbd>+<kbd>Z</kbd> anula a alteração.</p>
+<p><a class="picture" href="../../images/inspector.webp" target="_blank"><img src="../../images/inspector.webp" alt="O inspetor com as definições de uma luz" loading="lazy"></a></p>
+<h2 id="what-every-entity-has"><a class="anchor" href="#what-every-entity-has">O que todas as entidades têm</a></h2>
+<ul>
+<li><strong><b class="ui">Nome</b>:</strong> como tu e os teus scripts a encontram, pelo nome.</li>
+<li><strong><b class="ui">Etiqueta</b>:</strong> uma palavra que várias entidades podem partilhar, como &quot;inimigo&quot;.</li>
+<li><strong><b class="ui">Transformação</b>:</strong> a sua <b class="ui">Posição</b>, <b class="ui">Rotação</b> e <b class="ui">Escala</b>. A rotação é em graus. Dentro de outra entidade, contam-se a partir dela.</li>
+</ul>
+<p>As luzes e câmaras têm as suas próprias definições aqui também. Vê <a href="cameras-and-lights.html">Câmaras e luzes</a>.</p>
+<h2 id="behaviours"><a class="anchor" href="#behaviours">Comportamentos</a></h2>
+<p>Uma entidade não faz nada por si só. Os comportamentos dão-lhe algo para ser ou para fazer: uma forma para desenhar, um corpo para a física, um som ou um script teu.</p>
+<ol>
+<li>Seleciona uma entidade.</li>
+<li>Em <b class="ui">Comportamentos</b>, escolhe o botão para adicionar um.</li>
+<li>Procura-o pelo nome e escolhe-o.</li>
+</ol>
+<p>Cada comportamento tem a sua própria secção. Desliga <b class="ui">Ativo</b> para experimentares a cena sem ele, ou remove-o com <b class="ui">Remover</b>.</p>
+<h2 id="link-to-another-entity"><a class="anchor" href="#link-to-another-entity">Ligar a outra entidade</a></h2>
+<p>Algumas definições pedem uma entidade ou um prefab, por exemplo o que uma câmara deve seguir.</p>
+<ul>
+<li>Escolhe o campo e procura-a, ou</li>
+<li>arrasta-a para lá, a partir da árvore da cena ou do Explorador de Recursos.</li>
+</ul>
+<p>O mesmo acontece com texturas, modelos, materiais e sons.</p>
+<h2 id="more-room-for-the-scene"><a class="anchor" href="#more-room-for-the-scene">Mais espaço para a cena</a></h2>
+<p>Transforma o inspetor numa janela flutuante com <b class="ui">Ver</b> ▸ <b class="ui">Inspetor como janela</b>.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Põe o rato sobre o nome de uma definição para ler o que ela faz.</li>
+<li>Se a entidade for uma cópia de um <a href="prefabs.html">prefab</a>, uma barra no topo diz isso, e quantas coisas tem diferentes.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/viewport.html"><small>Anterior</small>O viewport</a><a class="next" href="../scene/cameras-and-lights.html"><small>Seguinte</small>Câmaras e luzes</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#what-every-entity-has">O que todas as entidades têm</a></li><li><a href="#behaviours">Comportamentos</a></li><li><a href="#link-to-another-entity">Ligar a outra entidade</a></li><li><a href="#more-room-for-the-scene">Mais espaço para a cena</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

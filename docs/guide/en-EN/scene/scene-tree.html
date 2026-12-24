@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The scene tree · Editor Guide</title>
+  <meta name="description" content="The scene tree, on the left, lists every entity in the open scene. Use it to select, name, group and copy them.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/scene/scene-tree.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html" aria-current="page">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>The scene tree</h1>
+<p>The scene tree, on the left, lists every entity in the open scene. Use it to select, name, group and copy them.</p>
+<p><a class="picture" href="../../images/scene-tree.webp" target="_blank"><img src="../../images/scene-tree.webp" alt="The scene tree of a platform game" loading="lazy"></a></p>
+<h2 id="add-an-entity"><a class="anchor" href="#add-an-entity">Add an entity</a></h2>
+<p>Use the add button at the top of the tree, or the <b class="ui">Entity</b> menu. You can also drop a prefab, a 3D model or a sound from the <a href="../content/asset-explorer.html">Asset Explorer</a> on the tree.</p>
+<h2 id="select"><a class="anchor" href="#select">Select</a></h2>
+<ul>
+<li>Click an entity to select it. Its settings appear in the inspector.</li>
+<li>Hold <kbd>Ctrl</kbd> and click to add others, or <kbd>Shift</kbd> and click for all in between.</li>
+<li>With the arrow keys, go up and down, and open or close a group.</li>
+<li><kbd>Ctrl</kbd>+<kbd>F</kbd> searches: the tree then shows only the entities whose name has what you type.</li>
+</ul>
+<h2 id="group-entities"><a class="anchor" href="#group-entities">Group entities</a></h2>
+<p>An entity can be inside another. When you move, turn or scale the outer one, everything inside goes with it.</p>
+<ol>
+<li>Add an <b class="ui">Empty Object</b>, and name it.</li>
+<li>Drag the other entities onto it.</li>
+</ol>
+<p>To take an entity out again, open its menu and choose <b class="ui">Move to the top of the scene</b>.</p>
+<h2 id="the-menu-of-an-entity"><a class="anchor" href="#the-menu-of-an-entity">The menu of an entity</a></h2>
+<p>Right-click an entity to open it.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Add behaviour</b></td>
+<td>Gives the entity something to do, such as physics, a sound or your script</td>
+</tr>
+<tr>
+<td><b class="ui">Create child...</b></td>
+<td>Adds a new entity inside this one</td>
+</tr>
+<tr>
+<td><b class="ui">Create empty child</b></td>
+<td>Adds an empty one inside, to group others</td>
+</tr>
+<tr>
+<td><b class="ui">Duplicate</b></td>
+<td>Makes a copy beside it</td>
+</tr>
+<tr>
+<td><b class="ui">Paste as child</b></td>
+<td>Pastes what you copied inside this one</td>
+</tr>
+<tr>
+<td><b class="ui">Prefab</b></td>
+<td>What you can do with a copy of a <a href="prefabs.html">prefab</a></td>
+</tr>
+<tr>
+<td><b class="ui">Camera</b></td>
+<td>For cameras: <b class="ui">Align with view</b> puts it where you are looking from</td>
+</tr>
+</tbody></table>
+<h2 id="the-scene-s-own-settings"><a class="anchor" href="#the-scene-s-own-settings">The scene&#39;s own settings</a></h2>
+<p>The title at the top of the tree is the scene itself. Choose it to see its settings in the inspector: the background, the fog, its own gravity, and help for scenes with thousands of entities.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>A mark beside the scene&#39;s title says that there are changes to save. <kbd>Ctrl</kbd>+<kbd>S</kbd> saves them.</li>
+<li>Delete, cut and move can all be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../workspace/settings.html"><small>Previous</small>Settings</a><a class="next" href="../scene/viewport.html"><small>Next</small>The viewport</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#add-an-entity">Add an entity</a></li><li><a href="#select">Select</a></li><li><a href="#group-entities">Group entities</a></li><li><a href="#the-menu-of-an-entity">The menu of an entity</a></li><li><a href="#the-scene-s-own-settings">The scene's own settings</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

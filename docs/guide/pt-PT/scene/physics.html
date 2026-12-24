@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Física · Guia do editor</title>
+  <meta name="description" content="Com a física, as coisas caem, colidem e empurram-se mutuamente. Uma entidade precisa de dois comportamentos: um colisor, que é a sua forma, e um corpo rígido, que a faz mexer-se.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/scene/physics.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html" aria-current="page">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Física</h1>
+<p>Com a física, as coisas caem, colidem e empurram-se mutuamente. Uma entidade precisa de dois comportamentos: um colisor, que é a sua forma, e um corpo rígido, que a faz mexer-se.</p>
+<h2 id="make-something-fall"><a class="anchor" href="#make-something-fall">Fazer uma coisa cair</a></h2>
+<ol>
+<li>Escolhe a entidade e adiciona um corpo rígido no inspetor.</li>
+<li>Se disser que o corpo não tem colisor, escolhe <b class="ui">+ Colisor</b>.</li>
+<li>Em <b class="ui">Forma</b>, escolhe a forma simples mais parecida. <b class="ui">Ajustar à malha</b> dá-lhe o tamanho do modelo.</li>
+<li>Dá também um colisor ao chão, sem corpo rígido. Assim fica parado, e as coisas pousam nele.</li>
+<li>Joga a cena.</li>
+</ol>
+<p>A forma é desenhada em verde no viewport.</p>
+<h2 id="kinds-of-body"><a class="anchor" href="#kinds-of-body">Tipos de corpo</a></h2>
+<table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Dinâmico</b></td>
+<td>Cai, colide e é empurrado. Para caixas, bolas e personagens</td>
+</tr>
+<tr>
+<td><b class="ui">Cinemático</b></td>
+<td>É movido por um script ou uma animação, e empurra outros. Para elevadores e portas</td>
+</tr>
+<tr>
+<td><b class="ui">Fixo</b></td>
+<td>Nunca se move. Para chãos e paredes</td>
+</tr>
+</tbody></table>
+<h2 id="settings-you-will-use"><a class="anchor" href="#settings-you-will-use">Definições que vais usar</a></h2>
+<table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Fricção</b></td>
+<td>Quanto agarra. 0 desliza como gelo</td>
+</tr>
+<tr>
+<td><b class="ui">Elasticidade</b></td>
+<td>Quanto ressalta</td>
+</tr>
+<tr>
+<td><b class="ui">Amortecimento</b></td>
+<td>Trava-o, como um ar espesso</td>
+</tr>
+<tr>
+<td><b class="ui">Bloquear rotação</b></td>
+<td>Impede-o de rodar num eixo. Marca X e Z para manter uma personagem de pé</td>
+</tr>
+<tr>
+<td><b class="ui">Gravidade ×</b></td>
+<td>Mais ou menos gravidade apenas para este corpo</td>
+</tr>
+<tr>
+<td><b class="ui">Sensor</b></td>
+<td>Dá pelo que entra nele, mas não o trava. Para pontos de controlo e moedas</td>
+</tr>
+<tr>
+<td><b class="ui">Eventos de contacto</b></td>
+<td>Avisa os scripts quando algo toca nele</td>
+</tr>
+</tbody></table>
+<h2 id="gravity"><a class="anchor" href="#gravity">Gravidade</a></h2>
+<p>A gravidade de todo o projeto está nas <a href="../workspace/settings.html">definições</a>, em <b class="ui">Física</b>. Um jogo visto de cima precisa de 0. Uma cena pode ter a sua própria gravidade, para um nível na Lua: vê <a href="../workspace/settings.html#a-scene-with-its-own-gravity">Uma cena com a sua própria gravidade</a>.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>A física só corre enquanto jogas.</li>
+<li>Se um objeto rápido atravessar paredes, ativa <b class="ui">CCD</b> no seu corpo.</li>
+<li>Prefere formas simples. Umas quantas caixas funcionam melhor do que uma forma complexa.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/sky-and-water.html"><small>Anterior</small>Céu, hora do dia e água</a><a class="next" href="../scene/prefabs.html"><small>Seguinte</small>Prefabs</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#make-something-fall">Fazer uma coisa cair</a></li><li><a href="#kinds-of-body">Tipos de corpo</a></li><li><a href="#settings-you-will-use">Definições que vais usar</a></li><li><a href="#gravity">Gravidade</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>
