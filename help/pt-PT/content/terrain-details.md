@@ -1,0 +1,42 @@
+# Relva, árvores e rochas tuas
+
+Os detalhes do terreno são as plantas e as pedras que um terreno espalha pelo chão. Podes criar os teus no {{editor.prop_creator.label.prop_creator}}, que faz crescer árvores, relva e rochas a partir de algumas definições, ou os vai buscar a modelos 3D.
+
+## Criar um
+
+1. No Explorador de Recursos, escolhe {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.prop}}, e escolhe uma árvore, relva, uma pedra ou uma rocha.
+2. O {{editor.prop_creator.label.prop_creator}} abre no lugar da cena. Arrasta para rodar a pré-visualização, e usa a roda do rato para aproximar.
+3. Muda a forma e as cores.
+4. Prime <kbd>Ctrl</kbd>+<kbd>S</kbd> para guardar.
+5. Escolhe {{editor.prop_creator.button.back}} para voltar à cena.
+
+## O que podes mudar
+
+| Opção | O que faz |
+| --- | --- |
+| {{editor.prop_creator.label.generator}} | Uma forma gerada, ou modelos 3D do projeto |
+| {{editor.prop_creator.title.variants}} | Quantas formas diferentes tem, para que não pareçam todas iguais |
+| {{editor.prop_creator.label.seed}} | Outro número dá outra forma |
+| {{editor.prop_creator.title.lod}} | Formas mais simples ao longe, para o jogo ser rápido |
+| {{editor.prop_creator.title.collision}} | Se as coisas chocam com ele |
+
+### Árvores
+
+Uma árvore é construída passo a passo. Começa com um {{editor.prop_creator.label.node_trunk}}. Os ramos de {{editor.prop_creator.button.add_branches}} crescem no tronco, outros crescem desses, e {{editor.prop_creator.button.add_leaves}} é o último passo. Começa por um tipo pronto, como {{editor.prop_creator.label.tree_preset_broadleaf}} ou {{editor.prop_creator.label.tree_preset_conifer}}, e muda-o.
+
+### Relva
+
+Começa por um tipo como {{editor.prop_creator.label.preset_meadow}} ou {{editor.prop_creator.label.preset_dry}}. Depois, define o número de {{editor.prop_creator.label.blades}}, a {{editor.prop_creator.label.lean}}, e as cores.
+
+## Pôr no terreno
+
+1. Seleciona o terreno, e abre a aba {{editor.inspectors.terrain_inspector.button.plants}} do inspetor.
+2. Na secção de árvores, relva ou pedras, escolhe o botão {{editor.inspectors.terrain_inspector.button.add_prop}}.
+3. Escolhe o teu. {{editor.inspectors.terrain_inspector.label.prop_weight}} define com que frequência aparece ao lado dos outros.
+
+Também podes limitá-lo a certas inclinações, alturas e camadas.
+
+## Bom saber
+
+- Assim que uma secção tem detalhes teus, eles substituem o aspeto de origem. Desmarca-os todos para o teres de volta.
+- A relva e as pedras pequenas são desenhadas aos milhares. Usa formas simples.

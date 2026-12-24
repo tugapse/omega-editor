@@ -19,11 +19,11 @@ export class GameMenu {
     const scene = this.editor.scene;
     return [
       {
-        id: 'play', label: tr(isPaused ? 'menu.resume' : 'menu.play'), icon: 'fa-play',
+        id: 'play', label: tr(isPaused ? 'menu.resume' : 'menu.play'), icon: 'fa-play', shortcut: 'Ctrl+P',
         disabled: !scene || (playing && !isPaused), run: () => this.editor.requestScenePlay(scene),
       },
-      { id: 'pause', label: tr('menu.pause'), icon: 'fa-pause', disabled: !playing || isPaused, run: () => this.editor.requestScenePause(scene) },
-      { id: 'stop', label: tr('menu.stop'), icon: 'fa-stop', disabled: !playing, run: () => this.editor.requestSceneStop(scene) },
+      { id: 'pause', label: tr('menu.pause'), icon: 'fa-pause', shortcut: 'Ctrl+P', disabled: !playing || isPaused, run: () => this.editor.requestScenePause(scene) },
+      { id: 'stop', label: tr('menu.stop'), icon: 'fa-stop', shortcut: 'Ctrl+O', disabled: !playing, run: () => this.editor.requestSceneStop(scene) },
       { id: 'mute', label: tr('menu.mute'), separatorBefore: true, checked: this.editor.gameMuted(), run: () => this.editor.setGameMuted(!this.editor.gameMuted()) },
       { id: 'build', label: tr('menu.build_game'), icon: 'fa-rocket', separatorBefore: true, run: () => this.builds.open() },
     ];

@@ -43,19 +43,21 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 ## ✨ Key Features
 
 * **Entity-Component-System (ECS) and live inspection:** granular control over entities through a modular behaviour system. The editor lets you inspect and change entities, their components and raw engine code in real time.
-* **WebGL2 rendering:** a forward pipeline with an off-screen scene target, HDR and tone mapping, a post-effect stack, custom shaders and materials, ambient/directional/point/spot lights and real-time shadows for directional, spot and point lights (one shadow atlas).
-* **Custom user logic and scripting:** user TypeScript is edited in Monaco, compiled in the browser and run live in the engine. The day/night cycle in the screenshots (with configurable moon phases and shadow transitions) is one example of a custom behaviour.
-* **Editor tooling:**
-  * Interactive 3D transform gizmos (translate, rotate, scale).
-  * Real-time performance profiling (FPS, Update, Render and Idle ms).
-  * Projects created from templates: **Empty** or **Sample** (a scene with lights, primitives and textures). User files live in the project, never in the editor.
-  * Menu bar (File, Edit, Entity, View, Game, Window, Help) with keyboard access (F10) and the shortcuts listed under Help.
-  * Scene tree with an add menu (empty object, cube, sphere, plane, quad, cylinder, torus) and drag-and-drop parenting and ordering.
-  * Inspector docked on the right, with Unity-style texture slots (pick from the project or drop from the Asset Explorer; empty slots show magenta).
-  * Integrated asset and project management.
-  * **3D sound**: audio files on entities, with distances, filters and previews (see [Sound](#-sound)).
-  * **Build game**: exports a project as a web game that plays without the editor (see [Building a game](#-building-a-game)).
-  * UI theming (e.g. "Autumn Rust" and "Default").
+* **WebGL2 rendering:** a forward pipeline with HDR and tone mapping, post effects, lit and unlit materials, ambient/directional/point/spot lights with real-time shadows, skies with clouds and a day cycle, water, and reflections of the sky, of rooms and of the screen.
+* **3D and 2D:** terrains with biomes, caves, grass and trees; FBX and COLLADA models; sprites, sprite animation, tile maps and filled shapes; Rapier physics for both.
+* **Scripts:** TypeScript edited in Monaco, with completion and errors as you type, compiled in the browser and run live in the engine. A script's public fields show in the inspector.
+* **Animation:** clips made of keys for anything on an entity, poses for characters with bones, and controllers with states and transitions.
+* **Game interfaces:** screens, menus and panels in the world, laid out in a view of their own.
+* **Shader graphs, prefabs and materials** as files of the project, shared by every scene.
+* **Sound:** audio files on entities, with distance and filters, and a mixer to make sounds and music (see [Sound](#-sound)).
+* **Build game:** exports a project as a web game that plays without the editor (see [Building a game](#-building-a-game)).
+* **The editor itself:**
+  * Gizmos, a scene tree, an inspector and an Asset Explorer; undo for all of it.
+  * Windows that dock, minimise, or move to a window of the browser's own.
+  * An [editor guide](#-documentation) with pictures, opened with F1 on the page about what is under the pointer.
+  * Draws, triangles and frame times while you work, and quality settings for desktop and mobile.
+  * English and Portuguese, and seven themes, one of them light.
+  * AI assistants that speak MCP can read and change a project, when you let them.
 
 ---
 
@@ -63,9 +65,10 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 
 | | Link |
 | :--- | :--- |
+| **Editor guide** | How to use the editor, page by page: in the editor itself (**Help ▸ Editor Guide**, or F1 over anything). Its pages are in [`help/`](help/en-EN) |
 | **🧠 Knowledge Viewer** | [tugapse.github.io/omega-editor/knowledge](https://tugapse.github.io/omega-editor/knowledge/): the editor's code as an explorable 3D graph (folders, files and how they depend on each other) |
 | **Editor API reference** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): TypeDoc pages for the editor's classes, services and functions |
-| **Engine docs** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): the `omega-game-engine` API the editor is built on |
+| **Engine docs** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): the `omega-game-engine` API the editor is built on, with a guide and examples. Also in the editor: **Help ▸ Engine Documentation** |
 
 <p align="center">
   <a href="https://tugapse.github.io/omega-editor/knowledge/" target="_blank">
@@ -155,9 +158,9 @@ if (muffle) muffle.enabled = true;                      // behind a wall
 Sound.setVolume('music', 0.4);
 ```
 
-**View > Windows > Project Sound** sets the volumes the game starts with and how many sounds are heard at once, for Play and for the exported game. It also lists the project's own filter presets, saved from the inspector. They are kept in `Build/sound.json`.
+**Edit ▸ Settings ▸ Project sound** sets the volumes the game starts with and how many sounds are heard at once, for Play and for the exported game. It also lists the project's own filter presets, saved from the inspector. They are kept in `Build/sound.json`.
 
-Browsers play nothing before the first click: sounds that repeat wait for it, and the others are skipped. The engine's README shows how to write your own filter; registered in `main.ts`, it appears in the inspector's list.
+Browsers play nothing before the first click: sounds that repeat wait for it, and the others are skipped. The [engine's guide](https://tugapse.github.io/omega-game-engine/documents/Sound_and_music.html) shows how to write your own filter; registered in `main.ts`, it appears in the inspector's list.
 
 ---
 
@@ -201,12 +204,6 @@ All routes are on the API, under `/api` on the editor's origin. All except auth 
 
 ---
 
-## ⚠️ Known issues
-
-The full, current list is in the bugs sheet (see `BUGS.md`).
-
----
-
 ## 🛠 Development commands (editor)
 
 | Command | What it does |
@@ -218,8 +215,10 @@ The full, current list is in the bugs sheet (see `BUGS.md`).
 | `npm run watch` | Development build in watch mode |
 | `npm test` | Unit tests (Karma + Jasmine) |
 | `npm run check-templates` | Checks the project templates of `../omega-api`: files, types, scripts and tests |
+| `npm run build-help` | The editor guide, from `help/` into `build/help` (part of `start` and `build`) |
+| `node scripts/help-draft.mjs` | Has the AI server draft pages of the guide, or compare them with the code (`status` lists those whose code changed) |
+| `node scripts/help-translate.mjs` | Has the AI server translate the pages that are new or changed (`--check` lists them) |
+| `node scripts/help-images.mjs` | Takes the guide's pictures in the running editor |
 | `npm run build-docs` | TypeDoc API docs into `docs/` (published at [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/), with the Knowledge viewer at [/knowledge/](https://tugapse.github.io/omega-editor/knowledge/)) |
-
-`AgentDocs/` holds per-file architecture notes, written for AI agents and newcomers.
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) 20.1.3. Run `ng generate component <name>` to scaffold (also `directive`, `pipe`, `service`, `class`, `guard`, `interface`, `enum`, `module`). See the [Angular CLI reference](https://angular.dev/tools/cli).

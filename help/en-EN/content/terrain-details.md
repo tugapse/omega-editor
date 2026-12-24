@@ -1,0 +1,42 @@
+# Grass, trees and rocks of your own
+
+Terrain details are the plants and stones that a terrain spreads over the ground. You can make your own in the {{editor.prop_creator.label.prop_creator}}, which grows trees, grass and rocks from a few settings, or takes them from 3D models.
+
+## Make one
+
+1. In the Asset Explorer, choose {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.prop}}, and pick a tree, grass, a stone or a rock.
+2. The {{editor.prop_creator.label.prop_creator}} opens in place of the scene. Drag to turn the preview, and use the wheel to zoom.
+3. Change the shape and the colours.
+4. Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save it.
+5. Choose {{editor.prop_creator.button.back}} to return to the scene.
+
+## What you can change
+
+| Option | What it does |
+| --- | --- |
+| {{editor.prop_creator.label.generator}} | A generated shape, or 3D models of the project |
+| {{editor.prop_creator.title.variants}} | How many different shapes it has, so they do not all look alike |
+| {{editor.prop_creator.label.seed}} | Another number gives another shape |
+| {{editor.prop_creator.title.lod}} | Simpler shapes for far away, so the game stays fast |
+| {{editor.prop_creator.title.collision}} | Whether things bump into it |
+
+### Trees
+
+A tree is built step by step. It starts with a {{editor.prop_creator.label.node_trunk}}. {{editor.prop_creator.button.add_branches}} grow on the trunk, more branches grow on those, and {{editor.prop_creator.button.add_leaves}} come last. Start from a ready-made kind, such as {{editor.prop_creator.label.tree_preset_broadleaf}} or {{editor.prop_creator.label.tree_preset_conifer}}, and change it.
+
+### Grass
+
+Start from a kind such as {{editor.prop_creator.label.preset_meadow}} or {{editor.prop_creator.label.preset_dry}}. Then set the number of {{editor.prop_creator.label.blades}}, how much they {{editor.prop_creator.label.lean}}, and their colours.
+
+## Put it on the terrain
+
+1. Select the terrain, and open the {{editor.inspectors.terrain_inspector.button.plants}} tab.
+2. In the section for trees, grass or stones, choose the button to add a {{editor.inspectors.terrain_inspector.button.add_prop}}.
+3. Pick yours. {{editor.inspectors.terrain_inspector.label.prop_weight}} sets how often it appears beside the others.
+
+You can also limit it to some slopes, heights and layers.
+
+## Good to know
+
+- Once a section has details of yours, they take the place of the built-in look. Untick them all to have it back.
+- Grass and small stones are drawn by the thousand. Keep their shapes simple.

@@ -18,6 +18,11 @@
   }
 </div>
 @if (shown; as id) {
+  @if (helpPage(id); as page) {
+    <button type="button" class="tool" [title]="tr('title.help')" (click)="guide.open(page)">
+      <app-icon iconName="fa-circle-question"></app-icon>
+    </button>
+  }
   <button type="button" class="tool" [title]="tr('title.pop_out')" (click)="popOut.open(id)">
     <app-icon iconName="fa-arrow-up-right-from-square"></app-icon>
   </button>

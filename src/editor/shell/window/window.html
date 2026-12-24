@@ -19,6 +19,9 @@
     <app-icon [iconName]="win().iconName"></app-icon>
     <span class="title">{{ win().title }}</span>
 
+    @if (helpPage(); as page) {
+      <app-icon class="click-icon" iconName="fa-circle-question" [title]="tr('title.help')" (click)="guide.open(page)"></app-icon>
+    }
     <app-icon
       class="click-icon"
       iconName="fa-table-columns"
