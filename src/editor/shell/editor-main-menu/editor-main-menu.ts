@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { EditorShortcutsService } from '@editor/shell/shortcuts-window/editor-shortcuts.service';
+import { PlayShortcutsService } from '@editor/shell/shortcuts-window/play-shortcuts.service';
 import { scoped } from '../../../i18n/i18n';
 import { BarMenu, MenuBar } from '../menu-bar/menu-bar';
 import { EditMenu } from './menus/edit-menu';
@@ -21,6 +22,7 @@ const tr = scoped('editor.editor_main_menu');
 })
 export class EditorMainMenu implements OnInit, OnDestroy {
   private readonly shortcuts = inject(EditorShortcutsService);
+  private readonly playShortcuts = inject(PlayShortcutsService);
   protected readonly label = tr('label.menu_bar');
 
   readonly menus: BarMenu[] = [
@@ -35,10 +37,12 @@ export class EditorMainMenu implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.shortcuts.start();
+    this.playShortcuts.start();
   }
 
   ngOnDestroy(): void {
     this.shortcuts.stop();
+    this.playShortcuts.stop();
   }
 
   private static menu(id: string, label: string, source: Pick<BarMenu, 'items'>): BarMenu {

@@ -3,6 +3,8 @@ import { MovableDirective } from '@editor/shared/directives/moveable.directive';
 import { dockMenu } from '@editor/shell/docking/dock-zone-labels';
 import { DockDragService } from '@editor/shell/docking/dock-drag.service';
 import { PopOutService } from '@editor/shell/pop-out/pop-out.service';
+import { EditorGuide } from '@editor/help/editor-guide.service';
+import { helpPageOf } from '@editor/help/help-topics';
 import { PopupMenu } from '@editor/shell/popup-menu/popup-menu';
 import { Icon } from 'src/app/components/icon/icon';
 import { scoped } from '../../../i18n/i18n';
@@ -34,10 +36,13 @@ export class AssetExplorerWindow {
   private readonly drag = inject(DockDragService);
   protected readonly contents = inject(WindowContents);
   protected readonly popOut = inject(PopOutService);
+  protected readonly guide = inject(EditorGuide);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly frame = viewChild.required<ElementRef<HTMLElement>>('frame');
 
   protected readonly maximized = computed(() => !!this.win().isMaximized);
+  /** The guide's page about what it shows. */
+  protected readonly helpPage = computed(() => helpPageOf(this.win().component));
   /** Where the menu with the places to dock in is open. */
   protected readonly dockMenuAt = signal<{ x: number; y: number } | null>(null);
   protected readonly dockItems = computed(() => dockMenu((zone) => {

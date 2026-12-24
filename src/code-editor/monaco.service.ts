@@ -1,6 +1,7 @@
 import { Injectable, inject, NgZone } from '@angular/core';
 import { scoped } from '../i18n/i18n';
 import { AppUrl } from 'src/app/app-url';
+import { CODE_THEME, codeEditorTheme } from './code-editor-theme';
 import { registerInspectorAttributeSnippets } from './inspector-attribute-snippets';
 
 const tr = scoped('code_editor.monaco');
@@ -25,6 +26,8 @@ export class MonacoService {
   /** A revalidation of every script is already queued. */
   private revalidateQueued = false;
   private glslRegistered = false;
+  /** Watches the page's theme class, once there is a code editor. */
+  private themeWatcher?: MutationObserver;
   /** Script models held by script windows, with how many hold each: the code workspace leaves those alone. */
   private retained = new Map<string, number>();
 
@@ -318,54 +321,11 @@ export class MonacoService {
     // Every script in the worker, not only the one being checked: imports between scripts resolve.
     monaco.languages.typescript.typescriptDefaults.setEagerModelSync(true);
 
-    const computedStyle = window.getComputedStyle(container);
-    const background =
-      computedStyle.getPropertyValue('--global-background-color').trim() ||
-      '#0f111a';
-    const foreground =
-      computedStyle.getPropertyValue('--editor-panel-color').trim() ||
-      '#a6accd';
-    const accent =
-      computedStyle.getPropertyValue('--editor-panel-H-color').trim() ||
-      '#82aaff';
-    const selection =
-      computedStyle
-        .getPropertyValue('--editor-icon-button-hover-background')
-        .trim() || '#292d39';
-
-    monaco.editor.defineTheme('omega-dynamic-theme', {
-      base: 'vs-dark',
-      inherit: true,
-      rules: [
-        { token: '', foreground: foreground.replace('#', '') },
-        {
-          token: 'keyword',
-          foreground: accent.replace('#', ''),
-          fontStyle: 'bold',
-        },
-        { token: 'identifier', foreground: foreground.replace('#', '') },
-        {
-          token: 'preprocessor.omega',
-          foreground: accent.replace('#', ''),
-          fontStyle: 'bold',
-        },
-      ],
-      colors: {
-        'editor.background': background,
-        'editor.foreground': foreground,
-        'editor.lineHighlightBackground': '#22242d',
-        'editorLineNumber.foreground': '#4e5579',
-        'editorLineNumber.activeForeground': accent,
-        'editor.selectionBackground': selection,
-        'editor.inactiveSelectionBackground': selection,
-        'scrollbarSlider.background': '#292d39',
-        'scrollbarSlider.hoverBackground': '#717cb4',
-        'scrollbarSlider.activeBackground': accent,
-      },
-    });
+    this.applyTheme(monaco);
+    this.followTheme(monaco);
 
     const editor = monaco.editor.create(container, {
-      theme: 'omega-dynamic-theme',
+      theme: CODE_THEME,
       automaticLayout: true,
       minimap: { enabled: options.minimap },
       fontSize: 14,
@@ -397,6 +357,19 @@ export class MonacoService {
     editor.onDidDispose(() => markers.dispose());
 
     return editor;
+  }
+
+  /** Gives Monaco the colours of the editor's theme, as they are now. */
+  private applyTheme(monaco: any): void {
+    const style = window.getComputedStyle(document.body);
+    monaco.editor.defineTheme(CODE_THEME, codeEditorTheme((variable) => style.getPropertyValue(variable)));
+  }
+
+  /** Keeps the open code editors in the theme chosen for the editor. */
+  private followTheme(monaco: any): void {
+    if (this.themeWatcher) return;
+    this.themeWatcher = new MutationObserver(() => this.applyTheme(monaco));
+    this.themeWatcher.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   }
 
   /**

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnDestroy } from '@angular/core';
 import { Icon } from 'src/app/components/icon/icon';
 import { scoped } from '../../../i18n/i18n';
+import { EditorGuide } from '@editor/help/editor-guide.service';
+import { helpPageOf } from '@editor/help/help-topics';
 import { PopOutService } from '../pop-out/pop-out.service';
 import { WindowConfig } from '../window/window.interface';
 import { WindowContents } from '../window/window-contents.service';
@@ -36,11 +38,18 @@ export class DockTabs implements OnDestroy {
   protected readonly windows = inject(WindowService);
   protected readonly contents = inject(WindowContents);
   protected readonly popOut = inject(PopOutService);
+  protected readonly guide = inject(EditorGuide);
   private readonly drag = inject(DockDragService);
   private stopDrag: (() => void) | null = null;
 
   protected get shown(): string | null {
     return this.dock.shownIn(this.zone(), !!this.panel());
+  }
+
+  /** The guide's page about a docked window. */
+  protected helpPage(id: string): string | undefined {
+    const win = this.windows.find(id);
+    return win && helpPageOf(win.component);
   }
 
   protected press(event: MouseEvent, win: WindowConfig): void {

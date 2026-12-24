@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, inject, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
+import { AfterViewInit, Component, DestroyRef, inject, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
 
 import { EditorService } from "@editor/core/editor.service";
 
@@ -10,6 +10,7 @@ import {
 } from "omega-game-engine";
 import { ConfirmationModalComponent } from "./components/confirmation-modal/confirmation-modal.component";
 import { LoadingOverlayComponent } from "./components/loading/loading.component";
+import { HelpKey } from "@editor/help/help-key.service";
 import { LoadingService } from "./services/loading.service";
 import { OmegaCoreBridgeService } from "./services/omega-core-bridge.service";
 
@@ -48,6 +49,7 @@ export class App implements OnDestroy, AfterViewInit {
     private omegaCoreBridge: OmegaCoreBridgeService,
   ) {
     this.omegaCoreBridge.runTestCalculation();
+    inject(DestroyRef).onDestroy(inject(HelpKey).listen());
 
     this.editorService.onSceneLoaded.subscribe(
       this.onEditorLoadScene.bind(this),

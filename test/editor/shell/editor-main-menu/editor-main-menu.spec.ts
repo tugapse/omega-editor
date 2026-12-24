@@ -30,8 +30,8 @@ describe('EditorMainMenu', () => {
     }
   });
 
-  it('keeps Help to the engine, and the shortcuts in Edit', () => {
-    expect(menu.menus.find((m) => m.id === 'help')!.items().map((i) => i.id)).toEqual(['engine-docs', 'knowledge', 'engine-version']);
+  it('has the guide and the engine in Help, and the shortcuts in Edit', () => {
+    expect(menu.menus.find((m) => m.id === 'help')!.items().map((i) => i.id)).toEqual(['guide', 'engine-docs', 'knowledge', 'engine-version']);
     expect(item('edit', 'shortcuts').label).toBe('Keyboard Shortcuts');
     expect(item('help', 'engine-version').label).toContain(VERSIONS.engine);
     expect(VERSIONS.editor).toMatch(/^\d+\.\d+\.\d+/);
