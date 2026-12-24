@@ -2,6 +2,8 @@
 
 The code editor has all the scripts of the project, with suggestions as you type and errors marked in place. You can use it full screen, or beside the scene to see your changes at once.
 
+![A script open in the code editor](code-editor.webp)
+
 ## Ways to open it
 
 | Way | Good for |

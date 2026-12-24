@@ -2,6 +2,8 @@
 
 One window has all the settings: those of your editor, those of the project, and the quality of the picture. Open it with {{editor.editor_main_menu.menu.edit}} ▸ {{editor.editor_main_menu.menu.settings}}. The project's settings are also on the project's page, before you open the editor.
 
+![The settings window on the page of a 2D project](settings.webp)
+
 ## Which settings go where
 
 | Page | Who it changes things for |

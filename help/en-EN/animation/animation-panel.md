@@ -2,6 +2,8 @@
 
 In the animation panel you move, turn and change things over time: a door that opens, a platform that goes up and down, a light that flickers. You set how things are at some moments, called keys, and the editor fills in what is between them.
 
+![The animation panel under the scene, with the keys of a golfer](animation.webp)
+
 ## Animate something
 
 1. Select the entity in the scene.

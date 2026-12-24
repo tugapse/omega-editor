@@ -2,6 +2,8 @@
 
 A project holds everything one game is made of: its scenes, models, pictures, sounds and scripts. You make one from the projects page, which is the first thing you see after you log in.
 
+![The window for a new project, with a name, a kind of game and the examples to start from](new-project.webp)
+
 ## Make a new project
 
 1. On the projects page, choose {{app.home.projects_page.button.new_project}}.

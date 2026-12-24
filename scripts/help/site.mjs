@@ -20,8 +20,11 @@ export function buildSite() {
   files.set('help.js', js);
 
   let count = 0;
+  /** The source language's anchors, by page: it is read first. */
+  const anchors = new Map();
   for (const language of languages) {
-    const { groups, pages } = readLanguage(language, problems);
+    const { groups, pages } = readLanguage(language, problems, anchors);
+    if (language === SOURCE_LANGUAGE) for (const page of pages) anchors.set(page.id, page.headings.map((h) => h.anchor));
     count = pages.length;
     const search = JSON.stringify(pages.flatMap((page) => page.sections.map((s) => ({ page: page.id, title: page.title, ...s }))));
     const stamp = createHash('sha256').update(css).update(js).update(search).digest('hex').slice(0, 10);
@@ -38,7 +41,7 @@ export function buildSite() {
   return { files, problems, count };
 }
 
-function readLanguage(language, problems) {
+function readLanguage(language, problems, anchors) {
   const texts = new EditorTexts(language);
   const groups = readGroups().map((group) => {
     const title = texts.get(`help.group.${group.id.replace('-', '_')}`);
@@ -52,7 +55,7 @@ function readLanguage(language, problems) {
       if (language === SOURCE_LANGUAGE) problems.push(`${id}: there is no help/${SOURCE_LANGUAGE}/${id}.md`);
       return [];
     }
-    const page = renderMarkdown(texts.fill(markdown, `${language}/${id}`, uiName));
+    const page = renderMarkdown(texts.fill(markdown, `${language}/${id}`, uiName), translated ? anchors.get(id) : undefined);
     if (!page.title) problems.push(`${language}/${id}: no title (# …)`);
     return [{ ...page, id, translated }];
   }

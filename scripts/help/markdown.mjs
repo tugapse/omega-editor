@@ -22,10 +22,11 @@ function anchorOf(text, taken) {
 
 /**
  * @param {string} markdown
+ * @param {string[]} [anchors] The headings' anchors, in order: a translation keeps the original's, so links reach every language.
  * @returns {{ html: string, title: string, summary: string, headings: {level: number, text: string, anchor: string}[],
  *   links: string[], images: string[], sections: {heading: string, anchor: string, text: string}[] }}
  */
-export function renderMarkdown(markdown) {
+export function renderMarkdown(markdown, anchors = []) {
   const taken = new Set();
   const page = { title: '', summary: '', headings: [], links: [], images: [], sections: [] };
   const marked = new Marked({
@@ -38,7 +39,7 @@ export function renderMarkdown(markdown) {
           page.title = text;
           return `<h1>${html}</h1>\n`;
         }
-        const anchor = anchorOf(text, taken);
+        const anchor = anchors[page.headings.length] ?? anchorOf(text, taken);
         page.headings.push({ level: depth, text, anchor });
         return `<h${depth} id="${anchor}"><a class="anchor" href="#${anchor}">${html}</a></h${depth}>\n`;
       },

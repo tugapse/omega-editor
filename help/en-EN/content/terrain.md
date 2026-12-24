@@ -2,6 +2,8 @@
 
 A terrain is ground you shape with brushes: hills, valleys, paths and caves, with grass and trees that grow by themselves. It is made of square pieces, called chunks.
 
+![A golf course made of terrain, with the sculpting tools in the inspector](terrain.webp)
+
 ## Create a terrain
 
 1. Choose {{editor.editor_main_menu.menu.entity}} ▸ {{editor.editor_main_menu.menu.terrain}} ▸ {{editor.scene_tree.label.terrain}}.

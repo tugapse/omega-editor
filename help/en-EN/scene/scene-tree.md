@@ -2,6 +2,8 @@
 
 The scene tree, on the left, lists every entity in the open scene. Use it to select, name, group and copy them.
 
+![The scene tree of a platform game](scene-tree.webp)
+
 ## Add an entity
 
 Use the add button at the top of the tree, or the {{editor.editor_main_menu.menu.entity}} menu. You can also drop a prefab, a 3D model or a sound from the [Asset Explorer](../content/asset-explorer.md) on the tree.

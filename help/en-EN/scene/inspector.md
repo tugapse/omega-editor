@@ -2,6 +2,8 @@
 
 The inspector, on the right, shows the settings of the selected entity. What you change shows in the scene at once, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.
 
+![The inspector with the settings of a light](inspector.webp)
+
 ## What every entity has
 
 - **{{editor.inspectors.entity_inspector.label.name}}:** how you and your scripts find it.

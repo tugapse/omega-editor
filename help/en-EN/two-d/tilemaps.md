@@ -2,6 +2,8 @@
 
 A tilemap builds a level out of small square pictures, called tiles. You paint it like a drawing on squared paper, which is much faster than placing sprites one by one.
 
+![A village painted with tiles, and the tile set in the inspector](tilemap.webp)
+
 ## Paint a level
 
 1. Choose {{editor.editor_main_menu.menu.entity}} ▸ {{editor.editor_main_menu.menu.group_2d}} ▸ {{editor.scene_tree.label.tilemap}}.

@@ -2,6 +2,8 @@
 
 A sprite is a picture in the scene: a character, a coin, a tree in a 2D game. Drop an image from the Asset Explorer on the viewport, and it becomes a sprite.
 
+![A 2D scene, with the settings of the player's sprite in the inspector](sprites.webp)
+
 ## Use a sprite sheet
 
 A sheet is one image with many frames, side by side.

@@ -2,6 +2,8 @@
 
 A scene is a place in your game: a level, a menu, a room. Everything in it is an entity, such as a cube, a light or a camera. This page takes you from an empty scene to one with something to look at.
 
+![The editor with a golf course open: the scene tree on the left, the viewport in the middle, the inspector on the right and the files below](editor.webp)
+
 ## What is on the screen
 
 - **Left:** the [scene tree](../scene/scene-tree.md), with every entity in the scene.

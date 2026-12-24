@@ -2,6 +2,8 @@
 
 You can play a scene inside the editor at any moment, to try what you just made. When the game is ready for others, you build it: you get a file that you can put on any website.
 
+![The build window, with the list of scenes that go into the game](build.webp)
+
 ## Play in the editor
 
 1. Choose the play button at the top of the editor, or {{editor.editor_main_menu.menu.game}} ▸ {{editor.editor_main_menu.menu.play}}.

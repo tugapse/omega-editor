@@ -2,6 +2,8 @@
 
 The Asset Explorer holds every file of the project: scenes, prefabs, models, pictures, sounds, scripts and materials. It is the {{editor.footer_panel.label.assets}} tab of the bottom panel. You can also open it as a window, with the button in its bar.
 
+![The Asset Explorer in the folder of textures](assets.webp)
+
 ## Bring files in
 
 1. Drop files or whole folders on the Asset Explorer, or choose {{editor.asset_explorer.assets_explorer.button.upload_label}}.

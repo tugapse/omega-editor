@@ -2,6 +2,8 @@
 
 A shader graph is a material you draw yourself, by linking boxes instead of writing code. Use one for effects that a normal material cannot give: a glowing edge, flowing lava, a dissolving wall.
 
+![The graph of an energy shield, with its preview on a ball](shader-graph.webp)
+
 ## Make one
 
 1. In the Asset Explorer, choose {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.new_shader_graph}}, and name it.

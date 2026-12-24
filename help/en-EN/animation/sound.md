@@ -2,6 +2,8 @@
 
 Sounds come from entities in the scene. A radio is louder when you are near it, and music is the same everywhere. The editor also has a mixer, to make sounds and songs of your own.
 
+![The sound mixer with one of the demo songs](sound-mixer.webp)
+
 ## Add a sound
 
 1. Upload the sound file to the [Asset Explorer](../content/asset-explorer.md).
