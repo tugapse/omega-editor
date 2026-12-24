@@ -51,7 +51,9 @@ export function renderMarkdown(markdown, anchors = []) {
       },
       image({ href, text }) {
         page.images.push(href);
-        return `<img src="../../images/${escapeHtml(href)}" alt="${escapeHtml(text)}" loading="lazy">`;
+        // Opens the picture alone, at its full size.
+        const src = `../../images/${escapeHtml(href)}`;
+        return `<a class="picture" href="${src}" target="_blank"><img src="${src}" alt="${escapeHtml(text)}" loading="lazy"></a>`;
       },
     },
   });

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Editor guide**: 28 pages about using the editor, with pictures and a search, in English and Portuguese. **F1** opens it on the page about what is under the pointer; windows have a **?** button for theirs; it is also in the Help menu and on the home page. It can be docked beside the scene, or moved to its own window.
+
 ## 0.28.0 (2026-12-24)
 
 ### Added

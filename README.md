@@ -63,6 +63,7 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 
 | | Link |
 | :--- | :--- |
+| **Editor guide** | How to use the editor, page by page: in the editor itself (**Help ▸ Editor Guide**, or F1 over anything). Its pages are in [`help/`](help/en-EN) |
 | **🧠 Knowledge Viewer** | [tugapse.github.io/omega-editor/knowledge](https://tugapse.github.io/omega-editor/knowledge/): the editor's code as an explorable 3D graph (folders, files and how they depend on each other) |
 | **Editor API reference** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): TypeDoc pages for the editor's classes, services and functions |
 | **Engine docs** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): the `omega-game-engine` API the editor is built on |
@@ -218,6 +219,10 @@ The full, current list is in the bugs sheet (see `BUGS.md`).
 | `npm run watch` | Development build in watch mode |
 | `npm test` | Unit tests (Karma + Jasmine) |
 | `npm run check-templates` | Checks the project templates of `../omega-api`: files, types, scripts and tests |
+| `npm run build-help` | The editor guide, from `help/` into `build/help` (part of `start` and `build`) |
+| `node scripts/help-draft.mjs` | Has the AI server draft pages of the guide, or compare them with the code (`status` lists those whose code changed) |
+| `node scripts/help-translate.mjs` | Has the AI server translate the pages that are new or changed (`--check` lists them) |
+| `node scripts/help-images.mjs` | Takes the guide's pictures in the running editor |
 | `npm run build-docs` | TypeDoc API docs into `docs/` (published at [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/), with the Knowledge viewer at [/knowledge/](https://tugapse.github.io/omega-editor/knowledge/)) |
 
 `AgentDocs/` holds per-file architecture notes, written for AI agents and newcomers.

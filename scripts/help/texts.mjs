@@ -33,6 +33,6 @@ export class EditorTexts {
 
   /** A menu item's name, without the dots that say it opens a dialog, nor its shortcut. */
   static #asName(text) {
-    return text.replace(/\s*\((?:Ctrl|Shift|Alt|F?\d|Esc)[^)]*\)$/, '').replace(/…$/, '').trim();
+    return text.replace(/\s*\([^)]*\)$/, '').replace(/…$/, '').trim();
   }
 }
