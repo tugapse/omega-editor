@@ -7,7 +7,7 @@ import { MaterialTextures } from '../material-inspector/material-textures';
 import { SettingSections } from '../settings/setting-sections/setting-sections';
 import { SettingsTarget } from '../settings/settings-target';
 import { TextureSlot } from '../texture-slot/texture-slot';
-import { COLOR_SECTIONS, MATERIAL_TEXTURES, SURFACE_SECTIONS, TextureField } from './material-fields';
+import { COLOR_SECTIONS, CUTOUT_SECTIONS, MATERIAL_TEXTURES, SURFACE_SECTIONS, TextureField } from './material-fields';
 import { TextureSampling } from './texture-sampling/texture-sampling';
 
 const tr = scoped('editor.inspectors.material_settings');
@@ -23,6 +23,7 @@ const tr = scoped('editor.inspectors.material_settings');
 export class MaterialSettings {
   protected readonly tr = tr;
   protected readonly colors = COLOR_SECTIONS;
+  protected readonly cutout = CUTOUT_SECTIONS;
   protected readonly surface = SURFACE_SECTIONS;
   private readonly editor = inject(EditorService);
   private _material!: ColorMaterial;

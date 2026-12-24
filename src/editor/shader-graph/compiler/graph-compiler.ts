@@ -253,6 +253,7 @@ function contextFor(node: GraphNode, def: NodeDef, types: ResolvedInputs, env: E
   return {
     dynamicType: types.dynamicType,
     linked: (id) => links.has(`${node.id}:${id}`),
+    given: (id) => links.has(`${node.id}:${id}`) || Array.isArray(node.values[id]),
     inputType: (id) => types.byPort.get(id)!,
     input: (id) => {
       const port = portOf(id);

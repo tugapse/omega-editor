@@ -15,8 +15,7 @@ import {
   Transform,
   SceneEntity,
   PrefabInstances,
-  SpriteRendererBehaviour,
-  TilemapBehaviour,
+  UnlitMaterial,
 } from "omega-game-engine";
 import { Subscription } from "rxjs";
 import { AsyncPixelReader } from "./async-pixel-reader";
@@ -263,7 +262,7 @@ export class EntityPicker extends RendererBehaviour {
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
     gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(posLoc);
-    const material = (renderer as SpriteRendererBehaviour | TilemapBehaviour).material;
+    const material = renderer.shader!.material as UnlitMaterial;
     const texture = item.alphaTest ? material?.mainTex : undefined;
     const alphaTest = !!texture?.glTexture && !!buffers.uv && uvLoc !== -1;
     if (alphaTest) {
