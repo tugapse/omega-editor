@@ -1,0 +1,212 @@
+{
+  "source_path": "/editor/project/project-settings.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/project-settings.service.ts#ProjectSettingsService",
+      "label": "Class",
+      "name": "ProjectSettingsService",
+      "parent": "",
+      "signature": "export class ProjectSettingsService {",
+      "description": "Service that manages the settings for the currently open project, handling loading from storage, applying them to the engine, and saving changes back to storage. It initializes by monitoring the project ID to trigger a reload if the ID changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (projectId, path, saving) and interacts with external services like ProjectSettingsStore and ToastService.",
+      "calls": [
+        "ProjectSettingsStore.read",
+        "ProjectSettingsData.defaults",
+        "ProjectSettingsData.apply",
+        "ToastService.error"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#ProjectSettingsService.constructor",
+      "label": "Constructor",
+      "name": "ProjectSettingsService.constructor",
+      "parent": "ProjectSettingsService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by setting up an Angular effect that monitors the current project's ID. If the ID changes, it triggers the reload method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up an observable effect that reacts to changes in the project ID.",
+      "calls": [
+        "SettingsProject.id",
+        "ProjectSettingsService.reload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#ProjectSettingsService.reload",
+      "label": "Method",
+      "name": "ProjectSettingsService.reload",
+      "parent": "ProjectSettingsService",
+      "signature": "async reload(): Promise<void> {",
+      "description": "Reloads the project settings by reading them from the store using the current project ID. It resets the ready and failed signals, attempts to read settings and path, and updates the internal state upon success or failure.",
+      "params": {},
+      "returns": "A promise that resolves when the reload operation is complete.",
+      "raises": [],
+      "side_effects": "Reads from ProjectSettingsStore, updates internal state (projectId, path, ready, failed), and calls ProjectSettingsData.apply.",
+      "calls": [
+        "ProjectSettingsStore.read",
+        "ProjectSettingsData.defaults",
+        "ProjectSettingsService.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#ProjectSettingsService.change",
+      "label": "Method",
+      "name": "ProjectSettingsService.change",
+      "parent": "ProjectSettingsService",
+      "signature": "change(changes: Partial<ProjectSettings>): void {",
+      "description": "Updates the current settings with provided changes and queues an asynchronous save operation. The save only proceeds if the service is ready and the project ID is known.",
+      "params": {
+        "changes": "A partial object containing settings to be updated."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal settings signal, queues a write operation onto the saving promise chain, and calls ToastService.error on write failure.",
+      "calls": [
+        "ProjectSettingsData.read",
+        "ProjectSettingsService.show",
+        "ProjectSettingsStore.write",
+        "ToastService.error"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#ProjectSettingsService.flush",
+      "label": "Method",
+      "name": "ProjectSettingsService.flush",
+      "parent": "ProjectSettingsService",
+      "signature": "flush(): Promise<void> {",
+      "description": "Returns the current promise chain representing the last queued save operation, allowing callers to wait for the most recent write to complete.",
+      "params": {},
+      "returns": "A promise that resolves when the last queued save operation finishes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#ProjectSettingsService.show",
+      "label": "Method",
+      "name": "ProjectSettingsService.show",
+      "parent": "ProjectSettingsService",
+      "signature": "private show(settings: ProjectSettings): void {",
+      "description": "Updates the internal settings signal with the provided settings object and applies these settings to the running engine via ProjectSettingsData.apply.",
+      "params": {
+        "settings": "The ProjectSettings object to be displayed and applied."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal settings signal and calls ProjectSettingsData.apply to affect the engine state.",
+      "calls": [
+        "ProjectSettingsData.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#settings",
+      "label": "Property",
+      "name": "ProjectSettingsService.settings",
+      "parent": "ProjectSettingsService",
+      "signature": "readonly settings = signal<ProjectSettings>(ProjectSettingsData.defaults());",
+      "description": "Holds the current state of the project's settings, initialized with default values from ProjectSettingsData.",
+      "params": {},
+      "returns": "The current ProjectSettings object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsData.defaults"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#ready",
+      "label": "Property",
+      "name": "ProjectSettingsService.ready",
+      "parent": "ProjectSettingsService",
+      "signature": "readonly ready = signal(false);",
+      "description": "Indicates whether the open project's settings have been successfully loaded from storage.",
+      "params": {},
+      "returns": "A boolean indicating successful loading.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#failed",
+      "label": "Property",
+      "name": "ProjectSettingsService.failed",
+      "parent": "ProjectSettingsService",
+      "signature": "readonly failed = signal(false);",
+      "description": "Indicates if the project settings failed to load from storage, suggesting that changes might be lost.",
+      "params": {},
+      "returns": "A boolean indicating loading failure.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#is2D",
+      "label": "Property",
+      "name": "ProjectSettingsService.is2D",
+      "parent": "ProjectSettingsService",
+      "signature": "readonly is2D = computed(() => this.settings().dimension === '2d');",
+      "description": "Computes whether the currently loaded settings specify a '2d' dimension.",
+      "params": {},
+      "returns": "A boolean indicating if the dimension is '2d'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#projectId",
+      "label": "Variable",
+      "name": "ProjectSettingsService.projectId",
+      "parent": "ProjectSettingsService",
+      "signature": "private projectId: string | null = null;",
+      "description": "Stores the ID of the currently active project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal project ID state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#path",
+      "label": "Variable",
+      "name": "ProjectSettingsService.path",
+      "parent": "ProjectSettingsService",
+      "signature": "private path: string | null = null;",
+      "description": "Stores the file path associated with the current project settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal path state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings.service.ts#saving",
+      "label": "Variable",
+      "name": "ProjectSettingsService.saving",
+      "parent": "ProjectSettingsService",
+      "signature": "private saving: Promise<void> = Promise.resolve();",
+      "description": "Maintains a promise chain that sequences all save operations, ensuring that writes happen one after another.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal promise chain state.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

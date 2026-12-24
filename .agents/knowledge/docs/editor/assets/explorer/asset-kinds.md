@@ -1,51 +1,41 @@
 # AssetKinds (`src/editor/assets/explorer/asset-kinds.ts`)
 
-This file defines the structure and catalog of all recognized project file types (AssetKinds) used by the editor's asset explorer, mapping extensions, types, and associated metadata.
+This file defines the structure and catalog of all recognized project file types (AssetKinds) used by the editor's asset explorer, mapping extensions to specific behaviors and metadata.
 
 ## Look here to
-- How to register a new file type (extension, icon, label) in the explorer?
-- What is the difference between an asset that is `editorOnly` versus one that the game loads?
-- Where is the list of all supported file extensions and their corresponding asset types?
-- How does the system determine the `AssetKind` given only a file extension or a known asset type?
+- Determine the correct `AssetKind` for a given file extension.
+- Find the specific `AssetOpenAction` associated with a file type.
+- See which file types are designated as `editorOnly`.
+- Identify the default folder structure for different asset types.
+- Check the defined `AssetDocumentFormat` for specific file types like 'relief' or 'prop'.
 
 ## Not here
-- The specific icon names used (e.g., 'fa-film') are referenced via `labelKey` which points to the asset_paths catalog.
-- The definition of an editor document format is detailed in [editor-document.ts](/editor/assets/explorer/editor-document.ts).
-- The actual API types derived from these kinds are referenced in `omega-api`.
+- The definition of `AssetOpenAction` values themselves (e.g., 'scene', 'code').
+- The implementation details of how the API derives asset types (mentioned in the file's description).
+- The actual content or structure of the documents referenced by `AssetDocumentFormat`.
 
 ## How it works
-### Initialization of Kind Maps
-1. The `ASSET_KINDS` array is defined, listing all known file types with their properties (extensions, icons, etc.).
-2. The `FOLDER_KIND` is defined as a special kind for directories.
-3. `BY_TYPE` map is created by iterating over `ASSET_KINDS` and `FOLDER_KIND` to map asset types to their `AssetKind`.
-4. `BY_EXTENSION` map is created by flattening all extensions from `ASSET_KINDS` and mapping each extension to its corresponding `AssetKind`.
-5. The `RAW` kind is retrieved from `BY_TYPE` as the fallback for unknown types.
-
-### Determining AssetKind by Type
-1. The `AssetKinds.ofType(type)` method is called.
-2. It attempts to retrieve the `AssetKind` from `BY_TYPE` using the provided `type`.
-3. If the type is not found in `BY_TYPE`, it returns the `RAW` kind.
-
-### Determining AssetKind by Extension
-1. The `AssetKinds.ofExtension(extension)` method is called.
-2. It attempts to retrieve the `AssetKind` from `BY_EXTENSION` using the provided `extension`.
-3. If the extension is not found in `BY_EXTENSION`, it returns the `RAW` kind.
+### Asset Kind Lookup
+1. The system initializes `ASSET_KINDS`, a list containing definitions for all known file types, including a fallback 'raw' kind.
+2. It constructs two lookup maps: `BY_TYPE` (mapping asset type string to `AssetKind`) and `BY_EXTENSION` (mapping extension string to `AssetKind`).
+3. The `AssetKinds.ofType(type)` method uses `BY_TYPE` to retrieve the corresponding `AssetKind`, defaulting to the 'raw' kind if the type is unknown.
+4. The `AssetKinds.ofExtension(extension)` method uses `BY_EXTENSION` to retrieve the corresponding `AssetKind`, defaulting to the 'raw' kind if the extension is unknown.
 
 ## Changing it
-### Adding a New File Type
+### Adding a new file type
 1. Define a new object conforming to `AssetKind` and add it to the `ASSET_KINDS` array.
-2. Ensure the `type` string corresponds to a valid API type if the asset is intended for the game.
-3. If the new type requires a specific opening behavior, set the `open` property using values from `AssetOpenAction`.
-4. If the asset is an editor document, provide the `document` property containing the `id` and `version`.
+2. Ensure the new type has a unique `type` string and appropriate `extensions`.
+3. If the new type requires specific behavior (like opening a document), set the `open` or `document` fields accordingly.
 
-### Changing Default Behavior for Unknown Files
-1. Modify the `RAW` kind definition or the logic within `AssetKinds.ofType` or `AssetKinds.ofExtension` to change the default fallback behavior.
+### Modifying existing file type behavior
+1. Locate the specific entry in the `ASSET_KINDS` array corresponding to the desired file type.
+2. Update properties such as `extensions`, `icon`, `open`, or `document` to reflect the new behavior.
 
 ## Contracts & pitfalls
-- The `extensions` array in `AssetKind` must contain lowercase extensions without the dot.
-- The `ASSET_KINDS` array is the single source of truth for all recognized file types; derived maps (`BY_TYPE`, `BY_EXTENSION`) must remain consistent with it.
-- If an asset type is not explicitly defined in `ASSET_KINDS`, it defaults to the `raw` kind via `AssetKinds.ofType`.
-- The `raw` kind has an empty `extensions` array and serves as the ultimate fallback.
+- The `ASSET_KINDS` array defines the authoritative list; changes here affect all derived tables used by the explorer.
+- The `AssetKinds.ofType` and `AssetKinds.ofExtension` methods default to the 'raw' kind for any input not explicitly defined in `ASSET_KINDS`.
+- File types marked with `editorOnly: true` are only read by the editor and are not intended for game loading.
+- The `raw` kind has an empty `extensions` array, meaning it is the catch-all for unknown extensions.
 
 ## Configuration
 No configuration.

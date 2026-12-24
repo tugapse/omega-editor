@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the sound configuration, including volume settings and filter presets, for the active project. It handles the lifecycle of loading and saving these settings to a dedicated project sound file. It integrates with asset services to read and write configuration data, ensuring settings are applied immediately to the running game instance upon successful loading."
+    "semantic_summary": "This service manages the sound configuration for an open project, handling the loading and saving of global volume settings and custom filter presets. It initializes by observing the project ID, triggering a load operation to retrieve sound data from a project asset file. The service provides methods to modify settings in real-time and ensures data integrity through serialized saving operations."
   },
   "graph_edges": [
     {
@@ -16,12 +16,12 @@
     },
     {
       "source": "/editor/audio/project-sound.service.ts",
-      "target": "/editor/core/editor-state.service.json",
+      "target": "/editor/project/settings-project.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/audio/project-sound.service.ts",
-      "target": "/editor/shell/toast/toastr.service.json",
+      "target": "/editor/shell/toast/toast.service.json",
       "relation": "imports"
     },
     {
@@ -52,7 +52,9 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
     "has_side_effects": true
   }
 }

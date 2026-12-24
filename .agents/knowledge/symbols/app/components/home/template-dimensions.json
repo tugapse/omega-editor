@@ -1,0 +1,91 @@
+{
+  "source_path": "/app/components/home/template-dimensions.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/template-dimensions.ts#TemplateDimensions",
+      "label": "Class",
+      "name": "TemplateDimensions",
+      "parent": "",
+      "signature": "export class TemplateDimensions {",
+      "description": "Utility class that provides static methods for determining if a ProjectTemplate is suitable for a 2D or 3D project based on its defined dimension.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-dimensions.ts#TemplateDimensions.of",
+      "label": "Method",
+      "name": "TemplateDimensions.of",
+      "parent": "TemplateDimensions",
+      "signature": "static of(template: Pick<ProjectTemplate, 'dimension'>): '2d' | '3d' | 'both'",
+      "description": "Determines the intended dimension of a template by checking its 'dimension' property; defaults to '3d' if the dimension property is null or undefined.",
+      "params": {
+        "template": "A subset of ProjectTemplate containing the 'dimension' property"
+      },
+      "returns": "The template's dimension ('2d', '3d', or 'both')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-dimensions.ts#TemplateDimensions.fits",
+      "label": "Method",
+      "name": "TemplateDimensions.fits",
+      "parent": "TemplateDimensions",
+      "signature": "static fits(template: Pick<ProjectTemplate, 'dimension'>, dimension: ProjectDimension): boolean",
+      "description": "Checks if a given template is compatible with a specified ProjectDimension. It returns true if the template is marked as 'both' or if its determined dimension matches the input dimension.",
+      "params": {
+        "template": "A subset of ProjectTemplate containing the 'dimension' property",
+        "dimension": "The ProjectDimension to check against"
+      },
+      "returns": "True if the template fits the dimension, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TemplateDimensions.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-dimensions.ts#TemplateDimensions.filter",
+      "label": "Method",
+      "name": "TemplateDimensions.filter",
+      "parent": "TemplateDimensions",
+      "signature": "static filter<T extends Pick<ProjectTemplate, 'dimension'>>(templates: readonly T[], dimension: ProjectDimension): T[]",
+      "description": "Filters an array of templates to return only those that are compatible with the specified ProjectDimension. It iterates over the input array and applies the fits method to each element.",
+      "params": {
+        "templates": "A read-only array of templates matching the type T",
+        "dimension": "The ProjectDimension used for filtering"
+      },
+      "returns": "A new array containing only the templates that fit the given dimension",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TemplateDimensions.fits"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-dimensions.ts#TemplateDimensions.suggested",
+      "label": "Method",
+      "name": "TemplateDimensions.suggested",
+      "parent": "TemplateDimensions",
+      "signature": "static suggested(template: Pick<ProjectTemplate, 'dimension'> | undefined): ProjectDimension",
+      "description": "Suggests a ProjectDimension for a template. It returns '2d' if the template exists and its determined dimension is '2d'; otherwise, it defaults to '3d'.",
+      "params": {
+        "template": "An optional template subset containing the 'dimension' property"
+      },
+      "returns": "The suggested ProjectDimension ('2d' or '3d')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TemplateDimensions.of"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

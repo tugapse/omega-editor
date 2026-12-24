@@ -1,0 +1,374 @@
+{
+  "source_path": "/editor/shader-graph/preview/graph-preview-renderer.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#PreviewView",
+      "label": "Type",
+      "name": "PreviewView",
+      "parent": "",
+      "signature": "export interface PreviewView { yaw: number; pitch: number; distance: number; }",
+      "description": "Defines the camera parameters used for rendering the shader graph preview, controlling the viewing angle and distance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#PreviewImageLoader",
+      "label": "Type",
+      "name": "PreviewImageLoader",
+      "parent": "",
+      "signature": "export type PreviewImageLoader = (uri: string) => Promise<Blob>;",
+      "description": "A function type that loads an image resource from a given URI, returning a Promise that resolves to a Blob.",
+      "params": {
+        "uri": "The URI of the image to load"
+      },
+      "returns": "a Promise resolving to a Blob",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#PreviewSlot",
+      "label": "Interface",
+      "name": "PreviewSlot",
+      "parent": "",
+      "signature": "interface PreviewSlot { program: WebGLProgram; graph: CompiledShaderGraph; units: Map<string, number>; }",
+      "description": "Holds the necessary resources for a specific compiled shader graph instance, including the WebGL program and texture unit mappings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#ShapeBuffers",
+      "label": "Interface",
+      "name": "ShapeBuffers",
+      "parent": "",
+      "signature": "interface ShapeBuffers { vao: WebGLVertexArrayObject; vbo: WebGLBuffer; ibo: WebGLBuffer; count: number; }",
+      "description": "Stores the WebGL buffer objects (VAO, VBO, IBO) and the element count required to render a specific shape geometry.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer",
+      "label": "Class",
+      "name": "GraphPreviewRenderer",
+      "parent": "",
+      "signature": "export class GraphPreviewRenderer {",
+      "description": "Manages the rendering of a compiled shader graph onto a dedicated WebGL2 canvas. It handles compilation, drawing, and texture loading for previewing graph output.",
+      "params": {},
+      "returns": "",
+      "raises": [
+        "Error when the browser has no WebGL2 context"
+      ],
+      "side_effects": "Mutates internal state (shapes, slots, textures), interacts with the WebGL context, and triggers redraw callbacks.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.constructor",
+      "label": "Constructor",
+      "name": "GraphPreviewRenderer.constructor",
+      "parent": "GraphPreviewRenderer",
+      "signature": "constructor(canvas: HTMLCanvasElement, loadImage: PreviewImageLoader, redraw: () => void, fixedSize: number | null = null):",
+      "description": "Initializes the renderer by acquiring a WebGL2 context, creating a white texture, and setting up the default shape buffers using 'sphere'.",
+      "params": {
+        "canvas": "The HTMLCanvasElement to draw on",
+        "loadImage": "Function to read project images",
+        "redraw": "Callback requested when a texture finishes loading",
+        "fixedSize": "Optional fixed pixel size for rendering"
+      },
+      "returns": "",
+      "raises": [
+        "Error when WebGL2 is not available"
+      ],
+      "side_effects": "Initializes WebGL context, creates a white texture, and calls this.buffers('sphere') to create initial shape buffers.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.setShape",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.setShape",
+      "parent": "GraphPreviewRenderer",
+      "signature": "setShape(shape: PreviewShape): void",
+      "description": "Replaces the currently used shape geometry buffers by calling the internal buffers method with the specified shape type.",
+      "params": {
+        "shape": "The identifier for the desired shape geometry"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the internal 'shape' buffer reference.",
+      "calls": [
+        "GraphPreviewRenderer.buffers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.buffers",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.buffers",
+      "parent": "GraphPreviewRenderer",
+      "signature": "private buffers(shape: PreviewShape): ShapeBuffers",
+      "description": "Retrieves or creates the buffer objects for a given shape. If the shape buffers are not cached, it generates them by reading mesh data from previewMesh and populating VAO, VBO, and IBO.",
+      "params": {
+        "shape": "The shape identifier whose buffers are needed"
+      },
+      "returns": "ShapeBuffers containing the necessary WebGL resources",
+      "raises": [],
+      "side_effects": "Creates and stores new WebGL buffers (VAO, VBO, IBO) in the internal 'shapes' map if the shape is new.",
+      "calls": [
+        "previewMesh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.setGraph",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.setGraph",
+      "parent": "GraphPreviewRenderer",
+      "signature": "setGraph(graph: CompiledShaderGraph, key = ''): string | null",
+      "description": "Compiles a shader graph for preview using the static link method. If successful, it stores the resulting program and graph in a slot identified by 'key', overwriting any existing slot for that key.",
+      "params": {
+        "graph": "The compiled shader graph to render",
+        "key": "The unique key under which to store this graph slot (defaults to empty string)"
+      },
+      "returns": "The error message from the GL compiler if compilation fails, otherwise null",
+      "raises": [],
+      "side_effects": "Deletes any previous slot associated with the key, creates a new PreviewSlot, and stores it in the 'slots' map.",
+      "calls": [
+        "GraphPreviewRenderer.link",
+        "this.forget"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.select",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.select",
+      "parent": "GraphPreviewRenderer",
+      "signature": "select(key: string): boolean",
+      "description": "Retrieves the PreviewSlot associated with the given key and sets it as the active slot for the renderer.",
+      "params": {
+        "key": "The key identifying the desired graph slot"
+      },
+      "returns": "True if a slot was found and set, false otherwise",
+      "raises": [],
+      "side_effects": "Updates the internal 'slot' reference.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.forget",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.forget",
+      "parent": "GraphPreviewRenderer",
+      "signature": "forget(key: string): void",
+      "description": "Removes a specific graph slot identified by 'key' from the renderer's managed slots. It deletes the associated WebGL program and updates the active slot if it was the one being used.",
+      "params": {
+        "key": "The key of the graph slot to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes the WebGL program associated with the slot and removes the entry from the 'slots' map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.animated",
+      "label": "Property",
+      "name": "GraphPreviewRenderer.animated",
+      "parent": "GraphPreviewRenderer",
+      "signature": "get animated(): boolean",
+      "description": "Determines if the currently active shader graph contains logic that changes over time, based on the presence of 'i.time' in its body.",
+      "params": {},
+      "returns": "True if the active slot exists and its graph contains time-dependent logic, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphPreviewRenderer.moves"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.moves",
+      "label": "Static Method",
+      "name": "GraphPreviewRenderer.moves",
+      "parent": "GraphPreviewRenderer",
+      "signature": "static moves(graph: CompiledShaderGraph): boolean",
+      "description": "Checks if a given compiled shader graph contains the identifier 'i.time' within its body, indicating that it is animated over time.",
+      "params": {
+        "graph": "The compiled shader graph to check"
+      },
+      "returns": "True if 'i.time' is found in the graph body, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.surface",
+      "label": "Property",
+      "name": "GraphPreviewRenderer.surface",
+      "parent": "GraphPreviewRenderer",
+      "signature": "get surface(): HTMLCanvasElement",
+      "description": "Provides direct access to the underlying HTMLCanvasElement that the renderer uses for drawing.",
+      "params": {},
+      "returns": "The canvas element",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.draw",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.draw",
+      "parent": "GraphPreviewRenderer",
+      "signature": "draw(view: PreviewView): void",
+      "description": "Renders the currently selected shader graph onto the canvas. It first ensures the canvas dimensions match the required size (using fixedSize if provided), sets up the viewport, clears the canvas, and draws the shape geometry using the active program and view matrices.",
+      "params": {
+        "view": "The camera view parameters (yaw, pitch, distance)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas dimensions, sets WebGL state (viewport, clear color, depth/blend), and performs drawing calls.",
+      "calls": [
+        "this.sendProperties"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.sendProperties",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.sendProperties",
+      "parent": "GraphPreviewRenderer",
+      "signature": "private sendProperties(): void",
+      "description": "Binds uniforms to the active WebGL program. It iterates through the graph's properties and globals, setting texture uniforms by calling this.texture() or setting numeric uniforms via this.sendNumbers().",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets various uniforms on the active WebGL program, potentially activating textures.",
+      "calls": [
+        "this.texture",
+        "this.sendNumbers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.sendNumbers",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.sendNumbers",
+      "parent": "GraphPreviewRenderer",
+      "signature": "private sendNumbers(at: WebGLUniformLocation, type: string, n: number[]): void",
+      "description": "Sends numeric uniform data (float, vec2, vec3, or vec4) to the specified WebGL uniform location.",
+      "params": {
+        "at": "The location of the uniform in the shader program",
+        "type": "The data type of the uniform ('float', 'vec2', 'vec3', or 'vec4')",
+        "n": "The array of numbers representing the uniform value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.texture",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.texture",
+      "parent": "GraphPreviewRenderer",
+      "signature": "private texture(uri: string): WebGLTexture",
+      "description": "Retrieves a WebGLTexture for a given URI. If the texture is not yet loaded, it marks it as 'loading', initiates the load process via this.load(), and adds the resulting promise to the pending set.",
+      "params": {
+        "uri": "The URI of the texture to retrieve"
+      },
+      "returns": "The corresponding WebGLTexture, or the white texture if loading is in progress or failed",
+      "raises": [],
+      "side_effects": "Updates the internal 'textures' map state and adds/removes promises from the 'pending' set.",
+      "calls": [
+        "this.load",
+        "this.redraw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.load",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.load",
+      "parent": "GraphPreviewRenderer",
+      "signature": "private async load(uri: string): Promise<WebGLTexture>",
+      "description": "Loads a texture from a URI. It first attempts to use BuiltinTextureUrls.of(uri) to fetch a blob; if that fails, it falls back to calling this.loadImage(uri). It then converts the blob to an ImageBitmap and uploads it to a new WebGLTexture, generating mipmaps and setting filtering parameters.",
+      "params": {
+        "uri": "The URI of the texture to load"
+      },
+      "returns": "A Promise resolving to the newly created WebGLTexture",
+      "raises": [],
+      "side_effects": "Performs network requests (fetch) and creates/configures WebGL resources.",
+      "calls": [
+        "BuiltinTextureUrls.of",
+        "this.loadImage"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.texturesLoaded",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.texturesLoaded",
+      "parent": "GraphPreviewRenderer",
+      "signature": "async texturesLoaded(): Promise<void>",
+      "description": "Waits asynchronously until all texture loading promises currently tracked in the 'pending' set have resolved or rejected.",
+      "params": {},
+      "returns": "A Promise that resolves when all pending texture loads are complete",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.destroy",
+      "label": "Method",
+      "name": "GraphPreviewRenderer.destroy",
+      "parent": "GraphPreviewRenderer",
+      "signature": "destroy(): void",
+      "description": "Releases all WebGL resources held by the renderer, including all managed slots, shape buffers, and textures. It also attempts to lose the WebGL context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes WebGL programs, buffers, and textures; calls gl.getExtension('WEBGL_lose_context')?.loseContext().",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview-renderer.ts#GraphPreviewRenderer.link",
+      "label": "Static Method",
+      "name": "GraphPreviewRenderer.link",
+      "parent": "GraphPreviewRenderer",
+      "signature": "private static link(gl: WebGL2RenderingContext, vs: string, fs: string): WebGLProgram",
+      "description": "Compiles and links vertex and fragment shader source strings into a single WebGLProgram. It compiles each shader individually, checks for compilation errors, and then links the program, throwing an error if linking fails.",
+      "params": {
+        "gl": "The WebGL2 rendering context",
+        "vs": "The vertex shader source code string",
+        "fs": "The fragment shader source code string"
+      },
+      "returns": "The successfully linked WebGLProgram",
+      "raises": [
+        "Error if shader compilation fails",
+        "Error if program linking fails"
+      ],
+      "side_effects": "Creates and manages WebGL shader and program objects.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

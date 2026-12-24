@@ -7,7 +7,7 @@
       "name": "TerrainParts",
       "parent": "",
       "signature": "export interface TerrainParts { terrains: TerrainBehaviour[]; grass: TerrainGrassBehaviour[]; trees: TerrainVegetationBehaviour[]; }",
-      "description": "Aggregates the various behaviour components associated with terrains in a scene.",
+      "description": "Aggregates the various behaviour components associated with terrains in a scene, holding arrays for terrain, grass, and tree behaviours.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "SceneQualityEditor",
       "parent": "",
       "signature": "export class SceneQualityEditor {",
-      "description": "Manages the reading, writing, and matching of quality settings between a scene's runtime state and predefined quality presets, affecting pipeline and terrain components.",
+      "description": "Provides static methods to read, write, and manipulate quality settings for a scene, allowing synchronization between predefined quality presets, the scene's current state, and component-level overrides.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "SceneQualityEditor.presetValue",
       "parent": "SceneQualityEditor",
       "signature": "static presetValue(q: RenderQuality, key: SceneQualityKey): SceneValue",
-      "description": "Retrieves the value for a specific SceneQualityKey from a given RenderQuality preset. It checks specific keys like 'lodBias' or 'triplanar' against the preset's terrain settings, otherwise it attempts to access the key from the pipeline settings record.",
+      "description": "Retrieves the value for a specific SceneQualityKey from a given RenderQuality preset. It checks the preset based on the key, returning the value from the terrain section for specific keys, or from the pipeline section otherwise.",
       "params": {
         "q": "The RenderQuality preset.",
         "key": "The SceneQualityKey whose value is desired."
@@ -52,7 +52,7 @@
       "name": "SceneQualityEditor.matching",
       "parent": "SceneQualityEditor",
       "signature": "static matching(s: SceneQuality): RenderQuality | null",
-      "description": "Determines which RenderQuality preset matches the current state of a SceneQuality object by iterating through all defined quality presets. It returns the ID of the first preset where every key in the scene quality object either has an undefined expected value, an undefined scene value, or where the scene value matches the expected preset value.",
+      "description": "Determines which RenderQuality preset matches the current state of a SceneQuality object. It iterates over all defined quality presets and checks if every key in the input SceneQuality object matches the preset value or is undefined.",
       "params": {
         "s": "The SceneQuality object representing the scene's current state."
       },
@@ -71,7 +71,7 @@
       "name": "SceneQualityEditor.terrainParts",
       "parent": "SceneQualityEditor",
       "signature": "static terrainParts(scene: Scene): TerrainParts",
-      "description": "Extracts all terrain, grass, and tree behaviour components from a given scene by iterating over all objects and their behaviours. It filters behaviours to return separate arrays for terrains, grass, and trees.",
+      "description": "Extracts all terrain, grass, and tree behaviour components from a given scene. It iterates over all objects in the scene and checks if their behaviours are instances of TerrainBehaviour, TerrainGrassBehaviour, or TerrainVegetationBehaviour, populating the TerrainParts structure accordingly.",
       "params": {
         "scene": "The scene object."
       },
@@ -87,7 +87,7 @@
       "name": "SceneQualityEditor.read",
       "parent": "SceneQualityEditor",
       "signature": "static read(scene: Scene): SceneQuality",
-      "description": "Reads the current quality settings from a scene by extracting pipeline settings and aggregating values from terrain, grass, and tree behaviours. It constructs and returns a SceneQuality object containing these aggregated values.",
+      "description": "Reads the current quality settings from a scene, aggregating pipeline settings and terrain behaviours. It starts with pipeline settings, then uses SceneQualityEditor.common to aggregate values like lodBias and triplanar from all terrain components, and combines these with direct scene values like targetFrameRate.",
       "params": {
         "scene": "The scene object to read quality from."
       },
@@ -106,7 +106,7 @@
       "name": "SceneQualityEditor.write",
       "parent": "SceneQualityEditor",
       "signature": "static write(scene: Scene, key: SceneQualityKey, value: number | boolean): void",
-      "description": "Writes a specific quality value to the scene by modifying either the pipeline settings or the properties of all relevant terrain, grass, or tree components based on the provided SceneQualityKey. It handles both numeric and boolean values by casting them appropriately.",
+      "description": "Writes a specific quality value to the scene, applying it either to the pipeline settings or to all relevant terrain components based on the provided key. It modifies scene.renderPipeline.settings for pipeline keys, or iterates over terrain/grass/tree parts to set component properties.",
       "params": {
         "scene": "The scene object to modify.",
         "key": "The SceneQualityKey specifying which value to set.",
@@ -114,8 +114,10 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the scene object by changing properties on its renderPipeline settings or component behaviours.",
-      "calls": [],
+      "side_effects": "Mutates scene.renderPipeline.settings and component properties on terrain/grass/tree objects.",
+      "calls": [
+        "SceneQualityEditor.terrainParts"
+      ],
       "docstring_drift": ""
     },
     {
@@ -124,14 +126,14 @@
       "name": "SceneQualityEditor.applyPreset",
       "parent": "SceneQualityEditor",
       "signature": "static applyPreset(scene: Scene, q: RenderQuality): void",
-      "description": "Applies a specific RenderQuality preset directly to the scene by calling the scene's internal applyQuality method.",
+      "description": "Applies a specific RenderQuality preset directly to the scene. It delegates the application logic to the scene object's applyQuality method.",
       "params": {
         "scene": "The scene object to modify.",
         "q": "The RenderQuality preset to apply."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Calls scene.applyQuality(q) on the scene object.",
       "calls": [
         "Scene.applyQuality"
       ],
@@ -143,14 +145,14 @@
       "name": "SceneQualityEditor.copyPreview",
       "parent": "SceneQualityEditor",
       "signature": "static copyPreview(scene: Scene, o: QualityOverrides): void",
-      "description": "Applies preview overrides to the scene's current settings. It scales existing pipeline values using multipliers from QualityOverrides, and directly replaces component properties (like terrainLodBias or grassRadius) based on the overrides.",
+      "description": "Applies preview overrides to the scene's current settings. It extracts terrain parts, then modifies pipeline settings using clamping logic for values like renderScale, and iterates over terrain, grass, and tree parts to apply corresponding overrides from the QualityOverrides object.",
       "params": {
         "scene": "The scene object to modify.",
         "o": "The QualityOverrides object containing the overrides."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the scene object by applying scaled or direct overrides to pipeline settings and component behaviours.",
+      "side_effects": "Mutates scene.renderPipeline.settings and component properties on terrain/grass/tree objects.",
       "calls": [
         "SceneQualityEditor.terrainParts",
         "QualityValue.round"
@@ -163,7 +165,7 @@
       "name": "SceneQualityEditor.common",
       "parent": "SceneQualityEditor",
       "signature": "private static common<T extends number | boolean>(list: T[]): T | 'mixed' | undefined",
-      "description": "Calculates a common value from a list of values. It returns the first value if all elements in the list are equivalent according to QualityValue.same; otherwise, it returns the string 'mixed' to indicate heterogeneity, or undefined if the input list is empty.",
+      "description": "Calculates a common value from a list of values, handling mixed states. It returns the first value if all elements in the list are identical according to QualityValue.same, otherwise it returns the string 'mixed' if values differ, or undefined if the input list is empty.",
       "params": {
         "list": "An array of values of type T."
       },

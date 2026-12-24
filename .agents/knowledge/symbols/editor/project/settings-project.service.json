@@ -1,0 +1,54 @@
+{
+  "source_path": "/editor/project/settings-project.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/settings-project.service.ts#SettingsProject",
+      "label": "Class",
+      "name": "SettingsProject",
+      "parent": "",
+      "signature": "export class SettingsProject {",
+      "description": "Service that manages which project's settings are currently displayed, either the actively open project or a specifically selected one. It uses an internal signal to track a manually shown project ID, falling back to the editor's active project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.activeProject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/settings-project.service.ts#SettingsProject.id",
+      "label": "Property",
+      "name": "SettingsProject.id",
+      "parent": "SettingsProject",
+      "signature": "readonly id = computed(() => this.shown() ?? this.state.activeProject()?.id ?? null);",
+      "description": "Computes the ID of the project whose settings should be displayed. It prioritizes the manually set 'shown' signal; if that is null, it retrieves the ID of the currently active project from the injected EditorStateService.",
+      "params": {},
+      "returns": "the project ID (string | null)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingsProject.shown",
+        "EditorStateService.activeProject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/settings-project.service.ts#SettingsProject.show",
+      "label": "Method",
+      "name": "SettingsProject.show",
+      "parent": "SettingsProject",
+      "signature": "show(projectId: string | null): void",
+      "description": "Updates the internal 'shown' signal to explicitly set or clear the project ID that should be displayed. Passing null causes the service to revert to using the active project determined by the editor state.",
+      "params": {
+        "projectId": "The project ID to display, or null to revert to the active project"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'shown' signal",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "source_path": "/editor/inspectors/engine-behaviour-inspector/animator-fields.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/engine-behaviour-inspector/animator-fields.ts#clipOptions",
+      "label": "Function",
+      "name": "clipOptions",
+      "parent": "",
+      "signature": "const clipOptions = (animator: Animator): SettingOption[] => {",
+      "description": "Generates the list of available animation clips for the animator's choice field. It extracts unique clip names from animator.clipList, filters out null or empty names, and ensures animator.defaultClip is included in the set of options.",
+      "params": {
+        "animator": "The Animator object containing clip information"
+      },
+      "returns": "An array of SettingOption objects, starting with a placeholder empty option, followed by options for every unique clip name found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/engine-behaviour-inspector/animator-fields.ts#animatorSections",
+      "label": "Function",
+      "name": "animatorSections",
+      "parent": "",
+      "signature": "export const animatorSections = (animator: Animator): SettingSection[] => [",
+      "description": "Returns an array containing a single SettingSection that defines the configuration fields for an Animator. This section uses choice, toggle, and amount fields to expose properties like defaultClip, playOnStart, speed, and inPlace.",
+      "params": {
+        "animator": "The Animator object whose settings are being defined"
+      },
+      "returns": "An array containing one SettingSection object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "choice",
+        "toggle",
+        "amount"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "source_path": "/editor/shader-graph/nodes/node-registry.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NODE_CATEGORIES",
+      "label": "Constant",
+      "name": "NODE_CATEGORIES",
+      "parent": "",
+      "signature": "export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'subgraph', 'scene', 'lighting', 'property', 'constant', 'math', 'vector', 'texture', 'effect', 'utility', 'user', 'output'];",
+      "description": "Defines the definitive order in which node categories appear in the editor palette.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#ALL",
+      "label": "Constant",
+      "name": "ALL",
+      "parent": "",
+      "signature": "const ALL: readonly NodeDef[] = [ ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...VECTOR_NODES, ...TEXTURE_NODES, ...EFFECT_NODES, ...NOISE_NODES, ...SUBGRAPH_NODES, ...PREVIEW_NODES, OUTPUT_NODE, ];",
+      "description": "Aggregates all built-in node definitions from various category files into a single array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#BY_TYPE",
+      "label": "Constant",
+      "name": "BY_TYPE",
+      "parent": "",
+      "signature": "const BY_TYPE = new Map(ALL.map((d) => [d.type, d]));",
+      "description": "Creates a Map for quick lookup of built-in node definitions, keyed by their type string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#USER",
+      "label": "Constant",
+      "name": "USER",
+      "parent": "",
+      "signature": "const USER = signal<ReadonlyMap<string, NodeDef>>(new Map());",
+      "description": "A signal that holds the current state of user-defined project nodes, allowing graph recompilation upon modification.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NodeRegistry",
+      "label": "Class",
+      "name": "NodeRegistry",
+      "parent": "",
+      "signature": "export class NodeRegistry {",
+      "description": "Manages the collection and retrieval of all available nodes, distinguishing between built-in and user-defined nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NodeRegistry.all",
+      "label": "Method",
+      "name": "NodeRegistry.all",
+      "parent": "NodeRegistry",
+      "signature": "static all(): readonly NodeDef[]",
+      "description": "Returns an array containing all known node definitions. If user nodes exist, it combines the built-in nodes with the user nodes and sorts the combined list by node label; otherwise, it returns only the built-in nodes.",
+      "params": {},
+      "returns": "a sorted array of all NodeDef objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "USER"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NodeRegistry.get",
+      "label": "Method",
+      "name": "NodeRegistry.get",
+      "parent": "NodeRegistry",
+      "signature": "static get(type: string): NodeDef | undefined",
+      "description": "Retrieves a node definition based on its type string. It first checks the static map of built-in nodes (BY_TYPE); if not found, it checks the current state of the user nodes signal (USER).",
+      "params": {
+        "type": "the type string of the node to retrieve"
+      },
+      "returns": "the NodeDef object if found, or undefined if the editor does not know the node type",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "USER"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NodeRegistry.forNode",
+      "label": "Method",
+      "name": "NodeRegistry.forNode",
+      "parent": "NodeRegistry",
+      "signature": "static forNode(node: GraphNode): NodeDef | undefined",
+      "description": "Determines the specialized node definition for a given GraphNode instance. It first retrieves the base definition using NodeRegistry.get(node.type), and if that definition possesses a 'specialize' function, it executes that function with the node instance to yield the specialized definition.",
+      "params": {
+        "node": "an instance of GraphNode"
+      },
+      "returns": "the specialized NodeDef, or the base NodeDef if no specialization function exists, or undefined if the base definition is not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NodeRegistry.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NodeRegistry.inCategory",
+      "label": "Method",
+      "name": "NodeRegistry.inCategory",
+      "parent": "NodeRegistry",
+      "signature": "static inCategory(category: NodeCategory): NodeDef[]",
+      "description": "Filters the complete list of all known nodes to return only those belonging to a specified category.",
+      "params": {
+        "category": "the NodeCategory to filter by"
+      },
+      "returns": "an array of NodeDef objects belonging to the specified category",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NodeRegistry.all"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NodeRegistry.setUserNodes",
+      "label": "Method",
+      "name": "NodeRegistry.setUserNodes",
+      "parent": "NodeRegistry",
+      "signature": "static setUserNodes(defs: readonly NodeDef[]): void",
+      "description": "Completely replaces the set of project-defined node definitions. It converts the provided array of NodeDef objects into a Map keyed by node type and updates the USER signal.",
+      "params": {
+        "defs": "an array of NodeDef objects representing the project's nodes"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the USER signal state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NodeRegistry.putUserNode",
+      "label": "Method",
+      "name": "NodeRegistry.putUserNode",
+      "parent": "NodeRegistry",
+      "signature": "static putUserNode(def: NodeDef): void",
+      "description": "Adds a new user-defined node or updates an existing one in the project's collection. It updates the USER signal by setting or replacing the definition for the given node's type.",
+      "params": {
+        "def": "the NodeDef object to add or update"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the USER signal state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-registry.ts#NodeRegistry.removeUserNode",
+      "label": "Method",
+      "name": "NodeRegistry.removeUserNode",
+      "parent": "NodeRegistry",
+      "signature": "static removeUserNode(type: string): void",
+      "description": "Removes a specific user-defined node type from the project's collection. It updates the USER signal by creating a new Map that excludes the specified type.",
+      "params": {
+        "type": "the type string of the node to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the USER signal state",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

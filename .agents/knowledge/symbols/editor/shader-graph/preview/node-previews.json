@@ -1,0 +1,245 @@
+{
+  "source_path": "/editor/shader-graph/preview/node-previews.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#REBUILD_MS",
+      "label": "Constant",
+      "name": "REBUILD_MS",
+      "parent": "",
+      "signature": "const REBUILD_MS = 300;",
+      "description": "Defines the debounce time in milliseconds that a shader graph must remain unchanged before its previews are recompiled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#DRAW_SIZE",
+      "label": "Constant",
+      "name": "DRAW_SIZE",
+      "parent": "",
+      "signature": "const DRAW_SIZE = 320;",
+      "description": "Specifies the pixel dimensions used by the shared WebGL context for drawing previews.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#VIEWS",
+      "label": "Constant",
+      "name": "VIEWS",
+      "parent": "",
+      "signature": "const VIEWS: Record<PreviewShape, PreviewView> = { ... };",
+      "description": "Maps preview shapes to specific viewing parameters (yaw, pitch, distance) used by the renderer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviewState",
+      "label": "Type",
+      "name": "NodePreviewState",
+      "parent": "",
+      "signature": "export type NodePreviewState = 'shown' | 'empty' | 'error';",
+      "description": "Defines the possible states a preview node can be in: successfully rendered ('shown'), not yet rendered ('empty'), or compilation failed ('error').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews",
+      "label": "Class",
+      "name": "NodePreviews",
+      "parent": "",
+      "signature": "@Injectable() export class NodePreviews implements OnDestroy { ... }",
+      "description": "Manages the rendering and state tracking for visual previews of nodes within a shader graph editor. It uses a shared WebGL context to draw previews onto individual 2D canvases, compiling previews after a debounce period.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manages internal state, interacts with the renderer, and triggers redraw loops.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.loadImage",
+      "label": "Method",
+      "name": "NodePreviews.loadImage",
+      "parent": "NodePreviews",
+      "signature": "loadImage: PreviewImageLoader = () => Promise.reject(new Error('No image loader.'));",
+      "description": "Provides a default implementation for loading project images for texture properties. It rejects immediately if no image loader is provided.",
+      "params": {},
+      "returns": "A Promise that rejects with an error if no image loader is available.",
+      "raises": [
+        "Error when no image loader is provided"
+      ],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.constructor",
+      "label": "Constructor",
+      "name": "NodePreviews.constructor",
+      "parent": "NodePreviews",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the NodePreviews service by setting up an Angular effect that watches the shader graph state. This effect schedules a preview rebuild after a debounce period.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up a reactive effect that monitors ShaderGraphState.graph() and schedules a rebuild.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.attach",
+      "label": "Method",
+      "name": "NodePreviews.attach",
+      "parent": "NodePreviews",
+      "signature": "attach(nodeId: string, canvas: HTMLCanvasElement): void",
+      "description": "Registers a specific canvas element to be used for rendering a preview associated with a given node ID. It immediately triggers a redraw.",
+      "params": {
+        "nodeId": "The unique identifier of the preview node.",
+        "canvas": "The HTMLCanvasElement where the preview will be drawn."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds the canvas to the internal map of canvases and initiates a redraw.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.detach",
+      "label": "Method",
+      "name": "NodePreviews.detach",
+      "parent": "NodePreviews",
+      "signature": "detach(nodeId: string): void",
+      "description": "Removes a canvas element from the tracking map when a preview node is no longer active or visible.",
+      "params": {
+        "nodeId": "The unique identifier of the preview node to detach."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes the canvas from the internal map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.ngOnDestroy",
+      "label": "Method",
+      "name": "NodePreviews.ngOnDestroy",
+      "parent": "NodePreviews",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources when the component is destroyed. It cancels any pending rebuild timers and destroys the underlying renderer instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears timers and calls destroy on the renderer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.context",
+      "label": "Method",
+      "name": "NodePreviews.context",
+      "parent": "NodePreviews",
+      "signature": "private context(): GraphPreviewRenderer | null",
+      "description": "Creates and returns the shared GraphPreviewRenderer instance if it hasn't been created yet. It attempts to instantiate the renderer, falling back to null if WebGL2 is unavailable.",
+      "params": {},
+      "returns": "The initialized GraphPreviewRenderer instance, or null if creation fails.",
+      "raises": [],
+      "side_effects": "Creates the renderer instance, potentially throwing an error caught internally.",
+      "calls": [
+        "GraphPreviewRenderer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.rebuild",
+      "label": "Method",
+      "name": "NodePreviews.rebuild",
+      "parent": "NodePreviews",
+      "signature": "private rebuild(graph = this.state.graph()): void",
+      "description": "Processes the current shader graph state to update preview states. It filters for active, non-collapsed preview nodes, compiles the graph for each, and updates the internal state map. It also cleans up states for nodes that are no longer present in the graph.",
+      "params": {
+        "graph": "The shader graph object to process (defaults to current state)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the internal states map and triggers a redraw.",
+      "calls": [
+        "compilePreview",
+        "this.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.show",
+      "label": "Method",
+      "name": "NodePreviews.show",
+      "parent": "NodePreviews",
+      "signature": "private show(renderer: GraphPreviewRenderer, nodeId: string, compiled: CompiledShaderGraph): NodePreviewState",
+      "description": "Updates a node's preview slot with a compiled graph if the content has changed. It checks if the compiled graph is already stored; if not, it attempts to set the graph on the renderer. If setting fails, it checks if the node is moving to determine the resulting state.",
+      "params": {
+        "renderer": "The shared GraphPreviewRenderer instance.",
+        "nodeId": "The ID of the node whose preview is being updated.",
+        "compiled": "The CompiledShaderGraph data for the node."
+      },
+      "returns": "The resulting NodePreviewState ('shown', 'error', or 'shown' if moving).",
+      "raises": [],
+      "side_effects": "Mutates the internal 'shown' map and potentially adds/removes the node from the 'moving' set.",
+      "calls": [
+        "renderer.setGraph",
+        "GraphPreviewRenderer.moves"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.drop",
+      "label": "Method",
+      "name": "NodePreviews.drop",
+      "parent": "NodePreviews",
+      "signature": "private drop(nodeId: string): void",
+      "description": "Removes a node's preview from the renderer and clears its associated state tracking records.",
+      "params": {
+        "nodeId": "The ID of the node to remove from tracking."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls renderer.forget, and deletes entries from 'shown' and 'moving' sets.",
+      "calls": [
+        "this.renderer.forget"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/preview/node-previews.ts#NodePreviews.redraw",
+      "label": "Method",
+      "name": "NodePreviews.redraw",
+      "parent": "NodePreviews",
+      "signature": "private redraw(): void",
+      "description": "Initiates the rendering loop for all attached previews. It checks if a frame is already pending or if the renderer is null, then requests an animation frame. Inside the frame callback, it iterates over all canvases, sets the correct shape and draws the surface onto the 2D canvas, recursively calling itself if any node is marked as moving.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Requests animation frames, reads the renderer's surface, and mutates the 'frame' state.",
+      "calls": [
+        "requestAnimationFrame",
+        "renderer.select",
+        "renderer.setShape",
+        "renderer.draw"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,70 +1,76 @@
 # HomeService (`src/app/components/home/home.service.ts`)
 
-This service manages the state and business logic for the projects hub, handling project listing, filtering, saving user preferences, and orchestrating API interactions for project and scene management.
+This service manages the state and business logic for the projects hub, handling project listings, filtering, sorting, creation, updates, and scene management.
 
 ## Look here to
-- How do I change the logic for filtering or sorting the displayed projects in `visible`?
-- Where should I modify the process for creating a new project via the API?
-- How can I implement a custom action when a user clicks 'Duplicate' on a project?
-- What is the flow for opening a project in the editor, including scene selection?
-- How do I hook into the process when a project is imported from a ZIP file?
-- Where is the logic for setting the start scene for a project located?
+- How to fetch and display the current list of projects in the home view?
+- Where is the logic to create a new project with a specific dimension?
+- How can I change the default sorting or view mode for the project list?
+- How does the service handle importing a project from a local ZIP file?
+- Where is the function to open a project directly into the code editor or scene view?
+- How are project settings (like start scene) updated via the API?
 
 ## Not here
-- The specific structure of a project or asset is defined in models like `ProjectResponse` and `AssetResponse` (from `../../api/models/omega-api.models`).
-- The UI components that consume the state signals are external to this service.
-- The actual API calls are delegated to `ProjectService` and `AssetService` ([app/components/home/home.service.ts](/app/components/home/home.service.md) relies on these services).
-- The definition of asset types is in `editor/assets/asset-type.ts` ([editor/assets/asset-type.md](/editor/assets/asset-type.md)).
+- The structure of a notification object: defined by `HomeNotice` interface.
+- The definition of project templates: managed by `ProjectTemplate` models.
+- The logic for reading/writing project settings: handled by `ProjectSettingsStore` ([editor/project/project-settings-store.md]).
+- The specific API calls for project listing: delegated to `ProjectService` ([../../api/services/project.service.ts]).
 
 ## How it works
 ### Loading Projects and Templates
 1. Call `load()`: Sets `loading` to true, clears `loadError`.
 2. Calls `this.projectsApi.listProjects()` via `firstValueFrom`.
-3. On success, sets `projects` signal with the returned list.
-4. On failure, logs error and sets `loadError` using `ErrorText.of` and translation.
-5. Sets `loading` to false in `finally`.
-6. Call `loadTemplates()`: Checks if `templates` signal has content; if not, calls `this.projectsApi.listTemplates()` and sets the `templates` signal.
+3. On success, sets `projects` signal with results; on failure, sets `loadError` using `ErrorText` and `tr('status.load_failed')`.
+4. Sets `loading` to false in `finally`.
+5. Call `loadTemplates()`: Checks if `templates` signal has data; if not, calls `this.projectsApi.listTemplates()` via `firstValueFrom` and sets `templates`.
+
+### Calculating Visible Projects
+1. The `visible` computed property executes:
+2. It filters the current `projects` signal based on the `query` signal and `showArchived` signal.
+3. It sorts the filtered list using `ProjectList.sort` based on the current `sort` signal.
 
 ### Creating a New Project
-1. Call `create(name, template, description)`.
-2. Calls `this.projectsApi.createProject` with trimmed inputs.
-3. On success, updates `projects` signal by appending the new project.
-4. Calls `notify` with a success message.
-
-### Updating or Deleting a Project
-1. Call `update(project, changes)`: Calls `this.projectsApi.updateProject`. On success, calls `replace` to update the local state. On failure, calls `fail` to notify the user.
-2. Call `remove(project)`: Calls `this.projectsApi.deleteProject`. On success, filters the project out of the `projects` signal. On failure, calls `fail`.
+1. Call `create(name, template, description, dimension)`:
+2. Calls `this.projectsApi.createProject` via `firstValueFrom` to get the new `project`.
+3. If `dimension` is provided, it reads existing settings via `this.projectSettings.read(project.id)`.
+4. It determines the chosen settings using `ProjectSettingsData.forNewProject` and writes them back using `this.projectSettings.write`.
+5. Updates the local state by appending the new project to `this.projects`.
+6. Notifies the user via `tr('button.created_project')`.
 
 ### Opening a Project in Editor
-1. Call `openInEditor(project)`.
-2. Calls `listScenes(project)` to get all scenes.
-3. Determines the scene to open using `ProjectList.sceneToOpen(project, scenes)` or falls back to `createScene` if necessary.
-4. Calls `openScene(project, scene.id)` to trigger router navigation.
+1. Call `openInEditor(project)`:
+2. Calls `this.listScenes(project)` to fetch all scenes for the project.
+3. Determines the scene to open using `ProjectList.sceneToOpen(project, scenes)`.
+4. If no scene is determined, it calls `this.createScene(project, ...)` to generate a default scene.
+5. Finally, calls `this.openScene(project, scene.id)` to navigate the router.
 
 ### Scene Creation Flow
-1. Call `createScene(project, name, existing)`.
-2. Generates a unique filename using `ProjectNames.freeCopy` based on the project's scenes folder (`SCENES_FOLDER`).
-3. Creates a `DefaultScene` object and converts it to a JSON `File` blob.
-4. Calls `this.assets.uploadAsset` to save the new scene asset to the project's scenes folder.
+1. Call `createScene(project, name, existing)`:
+2. Generates a unique filename using `ProjectNames.freeCopy` based on the provided name and existing scene names.
+3. Reads current project settings via `this.projectSettings.read(project.id)`.
+4. Creates a `File` object containing `DefaultScene.file` data, serialized as JSON.
+5. Uploads the asset using `this.assets.uploadAsset` to the `/Scenes` folder.
 
 ## Changing it
 ### Modifying Project Filtering Logic
-1. Modify the `visible` computed property in `HomeService`.
-2. Adjust the filtering logic passed to `ProjectList.filter` or the sorting logic passed to `ProjectList.sort`.
+1. Update the `query` signal setter or the `showArchived` signal setter.
+2. The `visible` computed property will automatically recalculate the filtered and sorted list.
+3. If filtering logic needs to change, modify the implementation within `ProjectList.filter` (external dependency).
 
-### Changing Project Creation Defaults
-1. Modify the `create` method in `HomeService`.
-2. Adjust the default values passed to `this.projectsApi.createProject` call.
+### Changing Default Scene Creation Behavior
+1. Modify the logic inside `createScene` to change how `DefaultScene.file` is constructed.
+2. If the default scene structure changes, update the `DefaultScene` module ([@editor/scene/default-scene.ts]).
+3. Ensure the `ProjectSettingsData.forNewProject` logic in `create` correctly handles the new default settings if dimension is involved.
 
-### Altering Scene Duplication Behavior
-1. Modify the `duplicateScene` method in `HomeService`.
-2. Change how `ProjectNames.freeCopy` is used or how the initial content blob is generated before calling `this.assets.uploadAsset`.
+### Altering Project State Persistence
+1. Modify `savePrefs()` to include new preference signals (e.g., a new `theme` signal).
+2. Update `HomePrefs` interface and the logic in `readPrefs()` to handle the new key in `localStorage`.
 
 ## Contracts & pitfalls
-- The `visible` computed property relies on `this.projects()` being fully loaded and accurate before its results are meaningful.
-- `setArchived` relies on `update` succeeding; if `update` fails, the state change is not reflected, and the notification might be misleading.
-- `importZip` attempts to rename the imported project if a name conflict exists; this relies on `this.projectsApi.updateProject` succeeding for the rename to take effect.
-- `notify` uses different timeouts (3500ms vs 7000ms) based on the `HomeNotice['type']`; changing this affects user feedback duration.
+- The `visible` computed property relies on `ProjectList.sort` and `ProjectList.filter` maintaining consistent behavior for sorting and filtering across all calls.
+- `setArchived` relies on `update` succeeding; if `update` fails, the local state is not changed, but the user is notified of the failure.
+- `create` assumes that if `dimension` is provided, reading settings via `this.projectSettings.read` will succeed or return a state that `ProjectSettingsData.forNewProject` can handle gracefully.
+- `importZip` assumes the imported project name can be safely modified using `ProjectNames.freeCopy` to avoid collisions, and it attempts to update the name if a collision is detected.
 
 ## Configuration
 No configuration.

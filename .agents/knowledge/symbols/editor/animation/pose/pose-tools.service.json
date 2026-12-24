@@ -1,0 +1,174 @@
+{
+  "source_path": "/editor/animation/pose/pose-tools.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools",
+      "label": "Class",
+      "name": "PoseTools",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class PoseTools {",
+      "description": "Service that manages the interaction logic for manipulating character poses, including inverse kinematics (IK) and pose copying/pasting within an animation session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.ik",
+      "label": "Property",
+      "name": "PoseTools.ik",
+      "parent": "PoseTools",
+      "signature": "readonly ik = signal(false);",
+      "description": "A signal that indicates whether the inverse kinematics (IK) system is currently active for bone manipulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.copied",
+      "label": "Property",
+      "name": "PoseTools.copied",
+      "parent": "PoseTools",
+      "signature": "readonly copied = signal<PoseCopy | null>(null);",
+      "description": "A signal holding the currently copied pose data, which can be used for pasting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.constructor",
+      "label": "Constructor",
+      "name": "PoseTools.constructor",
+      "parent": "PoseTools",
+      "signature": "constructor() {",
+      "description": "Initializes the service by setting up an effect that monitors the animation session's posing state. If posing is active, it determines the GizmoMode based on the IK signal and updates the editor's gizmo mode accordingly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets up an effect that monitors AnimationSession.posing() and calls EditorService.gizmoMode.next()",
+      "calls": [
+        "AnimationSession.posing",
+        "EditorService.gizmoMode.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.skeleton",
+      "label": "Method",
+      "name": "PoseTools.skeleton",
+      "parent": "PoseTools",
+      "signature": "skeleton(): PoseSkeleton | null {",
+      "description": "Retrieves the current pose skeleton if the animation session is actively posing; otherwise, it returns null.",
+      "params": {},
+      "returns": "The PoseSkeleton object, or null if posing is not active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.posing",
+        "AnimationSession.skeleton"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.key",
+      "label": "Method",
+      "name": "PoseTools.key",
+      "parent": "PoseTools",
+      "signature": "key(): void {",
+      "description": "Triggers a pose update within the animation session by calling the session's pose method with a no-op function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the AnimationSession",
+      "calls": [
+        "AnimationSession.pose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.copy",
+      "label": "Method",
+      "name": "PoseTools.copy",
+      "parent": "PoseTools",
+      "signature": "copy(): void {",
+      "description": "Copies the current skeleton by retrieving it via the skeleton() method. If a skeleton exists, it creates a PoseCopy instance from it and stores it in the copied signal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the PoseTools.copied signal",
+      "calls": [
+        "PoseTools.skeleton",
+        "PoseCopy.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.paste",
+      "label": "Method",
+      "name": "PoseTools.paste",
+      "parent": "PoseTools",
+      "signature": "paste(mirrored = false): void {",
+      "description": "Applies the stored copied pose to the animation session. It retrieves the stored PoseCopy; if present, it calls AnimationSession.pose, applying the pose either mirrored or normally based on the `mirrored` flag.",
+      "params": {
+        "mirrored": "Boolean flag indicating whether the pose should be applied in a mirrored fashion (defaults to false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the AnimationSession",
+      "calls": [
+        "PoseTools.copied",
+        "AnimationSession.pose",
+        "PoseCopy.applyMirrored",
+        "PoseCopy.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.reset",
+      "label": "Method",
+      "name": "PoseTools.reset",
+      "parent": "PoseTools",
+      "signature": "reset(): void {",
+      "description": "Resets the model's current pose to its original state by calling the animation session's pose method with a reset function provided by PoseCopy.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the AnimationSession",
+      "calls": [
+        "AnimationSession.pose",
+        "PoseCopy.reset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-tools.service.ts#PoseTools.pull",
+      "label": "Method",
+      "name": "PoseTools.pull",
+      "parent": "PoseTools",
+      "signature": "pull(bone: Transform, to: vec3): boolean {",
+      "description": "Initiates an inverse kinematics (IK) pull operation on a specified bone. It first checks if IK is active; if so, it determines the bone chain (top, middle, end) and, if the top bone exists, calls TwoBoneIk.reach to perform the IK calculation. It returns true if the IK calculation was initiated, false otherwise.",
+      "params": {
+        "bone": "The target bone transform for the IK pull",
+        "to": "The target 3D vector position for the bone"
+      },
+      "returns": "True if the IK calculation was initiated, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PoseTools.skeleton",
+        "PoseSkeleton.has",
+        "PoseSkeleton.parentOf",
+        "TwoBoneIk.reach"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

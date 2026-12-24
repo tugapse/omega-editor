@@ -1,0 +1,82 @@
+{
+  "source_path": "/editor/shell/pop-out/browser-window.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/pop-out/browser-window.ts#DocumentPictureInPicture",
+      "label": "Interface",
+      "name": "DocumentPictureInPicture",
+      "parent": "",
+      "signature": "interface DocumentPictureInPicture { readonly window: Window | null; requestWindow(options?: { width?: number; height?: number }): Promise<Window>; }",
+      "description": "Defines the structure for Picture-in-Picture functionality, allowing access to the current window state and a method to request a new window.",
+      "params": {
+        "options": "Optional object containing width and height for the requested window."
+      },
+      "returns": "Promise resolving to the new Window object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/browser-window.ts#OpenedWindow",
+      "label": "Interface",
+      "name": "OpenedWindow",
+      "parent": "",
+      "signature": "export interface OpenedWindow { page: Window; bare: boolean; }",
+      "description": "Represents a browser window that has been successfully opened, containing the window object and a flag indicating if it is a bare (PIP) window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/browser-window.ts#BrowserWindow",
+      "label": "Class",
+      "name": "BrowserWindow",
+      "parent": "",
+      "signature": "export class BrowserWindow {",
+      "description": "Provides static methods to open specialized browser windows, such as Picture-in-Picture (PIP) windows or standard popups, for displaying content alongside the main application interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/browser-window.ts#BrowserWindow.open",
+      "label": "Method",
+      "name": "BrowserWindow.open",
+      "parent": "BrowserWindow",
+      "signature": "static async open(width: number, height: number): Promise<OpenedWindow | null>",
+      "description": "Attempts to open a Picture-in-Picture (PIP) window first; if that fails (e.g., due to browser restrictions), it falls back to opening a standard popup window. It returns the opened window structure or null if neither can be opened.",
+      "params": {
+        "width": "The desired width of the window.",
+        "height": "The desired height of the window."
+      },
+      "returns": "The OpenedWindow object if successful, or null if opening fails.",
+      "raises": [],
+      "side_effects": "Calls window.open() to create a new browser window.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/browser-window.ts#BrowserWindow.openMaximized",
+      "label": "Method",
+      "name": "BrowserWindow.openMaximized",
+      "parent": "BrowserWindow",
+      "signature": "static openMaximized(from: Window): Window | null",
+      "description": "Opens a popup window sized to match the screen dimensions of a specified source window. It extracts available screen dimensions from the source window's screen object and uses these to construct the popup URL.",
+      "params": {
+        "from": "The source Window object from which screen dimensions are derived."
+      },
+      "returns": "The newly opened Window object, or null if the operation fails.",
+      "raises": [],
+      "side_effects": "Calls window.open() to create a new browser window.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "UiAnchors",
+    "source_path": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts",
+    "doc_path": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component provides a UI inspector interface for visualizing and modifying the geometric constraints of a UiRect. It allows users to interactively adjust the anchor point, position, size, and margins of a rectangle within an editor context. It relies on RectHistoryService to manage state changes and uses RectAxis utilities to calculate and apply anchor transformations based on user input or mouse events."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts",
+      "target": "/editor/ui/rect-history.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

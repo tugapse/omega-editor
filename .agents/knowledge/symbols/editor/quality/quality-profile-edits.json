@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/quality/quality-profile-edits.ts",
+  "symbols": [
+    {
+      "id": "src/editor/quality/quality-profile-edits.ts#QualityProfileEdits",
+      "label": "Class",
+      "name": "QualityProfileEdits",
+      "parent": "",
+      "signature": "export class QualityProfileEdits {",
+      "description": "Service that provides static methods for creating, modifying, renaming, and removing quality profiles within a QualityProfileSet. It performs operations immutably, returning new sets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/quality/quality-profile-edits.ts#QualityProfileEdits.add",
+      "label": "Method",
+      "name": "QualityProfileEdits.add",
+      "parent": "QualityProfileEdits",
+      "signature": "static add(set: QualityProfileSet, name: string, overrides: QualityOverrides): { set: QualityProfileSet; name: string }",
+      "description": "Adds a new quality profile to the set, ensuring the name is unique by appending a sequential number if a collision occurs. It returns the updated set and the assigned unique name.",
+      "params": {
+        "set": "The existing QualityProfileSet to modify",
+        "name": "The desired name for the new profile",
+        "overrides": "The quality overrides to apply to the new profile"
+      },
+      "returns": "An object containing the new QualityProfileSet and the unique name assigned to the new profile",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/quality/quality-profile-edits.ts#QualityProfileEdits.rename",
+      "label": "Method",
+      "name": "QualityProfileEdits.rename",
+      "parent": "QualityProfileEdits",
+      "signature": "static rename(set: QualityProfileSet, from: string, to: string): QualityProfileSet | null",
+      "description": "Renames a specified profile from 'from' to 'to'. It returns null if the target name is empty or already exists in the set. It also updates the starting profile indicators (desktop/mobile) if the original starting profile matched the 'from' name.",
+      "params": {
+        "from": "The current name of the profile to be renamed",
+        "to": "The new name for the profile"
+      },
+      "returns": "The new QualityProfileSet if successful, or null if the target name is invalid or taken",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/quality/quality-profile-edits.ts#QualityProfileEdits.remove",
+      "label": "Method",
+      "name": "QualityProfileEdits.remove",
+      "parent": "QualityProfileEdits",
+      "signature": "static remove(set: QualityProfileSet, name: string): QualityProfileSet",
+      "description": "Removes a profile matching the given name from the set. It updates the starting profile indicators (desktop/mobile) to null if the removed profile was designated as the starting profile for either platform.",
+      "params": {
+        "name": "The name of the profile to remove"
+      },
+      "returns": "A new QualityProfileSet with the specified profile removed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/quality/quality-profile-edits.ts#QualityProfileEdits.change",
+      "label": "Method",
+      "name": "QualityProfileEdits.change",
+      "parent": "QualityProfileEdits",
+      "signature": "static change(set: QualityProfileSet, name: string, overrides: QualityOverrides): QualityProfileSet",
+      "description": "Updates the overrides for a specific profile by applying cleaning logic to the provided overrides. It returns a new QualityProfileSet containing the updated profile.",
+      "params": {
+        "name": "The name of the profile whose overrides are to be changed",
+        "overrides": "The new quality overrides"
+      },
+      "returns": "A new QualityProfileSet with the updated profile",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PreviewQuality.clean"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

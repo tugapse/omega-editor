@@ -6,33 +6,32 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing the entire lifecycle of importing 3D model files (FBX, DAE) into the editor environment as prefab assets. It handles both the creation of new prefabs and the updating of existing ones based on file matching. The service orchestrates interactions with asset services, checks for necessary project context, and resolves texture paths against existing project assets to ensure a complete import report is generated."
+    "semantic_summary": "This service manages the entire lifecycle of importing 3D model files (FBX, DAE, OBJ) into the editor environment as prefab assets. It handles both the creation of new prefabs and the updating of existing ones, ensuring continuity for scene instances. Key responsibilities include checking for existing prefabs, resolving texture paths against project assets, and aggregating detailed import reports containing mesh and material counts."
   },
   "graph_edges": [
     {
       "source": "/editor/assets/explorer/model-import.service.ts",
-      "target": "/app/api/services/asset.service.ts",
-      "relation": "imports"
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/assets/explorer/model-import.service.ts",
-      "target": "/editor/core/editor.service.ts",
-      "relation": "imports"
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/assets/explorer/model-import.service.ts",
-      "target": "/editor/assets/explorer/assets-explorer.service.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/model-import.service.ts",
-      "target": "/i18n/i18n.ts",
-      "relation": "imports"
+      "target": "/i18n/i18n.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
-    "environment_variables": [],
-    "external_dependencies": [],
+    "environment_variables": [
+      "AUTO_IMPORT_KEY"
+    ],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
     "has_side_effects": true
   }
 }

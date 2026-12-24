@@ -3,21 +3,26 @@
     "name": "EditorFooterPanelComponent",
     "source_path": "/editor/shell/footer-panel/footer-panel.ts",
     "doc_path": "/editor/shell/footer-panel/footer-panel.json",
-    "type": "component"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component renders the editor's footer panel, providing a tabbed interface to switch between the Console output and the Asset Explorer. It manages the active tab state, initializing it from user settings if no state is present. The component ensures persistence by updating and saving the selected tab to the application settings service upon user interaction."
+    "semantic_summary": "This component serves as the primary UI controller for the editor's bottom panel, managing the display between Console, Assets Explorer, and Animation views via a tab navigation system. It initializes its state by checking persisted settings, defaulting to 'console' if no preference is found. User interaction triggers state updates and persists the new tab selection via the EditorSettingsService."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/footer-panel/footer-panel.ts",
       "target": "/editor/core/editor-state.service.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/shell/footer-panel/footer-panel.ts",
       "target": "/editor/core/editor.settings.json",
-      "relation": "depends_on"
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/footer-panel/footer-panel.ts",
+      "target": "/editor/animation/panel/animation-panel.json",
+      "relation": "imports"
     },
     {
       "source": "/editor/shell/footer-panel/footer-panel.ts",
@@ -32,9 +37,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "@angular/core"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

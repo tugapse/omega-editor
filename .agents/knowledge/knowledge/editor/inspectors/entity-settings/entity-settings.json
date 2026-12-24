@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "EntitySettings",
+    "source_path": "/editor/inspectors/entity-settings/entity-settings.ts",
+    "doc_path": "/editor/inspectors/entity-settings/entity-settings.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the inspector panel for displaying editable settings for various game entities, such as cameras or lights. It initializes by injecting the EditorService and creating an EntityTarget linked to the provided SceneEntity. Its primary role is to dynamically populate a list of SettingSections based on the entity type using EntitySections.of()."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/entity-settings/entity-settings.ts",
+      "target": "/editor/core/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-settings/entity-settings.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-settings/entity-settings.ts",
+      "target": "/editor/inspectors/entity-settings/entity-settings.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

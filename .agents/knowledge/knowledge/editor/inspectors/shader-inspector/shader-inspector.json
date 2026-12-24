@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "shader-inspector",
+    "name": "ShaderInspector",
     "source_path": "/editor/inspectors/shader-inspector/shader-inspector.ts",
     "doc_path": "/editor/inspectors/shader-inspector/shader-inspector.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as an inspector for Shader objects, managing the display and editing of associated properties. Its primary role is to allow users to select fragment and vertex shader source files via dropdowns, while also exposing other shader properties for modification. It enforces read-only status on URI properties to maintain shader integrity and triggers a recompilation upon URI selection."
+    "semantic_summary": "This component is the ShaderInspector, responsible for providing a UI layer to display and modify properties of a Shader object within the editor context. It specifically manages the selection of fragment and vertex shader source URIs via dropdowns. The inspector automatically handles property loading, filtering based on hidden properties, and triggers shader recompilation upon URI changes, while enforcing restrictions on editing certain properties like 'binding' for graph shaders."
   },
   "graph_edges": [
     {

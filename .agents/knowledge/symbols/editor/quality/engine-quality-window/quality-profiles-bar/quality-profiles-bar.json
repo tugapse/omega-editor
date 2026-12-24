@@ -1,0 +1,188 @@
+{
+  "source_path": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts",
+  "symbols": [
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar",
+      "label": "Class",
+      "name": "QualityProfilesBar",
+      "parent": "",
+      "signature": "export class QualityProfilesBar {",
+      "description": "Component that manages the UI elements for viewing, creating, renaming, removing, and setting default quality profiles for the project. It utilizes injected services to handle profile management and asset explorer updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by injected services when methods are called.",
+      "calls": [
+        "ProjectQualityService.create",
+        "AssetsExplorerService.refresh",
+        "ProjectQualityService.selected",
+        "ProjectQualityService.add",
+        "ProjectQualityService.rename",
+        "ConfirmationService.confirm",
+        "ProjectQualityService.remove",
+        "ProjectQualityService.startWith"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.tr",
+      "label": "Property",
+      "name": "tr",
+      "parent": "QualityProfilesBar",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized function reference used throughout the component to retrieve translated strings for UI elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.quality",
+      "label": "Property",
+      "name": "quality",
+      "parent": "QualityProfilesBar",
+      "signature": "protected readonly quality = inject(ProjectQualityService);",
+      "description": "Injected instance of ProjectQualityService, responsible for all business logic related to project quality profiles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.explorer",
+      "label": "Property",
+      "name": "explorer",
+      "parent": "QualityProfilesBar",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injected instance of AssetsExplorerService, used to trigger a refresh of the asset explorer view after profile creation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.confirmation",
+      "label": "Property",
+      "name": "confirmation",
+      "parent": "QualityProfilesBar",
+      "signature": "private readonly confirmation = inject(ConfirmationService);",
+      "description": "Injected instance of ConfirmationService, used to prompt the user for confirmation before destructive actions like profile deletion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.devices",
+      "label": "Constant",
+      "name": "devices",
+      "parent": "QualityProfilesBar",
+      "signature": "readonly devices = [ { id: 'desktop', label: tr('label.start_desktop'), icon: 'fa-desktop' }, { id: 'mobile', label: tr('label.start_mobile'), icon: 'fa-mobile-screen' } ] as const;",
+      "description": "A constant array defining the available device types ('desktop' and 'mobile') that can be used to set the starting quality profile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.create",
+      "label": "Method",
+      "name": "QualityProfilesBar.create",
+      "parent": "QualityProfilesBar",
+      "signature": "async create(): Promise<void>",
+      "description": "Asynchronously ensures that quality profiles are loaded or created by calling the service, and subsequently refreshes the asset explorer view.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Triggers state changes in ProjectQualityService and AssetsExplorerService.",
+      "calls": [
+        "ProjectQualityService.create",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.add",
+      "label": "Method",
+      "name": "QualityProfilesBar.add",
+      "parent": "QualityProfilesBar",
+      "signature": "add(): void",
+      "description": "Adds a new quality profile. If a profile is currently selected, it copies that profile; otherwise, it creates a generic new profile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ProjectQualityService.",
+      "calls": [
+        "ProjectQualityService.selected",
+        "ProjectQualityService.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.rename",
+      "label": "Method",
+      "name": "QualityProfilesBar.rename",
+      "parent": "QualityProfilesBar",
+      "signature": "rename(event: Event): void",
+      "description": "Renames the currently selected quality profile based on the input value from the provided event target. If the service call fails, it reverts the input value to the current profile name.",
+      "params": {
+        "event": "The DOM event object from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input element's value upon failure.",
+      "calls": [
+        "ProjectQualityService.rename",
+        "ProjectQualityService.selected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.remove",
+      "label": "Method",
+      "name": "QualityProfilesBar.remove",
+      "parent": "QualityProfilesBar",
+      "signature": "remove(): void",
+      "description": "Initiates the removal of the selected quality profile. It first checks if a profile is selected, then prompts the user for confirmation, and only proceeds with deletion if confirmed and the name matches the selected profile's name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers a confirmation dialog and potentially mutates the state managed by ProjectQualityService.",
+      "calls": [
+        "ProjectQualityService.selected",
+        "ConfirmationService.confirm",
+        "ProjectQualityService.remove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/engine-quality-window/quality-profiles-bar/quality-profiles-bar.ts#QualityProfilesBar.startWith",
+      "label": "Method",
+      "name": "QualityProfilesBar.startWith",
+      "parent": "QualityProfilesBar",
+      "signature": "startWith(device: 'desktop' | 'mobile', event: Event): void",
+      "description": "Sets the default starting device for the project quality profile. It passes the specified device type and the value from the event target element to the quality service.",
+      "params": {
+        "device": "The device type ('desktop' or 'mobile').",
+        "event": "The DOM event object from the HTMLSelectElement."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ProjectQualityService.",
+      "calls": [
+        "ProjectQualityService.startWith"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

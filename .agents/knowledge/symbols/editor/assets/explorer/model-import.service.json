@@ -6,8 +6,8 @@
       "label": "Constant",
       "name": "IMPORTABLE_MODEL",
       "parent": "",
-      "signature": "const IMPORTABLE_MODEL = /\\.(fbx|dae)$/i;",
-      "description": "Regular expression used to identify model files that the engine can read and import as prefabs, specifically matching .fbx or .dae extensions.",
+      "signature": "IMPORTABLE_MODEL = /\\.(fbx|dae|obj)$/i",
+      "description": "A regular expression used to identify file names that match common 3D model extensions (FBX, DAE, OBJ).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Type",
       "name": "ModelImportReport",
       "parent": "",
-      "signature": "export interface ModelImportReport {",
-      "description": "Defines the structure for the report returned after attempting to import a model, containing details about the outcome, including counts and any errors encountered.",
+      "signature": "interface ModelImportReport { model: FileEntry; prefab: { id: string; path: string } | null; settings: PrefabImportSettings; missingTextures: string[]; meshCount: number; materialCount: number; clipCount: number; reimported: boolean; error?: string; }",
+      "description": "Defines the structure for the report returned after an attempt to import a 3D model, containing details like success status, counts, and errors.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "AUTO_IMPORT_KEY",
       "parent": "",
       "signature": "const AUTO_IMPORT_KEY = 'omega.assetExplorer.autoImportModels';",
-      "description": "The specific key used in localStorage to store and retrieve the global setting for automatic model import.",
+      "description": "The local storage key used to persist the setting determining whether model uploads automatically create prefabs.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -48,8 +48,8 @@
       "label": "Class",
       "name": "ModelImportService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class ModelImportService {",
-      "description": "Service responsible for handling the entire process of importing 3D model files (like FBX or DAE) into the editor as prefab assets, managing both creation and updating.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ModelImportService { ... }",
+      "description": "Service responsible for handling the logic of importing 3D model files (FBX, DAE, OBJ) into the editor as prefab assets, managing both creation and updating.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -62,8 +62,8 @@
       "label": "Property",
       "name": "ModelImportService.autoImport",
       "parent": "ModelImportService",
-      "signature": "get autoImport(): boolean {",
-      "description": "Retrieves the current setting indicating whether uploads of models should automatically create their corresponding prefab asset. It defaults to true if localStorage access fails.",
+      "signature": "get autoImport(): boolean { ... }",
+      "description": "Gets whether uploads of models automatically create their prefab. This setting is persisted in local storage.",
       "params": {},
       "returns": "True if auto-import is enabled, false otherwise.",
       "raises": [],
@@ -76,10 +76,10 @@
       "label": "Property",
       "name": "ModelImportService.autoImport",
       "parent": "ModelImportService",
-      "signature": "set autoImport(on: boolean) {",
-      "description": "Sets the configuration flag determining if model uploads should automatically generate prefabs. If localStorage fails during setting, the change is silently ignored.",
+      "signature": "set autoImport(on: boolean) { ... }",
+      "description": "Sets whether uploads of models automatically create their prefab. It persists this boolean value in local storage.",
       "params": {
-        "on": "Boolean indicating whether to enable (true) or disable (false) auto-import."
+        "on": "True to enable auto-import, false to disable."
       },
       "returns": "",
       "raises": [],
@@ -93,11 +93,11 @@
       "name": "ModelImportService.prefabFor",
       "parent": "ModelImportService",
       "signature": "async prefabFor(model: FileEntry): Promise<FileEntry | null>",
-      "description": "Searches for an existing prefab asset associated with a given model file. It prioritizes finding a prefab located adjacent to the model with the same base name, returning the FileEntry or null if none is found.",
+      "description": "Finds the existing prefab associated with a given model file. It prioritizes finding a prefab located adjacent to the model with the same base name, falling back to the first usage found if the exact path match fails.",
       "params": {
-        "model": "The model file entry to search for an associated prefab."
+        "model": "The model file entry."
       },
-      "returns": "A promise resolving to the FileEntry of the prefab, or null if no match is found.",
+      "returns": "A promise that resolves to the FileEntry of the prefab, or null if none is found.",
       "raises": [],
       "side_effects": "calls AssetsExplorerService.loadUsages and AssetsExplorerService.findFile",
       "calls": [
@@ -112,16 +112,16 @@
       "name": "ModelImportService.readPrefab",
       "parent": "ModelImportService",
       "signature": "async readPrefab(prefab: FileEntry): Promise<PrefabData>",
-      "description": "Reads and parses the content of a specified prefab asset file. It verifies that a project is open and that the content conforms to the expected PrefabData structure; otherwise, it throws an error.",
+      "description": "Reads and parses the content of a prefab asset file. It requires an open project to proceed, throwing an error if no project is open or if the asset content is not valid prefab data.",
       "params": {
-        "prefab": "The FileEntry object representing the prefab asset to read."
+        "prefab": "The FileEntry of the prefab to read."
       },
-      "returns": "A promise resolving to the parsed PrefabData object.",
+      "returns": "A promise that resolves to the parsed PrefabData.",
       "raises": [
         "Error if no project is open",
-        "Error if the asset content is not valid prefab data"
+        "Error if asset content is not valid prefab data"
       ],
-      "side_effects": "reads asset content via AssetService",
+      "side_effects": "calls AssetService.getTextAssetContent",
       "calls": [
         "AssetService.getTextAssetContent"
       ],
@@ -133,14 +133,14 @@
       "name": "ModelImportService.importModel",
       "parent": "ModelImportService",
       "signature": "async importModel(model: FileEntry, settings?: PrefabImportSettings): Promise<ModelImportReport>",
-      "description": "Imports a single 3D model file into a prefab asset. It first checks for an existing prefab; if found and no settings are provided, it reads existing settings. It then uses Prefabs.fromModel to generate the prefab data, either updating the existing asset or uploading a new one, and populates a ModelImportReport with the results.",
+      "description": "Imports a single model file. It first checks for an existing prefab; if found, it attempts to read it. If reading fails, it imports with defaults and overwrites the old prefab. It then either updates the existing asset content or uploads a new JSON asset, returning a detailed ModelImportReport.",
       "params": {
-        "model": "The model file entry to import.",
+        "model": "The model file to import.",
         "settings": "Optional settings to override the default or existing prefab settings."
       },
-      "returns": "A promise resolving to a ModelImportReport detailing the import outcome.",
+      "returns": "A promise that resolves to a ModelImportReport detailing the outcome.",
       "raises": [],
-      "side_effects": "mutates the state by creating or updating assets via AssetService; reads EditorService.gl and AssetsExplorerService.projectId",
+      "side_effects": "mutates the state by updating or creating assets via AssetService.updateRawAssetContent or AssetService.uploadAsset",
       "calls": [
         "ModelImportService.prefabFor",
         "ModelImportService.readPrefab",
@@ -157,13 +157,13 @@
       "name": "ModelImportService.importModels",
       "parent": "ModelImportService",
       "signature": "async importModels(models: FileEntry[]): Promise<ModelImportReport[]>",
-      "description": "Imports an array of multiple 3D models sequentially. It iterates over the provided models, calling importModel for each one in order, and collects the resulting ModelImportReport for every model.",
+      "description": "Imports an array of models sequentially. It iterates through the provided models, calling importModel for each one and collecting the resulting ModelImportReport for every model.",
       "params": {
         "models": "An array of FileEntry objects representing the models to import."
       },
-      "returns": "A promise resolving to an array of ModelImportReport objects.",
+      "returns": "A promise that resolves to an array of ModelImportReport objects.",
       "raises": [],
-      "side_effects": "calls importModel for each element in the input array",
+      "side_effects": "",
       "calls": [
         "ModelImportService.importModel"
       ],
@@ -175,13 +175,13 @@
       "name": "ModelImportService.resolveProjectImage",
       "parent": "ModelImportService",
       "signature": "resolveProjectImage(path: string): string | undefined",
-      "description": "Resolves a texture path provided by the model import process against existing project assets. It normalizes the path, finds matching files based on the base name, and selects the best match where the file path ends with the texture path tail, returning its asset ID if found.",
+      "description": "Resolves a texture path provided by the model import process against existing project assets. It finds the best matching asset by checking for name equality and path suffix matching.",
       "params": {
         "path": "The texture path provided by the model import process."
       },
       "returns": "A string referencing the asset ID if a match is found, or undefined.",
       "raises": [],
-      "side_effects": "reads file list via AssetsExplorerService.files",
+      "side_effects": "",
       "calls": [
         "AssetsExplorerService.files"
       ],
@@ -193,7 +193,7 @@
       "name": "ModelImportService.isImportable",
       "parent": "ModelImportService",
       "signature": "static isImportable(name: string): boolean",
-      "description": "Checks if a given file name matches the pattern for an importable 3D model by testing it against the IMPORTABLE_MODEL regular expression.",
+      "description": "Checks if a given file name matches the pattern defined for an importable 3D model using the internal IMPORTABLE_MODEL regex.",
       "params": {
         "name": "The name of the file to check."
       },

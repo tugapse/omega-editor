@@ -1,0 +1,95 @@
+{
+  "source_path": "/editor/shader-graph/nodes/preview-node.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/preview-node.ts#PREVIEW_NODE",
+      "label": "Constant",
+      "name": "PREVIEW_NODE",
+      "parent": "",
+      "signature": "export const PREVIEW_NODE = 'utility.preview';",
+      "description": "Defines the unique string identifier used to identify a Preview node within the shader graph system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/preview-node.ts#SHAPES",
+      "label": "Constant",
+      "name": "SHAPES",
+      "parent": "",
+      "signature": "const SHAPES: readonly PreviewShape[] = ['sphere', 'cube', 'plane'];",
+      "description": "Holds a read-only array containing all valid shape names that can be selected for a Preview node's visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/preview-node.ts#PREVIEW_NODES",
+      "label": "Constant",
+      "name": "PREVIEW_NODES",
+      "parent": "",
+      "signature": "export const PREVIEW_NODES: NodeDef[] = [{...}];",
+      "description": "Contains the definition array for Preview nodes, specifying their structure, inputs, outputs, and the logic for value emission.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/preview-node.ts#isPreviewNode",
+      "label": "Function",
+      "name": "isPreviewNode",
+      "parent": "",
+      "signature": "export function isPreviewNode(node: Pick<GraphNode, 'type'>): boolean",
+      "description": "Checks if a given node object is specifically a Preview node by comparing its 'type' property against the predefined PREVIEW_NODE constant.",
+      "params": {
+        "node": "The node object to check, which must contain a 'type' property."
+      },
+      "returns": "boolean indicating if the node is a Preview node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/preview-node.ts#previewCollapsed",
+      "label": "Function",
+      "name": "previewCollapsed",
+      "parent": "",
+      "signature": "export function previewCollapsed(node: Pick<GraphNode, 'values'>): boolean",
+      "description": "Determines if the visual representation of a Preview node is hidden by checking the 'collapsed' value within the node's 'values' object.",
+      "params": {
+        "node": "The node object, expected to contain a 'values' property."
+      },
+      "returns": "boolean indicating if the node is collapsed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/preview-node.ts#previewShape",
+      "label": "Function",
+      "name": "previewShape",
+      "parent": "",
+      "signature": "export function previewShape(node: Pick<GraphNode, 'values'>): PreviewShape",
+      "description": "Retrieves the shape associated with a Preview node from its values; it defaults to 'sphere' if the shape is missing or invalid, ensuring a safe fallback.",
+      "params": {
+        "node": "The node object, expected to contain a 'values' property."
+      },
+      "returns": "The determined shape name (PreviewShape), defaulting to 'sphere'",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

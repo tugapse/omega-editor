@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "UiStageService",
+    "source_path": "/editor/ui/stage/ui-stage.service.ts",
+    "doc_path": "/editor/ui/stage/ui-stage.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing and rendering the graphical user interface overlay onto the editor's scene canvas. It subscribes to entity selection events to track the currently selected entity and determines the appropriate canvas for drawing. The core logic involves calculating the viewport based on the selected entity or screen configuration, clearing the drawing area, and executing the rendering pass using the injected editor context."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/ui/stage/ui-stage.service.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/ui/stage/ui-stage.service.ts",
+      "target": "/editor/scene/tree/scene-tree.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

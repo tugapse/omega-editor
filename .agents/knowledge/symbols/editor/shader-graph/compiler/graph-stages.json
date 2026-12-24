@@ -1,0 +1,85 @@
+{
+  "source_path": "/editor/shader-graph/compiler/graph-stages.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/compiler/graph-stages.ts#VERTEX_PORT",
+      "label": "Constant",
+      "name": "VERTEX_PORT",
+      "parent": "",
+      "signature": "export const VERTEX_PORT = 'vertex_offset';",
+      "description": "Defines the specific output port name that corresponds to vertex offset data within a shader graph link.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-stages.ts#upstream",
+      "label": "Function",
+      "name": "upstream",
+      "parent": "",
+      "signature": "function upstream(graph: ShaderGraph, starts: readonly string[]): Set<string>",
+      "description": "Traverses the shader graph links starting from a given set of nodes to find all nodes that feed into them, directly or indirectly. It uses a breadth-first search approach implemented with a stack and a set to track visited nodes, ensuring termination even in cyclic graphs.",
+      "params": {
+        "graph": "The ShaderGraph structure containing all nodes and links.",
+        "starts": "A read-only array of node IDs where the upstream traversal should begin."
+      },
+      "returns": "A Set of strings containing the IDs of all nodes that feed into the starting nodes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-stages.ts#GraphStages",
+      "label": "Interface",
+      "name": "GraphStages",
+      "parent": "",
+      "signature": "export interface GraphStages {\n  vertex: Set<string>;\n  fragment: Set<string>;\n}",
+      "description": "Defines the structure used to hold the partitioning of nodes based on the execution stage they belong to. It contains two sets of node IDs: one for vertex execution and one for fragment execution.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-stages.ts#stagesOf",
+      "label": "Function",
+      "name": "stagesOf",
+      "parent": "",
+      "signature": "export function stagesOf(graph: ShaderGraph, outputId: string): GraphStages",
+      "description": "Determines which nodes in a shader graph execute during the vertex stage versus the fragment stage based on how their outputs are consumed by a specific output node. It filters links pointing to the outputId, uses the upstream helper to find feeding nodes for vertex-specific and non-vertex-specific links, and returns the resulting stage partition.",
+      "params": {
+        "graph": "The ShaderGraph structure being analyzed.",
+        "outputId": "The ID of the output node whose execution stages are being determined."
+      },
+      "returns": "A GraphStages object containing the sets of vertex and fragment nodes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "upstream"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-stages.ts#pixelOnly",
+      "label": "Function",
+      "name": "pixelOnly",
+      "parent": "",
+      "signature": "export function pixelOnly(def: NodeDef): boolean",
+      "description": "Checks if a given node definition requires pixel-level execution. It returns true if the node belongs to the 'scene' or 'lighting' category, or if any of its properties indicate pixel-specific operation (readsScene, litOnly, or pixelOnly are true).",
+      "params": {
+        "def": "The NodeDef object to check for pixel-only execution requirements."
+      },
+      "returns": "A boolean indicating whether the node requires pixel-level execution.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

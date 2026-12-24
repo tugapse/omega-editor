@@ -1,61 +1,59 @@
 # SceneIcons (`src/editor/viewport/scene-editor/scene-icons.ts`)
 
-This file manages the rendering and interaction logic for visual icons overlaid on the Scene view, representing entities like lights, cameras, and audio sources.
+This file manages the visual representation (icons and reach indicators) of various scene entities—like lights, cameras, and probes—drawn over the main scene view.
 
 ## Look here to
-- How do I find which `SceneEntity` is under the mouse cursor in the viewport?
-- Where is the logic to draw the visual reach (frustum, cone, range) for a selected light or camera?
-- How do I ensure only relevant entities (Lights, Cameras, Audio) get an icon drawn?
-- What are the constants controlling icon size and hit detection radius?
+- How to check if a specific screen coordinate (x, y) hits any visible scene icon.
+- Where to find the logic for drawing the reach indicators (frustum, light cones, etc.) for selected entities.
+- How to determine which entities qualify to display an icon in the Scene view.
+- What parameters control the visual size and selection state of the icons.
 
 ## Not here
-- The definition of the `SceneEntity` itself or its transformation properties.
-- The implementation details of the `TerrainOverlay` rendering context setup ([editor/terrain/tools/terrain-overlay.md](/editor/terrain/tools/terrain-overlay.md)).
-- The main application entry point or scene management ([main.md](/main.md)).
+- The definition or implementation of the `TerrainOverlay` itself ([editor/terrain/tools/terrain-overlay.md](/editor/terrain/tools/terrain-overlay.md)).
+- The main application loop or scene initialization ([main.md](/main.md)).
+- The specific glyph drawing logic for Audio or Probe icons (handled by imported modules).
 
 ## How it works
-### Updating Icons
-1. `update(scene)` is called, which first clears existing icons.
-2. It filters the scene's objects to find entities that implement `SceneIcons.has`.
-3. If entities exist, `this.overlay.begin()` is called to start the drawing context.
-4. The main camera's eye position (`eye`) is retrieved.
-5. The mouse position is checked against all placed icons using `SceneIcons.at` to determine the `hover` entity.
-6. If `this.selected` is set and is in the scene, `drawReach` is called to render its visual bounds.
-7. All entities are projected into screen space via `placeAll`, resulting in `this.icons`.
-8. The icons are sorted by distance from the eye (farthest first) to ensure correct layering.
-9. Each icon is drawn using `drawIcon`, checking if it is selected or hovered.
+### Rendering Icons per Frame
+1. `update(scene)` is called: It initializes `this.icons` to empty.
+2. It filters `scene?.objects` to find entities satisfying `SceneIcons.has`.
+3. If entities exist, it calls `this.overlay.begin()` to get the 2D context (`ctx`).
+4. It calculates the mouse hover state using `SceneIcons.at` on the projected icons.
+5. If `this.selected` is set and is in the scene, `this.drawReach` is called to draw visual indicators for that entity.
+6. Entities are placed using `this.placeAll(entities)`, which projects world positions to screen space and populates `this.icons`.
+7. The icons are sorted by distance from the main camera's eye (farthest first).
+8. The sorted icons are iterated, and `this.drawIcon` is called for each, passing selection and hover states.
 
-### Drawing a Single Icon
-1. `drawIcon` retrieves the screen coordinates (`x`, `y`) and applies scaling based on `hover` state.
-2. It draws the base circle and stroke, adjusting line width based on selection state.
-3. It translates and scales the context to draw the specific glyph: `Camera` uses `SceneIcons.cameraGlyph`, `Light` uses `SceneIcons.lightGlyph`, and others use `AudioIcons.drawGlyph`.
+### Querying an Icon at Screen Position
+1. `entityAt(x, y)` checks if `this.shown` is true.
+2. If shown, it calls the static method `SceneIcons.at(this.icons, x, y)` to find the nearest entity within `ICON_HIT_RADIUS`.
 
-### Drawing Entity Reach
-1. `drawReach` is called for the selected entity.
-2. If the entity is a `Camera`, it calculates the view frustum corners using `SceneIcons.frustumCorners` and draws the lines/polygons.
-3. If the entity is a `DirectionalLight`, it draws parallel rays based on the light's direction and distance to the eye.
-4. If the entity is a `SpotLight`, it draws a cone shape defined by its range and cone angles.
-5. If the entity is a `PointLight`, it draws multiple rings in world space, projected to screen space.
-6. Audio entity reach is drawn last using `AudioIcons.reach`.
+### Drawing Reach Indicators
+1. `drawReach(ctx, entity, eye)` is called for the selected entity.
+2. Based on `entity` type (`Camera`, `DirectionalLight`, `SpotLight`, `PointLight`), specific drawing logic is executed:
+    - For `Camera`, `SceneIcons.frustumCorners` calculates the view corners, and lines are drawn using `this.line` and `this.polyline`.
+    - For `DirectionalLight`, rays are drawn based on the light's direction and transform vectors.
+    - For `SpotLight` and `PointLight`, ring/cone shapes are constructed using `this.polyline` and lines are drawn from the entity position.
+3. Reach indicators from `AudioIcons` and `ProbeIcons` are drawn last using `this.polyline`.
 
 ## Changing it
-### Modifying Icon Hit Detection
-1. Adjust `ICON_HIT_RADIUS` or `ICON_RADIUS` constants at the top of the file.
-2. If the hit detection logic needs to change (e.g., using a different shape), modify the static method `SceneIcons.at`.
+### Adjusting Icon Hit Detection Radius
+1. Modify the constant `ICON_HIT_RADIUS` at the top of the file.
+2. If the change affects performance, review the implementation of `SceneIcons.at` to ensure the squared distance check remains efficient.
 
-### Changing Icon Rendering Style
-1. Modify the color constants (`SELECTED`, `LINE`, `REACH`, etc.) to change visual feedback colors.
-2. To change the shape of a specific glyph (e.g., Camera), modify the static method `SceneIcons.cameraGlyph` or `SceneIcons.lightGlyph`.
+### Changing Icon Drawing Appearance
+1. Modify the color constants (`SELECTED`, `LINE`, `REACH`, etc.) or the `GLYPH_SCALE` constant.
+2. If changing the glyph appearance for a specific type (e.g., `Camera`), modify the corresponding static drawing method (`SceneIcons.cameraGlyph`).
 
-### Altering Reach Visualization
-1. To change how a `SpotLight` cone is drawn, modify the logic within `drawReach` where `entity instanceof SpotLight` is handled.
-2. To change the projection method for world lines, modify the private `polyline` method, which relies on `this.overlay.project`.
+### Modifying Reach Indicator Geometry
+1. To change how a `SpotLight` reach is drawn, modify the logic inside `drawReach` when `entity instanceof SpotLight`.
+2. If the projection of the reach needs to be more robust against camera clipping, modify the `this.polyline` method to adjust its clipping logic.
 
 ## Contracts & pitfalls
-- The `update` method relies on `Camera.mainCamera` being available to determine the `eye` position for distance calculations.
-- `placeAll` assumes that the `TerrainOverlay`'s `project` method correctly maps world positions to screen coordinates within the viewport boundaries.
-- The sorting in `update` relies on `SceneIcons.distance` correctly calculating the distance from the main camera's eye.
-- The `drawReach` method assumes specific geometric properties for `DirectionalLight`, `SpotLight`, and `PointLight` (e.g., `range`, `coneAngles`, `direction`).
+- The `update` method relies on `Camera.mainCamera` existing and having a valid `transform.worldPosition` (`eye`) to correctly calculate reach indicators.
+- `this.icons` must be fully populated by `placeAll` before `entityAt` or `drawReach` can function correctly in the same frame.
+- The sorting in `update` (farthest first) ensures that icons drawn later appear on top of icons drawn earlier.
+- `this.overlay.project` must return valid screen coordinates for icons to appear within the viewport boundaries defined by `CanvasViewport.rendererWidth` and `CanvasViewport.rendererHeight`.
 
 ## Configuration
 No configuration.

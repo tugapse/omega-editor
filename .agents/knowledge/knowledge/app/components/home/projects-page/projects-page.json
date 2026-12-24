@@ -6,18 +6,13 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary interface for viewing and managing a collection of projects within the application. It orchestrates project interactions such as opening in different editors, renaming, archiving, and deletion via context menus or keyboard shortcuts. It delegates core data fetching and state mutations to the HomeService, managing UI state for renaming and file import operations."
+    "semantic_summary": "This component serves as the primary interface for viewing and managing a collection of projects within the application. It orchestrates interactions such as sorting, searching, and context menu actions, delegating core business logic to the injected HomeService. It manages state for renaming operations, file imports via drag-and-drop, and project lifecycle events like opening, archiving, and deleting."
   },
   "graph_edges": [
     {
       "source": "/app/components/home/projects-page/projects-page.ts",
       "target": "/app/components/home/projects-page/projects-page.json",
       "relation": "imports"
-    },
-    {
-      "source": "/app/components/home/projects-page/projects-page.ts",
-      "target": "/app/components/home/projects-page/projects-page.json",
-      "relation": "depends_on"
     },
     {
       "source": "/app/components/home/projects-page/projects-page.ts",

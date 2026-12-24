@@ -1,0 +1,394 @@
+{
+  "source_path": "/editor/shader-graph/compiler/graph-compiler.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#CompileProblem",
+      "label": "Interface",
+      "name": "CompileProblem",
+      "parent": "",
+      "signature": "export interface CompileProblem extends NodeProblem { nodeId: string | null; }",
+      "description": "Represents a compilation issue that can occur either at the node level or across the entire graph. It extends NodeProblem and includes an optional nodeId for specific error tracking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#CompileResult",
+      "label": "Interface",
+      "name": "CompileResult",
+      "parent": "",
+      "signature": "export interface CompileResult { compiled: CompiledShaderGraph | null; problems: CompileProblem[]; portTypes: Map<string, PortType>; }",
+      "description": "Holds the outcome of the shader graph compilation process. It contains either the resulting CompiledShaderGraph or a list of compilation problems, along with a map of resolved port types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#outputNodeOf",
+      "label": "Function",
+      "name": "outputNodeOf",
+      "parent": "",
+      "signature": "export function outputNodeOf(graph: ShaderGraph): GraphNode | undefined",
+      "description": "Identifies the single output node of a shader graph. It filters all nodes to find those of type OUTPUT_NODE and returns the first one if exactly one exists, otherwise undefined.",
+      "params": {
+        "graph": "The ShaderGraph to check for a single output node"
+      },
+      "returns": "The GraphNode if exactly one output node exists, otherwise undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#NodeLookup",
+      "label": "Type",
+      "name": "NodeLookup",
+      "parent": "",
+      "signature": "export type NodeLookup = (type: string) => NodeDef | undefined;",
+      "description": "A function signature used to look up a specific NodeDef based on its type string. This allows the compiler to use the default registry or a custom lookup mechanism.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#compileShaderGraph",
+      "label": "Function",
+      "name": "compileShaderGraph",
+      "parent": "",
+      "signature": "export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (type) => NodeRegistry.get(type)): CompileResult",
+      "description": "Compiles a shader graph into a CompiledShaderGraph or returns a list of compilation problems. It first validates the number of output nodes and checks for topological cycles. It then iterates through nodes in dependency order, emitting GLSL for each node into a body writer, while tracking properties and global variables. Finally, it constructs the CompiledShaderGraph, conditionally including vertex shader details if vertex reach is specified.",
+      "params": {
+        "graph": "The shader graph to compile",
+        "lookup": "A function to find node definitions, defaulting to the NodeRegistry"
+      },
+      "returns": "The CompileResult object containing the compiled graph or the list of problems",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "orderFrom",
+        "linksByInput",
+        "BodyWriter",
+        "PropertyTable",
+        "GlobalTable",
+        "stagesOf",
+        "defOf",
+        "emitNode",
+        "usedOutputs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#BodyWriter",
+      "label": "Class",
+      "name": "BodyWriter",
+      "parent": "",
+      "signature": "class BodyWriter { private readonly lines: { node: string; text: string }[] = []; private readonly declared = new Map<string, { glsl: string; nodes: Set<string> }>(); private node = ''; private count = 0; }",
+      "description": "Manages the collection of GLSL statements and declarations emitted by nodes during compilation. It tracks which node generated which line or declaration, allowing for stage-specific extraction later.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state by recording lines and declarations",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#BodyWriter.at",
+      "label": "Method",
+      "name": "BodyWriter.at",
+      "parent": "BodyWriter",
+      "signature": "at(nodeId: string): void",
+      "description": "Sets the current active node ID. This ensures that subsequent GLSL lines or declarations are correctly attributed to the specified node.",
+      "params": {
+        "nodeId": "The ID of the node whose GLSL output is next"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `this.node` state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#BodyWriter.temp",
+      "label": "Method",
+      "name": "BodyWriter.temp",
+      "parent": "BodyWriter",
+      "signature": "temp(type: PortType, expr: string): string",
+      "description": "Generates a temporary variable name and emits the corresponding GLSL statement to store an expression. It increments an internal counter to ensure unique temporary names.",
+      "params": {
+        "type": "The type of the temporary variable",
+        "expr": "The GLSL expression to be assigned to the temporary variable"
+      },
+      "returns": "The generated temporary variable name",
+      "raises": [],
+      "side_effects": "Mutates internal state by adding a line to `this.lines`",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#BodyWriter.line",
+      "label": "Method",
+      "name": "BodyWriter.line",
+      "parent": "BodyWriter",
+      "signature": "line(statement: string): void",
+      "description": "Records a raw GLSL statement, associating it with the currently active node. This statement is stored for later inclusion in the body of a shader stage.",
+      "params": {
+        "statement": "The raw GLSL statement string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state by adding a line to `this.lines`",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#BodyWriter.declare",
+      "label": "Method",
+      "name": "BodyWriter.declare",
+      "parent": "BodyWriter",
+      "signature": "declare(key: string, glsl: string): void",
+      "description": "Registers a GLSL declaration under a specific key. It tracks which nodes have contributed to this declaration, preventing redundant tracking if the key already exists.",
+      "params": {
+        "key": "The unique key for the declaration",
+        "glsl": "The GLSL declaration string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state by updating `this.declared` map",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#BodyWriter.declarations",
+      "label": "Method",
+      "name": "BodyWriter.declarations",
+      "parent": "BodyWriter",
+      "signature": "declarations(stage: ReadonlySet<string>): string[]",
+      "description": "Retrieves all GLSL declarations that were written by any node belonging to the specified shader stage. It filters the internal declarations based on node membership in the stage set.",
+      "params": {
+        "stage": "A set of node IDs belonging to the shader stage (e.g., vertex or fragment)"
+      },
+      "returns": "An array of GLSL declaration strings relevant to the given stage",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#BodyWriter.body",
+      "label": "Method",
+      "name": "BodyWriter.body",
+      "parent": "BodyWriter",
+      "signature": "body(stage: ReadonlySet<string>, after: readonly string[] = []): string",
+      "description": "Constructs the body of a shader stage by concatenating the GLSL statements written by nodes in the specified stage. It prepends indentation and appends any additional statements provided in the `after` array.",
+      "params": {
+        "stage": "A set of node IDs belonging to the shader stage",
+        "after": "An optional array of additional GLSL statements to append"
+      },
+      "returns": "A single string containing the formatted body of the shader stage",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#GlslSink",
+      "label": "Interface",
+      "name": "GlslSink",
+      "parent": "",
+      "signature": "export interface GlslSink { temp(type: PortType, expr: string): string; line(statement: string): void; declare(key: string, glsl: string): void; property(name: string, type: PortType | 'color', value: NodeValue): string | null; global(name: string, type: 'float' | 'vec2' | 'vec3' | 'vec4', value: NodeValue): string | null; }",
+      "description": "Defines the interface for writing GLSL code. Implementations of this interface handle the actual emission of temporary variables, statements, declarations, and uniform/global bindings into the final shader structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#EmitEnv",
+      "label": "Interface",
+      "name": "EmitEnv",
+      "parent": "",
+      "signature": "export interface EmitEnv { links: Map<string, GraphLink>; values: Map<string, string>; portTypes: Map<string, PortType>; used: Set<string>; sink: GlslSink; }",
+      "description": "Provides the environment context shared across all nodes during compilation. It grants access to graph links, previously computed values, resolved port types, which links have been used, and the GLSL sink for emission.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#defOf",
+      "label": "Function",
+      "name": "defOf",
+      "parent": "",
+      "signature": "export function defOf(node: GraphNode, lookup: NodeLookup): NodeDef | undefined",
+      "description": "Retrieves the definition for a given node. It first attempts to find the definition using the provided lookup function and then checks if the definition has a specialization function to apply based on the node's specific instance.",
+      "params": {
+        "node": "The GraphNode instance",
+        "lookup": "The function used to find the base NodeDef"
+      },
+      "returns": "The specialized NodeDef, or undefined if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#unknownNode",
+      "label": "Function",
+      "name": "unknownNode",
+      "parent": "",
+      "signature": "export function unknownNode(node: GraphNode): NodeProblem",
+      "description": "Generates a NodeProblem when the compiler encounters a node whose definition it does not recognize. It distinguishes between missing user nodes and generally unknown nodes based on the node's type string.",
+      "params": {
+        "node": "The GraphNode instance that is unrecognized"
+      },
+      "returns": "A NodeProblem object detailing the unknown node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#emitNode",
+      "label": "Function",
+      "name": "emitNode",
+      "parent": "",
+      "signature": "export function emitNode(node: GraphNode, def: NodeDef, env: EmitEnv, report: (p: NodeProblem) => void, emit: (ctx: EmitContext) => Record<string, string> = def.emit): void",
+      "description": "Processes a single node by resolving its input types, creating an emission context, executing the node's specific emission logic, and recording the resulting output values and types in the environment. It handles the logic for deciding whether an output value should be materialized into a temporary variable.",
+      "params": {
+        "node": "The node to be processed",
+        "def": "The definition of the node's kind",
+        "env": "The shared compilation environment",
+        "report": "A callback function to record any problems found during this node's processing",
+        "emit": "The function that generates the GLSL for the node, defaulting to the definition's emit function"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the shared `env` state (portTypes, values)",
+      "calls": [
+        "resolveInputs",
+        "contextFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#resolveInputs",
+      "label": "Function",
+      "name": "resolveInputs",
+      "parent": "",
+      "signature": "function resolveInputs(node: GraphNode, def: NodeDef, links: Map<string, GraphLink>, portTypes: Map<string, PortType>, report: (p: NodeProblem) => void): ResolvedInputs",
+      "description": "Determines the resolved types for all inputs of a node. It checks incoming links to determine the type from the source port's resolved type. If a port is dynamic, it calculates the widest possible type across all dynamic inputs. It reports type mismatches if connections are invalid.",
+      "params": {
+        "node": "The node whose inputs are being resolved",
+        "def": "The definition of the node's kind",
+        "links": "The map of graph links",
+        "portTypes": "The map of already resolved port types",
+        "report": "A callback function to record type mismatch problems"
+      },
+      "returns": "An object containing maps of resolved port types and the widest dynamic type",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#unlinkedSize",
+      "label": "Function",
+      "name": "unlinkedSize",
+      "parent": "",
+      "signature": "function unlinkedSize(node: GraphNode, port: PortDef): number",
+      "description": "Calculates the number of elements an input port would hold if it were not linked. It checks the node's stored values first, falling back to the port's default value length, or defaulting to 1.",
+      "params": {
+        "node": "The node instance",
+        "port": "The input port definition"
+      },
+      "returns": "The inferred size of the unlinked input",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#contextFor",
+      "label": "Function",
+      "name": "contextFor",
+      "parent": "",
+      "signature": "function contextFor(node: GraphNode, def: NodeDef, types: ResolvedInputs, env: EmitEnv, report: (p: NodeProblem) => void): EmitContext",
+      "description": "Creates and returns the EmitContext object, which encapsulates all necessary information for a node to emit its GLSL. This context provides methods to access input values (either from links or node defaults), query settings, and interact with the GLSL sink for declarations and temporary variables.",
+      "params": {
+        "node": "The node instance",
+        "def": "The node definition",
+        "types": "The resolved input types for the node",
+        "env": "The shared compilation environment",
+        "report": "The problem reporting function"
+      },
+      "returns": "An EmitContext object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#settingOf",
+      "label": "Function",
+      "name": "settingOf",
+      "parent": "",
+      "signature": "export function settingOf(node: GraphNode, def: NodeDef, id: string): NodeValue",
+      "description": "Retrieves the value for a specific setting ID on a node. It first checks the node's instance values, then checks the definition's default settings, falling back to an empty string if neither is available.",
+      "params": {
+        "node": "The node instance",
+        "def": "The node definition",
+        "id": "The ID of the setting to retrieve"
+      },
+      "returns": "The NodeValue associated with the setting",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#usedOutputs",
+      "label": "Function",
+      "name": "usedOutputs",
+      "parent": "",
+      "signature": "export function usedOutputs(graph: ShaderGraph): Set<string>",
+      "description": "Generates a set of strings representing all source ports that are actively used as inputs by any link within the graph. This set is used to track which data sources are necessary for the final compilation.",
+      "params": {
+        "graph": "The shader graph containing the links"
+      },
+      "returns": "A Set of strings identifying used source ports",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-compiler.ts#isSimple",
+      "label": "Function",
+      "name": "isSimple",
+      "parent": "",
+      "signature": "function isSimple(expr: string): boolean",
+      "description": "Checks if a given expression string represents a simple identifier or a simple numeric literal. It uses regex to determine if the string matches a basic variable name or a floating-point number.",
+      "params": {
+        "expr": "The expression string to test"
+      },
+      "returns": "True if the expression is simple, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

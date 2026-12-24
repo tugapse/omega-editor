@@ -1,50 +1,53 @@
 # AudioInspector (`src/editor/inspectors/audio-inspector/audio-inspector.ts`)
 
-This component provides a UI inspector for configuring either an `AudioEmitterBehaviour` or an `AudioListenerBehaviour` attached to an entity in the editor scene.
+This component provides the UI interface for inspecting and modifying the properties of an `AudioEmitterBehaviour` or `AudioListenerBehaviour` within the editor.
 
 ## Look here to
-- How to change the volume or pitch settings for an `AudioEmitterBehaviour`?
-- Where to find the logic for determining if this inspector is showing an emitter or a listener?
-- How to remove the associated behaviour from an entity and notify the editor?
-- What are the available options for `AudioBus` or `AudioRolloff` when configuring an emitter?
-- How is the `otherListener` property calculated when multiple listeners exist?
+- How to modify an emitter's volume, pitch, or spatial properties via the inspector.
+- Where to find the logic for determining if the inspected behaviour is an emitter or a listener.
+- How to stop audio preview playback when the inspector component is destroyed.
+- What properties of the `AudioEmitterBehaviour` can be modified using `setNumber`.
 
 ## Not here
-- The definition of `AudioEmitterBehaviour` or `AudioListenerBehaviour`: These are types imported from `omega-game-engine`.
-- The implementation of the audio preview playback control: Handled by `AudioPreviewService` ([editor/audio/audio-preview.service.md]).
-- The underlying scene object manipulation: Handled by `EditorService` ([editor/core/editor.service.md]).
+- The definition of `AudioEmitterBehaviour` or `AudioListenerBehaviour` itself (these are types from `omega-game-engine`).
+- The implementation details of audio playback control (handled by the audio preview service ([editor/audio/audio-preview.service.md](/editor/audio/audio-preview.service.md))).
+- The structure of the behaviour panel ([editor/inspectors/behaviour-panel/behaviour-panel.md](/editor/inspectors/behaviour-panel/behaviour-panel.md)).
+- The translation keys used for labels (managed by ([i18n/i18n.md](/i18n/i18n.md)).)
 
 ## How it works
-### Initializing the Inspector
-1. The component receives an `AudioEmitterBehaviour` or `AudioListenerBehaviour` via the `behaviour` `@Input`.
-2. It uses `inject` to acquire `EditorService`, `ConfirmationService`, and `AudioPreviewService`.
-3. It determines if the input `behaviour` is an emitter or listener using the `emitter` and `listener` getters.
+### Initialization and Property Access
+1. The component initializes by injecting `AudioPreviewService` and accessing the required `behaviour` input.
+2. It determines if the input `behaviour` is an emitter or listener using `instanceof` checks, populating the `emitter` and `listener` getters.
+3. The `title` getter dynamically sets the component title based on whether `emitter` or `listener` is present.
 
-### Removing the Behaviour
-1. The `remove()` method is called, which first triggers a confirmation dialog via `ConfirmationService` ([app/services/confirmation.service.md]).
-2. If confirmed, it calls `this.behaviour.parent?.removeBehaviour(this.behaviour)`.
-3. It then emits an update event on `EditorService` ([editor/core/editor.service.md]) to refresh the scene state.
+### Emitter Property Modification Flow
+1. When an input event occurs targeting an emitter property (e.g., volume, pitch), the `setNumber` method reads the value from the HTML input.
+2. If `this.emitter` exists and the parsed value is a finite number, the corresponding property on `this.emitter` is updated, ensuring the value is clamped to a minimum of 0.
+3. Toggling boolean emitter properties (like 'loop') is handled by `toggle`, which flips the current state.
+4. Setting specific properties like `bus` or `rolloff` is handled by `setBus` and `setRolloff` respectively, reading the selected value from HTML select elements.
 
-### Cleanup on Destruction
-1. In `ngOnDestroy()`, it checks if the `AudioPreviewService` ([editor/audio/audio-preview.service.md]) is currently playing and if the playback starts with the behaviour's `uuid`.
-2. If true, it calls `this.preview.stop()` to halt playback.
+### Listener Property Modification Flow
+1. When an input event occurs targeting a listener property, the appropriate setter (`setListenerVolume`, `setOrientation`) is called.
+2. These setters check for `this.listener` existence before updating the corresponding property on the listener object.
+
+### Cleanup Flow
+1. Upon component destruction (`ngOnDestroy`), the component checks if the currently playing audio preview starts with the `behaviour.uuid`.
+2. If it matches, `this.preview.stop()` is called to halt playback associated with this behaviour.
 
 ## Changing it
-### Modifying Emitter Numeric Properties (e.g., volume, distance)
-1. Locate the `setNumber(key: EmitterNumber, event: Event)` method.
-2. Update the logic to handle new `EmitterNumber` keys by adding them to the `EmitterNumber` type definition.
-3. Ensure the HTML input element correctly maps to the new key and that `Math.max(0, value)` adheres to desired constraints.
+### Modifying Emitter Numeric Inputs
+1. Update the logic within `setNumber` if the clamping rule (`Math.max(0, value)`) needs to change.
+2. Ensure the HTML input elements bound to this logic correctly pass the event to `setNumber`.
 
-### Adding a New Audio Bus Option
-1. Update the `buses` readonly array in the component to include the new `AudioBus` choice.
-2. Update the corresponding HTML select element to reflect the new option.
-3. Ensure the `setBus(event: Event)` method correctly casts the new value to `AudioBus`.
+### Changing Listener Orientation Options
+1. Update the `orientations` array definition in the component to include new `ListenerOrientation` choices.
+2. Update the template to reflect the new options and ensure `setOrientation` handles the new enum values correctly.
 
 ## Contracts & pitfalls
 - The `behaviour` input must be provided (`required: true`).
-- The `setNumber` method assumes the input event target is an `HTMLInputElement` and that the value is a finite number.
-- The `otherListener` getter relies on iterating through `this.behaviour.parent?.scene?.objects` and checking for active listeners, which might fail if the scene structure is unexpected.
-- The `remove()` method relies on `this.behaviour.parent` existing to call `removeBehaviour`.
+- `setNumber` assumes the input element's value can be parsed as a finite number before assignment.
+- `ngOnDestroy` relies on `AudioPreviewService` correctly identifying playback sessions via `behaviour.uuid`.
+- `otherListener` relies on the scene object structure (`this.behaviour.parent?.scene?.objects`) being present and containing active entities.
 
 ## Configuration
 No configuration.

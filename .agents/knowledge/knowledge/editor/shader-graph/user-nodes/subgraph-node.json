@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "subgraph-node",
+    "source_path": "/editor/shader-graph/user-nodes/subgraph-node.ts",
+    "doc_path": "/editor/shader-graph/user-nodes/subgraph-node.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the `subgraphNodeDef` function, which wraps an entire `ShaderGraph` into a single, cohesive `NodeDef` for use within a larger shader graph context. It derives the exposed inputs and outputs from the contained graph using `subgraphPorts`. The resulting node definition includes an `emit` function that validates texture inputs, ensuring they are linked in the compilation context before invoking `inlineSubgraph` to compile the subgraph inline."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/user-nodes/subgraph-node.ts",
+      "target": "/editor/shader-graph/user-nodes/subgraph-node.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

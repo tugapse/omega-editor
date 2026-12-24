@@ -1,53 +1,55 @@
 # MovableDirective (`src/editor/shared/directives/moveable.directive.ts`)
 
-This directive makes the host HTML element draggable and/or resizable within the viewport, requiring a specified handle ID for dragging.
+This directive attaches drag and resize functionality to a host HTML element, allowing it to be moved and resized within the viewport based on specified child handles.
 
 ## Look here to
-- How do I enable or disable the default resize handle creation?
-- Where do I find the logic for reading the initial `transform` state (translateX/Y) of the element?
-- How can I customize the resize handle by providing a specific `resizeHandleId`?
-- What controls the viewport boundary clamping during dragging?
-- How is the default resize handle constructed if `resizeHandleId` is missing?
+- How do I make a host element draggable using `appMovable`?
+- How can I customize the resize handle ID or force the creation of a default one?
+- Where is the logic to calculate the initial position (`initialX`, `initialY`) from existing CSS transforms?
+- How do I emit events when the element finishes dragging or resizing?
+- What are the constraints on the host element's CSS (e.g., `position: absolute`)?
 
 ## Not here
-- The definition of `RandomId` is in [app/random-id.md](/app/random-id.md).
-- The structure of the host element (must have `position: absolute` or `fixed`) is documented in the directive's description.
+- The definition or usage of `RandomId` is located in [app/random-id.md](/app/random-id.md).
+- The specific implementation details of the Font Awesome icon used for the default resize handle are external to this directive.
 
 ## How it works
-### Initialization Flow
-1. `ngOnInit` runs: It queries for the element matching `movableHandleId` (the drag handle).
-2. It checks for `resizeHandleId`; if not found or if `showResize` is true, it programmatically creates a default resize handle element, appends it to the host, and sets `resizeHandleId` to the new ID.
-3. It checks for `initialX` or `initialY` inputs; if present, it sets the initial `translateX`/`translateY` and applies the transform immediately, exiting initialization.
-4. If no initial coordinates are provided, it reads the current `transform` style from `window.getComputedStyle` and parses it to set `translateX` and `translateY` signals.
+### Initialization and Handle Setup
+1. `ngOnInit` runs: It queries the host element for the element matching `movableHandleId` to set `dragHandleElement`.
+2. It checks for `resizeHandleId`: If provided, it queries for it; otherwise, if `showResize` is true, it programmatically creates a default resize handle element, appends it to the host, and sets `resizeHandleElement`.
+3. It checks `initialX`/`initialY`: If present, it sets the initial `translateX`/`translateY` signals and applies the transform immediately, exiting initialization.
+4. If no initial values are set, it reads the current `transform` style from the host element's computed style to populate `translateX` and `translateY`.
 
 ### Dragging Flow
-1. `onMouseDown` is triggered on the host element.
-2. It checks if the click target is the `resizeHandleElement`. If so, it initiates resizing and returns.
-3. If the click target is the `dragHandleElement`, it sets `isDragging` to true, records the starting offset relative to the current transform, and applies the 'dragging' class.
-4. `onMouseMove` (on document) is triggered: If `isDragging` is true, it calculates the new position based on mouse movement, clamps the resulting `translateX`/`translateY` between viewport boundaries (0 to `viewportSize - elementSize`), and applies the transform using `requestAnimationFrame`.
-5. `onMouseUp` (on document) is triggered: It sets `isDragging` to false, removes the 'dragging' class, and resets the body cursor.
+1. `onMouseDown` (on host): If the click is on the `movableHandleId`, `isDragging` is set to true, and the starting drag offsets (`startDragX`, `startDragY`) are recorded.
+2. `onMouseMove` (on document): If `isDragging` is true, it calculates the new position based on mouse movement relative to the start point.
+3. It clamps the calculated `newTranslateX`/`newTranslateY` between 0 and the viewport boundaries minus the host element's dimensions.
+4. It updates the host element's `transform` style using `translateX`/`translateY` signals.
+5. `onMouseUp` (on document): If dragging was active, it sets `isDragging` to false, cleans up classes, and emits `dragEnded` if movement occurred.
 
 ### Resizing Flow
-1. `onMouseDown` is triggered on the host element.
-2. It checks if the click target is the `resizeHandleElement`. If so, it sets `isResizing` to true, records the initial width/height and mouse coordinates, and applies the 'resizing' class.
-3. `onMouseMove` (on document) is triggered: If `isResizing` is true, it calculates the new width/height based on mouse movement from the start point, ensuring dimensions meet minimums (150px width, 100px height), and applies the new dimensions.
-4. `onMouseUp` (on document) is triggered: It sets `isResizing` to false, removes the 'resizing' class, and resets the body cursor.
+1. `onMouseDown` (on host): If the click is on the `resizeHandleElement`, `isResizing` is set to true, and the initial width, height, and mouse coordinates are recorded.
+2. `onMouseMove` (on document): If `isResizing` is true, it calculates the potential new width/height based on mouse movement relative to the start point.
+3. It applies `Math.max` to ensure the new dimensions meet minimums (`minWidth=150`, `minHeight=100`).
+4. It updates the host element's `width` and `height` styles directly.
+5. `onMouseUp` (on document): If resizing was active, it sets `isResizing` to false and resets the cursor.
 
 ## Changing it
-### Changing the minimum size constraints for resizing
-1. Modify the `minWidth` and `minHeight` constants within the `onMouseMove` logic inside the `else if (this.isResizing())` block.
-2. Ensure any related CSS styles for the host element are updated if the minimum size change affects visual presentation.
+### Changing the default resize handle appearance
+1. Modify the style properties applied to `newResizeHandle` within `ngOnInit` when `resizeHandleId` is missing.
+2. Update the CSS class names (`movable-resize-default-handle`) if necessary.
+3. Ensure the Font Awesome dependency is correctly loaded in the application setup.
 
-### Modifying the drag handle detection logic
-1. Adjust the condition within `onMouseDown` that checks if `event.target` or its ancestors match the `dragHandleElement` to include new selectors or logic.
-2. Verify that the `movableHandleId` input is correctly populated before this logic runs.
+### Modifying drag/resize boundaries
+1. Adjust the clamping logic within `onMouseMove` for dragging by changing `minX`, `minY`, `maxX`, or `maxY`.
+2. Adjust the minimum size constraints within `onMouseMove` for resizing by changing `minWidth` or `minHeight`.
 
 ## Contracts & pitfalls
-- The host element *must* have `position: absolute` or `fixed` CSS applied for movement/resizing to function correctly.
-- The `movableHandleId` input is required and must correspond to an existing child element ID.
-- If `resizeHandleId` is omitted, the directive automatically creates a default handle, which relies on Font Awesome CSS being present.
-- Dragging and resizing operations are managed via `requestAnimationFrame` within `onMouseMove` to prevent visual stuttering.
-- The directive clamps movement to the viewport boundaries during dragging.
+- The host element *must* have `position: absolute` or `position: fixed` for movement and resizing to function correctly.
+- `movableHandleId` input is required; failure to provide it prevents drag functionality.
+- If `resizeHandleId` is provided but the element is not found, a default handle is created only if `showResize` is true.
+- The directive relies on `window.getComputedStyle` in `ngOnInit` to correctly parse existing CSS transforms; this parsing logic is complex and brittle.
+- The directive uses `requestAnimationFrame` for smooth updates during mouse events; failure to cancel the frame in `ngOnDestroy` can lead to memory leaks.
 
 ## Configuration
 No configuration.

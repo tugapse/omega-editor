@@ -1,0 +1,457 @@
+{
+  "source_path": "/editor/inspectors/settings/setting-fields.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFieldBase",
+      "label": "Interface",
+      "name": "SettingFieldBase",
+      "parent": "",
+      "signature": "interface SettingFieldBase { label: string; hint?: string; at: string; modes?: readonly string[]; when?: (target: SettingsTarget) => boolean; }",
+      "description": "Base structure for defining configuration fields in the inspector. It holds metadata such as a label, a unique target key ('at'), and optional constraints for display modes or target validation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingUnit",
+      "label": "Type",
+      "name": "SettingUnit",
+      "parent": "",
+      "signature": "export type SettingUnit = '' | 'm' | 'km' | 'h' | '°' | '%' | '×' | 'px' | (string & {});",
+      "description": "Defines the possible units that can be associated with numeric setting fields, such as 'm' for meters, '%' for percentage, or 'h' for hours.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingNumber",
+      "label": "Interface",
+      "name": "SettingNumber",
+      "parent": "",
+      "signature": "export interface SettingNumber extends SettingFieldBase { kind: 'number'; min: number; max: number; step: number; unit: SettingUnit; }",
+      "description": "Represents a numeric setting field that is constrained by a minimum, maximum, and step value. It is used for fields where a slider or bounded input is appropriate.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingAmount",
+      "label": "Interface",
+      "name": "SettingAmount",
+      "parent": "",
+      "signature": "export interface SettingAmount extends SettingFieldBase { kind: 'amount'; min?: number; step: number; unit: SettingUnit; }",
+      "description": "Represents a numeric setting field that is unbounded on the upper end, only constrained by a minimum and step. This is suitable for values that can increase indefinitely.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingOption",
+      "label": "Interface",
+      "name": "SettingOption",
+      "parent": "",
+      "signature": "export interface SettingOption { value: string | number; label?: string; text?: string; }",
+      "description": "Defines a single selectable option within a choice field. It holds a value and optional display labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingChoice",
+      "label": "Interface",
+      "name": "SettingChoice",
+      "parent": "",
+      "signature": "export interface SettingChoice extends SettingFieldBase { kind: 'choice'; options: (target: SettingsTarget) => readonly SettingOption[]; }",
+      "description": "Represents a selection field where the available options can be dynamically determined based on the current state of the settings target. It requires a function to generate its options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingVector",
+      "label": "Interface",
+      "name": "SettingVector",
+      "parent": "",
+      "signature": "export interface SettingVector extends SettingFieldBase { kind: 'vector'; parts: readonly ('x' | 'y' | 'z')[]; step: number; }",
+      "description": "Defines a field for representing a vector, typically composed of multiple components like X, Y, and Z. It includes a step value for incremental changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingColor",
+      "label": "Interface",
+      "name": "SettingColor",
+      "parent": "",
+      "signature": "export interface SettingColor extends SettingFieldBase { kind: 'color' }",
+      "description": "Represents a setting field specifically for color values. It relies on the target to store and retrieve a Color object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingSwitch",
+      "label": "Interface",
+      "name": "SettingSwitch",
+      "parent": "",
+      "signature": "export interface SettingSwitch extends SettingFieldBase { kind: 'switch' }",
+      "description": "Represents a boolean or toggle switch setting field.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingText",
+      "label": "Interface",
+      "name": "SettingText",
+      "parent": "",
+      "signature": "export interface SettingText extends SettingFieldBase { kind: 'text' }",
+      "description": "Represents a setting field for free-form text input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingField",
+      "label": "Type",
+      "name": "SettingField",
+      "parent": "",
+      "signature": "export type SettingField = SettingNumber | SettingAmount | SettingChoice | SettingVector | SettingColor | SettingSwitch | SettingText;",
+      "description": "A union type encompassing all possible concrete implementations of a configuration field, allowing for polymorphic handling of different setting types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingSection",
+      "label": "Interface",
+      "name": "SettingSection",
+      "parent": "",
+      "signature": "export interface SettingSection { title?: string; fields: readonly SettingField[]; }",
+      "description": "A container interface used to group related configuration fields under a specific title within the inspector panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#number",
+      "label": "Function",
+      "name": "number",
+      "parent": "",
+      "signature": "export const number = (label: string, at: string, unit: SettingUnit, min: number, max: number, step: number, extra: Extra = {}): SettingNumber => ({ kind: 'number', label: `label.${label}`, at, unit, min, max, step, ...extra });",
+      "description": "Constructs a SettingNumber field instance. It automatically prefixes the label with 'label.' and sets the kind to 'number'.",
+      "params": {
+        "label": "The user-facing label for the setting.",
+        "at": "The catalog key ('group.name') where the setting is stored in the target.",
+        "unit": "The unit associated with the number (e.g., '%', 'km').",
+        "min": "The minimum allowed numeric value.",
+        "max": "The maximum allowed numeric value.",
+        "step": "The increment/decrement step size for the field.",
+        "extra": "Additional metadata like 'hint' or 'modes' for the field."
+      },
+      "returns": "A fully configured SettingNumber object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#amount",
+      "label": "Function",
+      "name": "amount",
+      "parent": "",
+      "signature": "export const amount = (label: string, at: string, unit: SettingUnit, step: number, min?: number, extra: Extra = {}): SettingAmount => ({ kind: 'amount', label: `label.${label}`, at, unit, step, min, ...extra });",
+      "description": "Constructs a SettingAmount field instance. It is similar to SettingNumber but omits the maximum constraint, allowing for unbounded positive values.",
+      "params": {
+        "label": "The user-facing label for the setting.",
+        "at": "The catalog key ('group.name') where the setting is stored in the target.",
+        "unit": "The unit associated with the number (e.g., '%', 'km').",
+        "step": "The increment/decrement step size for the field.",
+        "min": "The minimum allowed numeric value (optional).",
+        "extra": "Additional metadata like 'hint' or 'modes' for the field."
+      },
+      "returns": "A fully configured SettingAmount object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#color",
+      "label": "Function",
+      "name": "color",
+      "parent": "",
+      "signature": "export const color = (label: string, at: string, extra: Extra = {}): SettingColor => ({ kind: 'color', label: `label.${label}`, at, ...extra });",
+      "description": "Constructs a SettingColor field instance, which is used to represent a color selection in the inspector.",
+      "params": {
+        "label": "The user-facing label for the setting.",
+        "at": "The catalog key ('group.name') where the setting is stored in the target.",
+        "extra": "Additional metadata like 'hint' or 'modes' for the field."
+      },
+      "returns": "A fully configured SettingColor object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#toggle",
+      "label": "Function",
+      "name": "toggle",
+      "parent": "",
+      "signature": "export const toggle = (label: string, at: string, extra: Extra = {}): SettingSwitch => ({ kind: 'switch', label: `label.${label}`, at, ...extra });",
+      "description": "Constructs a SettingSwitch field instance, used for binary (on/off) toggles in the inspector.",
+      "params": {
+        "label": "The user-facing label for the setting.",
+        "at": "The catalog key ('group.name') where the setting is stored in the target.",
+        "extra": "Additional metadata like 'hint' or 'modes' for the field."
+      },
+      "returns": "A fully configured SettingSwitch object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#text",
+      "label": "Function",
+      "name": "text",
+      "parent": "",
+      "signature": "export const text = (label: string, at: string, extra: Extra = {}): SettingText => ({ kind: 'text', label: `label.${label}`, at, ...extra });",
+      "description": "Constructs a SettingText field instance, used for accepting arbitrary string input from the user.",
+      "params": {
+        "label": "The user-facing label for the setting.",
+        "at": "The catalog key ('group.name') where the setting is stored in the target.",
+        "extra": "Additional metadata like 'hint' or 'modes' for the field."
+      },
+      "returns": "A fully configured SettingText object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#vector",
+      "label": "Function",
+      "name": "vector",
+      "parent": "",
+      "signature": "export const vector = (label: string, at: string, parts: SettingVector['parts'], step: number, extra: Extra = {}): SettingVector => ({ kind: 'vector', label: `label.${label}`, at, parts, step, ...extra });",
+      "description": "Constructs a SettingVector field instance, designed to hold multiple related numeric values (e.g., X, Y, Z) within a single inspector entry.",
+      "params": {
+        "label": "The user-facing label for the setting.",
+        "at": "The catalog key ('group.name') where the setting is stored in the target.",
+        "parts": "An array specifying which components ('x', 'y', or 'z') the vector contains.",
+        "step": "The step size for adjusting each component of the vector.",
+        "extra": "Additional metadata like 'hint' or 'modes' for the field."
+      },
+      "returns": "A fully configured SettingVector object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#choice",
+      "label": "Function",
+      "name": "choice",
+      "parent": "",
+      "signature": "export const choice = (label: string, at: string, options: readonly (readonly [string | number, string])[] | SettingChoice['options'], extra: Extra = {}): SettingChoice => { const fixed = typeof options === 'function' ? null : options.map(([value, name]) => ({ value, label: `option.${name}` })); return { kind: 'choice', label: `label.${label}`, at, options: fixed ? () => fixed : (options as SettingChoice['options']), ...extra }; }",
+      "description": "Constructs a SettingChoice field instance. It accepts either a fixed array of [value, name] tuples or a function that dynamically generates options based on the settings target.",
+      "params": {
+        "label": "The user-facing label for the setting.",
+        "at": "The catalog key ('group.name') where the setting is stored in the target.",
+        "options": "Either a pre-computed array of [value, name] tuples or a function accepting SettingsTarget to generate options.",
+        "extra": "Additional metadata like 'hint' or 'modes' for the field."
+      },
+      "returns": "A fully configured SettingChoice object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFields.of",
+      "label": "Method",
+      "name": "SettingFields.of",
+      "parent": "SettingFields",
+      "signature": "static of(fields: readonly SettingField[], target: SettingsTarget, mode = ''): SettingField[]",
+      "description": "Filters a list of provided setting fields to include only those that are relevant for the current inspector context. A field is included if it has no specified modes or includes the current mode, if the target possesses the field's 'at' key, and if its 'when' predicate returns true for the target.",
+      "params": {
+        "fields": "The array of all potential setting fields.",
+        "target": "The SettingsTarget instance against which filtering is performed.",
+        "mode": "The current inspector mode (defaults to empty string)."
+      },
+      "returns": "An array containing only the setting fields applicable to the given context.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFields.number",
+      "label": "Method",
+      "name": "SettingFields.number",
+      "parent": "SettingFields",
+      "signature": "static number(target: SettingsTarget, field: SettingNumber): number",
+      "description": "Retrieves the stored numeric value for a specific setting field from the target. It explicitly casts the retrieved value to a JavaScript Number.",
+      "params": {
+        "target": "The SettingsTarget instance holding the setting data.",
+        "field": "The SettingNumber defining which setting to retrieve."
+      },
+      "returns": "The numeric value stored in the target.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingsTarget.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFields.round",
+      "label": "Method",
+      "name": "SettingFields.round",
+      "parent": "SettingFields",
+      "signature": "static round(value: unknown): number",
+      "description": "Rounds a given unknown value to five decimal places by first coercing it to a number and then using toFixed(5) before converting it back to a Number.",
+      "params": {
+        "value": "The input value to be rounded."
+      },
+      "returns": "The rounded numeric value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFields.parse",
+      "label": "Method",
+      "name": "SettingFields.parse",
+      "parent": "SettingFields",
+      "signature": "static parse(typed: string, min = -Infinity): number | null",
+      "description": "Parses a string input into a finite number, ensuring it meets a minimum threshold. If the input string is empty, it returns NaN. If the resulting number is not finite or is below the minimum, it returns null.",
+      "params": {
+        "typed": "The raw string input from the user.",
+        "min": "The minimum acceptable numeric value (defaults to -Infinity)."
+      },
+      "returns": "The parsed number if valid and within bounds, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFields.choose",
+      "label": "Method",
+      "name": "SettingFields.choose",
+      "parent": "SettingFields",
+      "signature": "static choose(target: SettingsTarget, field: SettingChoice, value: string): void",
+      "description": "Sets the value of a choice field in the target by finding the option matching the provided string value. If a match is found, it updates the target using target.set().",
+      "params": {
+        "target": "The SettingsTarget instance to modify.",
+        "field": "The SettingChoice defining the field.",
+        "value": "The string value corresponding to the desired option."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the SettingsTarget state.",
+      "calls": [
+        "SettingsTarget.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFields.text",
+      "label": "Method",
+      "name": "SettingFields.text",
+      "parent": "SettingFields",
+      "signature": "static text(target: SettingsTarget, field: SettingNumber): string",
+      "description": "Converts a raw numeric value retrieved from the target into a human-readable display string based on the field's unit. It formats percentages by rounding, time ('h') by calculating minutes and formatting as HH:MM, and other units by applying specified decimal precision.",
+      "params": {
+        "target": "The SettingsTarget instance containing the value.",
+        "field": "The SettingNumber defining the field and its unit."
+      },
+      "returns": "A formatted string representation of the numeric value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingFields.number"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFields.hex",
+      "label": "Method",
+      "name": "SettingFields.hex",
+      "parent": "SettingFields",
+      "signature": "static hex(target: SettingsTarget, field: SettingColor): string",
+      "description": "Converts a Color object retrieved from the target into its standard hexadecimal string representation (#rrggbb). It maps the R, G, and B components (expected 0-1) to 0-255 integers and formats them as two-digit hex codes.",
+      "params": {
+        "target": "The SettingsTarget instance holding the color data.",
+        "field": "The SettingColor defining the field."
+      },
+      "returns": "The color represented as a hexadecimal string (e.g., '#ff00aa').",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingsTarget.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/setting-fields.ts#SettingFields.setHex",
+      "label": "Method",
+      "name": "SettingFields.setHex",
+      "parent": "SettingFields",
+      "signature": "static setHex(target: SettingsTarget, field: SettingColor, hex: string): void",
+      "description": "Parses a hexadecimal color string (expected to start with '#') and sets the corresponding color in the target. It converts the hex string to an integer, then calculates the normalized R, G, and B components (0-1) using bitwise operations before calling target.setColor().",
+      "params": {
+        "target": "The SettingsTarget instance to modify.",
+        "field": "The SettingColor defining the field.",
+        "hex": "The hex string input (e.g., '#AABBCC')."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the SettingsTarget state.",
+      "calls": [
+        "SettingsTarget.setColor"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

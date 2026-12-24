@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/scene/entities/water-entities.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/entities/water-entities.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE = 100;",
+      "description": "Defines the default side dimension (in meters) for a new water entity sheet.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/water-entities.ts#WaterEntities",
+      "label": "Class",
+      "name": "WaterEntities",
+      "parent": "",
+      "signature": "export class WaterEntities {",
+      "description": "A static factory class responsible for constructing SceneEntity instances specifically configured to represent water within the game scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/water-entities.ts#WaterEntities.create",
+      "label": "Method",
+      "name": "WaterEntities.create",
+      "parent": "WaterEntities",
+      "signature": "static create(gl: WebGL2RenderingContext, name: string): SceneEntity",
+      "description": "Creates and configures a new water entity. It first instantiates a base SceneEntity, attaches a WaterBehaviour using the provided rendering context, and sets the entity's local scale to (SIZE, 1, SIZE).",
+      "params": {
+        "gl": "The WebGL2RenderingContext required to instantiate WaterBehaviour.",
+        "name": "The name to assign to the new entity."
+      },
+      "returns": "A fully configured SceneEntity instance representing water.",
+      "raises": [],
+      "side_effects": "Mutates the entity's transform by setting its local scale.",
+      "calls": [
+        "SceneEntity.instanciate",
+        "WaterBehaviour.new"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

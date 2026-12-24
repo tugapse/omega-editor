@@ -7,7 +7,7 @@
       "name": "VolumeField",
       "parent": "",
       "signature": "interface VolumeField { key: keyof SoundSettings; label: string; max: number; }",
-      "description": "Defines the structure for a single volume field displayed in the window, containing its key, display label, and maximum allowed value.",
+      "description": "Defines the structure for a volume field, containing a key referencing sound settings, a display label, and a maximum allowable value.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,13 +20,18 @@
       "label": "Class",
       "name": "ProjectSoundWindow",
       "parent": "",
-      "signature": "export class ProjectSoundWindow {",
-      "description": "Manages the UI for displaying and modifying a project's sound settings, including volume levels and voice limits. It initializes by ensuring the sound service is ready and provides methods to handle user input and persistence.",
+      "signature": "export class ProjectSoundWindow { ... }",
+      "description": "Manages the UI for configuring project-level audio settings, such as volume levels and voice limits. It initializes by ensuring the sound service is ready and provides methods to update and save settings from user input.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [],
+      "side_effects": "Mutates the state of the injected ProjectSoundService by calling set and save.",
+      "calls": [
+        "ProjectSoundService.whenReady",
+        "ProjectSoundService.set",
+        "ProjectSoundService.settings",
+        "ProjectSoundService.save"
+      ],
       "docstring_drift": ""
     },
     {
@@ -35,7 +40,7 @@
       "name": "ProjectSoundWindow.tr",
       "parent": "ProjectSoundWindow",
       "signature": "protected readonly tr = tr;",
-      "description": "A reference to the internationalization function scoped for project sound settings, used to retrieve localized labels.",
+      "description": "Holds a scoped translation function used to retrieve localized strings for UI elements.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +54,7 @@
       "name": "ProjectSoundWindow.sound",
       "parent": "ProjectSoundWindow",
       "signature": "protected readonly sound = inject(ProjectSoundService);",
-      "description": "An injected instance of ProjectSoundService, which handles the core logic for reading, setting, and saving sound configurations.",
+      "description": "Provides access to the injected ProjectSoundService instance, which handles the core logic for sound settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +68,7 @@
       "name": "ProjectSoundWindow.volumes",
       "parent": "ProjectSoundWindow",
       "signature": "readonly volumes: VolumeField[] = [ ... ]",
-      "description": "An array defining the volume fields available in the UI. It maps sound setting keys (master, sfx, music, synth) to their localized labels and maximum allowed values sourced from SOUND_LIMITS.",
+      "description": "Defines the array of volume fields available in the UI, mapping sound setting keys to their display labels and maximum limits derived from SOUND_LIMITS.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,7 +82,7 @@
       "name": "ProjectSoundWindow.voices",
       "parent": "ProjectSoundWindow",
       "signature": "readonly voices = SOUND_LIMITS.maxVoices;",
-      "description": "A constant representing the maximum number of simultaneous sounds allowed for the project, sourced directly from SOUND_LIMITS.",
+      "description": "Exposes the maximum number of concurrent voices allowed for the project, which is read directly from the global SOUND_LIMITS configuration.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -90,12 +95,12 @@
       "label": "Constructor",
       "name": "ProjectSoundWindow.constructor",
       "parent": "ProjectSoundWindow",
-      "signature": "constructor() {",
-      "description": "Initializes the component by asynchronously calling sound.whenReady() to ensure that all sound settings are loaded and available before the UI interacts with them.",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the component by asynchronously calling the sound service's whenReady method to ensure the service is operational, retrying if necessary.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Initiates an asynchronous readiness check on the ProjectSoundService.",
       "calls": [
         "ProjectSoundService.whenReady"
       ],
@@ -107,11 +112,11 @@
       "name": "ProjectSoundWindow.percent",
       "parent": "ProjectSoundWindow",
       "signature": "percent(value: number): string",
-      "description": "Converts a floating-point value (between 0 and 1) into a formatted percentage string by rounding to the nearest whole number.",
+      "description": "Converts a decimal value (between 0 and 1) into a percentage string format, rounding the result to the nearest whole number.",
       "params": {
-        "value": "The numeric value to convert"
+        "value": "The numerical value to convert"
       },
-      "returns": "A string representing the percentage (e.g., \"50%\")",
+      "returns": "A string representing the percentage (e.g., '50%')",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -123,14 +128,14 @@
       "name": "ProjectSoundWindow.set",
       "parent": "ProjectSoundWindow",
       "signature": "set(key: keyof SoundSettings, event: Event): void",
-      "description": "Updates the sound service state with a new value based on a user input event. It extracts the numeric value from the event target and calls ProjectSoundService.set if the value is finite.",
+      "description": "Captures the numerical value from a provided input event target and updates the internal state of the ProjectSoundService if the value is finite.",
       "params": {
-        "key": "The key of the sound setting to modify",
-        "event": "The DOM event triggered by the input change"
+        "key": "The key of the sound setting to update",
+        "event": "The DOM event object from the input element"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the state managed by ProjectSoundService.",
       "calls": [
         "ProjectSoundService.set"
       ],
@@ -142,35 +147,18 @@
       "name": "ProjectSoundWindow.type",
       "parent": "ProjectSoundWindow",
       "signature": "type(key: keyof SoundSettings, event: Event): void",
-      "description": "Updates both the service state and the UI display for a specific sound setting. It first calls set() to update the service, then reads the new value from the service settings to update the input element's displayed value, and finally persists the change by calling ProjectSoundService.save().",
+      "description": "Updates a specific sound setting by first calling set() to update the service, then updating the input element's displayed value using the service's current settings, and finally persisting the change.",
       "params": {
-        "key": "The key of the sound setting to modify",
-        "event": "The DOM event triggered by the input change"
+        "key": "The key of the sound setting to update",
+        "event": "The DOM event object from the input element"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the state managed by ProjectSoundService and updates the DOM element's value.",
       "calls": [
         "ProjectSoundWindow.set",
+        "ProjectSoundService.settings",
         "ProjectSoundService.save"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/audio/project-sound-window/project-sound-window.ts#ProjectSoundWindow.open",
-      "label": "Method",
-      "name": "ProjectSoundWindow.open",
-      "parent": "ProjectSoundWindow",
-      "signature": "static open(windows: WindowService): void",
-      "description": "Opens the project's sound settings window using the provided WindowService instance. It displays the component with a specific title and icon.",
-      "params": {
-        "windows": "An instance of the WindowService"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "WindowService.openOnce"
       ],
       "docstring_drift": ""
     }

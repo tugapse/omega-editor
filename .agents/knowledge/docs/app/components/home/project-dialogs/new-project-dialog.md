@@ -1,52 +1,49 @@
 # NewProjectDialog (`src/app/components/home/project-dialogs/new-project-dialog.ts`)
 
-This component manages the user interface and logic for initiating the creation of a new project, capturing name, description, and template selection.
+This component manages the user interface and logic for initiating the creation of a new project, capturing name, description, and template selection before calling the project creation service.
 
 ## Look here to
-- change the validation logic for the project name before submission
-- modify how the dialog emits the created project data and editor state
-- control when the dialog closes, especially when an API call is in progress
-- set an initial template for the dialog when it is opened from another view
-- change the default template selected when the dialog is first shown
+- How to trigger the project creation process from the dialog.
+- Where to modify the initial template or dimension selection when the dialog opens.
+- How to handle API errors during project submission within the dialog.
+- Where to focus the name input field automatically upon dialog display.
 
 ## Not here
-- The definition of `ProjectResponse` is located in [../../../api/models/omega-api.models.md](/api/models/omega-api.models.md).
-- The logic for loading available templates is handled by `HomeService` ([../home.service.md](/app/components/home/home.service.md)).
-- The internationalization strings are managed via the `scoped` function in [../../../../i18n/i18n.md](/i18n/i18n.md).
+- The actual API model structure for a created project: defined in `../../../api/models/omega-api.models`.
+- The logic for generating project names and validation rules: handled by `ProjectNames`.
+- The implementation of the project creation service: found in `HomeService`.
 
 ## How it works
 ### Initializing the Dialog
-1. The `NewProjectDialog` constructor calls `this.home.loadTemplates()` to populate available templates via `HomeService`.
-2. `ngOnInit` checks the `initialTemplate` input; if present, it sets the internal `template` signal.
-3. `ngAfterViewInit` uses `setTimeout` to focus the name input element (`nameInput`) after the view is ready.
+1. The component constructor calls `this.home.loadTemplates()` to ensure template data is available before rendering.
+2. `ngOnInit` checks the `initialTemplate` input; if present, it sets the `template` signal and uses `TemplateDimensions.suggested` to set the `dimension` signal based on the template's ID.
+3. `ngAfterViewInit` uses `setTimeout` to focus the `nameInput` element after the view is ready.
 
-### Submitting a New Project
-1. The `submit()` method is called, setting `touched` to true and checking `nameError()` and `busy()`.
-2. If validation passes, `busy` is set to true and `apiError` is cleared.
-3. `this.home.create()` is called with the current values of `name()`, `template()`, and `description()`.
-4. On success, `created` emits the `ProjectResponse` and the current `openEditor` signal value.
+### Submitting the Project
+1. `submit()` is called, which first sets `touched` to true and checks if `nameError()` or `busy()` is true; if so, it exits early.
+2. `busy` is set to true, and `apiError` is cleared.
+3. `this.home.create()` is called with the current values of name, template, description, and dimension.
+4. On success, `created.emit()` fires with the `ProjectResponse` and the current `openEditor` signal value.
 5. On failure, `apiError` is set using `ErrorText.of()` and the translation scope.
-6. In the `finally` block, `busy` is set back to false.
+6. `busy` is set back to false in the `finally` block.
 
 ### Closing the Dialog
-1. The `close()` method checks if `busy()` is false.
-2. If not busy, it emits the `closed` event.
+1. `close()` checks if `busy()` is false; if true, it emits the `closed` event.
 
 ## Changing it
-### Modifying Project Creation Dependencies
-1. Update the `HomeService` ([../home.service.md](/app/components/home/home.service.md)) to handle new creation parameters.
-2. Ensure the `ProjectResponse` model in [../../../api/models/omega-api.models.md](/api/models/omega-api.models.md) supports any new fields.
-3. Update the `submit()` method in this component to pass the new data structures to `this.home.create()`.
+### Modifying the initial template logic
+1. Update the logic inside `ngOnInit` to handle different initial state scenarios beyond just setting the template signal.
+2. Ensure that if `initialTemplate` is provided, the corresponding template exists in the data loaded by `HomeService`.
 
-### Changing Default Editor Behavior
-1. Modify the `openEditor` signal's initial value or how it is set in `submit()`.
-2. If the default behavior needs to change based on the template, the logic inside `submit()` must be adjusted.
+### Changing the dimension selection behavior
+1. Modify the `pickDimension` method to alter the fallback logic when a dimension is picked, potentially changing which template is selected if the current one is incompatible.
+2. Update the `TemplateDimensions.suggested` logic if the relationship between dimension and template needs refinement.
 
 ## Contracts & pitfalls
-- The `submit()` method will immediately return if `nameError()` is true or if `busy()` is true.
-- The `close()` method will fail to emit if `busy()` is true, preventing premature closing during API operations.
-- The component relies on `HomeService` to have successfully loaded templates before submission is meaningful.
-- The `nameError` computed signal depends on `this.home.projects()` being up-to-date.
+- The component relies on `HomeService` having successfully loaded templates via `loadTemplates()` before any submission can occur.
+- `submit()` will not proceed if `nameError()` returns true, meaning input validation must be robust before calling `submit()`.
+- `close()` will fail to emit if `busy()` is true, preventing dismissal during an active API call.
+- The component assumes `TemplateDimensions.suggested` can successfully find a dimension for a given template ID if `initialTemplate` is provided.
 
 ## Configuration
 No configuration.

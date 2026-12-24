@@ -3,22 +3,12 @@
     "name": "AudioInspector",
     "source_path": "/editor/inspectors/audio-inspector/audio-inspector.ts",
     "doc_path": "/editor/inspectors/audio-inspector/audio-inspector.json",
-    "type": "component"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as a UI inspector for configuring either an AudioEmitterBehaviour or an AudioListenerBehaviour attached to an entity within the editor scene. It manages the display and modification of audio properties, such as volume, pitch, and bus assignments, based on the provided behaviour input. It handles lifecycle events, including stopping audio previews upon destruction and coordinating scene updates when behaviours are removed."
+    "semantic_summary": "This component serves as the UI inspector for managing properties of either an AudioEmitterBehaviour or an AudioListenerBehaviour within the editor environment. It dynamically determines the behaviour type and exposes specific setters for modifying numeric, boolean, and selection-based properties for both emitters and listeners. Crucially, it handles cleanup by stopping any associated audio preview playback upon destruction."
   },
   "graph_edges": [
-    {
-      "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
-      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
-      "target": "/editor/shared/directives/range-fill.directive.ts",
-      "relation": "imports"
-    },
     {
       "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
       "target": "/editor/audio/audio-preview.service.ts",
@@ -26,12 +16,12 @@
     },
     {
       "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
-      "target": "/editor/core/editor.service.ts",
+      "target": "/editor/inspectors/behaviour-panel/behaviour-panel.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/audio-inspector/audio-inspector.ts",
-      "target": "/app/services/confirmation.service.ts",
+      "target": "/editor/shared/directives/range-fill.directive.ts",
       "relation": "imports"
     },
     {

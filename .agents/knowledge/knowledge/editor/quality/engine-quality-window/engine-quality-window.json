@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "EngineQualityWindow",
+    "name": "engine-quality-window",
     "source_path": "/editor/quality/engine-quality-window/engine-quality-window.ts",
     "doc_path": "/editor/quality/engine-quality-window/engine-quality-window.json",
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the user interface and logic for adjusting engine quality settings, supporting two distinct operational modes: 'preview' (temporary overrides) and 'scene' (live scene values). It handles user input for various field types, manages preset application, and includes a real-time frame time graph visualization. It interacts heavily with quality services to read and write scene/preview states."
+    "semantic_summary": "This component manages the UI and logic for adjusting engine quality settings, supporting both live scene editing and profile overrides. It initializes by loading scene values and runs continuous effects to monitor quality mode changes and profile updates. It handles value retrieval, display calculation, and setting values by interacting with scene or preview services, while also managing a frame time graph visualization via requestAnimationFrame."
   },
   "graph_edges": [
     {
@@ -16,7 +16,12 @@
     },
     {
       "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
-      "target": "/editor/viewport/engine-stats/frame-stats.service.ts",
+      "target": "/editor/quality/project-quality.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
+      "target": "/editor/quality/view-quality.ts",
       "relation": "imports"
     },
     {
@@ -36,7 +41,7 @@
     },
     {
       "source": "/editor/quality/engine-quality-window/engine-quality-window.ts",
-      "target": "/editor/shell/window/window.service.ts",
+      "target": "/editor/viewport/engine-stats/frame-stats.service.ts",
       "relation": "imports"
     },
     {

@@ -1,0 +1,73 @@
+{
+  "source_path": "/editor/viewport/scene-editor/probe-icons.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/probe-icons.ts#ProbeIcons",
+      "label": "Class",
+      "name": "ProbeIcons",
+      "parent": "",
+      "signature": "export class ProbeIcons {",
+      "description": "Utility class that provides static methods for rendering and querying visual representations (icons) related to ReflectionProbe entities within the Scene view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/probe-icons.ts#ProbeIcons.has",
+      "label": "Method",
+      "name": "ProbeIcons.has",
+      "parent": "ProbeIcons",
+      "signature": "static has(entity: SceneEntity): boolean",
+      "description": "Checks if a given SceneEntity possesses a ReflectionProbe behaviour by checking if entity.getBehaviour(ReflectionProbe) returns a truthy value.",
+      "params": {
+        "entity": "The SceneEntity to check"
+      },
+      "returns": "a boolean indicating if the entity has a ReflectionProbe behaviour",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.getBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/probe-icons.ts#ProbeIcons.reach",
+      "label": "Method",
+      "name": "ProbeIcons.reach",
+      "parent": "ProbeIcons",
+      "signature": "static reach(entity: SceneEntity): { points: vec3[]; faint: boolean }[]",
+      "description": "Retrieves the world-space bounding box points for a ReflectionProbe entity. If the probe is missing, it returns an empty array; otherwise, it generates box lines and transforms them into world space, determining a 'faint' status based on the probe's active state.",
+      "params": {
+        "entity": "The SceneEntity whose probe reach is being calculated"
+      },
+      "returns": "An array of objects, each containing 'points' (vec3[]) and 'faint' (boolean) for the probe's bounding box",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.getBehaviour",
+        "ColliderLines.of",
+        "vec3.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/probe-icons.ts#ProbeIcons.drawGlyph",
+      "label": "Method",
+      "name": "ProbeIcons.drawGlyph",
+      "parent": "ProbeIcons",
+      "signature": "static drawGlyph(ctx: CanvasRenderingContext2D): void",
+      "description": "Draws the visual glyph icon for the reflection probe onto the provided 2D rendering context. It sets specific drawing styles, draws a main circular shape, a ground/shine effect, and a secondary filled circle.",
+      "params": {
+        "ctx": "The CanvasRenderingContext2D used for drawing"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided CanvasRenderingContext2D by drawing shapes",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

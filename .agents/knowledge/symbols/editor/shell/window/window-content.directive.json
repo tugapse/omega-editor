@@ -1,0 +1,70 @@
+{
+  "source_path": "/editor/shell/window/window-content.directive.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/window/window-content.directive.ts#WindowContentDirective",
+      "label": "Class",
+      "name": "WindowContentDirective",
+      "parent": "",
+      "signature": "class WindowContentDirective implements OnChanges, OnDestroy",
+      "description": "Directive that attaches to an HTML element to manage the visibility and positioning of a window's content via the WindowContents service. It initializes content display upon change detection and cleans up when destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowContents.show",
+        "WindowContents.leave"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-content.directive.ts#WindowContentDirective.windowContent",
+      "label": "Property",
+      "name": "WindowContentDirective.windowContent",
+      "parent": "WindowContentDirective",
+      "signature": "readonly windowContent = input.required<string>()",
+      "description": "The required input that specifies the unique ID of the window whose content should be managed by this directive.",
+      "params": {
+        "windowContent": "The window's id."
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-content.directive.ts#WindowContentDirective.ngOnChanges",
+      "label": "Method",
+      "name": "WindowContentDirective.ngOnChanges",
+      "parent": "WindowContentDirective",
+      "signature": "ngOnChanges(): void",
+      "description": "Executes when input properties change. It calls the WindowContents service to make the content visible using the provided window ID and the host element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowContents.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-content.directive.ts#WindowContentDirective.ngOnDestroy",
+      "label": "Method",
+      "name": "WindowContentDirective.ngOnDestroy",
+      "parent": "WindowContentDirective",
+      "signature": "ngOnDestroy(): void",
+      "description": "Executes when the directive is destroyed. It signals the WindowContents service to remove or hide the content associated with the host element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowContents.leave"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

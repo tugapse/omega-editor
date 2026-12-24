@@ -3,16 +3,26 @@
     "name": "WorkspaceComponent",
     "source_path": "/editor/shell/workspace/workspace.ts",
     "doc_path": "/editor/shell/workspace/workspace.json",
-    "type": "controller"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component is responsible for managing the dynamic layout and resizing behavior of the editor workspace, controlling the dimensions of the left, right, and footer panels. It captures initial mouse coordinates upon handle clicks and updates panel dimensions during mouse movement, enforcing a minimum size constraint of 50. Upon mouse release, it notifies the EditorService to finalize the canvas layout change."
+    "semantic_summary": "This component is responsible for managing the overall visual layout of the editor environment, controlling the visibility of side panels (left, right, footer) and coordinating canvas resizing based on layout changes. It initializes a ResizeObserver on the main editor element to detect size fluctuations and triggers canvas updates when resizing is complete. It relies on services like EditorService and WorkspaceLayoutService to manage core editor state and layout dimensions."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/workspace/workspace.ts",
       "target": "/editor/core/editor.service.json",
       "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/workspace/workspace.ts",
+      "target": "/editor/shell/workspace/workspace.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/workspace/workspace.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
     }
   ],
   "metadata": {

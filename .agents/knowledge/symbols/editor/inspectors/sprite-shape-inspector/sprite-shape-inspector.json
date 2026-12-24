@@ -1,0 +1,251 @@
+{
+  "source_path": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#SpriteShapeInspector",
+      "label": "Class",
+      "name": "SpriteShapeInspector",
+      "parent": "",
+      "signature": "export class SpriteShapeInspector implements OnDestroy {",
+      "description": "Inspector component that provides the UI interface for inspecting and editing properties of a SpriteShapeBehaviour, such as its points, fill, edge, and look settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#shape",
+      "label": "Method",
+      "name": "SpriteShapeInspector.shape",
+      "parent": "SpriteShapeInspector",
+      "signature": "set shape(shape: SpriteShapeBehaviour): void",
+      "description": "Sets the target SpriteShapeBehaviour for inspection. If the currently targeted behaviour differs from the new shape, it stops editing before updating the target.",
+      "params": {
+        "shape": "The SpriteShapeBehaviour instance to inspect"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#behaviour",
+      "label": "Method",
+      "name": "SpriteShapeInspector.behaviour",
+      "parent": "SpriteShapeInspector",
+      "signature": "protected get behaviour(): SpriteShapeBehaviour {",
+      "description": "Returns the SpriteShapeBehaviour currently being targeted by the inspector.",
+      "params": {},
+      "returns": "the SpriteShapeBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#editing",
+      "label": "Method",
+      "name": "SpriteShapeInspector.editing",
+      "parent": "SpriteShapeInspector",
+      "signature": "protected get editing(): boolean {",
+      "description": "Checks if the current component is actively in editing mode for the behaviour.",
+      "params": {},
+      "returns": "a boolean indicating if editing is active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#toggleEditing",
+      "label": "Method",
+      "name": "SpriteShapeInspector.toggleEditing",
+      "parent": "SpriteShapeInspector",
+      "signature": "protected toggleEditing(): void",
+      "description": "Toggles the editing state. If already editing, it stops editing. Otherwise, it clears other active tools (terrain and tile paint) and initiates shape editing for the current behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the editor service by stopping other tools and starting shape editing",
+      "calls": [
+        "EditorService.terrainTool.next",
+        "EditorService.tilePaint.next",
+        "EditorService.shapeEdit.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#setFill",
+      "label": "Method",
+      "name": "SpriteShapeInspector.setFill",
+      "parent": "SpriteShapeInspector",
+      "signature": "protected setFill(choice: TextureChoice | null): void",
+      "description": "Sets the fill URI property of the target behaviour using the provided texture choice, defaulting to an empty string if no choice is given.",
+      "params": {
+        "choice": "The TextureChoice object containing the URI, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target behaviour's fillUri",
+      "calls": [
+        "BehaviourTarget.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#setEdge",
+      "label": "Method",
+      "name": "SpriteShapeInspector.setEdge",
+      "parent": "SpriteShapeInspector",
+      "signature": "protected setEdge(choice: TextureChoice | null): void",
+      "description": "Sets the edge URI property of the target behaviour using the provided texture choice, defaulting to an empty string if no choice is given.",
+      "params": {
+        "choice": "The TextureChoice object containing the URI, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target behaviour's edgeUri",
+      "calls": [
+        "BehaviourTarget.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#setCoordinate",
+      "label": "Method",
+      "name": "SpriteShapeInspector.setCoordinate",
+      "parent": "SpriteShapeInspector",
+      "signature": "protected setCoordinate(index: number, axis: 0 | 1, event: Event): void",
+      "description": "Updates a specific coordinate point of the behaviour's shape. It calculates the new points using ShapePoints.setCoordinate and, if the points change, triggers a change event and history recording.",
+      "params": {
+        "index": "The index of the point to modify",
+        "axis": "The axis (0 or 1) along which the coordinate is changed",
+        "event": "The DOM event object from the input field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the behaviour's points if coordinates change",
+      "calls": [
+        "ShapePoints.setCoordinate",
+        "SpriteShapeInspector.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#add",
+      "label": "Method",
+      "name": "SpriteShapeInspector.add",
+      "parent": "SpriteShapeInspector",
+      "signature": "protected add(): void",
+      "description": "Adds a new point to the behaviour's shape points array by calling ShapePoints.append and then records the change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the behaviour's points",
+      "calls": [
+        "ShapePoints.append",
+        "SpriteShapeInspector.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#remove",
+      "label": "Method",
+      "name": "SpriteShapeInspector.remove",
+      "parent": "SpriteShapeInspector",
+      "signature": "protected remove(index: number): void",
+      "description": "Removes a point from the behaviour's shape points array using ShapeHandles.remove, and then records the resulting change.",
+      "params": {
+        "index": "The index of the point to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the behaviour's points",
+      "calls": [
+        "ShapeHandles.remove",
+        "SpriteShapeInspector.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#change",
+      "label": "Method",
+      "name": "SpriteShapeInspector.change",
+      "parent": "SpriteShapeInspector",
+      "signature": "private change(points: Point2[], label: string): void",
+      "description": "Compares the proposed new points against the current points. If they differ (checked via ShapeHandles.same), it updates the behaviour's points, refreshes the behaviour, and records the change in history.",
+      "params": {
+        "points": "The new array of Point2 coordinates",
+        "label": "A string label describing the change for history"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the behaviour's points, calls behaviour.refresh(), and records history",
+      "calls": [
+        "ShapePoints.copy",
+        "ShapeHandles.same",
+        "BehaviourTarget.refresh",
+        "SpriteShapeInspector.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#stopEditing",
+      "label": "Method",
+      "name": "SpriteShapeInspector.stopEditing",
+      "parent": "SpriteShapeInspector",
+      "signature": "private stopEditing(): void",
+      "description": "Stops the current editing session by calling the editor service to clear the shape editing state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the editor service state",
+      "calls": [
+        "EditorService.shapeEdit.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#record",
+      "label": "Method",
+      "name": "SpriteShapeInspector.record",
+      "parent": "SpriteShapeInspector",
+      "signature": "private record(before: Point2[], after: Point2[], label: string): void",
+      "description": "Records the shape point change into the scene history. It finds the shape entity using the behaviour's parent UUID, updates the shape's points in the scene, and emits scene update events.",
+      "params": {
+        "before": "The array of points before the change",
+        "after": "The array of points after the change",
+        "label": "The label associated with this history action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the scene entity's points, calls shape.refresh(), and emits scene update events",
+      "calls": [
+        "EditorService.scene.getEntitieByUuid",
+        "SceneHistoryService.record",
+        "BehaviourTarget.refresh",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "SpriteShapeInspector.ngOnDestroy",
+      "parent": "SpriteShapeInspector",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources by ensuring editing is stopped when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the editor service state",
+      "calls": [
+        "SpriteShapeInspector.stopEditing"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

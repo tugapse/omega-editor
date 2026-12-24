@@ -1,0 +1,163 @@
+{
+  "source_path": "/editor/viewport/canvas/viewport-pace.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#SLOW_FRAME_MS",
+      "label": "Constant",
+      "name": "SLOW_FRAME_MS",
+      "parent": "",
+      "signature": "const SLOW_FRAME_MS = 250;",
+      "description": "Defines the minimum time in milliseconds required before the canvas will be drawn when it is not actively focused.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#FrameWork",
+      "label": "Type",
+      "name": "FrameWork",
+      "parent": "",
+      "signature": "export type FrameWork = 'draw' | 'update' | 'nothing';",
+      "description": "A type alias representing the possible operational modes for the viewport in a given frame: 'draw', 'update', or 'nothing'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#ViewportPace",
+      "label": "Class",
+      "name": "ViewportPace",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ViewportPace {",
+      "description": "Service that manages the frame pacing logic for the canvas viewport, determining when drawing or updating should occur based on application focus and state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#ViewportPace.covered",
+      "label": "Property",
+      "name": "ViewportPace.covered",
+      "parent": "ViewportPace",
+      "signature": "readonly covered = computed(() => this.state.centralView() !== 'canvas' || this.floating().some((w) => w.isMaximized) || this.dock.shownIn('center', true) !== null,)",
+      "description": "Computes whether the canvas is covered by another element or view. It returns true if the central view is not 'canvas', if any floating window is maximized, or if the dock is shown in the center.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.centralView",
+        "ViewportPace.floating",
+        "DockService.shownIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#ViewportPace.behindWindow",
+      "label": "Property",
+      "name": "ViewportPace.behindWindow",
+      "parent": "ViewportPace",
+      "signature": "readonly behindWindow = computed(() => this.floating().some((w) => w.id === this.active()));",
+      "description": "Computes whether any floating window currently in use is over the scene. It checks if any floating window's ID matches the currently active window ID.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ViewportPace.floating",
+        "WindowService.activeWindowId$"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#ViewportPace.constructor",
+      "label": "Constructor",
+      "name": "ViewportPace.constructor",
+      "parent": "ViewportPace",
+      "signature": "constructor() {",
+      "description": "Initializes the service by setting up event listeners. It attaches a 'pointerdown' event listener to the document to handle clicks outside the editor windows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "attaches a 'pointerdown' event listener to the document",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#ViewportPace.wake",
+      "label": "Method",
+      "name": "ViewportPace.wake",
+      "parent": "ViewportPace",
+      "signature": "wake(): void {",
+      "description": "Sets the internal 'awake' flag to true, signaling that the canvas requires drawing in the next frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'awake' state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#ViewportPace.drawn",
+      "label": "Method",
+      "name": "ViewportPace.drawn",
+      "parent": "ViewportPace",
+      "signature": "drawn(now: number): void {",
+      "description": "Records the current time as the last frame time and resets the 'awake' flag to false after a frame has been successfully drawn.",
+      "params": {
+        "now": "the current time in milliseconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'lastFrame' and 'awake' state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#ViewportPace.next",
+      "label": "Method",
+      "name": "ViewportPace.next",
+      "parent": "ViewportPace",
+      "signature": "next(now: number): FrameWork {",
+      "description": "Determines the required frame work ('draw', 'update', or 'nothing') based on the service's internal state. It prioritizes 'draw' if awake, then checks for coverage, and finally evaluates if the canvas is playing, not behind a window, or if enough time has passed since the last frame.",
+      "params": {
+        "now": "the current time in milliseconds"
+      },
+      "returns": "the calculated FrameWork ('draw' | 'update' | 'nothing')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ViewportPace.covered",
+        "ViewportPace.behindWindow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/viewport-pace.service.ts#ViewportPace.onPress",
+      "label": "Method",
+      "name": "ViewportPace.onPress",
+      "parent": "ViewportPace",
+      "signature": "private readonly onPress = (event: Event): void => {",
+      "description": "Handles the 'pointerdown' event. If the target element is not within an 'editor-window', it calls unfocus on all floating windows.",
+      "params": {
+        "event": "the DOM event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls WindowService.unfocus on floating windows if the click is outside an editor-window",
+      "calls": [
+        "WindowService.unfocus"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

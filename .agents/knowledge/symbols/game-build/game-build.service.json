@@ -7,7 +7,7 @@
       "name": "DOWNLOADS",
       "parent": "",
       "signature": "const DOWNLOADS = 6;",
-      "description": "Defines the maximum number of concurrent asset downloads allowed during the game build process.",
+      "description": "Defines the maximum number of concurrent asset downloads allowed during the build process.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "GameBuildOptions",
       "parent": "",
       "signature": "export interface GameBuildOptions { projectId: string; name: string; gameVersion: string; background: string; scenes: string[]; startScene: string; include: string[]; }",
-      "description": "Encapsulates all necessary configuration parameters required to initiate a game build process.",
+      "description": "Defines the configuration parameters required to initiate a game build process, including project identification, naming, and scene selection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "BuildProgress",
       "parent": "",
       "signature": "export interface BuildProgress { text: string; done: number | null; }",
-      "description": "Represents the current status of the build, including a descriptive text and a completion percentage.",
+      "description": "Represents the current state of the build process, detailing a descriptive text and the completion percentage.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "GameBuildResult",
       "parent": "",
       "signature": "export interface GameBuildResult { zip: Blob; files: number; warnings: string[]; unused: string[]; }",
-      "description": "Holds the final output of a successful game build, containing the resulting ZIP blob, file count, warnings, and unused file paths.",
+      "description": "Contains the final output of a successful game build, including the resulting ZIP Blob, file count, warnings, and list of unused assets.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "BuildCancelled",
       "parent": "",
       "signature": "export class BuildCancelled extends Error {}",
-      "description": "Indicates that the game build process was intentionally stopped by the user or an external signal.",
+      "description": "Represents an error thrown when the build process is intentionally aborted by the user via an AbortSignal.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,7 +77,7 @@
       "name": "BuildError",
       "parent": "",
       "signature": "export class BuildError extends Error {}",
-      "description": "Represents a fatal error encountered during the build process that prevents successful compilation or packaging.",
+      "description": "Represents a fatal error encountered during the build process that prevents the game from being compiled or packaged correctly.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -90,8 +90,8 @@
       "label": "Class",
       "name": "GameBuildService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class GameBuildService { ... }",
-      "description": "Service responsible for compiling project scripts and packaging all necessary assets, scenes, and configurations into a single deployable ZIP file for web serving.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class GameBuildService {",
+      "description": "Service responsible for compiling a complete, playable game package (a ZIP file) from project assets, scripts, and configuration files within the browser environment.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -107,11 +107,11 @@
       "signature": "async listFiles(projectId: string): Promise<BuildAsset[]>",
       "description": "Retrieves a list of all project files associated with a given project ID by calling the asset service.",
       "params": {
-        "projectId": "The unique identifier of the project."
+        "projectId": "The unique identifier for the project."
       },
-      "returns": "A promise resolving to an array of BuildAsset objects.",
+      "returns": "a promise resolving to an array of BuildAsset objects.",
       "raises": [],
-      "side_effects": "Reads project file metadata from the asset service.",
+      "side_effects": "reads the asset index from the backend.",
       "calls": [
         "AssetService.listAssets"
       ],
@@ -123,14 +123,14 @@
       "name": "GameBuildService.loadSettings",
       "parent": "GameBuildService",
       "signature": "async loadSettings(projectId: string, files: readonly BuildAsset[]): Promise<BuildSettings>",
-      "description": "Loads the project's build settings by searching through the provided list of project files; returns default settings if the specific settings file is not found.",
+      "description": "Loads the project's build settings, either from the stored asset or by returning the default settings if no settings file is found.",
       "params": {
-        "projectId": "The unique identifier of the project.",
-        "files": "A readonly array of all project assets."
+        "projectId": "The unique identifier for the project.",
+        "files": "A read-only array of all project assets."
       },
-      "returns": "A promise resolving to the BuildSettings object, or DEFAULT_BUILD_SETTINGS if not found.",
+      "returns": "a promise resolving to the BuildSettings object.",
       "raises": [],
-      "side_effects": "Reads asset content from the asset service if the settings file exists.",
+      "side_effects": "reads the asset content from the backend.",
       "calls": [
         "AssetService.getTextAssetContent"
       ],
@@ -142,14 +142,14 @@
       "name": "GameBuildService.saveSettings",
       "parent": "GameBuildService",
       "signature": "async saveSettings(projectId: string, settings: BuildSettings): Promise<void>",
-      "description": "Saves the provided build settings by creating a file object and uploading it to the designated build settings directory for the project.",
+      "description": "Saves the current build settings for a project by creating a file and uploading it as an asset.",
       "params": {
-        "projectId": "The unique identifier of the project.",
+        "projectId": "The unique identifier for the project.",
         "settings": "The BuildSettings object to be saved."
       },
-      "returns": "A promise that resolves when the upload is complete.",
+      "returns": "a promise that resolves when the upload is complete.",
       "raises": [],
-      "side_effects": "Uploads a new asset file to the project's storage via AssetService.",
+      "side_effects": "uploads a new asset file to the backend.",
       "calls": [
         "AssetService.uploadAsset"
       ],
@@ -161,25 +161,26 @@
       "name": "GameBuildService.build",
       "parent": "GameBuildService",
       "signature": "async build(options: GameBuildOptions, signal: AbortSignal, progress: (p: BuildProgress) => void): Promise<GameBuildResult>",
-      "description": "Executes the full game build process: it compiles scripts, collects assets, packages them into a ZIP, and generates the final result. It throws BuildError if scenes are missing or compilation fails, or BuildCancelled if the signal is aborted.",
+      "description": "Executes the full game build process, compiling scripts, collecting assets, packaging them into a ZIP, and generating the final result. It throws BuildError if prerequisites are missing or compilation fails.",
       "params": {
-        "options": "The configuration options for the build.",
-        "signal": "An AbortSignal used to cancel the build process.",
-        "progress": "A callback function to report build progress."
+        "options": "The configuration defining what to build.",
+        "signal": "The AbortSignal used to cancel the build.",
+        "progress": "A callback function invoked to report build progress."
       },
-      "returns": "A promise resolving to the GameBuildResult containing the final ZIP blob and metadata.",
+      "returns": "a promise resolving to the GameBuildResult containing the ZIP blob and metadata.",
       "raises": [
-        "BuildError when options.scenes is empty",
-        "BuildError when a required scene asset is missing",
-        "Error if any step within the try block fails (caught and re-thrown)"
+        "BuildCancelled when the signal is aborted.",
+        "BuildError if no scenes are provided or if required scene files are missing."
       ],
-      "side_effects": "Mutates the state by creating and finalizing a GameZip object, potentially downloading assets from the network.",
+      "side_effects": "mutates the state by creating and returning a Blob object (the ZIP file).",
       "calls": [
         "GameBuildService.check",
-        "GameBuildService.listFiles",
+        "GameBuildService.compile",
         "AssetClosure.collect",
         "AssetService.getTextAssetContent",
         "GameBuildService.readSound",
+        "GameBuildService.readQuality",
+        "GameBuildService.readProjectSettings",
         "GameZip.new",
         "GamePackager.manifest",
         "GameBuildService.addPlayer",
@@ -196,15 +197,15 @@
       "name": "GameBuildService.compile",
       "parent": "GameBuildService",
       "signature": "private async compile(projectId: string): Promise<string | null>",
-      "description": "Reads all scripts for a project, bundles them using the compiler service, and returns the compiled code string if successful. It returns null if no scripts are found, or throws BuildError if compilation fails.",
+      "description": "Fetches all project scripts and bundles them into a single code string using the browser compiler. It returns null if no scripts exist, or throws a BuildError if compilation fails.",
       "params": {
-        "projectId": "The unique identifier of the project."
+        "projectId": "The unique identifier for the project."
       },
-      "returns": "A promise resolving to the compiled script code string, or null if no scripts exist.",
+      "returns": "a promise resolving to the bundled script code string, or null if no scripts are present.",
       "raises": [
-        "BuildError if the script compilation results in errors"
+        "BuildError if scripts fail to compile."
       ],
-      "side_effects": "Calls the browser compiler service to process and bundle scripts.",
+      "side_effects": "",
       "calls": [
         "AssetCodeService.readScripts",
         "BrowserCompilerService.bundle"
@@ -217,17 +218,61 @@
       "name": "GameBuildService.readSound",
       "parent": "GameBuildService",
       "signature": "private async readSound(projectId: string, files: readonly BuildAsset[]): Promise<SoundSettings>",
-      "description": "Locates the sound settings file among project assets; if found, it reads the content and attempts to parse it as JSON to return SoundSettings. If the file is missing or parsing fails, it returns default settings.",
+      "description": "Locates the sound settings asset file; if found, it reads the content and attempts to parse it as JSON, falling back to default settings if parsing fails.",
       "params": {
-        "projectId": "The unique identifier of the project.",
-        "files": "A readonly array of all project assets."
+        "projectId": "The unique identifier for the project.",
+        "files": "A read-only array of all project assets."
       },
-      "returns": "A promise resolving to the SoundSettings object.",
+      "returns": "a promise resolving to the SoundSettings object.",
       "raises": [],
-      "side_effects": "Reads asset content from the asset service if the settings file is present.",
+      "side_effects": "reads the asset content from the backend.",
       "calls": [
         "AssetService.getTextAssetContent",
         "SoundSettingsReader.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/game-build/game-build.service.ts#GameBuildService.readProjectSettings",
+      "label": "Method",
+      "name": "GameBuildService.readProjectSettings",
+      "parent": "GameBuildService",
+      "signature": "private async readProjectSettings(projectId: string, files: readonly BuildAsset[]): Promise<ProjectSettings | null>",
+      "description": "Locates the ProjectSettingsDocument asset file; if found, it reads the content and attempts to parse it into ProjectSettings, throwing a BuildError if the file is unreadable.",
+      "params": {
+        "projectId": "The unique identifier for the project.",
+        "files": "A read-only array of all project assets."
+      },
+      "returns": "a promise resolving to the ProjectSettings object, or null if the file is not found.",
+      "raises": [
+        "BuildError if the project settings file cannot be read."
+      ],
+      "side_effects": "reads the asset content from the backend.",
+      "calls": [
+        "AssetService.getTextAssetContent",
+        "ProjectSettingsDocument.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/game-build/game-build.service.ts#GameBuildService.readQuality",
+      "label": "Method",
+      "name": "GameBuildService.readQuality",
+      "parent": "GameBuildService",
+      "signature": "private async readQuality(projectId: string, files: readonly BuildAsset[]): Promise<QualityProfileSet | null>",
+      "description": "Locates the QualityDocument asset file; if found, it reads the content and attempts to parse it into a QualityProfileSet, throwing a BuildError if the file is unreadable.",
+      "params": {
+        "projectId": "The unique identifier for the project.",
+        "files": "A read-only array of all project assets."
+      },
+      "returns": "a promise resolving to the QualityProfileSet object, or null if the file is not found.",
+      "raises": [
+        "BuildError if the quality file cannot be read."
+      ],
+      "side_effects": "reads the asset content from the backend.",
+      "calls": [
+        "AssetService.getTextAssetContent",
+        "QualityDocument.read"
       ],
       "docstring_drift": ""
     },
@@ -237,17 +282,18 @@
       "name": "GameBuildService.addPlayer",
       "parent": "GameBuildService",
       "signature": "private async addPlayer(zip: GameZip, page: (template: string) => string): Promise<void>",
-      "description": "Fetches the necessary player HTML template and associated files from the application URL endpoints. It then adds the generated HTML and binary files to the provided GameZip instance.",
+      "description": "Fetches the player's index.html and associated files from the application URL, generates the final HTML content using the provided page function, and adds both to the game ZIP.",
       "params": {
-        "zip": "The GameZip instance to add player files to.",
-        "page": "A function that transforms the raw HTML template string."
+        "zip": "The GameZip instance to add files to.",
+        "page": "A function that takes the template string and returns the final HTML content."
       },
-      "returns": "A promise that resolves when all player files have been added to the zip.",
+      "returns": "a promise that resolves when all player files are added.",
       "raises": [],
-      "side_effects": "Makes HTTP GET requests to fetch player template and files from the application URL.",
+      "side_effects": "makes HTTP requests to fetch player assets and mutates the provided GameZip instance.",
       "calls": [
         "HttpClient.get",
-        "AppUrl.to"
+        "AppUrl.to",
+        "GamePackager.page"
       ],
       "docstring_drift": ""
     },
@@ -257,20 +303,20 @@
       "name": "GameBuildService.addAssets",
       "parent": "GameBuildService",
       "signature": "private async addAssets(zip: GameZip, projectId: string, closure: AssetClosure, signal: AbortSignal, progress: (p: BuildProgress) => void): Promise<void>",
-      "description": "Downloads and adds all required assets to the zip package concurrently using a fixed number of workers. It checks if the asset already exists in the zip before attempting to download or retrieve its content.",
+      "description": "Downloads all required project assets concurrently using a fixed number of workers (DOWNLOADS). It adds assets to the zip if they are not already present, checking for cached content first.",
       "params": {
-        "zip": "The GameZip instance receiving the assets.",
-        "projectId": "The unique identifier of the project.",
-        "closure": "The AssetClosure object containing asset metadata and content.",
-        "signal": "An AbortSignal to monitor for cancellation.",
-        "progress": "A callback function to report asset download progress."
+        "zip": "The GameZip instance to add assets to.",
+        "projectId": "The unique identifier for the project.",
+        "closure": "The AssetClosure object containing collected asset data.",
+        "signal": "The AbortSignal used to monitor for cancellation.",
+        "progress": "A callback function invoked to report asset download progress."
       },
-      "returns": "A promise that resolves when all assets have been processed.",
+      "returns": "a promise that resolves when all assets have been processed.",
       "raises": [],
-      "side_effects": "Performs network downloads for missing assets and mutates the GameZip instance.",
+      "side_effects": "makes HTTP requests to download raw assets and mutates the provided GameZip instance.",
       "calls": [
-        "GameBuildService.download",
-        "GameZip.has"
+        "GameBuildService.check",
+        "GameBuildService.download"
       ],
       "docstring_drift": ""
     },
@@ -280,16 +326,16 @@
       "name": "GameBuildService.download",
       "parent": "GameBuildService",
       "signature": "private async download(projectId: string, asset: BuildAsset): Promise<Uint8Array>",
-      "description": "Downloads the raw content of a specific asset from the asset service using the project ID and asset ID. It throws a BuildError if the download fails.",
+      "description": "Fetches the raw binary content of a specific asset from the backend API and converts it into a Uint8Array.",
       "params": {
-        "projectId": "The unique identifier of the project.",
-        "asset": "The BuildAsset object containing the asset ID."
+        "projectId": "The unique identifier for the project.",
+        "asset": "The BuildAsset object whose content needs to be downloaded."
       },
-      "returns": "A promise resolving to the asset content as a Uint8Array.",
+      "returns": "a promise resolving to the asset content as a Uint8Array.",
       "raises": [
-        "BuildError if the asset download fails"
+        "BuildError if the file download fails."
       ],
-      "side_effects": "Performs a network request to fetch raw asset content.",
+      "side_effects": "makes an HTTP request to fetch raw asset content.",
       "calls": [
         "AssetService.getRawAssetContent"
       ],
@@ -301,14 +347,14 @@
       "name": "GameBuildService.warnings",
       "parent": "GameBuildService",
       "signature": "private warnings(options: GameBuildOptions, { assets, texts, missing }: AssetClosure): string[]",
-      "description": "Generates a list of warning messages based on the build options and the collected asset closure data. It checks for scenes missing a camera and missing referenced files.",
+      "description": "Analyzes the collected assets and missing references to generate a list of warnings. It checks for scenes missing a camera and reports any missing referenced or included files.",
       "params": {
         "options": "The build options.",
-        "assets": "The collection of assets.",
-        "texts": "The map of asset contents.",
-        "missing": "The list of missing assets."
+        "assets": "The set of collected assets.",
+        "texts": "The map of asset IDs to their text content.",
+        "missing": "The set of assets that were expected but not found."
       },
-      "returns": "An array of warning strings.",
+      "returns": "an array of warning strings.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -322,13 +368,13 @@
       "name": "GameBuildService.check",
       "parent": "GameBuildService",
       "signature": "private static check(signal: AbortSignal): void",
-      "description": "Checks the provided AbortSignal to see if the build process has been aborted. If it has, it throws a BuildCancelled error.",
+      "description": "Checks the provided AbortSignal to determine if the build process has been cancelled. If aborted, it throws a BuildCancelled error.",
       "params": {
-        "signal": "The AbortSignal object."
+        "signal": "The AbortSignal object to check."
       },
       "returns": "",
       "raises": [
-        "BuildCancelled if the signal is aborted"
+        "BuildCancelled if the signal is aborted."
       ],
       "side_effects": "",
       "calls": [],

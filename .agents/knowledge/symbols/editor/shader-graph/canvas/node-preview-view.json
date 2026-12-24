@@ -1,0 +1,154 @@
+{
+  "source_path": "/editor/shader-graph/canvas/node-preview-view.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView",
+      "label": "Class",
+      "name": "NodePreviewView",
+      "parent": "",
+      "signature": "export class NodePreviewView implements AfterViewInit, OnDestroy {",
+      "description": "Component that renders a canvas element to display the visual preview of a shader graph node. It manages the lifecycle hooks necessary to attach and detach the preview rendering system for a specific node ID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches and detaches the canvas element to the NodePreviews service during lifecycle events.",
+      "calls": [
+        "NodePreviews.attach",
+        "NodePreviews.detach"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.tr",
+      "label": "Property",
+      "name": "NodePreviewView.tr",
+      "parent": "NodePreviewView",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds a reference to the internationalization function imported from '../shader-graph.i18n'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.nodeId",
+      "label": "Property",
+      "name": "NodePreviewView.nodeId",
+      "parent": "NodePreviewView",
+      "signature": "readonly nodeId = input.required<string>();",
+      "description": "Input signal that provides the unique identifier for the node whose preview is being displayed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.previews",
+      "label": "Property",
+      "name": "NodePreviewView.previews",
+      "parent": "NodePreviewView",
+      "signature": "private readonly previews = inject(NodePreviews);",
+      "description": "Injected instance of the NodePreviews service, used to manage the attachment and state retrieval of the node preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.canvas",
+      "label": "Property",
+      "name": "NodePreviewView.canvas",
+      "parent": "NodePreviewView",
+      "signature": "private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');",
+      "description": "Reference to the HTMLCanvasElement element defined in the component's template, retrieved via viewChild.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.size",
+      "label": "Property",
+      "name": "NodePreviewView.size",
+      "parent": "NodePreviewView",
+      "signature": "protected readonly size = PREVIEW_SIZE;",
+      "description": "Stores the constant preview size defined by PREVIEW_SIZE, which dictates the canvas dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.pixels",
+      "label": "Property",
+      "name": "NodePreviewView.pixels",
+      "parent": "NodePreviewView",
+      "signature": "protected readonly pixels = Math.round(PREVIEW_SIZE * Math.min(window.devicePixelRatio || 1, 2));",
+      "description": "Calculates the pixel dimensions for the canvas, accounting for the device pixel ratio, capped at a maximum of 2.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.state",
+      "label": "Property",
+      "name": "NodePreviewView.state",
+      "parent": "NodePreviewView",
+      "signature": "protected readonly state = computed(() => this.previews.states().get(this.nodeId()) ?? 'empty');",
+      "description": "Computes the current state of the node preview by querying the NodePreviews service using the node ID, defaulting to 'empty' if no state is found.",
+      "params": {},
+      "returns": "the current state string ('empty' or 'error' or others)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NodePreviews.states"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.ngAfterViewInit",
+      "label": "Method",
+      "name": "NodePreviewView.ngAfterViewInit",
+      "parent": "NodePreviewView",
+      "signature": "ngAfterViewInit(): void",
+      "description": "Executes after the component's view has been initialized. It attaches the canvas element to the NodePreviews service, linking it to the component's node ID for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls NodePreviews.attach, registering the canvas for preview drawing.",
+      "calls": [
+        "NodePreviews.attach"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/canvas/node-preview-view.ts#NodePreviewView.ngOnDestroy",
+      "label": "Method",
+      "name": "NodePreviewView.ngOnDestroy",
+      "parent": "NodePreviewView",
+      "signature": "ngOnDestroy(): void",
+      "description": "Executes when the component is destroyed. It detaches the canvas element from the NodePreviews service to ensure proper cleanup of the preview subscription.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls NodePreviews.detach, cleaning up the preview subscription.",
+      "calls": [
+        "NodePreviews.detach"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

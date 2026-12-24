@@ -16,12 +16,30 @@
       "docstring_drift": ""
     },
     {
+      "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.animated",
+      "label": "Method",
+      "name": "TransformInspector.animated",
+      "parent": "TransformInspector",
+      "signature": "protected animated(row: TransformRow): boolean",
+      "description": "Checks if a specific transform row is being animated by querying the AnimationPreviewService against the entity's transform context.",
+      "params": {
+        "row": "The transform row (Position, Rotation, or Scale) to check."
+      },
+      "returns": "boolean indicating if the row is animated",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationPreviewService.animates"
+      ],
+      "docstring_drift": ""
+    },
+    {
       "id": "/editor/inspectors/transform-inspector/transform-inspector.ts#TransformInspector.onSpanDrag",
       "label": "Method",
       "name": "TransformInspector.onSpanDrag",
       "parent": "TransformInspector",
-      "signature": "onSpanDrag(side: number, index: number, $event: DragEventData): void",
-      "description": "Calculates a scaled amount based on the drag event delta and calls performAction to apply the transformation change on the specified axis.",
+      "signature": "onSpanDrag(side: number, index: number, $event: DragEventData)",
+      "description": "Calculates the change amount based on drag delta and value scale, then calls performAction to apply the transformation change based on the axis and row index.",
       "params": {
         "side": "The axis being dragged (0 for X, 1 for Y, 2 for Z).",
         "index": "The specific transform row being modified (Position, Rotation, Scale).",
@@ -40,8 +58,8 @@
       "label": "Method",
       "name": "TransformInspector.performAction",
       "parent": "TransformInspector",
-      "signature": "performAction(index: number, x: number, y: number, z: number): void",
-      "description": "Applies a transformation change by calling the appropriate method (translate, rotate, or setLocalScale) on the entity's transform object, followed by updating the matrices.",
+      "signature": "performAction(index: number, x: number, y: number, z: number)",
+      "description": "Applies a transformation change by calling the appropriate method on the transform object (translate, rotate, or setLocalScale) based on the provided index.",
       "params": {
         "index": "The transform type to modify (0: Translate, 1: Rotate, 2: Scale).",
         "x": "The change amount for the X axis.",
@@ -64,14 +82,14 @@
       "label": "Property",
       "name": "TransformInspector.entity",
       "parent": "TransformInspector",
-      "signature": "@Input() set entity(value: SceneEntity): void",
-      "description": "Sets the SceneEntity whose transform will be inspected and modified. Upon setting, it assigns the entity's transform and marks it as dirty before updating matrices.",
+      "signature": "@Input() set entity(value: SceneEntity)",
+      "description": "Sets the SceneEntity object, which initializes the internal transform property by extracting value.transform and marks it as dirty and updates matrices.",
       "params": {
         "value": "The SceneEntity object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the transform state by calling setDirty and updateMatrices",
+      "side_effects": "mutates the transform state by calling setDirty(true) and updateMatrices()",
       "calls": [
         "SceneEntity.transform.setDirty",
         "SceneEntity.transform.updateMatrices"
@@ -83,8 +101,8 @@
       "label": "Property",
       "name": "TransformInspector.collapsed",
       "parent": "TransformInspector",
-      "signature": "@Input() collapsed = false: boolean",
-      "description": "Determines if the inspector panel should be collapsed, receiving a boolean state.",
+      "signature": "@Input() collapsed = false",
+      "description": "Determines if the inspector panel should be collapsed, accepting a boolean state.",
       "params": {
         "collapsed": "Boolean indicating the collapsed state."
       },
@@ -100,7 +118,7 @@
       "name": "TransformInspector.displayValue",
       "parent": "TransformInspector",
       "signature": "displayValue(row: TransformRow, axis: number): string",
-      "description": "Retrieves the formatted string representation of a specific vector component by first obtaining the raw vector components and then formatting the requested axis value.",
+      "description": "Retrieves the formatted string representation of a specific vector component by using the vectorOf helper and AxisValue.format.",
       "params": {
         "row": "The transform row (Position, Rotation, or Scale).",
         "axis": "The axis index (0, 1, or 2)."
@@ -109,7 +127,8 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "TransformInspector.vectorOf"
+        "TransformInspector.vectorOf",
+        "AxisValue.format"
       ],
       "docstring_drift": ""
     },
@@ -118,8 +137,8 @@
       "label": "Method",
       "name": "TransformInspector.onValueChanged",
       "parent": "TransformInspector",
-      "signature": "onValueChanged(row: TransformRow, axis: number, event: Event): void",
-      "description": "Handles user input changes from fields by attempting to parse the input as a finite number; if successful, it updates the specific vector component and calls the corresponding transform setter, finalizing the change by updating matrices.",
+      "signature": "onValueChanged(row: TransformRow, axis: number, event: Event)",
+      "description": "Captures user input from an HTML element, attempts to parse it as a finite number; if invalid, it reverts the input value; otherwise, it updates the specific vector component and calls the corresponding setter on the transform.",
       "params": {
         "row": "The transform row being edited.",
         "axis": "The axis being edited.",
@@ -127,7 +146,7 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the input element's value if parsing fails; mutates the transform state",
+      "side_effects": "mutates the input element's value if parsing fails; mutates the transform state via setters",
       "calls": [
         "TransformInspector.displayValue",
         "TransformInspector.vectorOf",
@@ -143,8 +162,8 @@
       "label": "Method",
       "name": "TransformInspector.vectorOf",
       "parent": "TransformInspector",
-      "signature": "vectorOf(row: TransformRow): ArrayLike<number>",
-      "description": "Retrieves the underlying vector (Position, Rotation, or Scale) from the transform object corresponding to the provided row type.",
+      "signature": "private vectorOf(row: TransformRow): ArrayLike<number>",
+      "description": "Retrieves the underlying vector (Position, Rotation, or Scale) from the transform object based on the provided row type.",
       "params": {
         "row": "The transform row type."
       },
@@ -159,14 +178,18 @@
       "label": "Method",
       "name": "TransformInspector.onReset",
       "parent": "TransformInspector",
-      "signature": "onReset(): void",
-      "description": "Prompts the user for confirmation via the confirmation service; if confirmed, it explicitly sets the entity's transform to default values (Position: 0, 0, 0; Rotation: 0, 0, 0; Scale: 1, 1, 1).",
+      "signature": "onReset()",
+      "description": "Prompts the user via ConfirmationService to reset the entity's transform; if confirmed, it sets the transform to default values: Position (0, 0, 0), Rotation (0, 0, 0), and Scale (1, 1, 1).",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "triggers a confirmation dialog via ConfirmationService",
+      "side_effects": "mutates the transform state if the user confirms the prompt",
       "calls": [
-        "ConfirmationService.confirm"
+        "ConfirmationService.confirm",
+        "Transform.setLocalPosition",
+        "Transform.setLocalRotation",
+        "Transform.setLocalScale",
+        "Transform.updateMatrices"
       ],
       "docstring_drift": ""
     }

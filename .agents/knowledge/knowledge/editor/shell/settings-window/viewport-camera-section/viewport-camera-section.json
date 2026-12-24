@@ -1,0 +1,36 @@
+{
+  "component": {
+    "name": "ViewportCameraSection",
+    "source_path": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts",
+    "doc_path": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the UI and logic for configuring viewport camera settings within the editor's settings window. It defines constraints for numeric fields like field of view and movement speed, and handles button mapping logic. It retrieves and modifies the camera state via the EditorSettingsService, ensuring changes are clamped and persisted correctly."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts",
+      "target": "/editor/core/editor-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts",
+      "target": "/editor/core/editor.settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/common",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

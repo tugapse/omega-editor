@@ -1,0 +1,357 @@
+{
+  "source_path": "/editor/animator-controller/transition-panel/transition-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel",
+      "label": "Class",
+      "name": "TransitionPanel",
+      "parent": "",
+      "signature": "export class TransitionPanel {",
+      "description": "Component that manages the UI for viewing and editing the properties of a selected transition within the animator controller context. It computes the currently selected transition and its siblings based on the session state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.tr",
+      "label": "Property",
+      "name": "TransitionPanel.tr",
+      "parent": "TransitionPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the internationalization function scoped for the transition panel context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.session",
+      "label": "Property",
+      "name": "TransitionPanel.session",
+      "parent": "TransitionPanel",
+      "signature": "protected readonly session = inject(ControllerSession);",
+      "description": "A read-only property injected with the active ControllerSession, providing access to controller state and editing capabilities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.selected",
+      "label": "Property",
+      "name": "TransitionPanel.selected",
+      "parent": "TransitionPanel",
+      "signature": "protected selected = computed(() => this.session.selectedTransition()!);",
+      "description": "A computed property that returns the currently selected transition object from the session, or null if none is selected.",
+      "params": {},
+      "returns": "the selected transition object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.selectedTransition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.siblings",
+      "label": "Property",
+      "name": "TransitionPanel.siblings",
+      "parent": "TransitionPanel",
+      "signature": "protected siblings = computed(() => {",
+      "description": "A computed property that returns an array of all transitions sharing the same 'from' and 'to' states as the currently selected transition, maintaining their order.",
+      "params": {},
+      "returns": "an array of objects containing the transition and its index",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.controller().transitions.map",
+        "ControllerSession.controller().transitions.filter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.stateLabel",
+      "label": "Method",
+      "name": "TransitionPanel.stateLabel",
+      "parent": "TransitionPanel",
+      "signature": "protected stateLabel(name: string): string",
+      "description": "Converts a state name to a display label, substituting the special ANY_STATE constant with its localized string.",
+      "params": {
+        "name": "The state name to label"
+      },
+      "returns": "the localized state label string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.modes",
+      "label": "Method",
+      "name": "TransitionPanel.modes",
+      "parent": "TransitionPanel",
+      "signature": "protected modes(c: AnimatorCondition): AnimatorConditionMode[]",
+      "description": "Determines the possible AnimatorConditionModes for a given condition by inspecting the parameter type associated with that condition in the controller.",
+      "params": {
+        "c": "The AnimatorCondition whose modes are to be determined"
+      },
+      "returns": "an array of possible AnimatorConditionMode values",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.controller().parameters.find",
+        "AnimatorControllers.modesFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.showsValue",
+      "label": "Method",
+      "name": "TransitionPanel.showsValue",
+      "parent": "TransitionPanel",
+      "signature": "protected showsValue(c: AnimatorCondition): boolean",
+      "description": "Checks if an AnimatorCondition should display a value input, which is true only if the condition mode is 'greater' or 'less'.",
+      "params": {
+        "c": "The AnimatorCondition to check"
+      },
+      "returns": "true if the condition requires a visible value input, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.setDuration",
+      "label": "Method",
+      "name": "TransitionPanel.setDuration",
+      "parent": "TransitionPanel",
+      "signature": "protected setDuration(event: Event): void",
+      "description": "Updates the duration of the selected transition. It parses the input value; if the value is not a finite number, it defaults the duration to 0 before applying the edit.",
+      "params": {
+        "event": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerEdits.updateTransition",
+      "calls": [
+        "ControllerEdits.updateTransition",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.toggleExit",
+      "label": "Method",
+      "name": "TransitionPanel.toggleExit",
+      "parent": "TransitionPanel",
+      "signature": "protected toggleExit(event: Event): void",
+      "description": "Toggles the exit time setting for the selected transition. If the checkbox is checked, the exit time is set to 0.9; otherwise, it is set to null.",
+      "params": {
+        "event": "The DOM event triggered by the checkbox change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerEdits.updateTransition",
+      "calls": [
+        "ControllerEdits.updateTransition",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.setExit",
+      "label": "Method",
+      "name": "TransitionPanel.setExit",
+      "parent": "TransitionPanel",
+      "signature": "protected setExit(event: Event): void",
+      "description": "Sets the exit time for the selected transition. If the input value is not a finite number, it defaults the exit time to 1 before applying the edit.",
+      "params": {
+        "event": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerEdits.updateTransition",
+      "calls": [
+        "ControllerEdits.updateTransition",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.addCondition",
+      "label": "Method",
+      "name": "TransitionPanel.addCondition",
+      "parent": "TransitionPanel",
+      "signature": "protected addCondition(): void",
+      "description": "Adds a new AnimatorCondition to the selected transition by calling the appropriate edit function and applying the change to the session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerEdits.addCondition",
+      "calls": [
+        "ControllerEdits.addCondition",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.updateCondition",
+      "label": "Method",
+      "name": "TransitionPanel.updateCondition",
+      "parent": "TransitionPanel",
+      "signature": "protected updateCondition(at: number, patch: Partial<AnimatorCondition>): void",
+      "description": "Updates a specific condition within the selected transition. It applies the provided patch object to the condition at the specified index, using the session to commit the change.",
+      "params": {
+        "at": "The index of the condition to update",
+        "patch": "A partial object containing the fields to update on the condition"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerEdits.updateCondition",
+      "calls": [
+        "ControllerEdits.updateCondition",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.setParameter",
+      "label": "Method",
+      "name": "TransitionPanel.setParameter",
+      "parent": "TransitionPanel",
+      "signature": "protected setParameter(at: number, event: Event): void",
+      "description": "Updates the parameter of a specific condition. It extracts the parameter name from the selected HTMLSelectElement and calls updateCondition to apply the change.",
+      "params": {
+        "at": "The index of the condition to modify",
+        "event": "The DOM event containing the selected parameter value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via updateCondition",
+      "calls": [
+        "TransitionPanel.updateCondition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.setMode",
+      "label": "Method",
+      "name": "TransitionPanel.setMode",
+      "parent": "TransitionPanel",
+      "signature": "protected setMode(at: number, event: Event): void",
+      "description": "Updates the mode of a specific condition. It extracts the mode from the selected HTMLSelectElement and calls updateCondition to apply the change.",
+      "params": {
+        "at": "The index of the condition to modify",
+        "event": "The DOM event containing the selected mode value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via updateCondition",
+      "calls": [
+        "TransitionPanel.updateCondition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.setValue",
+      "label": "Method",
+      "name": "TransitionPanel.setValue",
+      "parent": "TransitionPanel",
+      "signature": "protected setValue(at: number, event: Event): void",
+      "description": "Updates the value of a specific condition. It parses the numeric value from the input element and calls updateCondition to apply the change.",
+      "params": {
+        "at": "The index of the condition to modify",
+        "event": "The DOM event containing the new value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via updateCondition",
+      "calls": [
+        "TransitionPanel.updateCondition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.removeCondition",
+      "label": "Method",
+      "name": "TransitionPanel.removeCondition",
+      "parent": "TransitionPanel",
+      "signature": "protected removeCondition(at: number): void",
+      "description": "Removes a condition from the selected transition at the specified index. It applies the removal edit via the session.",
+      "params": {
+        "at": "The index of the condition to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerEdits.removeCondition",
+      "calls": [
+        "ControllerEdits.removeCondition",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.select",
+      "label": "Method",
+      "name": "TransitionPanel.select",
+      "parent": "TransitionPanel",
+      "signature": "protected select(index: number): void",
+      "description": "Programmatically selects a transition by setting the selection kind to 'transition' and setting the provided index within the session's selection mechanism.",
+      "params": {
+        "index": "The index of the transition to select"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the session's selection state",
+      "calls": [
+        "ControllerSession.selection.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.move",
+      "label": "Method",
+      "name": "TransitionPanel.move",
+      "parent": "TransitionPanel",
+      "signature": "protected move(by: -1 | 1): void",
+      "description": "Moves the selected transition up or down by the specified amount (-1 or 1). It calculates the resulting controller state using ControllerEdits.moveTransition, applies this state, and updates the selection index.",
+      "params": {
+        "by": "The direction of the move (-1 for up, 1 for down)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerEdits.moveTransition and ControllerSession.apply",
+      "calls": [
+        "ControllerEdits.moveTransition",
+        "ControllerSession.apply",
+        "ControllerSession.selection.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/transition-panel/transition-panel.ts#TransitionPanel.remove",
+      "label": "Method",
+      "name": "TransitionPanel.remove",
+      "parent": "TransitionPanel",
+      "signature": "protected remove(): void",
+      "description": "Removes the currently selected transition from the controller. It applies the removal edit via the session and then clears the selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerEdits.removeTransition and clears session selection",
+      "calls": [
+        "ControllerEdits.removeTransition",
+        "ControllerSession.apply",
+        "ControllerSession.selection.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

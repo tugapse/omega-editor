@@ -1,0 +1,164 @@
+{
+  "source_path": "/editor/shader-graph/nodes/node-definition.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#NodeCategory",
+      "label": "Type",
+      "name": "NodeCategory",
+      "parent": "",
+      "signature": "export type NodeCategory = 'input' | 'scene' | 'lighting' | 'constant' | 'property' | 'math' | 'vector' | 'texture' | 'effect' | 'user' | 'subgraph' | 'utility' | 'output';",
+      "description": "Defines the high-level category under which a node is listed in the shader graph palette.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#PortDefType",
+      "label": "Type",
+      "name": "PortDefType",
+      "parent": "",
+      "signature": "export type PortDefType = PortType | 'dynamic';",
+      "description": "Specifies the type of a port, which can be a fixed type or 'dynamic', meaning it adapts to the widest dynamic input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#PortDef",
+      "label": "Interface",
+      "name": "PortDef",
+      "parent": "",
+      "signature": "export interface PortDef { id: string; labelKey: string; label?: string; type: PortDefType; default?: number[]; implicit?: string; modes?: readonly string[]; }",
+      "description": "Defines the interface of a node port, specifying its unique ID, label key, type, and default or implicit values.",
+      "params": {
+        "id": "Unique identifier for the port.",
+        "labelKey": "Key used to look up the port's label in the shader graph catalog."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#SettingOption",
+      "label": "Interface",
+      "name": "SettingOption",
+      "parent": "",
+      "signature": "export interface SettingOption { value: string; labelKey: string; }",
+      "description": "Represents a single selectable option within a node setting, containing its value and catalog label key.",
+      "params": {
+        "value": "The string value associated with the option.",
+        "labelKey": "The key used to look up the option's label."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#SettingDef",
+      "label": "Interface",
+      "name": "SettingDef",
+      "parent": "",
+      "signature": "export interface SettingDef { id: string; labelKey: string; kind: 'text' | 'number' | 'vector' | 'color' | 'select' | 'texture' | 'gradient'; default: NodeValue; options?: readonly SettingOption[]; }",
+      "description": "Defines a configurable setting for a node, specifying its ID, label, kind, default value, and optional selection options.",
+      "params": {
+        "id": "Unique identifier for the setting.",
+        "labelKey": "Key used to look up the setting's label.",
+        "kind": "The type of input the setting accepts.",
+        "default": "The default value for the setting.",
+        "options": "Optional array of selectable options for 'select' kind settings."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#NodeProblem",
+      "label": "Interface",
+      "name": "NodeProblem",
+      "parent": "",
+      "signature": "export interface NodeProblem { code: string; args?: Record<string, string | number>; }",
+      "description": "Represents a compilation error or warning encountered by a node, containing a specific error code and optional arguments.",
+      "params": {
+        "code": "The error code from the catalog.",
+        "args": "Optional key-value pairs providing context for the error."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#EmitContext",
+      "label": "Interface",
+      "name": "EmitContext",
+      "parent": "",
+      "signature": "export interface EmitContext { input(port: string): string; inputType(port: string): PortType; linked(port: string): boolean; given(port: string): boolean; readonly dynamicType: PortType; setting(id: string): NodeValue; declare(key: string, glsl: string): void; property(name: string, type: PortType | 'color', defaultValue: NodeValue): string | null; global(name: string, type: 'float' | 'vec2' | 'vec3' | 'vec4', defaultValue: NodeValue): string | null; temp(type: PortType, expr: string): string; line(statement: string): void; problem(problem: NodeProblem): void; }",
+      "description": "Provides the necessary context and methods for a node to generate GLSL code, allowing it to access inputs, settings, and declare uniforms/globals.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#NodeDef",
+      "label": "Interface",
+      "name": "NodeDef",
+      "parent": "",
+      "signature": "export interface NodeDef { type: string; category: NodeCategory; labelKey: string; label?: string; description?: string; inputs: readonly PortDef[]; outputs: readonly PortDef[]; settings?: readonly SettingDef[]; single?: boolean; readsScene?: boolean; litOnly?: boolean; subgraph?: ShaderGraph; pixelOnly?: boolean; specialize?(node: GraphNode): NodeDef; emit(ctx: EmitContext): Record<string, string>; }",
+      "description": "Serves as the structural blueprint for a node, defining its inputs, outputs, settings, and the logic required to emit its corresponding GLSL code.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#NodeDef.specialize",
+      "label": "Method",
+      "name": "NodeDef.specialize",
+      "parent": "NodeDef",
+      "signature": "specialize?(node: GraphNode): NodeDef",
+      "description": "Conditionally generates a specialized NodeDef based on the runtime instance of a GraphNode, allowing for node behavior variation.",
+      "params": {
+        "node": "The runtime instance of the node."
+      },
+      "returns": "A specialized NodeDef.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-definition.ts#NodeDef.emit",
+      "label": "Method",
+      "name": "NodeDef.emit",
+      "parent": "NodeDef",
+      "signature": "emit(ctx: EmitContext): Record<string, string>",
+      "description": "Generates the GLSL code for the node's outputs by executing logic within the provided context, mapping output port IDs to their GLSL expressions.",
+      "params": {
+        "ctx": "The context object used to access inputs, settings, and declare GLSL elements."
+      },
+      "returns": "A record mapping output port IDs to their generated GLSL expressions.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

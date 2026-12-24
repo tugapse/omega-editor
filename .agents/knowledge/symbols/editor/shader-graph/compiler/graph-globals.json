@@ -1,0 +1,98 @@
+{
+  "source_path": "/editor/shader-graph/compiler/graph-globals.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/compiler/graph-globals.ts#GlobalType",
+      "label": "Type",
+      "name": "GlobalType",
+      "parent": "",
+      "signature": "export type GlobalType = GraphGlobal['type'];",
+      "description": "A type alias representing the type of a GraphGlobal, derived from the GraphGlobal structure imported from 'omega-game-engine'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-globals.ts#globalUniform",
+      "label": "Function",
+      "name": "globalUniform",
+      "parent": "",
+      "signature": "export function globalUniform(name: string, taken: ReadonlySet<string>): string",
+      "description": "Generates a unique uniform name from a given global name. It transforms the name to lowercase, replaces non-alphanumeric characters with underscores, and ensures uniqueness by appending '_n' if the base name is already present in the provided set of taken uniforms.",
+      "params": {
+        "name": "The base name of the global.",
+        "taken": "A set of uniform names already in use."
+      },
+      "returns": "A unique string representing the uniform name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-globals.ts#GlobalTable",
+      "label": "Class",
+      "name": "GlobalTable",
+      "parent": "",
+      "signature": "export class GlobalTable {",
+      "description": "Manages the registration and retrieval of global variables within a shader graph compilation context. It maps user-defined global names to unique engine uniform names and stores their associated types and default values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-globals.ts#GlobalTable.use",
+      "label": "Method",
+      "name": "GlobalTable.use",
+      "parent": "GlobalTable",
+      "signature": "use(name: string, type: GlobalType, value: NodeValue): string | null",
+      "description": "Registers a global variable by name, type, and initial value. If the name is already registered, it returns the existing uniform name only if the input type matches the stored type; otherwise, it returns null. If new, it generates a unique uniform name, calculates default values based on port size, and stores the definition.",
+      "params": {
+        "name": "The name the game sets for the global.",
+        "type": "The type of the global, derived from GraphGlobal['type'].",
+        "value": "The initial value of the global, which can be an array or a single value."
+      },
+      "returns": "The unique uniform name if registration is successful, or null if a type conflict exists.",
+      "raises": [],
+      "side_effects": "Mutates the internal state byName and uniforms sets.",
+      "calls": [
+        "globalUniform"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-globals.ts#GlobalTable.list",
+      "label": "Method",
+      "name": "GlobalTable.list",
+      "parent": "GlobalTable",
+      "signature": "list(): GraphGlobal[]",
+      "description": "Returns an array containing all registered GraphGlobal objects currently stored in the table, retrieved from the internal map's values.",
+      "params": {},
+      "returns": "An array of GraphGlobal objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/graph-globals.ts#GlobalTable.declarations",
+      "label": "Method",
+      "name": "GlobalTable.declarations",
+      "parent": "GlobalTable",
+      "signature": "declarations(): string[]",
+      "description": "Generates an array of strings, where each string is a uniform declaration formatted as 'uniform <type> <uniform>;' for every registered global.",
+      "params": {},
+      "returns": "An array of uniform declaration strings.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

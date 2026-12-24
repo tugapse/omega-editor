@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ProjectSettingsWindow",
+    "source_path": "/editor/project/project-settings-window/project-settings-window.ts",
+    "doc_path": "/editor/project/project-settings-window/project-settings-window.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary UI container for configuring project-level settings within the editor. It is responsible for rendering the settings window and dynamically displaying relevant configuration sections based on the selected project dimension (2D or 3D). It interacts with ProjectSettingsService to manage and update the authoritative project state, adhering to OnPush change detection for performance."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/project-settings-window/project-settings-window.ts",
+      "target": "/editor/project/project-settings-window/project-settings-window.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/project-settings-window.ts",
+      "target": "/runtime/project-settings.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/project-settings-window.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "shader-graph-scene",
+    "source_path": "/editor/shader-graph/scene/shader-graph-scene.ts",
+    "doc_path": "/editor/shader-graph/scene/shader-graph-scene.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the lifecycle of compiled shader graphs within a scene environment. It provides functions to apply a specific compiled shader graph to a scene entity, preserving material properties like color, and to refresh all materials across a scene that reference a given graph URI. It handles determining the correct shader implementation (Unlit or standard) based on the graph's mode and manages state changes for undo/redo functionality."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/scene/shader-graph-scene.ts",
+      "target": "/editor/scene/history/scene-history.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

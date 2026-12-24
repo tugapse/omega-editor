@@ -1,0 +1,67 @@
+{
+  "source_path": "/editor/help/help-key.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/help/help-key.service.ts#HelpKey",
+      "label": "Class",
+      "name": "HelpKey",
+      "parent": "",
+      "signature": "class HelpKey {",
+      "description": "Service that manages the global keyboard event listener, specifically intercepting the F1 key press to trigger help documentation based on the current focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/help/help-key.service.ts#HelpKey.listen",
+      "label": "Method",
+      "name": "HelpKey.listen",
+      "parent": "HelpKey",
+      "signature": "listen(): () => void",
+      "description": "Registers a global 'keydown' event listener on the document. It returns a cleanup function that removes this listener.",
+      "params": {},
+      "returns": "a function that removes the keydown listener",
+      "raises": [],
+      "side_effects": "adds a global 'keydown' event listener to the document",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/help/help-key.service.ts#HelpKey.press",
+      "label": "Method",
+      "name": "HelpKey.press",
+      "parent": "HelpKey",
+      "signature": "private press(event: KeyboardEvent): void",
+      "description": "Handles the keydown event. It returns early if the key is not 'F1' or if modifier keys are pressed, or if the target is within a Monaco editor. If valid, it prevents default actions, checks for event repetition, determines the relevant help page using underPointer or target, and opens the guide either in the editor or a new tab based on the presence of '<app-editor>'.",
+      "params": {
+        "event": "The keyboard event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "prevents default browser action, reads document state to decide guide opening method",
+      "calls": [
+        "HelpKey.underPointer"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/help/help-key.service.ts#HelpKey.underPointer",
+      "label": "Method",
+      "name": "HelpKey.underPointer",
+      "parent": "HelpKey",
+      "signature": "private static underPointer(page: Document): Element | null",
+      "description": "Finds the last element currently hovered within the provided document context by querying all elements matching ':hover' and selecting the last one.",
+      "params": {
+        "page": "The Document object to query for hover elements"
+      },
+      "returns": "the last hovered Element, or null if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

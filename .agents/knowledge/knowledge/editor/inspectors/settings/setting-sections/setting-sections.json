@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "SettingSections",
+    "source_path": "/editor/inspectors/settings/setting-sections/setting-sections.ts",
+    "doc_path": "/editor/inspectors/settings/setting-sections/setting-sections.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for rendering a collection of setting sections within an inspector view. It iterates over provided SettingSection data, using the SettingFields utility to generate individual SettingField objects based on the target and operational mode. It delegates the rendering of each field to the SettingRow component, acting as the primary view aggregator for settings data."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/settings/setting-sections/setting-sections.ts",
+      "target": "/editor/inspectors/settings/setting-sections/setting-sections.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/settings/setting-sections/setting-sections.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/settings/setting-sections/setting-sections.ts",
+      "target": "/editor/inspectors/settings/setting-sections/setting-fields.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/settings/setting-sections/setting-sections.ts",
+      "target": "/editor/inspectors/settings/setting-row/setting-row.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/settings/setting-sections/setting-sections.ts",
+      "target": "/editor/inspectors/settings/settings-target.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

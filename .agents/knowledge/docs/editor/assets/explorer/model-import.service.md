@@ -1,49 +1,47 @@
 # ModelImportService (`src/editor/assets/explorer/model-import.service.ts`)
 
-This service handles the process of importing 3D model files (like FBX or DAE) into the editor as prefab assets, managing both creation and updating of these assets.
+This service handles the logic for importing 3D model files (like FBX, DAE, OBJ) into the editor as prefab assets, managing both creation and updating of these assets.
 
 ## Look here to
-- determine if a model file should be automatically converted to a prefab upon upload
-- find the existing prefab associated with a model file to update it instead of creating a new one
-- understand the flow for importing a single model and receiving a detailed `ModelImportReport`
-- see how texture paths from imported models are resolved against existing project assets
-- check the conditions under which an import fails (e.g., no project open)
+- How to enable or disable automatic prefab creation upon model upload (`autoImport`).
+- How to find an existing prefab associated with a model file (`prefabFor`).
+- The complete flow for importing a single model, including handling existing prefabs (`importModel`).
+- How to resolve texture paths from a model import against existing project assets (`resolveProjectImage`).
 
 ## Not here
-- The definition of what constitutes an importable model file extension: see `IMPORTABLE_MODEL` constant.
-- The specific logic for reading raw asset content: handled by `AssetService` ([app/api/services/asset.service.md]).
-- The core editor state management required for GL context: see `EditorService` ([editor/core/editor.service.md]).
-- The mechanism for persisting the auto-import setting: uses `localStorage` directly.
+- The definition of the model import settings structure (`PrefabImportSettings` from `omega-game-engine`).
+- The core logic for reading raw asset content from the backend (`AssetService` in [app/api/services/asset.service.md]).
+- The state of the editor or the GPU context (`EditorService` in [editor/core/editor.service.md]).
+- The definition of the model file entry structure (`FileEntry` from `./asset-paths`).
 
 ## How it works
 ### Importing a single model
-1. The entry point is `importModel(model, settings?)`.
-2. It first checks if a project ID and GL context are available; if not, it returns an error report.
-3. It calls `prefabFor(model)` to check for an existing prefab.
-4. If an existing prefab is found and no `settings` are provided, it calls `readPrefab(existing)` to retrieve the existing prefab's settings.
-5. It calls `Prefabs.fromModel(gl, ...)` using the model data and determined settings (`s`).
-6. If `existing` is true, it updates the existing prefab content via `api.updateRawAssetContent` and sets `reimported: true`.
-7. If `existing` is false, it creates a new prefab file via `api.uploadAsset` and records the new asset ID.
-8. Finally, it populates the `ModelImportReport` with mesh/material/clip counts and missing textures.
+1. Check for open project and editor GL context; if missing, return an error report.
+2. Call `prefabFor(model)` to check for an existing prefab.
+3. If an existing prefab is found, attempt to read its data using `readPrefab(existing)`. If reading fails, import with defaults and overwrite.
+4. Call `Prefabs.fromModel(gl, ...)` using the model data and current settings (`s`).
+5. If `existing` prefab was found, use `PrefabIdMatch.keepIds` to create the new prefab structure, then update the existing asset content via `api.updateRawAssetContent`.
+6. If no existing prefab, create a new JSON asset via `api.uploadAsset` and record its new ID/path.
+7. Aggregate results (meshCount, missingTextures, etc.) into the `ModelImportReport`.
 
 ### Importing multiple models
-1. The entry point is `importModels(models)`.
-2. It iterates over the input `models` array, calling `importModel(model)` sequentially for each one.
+1. Iterate through the provided array of `models`.
+2. For each model, sequentially call `importModel(model)` and collect the resulting `ModelImportReport`.
 
 ## Changing it
-### Changing the automatic import setting persistence
-1. Modify the `autoImport` getter/setter logic in `ModelImportService`.
-2. If persistence needs to change from `localStorage` to a different service, update the injection and usage of `localStorage` within `autoImport`.
+### Changing the auto-import persistence key
+1. Modify the `AUTO_IMPORT_KEY` constant if a different local storage key is required.
+2. Update any UI components that read or write this setting to use the new key.
 
-### Altering the prefab search logic
-1. Modify `prefabFor(model)` to change how usage is filtered or how the expected prefab path is constructed.
-2. If the search needs to incorporate new usage types, update the filter condition: `users.filter((u) => u.type === 'prefab' || /\.prefab$/i.test(u.name))`.
+### Altering the model file extension pattern
+1. Modify the `IMPORTABLE_MODEL` regex constant to include or exclude specific file extensions.
+2. Update any code that calls `ModelImportService.isImportable(name)` to reflect the change.
 
 ## Contracts & pitfalls
-- The `importModel` function relies on `EditorService.gl` being available for `Prefabs.fromModel` to execute successfully.
-- If `readPrefab` fails due to an unreadable prefab, the import proceeds using default settings, overwriting the unreadable prefab.
-- `resolveProjectImage` assumes that if multiple files match the base name, the one whose path ends with the texture path tail is the preferred match.
-- The `autoImport` setter silently fails if `localStorage` operations throw, meaning the setting might not be persisted.
+- The `importModel` function relies on `this.editor.gl` being available; if it is null, the import fails early.
+- If an existing prefab is found but `readPrefab` fails, the system defaults to importing with empty settings and overwrites the old prefab, which might lose custom settings.
+- `prefabFor` prioritizes finding a prefab file adjacent to the model file, falling back to the first usage found if the exact path match fails.
+- The `resolveProjectImage` function assumes that if multiple assets match the base name, the one whose path ends with the texture path tail is the preferred match.
 
 ## Configuration
 No configuration.

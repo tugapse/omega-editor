@@ -1,0 +1,70 @@
+{
+  "source_path": "/editor/shader-graph/compiler/graph-order.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/compiler/graph-order.ts#linksByInput",
+      "label": "Function",
+      "name": "linksByInput",
+      "parent": "",
+      "signature": "export function linksByInput(graph: ShaderGraph): Map<string, GraphLink>",
+      "description": "Creates a map where keys are strings formatted as \"node:port\" and values are the corresponding GraphLink objects. This allows for quick lookup of links targeting a specific input port on a node.",
+      "params": {
+        "graph": "The ShaderGraph containing the links to map"
+      },
+      "returns": "A Map where keys are \"node:port\" strings and values are GraphLink objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-order.ts#NodeOrder",
+      "label": "Interface",
+      "name": "NodeOrder",
+      "parent": "",
+      "signature": "export interface NodeOrder { order: GraphNode[]; cycle: string[]; }",
+      "description": "Defines the structure for the result of dependency analysis. It contains an array of nodes in execution order and an array listing nodes involved in a detected cycle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-order.ts#orderFrom",
+      "label": "Function",
+      "name": "orderFrom",
+      "parent": "",
+      "signature": "export function orderFrom(graph: ShaderGraph, rootId: string): NodeOrder",
+      "description": "Determines the execution order of nodes leading up to a specified root node. It performs a topological sort starting from the root, detecting cycles if dependencies are circular. If a cycle is found, the returned order array is empty.",
+      "params": {
+        "graph": "The ShaderGraph to analyze",
+        "rootId": "The ID of the node from which to start the dependency traversal (the output node)"
+      },
+      "returns": "A NodeOrder object containing the ordered nodes or the detected cycle.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-order.ts#wouldCycle",
+      "label": "Function",
+      "name": "wouldCycle",
+      "parent": "",
+      "signature": "export function wouldCycle(graph: ShaderGraph, from: string, to: string): boolean",
+      "description": "Checks if adding a link from a 'from' node to a 'to' node would create a dependency cycle. It performs a graph traversal starting from the 'from' node to see if the 'to' node is reachable through existing dependencies.",
+      "params": {
+        "graph": "The ShaderGraph to check",
+        "from": "The ID of the node whose output would be linked",
+        "to": "The ID of the node whose input would receive the link"
+      },
+      "returns": "True if linking 'from' to 'to' creates a cycle, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

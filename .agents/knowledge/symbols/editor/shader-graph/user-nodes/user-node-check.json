@@ -1,0 +1,139 @@
+{
+  "source_path": "/editor/shader-graph/user-nodes/user-node-check.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-check.ts#GlslError",
+      "label": "Type",
+      "name": "GlslError",
+      "parent": "",
+      "signature": "interface GlslError { line: number; text: string; }",
+      "description": "Represents a GLSL compilation error that has been mapped to a line within the user node's body.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-check.ts#UserNodeTrial",
+      "label": "Type",
+      "name": "UserNodeTrial",
+      "parent": "",
+      "signature": "interface UserNodeTrial { compiled: CompiledShaderGraph | null; problems: CompileProblem[]; errors: GlslError[]; }",
+      "description": "Holds the results of attempting to compile and test a UserNode, including compilation status, graph problems, and WebGL errors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-check.ts#trialGraph",
+      "label": "Function",
+      "name": "trialGraph",
+      "parent": "",
+      "signature": "export function trialGraph(assetId: string, node: UserNode, shown: string): ShaderGraph",
+      "description": "Constructs a minimal ShaderGraph designed to test a user node. It sets up the node's output to match the specified 'shown' port and connects texture inputs by creating 'property.texture' nodes for each texture input.",
+      "params": {
+        "assetId": "The ID of the asset.",
+        "node": "The UserNode to be tested.",
+        "shown": "The ID of the output port to show."
+      },
+      "returns": "A ShaderGraph containing the user node and necessary inputs for testing.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "readsLights"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-check.ts#tryUserNode",
+      "label": "Function",
+      "name": "tryUserNode",
+      "parent": "",
+      "signature": "export function tryUserNode(gl: WebGL2RenderingContext | null, assetId: string, node: UserNode, shown: string): UserNodeTrial",
+      "description": "Attempts to compile and test a user node using a trial graph. It first builds the test graph, compiles it, and if a WebGL context is provided, it runs the shader compilation via glslErrors to capture WebGL-specific errors.",
+      "params": {
+        "gl": "A WebGL 2 context for compilation, or null to skip WebGL error checking.",
+        "assetId": "The ID of the node's file.",
+        "node": "The UserNode instance.",
+        "shown": "The output port to visualize."
+      },
+      "returns": "A UserNodeTrial object containing compilation results, problems, and any WebGL errors.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "trialGraph",
+        "compileShaderGraph",
+        "glslErrors"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-check.ts#glslErrors",
+      "label": "Function",
+      "name": "glslErrors",
+      "parent": "",
+      "signature": "export function glslErrors(gl: WebGL2RenderingContext, fragment: string, fn: string, body: string): GlslError[]",
+      "description": "Compiles vertex and fragment shaders using the provided WebGL context and the generated fragment shader. It retrieves the shader info log and then processes it using parseGlslLog to map errors to the user node's body lines.",
+      "params": {
+        "gl": "The WebGL 2 rendering context.",
+        "fragment": "The generated fragment shader source code.",
+        "fn": "The node's function name, used for body marking.",
+        "body": "The GLSL body of the user node."
+      },
+      "returns": "An array of GlslError objects detailing compilation issues within the node's body.",
+      "raises": [],
+      "side_effects": "Creates and compiles shaders on the GPU context.",
+      "calls": [
+        "gl.createShader",
+        "gl.shaderSource",
+        "gl.compileShader",
+        "gl.getShaderParameter",
+        "gl.getShaderInfoLog",
+        "gl.deleteShader",
+        "parseGlslLog",
+        "bodyStart"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-check.ts#bodyStart",
+      "label": "Function",
+      "name": "bodyStart",
+      "parent": "",
+      "signature": "export function bodyStart(fragment: string, fn: string): number",
+      "description": "Finds the 1-based line number immediately following the marker that precedes the user node's GLSL body within the fragment shader source. Returns -1 if the marker is not found.",
+      "params": {
+        "fragment": "The full fragment shader source code.",
+        "fn": "The node's function name."
+      },
+      "returns": "The line number where the body starts, or -1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-check.ts#parseGlslLog",
+      "label": "Function",
+      "name": "parseGlslLog",
+      "parent": "",
+      "signature": "export function parseGlslLog(log: string, mark: number, bodyLines: number): GlslError[]",
+      "description": "Parses the raw WebGL info log string to extract compilation errors. It filters out status messages and converts reported line numbers into offsets relative to the user node's body start position.",
+      "params": {
+        "log": "The raw string output from gl.getShaderInfoLog.",
+        "mark": "The line number where the node body starts (0 if not found).",
+        "bodyLines": "The total number of lines in the node's body."
+      },
+      "returns": "An array of GlslError objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

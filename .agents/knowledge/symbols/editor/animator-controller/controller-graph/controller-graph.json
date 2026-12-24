@@ -1,0 +1,451 @@
+{
+  "source_path": "/editor/animator-controller/controller-graph/controller-graph.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#Drag",
+      "label": "Type",
+      "name": "Drag",
+      "parent": "",
+      "signature": "type Drag = | { kind: 'pan'; startX: number; startY: number; panX: number; panY: number } | { kind: 'move'; name: string; dx: number; dy: number; moved: boolean } | { kind: 'link'; from: string; x: number; y: number };",
+      "description": "Defines the possible states of a pointer drag operation, including panning, moving a state, or linking a new transition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph",
+      "label": "Class",
+      "name": "ControllerGraph",
+      "parent": "",
+      "signature": "export class ControllerGraph {",
+      "description": "Component that renders the visual graph representation of a controller, displaying states as boxes and transitions as arrows. It manages user interactions for editing the graph structure, such as panning, moving states, and creating transitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.tr",
+      "label": "Property",
+      "name": "ControllerGraph.tr",
+      "parent": "ControllerGraph",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized string translator instance used to fetch internationalization strings specific to the controller graph component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.session",
+      "label": "Property",
+      "name": "ControllerGraph.session",
+      "parent": "ControllerGraph",
+      "signature": "protected readonly session = inject(ControllerSession);",
+      "description": "Injected instance of ControllerSession, which serves as the single source of truth for the controller's structure and state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.W",
+      "label": "Property",
+      "name": "ControllerGraph.W",
+      "parent": "ControllerGraph",
+      "signature": "protected readonly W = GraphGeometry.width;",
+      "description": "Stores the width dimension provided by GraphGeometry, used for calculations within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.H",
+      "label": "Property",
+      "name": "ControllerGraph.H",
+      "parent": "ControllerGraph",
+      "signature": "protected readonly H = GraphGeometry.height;",
+      "description": "Stores the height dimension provided by GraphGeometry, used for calculations within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.ANY",
+      "label": "Property",
+      "name": "ControllerGraph.ANY",
+      "parent": "ControllerGraph",
+      "signature": "protected readonly ANY = ANY_STATE;",
+      "description": "Holds a reference to the special placeholder state, ANY_STATE, which is used to explicitly clear the selection when clicked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.svg",
+      "label": "Property",
+      "name": "ControllerGraph.svg",
+      "parent": "ControllerGraph",
+      "signature": "private svg!: ElementRef<SVGSVGElement>;",
+      "description": "A reference to the SVG element in the template, used to calculate coordinates relative to the view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.pan",
+      "label": "Property",
+      "name": "ControllerGraph.pan",
+      "parent": "ControllerGraph",
+      "signature": "protected pan = signal({ x: 0, y: 0 });",
+      "description": "A signal tracking the current panning offset (x and y) of the graph view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.moving",
+      "label": "Property",
+      "name": "ControllerGraph.moving",
+      "parent": "ControllerGraph",
+      "signature": "protected moving = signal<{ name: string; x: number; y: number } | null>(null);",
+      "description": "A signal indicating which state is currently being moved, along with its temporary coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.linking",
+      "label": "Property",
+      "name": "ControllerGraph.linking",
+      "parent": "ControllerGraph",
+      "signature": "protected linking = signal<{ from: string; x: number; y: number } | null>(null);",
+      "description": "A signal tracking the start point of a potential transition being drawn from a state handle to the current pointer position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.drag",
+      "label": "Property",
+      "name": "ControllerGraph.drag",
+      "parent": "ControllerGraph",
+      "signature": "private drag: Drag | null = null;",
+      "description": "Internal state tracking the type and parameters of the current pointer drag operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.boxes",
+      "label": "Method",
+      "name": "ControllerGraph.boxes",
+      "parent": "ControllerGraph",
+      "signature": "protected boxes = computed(() => {",
+      "description": "Computes the list of graph boxes, applying temporary coordinates if a state is currently being moved. It maps over the boxes derived from the controller session.",
+      "params": {},
+      "returns": "An array of GraphBox objects, potentially with updated coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphGeometry.boxes",
+        "this.moving"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.arrows",
+      "label": "Method",
+      "name": "ControllerGraph.arrows",
+      "parent": "ControllerGraph",
+      "signature": "protected arrows = computed(() => {",
+      "description": "Computes the list of graph arrows, adjusting the positions of states in the calculation if a state is currently being moved. If no state is moving, it uses the standard arrows derived from the controller.",
+      "params": {},
+      "returns": "An array of arrow definitions.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphGeometry.arrows",
+        "this.moving"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.linkLine",
+      "label": "Method",
+      "name": "ControllerGraph.linkLine",
+      "parent": "ControllerGraph",
+      "signature": "protected linkLine = computed(() => {",
+      "description": "Computes the coordinates for the line segment representing a transition being drawn. It finds the source box based on the current linking state and returns the line definition if both source and pointer coordinates are available.",
+      "params": {},
+      "returns": "An object defining the line coordinates, or null if linking is not active or the source box is not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.isSelectedState",
+      "label": "Method",
+      "name": "ControllerGraph.isSelectedState",
+      "parent": "ControllerGraph",
+      "signature": "protected isSelectedState(name: string): boolean {",
+      "description": "Checks if a specific state by name is currently selected in the controller session.",
+      "params": {
+        "name": "The name of the state to check"
+      },
+      "returns": "True if the state is selected, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.isSelectedArrow",
+      "label": "Method",
+      "name": "ControllerGraph.isSelectedArrow",
+      "parent": "ControllerGraph",
+      "signature": "protected isSelectedArrow(index: number): boolean {",
+      "description": "Determines if a transition at a given index is currently selected in the controller session by comparing its properties to the selected transition.",
+      "params": {
+        "index": "The index of the transition to check"
+      },
+      "returns": "True if the transition matches the selected one, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.label",
+      "label": "Method",
+      "name": "ControllerGraph.label",
+      "parent": "ControllerGraph",
+      "signature": "protected label(box: GraphBox): string {",
+      "description": "Returns the display label for a given graph box, substituting the special ANY_STATE placeholder with its localized string.",
+      "params": {
+        "box": "The GraphBox instance"
+      },
+      "returns": "The string label to be displayed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.point",
+      "label": "Method",
+      "name": "ControllerGraph.point",
+      "parent": "ControllerGraph",
+      "signature": "private point(event: PointerEvent): { x: number; y: number } {",
+      "description": "Calculates the coordinates of a pointer event within the graph's coordinate system by subtracting the SVG element's position and the current pan offset.",
+      "params": {
+        "event": "The PointerEvent object"
+      },
+      "returns": "An object containing the x and y coordinates in graph space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.onBackgroundDown",
+      "label": "Method",
+      "name": "ControllerGraph.onBackgroundDown",
+      "parent": "ControllerGraph",
+      "signature": "protected onBackgroundDown(event: PointerEvent): void {",
+      "description": "Initiates a pan drag operation when the user clicks on the background area of the graph. It clears any existing selection and sets the drag state to 'pan', capturing the event for subsequent movement tracking.",
+      "params": {
+        "event": "The PointerEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal drag state to 'pan' and captures the pointer event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.onBoxDown",
+      "label": "Method",
+      "name": "ControllerGraph.onBoxDown",
+      "parent": "ControllerGraph",
+      "signature": "protected onBoxDown(event: PointerEvent, box: GraphBox): void {",
+      "description": "Starts a move drag operation when a state box is clicked. It sets the selection to the clicked state, calculates the initial offset between the pointer and the box's position, and captures the event.",
+      "params": {
+        "event": "The PointerEvent object",
+        "box": "The GraphBox instance clicked"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal drag state to 'move' and captures the pointer event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.onHandleDown",
+      "label": "Method",
+      "name": "ControllerGraph.onHandleDown",
+      "parent": "ControllerGraph",
+      "signature": "protected onHandleDown(event: PointerEvent, box: GraphBox): void {",
+      "description": "Initiates a linking drag operation when a state handle is clicked. It sets the drag state to 'link', records the source box name and the initial pointer position, and captures the event.",
+      "params": {
+        "event": "The PointerEvent object",
+        "box": "The GraphBox instance clicked"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal drag state to 'link' and captures the pointer event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.onArrowDown",
+      "label": "Method",
+      "name": "ControllerGraph.onArrowDown",
+      "parent": "ControllerGraph",
+      "signature": "protected onArrowDown(event: PointerEvent, index: number): void {",
+      "description": "Sets the selection in the controller session to a specific transition when an arrow (transition) is clicked.",
+      "params": {
+        "event": "The PointerEvent object",
+        "index": "The index of the transition"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the selection in the controller session to the specified transition.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.onMove",
+      "label": "Method",
+      "name": "ControllerGraph.onMove",
+      "parent": "ControllerGraph",
+      "signature": "protected onMove(event: PointerEvent): void {",
+      "description": "Updates the component state based on pointer movement during an active drag. If panning, it updates the pan offset; if moving a state, it calculates and sets the temporary moving position, snapping coordinates to the nearest 10; if linking, it updates the linking pointer position.",
+      "params": {
+        "event": "The PointerEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the pan, moving, or linking signals based on the drag kind.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.onUp",
+      "label": "Method",
+      "name": "ControllerGraph.onUp",
+      "parent": "ControllerGraph",
+      "signature": "protected onUp(event: PointerEvent): void {",
+      "description": "Finalizes a drag operation when the pointer is released. If moving, it persists the state change if movement occurred. If linking, it checks if the pointer is over a valid, different target box, and if so, creates and applies the new transition.",
+      "params": {
+        "event": "The PointerEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "May apply state or transition edits to the controller session.",
+      "calls": [
+        "GraphGeometry.boxAt",
+        "ControllerEdits.updateState",
+        "ControllerEdits.addTransition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.center",
+      "label": "Method",
+      "name": "ControllerGraph.center",
+      "parent": "ControllerGraph",
+      "signature": "center(): void {",
+      "description": "Centers the graph view within the SVG element by calculating the necessary pan offset to place the center of the bounding box of all states in the center of the viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the pan signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.viewCenter",
+      "label": "Method",
+      "name": "ControllerGraph.viewCenter",
+      "parent": "ControllerGraph",
+      "signature": "viewCenter(): { x: number; y: number } {",
+      "description": "Calculates the coordinates representing the center of the view in graph space, accounting for the current pan offset and the dimensions of the graph area.",
+      "params": {},
+      "returns": "An object containing the x and y coordinates of the view center in graph space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.onKey",
+      "label": "Method",
+      "name": "ControllerGraph.onKey",
+      "parent": "ControllerGraph",
+      "signature": "protected onKey(event: KeyboardEvent): void {",
+      "description": "Handles keyboard events, specifically 'Delete' or 'Backspace', to remove the currently selected state or transition. It prevents default browser behavior and clears the selection afterward.",
+      "params": {
+        "event": "The KeyboardEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Applies state or transition removal edits to the controller session and clears selection.",
+      "calls": [
+        "ControllerEdits.removeState",
+        "ControllerEdits.removeTransition"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-graph/controller-graph.ts#ControllerGraph.capture",
+      "label": "Method",
+      "name": "ControllerGraph.capture",
+      "parent": "ControllerGraph",
+      "signature": "private capture(event: PointerEvent): void {",
+      "description": "Captures the pointer event on the element to ensure that subsequent movement events are received even if the pointer moves outside the initial element boundary.",
+      "params": {
+        "event": "The PointerEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the pointer capture on the event target and focuses the SVG element.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "source_path": "/editor/project/project-settings-document.ts",
+  "symbols": [
+    {
+      "id": "editor/project/project-settings-document.ts#ProjectSettingsDocument",
+      "label": "Class",
+      "name": "ProjectSettingsDocument",
+      "parent": "",
+      "signature": "export class ProjectSettingsDocument {",
+      "description": "Manages the specific file operations for the project settings document, including locating, reading, and writing the settings file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/project/project-settings-document.ts#ProjectSettingsDocument.FOLDER",
+      "label": "Constant",
+      "name": "FOLDER",
+      "parent": "ProjectSettingsDocument",
+      "signature": "static readonly FOLDER = KIND.folder!;",
+      "description": "Stores the expected folder path for the project settings file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/project/project-settings-document.ts#ProjectSettingsDocument.NAME",
+      "label": "Constant",
+      "name": "NAME",
+      "parent": "ProjectSettingsDocument",
+      "signature": "static readonly NAME = `Project.${KIND.extensions[0]}`;",
+      "description": "Stores the expected file name for the project settings, formatted as 'Project.<extension>'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/project/project-settings-document.ts#ProjectSettingsDocument.PATH",
+      "label": "Constant",
+      "name": "PATH",
+      "parent": "ProjectSettingsDocument",
+      "signature": "static readonly PATH = `${ProjectSettingsDocument.FOLDER}/${ProjectSettingsDocument.NAME}`;",
+      "description": "Stores the fully constructed path to the project settings file by combining FOLDER and NAME.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/project/project-settings-document.ts#ProjectSettingsDocument.find",
+      "label": "Method",
+      "name": "ProjectSettingsDocument.find",
+      "parent": "ProjectSettingsDocument",
+      "signature": "static find<T extends { virtualPath: string }>(files: readonly T[]): T | undefined",
+      "description": "Filters an array of files to find entries whose virtualPath ends with the project extension. It then sorts these matches lexicographically and returns the first element found.",
+      "params": {
+        "files": "The array of files to search through"
+      },
+      "returns": "The matching file entry, or undefined if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/project/project-settings-document.ts#ProjectSettingsDocument.read",
+      "label": "Method",
+      "name": "ProjectSettingsDocument.read",
+      "parent": "ProjectSettingsDocument",
+      "signature": "static read(text: string): ProjectSettings",
+      "description": "Reads raw text content, parses it using the project document format, and constructs a ProjectSettings object from the resulting data.",
+      "params": {
+        "text": "The raw string content of the settings file"
+      },
+      "returns": "A ProjectSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/project/project-settings-document.ts#ProjectSettingsDocument.write",
+      "label": "Method",
+      "name": "ProjectSettingsDocument.write",
+      "parent": "ProjectSettingsDocument",
+      "signature": "static write(settings: ProjectSettings): string",
+      "description": "Serializes a ProjectSettings object into a string representation suitable for writing to the settings file.",
+      "params": {
+        "settings": "The ProjectSettings object to serialize"
+      },
+      "returns": "The serialized string content",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.write"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

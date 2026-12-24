@@ -1,0 +1,120 @@
+{
+  "source_path": "/editor/shader-graph/nodes/noise-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/noise-nodes.ts#RAND_GLSL",
+      "label": "Constant",
+      "name": "RAND_GLSL",
+      "parent": "",
+      "signature": "",
+      "description": "A GLSL fragment defining a hash function without using sine, intended for generating random values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-nodes.ts#SLOPE_NOISE_GLSL",
+      "label": "Constant",
+      "name": "SLOPE_NOISE_GLSL",
+      "parent": "",
+      "signature": "",
+      "description": "A GLSL fragment defining smooth noise, along with its slopes along the x and y axes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["RAND_GLSL"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-nodes.ts#CELLS_GLSL",
+      "label": "Constant",
+      "name": "CELLS_GLSL",
+      "parent": "",
+      "signature": "",
+      "description": "A GLSL fragment that calculates the distance to the nearest point and a random ID within a cell structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["RAND_GLSL"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-nodes.ts#declare",
+      "label": "Function",
+      "name": "declare",
+      "parent": "",
+      "signature": "function declare(ctx: EmitContext, ...parts: ('slope' | 'cells')[]): void",
+      "description": "Registers specific GLSL noise functions into the execution context based on the provided parts array. It always registers 'rand' and conditionally registers 'slope_noise' and 'cells'.",
+      "params": {
+        "ctx": "The execution context object.",
+        "parts": "An array indicating which noise functions ('slope' or 'cells') should be declared."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "modifies the execution context by registering GLSL functions.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-nodes.ts#RANDOM",
+      "label": "Method",
+      "name": "RANDOM",
+      "parent": "",
+      "signature": "const RANDOM: NodeDef = { ... }",
+      "description": "Defines the RANDOM node, which generates a random float value by calling the registered sgRand function using the provided seed input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-nodes.ts#SLOPE_NOISE",
+      "label": "Method",
+      "name": "SLOPE_NOISE",
+      "parent": "",
+      "signature": "const SLOPE_NOISE: NodeDef = { ... }",
+      "description": "Defines the SLOPE_NOISE node, which computes smooth noise by calling sgSlopeNoise with scaled UVs. It returns the X and Y components of the resulting vec3.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["declare"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-nodes.ts#CELLS",
+      "label": "Method",
+      "name": "CELLS",
+      "parent": "",
+      "signature": "const CELLS: NodeDef = { ... }",
+      "description": "Defines the CELLS node, which calculates cell distance and cell ID by calling sgCells with scaled UVs and a phase. It returns the distance (X) and cell ID (Y).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": ["declare"],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-nodes.ts#NOISE_NODES",
+      "label": "Constant",
+      "name": "NOISE_NODES",
+      "parent": "",
+      "signature": "export const NOISE_NODES: readonly NodeDef[] = [RANDOM, SLOPE_NOISE, CELLS];",
+      "description": "Exports an array containing definitions for all available noise nodes: RANDOM, SLOPE_NOISE, and CELLS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

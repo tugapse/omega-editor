@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "graph-compiler",
+    "source_path": "/editor/shader-graph/compiler/graph-compiler.ts",
+    "doc_path": "/editor/shader-graph/compiler/graph-compiler.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is the core compiler for a ShaderGraph, responsible for transforming a graph structure into executable GLSL code. It performs critical validation, including checking for single output nodes, detecting compilation cycles, and verifying node constraints like scene reading and texture limits. The compilation process involves topological sorting to determine node execution order, followed by iterating through nodes to emit GLSL statements into a body writer, managing types, and collecting properties and globals."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/compiler/graph-compiler.ts",
+      "target": "/editor/shader-graph/compiler/graph-compiler.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

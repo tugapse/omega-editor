@@ -6,8 +6,8 @@
       "label": "Type",
       "name": "TextParams",
       "parent": "",
-      "signature": "export type TextParams = Record<string, unknown>",
-      "description": "Defines the structure for parameters used when formatting translated strings, such as names or numbers.",
+      "signature": "export type TextParams = Record<string, unknown>;",
+      "description": "Represents parameters used for text formatting, such as names or numbers, which are substituted into translation strings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Type",
       "name": "Translate",
       "parent": "",
-      "signature": "export type Translate = (key: string, params?: TextParams) => string",
-      "description": "Represents a function signature capable of translating a given key, optionally substituting values using provided parameters.",
+      "signature": "export type Translate = (key: string, params?: TextParams) => string;",
+      "description": "Defines the signature for a translation function, which accepts a key and optional parameters to return a formatted string.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -34,8 +34,8 @@
       "label": "Interface",
       "name": "LocaleInfo",
       "parent": "",
-      "signature": "export interface LocaleInfo { key: string; label: string; }",
-      "description": "Describes the necessary information for a language, containing its unique code and its human-readable display name.",
+      "signature": "export interface LocaleInfo {\n  key: string;\n  label: string;\n}",
+      "description": "Defines the structure for holding locale information, containing both the language code and its human-readable display name.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "LOCALE_STORAGE_KEY",
       "parent": "",
       "signature": "export const LOCALE_STORAGE_KEY = 'omega.locale';",
-      "description": "A constant string key used to store the user's selected locale within the browser's local storage.",
+      "description": "A constant string used as the key when storing the user's selected locale in the browser's local storage.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "DEFAULT_LOCALE",
       "parent": "",
       "signature": "export const DEFAULT_LOCALE = 'en-EN';",
-      "description": "The default language code ('en-EN') that is used if no user preference or browser setting can be determined.",
+      "description": "The default locale code ('en-EN') used if no user preference or browser match can be determined.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,7 +77,7 @@
       "name": "LABELS",
       "parent": "",
       "signature": "const LABELS: Record<string, string> = { 'en-EN': 'English', 'pt-PT': 'Português' };",
-      "description": "A constant map containing display names for specific locale keys, such as 'English' for 'en-EN'.",
+      "description": "A constant map storing the display names for specific language codes, such as 'en-EN' mapping to 'English'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -91,11 +91,11 @@
       "name": "locale",
       "parent": "",
       "signature": "let locale = DEFAULT_LOCALE;",
-      "description": "Holds the currently active language code for the application, initialized to the default locale.",
+      "description": "Holds the currently active locale code for the application, initialized to the default locale.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the global application state by changing the current locale",
+      "side_effects": "mutates the global application state (locale)",
       "calls": [],
       "docstring_drift": ""
     },
@@ -105,11 +105,11 @@
       "name": "texts",
       "parent": "",
       "signature": "let texts: Record<string, string> = { ...BUILT_IN };",
-      "description": "Stores the currently loaded translation map, initialized with the built-in English texts.",
+      "description": "Stores the current set of translated strings, initialized with the built-in English translations.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the global application state by updating the available translations",
+      "side_effects": "mutates the global application state (texts)",
       "calls": [],
       "docstring_drift": ""
     },
@@ -119,12 +119,12 @@
       "name": "formatText",
       "parent": "",
       "signature": "export function formatText(text: string, params: TextParams): string",
-      "description": "Replaces placeholders within a raw text string using provided parameters. It handles brace replacements ({{ -> { and }} -> }) and named placeholders ({name}). If a named placeholder exists but is missing from params, the placeholder itself remains in the output.",
+      "description": "Fills placeholders within a raw text string using provided parameters. It supports both brace substitution (e.g., {{...}}) and named placeholders (e.g., {name}).",
       "params": {
         "text": "The raw string containing placeholders.",
-        "params": "The object containing values for placeholders."
+        "params": "The object containing values to substitute for placeholders."
       },
-      "returns": "The formatted string.",
+      "returns": "the formatted string.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -136,12 +136,12 @@
       "name": "translate",
       "parent": "",
       "signature": "export function translate(key: string, params?: TextParams): string",
-      "description": "Retrieves the translated text corresponding to a given key from the current texts map. If the key is not found, it returns the key itself. If parameters are supplied, it formats the retrieved text using formatText.",
+      "description": "Retrieves the translated text corresponding to a given key from the loaded texts. If the key is missing, it returns the key itself; otherwise, it formats the text if parameters are supplied.",
       "params": {
         "key": "The translation key.",
         "params": "Optional parameters to substitute into the text."
       },
-      "returns": "The translated and formatted string, or the key if not found.",
+      "returns": "the translated and formatted string, or the key if not found.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -150,16 +150,32 @@
       "docstring_drift": ""
     },
     {
+      "id": "/src/i18n/i18n.ts#hasText",
+      "label": "Function",
+      "name": "hasText",
+      "parent": "",
+      "signature": "export function hasText(key: string): boolean",
+      "description": "Checks if a translation key exists within the currently loaded set of texts. This is useful for determining if a fallback mechanism should be used.",
+      "params": {
+        "key": "The translation key to check."
+      },
+      "returns": "a boolean indicating if the text exists for the key.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
       "id": "/src/i18n/i18n.ts#scoped",
       "label": "Function",
       "name": "scoped",
       "parent": "",
       "signature": "export function scoped(namespace: string): Translate",
-      "description": "Creates and returns a specialized translation function that restricts lookups to a specific namespace. This allows keys to be referenced using a dot-notation (e.g., 'namespace.key').",
+      "description": "Creates a specialized translation function that automatically prefixes the translation key with a given namespace. This allows for namespaced lookups like 'namespace.key'.",
       "params": {
-        "namespace": "The namespace prefix for the translation keys (e.g., 'home')."
+        "namespace": "The namespace prefix for the keys (e.g., 'home')."
       },
-      "returns": "A function matching the Translate signature.",
+      "returns": "a function matching the Translate signature.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -173,9 +189,9 @@
       "name": "currentLocale",
       "parent": "",
       "signature": "export function currentLocale(): string",
-      "description": "Returns the language code that is currently active in the application state.",
+      "description": "Returns the currently active locale code that the application is using for translations.",
       "params": {},
-      "returns": "The current locale code string.",
+      "returns": "the current locale code string.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -187,9 +203,9 @@
       "name": "availableLocales",
       "parent": "",
       "signature": "export function availableLocales(): LocaleInfo[]",
-      "description": "Generates and returns a list of all supported locales, mapping their language keys to their corresponding display labels.",
+      "description": "Generates and returns an array containing information for all locales supported by the application, including their display labels.",
       "params": {},
-      "returns": "An array of LocaleInfo objects.",
+      "returns": "an array of LocaleInfo objects.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -201,10 +217,10 @@
       "name": "applyTexts",
       "parent": "",
       "signature": "export function applyTexts(lang: string, translations: Record<string, string>): void",
-      "description": "Updates the application's internal state by setting the active locale and merging a new set of translations over the existing built-in texts. The new translations take precedence.",
+      "description": "Updates the application's state by setting the active locale and merging the provided translation map over the built-in texts. Existing keys in the built-in set will be overwritten.",
       "params": {
         "lang": "The language code to set as active.",
-        "translations": "A map of translation keys to their corresponding string values."
+        "translations": "A map containing translation keys and their corresponding strings."
       },
       "returns": "",
       "raises": [],
@@ -218,12 +234,12 @@
       "name": "pickLocale",
       "parent": "",
       "signature": "export function pickLocale(stored: string | null, browser: readonly string[]): string",
-      "description": "Determines the active locale by first checking the stored preference. If none is found, it iterates through the browser's preferred languages, checking for exact or language-base matches. If all checks fail, it defaults to 'en-EN'.",
+      "description": "Determines the correct locale by first checking the stored user preference. If that fails, it iterates through the browser's preferred languages, checking for exact or language-family matches before falling back to the default locale.",
       "params": {
-        "stored": "The locale retrieved from local storage, or null.",
-        "browser": "The array of preferred languages provided by the browser."
+        "stored": "The locale string retrieved from local storage, or null.",
+        "browser": "A read-only array of languages preferred by the browser."
       },
-      "returns": "The determined locale code string.",
+      "returns": "the determined locale code string.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -235,9 +251,9 @@
       "name": "storedLocale",
       "parent": "",
       "signature": "function storedLocale(): string | null",
-      "description": "Attempts to retrieve the locale key stored in the browser's local storage using the LOCALE_STORAGE_KEY. It handles potential errors during storage access by returning null.",
+      "description": "Attempts to retrieve the locale key stored in the browser's local storage using the predefined key. It safely handles potential storage access errors.",
       "params": {},
-      "returns": "The stored locale key, or null if not found or if an error occurs.",
+      "returns": "the stored locale key, or null if not found or if an error occurs.",
       "raises": [],
       "side_effects": "reads from globalThis.localStorage",
       "calls": [],
@@ -249,19 +265,20 @@
       "name": "loadLocale",
       "parent": "",
       "signature": "export async function loadLocale(urlOf: (path: string) => string, fetchFn: typeof fetch = fetch, stored: string | null = storedLocale(), browser: readonly string[] = globalThis.navigator?.languages ?? []): Promise<void>",
-      "description": "Asynchronously loads translation texts for the determined locale. It first determines the language using pickLocale. If the language is not the default, it attempts to fetch the corresponding JSON file via urlOf. If the fetch or parsing fails, it logs a warning and retains the built-in English texts.",
+      "description": "Asynchronously loads translation texts for the determined locale. It first determines the locale, and if it's not the default, it attempts to fetch the JSON file from the specified URL. If fetching or parsing fails, it logs a warning and retains the built-in English texts.",
       "params": {
-        "urlOf": "A function used to construct the final URL path for locale files.",
-        "fetchFn": "The fetch function to use, defaulting to the global fetch.",
+        "urlOf": "A function used to construct the final URL path for the locale JSON.",
+        "fetchFn": "The fetch function to utilize, defaulting to the global fetch.",
         "stored": "The locale stored in local storage, defaulting to the result of storedLocale().",
         "browser": "The browser's preferred language list, defaulting to navigator.languages or an empty array."
       },
-      "returns": "A promise that resolves when texts are applied or if loading fails gracefully.",
+      "returns": "a Promise that resolves when texts are applied or loading fails gracefully.",
       "raises": [],
       "side_effects": "reads from globalThis.localStorage, calls fetchFn, logs warnings",
       "calls": [
         "pickLocale",
-        "applyTexts"
+        "applyTexts",
+        "storedLocale"
       ],
       "docstring_drift": ""
     },
@@ -271,13 +288,13 @@
       "name": "chooseLocale",
       "parent": "",
       "signature": "export function chooseLocale(key: string): void",
-      "description": "Sets the user's preferred locale by writing the provided key to local storage under LOCALE_STORAGE_KEY. It then forces a full page reload to ensure the new locale is applied immediately.",
+      "description": "Sets the user's preferred locale key into local storage under the designated key and immediately forces a full page reload to apply the new language setting.",
       "params": {
-        "key": "The locale key to set (e.g., 'pt-PT')."
+        "key": "The locale key to be set (e.g., 'pt-PT')."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "writes to globalThis.localStorage, calls location.reload()",
+      "side_effects": "writes to globalThis.localStorage, triggers location.reload()",
       "calls": [],
       "docstring_drift": ""
     }

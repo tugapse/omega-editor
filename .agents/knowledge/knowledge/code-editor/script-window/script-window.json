@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the lifecycle of a single script editor instance within a dedicated window, handling loading, editing, saving, and compilation. It orchestrates interactions with Monaco Editor, AssetCodeService, and ScriptBuildService to ensure code integrity. The component manages its state (loading, ready, saving, error) and handles cleanup upon destruction, preserving unsaved changes if necessary."
+    "semantic_summary": "This component manages the lifecycle and UI presentation of a single script file within a dedicated editor window. It handles initialization by loading necessary scripts and typings via AssetCodeService and MonacoService. Its core logic involves tracking content changes to manage a 'dirty' state, and orchestrating saving and compilation checks using ScriptBuildService upon modification. Cleanup ensures proper disposal of Monaco editor instances and retained models upon destruction."
   },
   "graph_edges": [
     {
@@ -23,13 +23,17 @@
       "source": "/code-editor/script-window/script-window.ts",
       "target": "/code-editor/script-window/script-window.json",
       "relation": "depends_on"
+    },
+    {
+      "source": "/code-editor/script-window/script-window.ts",
+      "target": "/code-editor/script-window/script-window.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core",
-      "monaco"
+      "@angular/core"
     ],
     "has_side_effects": true
   }

@@ -1,0 +1,213 @@
+{
+  "source_path": "/editor/inspectors/inspector-spec/inspector-layout.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectedProperty",
+      "label": "Type",
+      "name": "InspectedProperty",
+      "parent": "",
+      "signature": "export interface InspectedProperty { key: string; type: string; value?: unknown; property?: unknown; }",
+      "description": "Represents what the generic inspector knows about a field before its specific specification is applied. It holds the key, type, and current value of the inspected property.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorRow",
+      "label": "Type",
+      "name": "InspectorRow",
+      "parent": "",
+      "signature": "export interface InspectorRow<P extends InspectedProperty = InspectedProperty> { item: P; label: string; tooltip: string; description: string; header: string; space: number; readOnly: boolean; slider: SettingNumber | null; min?: number; max?: number; }",
+      "description": "Defines a single field as it is presented to the generic inspector UI. It contains the property data, display labels, and configuration for rendering.",
+      "params": {
+        "P": "The type of the property item, defaulting to InspectedProperty"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayout",
+      "label": "Type",
+      "name": "InspectorLayout",
+      "parent": "",
+      "signature": "export interface InspectorLayout<P extends InspectedProperty = InspectedProperty> { description: string; rows: InspectorRow<P>[]; }",
+      "description": "Structures the complete layout for an inspector, containing a general description and an array of rendered property rows.",
+      "params": {
+        "P": "The type of the property item, defaulting to InspectedProperty"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#DEFAULT_SPACE",
+      "label": "Constant",
+      "name": "DEFAULT_SPACE",
+      "parent": "",
+      "signature": "export const DEFAULT_SPACE = 8;",
+      "description": "Defines the default pixel space to be applied before a field if its specific space property is set to true.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayouts",
+      "label": "Class",
+      "name": "InspectorLayouts",
+      "parent": "",
+      "signature": "export class InspectorLayouts {",
+      "description": "Provides static methods to transform a class's inspection specification into a structured, renderable layout of property rows for the inspector UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayouts.of",
+      "label": "Method",
+      "name": "InspectorLayouts.of",
+      "parent": "InspectorLayouts",
+      "signature": "static of<P extends InspectedProperty>(target: object, properties: readonly P[], lookup?: TextLookup): InspectorLayout<P>",
+      "description": "Initiates the layout generation process by taking a target object and its properties. It retrieves the full specification, groups properties into sections based on field headers, sorts them by order, and constructs the final InspectorLayout.",
+      "params": {
+        "target": "The object being inspected; its class carries the specification.",
+        "properties": "The fields of the target object, in their declared order, as found by the generic inspector.",
+        "lookup": "An optional TextLookup used to provide text context for the inspector."
+      },
+      "returns": "The fully constructed InspectorLayout object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "getInspectorSpec",
+        "InspectorTexts.new",
+        "InspectorLayouts.rank",
+        "InspectorLayouts.row"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayouts.rank",
+      "label": "Method",
+      "name": "InspectorLayouts.rank",
+      "parent": "InspectorLayouts",
+      "signature": "private static rank(field: FieldSpec | undefined, index: number): number",
+      "description": "Determines the sorting priority for a field within its section. It prioritizes fields that have an explicit 'order' value, using that value; otherwise, it defaults to the field's declaration index.",
+      "params": {
+        "field": "The FieldSpec associated with the property, or undefined.",
+        "index": "The original declaration index of the property."
+      },
+      "returns": "A numerical value representing the field's sorting rank.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayouts.row",
+      "label": "Method",
+      "name": "InspectorLayouts.row",
+      "parent": "InspectorLayouts",
+      "signature": "private static row<P extends InspectedProperty>(source: P, field: FieldSpec | undefined, texts: InspectorTexts, header: string): InspectorRow<P>",
+      "description": "Processes a single InspectedProperty to generate an InspectorRow. It checks if the field is an enum to generate options, determines if it requires a slider for numeric ranges, and assembles the row data.",
+      "params": {
+        "source": "The property data (InspectedProperty) to be represented in the row.",
+        "field": "The FieldSpec defining the property's characteristics.",
+        "texts": "The InspectorTexts instance used for generating labels and descriptions.",
+        "header": "The title of the section this row belongs to."
+      },
+      "returns": "A fully constructed InspectorRow object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorLayouts.enumItems",
+        "InspectorLayouts.slider"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayouts.slider",
+      "label": "Method",
+      "name": "InspectorLayouts.slider",
+      "parent": "InspectorLayouts",
+      "signature": "private static slider(at: string, label: string, hint: string, range: InspectorRange, unit: string): SettingNumber",
+      "description": "Creates a SettingNumber object, which represents a numeric field displayed as a slider in the UI. It incorporates the range limits, step calculation, and unit.",
+      "params": {
+        "at": "The property key where the slider applies.",
+        "label": "The display label for the slider.",
+        "hint": "An optional hint string for the slider.",
+        "range": "The InspectorRange defining the numeric boundaries.",
+        "unit": "The unit associated with the numeric field."
+      },
+      "returns": "A SettingNumber object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorLayouts.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayouts.step",
+      "label": "Method",
+      "name": "InspectorLayouts.step",
+      "parent": "InspectorLayouts",
+      "signature": "static step(range: InspectorRange): number",
+      "description": "Calculates an appropriate step size for a numeric slider based on the total span of the range. It rounds the step to a power of ten, ensuring the step is at least 1 if the span is zero.",
+      "params": {
+        "range": "The InspectorRange defining the numeric boundaries."
+      },
+      "returns": "The calculated step value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayouts.enumItems",
+      "label": "Method",
+      "name": "InspectorLayouts.enumItems",
+      "parent": "InspectorLayouts",
+      "signature": "static enumItems(values: Record<string, string | number>, texts?: InspectorTexts): { key: string; value: string | number }[]",
+      "description": "Generates an array of items suitable for a dropdown menu from an enum definition. It filters out keys that can be parsed as numbers to prevent numeric enums from showing reverse names in the dropdown.",
+      "params": {
+        "values": "The map containing enum names (keys) and their corresponding values.",
+        "texts": "An optional InspectorTexts instance for translating option keys."
+      },
+      "returns": "An array of objects, each containing a key and a value for the dropdown.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/inspector-spec/inspector-layout.ts#InspectorLayouts.clamp",
+      "label": "Method",
+      "name": "InspectorLayouts.clamp",
+      "parent": "InspectorLayouts",
+      "signature": "static clamp(row: InspectorRow, value: unknown): unknown",
+      "description": "Clamps a given numeric value within the defined minimum and maximum bounds of an InspectorRow. If the row does not specify min or max, it defaults to negative or positive infinity.",
+      "params": {
+        "row": "The InspectorRow containing min/max bounds.",
+        "value": "The value to be clamped."
+      },
+      "returns": "The clamped value, or the original value if it is not a number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

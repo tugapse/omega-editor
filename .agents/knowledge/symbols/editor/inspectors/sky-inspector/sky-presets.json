@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/inspectors/sky-inspector/sky-presets.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-presets.ts#SkyPreset",
+      "label": "Type",
+      "name": "SkyPreset",
+      "parent": "",
+      "signature": "export interface SkyPreset { label: string; icon: string; hour: number; turbidity: number; brightness: number; clouds: boolean; weather: number; thickness: number; cirrus: number; light: number; }",
+      "description": "Defines a set of predefined atmospheric settings for the sky. It encapsulates parameters like turbidity, brightness, and cloud properties to quickly configure a sky appearance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-presets.ts#SKY_PRESETS",
+      "label": "Constant",
+      "name": "SKY_PRESETS",
+      "parent": "",
+      "signature": "export const SKY_PRESETS: readonly SkyPreset[] = [ ... ]",
+      "description": "An array containing predefined instances of SkyPreset. These presets offer various atmospheric conditions such as 'option.clear', 'option.storm', and 'option.night' for easy selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-presets.ts#NOON",
+      "label": "Constant",
+      "name": "NOON",
+      "parent": "",
+      "signature": "const NOON = 0.725;",
+      "description": "A constant value representing the sine of the sun's height at noon, used as a fixed reference point when calculating sun and moon positions without a day cycle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-presets.ts#SkyPresets",
+      "label": "Class",
+      "name": "SkyPresets",
+      "parent": "",
+      "signature": "export class SkyPresets {",
+      "description": "A utility class responsible for applying predefined atmospheric settings to a SkyTarget. It provides static methods to either apply settings directly or manually place lights based on a preset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-presets.ts#SkyPresets.use",
+      "label": "Method",
+      "name": "SkyPresets.use",
+      "parent": "SkyPresets",
+      "signature": "static use(target: SkyTarget, preset: SkyPreset): void",
+      "description": "Applies the atmospheric settings defined in a SkyPreset to a given SkyTarget. It sets material properties, updates cloud parameters, and either sets the day cycle time or calls placeLights if a sun component is missing.",
+      "params": {
+        "target": "The SkyTarget object to modify",
+        "preset": "The SkyPreset containing the desired atmospheric settings"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates target.sky.material, target.shader.clouds, and potentially calls target.apply()",
+      "calls": [
+        "SkyPresets.placeLights"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-presets.ts#SkyPresets.placeLights",
+      "label": "Method",
+      "name": "SkyPresets.placeLights",
+      "parent": "SkyPresets",
+      "signature": "private static placeLights(target: SkyTarget, { hour, light: strength }: SkyPreset): void",
+      "description": "Manually positions the sun and moon lights in the scene when a SkyTarget lacks a day cycle component. It calculates positions using SunPath and sets light transforms and colors based on the preset's hour and light strength.",
+      "params": {
+        "target": "The SkyTarget object to modify",
+        "preset": "The SkyPreset containing hour and light strength"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates target.shader, target.light, and target.sun components by setting positions and colors",
+      "calls": [
+        "SunPath.sun",
+        "SunPath.moon",
+        "shader.placeSun"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

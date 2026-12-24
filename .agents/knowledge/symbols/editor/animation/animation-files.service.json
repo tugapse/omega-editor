@@ -1,0 +1,133 @@
+{
+  "source_path": "/editor/animation/animation-files.service.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/animation/animation-files.service.ts#KIND",
+      "label": "Constant",
+      "name": "KIND",
+      "parent": "",
+      "signature": "const KIND = AssetKinds.ofType('animation');",
+      "description": "A constant representing the asset kind for animation files, derived from AssetKinds.ofType('animation').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetKinds.ofType"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/animation-files.service.ts#AnimationFilesService",
+      "label": "Class",
+      "name": "AnimationFilesService",
+      "parent": "",
+      "signature": "class AnimationFilesService {",
+      "description": "Service that manages the creation, reading, and writing of animation files (.anim) within the project context, interacting with asset storage and the editor state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/animation-files.service.ts#AnimationFilesService.create",
+      "label": "Method",
+      "name": "AnimationFilesService.create",
+      "parent": "AnimationFilesService",
+      "signature": "async create(name: string, from?: AnimationClipData): Promise<{ uri: string; name: string }>",
+      "description": "Creates a new animation clip file, generating a free name and uploading it to the project. It uses the provided initial data if available, otherwise creates an empty clip.",
+      "params": {
+        "name": "The name for the new animation clip.",
+        "from": "Optional initial animation clip data."
+      },
+      "returns": "An object containing the URI and base name of the newly created file.",
+      "raises": [],
+      "side_effects": "Uploads the new asset to the project and refreshes the asset explorer.",
+      "calls": [
+        "AssetPaths.free",
+        "AnimationClipFile.write",
+        "this.sync.own",
+        "this.api.uploadAsset",
+        "this.explorer.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/animation-files.service.ts#AnimationFilesService.read",
+      "label": "Method",
+      "name": "AnimationFilesService.read",
+      "parent": "AnimationFilesService",
+      "signature": "async read(uri: string): Promise<AnimationClipData>",
+      "description": "Reads the content of an animation file specified by its URI and parses it into structured animation clip data.",
+      "params": {
+        "uri": "The URI of the animation file to read."
+      },
+      "returns": "The parsed AnimationClipData object.",
+      "raises": [],
+      "side_effects": "Reads the raw asset content from the project.",
+      "calls": [
+        "this.api.getTextAssetContent",
+        "AnimationClipFile.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/animation-files.service.ts#AnimationFilesService.write",
+      "label": "Method",
+      "name": "AnimationFilesService.write",
+      "parent": "AnimationFilesService",
+      "signature": "async write(uri: string, clip: AnimationClipData, project = this.project()): Promise<void>",
+      "description": "Writes or updates an existing animation clip file with new data. This action immediately removes the animation reference from the editor's GL resources.",
+      "params": {
+        "uri": "The URI of the animation file to update.",
+        "clip": "The AnimationClipData containing the new clip information.",
+        "project": "Optional project context for the update operation."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the raw asset content in the project and modifies the editor's GL resources.",
+      "calls": [
+        "AnimationClipFile.write",
+        "this.api.updateRawAssetContent",
+        "Resources.for(this.editor.gl).animations.remove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/animation-files.service.ts#AnimationFilesService.project",
+      "label": "Method",
+      "name": "AnimationFilesService.project",
+      "parent": "AnimationFilesService",
+      "signature": "project(): string",
+      "description": "Returns the ID of the currently active project. It throws an error if no project is currently open.",
+      "params": {},
+      "returns": "The ID string of the active project.",
+      "raises": [
+        "Error when no project is open."
+      ],
+      "side_effects": "",
+      "calls": [
+        "this.state.activeProject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/animation-files.service.ts#AnimationFilesService.id",
+      "label": "Method",
+      "name": "AnimationFilesService.id",
+      "parent": "AnimationFilesService",
+      "signature": "private static id(uri: string): string",
+      "description": "Extracts the asset ID from a given URI by slicing off the known asset URI prefix.",
+      "params": {
+        "uri": "The full asset URI."
+      },
+      "returns": "The asset ID string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

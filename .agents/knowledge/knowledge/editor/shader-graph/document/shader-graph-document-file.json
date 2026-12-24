@@ -1,0 +1,44 @@
+{
+  "component": {
+    "name": "ShaderGraphDocumentFile",
+    "source_path": "/editor/shader-graph/document/shader-graph-document-file.ts",
+    "doc_path": "/editor/shader-graph/document/shader-graph-document-file.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility class is responsible for the serialization and deserialization of proprietary `.shadergraph` document files. It manages the conversion between the raw file format (JSON) and the internal `ShaderGraph` model structure. Key logic involves parsing nodes and links from raw data, validating port connections, and handling node group extraction. It delegates core file I/O to `EditorDocuments`."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/document/shader-graph-document-file.ts",
+      "target": "/editor/assets/documents/editor-document.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/document/shader-graph-document-file.ts",
+      "target": "/editor/assets/explorer/asset-kinds.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/document/shader-graph-document-file.ts",
+      "target": "/editor/shader-graph/document/shader-graph-document-file.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "GraphGroup",
+      "GraphLink",
+      "GraphNode",
+      "NodeValue",
+      "ShaderGraph",
+      "cleanTitle",
+      "GRADIENT_MAX_STOPS",
+      "GRADIENT_STRIDE",
+      "NodeRegistry",
+      "currentNodeType"
+    ],
+    "has_side_effects": false
+  }
+}

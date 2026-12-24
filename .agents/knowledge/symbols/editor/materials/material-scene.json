@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/materials/material-scene.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/materials/material-scene.ts#applyMaterialAsset",
+      "label": "Function",
+      "name": "applyMaterialAsset",
+      "parent": "",
+      "signature": "export async function applyMaterialAsset(entity: SceneEntity, uri: string, label: string): Promise<HistoryEntry | null>",
+      "description": "Applies a specified material asset URI to an entity's mesh renderer. It first checks if the renderer possesses mesh data; if not, it returns null. If successful, it stores the renderer's current shader state and then applies the new material asset, returning a HistoryEntry object that allows for undoing and redoing the change.",
+      "params": {
+        "entity": "The entity to which the material will be applied",
+        "uri": "The URI of the material asset to apply",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "A HistoryEntry object containing undo/redo actions, or null if the entity lacks mesh data.",
+      "raises": [],
+      "side_effects": "Mutates the state of the entity's MeshRendererBehaviour by changing its shader material.",
+      "calls": [
+        "MeshRendererBehaviour.useMaterialAsset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/materials/material-scene.ts#shareMaterial",
+      "label": "Function",
+      "name": "shareMaterial",
+      "parent": "",
+      "signature": "export async function shareMaterial(scene: Scene | undefined, material: ColorMaterial, uri: string): Promise<MeshRendererBehaviour[]>",
+      "description": "Finds all renderers within a scene that currently use a specific material and updates them to use a shared material asset URI. It filters renderers based on their current shader material matching the input material, then iterates over the matching renderers to apply the new material asset.",
+      "params": {
+        "scene": "The scene object, which may be undefined",
+        "material": "The ColorMaterial to check against for filtering",
+        "uri": "The URI of the shared material asset to apply"
+      },
+      "returns": "An array containing all MeshRendererBehaviour instances that were modified.",
+      "raises": [],
+      "side_effects": "Mutates the state of multiple MeshRendererBehaviour instances by changing their shader material.",
+      "calls": [
+        "renderersOf.renderersOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/materials/material-scene.ts#instanceMaterial",
+      "label": "Function",
+      "name": "instanceMaterial",
+      "parent": "",
+      "signature": "export async function instanceMaterial(gl: WebGL2RenderingContext, renderer: MeshRendererBehaviour, label: string): Promise<HistoryEntry>",
+      "description": "Creates a unique, editable copy (instance) of an object's current material. It extracts the asset URI from the current material, parses the shared material, and then generates a new shader based on the original material's state. The renderer's shader is then updated to this new instance shader, and a HistoryEntry is returned for undo/redo.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for shader generation",
+        "renderer": "The MeshRendererBehaviour whose material is to be instantiated",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "A HistoryEntry object allowing the material change to be undone or redone.",
+      "raises": [],
+      "side_effects": "Mutates the state of the renderer by replacing its shader with a newly generated instance shader.",
+      "calls": [
+        "MaterialAssets.parse",
+        "MaterialAssets.text",
+        "MaterialAssets.shaderFor",
+        "renderer.useMaterialAsset",
+        "renderer.useShader"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

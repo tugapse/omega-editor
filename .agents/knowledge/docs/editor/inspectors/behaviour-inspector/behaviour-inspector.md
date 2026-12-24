@@ -1,46 +1,49 @@
 # BehaviourInspector (`src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts`)
 
-This component is responsible for displaying and allowing modification of properties associated with an `EntityBehaviour` instance by dynamically rendering specialized inspectors for different property types.
+This component inspects `EntityBehaviour` instances, displaying their fields as laid out by their class's inspector attributes, even when the behaviour itself lacks specific inspector definitions.
 
 ## Look here to
-- How to modify the properties displayed when an `EntityBehaviour` is selected for inspection.
-- Where to find the list of properties that are explicitly excluded from rendering in the inspector.
-- How to trigger the removal of a behaviour instance from its parent entity.
-- How to customize the mapping of rendering enums like `RenderLayer` or `CullFace`.
+- How to modify the properties displayed when inspecting a behaviour instance?
+- Where is the logic to lift the material property from a shader into the main behaviour inspector view?
+- How to ensure reference fields (like `@entity` or `@prefab`) are shown even when empty?
+- What are the base fields that should always be hidden from the inspector?
 
 ## Not here
-- The definition or structure of `EntityBehaviour` itself (it is passed in via the `behaviour` input).
-- The implementation details of the specific control components like `BooleanInspector` ([editor/inspectors/controls/boolean-inspector/boolean-inspector.md]).
-- The logic for entity removal, which relies on the parent entity having a `removeBehaviour` method.
+- The definition of the behaviour itself: found in `EntityBehaviour`.
+- The rendering of the inspector panel: handled by [BehaviourPanel](/editor/inspectors/behaviour-panel/behaviour-panel.md).
+- Specific control logic for text inputs: found in [TextInputInspector](/editor/inspectors/controls/text-input-inspector/text-input-inspector.md).
+- Internationalization strings: managed by [i18n/i18n.md](/i18n/i18n.md).
 
 ## How it works
-### Initializing Inspection
-1. The component receives an `EntityBehaviour` via the `@Input() set behaviour(value: EntityBehaviour)` setter.
-2. Upon receiving the behaviour, it sets the internal `_selectedObject` and calls `loadProperties()`.
-3. `loadProperties()` calls `super.loadProperties()`, then iterates over `drawingEnums` (derived from `RenderLayer`, `CullFace`, etc.) to populate `_renderProperties` by creating `ITargetProperty` objects for enum types.
-4. It then iterates over `renderBooleans` to populate `_renderEnable` with properties marked as boolean.
+### Loading Properties for Behaviour Inspection
+1. `loadProperties()` is called when the `behaviour` input changes.
+2. It calls `super.loadProperties()` to get initial properties.
+3. It filters out properties that are considered base fields using `BehaviourInspector.baseField(behaviour, p.key)`.
+4. If a `behaviour` exists, it calls `withReferences(behaviour, this._properties)` to inject reference slots.
+5. It calls `liftMaterial()` to potentially move the material property.
+6. It sets `this.layout` using `InspectorLayouts.of(behaviour, this._properties)`.
+7. It initializes or updates `this.target` if the behaviour changes.
 
-### Handling Property Changes
-1. When an enum value changes, `onEnumChanged` updates the property directly on the selected behaviour object (`this._selectedObject!.property[item.key] = $event.value`).
-2. When a default property changes, `onDefaultChanged` updates the property on the behaviour object via the getter/setter (`this.behaviour[item.key] = value`).
-
-### Removing Behaviour
-1. `onRemoveBehaviourRequested` calls `confirmationService.confirm` to prompt the user.
-2. If confirmed, it executes `this.behaviour.parent.removeBehaviour(this.behaviour)`.
+### Handling Reference Field Picking
+1. `onReferencePicked` is triggered when a reference value is selected.
+2. It checks if the row is read-only; if so, it exits.
+3. It calls `EntityRefs.forget(behaviour, row.item.key)` to clear any waiting references.
+4. It sets the behaviour property using the picked value, handling prefab vs. non-prefab types.
 
 ## Changing it
-### Adding a new property type to be inspected
-1. Add the new property name to the `renderBooleans` array if it is a boolean toggle.
-2. If the property is an enum, add it to the `drawingEnums` object, mapping the enum keys to the required `{ key: string; value: number }[]` structure.
-3. Ensure the new property is not listed in `denyProperties`.
+### Modifying Base Field Exclusion
+1. Update `BehaviourInspector.baseField` in this file to change which properties are automatically excluded from inspection.
+2. If changing the logic affects how `RendererBehaviour` is treated, ensure the check `!(behaviour instanceof RendererBehaviour)` is updated.
 
-### Excluding a property from rendering
-1. Add the property name to the `denyProperties` array.
+### Adjusting Material Lifting Logic
+1. Modify `liftMaterial()` to change the condition for lifting the material (e.g., checking for a different property type on the shader).
+2. Update the logic to find the correct index (`at`) in `this._properties` to insert the new "material" item.
 
 ## Contracts & pitfalls
-- The `behaviour` input setter relies on the incoming `EntityBehaviour` having a `parent` property that exposes a `removeBehaviour(behaviour: EntityBehaviour)` method.
-- The `loadProperties` method relies on the structure of `RenderLayer`, `CullFace`, `DephFunction`, and `FaceWinding` being accessible via `Object.keys()` and having non-numeric keys to be processed.
-- `onDefaultChanged` explicitly checks for `instanceof Event` to prevent accidental assignment of DOM events to properties.
+- The component relies on `EntityBehaviour` having properties that can be inspected via `getInspectorSpec(behaviour)`.
+- `onReferencePicked` assumes that if the property type is "prefab", the value should be treated as a string or empty string.
+- `loadProperties` relies on `super.loadProperties()` to populate the initial set of properties before filtering and reference injection.
+- The `target` is initialized only if the behaviour changes and is not already set.
 
 ## Configuration
 No configuration.

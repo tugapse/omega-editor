@@ -1,0 +1,104 @@
+{
+  "source_path": "/editor/shader-graph/user-nodes/window/glsl-editor.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/shader-graph/user-nodes/window/glsl-editor.ts#MARKERS",
+      "label": "Constant",
+      "name": "MARKERS",
+      "parent": "",
+      "signature": "const MARKERS = 'user-node';",
+      "description": "A constant string used as the marker source identifier for errors displayed in the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/user-nodes/window/glsl-editor.ts#GlslEditor",
+      "label": "Class",
+      "name": "GlslEditor",
+      "parent": "",
+      "signature": "export class GlslEditor implements AfterViewInit, OnDestroy {",
+      "description": "Component that renders a Monaco editor instance specifically for editing GLSL shader code. It manages content changes and displays associated errors based on provided inputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (editor, model, destroyed flag); emits events on content change or save.",
+      "calls": [
+        "MonacoService.loadDependencies",
+        "MonacoService.createScriptEditor",
+        "MonacoService.createOrGetModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/user-nodes/window/glsl-editor.ts#GlslEditor.constructor",
+      "label": "Constructor",
+      "name": "GlslEditor.constructor",
+      "parent": "GlslEditor",
+      "signature": "constructor() {",
+      "description": "Initializes the component by setting up an effect that immediately calls the mark method using the current errors input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GlslEditor.mark"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/user-nodes/window/glsl-editor.ts#GlslEditor.ngAfterViewInit",
+      "label": "Method",
+      "name": "GlslEditor.ngAfterViewInit",
+      "parent": "GlslEditor",
+      "signature": "ngAfterViewInit(): void {",
+      "description": "Executes after the view is initialized. It loads Monaco dependencies, creates the script editor instance, retrieves or creates the model, sets up content change listeners, and applies initial error markers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the Monaco editor and model; subscribes to content change events; calls MonacoService methods.",
+      "calls": [
+        "MonacoService.loadDependencies",
+        "MonacoService.createScriptEditor",
+        "MonacoService.createOrGetModel",
+        "GlslEditor.mark"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/user-nodes/window/glsl-editor.ts#GlslEditor.ngOnDestroy",
+      "label": "Method",
+      "name": "GlslEditor.ngOnDestroy",
+      "parent": "GlslEditor",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Cleans up the component resources. It sets the destroyed flag, disposes of the editor instance if it exists, and disposes of the model.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'destroyed' flag; calls MonacoService methods to dispose of editor and model.",
+      "calls": [
+        "MonacoService.disposeScriptEditor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/user-nodes/window/glsl-editor.ts#GlslEditor.mark",
+      "label": "Method",
+      "name": "GlslEditor.mark",
+      "parent": "GlslEditor",
+      "signature": "private mark(errors: readonly GlslError[]): void {",
+      "description": "Applies error markers to the editor model based on the provided array of GlslError objects. It filters errors to ensure they fall within the valid line range of the model.",
+      "params": {
+        "errors": "An array of GlslError objects containing error details."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the editor model by setting markers via the global monaco object.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

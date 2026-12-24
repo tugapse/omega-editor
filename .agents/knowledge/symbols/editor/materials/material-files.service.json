@@ -1,0 +1,175 @@
+{
+  "source_path": "/editor/materials/material-files.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/materials/material-files.service.ts#CreatedMaterial",
+      "label": "Type",
+      "name": "CreatedMaterial",
+      "parent": "",
+      "signature": "export interface CreatedMaterial { id: string; path: string; uri: string; }",
+      "description": "Represents a material file that has just been created by the service. It holds the unique identifier, file path, and asset URI for the newly created material.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/materials/material-files.service.ts#MaterialFilesService",
+      "label": "Class",
+      "name": "MaterialFilesService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class MaterialFilesService { private readonly api = inject(AssetService); private readonly explorer = inject(AssetsExplorerService); private readonly written = new Map<string, string>(); }",
+      "description": "Service that manages the creation, saving, and tracking of material files (.mat) by interacting with the underlying asset API. It maintains an internal map of previously written content for change detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'written' Map state.",
+      "calls": [
+        "AssetService.uploadAsset",
+        "AssetsExplorerService.refresh",
+        "AssetService.updateRawAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/materials/material-files.service.ts#MaterialFilesService.create",
+      "label": "Method",
+      "name": "MaterialFilesService.create",
+      "parent": "MaterialFilesService",
+      "signature": "async create(projectId: string, folder: string, name: string, material: ColorMaterial): Promise<CreatedMaterial>",
+      "description": "Creates a new material file by uploading it as an asset. It determines the target folder, generates a unique file name, converts the material to text content, uploads the asset, and stores the content internally for tracking.",
+      "params": {
+        "projectId": "The ID of the project where the material is being created",
+        "folder": "The target folder for the material; if empty, it defaults to the kind's folder",
+        "name": "The name of the material without the extension",
+        "material": "The ColorMaterial object to be serialized and saved"
+      },
+      "returns": "The CreatedMaterial structure containing the asset ID, path, and URI.",
+      "raises": [],
+      "side_effects": "Uploads an asset via the API, updates the internal 'written' map, and refreshes the asset explorer.",
+      "calls": [
+        "AssetKinds.ofType",
+        "AssetPaths.free",
+        "MaterialAssets.text",
+        "AssetService.uploadAsset",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/materials/material-files.service.ts#MaterialFilesService.save",
+      "label": "Method",
+      "name": "MaterialFilesService.save",
+      "parent": "MaterialFilesService",
+      "signature": "async save(projectId: string, material: ColorMaterial): Promise<void>",
+      "description": "Writes an existing shared material over its corresponding file in the asset system. It validates that the material's URI is correctly prefixed before updating the raw asset content via the API and updating the internal tracking map.",
+      "params": {
+        "projectId": "The ID of the project",
+        "material": "The ColorMaterial object whose content needs to be saved"
+      },
+      "returns": "void",
+      "raises": [
+        "Error when the material's assetUri does not start with ASSET_URI_PREFIX"
+      ],
+      "side_effects": "Updates the raw asset content via the API and updates the internal 'written' map.",
+      "calls": [
+        "MaterialAssets.text",
+        "AssetService.updateRawAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/materials/material-files.service.ts#MaterialFilesService.changed",
+      "label": "Method",
+      "name": "MaterialFilesService.changed",
+      "parent": "MaterialFilesService",
+      "signature": "changed(material: ColorMaterial): boolean",
+      "description": "Determines if a shared material differs from the content that was last written to the file system. It compares the current serialized material content against the content stored in the internal 'written' map associated with the material's URI.",
+      "params": {
+        "material": "The ColorMaterial object to check for changes"
+      },
+      "returns": "True if the material content has changed, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MaterialAssets.text"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/materials/material-files.service.ts#MaterialFilesService.remember",
+      "label": "Method",
+      "name": "MaterialFilesService.remember",
+      "parent": "MaterialFilesService",
+      "signature": "remember(material: ColorMaterial): void",
+      "description": "Records a shared material's current content into the internal 'written' map, provided it has an asset URI and is not already tracked. This is typically called when a material is loaded.",
+      "params": {
+        "material": "The ColorMaterial object to be remembered"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal 'written' Map state.",
+      "calls": [
+        "MaterialAssets.text"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/materials/material-files.service.ts#MaterialFilesService.saveChanged",
+      "label": "Method",
+      "name": "MaterialFilesService.saveChanged",
+      "parent": "MaterialFilesService",
+      "signature": "async saveChanged(projectId: string, scene: Scene): Promise<number>",
+      "description": "Iterates over all materials used by a given scene's renderers and saves any that have been modified since the last save. It calls the 'changed' method to filter materials and then calls 'save' for each modified material, returning the total count of materials written.",
+      "params": {
+        "projectId": "The ID of the project",
+        "scene": "The Scene object containing the renderers to check"
+      },
+      "returns": "The total count of materials that were written/saved.",
+      "raises": [],
+      "side_effects": "Calls 'save' for changed materials, which results in API calls and state mutation.",
+      "calls": [
+        "sharedMaterials",
+        "MaterialFilesService.changed",
+        "MaterialFilesService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/materials/material-files.service.ts#renderersOf",
+      "label": "Function",
+      "name": "renderersOf",
+      "parent": "",
+      "signature": "export function renderersOf(scene: Scene | undefined): MeshRendererBehaviour[]",
+      "description": "Extracts all MeshRendererBehaviour instances from a given scene object. It iterates over all objects in the scene and filters their behaviors to return only those that are instances of MeshRendererBehaviour.",
+      "params": {
+        "scene": "The Scene object, which may be undefined"
+      },
+      "returns": "An array of MeshRendererBehaviour instances found in the scene.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/materials/material-files.service.ts#sharedMaterials",
+      "label": "Function",
+      "name": "sharedMaterials",
+      "parent": "",
+      "signature": "export function sharedMaterials(scene: Scene | undefined): Set<ColorMaterial>",
+      "description": "Retrieves a set of unique ColorMaterial instances that are actively used by the renderers within a specified scene. It first calls 'renderersOf' to get all relevant renderers and then extracts the material from each renderer's shader if available.",
+      "params": {
+        "scene": "The Scene object, which may be undefined"
+      },
+      "returns": "A Set containing unique ColorMaterial objects used by the scene's renderers.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "renderersOf"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

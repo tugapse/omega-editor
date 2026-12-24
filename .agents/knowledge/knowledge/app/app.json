@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the root application controller, managing the entire lifecycle of the Omega Game Engine integration within an editor context. It initializes the core engine bridge, subscribes to scene loading events from the EditorService, and orchestrates scene setup. Responsibilities include initializing the scene, configuring the main camera for editor use, and ensuring proper resource cleanup upon component destruction."
+    "semantic_summary": "This component acts as the root application controller, managing the lifecycle of the Omega Game Engine scene within the editor environment. It subscribes to scene loading events from EditorService and handles the initialization and subsequent cleanup of the active scene. Key responsibilities include setting up the rendering camera and managing the visibility of loading indicators during the application's operational flow."
   },
   "graph_edges": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "source": "/app/app.ts",
-      "target": "/app/app.json",
+      "target": "/editor/help/help-key.service.json",
       "relation": "imports"
     }
   ],

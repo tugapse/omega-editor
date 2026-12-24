@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "gizmos-behaviour",
+    "name": "GizmosBoxBehaviour",
     "source_path": "/editor/viewport/gizmos/gizmos-behaviour.ts",
     "doc_path": "/editor/viewport/gizmos/gizmos-behaviour.json",
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, GizmosBoxBehaviour, is responsible for rendering and managing the interactive manipulation gizmos (translation, rotation, scaling) for selected entities within the scene editor. It handles complex input logic, including mouse picking via a dedicated shader and texture, and initiates drag operations. It integrates with editor services to manage gizmo modes and transform spaces, while also implementing terrain snapping and stitching upon drag completion."
+    "semantic_summary": "This component manages the entire visual and interactive layer for entity manipulation within the scene editor, handling translation, rotation, and scaling gizmos. It orchestrates the rendering of bounding boxes for selected and hovered entities, relying on a picking mechanism to detect handle interactions. The behaviour integrates keyboard input for mode switching and manages complex drag operations, including terrain snapping and stitching upon release."
   },
   "graph_edges": [
     {
@@ -22,6 +22,11 @@
     {
       "source": "/editor/viewport/gizmos/gizmos-behaviour.ts",
       "target": "/editor/terrain/creation/terrain-stitcher.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/gizmos/gizmos-behaviour.ts",
+      "target": "/main.ts",
       "relation": "imports"
     }
   ],

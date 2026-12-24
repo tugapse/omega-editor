@@ -1,0 +1,185 @@
+{
+  "source_path": "/editor/sprites/tile-paint-tool.ts",
+  "symbols": [
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool",
+      "label": "Class",
+      "name": "TilePaintTool",
+      "parent": "",
+      "signature": "export class TilePaintTool {",
+      "description": "Tool that manages the logic for painting or erasing tiles on a tilemap within the Scene view using mouse input. It tracks the state before and after painting to allow for stroke recording.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.mouseClaimed",
+      "label": "Property",
+      "name": "TilePaintTool.mouseClaimed",
+      "parent": "TilePaintTool",
+      "signature": "mouseClaimed = false;",
+      "description": "Boolean flag indicating whether the tile brush has claimed the mouse input, allowing the tool to control mouse events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.overlay",
+      "label": "Property",
+      "name": "TilePaintTool.overlay",
+      "parent": "TilePaintTool",
+      "signature": "private readonly overlay: TerrainOverlay;",
+      "description": "Reference to the TerrainOverlay used for drawing the grid outline and the active cell highlight.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.wasDown",
+      "label": "Property",
+      "name": "TilePaintTool.wasDown",
+      "parent": "TilePaintTool",
+      "signature": "private wasDown = false;",
+      "description": "Tracks the previous state of the left mouse button being held down to detect the exact moment a stroke begins.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.last",
+      "label": "Property",
+      "name": "TilePaintTool.last",
+      "parent": "TilePaintTool",
+      "signature": "private last: [number, number] | null = null;",
+      "description": "Stores the cell coordinates of the last tile modified during the current painting stroke, used to draw lines between cells.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.before",
+      "label": "Property",
+      "name": "TilePaintTool.before",
+      "parent": "TilePaintTool",
+      "signature": "private before: number[] | null = null;",
+      "description": "Holds a snapshot of the tilemap's grid tiles before any modifications start, used to determine if a stroke resulted in a net change for undo logging.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.constructor",
+      "label": "Constructor",
+      "name": "TilePaintTool.constructor",
+      "parent": "TilePaintTool",
+      "signature": "constructor(gl: WebGL2RenderingContext, private readonly editor: EditorService)",
+      "description": "Initializes the TilePaintTool by creating a TerrainOverlay instance and storing a reference to the EditorService.",
+      "params": {
+        "gl": "WebGL2RenderingContext",
+        "editor": "EditorService"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates a TerrainOverlay instance",
+      "calls": [
+        "TerrainOverlay.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.updateEditor",
+      "label": "Method",
+      "name": "TilePaintTool.updateEditor",
+      "parent": "TilePaintTool",
+      "signature": "updateEditor(): void",
+      "description": "Updates the tool's state based on current input and tilemap status. It checks for tool activation, performs raycasting to find the cell under the mouse, and applies tile changes if the mouse is held down.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.mouseClaimed, this.before, this.last; updates tilemap state via tilemap.setTile; calls this.overlay.release() on exit",
+      "calls": [
+        "TileCells.localHit",
+        "Raycast.screenPointToRayOrigin",
+        "Raycast.screenPointToRay",
+        "tilemap.transform.updateMatrices",
+        "tilemap.setTile",
+        "this.endStroke",
+        "this.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.endStroke",
+      "label": "Method",
+      "name": "TilePaintTool.endStroke",
+      "parent": "TilePaintTool",
+      "signature": "private endStroke(s: TilePaintState): void",
+      "description": "Finalizes a painting stroke when the mouse button is released or the tool state changes. It compares the state before the stroke with the current state and records the change if any tiles differ.",
+      "params": {
+        "s": "TilePaintState"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.before and this.last to null; calls s.record",
+      "calls": [
+        "s.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.draw",
+      "label": "Method",
+      "name": "TilePaintTool.draw",
+      "parent": "TilePaintTool",
+      "signature": "private draw(s: TilePaintState, cell: [number, number] | null): void",
+      "description": "Renders the visual representation of the tile painting tool, including the grid outline and highlighting the cell currently under the mouse cursor.",
+      "params": {
+        "s": "TilePaintState",
+        "cell": "The calculated cell coordinates under the mouse, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "uses this.overlay.begin() and ctx.stroke() to draw graphics",
+      "calls": [
+        "this.overlay.begin",
+        "this.overlay.project",
+        "vec3.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/tile-paint-tool.ts#TilePaintTool.destroy",
+      "label": "Method",
+      "name": "TilePaintTool.destroy",
+      "parent": "TilePaintTool",
+      "signature": "destroy(): void",
+      "description": "Cleans up resources associated with the tool by releasing the TerrainOverlay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls this.overlay.destroy()",
+      "calls": [
+        "this.overlay.destroy"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

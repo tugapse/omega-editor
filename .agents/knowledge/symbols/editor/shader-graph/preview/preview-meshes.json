@@ -1,0 +1,153 @@
+{
+  "source_path": "/editor/shader-graph/preview/preview-meshes.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#PreviewShape",
+      "label": "Type",
+      "name": "PreviewShape",
+      "parent": "",
+      "signature": "export type PreviewShape = 'sphere' | 'cube' | 'plane';",
+      "description": "Defines the possible geometric shapes that can be used for preview meshes, which a graph reads to determine the mesh type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#PreviewMesh",
+      "label": "Interface",
+      "name": "PreviewMesh",
+      "parent": "",
+      "signature": "export interface PreviewMesh { vertices: Float32Array; indices: Uint16Array; }",
+      "description": "Represents a complete geometric mesh structure containing vertex data and index data for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#PREVIEW_STRIDE",
+      "label": "Constant",
+      "name": "PREVIEW_STRIDE",
+      "parent": "",
+      "signature": "export const PREVIEW_STRIDE = 14;",
+      "description": "Specifies the total number of floats required per vertex in the mesh data structure, covering position (3), normal (3), UV (2), tangent (3), and bitangent (3).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#V3",
+      "label": "Type",
+      "name": "V3",
+      "parent": "",
+      "signature": "type V3 = [number, number, number];",
+      "description": "A type alias representing a 3-dimensional vector, typically used for positions, normals, or tangents.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#push",
+      "label": "Function",
+      "name": "push",
+      "parent": "",
+      "signature": "function push(out: number[], p: V3, n: V3, uv: [number, number], t: V3, b: V3): void",
+      "description": "Aggregates vertex data (position, normal, UV, tangent, bitangent) into a single output array by appending the components sequentially.",
+      "params": {
+        "out": "The array where vertex data is being accumulated",
+        "p": "The position vector (V3)",
+        "n": "The normal vector (V3)",
+        "uv": "The UV coordinate pair ([number, number])",
+        "t": "The tangent vector (V3)",
+        "b": "The bitangent vector (V3)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'out' array by appending data",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#sphere",
+      "label": "Function",
+      "name": "sphere",
+      "parent": "",
+      "signature": "function sphere(rings = 32, segments = 48): PreviewMesh",
+      "description": "Generates the geometric data for a sphere mesh by iterating over specified rings and segments. It calculates vertex positions, normals, UVs, tangents, and bitangents, and then generates triangle indices from the resulting vertices.",
+      "params": {
+        "rings": "The number of rings used to define the sphere's latitude (default 32)",
+        "segments": "The number of segments used to define the sphere's longitude (default 48)"
+      },
+      "returns": "A PreviewMesh object containing the vertex and index data for the sphere.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "push"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#cube",
+      "label": "Function",
+      "name": "cube",
+      "parent": "",
+      "signature": "function cube(): PreviewMesh",
+      "description": "Generates the geometric data for a cube mesh by iterating over six predefined faces. For each face, it calculates four vertices based on the face's normal, tangent, and bitangent vectors, and then forms two triangles per face.",
+      "params": {},
+      "returns": "A PreviewMesh object containing the vertex and index data for the cube.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "push"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#plane",
+      "label": "Function",
+      "name": "plane",
+      "parent": "",
+      "signature": "function plane(): PreviewMesh",
+      "description": "Generates the geometric data for a unit plane mesh by calculating four corner vertices based on UV coordinates. It uses a fixed set of indices to form two triangles.",
+      "params": {},
+      "returns": "A PreviewMesh object containing the vertex and index data for the plane.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "push"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/preview-meshes.ts#previewMesh",
+      "label": "Function",
+      "name": "previewMesh",
+      "parent": "",
+      "signature": "export function previewMesh(shape: PreviewShape): PreviewMesh",
+      "description": "Acts as a dispatcher to generate the appropriate preview mesh based on the provided shape identifier. It calls the specific generation function (sphere, cube, or plane) corresponding to the input shape.",
+      "params": {
+        "shape": "The shape identifier, which must be one of 'sphere', 'cube', or 'plane'."
+      },
+      "returns": "A PreviewMesh object corresponding to the requested shape.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cube",
+        "plane",
+        "sphere"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

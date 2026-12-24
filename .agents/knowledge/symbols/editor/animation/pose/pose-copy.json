@@ -1,0 +1,172 @@
+{
+  "source_path": "/editor/animation/pose/pose-copy.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#BonePose",
+      "label": "Type",
+      "name": "BonePose",
+      "parent": "",
+      "signature": "interface BonePose { local: quat; turn: quat | null; place: vec3 | null; }",
+      "description": "Defines the pose data for a single bone, including its local rotation, its 'turn' relative to the model's pose, and its world position ('place').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#PoseCopy",
+      "label": "Class",
+      "name": "PoseCopy",
+      "parent": "",
+      "signature": "export class PoseCopy { private constructor(private readonly bones: ReadonlyMap<string, BonePose>) {}",
+      "description": "Manages and applies a snapshot of a character's pose data, allowing for the application, mirroring, or resetting of the pose relative to a PoseSkeleton.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#PoseCopy.of",
+      "label": "Method",
+      "name": "PoseCopy.of",
+      "parent": "PoseCopy",
+      "signature": "static of(skeleton: PoseSkeleton): PoseCopy",
+      "description": "Creates a new PoseCopy instance by capturing the current pose data from a given PoseSkeleton. It updates the root's matrices, retrieves the bind pose, and iterates over all bones to calculate local rotation, turn, and place.",
+      "params": {
+        "skeleton": "The PoseSkeleton from which to capture the pose"
+      },
+      "returns": "A new PoseCopy instance containing the captured bone poses",
+      "raises": [],
+      "side_effects": "updates root.transform.updateMatrices() on the skeleton",
+      "calls": [
+        "PoseCopy.seen",
+        "PoseCopy.inverse",
+        "skeleton.bindPose",
+        "skeleton.bones",
+        "skeleton.parentOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#PoseCopy.apply",
+      "label": "Method",
+      "name": "PoseCopy.apply",
+      "parent": "PoseCopy",
+      "signature": "apply(skeleton: PoseSkeleton): void",
+      "description": "Applies the stored pose data contained within this PoseCopy to the target PoseSkeleton. It iterates through the skeleton's bones, sets the local rotation from the stored pose, and sets the world position if 'place' data is available.",
+      "params": {
+        "skeleton": "The target PoseSkeleton to receive the pose"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target skeleton's bone transformations",
+      "calls": [
+        "PoseCopy.put",
+        "skeleton.bones"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#PoseCopy.applyMirrored",
+      "label": "Method",
+      "name": "PoseCopy.applyMirrored",
+      "parent": "PoseCopy",
+      "signature": "applyMirrored(skeleton: PoseSkeleton): void",
+      "description": "Applies a mirrored version of the stored pose to the target PoseSkeleton. It attempts to find a mirrored pose using BoneNames.mirrored(), modifies the 'turn' quaternion by applying a reflection transformation, and negates the X component of the world position ('place').",
+      "params": {
+        "skeleton": "The target PoseSkeleton to receive the mirrored pose"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target skeleton's bone transformations",
+      "calls": [
+        "BoneNames.mirrored",
+        "PoseCopy.seen",
+        "PoseCopy.put",
+        "skeleton.bindPose",
+        "skeleton.bones"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#PoseCopy.reset",
+      "label": "Method",
+      "name": "PoseCopy.reset",
+      "parent": "PoseCopy",
+      "signature": "static reset(skeleton: PoseSkeleton): void",
+      "description": "Resets the bones of a PoseSkeleton back to their original bind pose configuration. It iterates over the bind pose entries, setting the world rotation using the bind pose data and setting the world position if the bone has no parent.",
+      "params": {
+        "skeleton": "The PoseSkeleton to reset"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target skeleton's bone transformations",
+      "calls": [
+        "Transform.rotationOf",
+        "mat4.getTranslation",
+        "skeleton.bindPose",
+        "skeleton.parentOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#PoseCopy._put",
+      "label": "Method",
+      "name": "PoseCopy._put",
+      "parent": "PoseCopy",
+      "signature": "private static put({ root }: PoseSkeleton, bone: SceneEntity, place: vec3): void",
+      "description": "Sets the world position of a bone entity based on a given world position vector and the root's model matrix. This is an internal helper for setting world positions.",
+      "params": {
+        "root": "The root entity of the skeleton",
+        "bone": "The SceneEntity whose position is being set",
+        "place": "The world position vector to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the bone's world position",
+      "calls": [
+        "vec3.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#PoseCopy._seen",
+      "label": "Method",
+      "name": "PoseCopy.seen",
+      "parent": "PoseCopy",
+      "signature": "private static seen(root: SceneEntity, world: mat4): quat",
+      "description": "Calculates the world turn quaternion as perceived by the character, using the root's inverse rotation and the provided world matrix.",
+      "params": {
+        "root": "The root entity providing the reference rotation",
+        "world": "The world matrix to be seen"
+      },
+      "returns": "The calculated world turn quaternion",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-copy.ts#PoseCopy._inverse",
+      "label": "Method",
+      "name": "PoseCopy.inverse",
+      "parent": "PoseCopy",
+      "signature": "private static inverse(root: SceneEntity): mat4",
+      "description": "Calculates the inverse of the root entity's model matrix. It returns a default identity matrix if the inversion fails.",
+      "params": {
+        "root": "The root entity whose matrix needs to be inverted"
+      },
+      "returns": "The inverse model matrix, or a default matrix",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

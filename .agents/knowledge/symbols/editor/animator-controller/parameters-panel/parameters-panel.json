@@ -1,0 +1,209 @@
+{
+  "source_path": "/editor/animator-controller/parameters-panel/parameters-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel",
+      "label": "Class",
+      "name": "ParametersPanel",
+      "parent": "",
+      "signature": "export class ParametersPanel {",
+      "description": "Component that manages and displays the parameters associated with a controller within the editor interface. It allows users to add, modify, and test parameter values live during simulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.tr",
+      "label": "Property",
+      "name": "ParametersPanel.tr",
+      "parent": "ParametersPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the internationalization string scope for this panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.session",
+      "label": "Property",
+      "name": "ParametersPanel.session",
+      "parent": "ParametersPanel",
+      "signature": "protected readonly session = inject(ControllerSession);",
+      "description": "A read-only property injected via dependency injection that provides access to the controller session management.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.types",
+      "label": "Property",
+      "name": "ParametersPanel.types",
+      "parent": "ParametersPanel",
+      "signature": "protected readonly types: AnimatorParameterType[] = ['float', 'bool', 'trigger'];",
+      "description": "A read-only array listing the available parameter types that can be added to a controller.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.add",
+      "label": "Method",
+      "name": "ParametersPanel.add",
+      "parent": "ParametersPanel",
+      "signature": "protected add(type: string): void",
+      "description": "Initiates the process of adding a new parameter to the controller by applying an edit via the session.",
+      "params": {
+        "type": "The type of the parameter to add (e.g., 'float', 'bool', 'trigger')."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerSession.apply",
+      "calls": [
+        "ControllerEdits.addParameter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.rename",
+      "label": "Method",
+      "name": "ParametersPanel.rename",
+      "parent": "ParametersPanel",
+      "signature": "protected rename(p: AnimatorParameter, event: Event): void",
+      "description": "Handles renaming an existing parameter when a rename event occurs. It calculates the potential new state and applies it if the name actually changes.",
+      "params": {
+        "p": "The parameter to be renamed.",
+        "event": "The DOM event object triggering the rename."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerSession.apply",
+      "calls": [
+        "ControllerEdits.renameParameter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.setType",
+      "label": "Method",
+      "name": "ParametersPanel.setType",
+      "parent": "ParametersPanel",
+      "signature": "protected setType(p: AnimatorParameter, event: Event): void",
+      "description": "Updates the type of a specified parameter when a type change event occurs by applying the necessary edit to the controller state.",
+      "params": {
+        "p": "The parameter whose type is being changed.",
+        "event": "The DOM event object triggering the type change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerSession.apply",
+      "calls": [
+        "ControllerEdits.setParameterType"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.setDefault",
+      "label": "Method",
+      "name": "ParametersPanel.setDefault",
+      "parent": "ParametersPanel",
+      "signature": "protected setDefault(p: AnimatorParameter, event: Event): void",
+      "description": "Sets the default value for a parameter upon a default value change event. It determines the input value based on whether the parameter type is 'bool' or otherwise uses the numeric value from the input.",
+      "params": {
+        "p": "The parameter whose default value is being set.",
+        "event": "The DOM event object triggering the default value change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerSession.apply",
+      "calls": [
+        "ControllerEdits.setParameterDefault"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.remove",
+      "label": "Method",
+      "name": "ParametersPanel.remove",
+      "parent": "ParametersPanel",
+      "signature": "protected remove(p: AnimatorParameter): void",
+      "description": "Initiates the removal of a specified parameter from the controller by applying the corresponding edit to the session.",
+      "params": {
+        "p": "The parameter to be removed."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the controller state via ControllerSession.apply",
+      "calls": [
+        "ControllerEdits.removeParameter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.liveValue",
+      "label": "Method",
+      "name": "ParametersPanel.liveValue",
+      "parent": "ParametersPanel",
+      "signature": "protected liveValue(p: AnimatorParameter): number | boolean | undefined",
+      "description": "Retrieves the current, live value of a parameter as it exists during the running game simulation.",
+      "params": {
+        "p": "The parameter whose live value is being queried."
+      },
+      "returns": "the parameter's current live value, or undefined if not available.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.live"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.setLive",
+      "label": "Method",
+      "name": "ParametersPanel.setLive",
+      "parent": "ParametersPanel",
+      "signature": "protected setLive(p: AnimatorParameter, event: Event): void",
+      "description": "Updates the live value of a parameter when a live value change event occurs. It determines the input value based on the parameter's type, using the checked state for non-float types.",
+      "params": {
+        "p": "The parameter whose live value is being set.",
+        "event": "The DOM event object triggering the live value change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the live state of the controller via ControllerSession.setLive",
+      "calls": [
+        "ControllerSession.setLive"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/parameters-panel/parameters-panel.ts#ParametersPanel.fire",
+      "label": "Method",
+      "name": "ParametersPanel.fire",
+      "parent": "ParametersPanel",
+      "signature": "protected fire(p: AnimatorParameter): void",
+      "description": "Triggers a specific parameter by setting its live value to true within the controller session.",
+      "params": {
+        "p": "The parameter to be fired."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the live state of the controller via ControllerSession.setLive",
+      "calls": [
+        "ControllerSession.setLive"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

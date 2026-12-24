@@ -7,7 +7,7 @@
       "name": "ScriptTemplate",
       "parent": "",
       "signature": "export type ScriptTemplate = \"game\" | \"behaviour\" | \"class\";",
-      "description": "A union type defining the possible templates for script generation: 'game', 'behaviour', or 'class'.",
+      "description": "A union type defining the possible types for script templates: 'game', 'behaviour', or 'class'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "ScriptTemplates",
       "parent": "",
       "signature": "export class ScriptTemplates {",
-      "description": "A utility class responsible for generating boilerplate code strings for new scripts based on a specified template type and class name.",
+      "description": "A utility class responsible for generating boilerplate TypeScript code strings for various script types ('game', 'behaviour', 'class').",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "ScriptTemplates.create",
       "parent": "ScriptTemplates",
       "signature": "static create(template: ScriptTemplate, className: string): string",
-      "description": "Generates the boilerplate code string for a new script template. It switches based on the provided template type ('game', 'behaviour', or 'class') to return the appropriate starting code structure.",
+      "description": "Generates the complete, templated code string for a new script based on the provided template type and desired class name. It switches behavior based on whether 'game', 'behaviour', or 'class' is requested, returning specific boilerplate code for each case.",
       "params": {
         "template": "The type of script template to generate ('game', 'behaviour', or 'class').",
         "className": "The desired name for the class within the script."

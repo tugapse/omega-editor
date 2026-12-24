@@ -1,53 +1,48 @@
 # TextureRefs (`src/editor/assets/texture-refs.ts`)
 
-This file defines constants and utility methods for managing texture references within the editor, distinguishing between project assets and engine built-ins.
+This file defines constants, interfaces, and utility methods for managing and identifying texture references used within the editor, distinguishing between project assets and engine built-ins.
 
 ## Look here to
-- How do I convert a project asset ID into the full URI format used in scenes?
-- Where is the list of engine built-in textures defined for the texture picker?
-- How can I check if an arbitrary asset object qualifies as a 2D texture?
-- What is the correct way to extract the asset ID from a scene URI?
-- How is the display name generated for a texture URI, especially for built-ins?
+- How do I convert an asset ID string into the full `asset://` URI format?
+- Where is the logic to determine if an arbitrary asset object qualifies as a 2D texture?
+- How should I generate a human-readable name from a texture URI, handling built-ins and missing textures?
+- What is the specific MIME type used for dragging assets into the editor?
+- Where are the default engine built-in texture URIs defined?
 
 ## Not here
-- The actual loading mechanism for project assets (handled by EditorResourceLoader).
-- The definition of the `omega-game-engine` built-in texture structures (imported from `omega-game-engine`).
-- The translation keys used for 'none' (managed by `i18n/i18n.ts`).
+- The definition of the `EditorResourceLoader` or JWT handling, which is responsible for downloading project textures.
+- The full implementation of the internationalization scope (`scoped`) used for localized names.
+- The definition of the `BuiltinTextures` or `BuiltinTextureUrls` objects from `omega-game-engine`.
 
 ## How it works
-### Generating Asset URI
-1. Call `TextureRefs.uri(assetId)` using the provided `assetId`.
-2. The function prepends the constant `ASSET_URI_PREFIX` ('asset://') to the `assetId`.
+### Initializing Built-in Textures
+1. The file initializes `BUILTIN_TEXTURES` by mapping over a list of engine built-in URIs (`BuiltinTextures.white`, etc.).
+2. For each URI, it calls `TextureRefs.displayName(uri)` to get the name and uses `BuiltinTextureUrls.of(uri)` to determine the `previewUrl`.
+
+### Converting Asset ID to URI
+1. The static method `TextureRefs.uri(assetId)` prepends the constant `ASSET_URI_PREFIX` to the provided `assetId`.
 
 ### Extracting Asset ID from URI
-1. Call `TextureRefs.assetId(uri)` with the input `uri`.
-2. The function checks if `uri` starts with `ASSET_URI_PREFIX`.
-3. If it matches, the prefix is sliced off and the remaining string is returned as the asset ID; otherwise, `null` is returned.
+1. The static method `TextureRefs.assetId(uri)` checks if the input `uri` starts with `ASSET_URI_PREFIX`; if so, it slices the prefix off to return the ID.
 
-### Generating Display Name
-1. Call `TextureRefs.displayName(uri)` with the input `uri`.
-2. If `uri` is falsy or equals `MISSING_TEXTURE_URI`, it returns the translated string for 'none' via `tr('info.none')`.
-3. If `uri` starts with `'builtin://'`, it returns the substring after that prefix.
-4. Otherwise, it splits the URI by '/' and returns the last segment, or the whole URI if no '/' exists.
-
-### Initializing Built-in Textures
-1. The `BUILTIN_TEXTURES` array is constructed by mapping over predefined engine built-in URIs (`BuiltinTextures.white`, etc.).
-2. For each URI, a `TextureChoice` object is created, using `TextureRefs.displayName(uri)` for the name and `BuiltinTextureUrls.of(uri)` for the optional `previewUrl`.
+### Displaying Texture Name
+1. The static method `TextureRefs.displayName(uri)` first checks for null/undefined input or if the URI matches `MISSING_TEXTURE_URI`, returning the localized 'none' string via `tr('info.none')`.
+2. If the URI starts with `'builtin://'`, it returns the name segment after that prefix.
+3. Otherwise, it splits the URI by `/` and returns the last segment, or the whole URI if no slashes exist.
 
 ## Changing it
-### Modifying Asset URI Structure
-1. Change the value of `ASSET_URI_PREFIX` in `src/editor/assets/texture-refs.ts`.
-2. Update any code that relies on parsing or constructing URIs using `TextureRefs.uri` or `TextureRefs.assetId` to match the new prefix.
+### Modifying Asset URI Prefix
+1. Change the value of `ASSET_URI_PREFIX` to alter how project assets are identified in scene data.
+2. Update any code that consumes `TextureRefs.assetId` or `TextureRefs.uri` to be aware of the new prefix.
 
 ### Adding a New Built-in Texture
-1. Define the new texture URI using `omega-game-engine`'s definitions.
-2. Add the new URI to the list passed to the `.map()` function when defining `BUILTIN_TEXTURES` in `src/editor/assets/texture-refs.ts`.
+1. Add the new texture URI to the list used when constructing `BUILTIN_TEXTURES` (i.e., add it to the array passed to `.map()`).
+2. Ensure the new texture has a corresponding entry in the `omega-game-engine` definitions.
 
 ## Contracts & pitfalls
-- `TextureRefs.assetId` returns `null` if the URI does not start with `asset://`, even if the URI is present.
-- `TextureRefs.displayName` relies on the `tr` function from `i18n/i18n.ts` for fallback names; ensure translation keys are available.
-- `TextureRefs.isTexture` relies on the `IMAGE_EXTENSIONS` list; adding a new supported format requires updating this constant.
-- Project textures are expected to be loaded via `EditorResourceLoader` using JWTs; this file only handles URI formatting.
+- `TextureRefs.isTexture` relies on `IMAGE_EXTENSIONS` containing all valid 2D texture extensions; adding new formats requires updating this array.
+- `TextureRefs.displayName` assumes that if a URI starts with `builtin://`, the segment following it is the correct display name.
+- Project assets are expected to be loaded via `EditorResourceLoader` using JWTs; this file only handles URI formatting, not loading.
 
 ## Configuration
 No configuration.

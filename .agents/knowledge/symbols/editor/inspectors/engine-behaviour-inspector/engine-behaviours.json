@@ -1,0 +1,63 @@
+{
+  "source_path": "/editor/inspectors/engine-behaviour-inspector/engine-behaviours.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/engine-behaviour-inspector/engine-behaviours.ts#EngineBehaviour",
+      "label": "Interface",
+      "name": "EngineBehaviour",
+      "parent": "",
+      "signature": "interface EngineBehaviour { type: new () => EntityBehaviour; title: string; info?: string; sections: (behaviour: EntityBehaviour) => readonly SettingSection[]; }",
+      "description": "Defines the structure for an engine behaviour, mapping a behaviour instance to its inspector definition. It holds the constructor type, a display title, optional information, and a function to generate the relevant setting sections.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/engine-behaviour-inspector/engine-behaviours.ts#KINDS",
+      "label": "Variable",
+      "name": "KINDS",
+      "parent": "",
+      "signature": "const KINDS: readonly EngineBehaviour[] = [ { type: RotateBehaviour, title: 'title.rotate', sections: () => ROTATE_SECTIONS }, { type: CameraFlyBehaviour, title: 'title.fly', info: 'info.fly', sections: () => FLY_SECTIONS }, { type: Animator, title: 'title.animator', sections: (b) => animatorSections(b as Animator) }, ];",
+      "description": "A static array holding the definitions for all known engine behaviours. Each entry specifies the behaviour's constructor type, its title, and a function to return its associated setting sections.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/engine-behaviour-inspector/engine-behaviours.ts#EngineBehaviours",
+      "label": "Class",
+      "name": "EngineBehaviours",
+      "parent": "",
+      "signature": "export class EngineBehaviours {",
+      "description": "A utility class providing a static method to look up the definition of a known engine behaviour from an instance. It is used to map an existing EntityBehaviour instance to its corresponding definition within the engine's known behaviours.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/engine-behaviour-inspector/engine-behaviours.ts#EngineBehaviours.of",
+      "label": "Method",
+      "name": "EngineBehaviours.of",
+      "parent": "EngineBehaviours",
+      "signature": "static of(behaviour: EntityBehaviour): EngineBehaviour | undefined",
+      "description": "Finds the corresponding EngineBehaviour definition for a given behaviour instance. It iterates over the KINDS array and checks if the input behaviour's constructor matches the type property of any known definition. Returns the definition if a match is found, otherwise undefined.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to check against known types"
+      },
+      "returns": "The matching EngineBehaviour definition, or undefined if no match is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

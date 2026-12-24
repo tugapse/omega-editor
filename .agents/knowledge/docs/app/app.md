@@ -1,45 +1,42 @@
 # App Component (`src/app/app.ts`)
 
-This file serves as the root component, managing the lifecycle of the application, integrating the Omega Game Engine, and handling scene loading and rendering setup.
+This component serves as the root of the application, managing the lifecycle of the Omega Game Engine scene, handling scene loading events, and setting up the initial rendering environment.
 
 ## Look here to
-- How do I hook into the application when a new scene is successfully loaded?
-- Where is the logic to ensure the active scene is cleaned up when the component is destroyed?
-- How is the main camera configured for editor use and aspect ratio?
-- What triggers the initial test calculation when the application starts?
+- How do I hook into the application when a new scene finishes loading?
+- Where is the logic to initialize the `Camera` within the editor environment?
+- How is the application cleaned up when the component is destroyed?
+- Which services are responsible for managing the loading overlay visibility?
 
 ## Not here
-- The definition of the `Scene` object itself: see the `omega-game-engine` types.
-- The implementation details of scene loading events: see [editor/core/editor.service.md](/editor/core/editor.service.md).
-- The structure of the application's HTML template: see `app.html`.
+- The definition of the `Scene` object itself: managed by the engine integration.
+- The implementation details of scene loading: handled by `EditorService` ([editor/core/editor.service.md]).
+- The logic for listening to help key presses: handled by `HelpKey` ([editor/help/help-key.service.md]).
 
 ## How it works
-### Initialization Flow
-1. The `App` component is constructed, triggering `this.omegaCoreBridge.runTestCalculation()`.
-2. The component subscribes to `this.editorService.onSceneLoaded` to listen for scene events.
-3. Upon scene load, `onEditorLoadScene` is called, setting the `scene` property and calling `initializeScene(scene)`.
-4. `initializeScene` calls `this.scene.initialize()` and then `setupCamera()`.
-5. `setupCamera` configures `Camera.mainCamera` by setting `updateInEditor = true`, calling `update(0)`, and setting the aspect ratio using `CanvasViewport`.
-6. After the view is initialized (`ngAfterViewInit`), `this.loadingService.hide()` is called.
-7. When the component is destroyed (`ngOnDestroy`), `this.scene?.destroy()` is called to clean up the active scene.
-
-### Loading Flow
-1. The application waits for `this.editorService.onSceneLoaded` to emit a `Scene` object.
-2. `onEditorLoadScene` receives the scene, stores it, and proceeds to initialize it via `initializeScene`.
+### Application Initialization Flow
+1. The `App` component is constructed, subscribing to `editorService.onSceneLoaded` and setting up a listener via `inject(DestroyRef).onDestroy(inject(HelpKey).listen())`.
+2. Upon view initialization (`ngAfterViewInit`), `loadingService.hide()` is called to dismiss any loading indicators.
+3. When `editorService.onSceneLoaded` emits a new scene, `onEditorLoadScene` is called, which sets the internal `scene` property and calls `initializeScene`.
+4. `initializeScene` calls `scene.initialize()` and then executes `setupCamera`.
+5. `setupCamera` ensures `Camera.mainCamera.updateInEditor` is true, calls `Camera.mainCamera.update(0)`, and sets the camera's aspect ratio using `CanvasViewport.rendererWidth / CanvasViewport.rendererHeight`.
+6. When the component is destroyed (`ngOnDestroy`), `this.scene?.destroy()` is called to clean up the active scene.
 
 ## Changing it
-### Modifying Camera Setup
-1. Update `setupCamera` to change the camera configuration logic (e.g., changing `updateInEditor` or the update call).
-2. Ensure `CanvasViewport` is available and correctly represents the desired dimensions for the aspect ratio calculation.
+### Modifying Scene Initialization Logic
+1. Modify the `initializeScene` method to incorporate new setup steps after `this.scene.initialize()`.
+2. If the new setup requires configuration, ensure any necessary dependencies are available via `inject()`.
+3. Verify that `setupCamera` is still called to maintain rendering integrity.
 
-### Changing Scene Lifecycle Hooks
-1. Modify `ngOnDestroy` to call a different cleanup method on the scene instance instead of `destroy()`.
-2. Alter the subscription logic in the constructor to listen to a different event stream from `EditorService`.
+### Changing Camera Setup Behavior
+1. Modify the `setupCamera` method to alter how `Camera.mainCamera` is configured (e.g., changing `updateInEditor` or the update frequency).
+2. If the aspect ratio calculation needs to change, update the division used in `Camera.mainCamera.aspectRatio = CanvasViewport.rendererWidth / CanvasViewport.rendererHeight`.
 
 ## Contracts & pitfalls
-- The `scene` property must be correctly assigned before `ngOnDestroy` is called, or `this.scene?.destroy()` will not execute cleanup.
-- `setupCamera` relies on `Camera.mainCamera` existing; if it is null, the camera setup is skipped silently.
-- The `loadingService.hide()` call in `ngAfterViewInit` assumes that the loading overlay is active when the view initializes.
+- The component relies on `EditorService` emitting a valid `Scene` object upon successful loading.
+- The `ngOnDestroy` hook *must* call `this.scene?.destroy()` to prevent resource leaks from the Omega Game Engine.
+- `setupCamera` assumes `Camera.mainCamera` exists; the guard `if (!Camera.mainCamera) return;` handles its absence.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning state changes are immediately reflected, which is critical for correct lifecycle management.
 
 ## Configuration
 No configuration.

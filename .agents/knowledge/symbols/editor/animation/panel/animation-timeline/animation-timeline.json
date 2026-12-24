@@ -1,0 +1,635 @@
+{
+  "source_path": "/editor/animation/panel/animation-timeline/animation-timeline.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#NAMES",
+      "label": "Constant",
+      "name": "NAMES",
+      "parent": "",
+      "signature": "const NAMES = 260;",
+      "description": "Defines the fixed width in pixels allocated for the names' column within the timeline view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#DRAG_FROM",
+      "label": "Constant",
+      "name": "DRAG_FROM",
+      "parent": "",
+      "signature": "const DRAG_FROM = 3;",
+      "description": "Specifies the minimum pixel distance the mouse must travel from a key press event before it is registered as a drag operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#Marquee",
+      "label": "Type",
+      "name": "Marquee",
+      "parent": "",
+      "signature": "interface Marquee { x0: number; y0: number; x1: number; y1: number; }",
+      "description": "Represents a rectangular area defined by two opposing points (x0, y0) and (x1, y1) used for selecting keys via dragging.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline",
+      "label": "Class",
+      "name": "AnimationTimeline",
+      "parent": "",
+      "signature": "export class AnimationTimeline implements AfterViewInit, OnDestroy {",
+      "description": "Component that renders the animation timeline view, enabling users to visualize, select, and manipulate animation keys across tracks. It initializes observers to track size and fits the view based on clip duration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads and mutates the state of the AnimationSession, observes element resize events, and manages global pointer listeners.",
+      "calls": [
+        "AnimationTimeline.fit",
+        "AnimationTimeline.onWheel",
+        "AnimationTimeline.scrub",
+        "AnimationTimeline.pressKey",
+        "AnimationTimeline.pressTime",
+        "AnimationTimeline.keysAt",
+        "AnimationTimeline.press",
+        "AnimationTimeline.pressLanes",
+        "AnimationTimeline.addAt",
+        "AnimationTimeline.keysIn",
+        "AnimationTimeline.at",
+        "AnimationTimeline.follow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.tr",
+      "label": "Property",
+      "name": "AnimationTimeline.tr",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized string reference used for internationalization within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.text",
+      "label": "Property",
+      "name": "AnimationTimeline.text",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly text = TrackRows.text;",
+      "description": "A reference to the text rendering function provided by TrackRows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.session",
+      "label": "Property",
+      "name": "AnimationTimeline.session",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly session = inject(AnimationSession);",
+      "description": "Injected instance of AnimationSession, providing access to the current animation state, clip, and root data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.scroller",
+      "label": "Property",
+      "name": "AnimationTimeline.scroller",
+      "parent": "AnimationTimeline",
+      "signature": "private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');",
+      "description": "A reference to the HTML element designated as the scroller within the component's view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.zoom",
+      "label": "Property",
+      "name": "AnimationTimeline.zoom",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly zoom = signal(200);",
+      "description": "A signal holding the current zoom level of the timeline view, initialized to 200.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.width",
+      "label": "Property",
+      "name": "AnimationTimeline.width",
+      "parent": "AnimationTimeline",
+      "signature": "private readonly width = signal(600);",
+      "description": "A signal tracking the current width of the scroller element, initialized to 600.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.marquee",
+      "label": "Property",
+      "name": "AnimationTimeline.marquee",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly marquee = signal<Marquee | null>(null);",
+      "description": "A signal that holds the coordinates of the area currently being dragged over the lanes for selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.rows",
+      "label": "Property",
+      "name": "AnimationTimeline.rows",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly rows = computed<TrackRow[]>(() => { const root = this.session.root(), clip = this.session.clip(); return root && clip ? TrackRows.of(root, clip.tracks) : []; });",
+      "description": "Computes and returns an array of TrackRow objects by querying the session's root and clip data. Returns an empty array if the root or clip is unavailable.",
+      "params": {},
+      "returns": "an array of TrackRow objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.root",
+        "AnimationSession.clip",
+        "TrackRows.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.times",
+      "label": "Property",
+      "name": "AnimationTimeline.times",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly times = computed(() => { const clip = this.session.clip(); return clip && clip.tracks.length > 1 ? ClipEdits.keyTimes(clip) : []; });",
+      "description": "Calculates and returns an array of specific times where animation keys exist across all tracks within the current clip. Returns an empty array if the clip is missing or has only one track.",
+      "params": {},
+      "returns": "an array of times",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.clip",
+        "ClipEdits.keyTimes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.until",
+      "label": "Property",
+      "name": "AnimationTimeline.until",
+      "parent": "AnimationTimeline",
+      "signature": "private readonly until = computed(() => Math.max((this.session.clip()?.duration ?? 1) * 1.2, TimelineGeometry.toTime(this.width() - NAMES, this.zoom())));",
+      "description": "Determines the maximum time displayed on the timeline. It calculates the maximum between 120% of the clip's duration (defaulting to 1 second) or the time corresponding to the panel width minus the names column, scaled by the current zoom.",
+      "params": {},
+      "returns": "the maximum time value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.clip",
+        "TimelineGeometry.toTime"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.lane",
+      "label": "Property",
+      "name": "AnimationTimeline.lane",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly lane = computed(() => TimelineGeometry.toX(this.until(), this.zoom()));",
+      "description": "Translates the calculated maximum time (`until`) into a pixel coordinate (X position) based on the current zoom level.",
+      "params": {},
+      "returns": "the pixel coordinate for the end of the timeline",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TimelineGeometry.toX"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.marks",
+      "label": "Property",
+      "name": "AnimationTimeline.marks",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly marks = computed(() => TimelineGeometry.marks(this.until(), this.session.clip()?.fps ?? 60, this.zoom()));",
+      "description": "Calculates and returns the positions for time marks on the timeline, using the calculated maximum time, the clip's frame rate (defaulting to 60), and the current zoom.",
+      "params": {},
+      "returns": "an array of mark positions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TimelineGeometry.marks",
+        "AnimationSession.clip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.cursor",
+      "label": "Property",
+      "name": "AnimationTimeline.cursor",
+      "parent": "AnimationTimeline",
+      "signature": "protected readonly cursor = computed(() => this.x(this.session.time()));",
+      "description": "Computes the current screen X coordinate of the playback head based on the session's current time.",
+      "params": {},
+      "returns": "the X coordinate of the playback head",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationTimeline.x",
+        "AnimationSession.time"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.constructor",
+      "label": "Constructor",
+      "name": "AnimationTimeline",
+      "parent": "AnimationTimeline",
+      "signature": "constructor() {",
+      "description": "Initializes the component by setting up an effect that monitors the animation session's URI. If the URI changes, it triggers a view fit operation to adjust the timeline view to the new clip's duration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up an Angular effect that reads and writes to the internal state `shownUri` and calls `this.fit()` upon URI change.",
+      "calls": [
+        "AnimationTimeline.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.ngAfterViewInit",
+      "label": "Method",
+      "name": "AnimationTimeline.ngAfterViewInit",
+      "parent": "AnimationTimeline",
+      "signature": "ngAfterViewInit(): void {",
+      "description": "Executes after the component's view has been initialized. It sets up a ResizeObserver on the scroller element to track its width, initializes the width signal, and then calls `fit()` to set the initial zoom level based on the clip duration and available width.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches a ResizeObserver to the scroller element and sets the initial width signal.",
+      "calls": [
+        "AnimationTimeline.width.set",
+        "AnimationTimeline.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.ngOnDestroy",
+      "label": "Method",
+      "name": "AnimationTimeline.ngOnDestroy",
+      "parent": "AnimationTimeline",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Cleans up resources when the component is destroyed by disconnecting the ResizeObserver that was set up in `ngAfterViewInit`.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disconnects the internal `observer` from the scroller element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.x",
+      "label": "Method",
+      "name": "AnimationTimeline.x",
+      "parent": "AnimationTimeline",
+      "signature": "protected x(time: number): number {",
+      "description": "Converts a given time value (in seconds) into its corresponding pixel X coordinate on the timeline, utilizing the current zoom level.",
+      "params": {
+        "time": "the time value to convert"
+      },
+      "returns": "the pixel X coordinate",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TimelineGeometry.toX"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.value",
+      "label": "Method",
+      "name": "AnimationTimeline.value",
+      "parent": "AnimationTimeline",
+      "signature": "protected value(row: TrackRow): string {",
+      "description": "Samples the value of a specific track at a given time point using the TrackSampler, returning the resulting value as a string.",
+      "params": {
+        "row": "the TrackRow containing the track data"
+      },
+      "returns": "the sampled value as a string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackSampler.sample",
+        "AnimationSession.time"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.selected",
+      "label": "Method",
+      "name": "AnimationTimeline.selected",
+      "parent": "AnimationTimeline",
+      "signature": "protected selected(row: TrackRow, time: number): boolean {",
+      "description": "Checks if a specific key belonging to a given row is currently included in the active selection set managed by the animation session.",
+      "params": {
+        "row": "the TrackRow to check",
+        "time": "the time point to check against"
+      },
+      "returns": "true if the key is selected, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.selection",
+        "ClipEdits.has"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.allSelected",
+      "label": "Method",
+      "name": "AnimationTimeline.allSelected",
+      "parent": "AnimationTimeline",
+      "signature": "protected allSelected(time: number): boolean {",
+      "description": "Determines if every key present at a specified time across all tracks is currently selected in the animation session. It checks if the session has any selection and verifies every key at that time against the selection.",
+      "params": {
+        "time": "the time point to check for universal selection"
+      },
+      "returns": "true if all keys at that time are selected, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.selection",
+        "AnimationTimeline.keysAt",
+        "ClipEdits.has"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.fit",
+      "label": "Method",
+      "name": "AnimationTimeline.fit",
+      "parent": "AnimationTimeline",
+      "signature": "protected fit(): void {",
+      "description": "Adjusts the timeline's zoom level to fit the entire duration of the current clip within the visible width of the panel, accounting for the names column.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TimelineGeometry.fit",
+        "AnimationSession.clip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.onWheel",
+      "label": "Method",
+      "name": "AnimationTimeline.onWheel",
+      "parent": "AnimationTimeline",
+      "signature": "protected onWheel(event: WheelEvent): void {",
+      "description": "Handles mouse wheel events, allowing the user to zoom in or out while keeping the pointer's horizontal position fixed on the timeline. This is only active when Ctrl or Meta keys are held.",
+      "params": {
+        "event": "the wheel event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the `zoom` signal and adjusts the scroller's scroll position to maintain pointer position during zoom.",
+      "calls": [
+        "TimelineGeometry.toTime",
+        "TimelineGeometry.zoom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.scrub",
+      "label": "Method",
+      "name": "AnimationTimeline.scrub",
+      "parent": "AnimationTimeline",
+      "signature": "protected scrub(event: PointerEvent): void {",
+      "description": "When the pointer is not a button press, this method pauses the animation session and moves the playback head to the time corresponding to the pointer's X position. It then initiates a follow sequence to track the pointer movement.",
+      "params": {
+        "event": "the pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Pauses the session and calls `session.seek()` to update the playback head position.",
+      "calls": [
+        "AnimationSession.pause",
+        "AnimationSession.seek",
+        "AnimationTimeline.follow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.pressKey",
+      "label": "Method",
+      "name": "AnimationTimeline.pressKey",
+      "parent": "AnimationTimeline",
+      "signature": "protected pressKey(event: PointerEvent, row: TrackRow, time: number): void {",
+      "description": "Initiates a key selection or drag operation for a specific key by calling the general `press` method, passing the key reference and its initial selection state.",
+      "params": {
+        "event": "the pointer event",
+        "row": "the TrackRow containing the key",
+        "time": "the time of the key"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationTimeline.press",
+        "AnimationTimeline.selected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.pressTime",
+      "label": "Method",
+      "name": "AnimationTimeline.pressTime",
+      "parent": "AnimationTimeline",
+      "signature": "protected pressTime(event: PointerEvent, time: number): void {",
+      "description": "Initiates a selection or drag operation for all keys existing at a specific time point by calling the general `press` method, passing all keys at that time and the pre-calculated 'all selected' state.",
+      "params": {
+        "event": "the pointer event",
+        "time": "the time point to select"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationTimeline.press",
+        "AnimationTimeline.keysAt",
+        "AnimationTimeline.allSelected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.keysAt",
+      "label": "Method",
+      "name": "AnimationTimeline.keysAt",
+      "parent": "AnimationTimeline",
+      "signature": "private keysAt(time: number): KeyRef[] {",
+      "description": "Filters the rows to return an array of KeyRef objects for every track that possesses a key at the specified time. It checks the existence of the key using `ClipEdits.keyAt`.",
+      "params": {
+        "time": "the time point to check for keys"
+      },
+      "returns": "an array of KeyRef objects for keys at that time",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationTimeline.rows",
+        "ClipEdits.keyAt",
+        "AnimationSession.clip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.press",
+      "label": "Method",
+      "name": "AnimationTimeline.press",
+      "parent": "AnimationTimeline",
+      "signature": "private press(event: PointerEvent, refs: KeyRef[], isIn: boolean): void {",
+      "description": "Handles the core logic for key selection and dragging. If the event button is pressed, it stops propagation. If shift/ctrl/meta is held, it updates the selection by merging existing selections with the provided references. If dragging starts, it initiates a follow sequence, updating the selection as the pointer moves, and calls `session.dragSelected` based on movement relative to zoom.",
+      "params": {
+        "event": "the pointer event",
+        "refs": "array of key references to select or drag",
+        "isIn": "boolean indicating if the press occurred while already inside a lane"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the animation session's selection state, and potentially modifies the session state during drag via `session.dragSelected`.",
+      "calls": [
+        "AnimationSession.selection.filter",
+        "AnimationSession.selection.set",
+        "AnimationTimeline.follow",
+        "AnimationSession.dragSelected",
+        "AnimationSession.endDrag"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.pressLanes",
+      "label": "Method",
+      "name": "AnimationTimeline.pressLanes",
+      "parent": "AnimationTimeline",
+      "signature": "protected pressLanes(event: PointerEvent): void {",
+      "description": "Handles pointer interaction over the lanes for marquee selection. If the pointer is within a lane, it initializes a drag operation, updates the `marquee` signal with the current drag bounds, and continuously updates the session selection by adding keys found within the marquee area to the existing selection.",
+      "params": {
+        "event": "the pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the `marquee` signal and updates the animation session's selection state during the drag.",
+      "calls": [
+        "AnimationTimeline.at",
+        "AnimationSession.selection.set",
+        "AnimationTimeline.follow",
+        "AnimationTimeline.keysIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.addAt",
+      "label": "Method",
+      "name": "AnimationTimeline.addAt",
+      "parent": "AnimationTimeline",
+      "signature": "protected addAt(event: MouseEvent, row: TrackRow): void {",
+      "description": "Adds a new animation key to a specific track at the time corresponding to the pointer's X position when the event occurs. This is typically triggered by a double-click on a lane.",
+      "params": {
+        "event": "the mouse event",
+        "row": "the TrackRow associated with the track where the key is added"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the animation session by adding a new key to the specified track.",
+      "calls": [
+        "AnimationSession.addKey",
+        "TimelineGeometry.toTime",
+        "AnimationTimeline.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.keysIn",
+      "label": "Method",
+      "name": "AnimationTimeline.keysIn",
+      "parent": "AnimationTimeline",
+      "signature": "private keysIn(area: Marquee): KeyRef[] {",
+      "description": "Calculates which keys fall within a specified rectangular area (marquee). It determines the top boundary relative to the scroll position, queries the DOM for lane boundaries, and then filters the keys of each track whose X coordinates fall within the marquee's horizontal bounds.",
+      "params": {
+        "area": "the Marquee defining the selection area"
+      },
+      "returns": "an array of KeyRef objects whose keys are within the area",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationTimeline.rows",
+        "AnimationTimeline.x"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.at",
+      "label": "Method",
+      "name": "AnimationTimeline.at",
+      "parent": "AnimationTimeline",
+      "signature": "private at(event: MouseEvent): { x: number; y: number } {",
+      "description": "Calculates the precise X and Y coordinates of a mouse event relative to the visible content area of the scroller, accounting for the fixed width of the names column and the current scroll offsets.",
+      "params": {
+        "event": "the mouse event"
+      },
+      "returns": "{ x: number; y: number }",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/animation-timeline.ts#AnimationTimeline.follow",
+      "label": "Method",
+      "name": "AnimationTimeline.follow",
+      "parent": "AnimationTimeline",
+      "signature": "private follow(press: PointerEvent, move: (e: PointerEvent) => void, end: () => void = () => {}): void {",
+      "description": "Attaches global event listeners for pointer movement, up, and cancel events, tied specifically to the initial pointer ID. It executes the provided `move` callback on movement and the `end` callback upon pointer release or cancellation.",
+      "params": {
+        "press": "the initial pointer event",
+        "move": "callback function executed on pointer move",
+        "end": "callback function executed when the pointer interaction ends"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Registers global event listeners on `window` for pointer events.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

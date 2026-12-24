@@ -1,0 +1,291 @@
+{
+  "source_path": "/editor/animator-controller/state-panel/state-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel",
+      "label": "Class",
+      "name": "StatePanel",
+      "parent": "",
+      "signature": "export class StatePanel {",
+      "description": "Component that manages the UI panel for displaying and allowing modification of the currently selected state within the Animator Controller. It derives reactive properties based on the current session state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.selectedState",
+        "ControllerSession.controller",
+        "ControllerSession.clips",
+        "ControllerEdits.renameState",
+        "ControllerSession.apply",
+        "ControllerEdits.updateState",
+        "ControllerEdits.setDefault",
+        "ControllerEdits.addTransition",
+        "ControllerSession.selection.set",
+        "ControllerEdits.removeState"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.tr",
+      "label": "Property",
+      "name": "StatePanel.tr",
+      "parent": "StatePanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the localized string translation object for this panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.session",
+      "label": "Property",
+      "name": "StatePanel.session",
+      "parent": "StatePanel",
+      "signature": "protected readonly session = inject(ControllerSession);",
+      "description": "A read-only property injected with the ControllerSession service, used to interact with the controller state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.state",
+      "label": "Property",
+      "name": "StatePanel.state",
+      "parent": "StatePanel",
+      "signature": "protected state = computed(() => this.session.selectedState()!);",
+      "description": "A computed property that returns the currently selected state object from the session, or null if not selected.",
+      "params": {},
+      "returns": "the selected AnimatorState object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.selectedState"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.outgoing",
+      "label": "Property",
+      "name": "StatePanel.outgoing",
+      "parent": "StatePanel",
+      "signature": "protected outgoing = computed(() => { const name = this.state()?.name; return this.session.controller().transitions.map((t, index) => ({ t, index })).filter((x) => x.t.from === name); });",
+      "description": "A computed property that filters all controller transitions to return only those originating from the currently selected state.",
+      "params": {},
+      "returns": "an array of objects containing the transition and its index",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "StatePanel.state",
+        "ControllerSession.controller"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.targets",
+      "label": "Property",
+      "name": "StatePanel.targets",
+      "parent": "StatePanel",
+      "signature": "protected targets = computed(() => this.session.controller().states.map((s) => s.name).filter((n) => n !== this.state()?.name));",
+      "description": "A computed property that returns a list of names of all states in the controller, excluding the currently selected state.",
+      "params": {},
+      "returns": "an array of state names",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.controller",
+        "StatePanel.state"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.clips",
+      "label": "Property",
+      "name": "StatePanel.clips",
+      "parent": "StatePanel",
+      "signature": "protected clips = computed(() => { const clips = this.session.clips(); const own = this.state()?.clip; return own && !clips.includes(own) ? [own, ...clips] : clips; });",
+      "description": "A computed property that ensures the current state's clip is included in the list of available clips, adding it if it is missing from the session's list.",
+      "params": {},
+      "returns": "an array of available clips",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.clips",
+        "StatePanel.state"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.rename",
+      "label": "Method",
+      "name": "StatePanel.rename",
+      "parent": "StatePanel",
+      "signature": "protected rename(event: Event): void",
+      "description": "Renames the currently selected state based on the input value from the event target. It first checks if the rename operation results in the original controller state; if so, it resets the input value to prevent UI confusion before applying the change.",
+      "params": {
+        "event": "The DOM event triggered by the rename action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input element's value if the rename operation is rejected by ControllerEdits.renameState",
+      "calls": [
+        "ControllerEdits.renameState",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.update",
+      "label": "Method",
+      "name": "StatePanel.update",
+      "parent": "StatePanel",
+      "signature": "protected update(patch: Partial<Omit<AnimatorState, 'name'>>): void",
+      "description": "Updates properties of the currently selected state by applying a provided patch. It delegates the actual state modification logic to ControllerEdits.updateState and applies the result via the session.",
+      "params": {
+        "patch": "A partial object containing the state properties to update (e.g., clip, speed, loop)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerEdits.updateState",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.setClip",
+      "label": "Method",
+      "name": "StatePanel.setClip",
+      "parent": "StatePanel",
+      "signature": "protected setClip(event: Event): void",
+      "description": "Updates the clip property of the current state by calling the general update method with the value selected from the HTMLSelectElement event target.",
+      "params": {
+        "event": "The DOM event triggered by the clip selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "StatePanel.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.setSpeed",
+      "label": "Method",
+      "name": "StatePanel.setSpeed",
+      "parent": "StatePanel",
+      "signature": "protected setSpeed(event: Event): void",
+      "description": "Updates the speed property of the current state. It parses the input value as a number, defaulting to 1 if the parsed value is not finite.",
+      "params": {
+        "event": "The DOM event triggered by the speed input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "StatePanel.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.setLoop",
+      "label": "Method",
+      "name": "StatePanel.setLoop",
+      "parent": "StatePanel",
+      "signature": "protected setLoop(event: Event): void",
+      "description": "Updates the looping property of the current state based on the checked status of the HTMLInputElement event target.",
+      "params": {
+        "event": "The DOM event triggered by the loop checkbox"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "StatePanel.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.makeDefault",
+      "label": "Method",
+      "name": "StatePanel.makeDefault",
+      "parent": "StatePanel",
+      "signature": "protected makeDefault(): void",
+      "description": "Sets the current state as the default state within the controller by calling ControllerEdits.setDefault.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerEdits.setDefault",
+        "ControllerSession.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.addTransition",
+      "label": "Method",
+      "name": "StatePanel.addTransition",
+      "parent": "StatePanel",
+      "signature": "protected addTransition(event: Event, fromAny = false): void",
+      "description": "Adds a new transition from the current state (or any state if fromAny is true) to the target specified by the event. It then sets the selection to this newly created transition.",
+      "params": {
+        "event": "The DOM event providing the target state selection",
+        "fromAny": "A boolean indicating if the transition should originate from any state, defaulting to false"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerEdits.addTransition",
+        "ControllerSession.apply",
+        "ControllerSession.selection.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.openTransition",
+      "label": "Method",
+      "name": "StatePanel.openTransition",
+      "parent": "StatePanel",
+      "signature": "protected openTransition(index: number): void",
+      "description": "Sets the selection within the session to a specific transition index, allowing the user to view or modify that transition.",
+      "params": {
+        "index": "The zero-based index of the transition to select"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.selection.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/state-panel/state-panel.ts#StatePanel.remove",
+      "label": "Method",
+      "name": "StatePanel.remove",
+      "parent": "StatePanel",
+      "signature": "protected remove(): void",
+      "description": "Deletes the currently selected state from the controller and clears any active selection in the session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerEdits.removeState",
+        "ControllerSession.apply",
+        "ControllerSession.selection.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

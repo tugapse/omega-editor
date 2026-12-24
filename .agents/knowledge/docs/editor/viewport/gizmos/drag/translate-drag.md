@@ -1,51 +1,53 @@
-# TranslateDrag (`editor/viewport/gizmos/drag/translate-drag.ts`)
+# TranslateDrag (`src/editor/viewport/gizmos/drag/translate-drag.ts`)
 
-This class implements the logic for moving an entity along one or two axes (a plane) while constrained by the mouse position in the viewport.
+This file implements the `TranslateDrag` class, which handles moving an entity's transform along a specified axis or plane while constrained by the mouse position in the viewport.
 
 ## Look here to
-- How to change the distance threshold for the shortest axis visualization (`SHORTEST_AXIS`).
-- How to modify the position adjustment logic applied after dragging (`adjust` function).
-- Where to find the logic for moving along a single axis versus a plane.
-- How to change the initial state or coordinates used when starting a drag operation.
+- how to move an entity along a specific axis or plane using mouse input
+- where to find the logic for constraining movement to a plane or a single axis
+- how to hook custom position adjustments or placement logic into the drag operation
+- what the `grab` offset is used for when translating an entity
 
 ## Not here
-- The definition of the transformation being moved: `Transform` is used from `omega-game-engine`.
-- The specific axis definitions: `AxisIndex` and `GizmoAxes` are defined in `./gizmo-axes`.
-- The handling of snapping: `GizmoSnap` is used for snapping positions.
+- the definition of `Transform` or `GizmoView` (see `omega-game-engine` or related gizmo files)
+- the implementation details of `GizmoDrag` (see `./gizmo-drag.md`)
+- the definition of `TransformSpace` (see `../../scene-editor/transform-space.enum.md`)
 
 ## How it works
 ### Dragging along an axis or plane
-1. The `TranslateDrag` is initialized with a `Transform`, the mouse press location (`ScreenPoint`), the current `GizmoView`, the working `TransformSpace`, the relevant `AxisIndex` array, and an optional `adjust` function.
-2. The initial world position (`this.start`) and the mouse offset (`this.grab`) are calculated based on the press point.
-3. In `moveTo`, the target screen point is calculated by subtracting the grab offset from the current mouse position.
-4. The code checks if the drag is constrained to a plane (`this.axes.length > 1`) or a single axis (`this.axes.length === 1`) to determine the appropriate calculation (`onPlane` or `onAxis`).
-5. If the drag is valid (`free` is true), a position is determined: either by the snap logic (`snap?.position(...)`) or by the calculated free position.
-6. If no snap is active, the `adjust` function is called on the resulting position.
-7. Finally, the entity's `Transform` is updated with the new world position, and its matrices are refreshed.
+1. The `TranslateDrag` is initialized, calculating the starting world position (`this.start`) and the screen-space offset (`this.grab`) from the initial mouse press.
+2. The `moveTo` method is called with the current mouse position.
+3. It determines the target screen coordinates by subtracting the `this.grab` offset from the current mouse position.
+4. It calls either `this.onPlane` (if multiple axes are provided) or `this.onAxis` (if only one axis is provided) to calculate the constrained 3D position (`free`).
+5. If `free` is null (meaning the mouse is outside the valid movement area), the drag stops, and the entity remains unchanged.
+6. If a `GizmoSnap` is provided, the position is passed through `snap?.position()`; otherwise, `this.adjust(position)` is called.
+7. If `this.place(position)` returns true, the drag operation is halted early.
+8. Otherwise, the entity's `transform.setWorldPosition` is updated with the calculated position, and `this.transform.updateMatrices()` is called.
 
-### Calculating position on a plane
-1. `onPlane` calculates the normal vector using the cross product of the two axes provided.
-2. It then calls `view.onPlane` using the target screen point, the starting world position, and the calculated normal to find the constrained world position.
+### Calculating movement on a plane
+1. `onPlane` calculates the normal vector using the cross product of the two provided axes.
+2. It then calls `view.onPlane` using the target screen point, the entity's start position, and the calculated normal to find the constrained world position.
 
-### Calculating position on an axis
-1. `onAxis` determines the direction vector along the specified axis, scaled by `SHORTEST_AXIS`.
-2. It calculates the projection of the target screen point onto the axis line using the screen coordinates of the start point and the axis direction.
-3. It converts this projected 2D screen point back into a 3D world position using `view.onLine`.
+### Calculating movement along an axis
+1. `onAxis` first checks if the view can project the start position to screen space (`origin`) and if a valid screen direction can be derived.
+2. It calculates how far the target screen point is along the axis direction using a projection formula (`along`).
+3. It converts this scalar distance back into a pixel coordinate (`pixel`) along the axis.
+4. Finally, it calls `view.onLine` using this calculated pixel point, the entity's start position, and the axis to find the constrained world position.
 
 ## Changing it
-### Modifying the position adjustment behavior
-1. Modify the `adjust` function passed into the `constructor` to implement new snapping or grid alignment logic.
-2. Ensure the `adjust` function accepts a `vec3` position and returns the adjusted `vec3`.
+### Modifying the plane constraint logic
+1. Modify the `onPlane` method to change how the normal vector is calculated (e.g., using a different combination of axes).
+2. Ensure that the `TransformSpace` used during construction aligns with the expected geometry for the plane calculation.
 
-### Changing the drag constraint geometry
-1. Modify the `axes` array passed to the `constructor` to change whether the drag operates on a single axis or a plane.
-2. If changing to a plane, ensure both axes are correctly defined for the transform space.
+### Changing the axis projection behavior
+1. Adjust the `SHORTEST_AXIS` constant if the visual constraint needs to change.
+2. Modify the calculation within `onAxis` if the projection from screen space to world space needs to use a different geometric interpretation than the current projection.
 
 ## Contracts & pitfalls
-- The `axes` array must contain valid `AxisIndex` values corresponding to the `TransformSpace` being used.
-- The `adjust` function is only called if `snap` is null in `moveTo`.
-- The `onAxis` method relies on `view.toScreen` and `view.screenDirection` returning non-null values to proceed.
-- The `SHORTEST_AXIS` constant dictates the visual length of the axis projection when calculating movement along a single axis.
+- The `adjust` and `place` callbacks must be idempotent or handle state changes correctly, as they are called during the active drag loop.
+- If `view.toScreen(this.start)` returns null during construction, the `grab` calculation relies on the `pressed` point, which might lead to unexpected initial offsets.
+- The `onAxis` method assumes that if `view.toScreen` or `GizmoDrag.unit` returns null, the movement should be aborted for that axis.
+- The `moveTo` method relies on `snap` being present to override the `adjust` function; if `snap` is null, `this.adjust` is called directly.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "PoseCopy",
+    "source_path": "/editor/animation/pose/pose-copy.ts",
+    "doc_path": "/editor/animation/pose/pose-copy.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "PoseCopy is a class responsible for encapsulating and managing a snapshot of a character's pose data, enabling the application, mirroring, or resetting of poses onto a PoseSkeleton. It captures bone rotations and world positions relative to the root transform during initialization via PoseCopy.of(). The class provides methods to apply this stored pose, including a specialized applyMirrored method that handles reflection transformations, and a static reset method to revert the skeleton to its original bind pose."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/animation/pose/pose-copy.ts",
+      "target": "/editor/animation/pose/pose-skeleton.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/animation/pose/pose-copy.ts",
+      "target": "/editor/animation/pose/bone-names.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

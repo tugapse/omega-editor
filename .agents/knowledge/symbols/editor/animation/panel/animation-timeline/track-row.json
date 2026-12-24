@@ -1,0 +1,118 @@
+{
+  "source_path": "/editor/animation/panel/animation-timeline/track-row.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-row.ts#PLACE",
+      "label": "Variable",
+      "name": "PLACE",
+      "parent": "",
+      "signature": "const PLACE: Record<string, () => string> = { ... }",
+      "description": "A map defining localized labels for specific entity places like position, rotation, and scale.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-row.ts#TrackRow",
+      "label": "Interface",
+      "name": "TrackRow",
+      "parent": "",
+      "signature": "export interface TrackRow { key: string; track: AnimationTrack; entity: string; label: string; missing: boolean; }",
+      "description": "Defines the structure for a single row in the animation timeline, holding track data and display metadata.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-row.ts#TrackRows",
+      "label": "Class",
+      "name": "TrackRows",
+      "parent": "",
+      "signature": "export class TrackRows { ... }",
+      "description": "Provides static methods to generate and format data for displaying animation tracks in the timeline panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-row.ts#TrackRows.of",
+      "label": "Method",
+      "name": "TrackRows.of",
+      "parent": "TrackRows",
+      "signature": "static of(root: SceneEntity, tracks: readonly AnimationTrack[]): TrackRow[]",
+      "description": "Generates an array of TrackRow objects from a root SceneEntity and an array of AnimationTracks. It first identifies unique 'places' by stringifying track paths and then iterates over these places to construct rows.",
+      "params": {
+        "root": "The root SceneEntity from which tracks originate",
+        "tracks": "The array of AnimationTracks to process"
+      },
+      "returns": "An array of TrackRow objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackPlayer.keyOf",
+        "TrackBinding.resolve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-row.ts#TrackRows.label",
+      "label": "Method",
+      "name": "TrackRows.label",
+      "parent": "TrackRows",
+      "signature": "static label(component: string, property: string): string",
+      "description": "Determines the display label for an animated property. If the component is TRANSFORM_COMPONENT, it looks up a localized label; otherwise, it cleans the property string and formats it.",
+      "params": {
+        "component": "The component type string",
+        "property": "The property name string"
+      },
+      "returns": "A formatted string representing the property label",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackRows.words"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-row.ts#TrackRows.text",
+      "label": "Method",
+      "name": "TrackRows.text",
+      "parent": "TrackRows",
+      "signature": "static text(value: TrackValue | undefined): string",
+      "description": "Formats a TrackValue into a short, readable string representation. It handles undefined values by returning an empty string, formats arrays by joining short representations, rounds numbers to two decimal places, and converts booleans to '✓' or '✕'.",
+      "params": {
+        "value": "The TrackValue to format, or undefined"
+      },
+      "returns": "A string representation of the value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-row.ts#TrackRows.words",
+      "label": "Method",
+      "name": "TrackRows.words",
+      "parent": "TrackRows",
+      "signature": "private static words(name: string): string",
+      "description": "Converts a property name string into a title-cased, space-separated format by inserting spaces before capital letters and capitalizing the first letter of the resulting string.",
+      "params": {
+        "name": "The input string to be formatted"
+      },
+      "returns": "The title-cased, space-separated string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

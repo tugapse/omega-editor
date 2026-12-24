@@ -1,0 +1,39 @@
+{
+  "source_path": "/editor/inspectors/renderer-inspector/renderer-target.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/renderer-inspector/renderer-target.ts#RendererTarget",
+      "label": "Class",
+      "name": "RendererTarget",
+      "parent": "",
+      "signature": "export class RendererTarget extends BehaviourTarget<MeshRendererBehaviour>",
+      "description": "Class that extends BehaviourTarget to manage settings specific to a renderer. It triggers shader recompilation when the fragment or vertex shader URIs are modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/renderer-inspector/renderer-target.ts#RendererTarget.set",
+      "label": "Method",
+      "name": "RendererTarget.set",
+      "parent": "RendererTarget",
+      "signature": "override set(at: string, value: number | boolean | string): void",
+      "description": "Updates the base behaviour target settings using super.set(at, value). If the setting key 'at' is 'shader.fragUri' or 'shader.vertexUri', it calls recompile() on the associated shader object.",
+      "params": {
+        "at": "The setting key being updated",
+        "value": "The new value for the setting"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BehaviourTarget.set",
+        "this.behaviour.shader.recompile"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

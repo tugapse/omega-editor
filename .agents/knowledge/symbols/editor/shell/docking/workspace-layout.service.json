@@ -1,0 +1,185 @@
+{
+  "source_path": "/editor/shell/docking/workspace-layout.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#PaneId",
+      "label": "Type",
+      "name": "PaneId",
+      "parent": "",
+      "signature": "export type PaneId = SizedZone | 'codeTree';",
+      "description": "A type alias representing identifiers for panes that can have a specific size, including predefined zones and the code editor's file tree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#DEFAULT_SIZES",
+      "label": "Constant",
+      "name": "DEFAULT_SIZES",
+      "parent": "",
+      "signature": "export const DEFAULT_SIZES: Record<PaneId, number> = { left: 250, right: 340, bottom: 240, split: 560, codeTree: 240 };",
+      "description": "A record defining the default pixel sizes for various workspace panes when the service initializes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#STORAGE_KEY",
+      "label": "Constant",
+      "name": "STORAGE_KEY",
+      "parent": "",
+      "signature": "const STORAGE_KEY = 'omg_workspace_layout';",
+      "description": "The key used in localStorage to store and retrieve the workspace layout configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#MIN_SIZE",
+      "label": "Constant",
+      "name": "MIN_SIZE",
+      "parent": "",
+      "signature": "const MIN_SIZE = 50;",
+      "description": "The minimum allowed size (in pixels) for any workspace pane zone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#WorkspaceLayoutService",
+      "label": "Class",
+      "name": "WorkspaceLayoutService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class WorkspaceLayoutService {",
+      "description": "Service that manages and persists the layout configuration, including the sizes of different workspace panes and the docking location of various window kinds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#WorkspaceLayoutService.constructor",
+      "label": "Constructor",
+      "name": "WorkspaceLayoutService.constructor",
+      "parent": "WorkspaceLayoutService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by immediately attempting to load the saved layout configuration from localStorage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WorkspaceLayoutService.load"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#WorkspaceLayoutService.sizes",
+      "label": "Property",
+      "name": "WorkspaceLayoutService.sizes",
+      "parent": "WorkspaceLayoutService",
+      "signature": "readonly sizes = this.current.asReadonly();",
+      "description": "Provides a read-only view of the current sizes of all workspace panes.",
+      "params": {},
+      "returns": "a read-only view of the current pane sizes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#WorkspaceLayoutService.resize",
+      "label": "Method",
+      "name": "WorkspaceLayoutService.resize",
+      "parent": "WorkspaceLayoutService",
+      "signature": "resize(zone: PaneId, size: number): void {",
+      "description": "Updates the size of a specified pane zone, ensuring the new size is at least MIN_SIZE. This change is not persisted until save() is called.",
+      "params": {
+        "zone": "The identifier of the pane zone to resize",
+        "size": "The desired new size in pixels"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal current size state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#WorkspaceLayoutService.placeOf",
+      "label": "Method",
+      "name": "WorkspaceLayoutService.placeOf",
+      "parent": "WorkspaceLayoutService",
+      "signature": "placeOf(kind: string): DockZone | null {",
+      "description": "Retrieves the last known docking zone for a given window kind. Returns null if no docking location is recorded for that kind.",
+      "params": {
+        "kind": "The string identifier of the window kind"
+      },
+      "returns": "the DockZone where the kind was last docked, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#WorkspaceLayoutService.setPlace",
+      "label": "Method",
+      "name": "WorkspaceLayoutService.setPlace",
+      "parent": "WorkspaceLayoutService",
+      "signature": "setPlace(kind: string, zone: DockZone | null): void {",
+      "description": "Records or clears the docking zone for a specific window kind. If a zone is provided, it is stored; otherwise, the entry is deleted. This action immediately triggers a save to localStorage.",
+      "params": {
+        "kind": "The string identifier of the window kind",
+        "zone": "The DockZone where the window kind was docked, or null to indicate floating"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal places state and triggers a synchronous save to localStorage",
+      "calls": [
+        "WorkspaceLayoutService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#WorkspaceLayoutService.save",
+      "label": "Method",
+      "name": "WorkspaceLayoutService.save",
+      "parent": "WorkspaceLayoutService",
+      "signature": "save(): void {",
+      "description": "Persists the current state of pane sizes and docking locations to localStorage using the defined STORAGE_KEY.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "writes the current state to localStorage",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/workspace-layout.service.ts#WorkspaceLayoutService.load",
+      "label": "Method",
+      "name": "WorkspaceLayoutService.load",
+      "parent": "WorkspaceLayoutService",
+      "signature": "private load(): void {",
+      "description": "Attempts to load and parse layout data from localStorage. If parsing fails or data is missing, it defaults to the values defined in DEFAULT_SIZES. It filters loaded places to ensure they are valid DockZone instances.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "reads from localStorage and mutates internal state (current and places)",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

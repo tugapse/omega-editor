@@ -7,14 +7,32 @@
       "name": "EditorMainMenu",
       "parent": "",
       "signature": "export class EditorMainMenu implements OnInit, OnDestroy {",
-      "description": "Component that assembles and manages the primary menu bar structure for the editor shell. It coordinates various specialized menus like File, Edit, and View, and activates/deactivates editor shortcuts upon lifecycle events.",
+      "description": "Component that assembles and displays the main menu bar of the editor, coordinating sub-menus and managing global shortcut services. It initializes shortcut services on startup and cleans them up on destruction.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Activates editor shortcuts in ngOnInit and deactivates them in ngOnDestroy.",
+      "side_effects": "activates editor and play shortcuts upon initialization; stops them upon destruction",
       "calls": [
         "EditorShortcutsService.start",
-        "EditorShortcutsService.stop"
+        "PlayShortcutsService.start",
+        "EditorShortcutsService.stop",
+        "PlayShortcutsService.stop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/editor-main-menu.ts#EditorMainMenu.menus",
+      "label": "Property",
+      "name": "EditorMainMenu.menus",
+      "parent": "EditorMainMenu",
+      "signature": "readonly menus: BarMenu[] =",
+      "description": "A read-only array containing all the top-level menu definitions for the editor, constructed by calling the static menu method for each category.",
+      "params": {},
+      "returns": "an array of BarMenu objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorMainMenu.menu"
       ],
       "docstring_drift": ""
     },
@@ -23,14 +41,15 @@
       "label": "Method",
       "name": "EditorMainMenu.ngOnInit",
       "parent": "EditorMainMenu",
-      "signature": "ngOnInit(): void",
-      "description": "Initializes the component by calling the start method on the injected EditorShortcutsService to activate editor shortcuts.",
+      "signature": "ngOnInit(): void {",
+      "description": "Executes upon component initialization. It starts both the editor and play shortcut services to activate global keyboard shortcuts.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Triggers the start of editor shortcuts.",
+      "side_effects": "starts the editor and play shortcut services",
       "calls": [
-        "EditorShortcutsService.start"
+        "EditorShortcutsService.start",
+        "PlayShortcutsService.start"
       ],
       "docstring_drift": ""
     },
@@ -39,14 +58,15 @@
       "label": "Method",
       "name": "EditorMainMenu.ngOnDestroy",
       "parent": "EditorMainMenu",
-      "signature": "ngOnDestroy(): void",
-      "description": "Cleans up the component by calling the stop method on the injected EditorShortcutsService to deactivate editor shortcuts when the component is destroyed.",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Executes when the component is destroyed. It stops both the editor and play shortcut services to ensure proper resource cleanup.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Triggers the stopping of editor shortcuts.",
+      "side_effects": "stops the editor and play shortcut services",
       "calls": [
-        "EditorShortcutsService.stop"
+        "EditorShortcutsService.stop",
+        "PlayShortcutsService.stop"
       ],
       "docstring_drift": ""
     },
@@ -55,14 +75,14 @@
       "label": "Method",
       "name": "EditorMainMenu.menu",
       "parent": "EditorMainMenu",
-      "signature": "private static menu(id: string, label: string, source: Pick<BarMenu, 'items'>): BarMenu",
-      "description": "Constructs a BarMenu object from provided parameters. It wraps the source menu's items method to ensure the menu structure is correctly formed for the menu bar.",
+      "signature": "private static menu(id: string, label: string, source: Pick<BarMenu, 'items'>): BarMenu {",
+      "description": "Constructs a BarMenu object for a given menu category. It wraps the provided menu source's items method into a function that is executed when the menu is rendered.",
       "params": {
-        "id": "A unique identifier for the menu",
+        "id": "The unique identifier for the menu",
         "label": "The translated display label for the menu",
-        "source": "An object containing the items method of the specific menu component"
+        "source": "An object containing the items method from the specific menu source"
       },
-      "returns": "A BarMenu object",
+      "returns": "a BarMenu object",
       "raises": [],
       "side_effects": "",
       "calls": [],

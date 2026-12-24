@@ -1,0 +1,115 @@
+{
+  "source_path": "/editor/inspectors/entity-settings/entity-settings.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-settings.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.inspectors.entity_settings');",
+      "description": "Holds the localized string translation object for the entity settings component, keyed by 'editor.inspectors.entity_settings'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-settings.ts#EntitySettings",
+      "label": "Class",
+      "name": "EntitySettings",
+      "parent": "",
+      "signature": "export class EntitySettings { ... }",
+      "description": "Component that displays editable settings for specific entity types like cameras, lights, or the scene within the editor inspector panel. It initializes itself by injecting the EditorService and setting up entity-specific sections.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-settings.ts#EntitySettings.tr",
+      "label": "Property",
+      "name": "EntitySettings.tr",
+      "parent": "EntitySettings",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the localized string translation object for the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-settings.ts#EntitySettings.editor",
+      "label": "Property",
+      "name": "EntitySettings.editor",
+      "parent": "EntitySettings",
+      "signature": "private readonly editor = inject(EditorService);",
+      "description": "A private read-only reference to the EditorService, obtained via dependency injection, which allows the component to interact with core editor functionalities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-settings.ts#EntitySettings.target",
+      "label": "Property",
+      "name": "EntitySettings.target",
+      "parent": "EntitySettings",
+      "signature": "protected target!: EntityTarget;",
+      "description": "A protected property that stores an instance of EntityTarget, which links the entity to the component and provides a callback for state changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-settings.ts#EntitySettings.sections",
+      "label": "Property",
+      "name": "EntitySettings.sections",
+      "parent": "EntitySettings",
+      "signature": "protected sections: readonly SettingSection[] = [];",
+      "description": "A protected read-only array that holds the generated SettingSection objects relevant to the currently inspected entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-settings.ts#EntitySettings.entity",
+      "label": "Method",
+      "name": "EntitySettings.entity",
+      "parent": "EntitySettings",
+      "signature": "set entity(entity: SceneEntity) { ... }",
+      "description": "Sets the entity that the component will display settings for. Upon setting, it creates an EntityTarget linking the entity and initializes the component's sections by calling EntitySections.of(entity).",
+      "params": {
+        "entity": "The SceneEntity whose settings are to be displayed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.target and this.sections",
+      "calls": [
+        "new EntityTarget",
+        "this.editor.requestCanvasResize",
+        "EntitySections.of"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

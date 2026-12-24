@@ -1,56 +1,60 @@
-# ProjectsPage (`src/app/components/home/projects-page/projects-page.ts`)
+# ProjectsPage (`app/components/home/projects-page/projects-page.ts`)
 
-This component serves as the central hub for viewing, managing, and interacting with a collection of projects, handling display logic, sorting, and context menus.
+This component serves as the central hub for viewing, managing, and interacting with a list of projects, handling features like sorting, searching, and context menu actions.
 
 ## Look here to
-- How to change the available sorting options for the project list (e.g., adding 'alphabetical').
-- Where to modify the context menu actions available for a specific project.
-- How to implement or change the logic for renaming a project, including validation.
-- Where to hook into the file import process via drag-and-drop or file input.
-- How to change the default behavior when a project is opened from the list.
+- How to change the available sorting options displayed on the projects page?
+- Where is the logic to handle renaming a project when the user presses F2?
+- How to trigger the opening of a project in the editor or code view from this page?
+- What controls the state when a user is dragging files onto the page for import?
+- How to implement custom logic for the context menu actions (e.g., adding a new action)?
 
 ## Not here
-- The actual API calls to fetch or update project data are handled by `HomeService` ([../home.service.md]).
-- The structure and definition of a project are defined in `ProjectResponse` ([../../../api/models/omega-api.models.md]).
-- The specific UI templates and styling are located in `./projects-page.html` and `./projects-page.scss`.
+- The definition of a `ProjectResponse` model: found in `../../../api/models/omega-api.models`.
+- The implementation details of project list rendering (e.g., grid vs list): found in `../project-list`.
+- The logic for project naming validation: found in `../project-names`.
 
 ## How it works
-### Initializing Component State
-1. The component constructor calls `this.home.loadTemplates()` to initialize necessary templates via `HomeService`.
+### Initialization Flow
+1. The component constructor calls `this.home.loadTemplates()` to initialize necessary templates via the injected `HomeService`.
 
-### Project Interaction Flow (Menu/Keyboard)
-1. A user interacts with a project (e.g., right-clicks or presses F2/Enter).
-2. `onMenuPick` or `onCardKey` is called, which checks if a project is currently being renamed (`this.renaming()`).
-3. If not renaming, `act(id, project)` is called, which executes the specific action (e.g., calling `this.home.openInEditor(project)` for 'editor' or `this.startRename(project)` for 'rename').
+### Project Interaction Flow (Menu Action)
+1. User triggers context menu via `openMenu(project, event)`, setting the `menu` signal with the project and coordinates.
+2. User selects an action via `onMenuPick(id)`, which calls `act(id, project)`.
+3. `act` uses a `switch` statement to delegate the action (e.g., 'editor', 'rename', 'archive') to the `HomeService` or sets the `dialog` state.
+
+### Project Interaction Flow (Keyboard Shortcut)
+1. User interacts with a project card, triggering `onCardKey(project, event)`.
+2. If 'Enter' is pressed, `this.home.openProjectPage(project)` is called.
+3. If 'F2' is pressed, `startRename(project)` is called, which sets the `renaming` signal and focuses the rename input field.
+4. If 'Delete' is pressed, `this.home.dialog.set({ kind: 'delete', project })` is called.
 
 ### Renaming Flow
-1. `startRename(project)` sets the `renaming` signal and populates `renameText` with the current project name.
-2. The component waits for user input and then `commitRename(project)` is called.
-3. `commitRename` validates the new name against `renameError()` (which uses `ProjectNames.projectError`) and, if valid, calls `this.home.update(project, { name })`.
-4. If successful, `renaming` is set to `null`.
+1. `startRename(project)` sets `renaming` to the project ID and initializes `renameText` with the current name.
+2. The user modifies the input, and `renameError` is computed based on `ProjectNames.projectError`.
+3. User commits via `commitRename(project)`: checks if `renaming` matches, validates the name against `renameError`, and if valid, calls `this.home.update(project, { name })`.
 
-### File Import Flow
-1. If a file input is used, `onImportPicked` extracts the file and calls `this.home.importZip(file)`.
-2. If drag-and-drop is used, `onDragEnter` sets `dropping` to true and increments `dragDepth`.
-3. `onDragOver` ensures `dropEffect` is 'copy'.
-4. `onDrop` calls `this.home.importZip(event.dataTransfer.files[0])` and resets the dropping state.
+### File Import Flow (Drag and Drop)
+1. Dragging starts: `onDragEnter` increments `dragDepth` and sets `dropping` to true.
+2. Dragging over: `onDragOver` ensures `dropEffect` is 'copy'.
+3. Dragging leaves: `onDragLeave` decrements `dragDepth` and sets `dropping` to false if depth reaches zero.
+4. Dropping: `onDrop` resets `dragDepth` and calls `this.home.importZip(event.dataTransfer.files[0])`.
 
 ## Changing it
-### Modifying Project Menu Actions
+### Modifying available menu actions
 1. Update the `menuItems(project: ProjectResponse)` method in `ProjectsPage`.
-2. Change the structure or add new entries to the returned `HomeMenuItem[]` array.
-3. If a new action is added, implement the corresponding logic within the `act(id: string, project: ProjectResponse)` switch statement, potentially calling new methods on `HomeService`.
+2. Ensure any new action ID maps correctly to a handler in the `act(id: string, project: ProjectResponse)` switch statement.
+3. If the action requires UI/dialog interaction, update the relevant dialog service calls within `act`.
 
-### Implementing a New Project Sort Option
-1. Modify the `this.sorts` array definition within `ProjectsPage` to include the new sort ID and label.
-2. Ensure the corresponding logic exists or is triggered within the view layer that consumes `this.sorts`.
-3. Update the localization keys in `tr()` calls if the label requires translation.
+### Changing renaming validation logic
+1. Modify the `ProjectNames.projectError` function within `../project-names`.
+2. If the validation logic changes, ensure `commitRename` correctly handles the resulting error state before calling `this.home.notify`.
 
 ## Contracts & pitfalls
-- The component relies on `HomeService` to manage all state changes (opening, updating, archiving) via methods like `openProjectPage` and `update`.
-- Renaming is blocked if `this.renaming()` is truthy, preventing concurrent renaming operations.
-- `commitRename` relies on `ProjectNames.projectError` to determine validity; any change to that validation logic must be mirrored here.
-- The drag-and-drop state relies on `dragDepth` being correctly managed across `onDragEnter`, `onDragOver`, and `onDragLeave` to prevent premature state changes.
+- The `renaming` signal must be null before any other project action (like `open` or `onCardKey`) can proceed, as checked in `open` and `onCardKey`.
+- `commitRename` relies on `this.home.update` succeeding; failure to handle the promise resolution correctly could leave the UI in a stale renaming state.
+- The drag/drop handlers rely on `event.dataTransfer?.types.includes('Files')` to correctly identify file drops.
+- `activity` calculation assumes `project.lastOpenedAt` and `project.updatedAt` are comparable date objects.
 
 ## Configuration
 No configuration.

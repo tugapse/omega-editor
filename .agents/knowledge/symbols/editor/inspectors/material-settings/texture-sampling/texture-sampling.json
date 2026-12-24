@@ -1,0 +1,79 @@
+{
+  "source_path": "/editor/inspectors/material-settings/texture-sampling/texture-sampling.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/material-settings/texture-sampling/texture-sampling.ts#SECTIONS",
+      "label": "Variable",
+      "name": "SECTIONS",
+      "parent": "",
+      "signature": "const SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Defines the structure of the UI fields available in the inspector for configuring texture filtering and wrapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-settings/texture-sampling/texture-sampling.ts#PLAIN",
+      "label": "Variable",
+      "name": "PLAIN",
+      "parent": "",
+      "signature": "const PLAIN: readonly string[] = [ ... ]",
+      "description": "Holds a list of texture URIs that are considered 'plain' (e.g., white, black, or missing), meaning they do not require texture sampling settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-settings/texture-sampling/texture-sampling.ts#TextureSampling",
+      "label": "Class",
+      "name": "TextureSampling",
+      "parent": "",
+      "signature": "export class TextureSampling { ... }",
+      "description": "Component responsible for providing UI controls within the editor inspector to configure how a texture is filtered and wrapped for sampling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-settings/texture-sampling/texture-sampling.ts#TextureSampling.texture",
+      "label": "Property",
+      "name": "TextureSampling.texture",
+      "parent": "TextureSampling",
+      "signature": "@Input({ required: true }) set texture(texture: Texture | null)",
+      "description": "Sets the texture object for the component. If the texture is null or its URI is in the PLAIN list, the internal target is set to null, otherwise, a TextureTarget is created.",
+      "params": {
+        "texture": "The texture object provided by the parent component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.target based on the input texture",
+      "calls": [
+        "TextureTarget"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-settings/texture-sampling/texture-sampling.ts#TextureSampling.toggle",
+      "label": "Method",
+      "name": "TextureSampling.toggle",
+      "parent": "TextureSampling",
+      "signature": "protected toggle(): void",
+      "description": "Updates the internal isOpen signal to flip the component's visibility state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isOpen signal",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

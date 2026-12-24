@@ -1,0 +1,666 @@
+{
+  "source_path": "/editor/shader-graph/canvas/graph-canvas.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#View",
+      "label": "Type",
+      "name": "View",
+      "parent": "",
+      "signature": "interface View { x: number; y: number; zoom: number; }",
+      "description": "Defines the view state of the canvas, consisting of an offset (x, y) and a zoom level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#Gesture",
+      "label": "Type",
+      "name": "Gesture",
+      "parent": "",
+      "signature": "type Gesture = | { kind: 'pan'; id: number; x: number; y: number; moved: boolean; button: number } | { kind: 'box'; id: number; x: number; y: number; add: boolean; moved: boolean } | { kind: 'move'; id: number; x: number; y: number; drag: string } | { kind: 'link'; id: number; from: PortRef };",
+      "description": "Represents the type of interaction currently being performed by the pointer on the canvas, such as panning, selection box drawing, node movement, or link creation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#MenuState",
+      "label": "Type",
+      "name": "MenuState",
+      "parent": "",
+      "signature": "interface MenuState { x: number; y: number; at: { x: number; y: number }; groupId: string | null; }",
+      "description": "Stores the state information for the context menu, including its screen position, the canvas point it corresponds to, and the ID of the group it was opened on.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas",
+      "label": "Class",
+      "name": "GraphCanvas",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-graph-canvas', imports: [GraphNodeView, GraphGroupView, NodePalette, CanvasMenu], templateUrl: './graph-canvas.html', styleUrls: ['./graph-canvas.scss'], changeDetection: ChangeDetectionStrategy.OnPush, host: { tabindex: '0', '(pointerdown)': 'onBackgroundDown($event)', '(pointermove)': 'onMove($event)', '(pointerup)': 'onUp($event)', '(pointercancel)': 'onUp($event)', '(wheel)': 'onWheel($event)', '(contextmenu)': 'onContextMenu($event)', '(keydown)': 'onKey($event)' }}) export class GraphCanvas {",
+      "description": "Manages the visual representation of the shader graph, handling user interactions like panning, zooming, node selection, linking ports, and displaying the context menu on the canvas area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state signals and interacts with the host DOM element for events and positioning.",
+      "calls": [
+        "ShaderGraphState.graph",
+        "ShaderGraphState.result",
+        "NodeRegistry.all",
+        "GraphNodeView",
+        "GraphGroupView",
+        "NodePalette",
+        "CanvasMenu"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.notice",
+      "label": "Property",
+      "name": "GraphCanvas.notice",
+      "parent": "GraphCanvas",
+      "signature": "readonly notice = output<string>();",
+      "description": "An output signal used to emit a short message, such as when a link connection is refused.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.view",
+      "label": "Property",
+      "name": "GraphCanvas.view",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly view = signal<View>({ x: 0, y: 0, zoom: 1 });",
+      "description": "Holds the current view state (translation and zoom) of the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.palette",
+      "label": "Property",
+      "name": "GraphCanvas.palette",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly palette = signal<{ x: number; y: number; at: { x: number; y: number } } | null>(null);",
+      "description": "Manages the state of the node palette, including its screen position and the corresponding canvas coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.loose",
+      "label": "Property",
+      "name": "GraphCanvas.loose",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly loose = signal<{ path: string; color: string } | null>(null);",
+      "description": "Tracks the temporary link being dragged, storing its path and color in canvas units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.menu",
+      "label": "Property",
+      "name": "GraphCanvas.menu",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly menu = signal<MenuState | null>(null);",
+      "description": "Holds the state of the currently open context menu, including its position and context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.renaming",
+      "label": "Property",
+      "name": "GraphCanvas.renaming",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly renaming = signal<string | null>(null);",
+      "description": "Indicates which group's title is currently being edited.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.marquee",
+      "label": "Property",
+      "name": "GraphCanvas.marquee",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly marquee = signal<{ x: number; y: number; width: number; height: number } | null>(null);",
+      "description": "Stores the bounding box of the selection marquee currently being drawn on the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.transform",
+      "label": "Property",
+      "name": "GraphCanvas.transform",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly transform = computed(() => { const v = this.view(); return `translate(${v.x}px, ${v.y}px) scale(${v.zoom})`; });",
+      "description": "Computes the CSS transform string necessary to apply the current view's translation and zoom to the canvas element.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.links",
+      "label": "Property",
+      "name": "GraphCanvas.links",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly links = computed(() => { const graph = this.state.graph(); const types = this.state.result().portTypes; return graph.links.flatMap((l) => { const a = portPosition(graph, l.from, 'out'), b = portPosition(graph, l.to, 'in'); if (!a || !b) return []; const type = types.get(`${l.from.node}:${l.from.port}`) ?? 'float'; return [{ id: l.id, path: linkPath(a, b), color: PORT_COLORS[type] }]; }); });",
+      "description": "Calculates and returns an array of all links present in the graph, determining their path coordinates and color based on the connected port types.",
+      "params": {},
+      "returns": "Array<{ id: string; path: string; color: string }>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphState.graph",
+        "ShaderGraphState.result",
+        "portPosition",
+        "linkPath"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.linkedInputs",
+      "label": "Property",
+      "name": "GraphCanvas.linkedInputs",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly linkedInputs = computed(() => { const map = new Map<string, Set<string>>(); for (const l of this.state.graph().links) { if (!map.has(l.to.node)) map.set(l.to.node, new Set()); map.get(l.to.node)!.add(l.to.port); } return map; });",
+      "description": "Generates a map where keys are node IDs and values are sets containing the IDs of all input ports on that node that currently have an incoming link.",
+      "params": {},
+      "returns": "Map<string, Set<string>>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphState.graph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.problems",
+      "label": "Property",
+      "name": "GraphCanvas.problems",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly problems = computed(() => { const map = new Map<string, string>(); for (const p of this.state.result().problems) if (p.nodeId && !map.has(p.nodeId)) map.set(p.nodeId, tr(`error.${p.code}`, p.args)); return map; });",
+      "description": "Computes a map of node IDs to human-readable error messages, translating error codes using the internationalization service.",
+      "params": {},
+      "returns": "Map<string, string>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphState.result",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.unavailable",
+      "label": "Property",
+      "name": "GraphCanvas.unavailable",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly unavailable = computed(() => { const own = this.state.subgraphType(); return new Set(NodeRegistry.all().filter((d) => { // A subgraph has Inputs and Outputs instead of the surface, and is no node of its own. if (own) return d.type === own || d.category === 'output'; return d.category === 'subgraph' || (d.single && this.state.graph().nodes.some((n) => n.type === d.type)); }).map((d) => d.type)); });",
+      "description": "Determines a set of node types that are unavailable for addition based on the current subgraph type or existing nodes in the graph.",
+      "params": {},
+      "returns": "Set<string>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphState.subgraphType",
+        "NodeRegistry.all",
+        "ShaderGraphState.graph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.noLinks",
+      "label": "Property",
+      "name": "GraphCanvas.noLinks",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly noLinks: ReadonlySet<string> = new Set();",
+      "description": "A read-only set intended to track node IDs that currently have no outgoing links.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.groups",
+      "label": "Property",
+      "name": "GraphCanvas.groups",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly groups = computed(() => { const graph = this.state.graph(); const selection = this.state.selection(); return (graph.groups ?? []).flatMap((group) => { const box = groupBox(graph, group); return box ? [{ group, box, selected: group.nodes.every((id) => selection.has(id))} ] : []; }); });",
+      "description": "Calculates and returns an array of group objects, each containing the group definition, its bounding box, and a boolean indicating if all its nodes are currently selected.",
+      "params": {},
+      "returns": "Array<{ group: any; box: any; selected: boolean }>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphState.graph",
+        "ShaderGraphState.selection",
+        "groupBox"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.menuItems",
+      "label": "Property",
+      "name": "GraphCanvas.menuItems",
+      "parent": "GraphCanvas",
+      "signature": "protected readonly menuItems = computed<MenuItem[]>(() => { const menu = this.menu(); if (!menu) return []; const items: MenuItem[] = [{ id: 'add', label: tr('menu.add_node'), icon: 'fa-plus', keys: tr('label.key_space') }]; if (menu.groupId) { items.push({ id: 'rename', label: tr('menu.rename_group'), icon: 'fa-pen' }); items.push({ id: 'ungroup', label: tr('menu.ungroup'), icon: 'fa-object-ungroup' }); } if (this.state.selection().size) { items.push({ id: 'group', label: tr('menu.group_selection'), icon: 'fa-object-group', keys: 'Ctrl+G' }); items.push({ id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone', keys: 'Ctrl+D' }); items.push({ id: 'delete', label: tr('menu.delete'), icon: 'fa-trash', keys: tr('label.key_delete') }); } return items; });",
+      "description": "Computes the list of available menu items based on the current state, such as whether a group is selected or if nodes are selected.",
+      "params": {},
+      "returns": "MenuItem[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphState.selection",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.frame",
+      "label": "Method",
+      "name": "GraphCanvas.frame",
+      "parent": "GraphCanvas",
+      "signature": "frame(): void",
+      "description": "Calculates the necessary zoom and offset to fit the entire graph bounds within the host element's dimensions, then sets the view state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `view` signal.",
+      "calls": [
+        "ShaderGraphState.graph",
+        "graphBounds",
+        "this.view.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.openPaletteAtCentre",
+      "label": "Method",
+      "name": "GraphCanvas.openPaletteAtCentre",
+      "parent": "GraphCanvas",
+      "signature": "openPaletteAtCentre(): void",
+      "description": "Opens the node palette centered within the host element's viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `palette` signal.",
+      "calls": [
+        "GraphCanvas.openPalette"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.toCanvas",
+      "label": "Method",
+      "name": "GraphCanvas.toCanvas",
+      "parent": "GraphCanvas",
+      "signature": "private toCanvas(clientX: number, clientY: number): { x: number; y: number }",
+      "description": "Converts screen coordinates (clientX, clientY) from the host element into corresponding canvas coordinates, taking into account the current view offset and zoom.",
+      "params": {
+        "clientX": "The screen X coordinate",
+        "clientY": "The screen Y coordinate"
+      },
+      "returns": "{ x: number; y: number}",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.openPalette",
+      "label": "Method",
+      "name": "GraphCanvas.openPalette",
+      "parent": "GraphCanvas",
+      "signature": "private openPalette(clientX: number, clientY: number): void",
+      "description": "Sets the palette state to display at the specified screen coordinates, calculating the corresponding canvas point.",
+      "params": {
+        "clientX": "The screen X coordinate for the palette",
+        "clientY": "The screen Y coordinate for the palette"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `palette` signal.",
+      "calls": [
+        "GraphCanvas.toCanvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.addFromPalette",
+      "label": "Method",
+      "name": "GraphCanvas.addFromPalette",
+      "parent": "GraphCanvas",
+      "signature": "protected addFromPalette(type: string): void",
+      "description": "Adds a new node of the specified type to the graph at the canvas coordinates stored in the palette state, then clears the palette and refocuses the host.",
+      "params": {
+        "type": "The type of node to add"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `palette` signal and focuses the host element.",
+      "calls": [
+        "ShaderGraphState.addNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.groupSelection",
+      "label": "Method",
+      "name": "GraphCanvas.groupSelection",
+      "parent": "GraphCanvas",
+      "signature": "groupSelection(): void",
+      "description": "Initiates the grouping process by asking the state service for a new group ID and setting the renaming state to that ID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `renaming` signal.",
+      "calls": [
+        "ShaderGraphState.groupSelected",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onMenuPick",
+      "label": "Method",
+      "name": "GraphCanvas.onMenuPick",
+      "parent": "GraphCanvas",
+      "signature": "protected onMenuPick(id: string): void",
+      "description": "Executes the action corresponding to the selected menu item ID, which might open the palette, rename a group, ungroup, or perform selection/deletion actions.",
+      "params": {
+        "id": "The ID of the menu item selected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `menu` signal and focuses the host element.",
+      "calls": [
+        "GraphCanvas.openPalette",
+        "ShaderGraphState.ungroup",
+        "ShaderGraphState.groupSelected",
+        "ShaderGraphState.duplicate",
+        "ShaderGraphState.removeSelected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.closeMenu",
+      "label": "Method",
+      "name": "GraphCanvas.closeMenu",
+      "parent": "GraphCanvas",
+      "signature": "protected closeMenu(): void",
+      "description": "Closes the context menu by setting the internal menu state to null and refocusing the host element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `menu` signal and focuses the host element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onGroupGrab",
+      "label": "Method",
+      "name": "GraphCanvas.onGroupGrab",
+      "parent": "GraphCanvas",
+      "signature": "protected onGroupGrab(groupId: string, event: PointerEvent): void",
+      "description": "Initiates a drag operation on a group, selecting all its nodes and setting the gesture to 'move' to allow dragging the group.",
+      "params": {
+        "groupId": "The ID of the group being grabbed",
+        "event": "The pointer event associated with the grab"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `loose` and `gesture` signals, and calls `this.capture(event)`.",
+      "calls": [
+        "ShaderGraphState.selectMany",
+        "this.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onRenamed",
+      "label": "Method",
+      "name": "GraphCanvas.onRenamed",
+      "parent": "GraphCanvas",
+      "signature": "protected onRenamed(groupId: string, title: string | null): void",
+      "description": "Handles the completion of a group renaming operation, updating the group title in the state if a new title is provided, and clearing the renaming state.",
+      "params": {
+        "groupId": "The ID of the group being renamed",
+        "title": "The new title for the group, or null if cancelled"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `renaming` signal and focuses the host element.",
+      "calls": [
+        "ShaderGraphState.renameGroup"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.closePopups",
+      "label": "Method",
+      "name": "GraphCanvas.closePopups",
+      "parent": "GraphCanvas",
+      "signature": "private closePopups(): void",
+      "description": "Closes any currently open UI overlays, specifically the palette and the context menu.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `palette` and `menu` signals.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.openMenu",
+      "label": "Method",
+      "name": "GraphCanvas.openMenu",
+      "parent": "GraphCanvas",
+      "signature": "private openMenu(clientX: number, clientY: number): void",
+      "description": "Determines the element under the given screen coordinates and opens the context menu at that location, potentially selecting the node or group found.",
+      "params": {
+        "clientX": "The screen X coordinate for the menu",
+        "clientY": "The screen Y coordinate for the menu"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `menu` signal.",
+      "calls": [
+        "GraphCanvas.toCanvas",
+        "ShaderGraphState.selection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.closePalette",
+      "label": "Method",
+      "name": "GraphCanvas.closePalette",
+      "parent": "GraphCanvas",
+      "signature": "protected closePalette(): void",
+      "description": "Closes the node palette by setting its state to null and refocusing the host element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `palette` signal and focuses the host element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onBackgroundDown",
+      "label": "Method",
+      "name": "GraphCanvas.onBackgroundDown",
+      "parent": "GraphCanvas",
+      "signature": "protected onBackgroundDown(event: PointerEvent): void",
+      "description": "Handles pointer down events on the canvas background, closing any open popups and setting the gesture to either 'box' (for selection) or 'pan' (for panning), provided the button pressed is not the right button.",
+      "params": {
+        "event": "The pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `gesture` and `loose` signals.",
+      "calls": [
+        "GraphCanvas.closePopups",
+        "this.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onFold",
+      "label": "Method",
+      "name": "GraphCanvas.onFold",
+      "parent": "GraphCanvas",
+      "signature": "protected onFold(nodeId: string): void",
+      "description": "Toggles the collapsed state of a specific node by calling the state service to update its 'collapsed' value based on the current state.",
+      "params": {
+        "nodeId": "The ID of the node to fold"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the graph state.",
+      "calls": [
+        "ShaderGraphState.setValue",
+        "previewCollapsed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onGrab",
+      "label": "Method",
+      "name": "GraphCanvas.onGrab",
+      "parent": "GraphCanvas",
+      "signature": "protected onGrab(nodeId: string, event: PointerEvent): void",
+      "description": "Initiates a move gesture on a specific node, selecting it (or toggling selection if modifiers are held), capturing the pointer, and setting the gesture to 'move'.",
+      "params": {
+        "nodeId": "The ID of the node to grab",
+        "event": "The pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `gesture` and `loose` signals, and calls `this.capture(event)`.",
+      "calls": [
+        "ShaderGraphState.selection",
+        "ShaderGraphState.select",
+        "this.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onPortPress",
+      "label": "Method",
+      "name": "GraphCanvas.onPortPress",
+      "parent": "GraphCanvas",
+      "signature": "protected onPortPress(press: PortPress): void",
+      "description": "Handles a port press event, setting up a link gesture. If the pressed port is an input, it first disconnects any existing link attached to it before setting the gesture to 'link' and updating the loose link preview.",
+      "params": {
+        "press": "The PortPress event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `gesture` and `loose` signals, and calls `this.capture(press.event)`.",
+      "calls": [
+        "ShaderGraphState.graph",
+        "ShaderGraphState.disconnect",
+        "this.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onMove",
+      "label": "Method",
+      "name": "GraphCanvas.onMove",
+      "parent": "GraphCanvas",
+      "signature": "protected onMove(event: PointerEvent): void",
+      "description": "Processes pointer movement based on the active gesture. If 'box', it updates the selection marquee; if 'pan', it updates the view translation; if 'move', it calls state to move selected nodes; if 'link', it updates the loose link preview.",
+      "params": {
+        "event": "The pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `marquee`, `view`, `loose`, and `gesture` signals.",
+      "calls": [
+        "boxBetween",
+        "this.view.update",
+        "ShaderGraphState.moveNodes",
+        "this.updateLoose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onUp",
+      "label": "Method",
+      "name": "GraphCanvas.onUp",
+      "parent": "GraphCanvas",
+      "signature": "protected onUp(event: PointerEvent): void",
+      "description": "Finalizes the current gesture. If 'box', it selects nodes within the drawn box; if 'pan' and no movement occurred, it opens the context menu; if 'link', it attempts to connect the source port to the target port found under the cursor, emitting a notice if refused.",
+      "params": {
+        "event": "The pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `loose` and `gesture` signals, and potentially calls state methods.",
+      "calls": [
+        "boxBetween",
+        "this.toCanvas",
+        "ShaderGraphState.selectNone",
+        "ShaderGraphState.selectMany",
+        "this.portAt",
+        "ShaderGraphState.connect",
+        "this.notice.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-canvas.ts#GraphCanvas.onWheel",
+      "label": "Method",
+      "name": "GraphCanvas.onWheel",
+      "parent": "GraphCanvas",
+      "signature": "protected onWheel(event: WheelEvent): void",
+      "description": "Handles mouse wheel events to zoom the canvas. It prevents default behavior and updates the view by scaling the zoom level while adjusting the translation to keep the mouse cursor fixed during the zoom operation.",
+      "params": {
+        "event": "The wheel event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `view` signal.",
+      "calls": [],
+      "docstring_drift": ""
+    }]}

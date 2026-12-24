@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "WindowDock",
+    "source_path": "/editor/shell/window-dock/window-dock.ts",
+    "doc_path": "/editor/shell/window-dock/window-dock.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component renders the minimized windows strip, providing a visual representation of windows collapsed beneath the main workspace. It relies on injecting WindowService to access the observable stream of all windows. It uses Angular signals to derive a computed list of only those windows marked as minimized, enabling users to restore them via interaction."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/window-dock/window-dock.ts",
+      "target": "/editor/shell/window/window.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window-dock/window-dock.ts",
+      "target": "/app/components/icon/icon.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window-dock/window-dock.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

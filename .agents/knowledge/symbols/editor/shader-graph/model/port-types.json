@@ -1,0 +1,144 @@
+{
+  "source_path": "/editor/shader-graph/model/port-types.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/model/port-types.ts#portSize",
+      "label": "Function",
+      "name": "portSize",
+      "parent": "",
+      "signature": "export function portSize(type: PortType): number",
+      "description": "Determines the component count (size) associated with a given PortType. It maps 'float' to 1, 'vec2' to 2, 'vec3' to 3, 'vec4' to 4, and 'texture' to 0.",
+      "params": {
+        "type": "The PortType to check"
+      },
+      "returns": "The number representing the component size of the port type",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/port-types.ts#typeOfSize",
+      "label": "Function",
+      "name": "typeOfSize",
+      "parent": "",
+      "signature": "export function typeOfSize(size: number): PortType",
+      "description": "Maps a numerical size (1 through 4) back to its corresponding PortType. It clamps the input size between 1 and 4 before performing the mapping.",
+      "params": {
+        "size": "The numerical size (1-4) to map back to a type"
+      },
+      "returns": "The PortType corresponding to the given size",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/port-types.ts#glslType",
+      "label": "Function",
+      "name": "glslType",
+      "parent": "",
+      "signature": "export function glslType(type: PortType): string",
+      "description": "Converts a PortType into its corresponding GLSL type string. It specifically maps 'texture' to 'sampler2D', returning the PortType string for all other types.",
+      "params": {
+        "type": "The PortType to convert"
+      },
+      "returns": "The GLSL type string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/port-types.ts#widest",
+      "label": "Function",
+      "name": "widest",
+      "parent": "",
+      "signature": "export function widest(types: readonly PortType[]): PortType",
+      "description": "Determines the widest encompassing PortType from a collection of input types. It finds the maximum size among all input types (ensuring a minimum size of 1) and then maps that size back to a PortType.",
+      "params": {
+        "types": "A read-only array of PortTypes"
+      },
+      "returns": "The PortType that encompasses all input types",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "portSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/port-types.ts#canConnect",
+      "label": "Function",
+      "name": "canConnect",
+      "parent": "",
+      "signature": "export function canConnect(from: PortType, to: PortType): boolean",
+      "description": "Checks if a connection between two ports is valid based on their types. It returns true if both ports are 'texture' or if neither port is 'texture'.",
+      "params": {
+        "from": "The PortType of the source port",
+        "to": "The PortType of the destination port"
+      },
+      "returns": "A boolean indicating connection compatibility",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/port-types.ts#castExpr",
+      "label": "Function",
+      "name": "castExpr",
+      "parent": "",
+      "signature": "export function castExpr(expr: string, from: PortType, to: PortType): string",
+      "description": "Converts a GLSL expression from one PortType to another by applying specific type casting rules. It returns the expression unchanged if the types are the same or if either type is 'texture'. It handles float-to-any, any-to-float, component slicing, and padding for size mismatches.",
+      "params": {
+        "expr": "The GLSL expression string",
+        "from": "The source PortType",
+        "to": "The target PortType"
+      },
+      "returns": "The GLSL expression string cast to the target type",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "portSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/port-types.ts#floatLiteral",
+      "label": "Function",
+      "name": "floatLiteral",
+      "parent": "",
+      "signature": "export function floatLiteral(n: number): string",
+      "description": "Generates a GLSL float literal string from a given number. If the number is not finite, it returns '0.0'; otherwise, it formats the number to ensure it includes a decimal point if one is absent.",
+      "params": {
+        "n": "The number to convert to a GLSL literal"
+      },
+      "returns": "A string representing the GLSL float literal",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/port-types.ts#literal",
+      "label": "Function",
+      "name": "literal",
+      "parent": "",
+      "signature": "export function literal(type: PortType, numbers: readonly number[]): string",
+      "description": "Generates a GLSL literal string for a specified PortType using an array of provided numbers. It determines the required size via portSize, maps each component to a GLSL float literal (defaulting missing numbers to 0), and returns either the single float literal or the type wrapped around comma-separated components.",
+      "params": {
+        "type": "The PortType for the literal",
+        "numbers": "A read-only array of numbers for the components"
+      },
+      "returns": "The GLSL literal string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "portSize",
+        "floatLiteral"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

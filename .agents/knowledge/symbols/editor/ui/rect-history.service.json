@@ -1,0 +1,91 @@
+{
+  "source_path": "/editor/ui/rect-history.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/ui/rect-history.service.ts#RectState",
+      "label": "Type",
+      "name": "RectState",
+      "parent": "",
+      "signature": "export type RectState = Pick<UiRect, 'anchorMin' | 'anchorMax' | 'pivot' | 'position' | 'size'>;",
+      "description": "Defines the specific properties of a UiRect that are tracked for history purposes, including anchor points, pivot, position, and size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/rect-history.service.ts#RectHistoryService",
+      "label": "Class",
+      "name": "RectHistoryService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class RectHistoryService {",
+      "description": "Service responsible for managing the undo/redo history specifically for the positional and dimensional state of UI rectangle entities within the editor scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/rect-history.service.ts#RectHistoryService.stateOf",
+      "label": "Method",
+      "name": "RectHistoryService.stateOf",
+      "parent": "RectHistoryService",
+      "signature": "static stateOf(rect: UiRect): RectState",
+      "description": "Creates a deep copy of the relevant positional and dimensional properties from a UiRect instance to create a snapshot for history tracking.",
+      "params": {
+        "rect": "The UiRect instance whose state is to be captured"
+      },
+      "returns": "A RectState object containing copies of the tracked properties",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/rect-history.service.ts#RectHistoryService.moved",
+      "label": "Method",
+      "name": "RectHistoryService.moved",
+      "parent": "RectHistoryService",
+      "signature": "moved(entity: SceneEntity, before: RectState): void",
+      "description": "Records a move action for a SceneEntity if its state has actually changed between the 'before' and current states. It calculates the current state, compares it to the previous state, and records the necessary undo/redo functions in the history service.",
+      "params": {
+        "entity": "The SceneEntity being tracked",
+        "before": "The RectState of the entity before the move"
+      },
+      "returns": "",
+      "raises": [
+        "Error when the entity is missing during undo/redo execution"
+      ],
+      "side_effects": "Mutates the global history state via SceneHistoryService.record",
+      "calls": [
+        "RectHistoryService.stateOf",
+        "this.editor.scene?.getEntitieByUuid"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/rect-history.service.ts#RectHistoryService.change",
+      "label": "Method",
+      "name": "RectHistoryService.change",
+      "parent": "RectHistoryService",
+      "signature": "change(entity: SceneEntity, edit: (rect: UiRect) => void): void",
+      "description": "Applies a modification to a rectangle entity by executing a provided callback function on it, and then records the resulting change as a history step using the moved method.",
+      "params": {
+        "entity": "The SceneEntity whose rectangle is to be modified",
+        "edit": "A callback function that takes the UiRect and performs the modification"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the entity's UiRect state via the 'edit' callback and records the change in history",
+      "calls": [
+        "RectHistoryService.stateOf",
+        "this.moved"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

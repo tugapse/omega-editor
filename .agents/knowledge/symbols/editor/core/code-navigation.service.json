@@ -1,0 +1,37 @@
+{
+  "source_path": "/editor/core/code-navigation.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/core/code-navigation.service.ts#CodeNavigation",
+      "label": "Class",
+      "name": "CodeNavigation",
+      "parent": "",
+      "signature": "class CodeNavigation {",
+      "description": "Service that manages navigation to the dedicated code editor view for the currently active project. It checks if the code editor window is already focused before initiating navigation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/core/code-navigation.service.ts#CodeNavigation.open",
+      "label": "Method",
+      "name": "CodeNavigation.open",
+      "parent": "CodeNavigation",
+      "signature": "open(): void",
+      "description": "Triggers navigation to the code editor for the active project. It first checks if a window of kind CODE_WINDOW_KIND is already focused; if so, it exits. If no active project is found, it also exits before navigating to the project's code view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.focusKind",
+        "EditorStateService.activeProject",
+        "Router.navigate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

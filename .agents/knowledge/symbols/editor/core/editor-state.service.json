@@ -20,7 +20,7 @@
       "label": "Class",
       "name": "EditorStateService",
       "parent": "",
-      "signature": "export class EditorStateService {",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EditorStateService {",
       "description": "Service that manages the global state of the editor application, tracking the active project, selected assets, opened files, and the current view state.",
       "params": {},
       "returns": "",
@@ -35,7 +35,7 @@
       "name": "EditorStateService.activeProject",
       "parent": "EditorStateService",
       "signature": "public activeProject = signal<IProject | null>(null);",
-      "description": "Holds the currently active project being edited. This state is set via setActiveProject.",
+      "description": "Holds the currently active project being edited, which can be null if no project is active.",
       "params": {},
       "returns": "IProject | null",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "EditorStateService.selectedAsset",
       "parent": "EditorStateService",
       "signature": "public selectedAsset = signal<IAsset | null>(null);",
-      "description": "Tracks the asset currently selected within the editor view. Its value is updated when assets are selected or removed.",
+      "description": "Tracks the asset that is currently selected within the editor view, or null if nothing is selected.",
       "params": {},
       "returns": "IAsset | null",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "EditorStateService.openedFiles",
       "parent": "EditorStateService",
       "signature": "public openedFiles = signal<IAsset[]>([]);",
-      "description": "Maintains a list of all assets (files or folders) currently open in the editor workspace. This list can be completely replaced or files can be added/removed.",
+      "description": "Maintains a list of all assets (files or folders) currently open within the editor workspace.",
       "params": {},
       "returns": "IAsset[]",
       "raises": [],
@@ -77,7 +77,7 @@
       "name": "EditorStateService.isDirty",
       "parent": "EditorStateService",
       "signature": "public isDirty = signal<boolean>(false);",
-      "description": "Indicates whether the current editor state contains any unsaved changes, which affects the UI state.",
+      "description": "Indicates whether the current editor state contains any unsaved changes.",
       "params": {},
       "returns": "boolean",
       "raises": [],
@@ -91,7 +91,7 @@
       "name": "EditorStateService.centralView",
       "parent": "EditorStateService",
       "signature": "public centralView = signal<CentralView>('canvas');",
-      "description": "Defines the primary view displayed in the central panel, which can be 'canvas', 'assets', 'code', or 'prop'.",
+      "description": "Defines the primary view shown in the central panel, which can be 'canvas', 'assets', 'code', or 'prop'.",
       "params": {},
       "returns": "CentralView",
       "raises": [],
@@ -104,24 +104,10 @@
       "label": "Property",
       "name": "EditorStateService.footerTab",
       "parent": "EditorStateService",
-      "signature": "public footerTab = signal<'console' | 'assets' | null>(null);",
-      "description": "Holds the state for the bottom panel tab, which defaults to null and requires external logic to set its value.",
+      "signature": "public footerTab = signal<'console' | 'assets' | 'animation' | null>(null);",
+      "description": "Stores the selected tab for the bottom panel, which is null until a choice is made by the panel.",
       "params": {},
-      "returns": "'console' | 'assets' | null",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/core/editor-state.service.ts#EditorStateService.requestedScript",
-      "label": "Property",
-      "name": "EditorStateService.requestedScript",
-      "parent": "EditorStateService",
-      "signature": "public requestedScript = signal<string | null>(null);",
-      "description": "Stores the path of a script that the code editor should open. This value is cleared by consuming code after the script has been opened.",
-      "params": {},
-      "returns": "string | null",
+      "returns": "'console' | 'assets' | 'animation' | null",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -133,7 +119,7 @@
       "name": "EditorStateService.scriptBuilds",
       "parent": "EditorStateService",
       "signature": "public scriptBuilds = signal(0);",
-      "description": "Keeps track of how many times scripts have been compiled outside of the code editor, triggering a scene reload upon change.",
+      "description": "Keeps count of how many times scripts have been compiled outside of the code editor; this count triggers a scene reload upon change.",
       "params": {},
       "returns": "number",
       "raises": [],
@@ -156,15 +142,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#openRelief",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.openRelief",
       "label": "Method",
       "name": "EditorStateService.openRelief",
       "parent": "EditorStateService",
       "signature": "public openRelief(id: string, path: string): void",
-      "description": "Shows the scene with a relief recipe by setting the requestedRelief state and forcing the central view to 'canvas'.",
+      "description": "Sets the requestedRelief signal to contain the provided ID and path, and simultaneously forces the centralView to 'canvas' to display the terrain inspector.",
       "params": {
-        "id": "The recipe's asset id.",
-        "path": "Its virtual path."
+        "id": "The asset ID of the relief recipe",
+        "path": "The virtual path of the relief recipe"
       },
       "returns": "",
       "raises": [],
@@ -173,12 +159,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#requestedProp",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.requestedProp",
       "label": "Property",
       "name": "EditorStateService.requestedProp",
       "parent": "EditorStateService",
       "signature": "public requestedProp = signal<{ id: string; path: string } | null>(null);",
-      "description": "Holds the details of a prop that has been requested to open in the Prop Creator.",
+      "description": "Holds the details of a prop that has been requested to open within the Prop Creator.",
       "params": {},
       "returns": "{ id: string; path: string } | null",
       "raises": [],
@@ -187,15 +173,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#openProp",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.openProp",
       "label": "Method",
       "name": "EditorStateService.openProp",
       "parent": "EditorStateService",
       "signature": "public openProp(id: string, path: string): void",
-      "description": "Shows the Prop Creator by setting the requestedProp state and forcing the central view to 'prop'.",
+      "description": "Sets the requestedProp signal to contain the provided ID and path, and simultaneously forces the centralView to 'prop' to display the Prop Creator.",
       "params": {
-        "id": "The prop's asset id.",
-        "path": "Its virtual path."
+        "id": "The asset ID of the prop",
+        "path": "The virtual path of the prop"
       },
       "returns": "",
       "raises": [],
@@ -204,30 +190,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#openScript",
-      "label": "Method",
-      "name": "EditorStateService.openScript",
-      "parent": "EditorStateService",
-      "signature": "public openScript(scriptPath: string): void",
-      "description": "Shows the code editor by setting the requestedScript state and forcing the central view to 'code'.",
-      "params": {
-        "scriptPath": "The path to the script file under the Scripts/ directory (e.g., \"player.ts\")."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/core/editor-state.service.ts#setCentralView",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.setCentralView",
       "label": "Method",
       "name": "EditorStateService.setCentralView",
       "parent": "EditorStateService",
       "signature": "public setCentralView(view: CentralView): void",
-      "description": "Updates the centralView signal to the specified view type, which can be 'canvas', 'assets', 'code', or 'prop'.",
+      "description": "Updates the centralView signal to the specified view, which must be one of the defined CentralView types.",
       "params": {
-        "view": "The view to set ('canvas', 'assets', or 'code')."
+        "view": "The view to set ('canvas', 'assets', or 'code')"
       },
       "returns": "",
       "raises": [],
@@ -236,14 +206,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#setActiveProject",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.setActiveProject",
       "label": "Method",
       "name": "EditorStateService.setActiveProject",
       "parent": "EditorStateService",
       "signature": "public setActiveProject(project: IProject | null): void",
-      "description": "Sets the currently active project state. Passing null clears the active project.",
+      "description": "Sets the activeProject signal to the provided project object, or clears it by passing null.",
       "params": {
-        "project": "The project object, or null to clear the active project."
+        "project": "The project object, or null to clear the active project"
       },
       "returns": "",
       "raises": [],
@@ -252,14 +222,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#setSelectedAsset",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.setSelectedAsset",
       "label": "Method",
       "name": "EditorStateService.setSelectedAsset",
       "parent": "EditorStateService",
       "signature": "public setSelectedAsset(asset: IAsset | null): void",
-      "description": "Sets the currently selected asset. Passing null deselects any asset.",
+      "description": "Sets the selectedAsset signal to the provided asset object, or deselects by passing null.",
       "params": {
-        "asset": "The asset object to select, or null to deselect."
+        "asset": "The asset object to select, or null to deselect"
       },
       "returns": "",
       "raises": [],
@@ -268,14 +238,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#setOpenedFiles",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.setOpenedFiles",
       "label": "Method",
       "name": "EditorStateService.setOpenedFiles",
       "parent": "EditorStateService",
       "signature": "public setOpenedFiles(files: IAsset[]): void",
-      "description": "Replaces the entire existing list of opened files with a new array of IAsset objects.",
+      "description": "Replaces the entire contents of the openedFiles signal with the provided array of IAsset objects.",
       "params": {
-        "files": "An array of IAsset objects representing the new set of opened files."
+        "files": "An array of IAsset objects representing the new set of opened files"
       },
       "returns": "",
       "raises": [],
@@ -284,14 +254,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#addOpenedFile",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.addOpenedFile",
       "label": "Method",
       "name": "EditorStateService.addOpenedFile",
       "parent": "EditorStateService",
       "signature": "public addOpenedFile(file: IAsset): void",
-      "description": "Adds a new asset to the list of opened files, but it explicitly ignores the addition if the provided asset's type is 'folder'.",
+      "description": "Appends the provided asset to the openedFiles list, but ignores the addition if the asset's type is 'folder'.",
       "params": {
-        "file": "The asset to add."
+        "file": "The asset to add"
       },
       "returns": "",
       "raises": [],
@@ -300,14 +270,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#removeOpenedFile",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.removeOpenedFile",
       "label": "Method",
       "name": "EditorStateService.removeOpenedFile",
       "parent": "EditorStateService",
       "signature": "public removeOpenedFile(file: IAsset): void",
-      "description": "Removes a specified asset from the opened files list. If the removed file was the currently selected asset, the selection is automatically updated to the first remaining file or null.",
+      "description": "Filters the specified file out of the openedFiles list; if the removed file was the currently selected asset, the selection is automatically updated to the first remaining opened file or null.",
       "params": {
-        "file": "The asset to remove."
+        "file": "The asset to remove"
       },
       "returns": "",
       "raises": [],
@@ -316,14 +286,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/core/editor-state.service.ts#setDirty",
+      "id": "src/editor/core/editor-state.service.ts#EditorStateService.setDirty",
       "label": "Method",
       "name": "EditorStateService.setDirty",
       "parent": "EditorStateService",
       "signature": "public setDirty(isDirty: boolean): void",
-      "description": "Updates the dirty state of the editor to reflect whether unsaved changes are present.",
+      "description": "Updates the isDirty signal to reflect whether the editor state has unsaved changes.",
       "params": {
-        "isDirty": "True if the state has unsaved changes, false otherwise."
+        "isDirty": "True if the state has unsaved changes, false otherwise"
       },
       "returns": "",
       "raises": [],

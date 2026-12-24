@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "PlayShortcutsService",
+    "source_path": "/editor/shell/shortcuts-window/play-shortcuts.service.ts",
+    "doc_path": "/editor/shell/shortcuts-window/play-shortcuts.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing global keyboard shortcuts (Ctrl+P and Ctrl+O) to control the editor scene's playback state. It attaches a global 'keydown' listener to the document, ensuring shortcuts are only active when the editor is visible and in the canvas view. It orchestrates scene pausing, playing, and stopping via the EditorService and EditorHostService."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/shortcuts-window/play-shortcuts.service.ts",
+      "target": "/editor/core/editor-host.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/shortcuts-window/play-shortcuts.service.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/shortcuts-window/play-shortcuts.service.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

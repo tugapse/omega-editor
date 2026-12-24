@@ -1,0 +1,145 @@
+{
+  "source_path": "/runtime/new-scene-settings.ts",
+  "symbols": [
+    {
+      "id": "src/runtime/new-scene-settings.ts#Camera2DSettings",
+      "label": "Interface",
+      "name": "Camera2DSettings",
+      "parent": "",
+      "signature": "export interface Camera2DSettings {",
+      "description": "Defines the structure for the camera settings used when initializing a new 2D scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/new-scene-settings.ts#Scene3DSettings",
+      "label": "Interface",
+      "name": "Scene3DSettings",
+      "parent": "",
+      "signature": "export interface Scene3DSettings {",
+      "description": "Defines the structure for the settings used when initializing a new 3D scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/new-scene-settings.ts#CAMERA_2D_SIZE_LIMITS",
+      "label": "Constant",
+      "name": "CAMERA_2D_SIZE_LIMITS",
+      "parent": "",
+      "signature": "export const CAMERA_2D_SIZE_LIMITS: SettingLimits = [0.01, 10000];",
+      "description": "Holds the minimum and maximum allowed values for the 2D scene size setting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/new-scene-settings.ts#SCENE_3D_LIMITS",
+      "label": "Constant",
+      "name": "SCENE_3D_LIMITS",
+      "parent": "",
+      "signature": "export const SCENE_3D_LIMITS = {",
+      "description": "Defines the acceptable ranges for numeric settings in a 3D scene, such as fieldOfView and farPlane.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/new-scene-settings.ts#NewSceneSettings",
+      "label": "Class",
+      "name": "NewSceneSettings",
+      "parent": "",
+      "signature": "export class NewSceneSettings {",
+      "description": "Provides static methods to retrieve default and validated starting configurations for new 2D and 3D scenes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/new-scene-settings.ts#NewSceneSettings.camera2D",
+      "label": "Method",
+      "name": "NewSceneSettings.camera2D",
+      "parent": "NewSceneSettings",
+      "signature": "static camera2D(): Camera2DSettings {",
+      "description": "Returns the hardcoded default configuration object for a new 2D scene, including a default size and background color.",
+      "params": {},
+      "returns": "Camera2DSettings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/new-scene-settings.ts#NewSceneSettings.scene3D",
+      "label": "Method",
+      "name": "NewSceneSettings.scene3D",
+      "parent": "NewSceneSettings",
+      "signature": "static scene3D(): Scene3DSettings {",
+      "description": "Returns the hardcoded default configuration object for a new 3D scene, setting initial states for sky, sun, and camera properties.",
+      "params": {},
+      "returns": "Scene3DSettings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/new-scene-settings.ts#NewSceneSettings.readCamera2D",
+      "label": "Method",
+      "name": "NewSceneSettings.readCamera2D",
+      "parent": "NewSceneSettings",
+      "signature": "static readCamera2D(data: unknown): Camera2DSettings {",
+      "description": "Processes raw input data to create a validated 2D scene settings object. It first converts the input data using SettingValues.record and then applies defaults and limits to size and background.",
+      "params": {
+        "data": "The raw input data object."
+      },
+      "returns": "Camera2DSettings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingValues.record",
+        "NewSceneSettings.camera2D",
+        "SettingValues.number",
+        "SettingValues.triple"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/runtime/new-scene-settings.ts#NewSceneSettings.readScene3D",
+      "label": "Method",
+      "name": "NewSceneSettings.readScene3D",
+      "parent": "NewSceneSettings",
+      "signature": "static readScene3D(data: unknown): Scene3DSettings {",
+      "description": "Processes raw input data to create a validated 3D scene settings object. It converts the input data using SettingValues.record and then applies defaults and limits to various boolean and numeric settings.",
+      "params": {
+        "data": "The raw input data object."
+      },
+      "returns": "Scene3DSettings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingValues.record",
+        "NewSceneSettings.scene3D",
+        "SettingValues.flag",
+        "SettingValues.number"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

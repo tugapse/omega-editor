@@ -1,0 +1,215 @@
+{
+  "source_path": "/editor/animation/model/clip-history.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#LIMIT",
+      "label": "Constant",
+      "name": "LIMIT",
+      "parent": "",
+      "signature": "const LIMIT = 100;",
+      "description": "Defines the maximum number of historical clips that are stored in the 'past' history array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#TOGETHER",
+      "label": "Constant",
+      "name": "TOGETHER",
+      "parent": "",
+      "signature": "const TOGETHER = 700;",
+      "description": "Sets the time threshold in milliseconds; changes occurring closer than this value are grouped into a single historical step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory",
+      "label": "Class",
+      "name": "ClipHistory",
+      "parent": "",
+      "signature": "export class ClipHistory {",
+      "description": "Manages the history of animation clips, enabling undo and redo operations based on user interactions. It maintains separate stacks for past and future states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.past",
+      "label": "Property",
+      "name": "ClipHistory.past",
+      "parent": "ClipHistory",
+      "signature": "private readonly past = signal<AnimationClipData[]>([]);",
+      "description": "Stores the sequence of previously visited animation clips that can be undone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.future",
+      "label": "Property",
+      "name": "ClipHistory.future",
+      "parent": "ClipHistory",
+      "signature": "private readonly future = signal<AnimationClipData[]>([]);",
+      "description": "Stores the sequence of animation clips that have been undone and can be redone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.last",
+      "label": "Property",
+      "name": "ClipHistory.last",
+      "parent": "ClipHistory",
+      "signature": "private last: { gesture: string; at: number } | null = null;",
+      "description": "Tracks the most recent gesture and the time it occurred, used for determining if subsequent gestures should be grouped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.clip",
+      "label": "Property",
+      "name": "ClipHistory.clip",
+      "parent": "ClipHistory",
+      "signature": "readonly clip = signal<AnimationClipData | null>(null);",
+      "description": "Holds the currently active animation clip.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.canUndo",
+      "label": "Property",
+      "name": "ClipHistory.canUndo",
+      "parent": "ClipHistory",
+      "signature": "readonly canUndo = computed(() => this.past().length > 0);",
+      "description": "Computes whether an undo operation is possible by checking if the 'past' history contains any clips.",
+      "params": {},
+      "returns": "a boolean indicating if undo is possible",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.canRedo",
+      "label": "Property",
+      "name": "ClipHistory.canRedo",
+      "parent": "ClipHistory",
+      "signature": "readonly canRedo = computed(() => this.future().length > 0);",
+      "description": "Computes whether a redo operation is possible by checking if the 'future' history contains any clips.",
+      "params": {},
+      "returns": "a boolean indicating if redo is possible",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.open",
+      "label": "Method",
+      "name": "ClipHistory.open",
+      "parent": "ClipHistory",
+      "signature": "open(clip: AnimationClipData | null): void",
+      "description": "Resets the entire history sequence, setting the current clip to the provided clip and clearing both past and future history stacks.",
+      "params": {
+        "clip": "The initial clip to set as the current state, or null to clear history."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "resets internal state (past, future, last, clip)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.change",
+      "label": "Method",
+      "name": "ClipHistory.change",
+      "parent": "ClipHistory",
+      "signature": "change(next: AnimationClipData, gesture = '', within = TOGETHER, now = performance.now()): boolean",
+      "description": "Records a transition to a new clip, managing history based on gesture continuity. If the new clip is different and the gesture continues within the time threshold, it groups the change; otherwise, it pushes the current clip to the past history and clears the future history.",
+      "params": {
+        "next": "The new AnimationClipData to transition to",
+        "gesture": "The name of the gesture; if provided, checks for continuity with the last gesture.",
+        "within": "The maximum time difference (ms) for consecutive gestures to be grouped (defaults to TOGETHER).",
+        "now": "The current time, typically obtained via performance.now() (defaults to performance.now())."
+      },
+      "returns": "true if the clip was successfully changed/recorded, false if the new clip is identical to the current one.",
+      "raises": [],
+      "side_effects": "mutates internal state (past, future, last, clip); reads performance.now() if not provided",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.undo",
+      "label": "Method",
+      "name": "ClipHistory.undo",
+      "parent": "ClipHistory",
+      "signature": "undo(): boolean",
+      "description": "Attempts to revert the current clip state to the previous state recorded in the 'past' history by calling the internal step function.",
+      "params": {},
+      "returns": "true if an undo step was successfully performed, false otherwise.",
+      "raises": [],
+      "side_effects": "mutates internal state (past, future, clip)",
+      "calls": [
+        "ClipHistory.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.redo",
+      "label": "Method",
+      "name": "ClipHistory.redo",
+      "parent": "ClipHistory",
+      "signature": "redo(): boolean",
+      "description": "Attempts to advance the current clip state to the next state recorded in the 'future' history by calling the internal step function.",
+      "params": {},
+      "returns": "true if a redo step was successfully performed, false otherwise.",
+      "raises": [],
+      "side_effects": "mutates internal state (past, future, clip)",
+      "calls": [
+        "ClipHistory.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/model/clip-history.ts#ClipHistory.step",
+      "label": "Method",
+      "name": "ClipHistory.step",
+      "parent": "ClipHistory",
+      "signature": "private step(from: typeof this.past, to: typeof this.past): boolean",
+      "description": "Executes the core logic for moving between history states (undo or redo). It checks if a current clip and a target clip exist in the 'from' signal. If valid, it moves the last element from 'from' to 'to', updates the current clip, and clears the gesture tracking.",
+      "params": {
+        "from": "The history signal from which to draw the next state (past for undo, future for redo).",
+        "to": "The history signal where the moved state will be placed (future for undo, past for redo)."
+      },
+      "returns": "true if a state transition occurred, false if the required state (current or next) was missing.",
+      "raises": [],
+      "side_effects": "mutates internal state (past, future, clip, last)",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "source_path": "/editor/inspectors/sprite-animator-inspector/frame-list.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/sprite-animator-inspector/frame-list.ts#FrameList",
+      "label": "Class",
+      "name": "FrameList",
+      "parent": "",
+      "signature": "export class FrameList {",
+      "description": "Utility class that provides static methods for parsing and formatting lists of animation frame numbers represented as comma-separated text strings. It supports both single numbers and ranges, ensuring the resulting list does not exceed a predefined maximum size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sprite-animator-inspector/frame-list.ts#FrameList.MAX",
+      "label": "Constant",
+      "name": "MAX",
+      "parent": "FrameList",
+      "signature": "static readonly MAX = 1024;",
+      "description": "Defines the maximum number of frames allowed in a parsed list to prevent excessively large frame sets from invalid input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sprite-animator-inspector/frame-list.ts#FrameList.parse",
+      "label": "Method",
+      "name": "FrameList.parse",
+      "parent": "FrameList",
+      "signature": "static parse(text: string): number[] | null",
+      "description": "Parses a string containing frame numbers and ranges (e.g., \"0-3, 6, 4\") into an array of frame numbers. It splits the text by commas, semicolons, or whitespace, validates each segment against a number or range pattern, and iterates to build the list, returning null if any segment is invalid or if the resulting list exceeds MAX.",
+      "params": {
+        "text": "The input string containing frame numbers and ranges."
+      },
+      "returns": "An array of frame numbers (number[]) if parsing is successful and the limit is not exceeded, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sprite-animator-inspector/frame-list.ts#FrameList.format",
+      "label": "Method",
+      "name": "FrameList.format",
+      "parent": "FrameList",
+      "signature": "static format(frames: readonly number[]): string",
+      "description": "Converts a sorted array of frame numbers into a compact, human-readable string format. It detects continuous sequences of three or more frames and represents them as ranges (e.g., \"0-3\"), otherwise, it lists individual frame numbers separated by \", \".",
+      "params": {
+        "frames": "A read-only array of frame numbers, which must be sorted for correct range detection."
+      },
+      "returns": "A string representation of the frame list, using ranges where applicable.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": "The documentation states it assumes the input array is sorted, which is necessary for the range detection logic to function correctly."
+    }
+  ]
+}

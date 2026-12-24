@@ -1,53 +1,60 @@
 # ScriptWindow (`src/code-editor/script-window/script-window.ts`)
 
-This component manages the display, editing, saving, and compilation lifecycle of a single script file within a dedicated editor window.
+This component manages the UI and lifecycle for displaying a single script file within a dedicated editor window, handling loading, editing, saving, and compilation checks.
 
 ## Look here to
-- How to open or bring the `ScriptWindow` to the front using `WindowService`.
-- Where to hook into the editor's content change detection to mark the script as dirty.
-- The sequence of operations required when calling `save()` to ensure type checking and build compilation.
-- How to properly clean up Monaco editor instances and model retainers on component destruction.
+- How to programmatically open or bring a specific script window to the front using `ScriptWindow.open`.
+- What triggers the saving and compilation process when the script content changes.
+- How to check if the window can be closed safely, considering unsaved changes.
+- Where to find the logic for loading all necessary script files and typings for IntelliSense.
+- How to handle the cleanup of Monaco editor instances and retained models upon component destruction.
 
 ## Not here
-- The definition of project structure or script paths: defined in `../script-paths` (`SCRIPTS_DIR`).
-- The core logic for saving script content to disk: handled by `AssetCodeService` (`AssetCodeService`).
-- The logic for running the full project build: handled by `ScriptBuildService` (`ScriptBuildService`).
-- The mechanism for opening windows: handled by `WindowService` (`editor/shell/window/window.service.md`).
+- The definition of the project structure or script paths: defined in `../script-paths` (SCRIPTS_DIR).
+- The core window management logic: handled by `WindowService` ([editor/shell/window/window.service.md]).
+- The specific implementation of Monaco editor interactions: handled by `MonacoService` ([../monaco.service.md]).
+- The logic for saving script content to disk: handled by `AssetCodeService` ([../asset-code.service.md]).
 
 ## How it works
-### Opening the Script Window
-1. `ScriptWindow.open` is called, which uses `WindowService.openOnceWhere` to either open a new window or bring an existing one to the front, passing `projectId` and `path` as inputs.
-2. Upon initialization, `ngAfterViewInit` calls `monaco.loadDependencies()`, which triggers the `load()` method.
-3. `load()` fetches all scripts and typings using `code.readScripts` and `code.engineTypings()`.
-4. It updates Monaco's IntelliSense definitions using the fetched typings.
-5. It finds the specific script instance matching the input `path` and retains all script models using `monaco.retainModel`.
-6. It creates the editor instance using `monaco.createScriptEditor`, passing a callback that executes `this.save()` on content change.
-7. The model is set, and `onDidChangeContent` is subscribed to set `this.dirty` to true.
-8. The status is set to 'ready'.
+### Initialization Flow
+1. `ngAfterViewInit` calls `this.monaco.loadDependencies()`, which eventually triggers `this.load()`.
+2. `load()` fetches all scripts and typings using `this.code.readScripts()` and `this.code.engineTypings()`.
+3. It updates Monaco's IntelliSense definitions with the fetched typings.
+4. It finds the specific script instance matching `this.path` and retains all scripts in Monaco's model system (`this.held`).
+5. It creates the editor instance using `this.monaco.createScriptEditor`, passing a callback to `this.save()` for content changes.
+6. It sets up the content change listener (`model.onDidChangeContent`) to set `this.dirty` to true.
+7. The status is set to 'ready'.
 
-### Saving and Compiling
-1. `save()` is called (either manually or via editor change). It checks if the script is loaded and not already saving.
-2. The current text content from the editor model is retrieved.
-3. `code.saveScript` is called to persist the text. If this fails, an error status is shown.
-4. If saving succeeds, `this.dirty` is set to false.
-5. `monaco.typeErrors` is called using `this.held` paths to check for type errors. If errors exist, an error status is shown.
-6. `builds.build(this.projectId)` is called. If a build problem exists, an error status is shown.
-7. If all checks pass, the status is set to 'saved'.
+### Saving and Compiling Flow
+1. `save()` is called (e.g., on editor change or manual trigger).
+2. It checks if the script exists and if the status is not 'saving'.
+3. The current editor text is retrieved.
+4. `this.code.saveScript()` is called to persist the content.
+5. If saving succeeds, it checks for type errors using `this.monaco.typeErrors(this.held)`. If errors exist, it shows an error status.
+6. If no type errors, it runs the build process via `this.builds.build(this.projectId)`. If a build problem exists, it shows an error status.
+7. If both succeed, the status is set to 'saved' and `this.dirty` is set to false.
+
+### Cleanup Flow
+1. `ngOnDestroy` sets `this.closed = true`.
+2. The content change listener (`this.changes`) is disposed.
+3. If `this.dirty()` is true, the editor model is reverted to the last saved content (`this.script.content`).
+4. The editor instance is disposed via `this.monaco.disposeScriptEditor(this.editor)`.
+5. All retained models are released via `this.monaco.releaseModel(path)` for every path in `this.held`.
 
 ## Changing it
 ### Modifying the Save/Compile Trigger
-1. Change the callback passed to `monaco.createScriptEditor` in `load()` to trigger a different action instead of `this.save()`.
-2. Update the logic inside `save()` if the new trigger requires different input data (e.g., if it needs to check a specific state signal instead of just `this.script`).
+1. Change the callback passed to `this.monaco.createScriptEditor` in `load()` to call a different method instead of `this.save()`.
+2. If changing the trigger, ensure any necessary state updates (like setting `this.dirty`) are handled correctly in the new callback logic.
 
-### Changing Window Opening Behavior
-1. Modify the predicate function within `ScriptWindow.open` to change the criteria for determining if a window already exists.
-2. Adjust the `title` generation logic in `ScriptWindow.open` if the display name needs to change based on `path`.
+### Altering Window Opening Behavior
+1. Modify the static `ScriptWindow.open` method to change how the title or footer is derived from `path`.
+2. If changing the logic, ensure the `windows.openOnceWhere` predicate logic remains compatible with the new inputs.
 
 ## Contracts & pitfalls
 - The component relies on `projectId` and `path` inputs being present (`required: true`).
-- The `load()` method assumes that `code.readScripts` will return an array containing an object whose `path` matches `this.path`.
-- When `ngOnDestroy` runs, if `this.dirty()` is true, the editor model is forcefully reset to `this.script.content` to prevent data loss from being discarded silently.
-- The editor relies on `monaco.createScriptEditor` to correctly wire up the `onDidChangeContent` listener to set `this.dirty`.
+- The `canClose()` method relies on `this.dirty()` being accurate; if content changes are not correctly registered as dirty, closing might be permitted prematurely.
+- Upon destruction (`ngOnDestroy`), unsaved changes are explicitly dropped by reverting the model to `this.script.content`.
+- The `load()` method assumes that `this.code.readScripts()` and `this.code.engineTypings()` will return arrays/values that can be processed sequentially or in parallel.
 
 ## Configuration
 No configuration.

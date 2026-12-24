@@ -3,26 +3,31 @@
     "name": "TopBar",
     "source_path": "/editor/shell/top-bar/top-bar.ts",
     "doc_path": "/editor/shell/top-bar/top-bar.json",
-    "type": "controller"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary toolbar interface for the editor, providing global controls for scene management and view configuration. It manages playback controls (play, pause, stop) by delegating requests to the EditorService and allows users to switch the central view to the code editor panel via EditorStateService. It is responsible for rendering the top bar UI and handling fullscreen toggling events."
+    "semantic_summary": "The TopBar component serves as the primary toolbar interface for the editor, managing high-level controls such as scene playback (play, pause, stop) and navigation to the code editor. It relies on injected services like EditorService and CodeNavigation to execute core editor logic. It consumes the current Scene object as an input and manages UI state via inputs like isEditorPaused and fullscreen."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/top-bar/top-bar.ts",
       "target": "/editor/core/editor.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/shell/top-bar/top-bar.ts",
-      "target": "/editor/core/editor-state.service.json",
-      "relation": "imports"
+      "target": "/editor/core/code-navigation.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/shell/top-bar/top-bar.ts",
       "target": "/editor/core/editor-exit.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/top-bar/top-bar.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/shell/top-bar/top-bar.ts",
@@ -31,7 +36,7 @@
     },
     {
       "source": "/editor/shell/top-bar/top-bar.ts",
-      "target": "/editor/viewport/toolbar/viewport-toolbar.json",
+      "target": "/editor/viewport/toolbar/view-mode-tabs/view-mode-tabs.json",
       "relation": "imports"
     },
     {

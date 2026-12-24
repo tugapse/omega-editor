@@ -1,0 +1,90 @@
+{
+  "source_path": "/editor/inspectors/tilemap-inspector/tilemap-target.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-target.ts#GRID_KEYS",
+      "label": "Constant",
+      "name": "GRID_KEYS",
+      "parent": "",
+      "signature": "const GRID_KEYS: Record<string, 'width' | 'height'> = { gridWidth: 'width', gridHeight: 'height' };",
+      "description": "A constant map that associates specific string keys ('gridWidth', 'gridHeight') with their corresponding dimension type ('width' or 'height') used internally by the target.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-target.ts#TilemapTarget",
+      "label": "Class",
+      "name": "TilemapTarget",
+      "parent": "",
+      "signature": "export class TilemapTarget extends BehaviourTarget<TilemapBehaviour> {",
+      "description": "Service that extends BehaviourTarget to manage and expose the grid dimensions (width and height) of a TilemapBehaviour within an inspector interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-target.ts#TilemapTarget.has",
+      "label": "Method",
+      "name": "TilemapTarget.has",
+      "parent": "TilemapTarget",
+      "signature": "override has(at: string): boolean {",
+      "description": "Checks if a given property key 'at' is one of the defined grid keys or if the base BehaviourTarget possesses that property.",
+      "params": {
+        "at": "The property key to check"
+      },
+      "returns": "true if the property exists in the grid keys or in the base target, otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BehaviourTarget.has"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-target.ts#TilemapTarget.get",
+      "label": "Method",
+      "name": "TilemapTarget.get",
+      "parent": "TilemapTarget",
+      "signature": "override get(at: string): unknown {",
+      "description": "Retrieves the dimension value for a given key 'at'. If 'at' corresponds to a grid dimension key, it returns the value from the behaviour's grid; otherwise, it delegates the retrieval to the base BehaviourTarget.",
+      "params": {
+        "at": "The property key whose value is requested"
+      },
+      "returns": "the corresponding dimension value or the value returned by the base target",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BehaviourTarget.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-target.ts#TilemapTarget.set",
+      "label": "Method",
+      "name": "TilemapTarget.set",
+      "parent": "TilemapTarget",
+      "signature": "override set(at: string, value: number | boolean | string): void {",
+      "description": "Sets a property value 'at'. If 'at' is a grid key, it sanitizes the value to be between 1 and 512, resizes the grid, refreshes the behaviour, and applies the change. If 'at' is not a grid key, it calls the base set method and conditionally refreshes the behaviour if the key is 'tileSize', 'columns', or 'rows'.",
+      "params": {
+        "at": "The property key to set",
+        "value": "The new value to assign to the property"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the behaviour's grid state, triggers behaviour refresh and application",
+      "calls": [
+        "BehaviourTarget.set",
+        "TilemapBehaviour.refresh",
+        "TilemapBehaviour.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

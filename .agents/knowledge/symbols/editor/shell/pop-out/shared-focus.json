@@ -1,0 +1,67 @@
+{
+  "source_path": "/editor/shell/pop-out/shared-focus.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/pop-out/shared-focus.ts#SharedFocus",
+      "label": "Class",
+      "name": "SharedFocus",
+      "parent": "",
+      "signature": "export class SharedFocus {",
+      "description": "Class that overrides the document's activeElement property to ensure focus events and shortcuts are correctly reported across multiple browser windows associated with the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/shared-focus.ts#SharedFocus.pages",
+      "label": "Variable",
+      "name": "pages",
+      "parent": "SharedFocus",
+      "signature": "private static readonly pages = new Set<Window>();",
+      "description": "A private static Set that stores all the Window objects for which focus tracking is currently active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/shared-focus.ts#SharedFocus.with",
+      "label": "Method",
+      "name": "SharedFocus.with",
+      "parent": "SharedFocus",
+      "signature": "static with(page: Window): () => void",
+      "description": "Starts tracking focus for a given Window object. It first ensures shared focus is installed globally; then, it adds the page to the tracked set and returns a cleanup function that removes the page and restores native behavior if no pages remain.",
+      "params": {
+        "page": "The Window object for which focus tracking should begin"
+      },
+      "returns": "A function that, when called, stops tracking focus for the specified page.",
+      "raises": [],
+      "side_effects": "Mutates SharedFocus.pages by adding the page; may call SharedFocus.install() if pages is empty; the returned function mutates SharedFocus.pages and potentially deletes document.activeElement.",
+      "calls": [
+        "SharedFocus.install"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/shared-focus.ts#SharedFocus.install",
+      "label": "Method",
+      "name": "SharedFocus.install",
+      "parent": "SharedFocus",
+      "signature": "private static install(): void",
+      "description": "Installs the shared focus mechanism by overriding the document's activeElement property. It retrieves the original getter for activeElement and defines a new getter that checks the tracked pages for focus before falling back to the original implementation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Overrides document.activeElement using Object.defineProperty.",
+      "calls": [
+        "Object.getOwnPropertyDescriptor"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

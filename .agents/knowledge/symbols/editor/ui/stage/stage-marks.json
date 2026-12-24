@@ -1,0 +1,77 @@
+{
+  "source_path": "/editor/ui/stage/stage-marks.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/ui/stage/stage-marks.ts#StageMarks",
+      "label": "Type",
+      "name": "StageMarks",
+      "parent": "",
+      "signature": "export interface StageMarks {",
+      "description": "Structure that holds all visual marks drawn over the interface during editing, including screen boundaries, outlines for selected/hovered entities, resize handles, anchors, and guide lines.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/ui/stage/stage-marks.ts#StageMarksBuilder",
+      "label": "Class",
+      "name": "StageMarksBuilder",
+      "parent": "",
+      "signature": "export class StageMarksBuilder {",
+      "description": "Class responsible for calculating and constructing the StageMarks object based on viewport, selected, and hovered entities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/ui/stage/stage-marks.ts#StageMarksBuilder.build",
+      "label": "Method",
+      "name": "StageMarksBuilder.build",
+      "parent": "StageMarksBuilder",
+      "signature": "static build(view: UiViewport, canvases: readonly UiCanvas[], selected: SceneEntity | null, hovered: UiNode | null, guides: SnapLines | null): StageMarks",
+      "description": "Calculates the visual marks for the editing stage. It first initializes the marks with screen dimensions, then attempts to find canvases for selected and hovered entities. It calculates outlines for both, determines resize handle positions if the node content doesn't fit its bounds, finds corner anchors if the node is not in layout mode, and finally incorporates provided guide lines.",
+      "params": {
+        "view": "The current viewport dimensions and zoom level.",
+        "canvases": "A read-only array of available UI canvases.",
+        "selected": "The entity currently selected by the user.",
+        "hovered": "The entity currently being hovered over.",
+        "guides": "Optional snap lines data."
+      },
+      "returns": "The fully constructed StageMarks object.",
+      "raises": [],
+      "side_effects": "reads the state of UiNode properties (like inLayout, width, height) and performs matrix calculations.",
+      "calls": [
+        "StageMarksBuilder.outline",
+        "Affine.multiply",
+        "Affine.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/ui/stage/stage-marks.ts#StageMarksBuilder.outline",
+      "label": "Method",
+      "name": "StageMarksBuilder.outline",
+      "parent": "StageMarksBuilder",
+      "signature": "private static outline(node: UiNode, onScreen: AffineMatrix): string",
+      "description": "Calculates the screen space polygon outline for a given UiNode. It computes the combined transformation matrix by multiplying the onScreen matrix and the node's matrix, then maps over the node's four local corners, applies the transformation, formats the coordinates to one decimal place, and returns them as a space-separated string.",
+      "params": {
+        "node": "The UiNode to be outlined.",
+        "onScreen": "The transformation matrix representing the screen's view."
+      },
+      "returns": "A string representing the polygon outline coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Affine.multiply",
+        "Affine.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

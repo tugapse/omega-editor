@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ProjectSettingsStore",
+    "source_path": "/editor/project/project-settings-store.ts",
+    "doc_path": "/editor/project/project-settings-store.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service class manages the persistence layer for project settings, abstracting file operations through an injected AssetService. It handles reading settings by finding assets associated with a project ID and parsing the content, or returns defaults if no file exists. It writes settings by serializing the data and uploading it to the asset system using a specified path."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/project-settings-store.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-store.ts",
+      "target": "/runtime/project-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-store.ts",
+      "target": "/editor/project/project-settings-store.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,64 +1,63 @@
 # SceneQualityEditor (`src/editor/quality/scene-quality-editor.ts`)
 
-This file manages the reading, writing, and matching of quality settings between a scene's runtime state and predefined quality presets, affecting pipeline and terrain components.
+This file provides static methods to read, write, and manipulate quality settings for a scene, allowing synchronization between predefined quality presets, the scene's current state, and component-level overrides.
 
 ## Look here to
-- How do I determine which `RenderQuality` preset matches the current state of a `SceneQuality` object?
-- Where can I find the logic to apply a specific `RenderQuality` preset to a `Scene`?
-- How do I extract all `TerrainBehaviour`, `TerrainGrassBehaviour`, and `TerrainVegetationBehaviour` instances from a `Scene`?
-- What is the flow for updating a single quality setting (like `lodBias`) across the scene's components?
-- How are preview overrides applied, specifically when scaling existing values?
+- How to determine which `RenderQuality` preset matches the current state of a `SceneQuality` object.
+- How to extract all `TerrainBehaviour`, `TerrainGrassBehaviour`, and `TerrainVegetationBehaviour` components from a `Scene`.
+- How to apply a predefined `RenderQuality` preset directly to a `Scene`.
+- How to calculate the aggregated quality settings (`SceneQuality`) from a `Scene` object.
+- How to apply preview overrides (`QualityOverrides`) to modify the scene's current settings.
 
 ## Not here
-- The definition of `RenderQuality` presets: defined in `omega-game-engine`.
-- The structure of `SceneQuality` or `QualityValue`: defined in `./quality-model` and `./quality-value`.
-- The core scene application logic: handled by `Scene.applyQuality(q)` in `omega-game-engine`.
+- The definition of `RenderQuality` presets: defined in `QUALITY_PRESETS`.
+- The specific structure of terrain behaviours: defined in `TerrainParts` interface and related engine types.
+- The logic for applying quality to a scene: handled by `scene.applyQuality(q)` on the `Scene` object.
 
 ## How it works
-### Determining matching preset
-1. Iterate through all IDs in `QUALITIES`.
-2. For each ID, check every key in the scene's quality object (`s`).
-3. For each key, retrieve the expected value using `SceneQualityEditor.presetValue(id, k)`.
-4. If the expected value is undefined, or the scene value is undefined, or `QualityValue.same(s[k], want)` is true, continue checking other keys.
-5. If all keys pass the check (`ok` is true), return the ID.
-6. If the loop finishes without a match, return `null`.
+### Reading Scene Quality
+1. Call `SceneQualityEditor.terrainParts(scene)` to iterate through scene objects and extract all `TerrainBehaviour`, `TerrainGrassBehaviour`, and `TerrainVegetationBehaviour` components into a `TerrainParts` structure.
+2. Call `SceneQualityEditor.read(scene)`:
+    a. Start with the base settings from `scene.renderPipeline.settings` using `s.pipelineQuality()`.
+    b. Use `SceneQualityEditor.common()` on arrays derived from the extracted `TerrainParts` (e.g., `terrains.map((t) => t.lodBias)`) to aggregate values like `lodBias`, `triplanar`, etc.
+    c. Combine these aggregated values with direct values from the scene (e.g., `s.targetFrameRate.value`) to construct and return the `SceneQuality` object.
 
-### Reading scene quality
-1. Get pipeline settings from `scene.renderPipeline.settings`.
-2. Extract terrain, grass, and tree behaviours using `SceneQualityEditor.terrainParts(scene)`.
-3. Aggregate common values for `lodBias`, `triplanar`, `grassRadius`, `grassDensity`, `treeDensity`, and `treeShadows` using `SceneQualityEditor.common`.
-4. Construct and return the `SceneQuality` object using the pipeline settings and aggregated values.
+### Matching Preset to Scene State
+1. Call `SceneQualityEditor.matching(s)`:
+    a. Iterate over all IDs in `QUALITIES`.
+    b. For each ID, check every key in the input `SceneQuality` object (`s`).
+    c. For a key to match, the preset value (`SceneQualityEditor.presetValue(id, k)`) must either be undefined, or the input scene value (`s[k]`) must match the preset value using `QualityValue.same()`.
+    d. If all keys match, return the ID; otherwise, continue iteration.
 
-### Writing a specific quality value
-1. Extract terrain, grass, and tree behaviours using `SceneQualityEditor.terrainParts(scene)`.
-2. Based on the `SceneQualityKey`, execute a switch:
-    - If the key relates to pipeline settings (e.g., `renderScale`), update the corresponding property on `scene.renderPipeline.settings`.
-    - If the key relates to terrain/grass/tree properties (e.g., `lodBias`), iterate over the respective components (`terrains`, `grass`, `trees`) and set the property, calling `t.applyLod()` if applicable.
+### Writing/Modifying Scene Quality
+1. Call `SceneQualityEditor.write(scene, key, value)`:
+    a. Determine if the input `value` is a number or boolean.
+    b. Use a `switch` statement on `key` to decide the modification target:
+        i. If the key relates to pipeline settings (e.g., `'renderScale'`), modify `scene.renderPipeline.settings`.
+        ii. If the key relates to component properties (e.g., `'lodBias'`), iterate over the results of `SceneQualityEditor.terrainParts(scene)` and apply the value to each relevant component (e.g., `t.lodBias = n; t.applyLod();`).
 
-### Applying preview overrides
-1. Extract terrain, grass, and tree behaviours using `SceneQualityEditor.terrainParts(scene)`.
-2. Apply overrides to pipeline settings (e.g., `renderScale` is scaled using `QualityValue.round(s.renderScale.value * o.renderScale)`).
-3. Iterate over terrains, applying scaling/replacement for `terrainLodBias` and `triplanar`.
-4. Iterate over grass components, applying scaling for `grassRadius` and `grassDensity`.
-5. Iterate over tree components, applying scaling/replacement for `treeDensity` and `treeShadows`.
+### Applying Preview Overrides
+1. Call `SceneQualityEditor.copyPreview(scene, o)`:
+    a. Extract `TerrainParts` from the `scene`.
+    b. Apply overrides from `o` to `scene.renderPipeline.settings`, using clamping logic for values like `renderScale` and `shadowDistance`.
+    c. Iterate over `terrains`, `grass`, and `trees` from `TerrainParts`, applying corresponding overrides from `o` (e.g., `t.lodBias = QualityValue.round(t.lodBias * o.terrainLodBias)`).
 
 ## Changing it
-### Modifying how a specific quality key is written to a component
-1. Locate the `switch` statement within `SceneQualityEditor.write`.
-2. Add a new `case` for the desired `SceneQualityKey`.
-3. Implement the logic to update the specific component (e.g., looping over `terrains` and setting a new property).
-4. Ensure the necessary component types (`TerrainBehaviour`, etc.) are imported and available.
+### Adjusting how a specific quality setting is aggregated
+1. Locate the `SceneQualityEditor.read(scene)` method.
+2. Identify the line where the target quality key (e.g., `lodBias`) is calculated using `SceneQualityEditor.common()`.
+3. Modify the mapping function passed to `terrains.map(...)` to extract the desired value from the terrain behaviour component.
 
-### Changing the logic for matching a preset
-1. Modify the `SceneQualityEditor.matching` method.
-2. Adjust the condition inside the `every` check to change how a match is validated (e.g., changing the comparison logic or adding new checks).
-3. Verify that `SceneQualityEditor.presetValue` correctly returns the expected values for the new logic.
+### Changing how a specific quality setting is written to components
+1. Locate the `SceneQualityEditor.write(scene, key, value)` method.
+2. Find the `case` corresponding to the desired `SceneQualityKey`.
+3. Modify the loop logic within that case to target different components or apply different transformations to the input `value`.
 
 ## Contracts & pitfalls
-- `SceneQualityEditor.common` returns `'mixed'` if any values in the input list differ, which must be handled by consumers expecting a single value.
-- `SceneQualityEditor.write` assumes that if a key requires component modification (e.g., `lodBias`), the corresponding components (`terrains`, `grass`, `trees`) exist in the scene structure.
-- When applying preview overrides, scaling operations (e.g., `t.lodBias * o.terrainLodBias`) are performed before clamping/rounding, which must be respected.
-- `SceneQualityEditor.presetValue` relies on `QUALITY_PRESETS` structure; accessing keys outside of the explicit `switch` statement relies on casting `p.pipeline` as `Record<string, number | boolean>`.
+- The `SceneQualityEditor.common` method returns `'mixed'` if any values in the input list differ, which must be handled by calling code if a specific value is expected.
+- When using `SceneQualityEditor.write`, applying a value to terrain components (e.g., `'lodBias'`) requires calling `t.applyLod()` immediately after setting the property to ensure the change takes effect in the engine.
+- `SceneQualityEditor.presetValue` relies on the structure of `QUALITY_PRESETS` and the specific keys defined within it; modifying presets requires updating this switch statement.
+- The `copyPreview` method uses specific clamping logic (e.g., `[0.25, 2]` for `renderScale`) which must be respected when designing overrides.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "node-description",
+    "source_path": "/editor/shader-graph/nodes/node-description.ts",
+    "doc_path": "/editor/shader-graph/nodes/node-description.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides functions for generating localized display names and descriptions for shader graph nodes and their associated ports. It handles the logic of prioritizing user-provided labels or descriptions over catalog translations. Key functions include transforming node catalog keys (e.g., 'node.x' to 'info.x') and retrieving localized names and descriptions via an external translation service."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/nodes/node-description.ts",
+      "target": "/editor/shader-graph/nodes/node-definition.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/nodes/node-description.ts",
+      "target": "/editor/shader-graph/nodes/node-description.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "../shader-graph.i18n"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "source_path": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#NumberKey",
+      "label": "Type",
+      "name": "NumberKey",
+      "parent": "",
+      "signature": "type NumberKey = { [K in keyof ViewportCameraSettings]: ViewportCameraSettings[K] extends number ? K : never }[keyof ViewportCameraSettings];",
+      "description": "A type utility that extracts keys from ViewportCameraSettings which correspond to numeric values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#NumberField",
+      "label": "Interface",
+      "name": "NumberField",
+      "parent": "",
+      "signature": "interface NumberField { key: NumberKey; label: string; hint: string; min: number; max: number; step: number; unit?: string; }",
+      "description": "Describes a numeric configuration field, typically used for sliders and input boxes, defining its key, display properties, and numeric constraints.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection",
+      "label": "Class",
+      "name": "ViewportCameraSection",
+      "parent": "",
+      "signature": "export class ViewportCameraSection {",
+      "description": "Component that manages the user interface and logic for configuring the editor's viewport camera settings, including lens properties, movement speeds, and input button mappings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.tr",
+      "label": "Property",
+      "name": "ViewportCameraSection.tr",
+      "parent": "ViewportCameraSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation utility scoped for editor settings window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.lensFields",
+      "label": "Property",
+      "name": "ViewportCameraSection.lensFields",
+      "parent": "ViewportCameraSection",
+      "signature": "readonly lensFields: NumberField[] = [ ... ]",
+      "description": "An array defining fields related to lens properties for the viewport camera, mapping keys to UI constraints like min, max, and step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.moveFields",
+      "label": "Property",
+      "name": "ViewportCameraSection.moveFields",
+      "parent": "ViewportCameraSection",
+      "signature": "readonly moveFields: NumberField[] = [ ... ]",
+      "description": "An array defining fields related to movement and rotation controls for the viewport camera, mapping keys to UI constraints.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.buttons",
+      "label": "Property",
+      "name": "ViewportCameraSection.buttons",
+      "parent": "ViewportCameraSection",
+      "signature": "readonly buttons = [ ... ]",
+      "description": "An array defining the available mouse buttons for configuration, mapping button values to display labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.constructor",
+      "label": "Constructor",
+      "name": "ViewportCameraSection.constructor",
+      "parent": "ViewportCameraSection",
+      "signature": "constructor(private settingsService: EditorSettingsService) {}",
+      "description": "Initializes the component by injecting the EditorSettingsService to gain access to the current settings state.",
+      "params": {
+        "settingsService": "Service for managing editor settings."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorSettingsService.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.camera",
+      "label": "Property",
+      "name": "ViewportCameraSection.camera",
+      "parent": "ViewportCameraSection",
+      "signature": "get camera(): ViewportCameraSettings {",
+      "description": "Retrieves the current ViewportCameraSettings object by accessing the 'viewportCamera' subset within the settings service's settings.",
+      "params": {},
+      "returns": "the current ViewportCameraSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.value",
+      "label": "Method",
+      "name": "ViewportCameraSection.value",
+      "parent": "ViewportCameraSection",
+      "signature": "value(field: NumberField): number",
+      "description": "Reads the current value for a specified numeric field by accessing the 'key' property of the provided NumberField within the component's camera state.",
+      "params": {
+        "field": "The NumberField definition."
+      },
+      "returns": "the current value of the field (a number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.setNumber",
+      "label": "Method",
+      "name": "ViewportCameraSection.setNumber",
+      "parent": "ViewportCameraSection",
+      "signature": "setNumber(field: NumberField, e: Event): void",
+      "description": "Updates the value of a numeric field based on user input from an event. It first checks if the input value is a finite number; if so, it clamps the value between the field's min and max constraints, updates the camera state, and then calls settingsService.apply().",
+      "params": {
+        "field": "The NumberField definition being updated.",
+        "e": "The DOM event from the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the component's camera state and triggers a global settings update via settingsService.apply()",
+      "calls": [
+        "EditorSettingsService.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.setButton",
+      "label": "Method",
+      "name": "ViewportCameraSection.setButton",
+      "parent": "ViewportCameraSection",
+      "signature": "setButton(key: 'lookButton' | 'panButton', e: Event): void",
+      "description": "Updates the assigned button for either look or pan controls based on the event value. It enforces a mutual exclusivity contract: if the other control's current value matches the new value, the other control is forced to adopt the new value before the primary control is updated and settingsService.apply() is called.",
+      "params": {
+        "key": "The key identifying which control is being updated ('lookButton' or 'panButton').",
+        "e": "The DOM event from the select element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the component's camera state and triggers a global settings update via settingsService.apply()",
+      "calls": [
+        "EditorSettingsService.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/viewport-camera-section/viewport-camera-section.ts#ViewportCameraSection.resetCamera",
+      "label": "Method",
+      "name": "ViewportCameraSection.resetCamera",
+      "parent": "ViewportCameraSection",
+      "signature": "resetCamera(): void",
+      "description": "Resets all viewport camera settings by overwriting the current camera state object with the values defined in DEFAULT_VIEWPORT_CAMERA, and then applies these changes globally via settingsService.apply().",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the component's camera state to match DEFAULT_VIEWPORT_CAMERA and triggers a global settings update via settingsService.apply()",
+      "calls": [
+        "EditorSettingsService.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

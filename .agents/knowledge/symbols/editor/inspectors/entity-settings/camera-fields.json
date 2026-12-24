@@ -1,0 +1,73 @@
+{
+  "source_path": "/editor/inspectors/entity-settings/camera-fields.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/entity-settings/camera-fields.ts#perspective",
+      "label": "Function",
+      "name": "perspective",
+      "parent": "",
+      "signature": "const perspective = (camera: SettingsTarget) => camera.get('cameraType') === CameraType.PERSPECTIVE;",
+      "description": "Determines if the camera is set to perspective projection by checking the camera's 'cameraType' against CameraType.PERSPECTIVE.",
+      "params": {
+        "camera": "The target settings object used to query camera properties"
+      },
+      "returns": "boolean indicating if the camera is perspective",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingsTarget.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/camera-fields.ts#orthographic",
+      "label": "Function",
+      "name": "orthographic",
+      "parent": "",
+      "signature": "const orthographic = (camera: SettingsTarget) => !perspective(camera);",
+      "description": "Determines if the camera is set to orthographic projection by negating the result of the perspective check.",
+      "params": {
+        "camera": "The target settings object used to query camera properties"
+      },
+      "returns": "boolean indicating if the camera is orthographic",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "perspective"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/camera-fields.ts#toTexture",
+      "label": "Function",
+      "name": "toTexture",
+      "parent": "",
+      "signature": "const toTexture = (camera: SettingsTarget) => !!camera.get('targetTexture');",
+      "description": "Checks if the camera is configured to target a texture by verifying that 'targetTexture' property exists and is truthy on the settings target.",
+      "params": {
+        "camera": "The target settings object used to query camera properties"
+      },
+      "returns": "boolean indicating if the camera targets a texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingsTarget.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/camera-fields.ts#CAMERA_SECTIONS",
+      "label": "Constant",
+      "name": "CAMERA_SECTIONS",
+      "parent": "",
+      "signature": "export const CAMERA_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Defines the structure and layout of UI sections for camera settings. It contains an array of SettingSection objects that dictate which fields are displayed and under what conditions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

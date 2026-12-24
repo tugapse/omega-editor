@@ -1,0 +1,76 @@
+{
+  "source_path": "/editor/inspectors/animator-clips/animator-preview.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/animator-clips/animator-preview.ts#AnimatorPreview",
+      "label": "Class",
+      "name": "AnimatorPreview",
+      "parent": "",
+      "signature": "export class AnimatorPreview {",
+      "description": "Utility class providing static methods to control and preview animation clips on an Animator instance within the editor environment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-preview.ts#AnimatorPreview.playDefault",
+      "label": "Method",
+      "name": "AnimatorPreview.playDefault",
+      "parent": "AnimatorPreview",
+      "signature": "static playDefault(animator: Animator): void",
+      "description": "Plays the default animation clip if one is available and valid; otherwise, it attempts to play the first clip in the animator's clip list. It determines the clip name by first checking animator.defaultClip and verifying its existence via animator.getClip().",
+      "params": {
+        "animator": "The Animator instance whose clip should be played"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls animator.play(name) which changes the animator's state",
+      "calls": [
+        "Animator.getClip",
+        "Animator.play"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-preview.ts#AnimatorPreview.play",
+      "label": "Method",
+      "name": "AnimatorPreview.play",
+      "parent": "AnimatorPreview",
+      "signature": "static play(animator: Animator, name: string): void",
+      "description": "Forces the animator to play a specific clip while in editor mode. It first verifies that the specified clip exists using animator.getClip(name); if it exists, it sets animator.playInEditor to true before calling animator.play(name).",
+      "params": {
+        "animator": "The Animator instance to modify",
+        "name": "The name of the clip to play"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates animator.playInEditor and calls animator.play(name)",
+      "calls": [
+        "Animator.getClip",
+        "Animator.play"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-preview.ts#AnimatorPreview.keepPlaying",
+      "label": "Method",
+      "name": "AnimatorPreview.keepPlaying",
+      "parent": "AnimatorPreview",
+      "signature": "static keepPlaying(animator: Animator): void",
+      "description": "Checks if the animator's current clip is null; if it is, it resumes playback by calling AnimatorPreview.playDefault(animator). This is intended for recovery after clip reloading.",
+      "params": {
+        "animator": "The Animator instance to check and potentially resume playback for"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls AnimatorPreview.playDefault(animator) if animator.currentClip is null",
+      "calls": [
+        "AnimatorPreview.playDefault"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

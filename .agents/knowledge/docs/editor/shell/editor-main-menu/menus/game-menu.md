@@ -1,38 +1,41 @@
-# GameMenu (`src/editor/shell/editor-main-menu/menus/game-menu.ts`)
+# GameMenu (`editor/shell/editor-main-menu/menus/game-menu.ts`)
 
-This class is responsible for generating the list of interactive menu items available in the game control section of the editor interface.
+This class is responsible for defining the menu items available in the game-related section of the editor's main menu.
 
 ## Look here to
-- How do I modify the logic for enabling/disabling the 'play' menu item?
-- Where is the logic to toggle the game mute state defined for the menu?
-- How can I change the actions triggered by the 'build' menu item?
-- What determines if the 'pause' or 'stop' buttons are active?
+- determine which menu items are available in the game menu
+- check the current state (playing, paused) to enable/disable menu actions
+- find the logic for triggering scene play, pause, or stop
+- see how the build game action is initiated
 
 ## Not here
-- The structure of the `MenuNode` object: defined in [editor/shell/context-menu/context-menu.model.md](/editor/shell/context-menu/context-menu.model.md).
-- The underlying scene object itself: managed by [editor/core/editor.service.md](/editor/core/editor.service.md).
-- The host state (playing/paused): retrieved from [editor/core/editor-host.service.md](/editor/core/editor-host.service.md).
+- The structure of a menu item: defined in [editor/shell/context-menu/context-menu.model.md](/editor/shell/context-menu/context-menu.model.md).
+- The implementation details of scene control: handled by [editor/core/editor.service.md](/editor/core/editor.service.md).
+- The service responsible for launching builds: [../game-build-launcher.ts](/editor/shell/editor-main-menu/menus/game-build-launcher.md).
 
 ## How it works
-### Generating the menu items
+### Generating Menu Items
 1. The `items()` method is called to generate the menu structure.
-2. It retrieves the current host state (`playing`, `isPaused`) from `this.host.host`.
+2. It reads the current host state (`playing`, `isPaused`) from `this.host.host`.
 3. It retrieves the current scene from `this.editor.scene`.
-4. It constructs an array of `MenuNode` objects, where each node's `run` function executes a specific command on the `EditorService` or calls `this.builds.open()`.
-5. Menu item enablement/disabling is determined by checking the state variables (`playing`, `isPaused`, `scene` existence) against the required conditions for each action.
+4. It constructs an array of `MenuNode` objects, conditionally setting `disabled` flags based on the host state and scene existence.
+5. Actions like playing, pausing, and stopping call corresponding methods on `this.editor`.
+6. The build action calls `this.builds.open()`.
 
 ## Changing it
-### Modifying the 'play' button behavior
-1. Update the condition in the first `MenuNode` definition within `items()` to change when the 'play' button is disabled.
-2. If the action needs to change, modify the `run` function to call a different method on `this.editor`.
+### Modifying Play/Pause/Stop Logic
+1. Update the `disabled` logic within the `items()` method to reflect new state requirements.
+2. If the underlying scene control behavior changes, update the corresponding methods in [editor/core/editor.service.md](/editor/core/editor.service.md).
 
-### Changing the build process trigger
-1. Modify the `run` function for the 'build' menu item to call a different method on `this.builds` or another service.
+### Altering Build Menu Behavior
+1. Modify the `run` function for the 'build' item in `items()` to call a different method on `this.builds`.
+2. Ensure the new behavior is compatible with the contract exposed by `GameBuildLauncher`.
 
 ## Contracts & pitfalls
-- The `items()` method relies on `this.host.host` being present to correctly determine the state of playing/pausing.
-- The `run` functions are executed when the menu item is clicked; ensure the underlying service calls handle concurrent execution if multiple items are triggered rapidly.
-- The `disabled` property logic must correctly reflect the desired UI state based on the current editor state.
+- The menu item labels depend on the current state (`isPaused`) via the `tr` function, which relies on the internationalization system ([i18n/i18n.md](/i18n/i18n.md)).
+- The 'play' button is disabled if no scene exists OR if the scene is already playing and not paused.
+- The 'pause' button is disabled if the game is not playing OR if it is already paused.
+- The 'stop' button is disabled if the game is not currently playing.
 
 ## Configuration
 No configuration.

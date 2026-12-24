@@ -1,0 +1,87 @@
+{
+  "source_path": "/editor/shader-graph/nodes/property-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#PropertyKind",
+      "label": "Type",
+      "name": "PropertyKind",
+      "parent": "",
+      "signature": "type PropertyKind = PortType | 'color';",
+      "description": "Defines the possible kinds for a property node, which can be a PortType or the string 'color'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#property",
+      "label": "Function",
+      "name": "property",
+      "parent": "",
+      "signature": "function property(kind: PropertyKind, value: NodeValue): NodeDef",
+      "description": "Generates a NodeDef structure for a standard material property node. It determines the output PortType based on the kind and constructs settings including a name field and a default value. The emit function checks for a name; if present, it calls ctx.property to resolve the value; otherwise, it emits a problem.",
+      "params": {
+        "kind": "The type of the property (e.g., 'float', 'color').",
+        "value": "The default value for the property."
+      },
+      "returns": "A NodeDef object representing the property node.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.problem",
+        "ctx.property"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#GlobalKind",
+      "label": "Type",
+      "name": "GlobalKind",
+      "parent": "",
+      "signature": "type GlobalKind = 'float' | 'vec3' | 'color';",
+      "description": "Defines the possible kinds for a global shader value node, restricted to 'float', 'vec3', or 'color'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#global",
+      "label": "Function",
+      "name": "global",
+      "parent": "",
+      "signature": "function global(kind: GlobalKind, value: number[]): NodeDef",
+      "description": "Generates a NodeDef structure for a global shader value node. It determines the output PortType and constructs settings including a name field and a default value. The emit function checks for a name; if present, it calls ctx.global to resolve the value; otherwise, it emits a problem.",
+      "params": {
+        "kind": "The type of the global value ('float', 'vec3', or 'color').",
+        "value": "The default value for the global property."
+      },
+      "returns": "A NodeDef object representing the global node.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.problem",
+        "ctx.global"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#PROPERTY_NODES",
+      "label": "Constant",
+      "name": "PROPERTY_NODES",
+      "parent": "",
+      "signature": "export const PROPERTY_NODES: readonly NodeDef[] = [ ... ]",
+      "description": "An exported, immutable array containing the predefined set of available property and global node definitions for the shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

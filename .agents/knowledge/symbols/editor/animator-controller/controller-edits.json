@@ -1,0 +1,382 @@
+{
+  "source_path": "/editor/animator-controller/controller-edits.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits",
+      "label": "Class",
+      "name": "ControllerEdits",
+      "parent": "",
+      "signature": "export class ControllerEdits {",
+      "description": "Utility class providing static methods to create pure copies of an AnimatorControllerData and apply specific modifications to its states, transitions, parameters, and conditions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.addState",
+      "label": "Method",
+      "name": "ControllerEdits.addState",
+      "parent": "ControllerEdits",
+      "signature": "static addState(c: AnimatorControllerData, clip: string, position: { x: number; y: number }): AnimatorControllerData",
+      "description": "Adds a new state to the controller data, generating a unique name based on the provided clip name. It clones the input controller, adds the new state, and sets it as the default state if none was previously set.",
+      "params": {
+        "c": "The input AnimatorControllerData to modify",
+        "clip": "The clip name used to derive the state's name",
+        "position": "The (x, y) coordinates for the state's position"
+      },
+      "returns": "A new AnimatorControllerData instance containing the added state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone",
+        "ClipNames.unique",
+        "AnimatorControllers.state"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.renameState",
+      "label": "Method",
+      "name": "ControllerEdits.renameState",
+      "parent": "ControllerEdits",
+      "signature": "static renameState(c: AnimatorControllerData, from: string, to: string): AnimatorControllerData",
+      "description": "Renames all states matching 'from' to 'to' within a cloned controller. It also updates all transitions where 'from' or 'to' matched the old name, and updates the default state if necessary. Returns the original controller if the target name is invalid.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "from": "The current name of the state to rename",
+        "to": "The new name for the state"
+      },
+      "returns": "A new AnimatorControllerData instance with renamed states, or the original controller if validation fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.removeState",
+      "label": "Method",
+      "name": "ControllerEdits.removeState",
+      "parent": "ControllerEdits",
+      "signature": "static removeState(c: AnimatorControllerData, name: string): AnimatorControllerData",
+      "description": "Removes a state matching the given name from the controller's states and filters out all transitions that originate from or target that state. It updates the default state to the first remaining state or an empty string if no states remain.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "name": "The name of the state to remove"
+      },
+      "returns": "A new AnimatorControllerData instance with the state and related transitions removed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.updateState",
+      "label": "Method",
+      "name": "ControllerEdits.updateState",
+      "parent": "ControllerEdits",
+      "signature": "static updateState(c: AnimatorControllerData, name: string, patch: Partial<Omit<AnimatorState, 'name'>>): AnimatorControllerData",
+      "description": "Updates a specific state's properties (like clip, speed, or position) by merging a provided patch object into a deep clone of the state. It returns a new controller instance with the modified state.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "name": "The name of the state to update",
+        "patch": "A partial object containing properties to merge into the state"
+      },
+      "returns": "A new AnimatorControllerData instance with the updated state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.setDefault",
+      "label": "Method",
+      "name": "ControllerEdits.setDefault",
+      "parent": "ControllerEdits",
+      "signature": "static setDefault(c: AnimatorControllerData, name: string): AnimatorControllerData",
+      "description": "Sets a specified state as the default entry point for the controller. It first verifies that a state with the given name exists in the controller before creating and returning a new, cloned controller with the updated defaultState.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "name": "The name of the state to set as default"
+      },
+      "returns": "A new AnimatorControllerData instance with the default state set, or the original controller if the state does not exist",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.addParameter",
+      "label": "Method",
+      "name": "ControllerEdits.addParameter",
+      "parent": "ControllerEdits",
+      "signature": "static addParameter(c: AnimatorControllerData, type: AnimatorParameterType, name: string = type): AnimatorControllerData",
+      "description": "Adds a new parameter to the controller data. It generates a unique name for the parameter, sets a default value (0 for 'float', false otherwise), and returns a new controller instance.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "type": "The data type of the new parameter",
+        "name": "The desired name for the parameter (defaults to type)"
+      },
+      "returns": "A new AnimatorControllerData instance with the added parameter",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone",
+        "ClipNames.unique"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.renameParameter",
+      "label": "Method",
+      "name": "ControllerEdits.renameParameter",
+      "parent": "ControllerEdits",
+      "signature": "static renameParameter(c: AnimatorControllerData, from: string, to: string): AnimatorControllerData",
+      "description": "Renames a parameter from 'from' to 'to' in a cloned controller. It also iterates through all transitions and updates any associated conditions that reference the old parameter name to the new one.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "from": "The current name of the parameter to rename",
+        "to": "The new name for the parameter"
+      },
+      "returns": "A new AnimatorControllerData instance with the renamed parameter and updated conditions, or the original controller if validation fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.removeParameter",
+      "label": "Method",
+      "name": "ControllerEdits.removeParameter",
+      "parent": "ControllerEdits",
+      "signature": "static removeParameter(c: AnimatorControllerData, name: string): AnimatorControllerData",
+      "description": "Removes a parameter matching the given name from the controller's parameters. It also filters out all conditions within transitions that reference the removed parameter name.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "name": "The name of the parameter to remove"
+      },
+      "returns": "A new AnimatorControllerData instance with the parameter and related conditions removed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.setParameterType",
+      "label": "Method",
+      "name": "ControllerEdits.setParameterType",
+      "parent": "ControllerEdits",
+      "signature": "static setParameterType(c: AnimatorControllerData, name: string, type: AnimatorParameterType): AnimatorControllerData",
+      "description": "Changes the data type of an existing parameter. It resets the parameter's default value based on the new type and updates the mode of any associated conditions in transitions to match the new type's modes.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "name": "The name of the parameter whose type is changing",
+        "type": "The new data type for the parameter"
+      },
+      "returns": "A new AnimatorControllerData instance with the updated parameter type, or the original controller if no change occurs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone",
+        "AnimatorControllers.modesFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.setParameterDefault",
+      "label": "Method",
+      "name": "ControllerEdits.setParameterDefault",
+      "parent": "ControllerEdits",
+      "signature": "static setParameterDefault(c: AnimatorControllerData, name: string, value: number | boolean): AnimatorControllerData",
+      "description": "Sets the initial default value for a specified parameter, provided the parameter exists and its type is not 'trigger'. The value is cast to a Number or Boolean based on the parameter's type.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "name": "The name of the parameter",
+        "value": "The default value to set (number or boolean)"
+      },
+      "returns": "A new AnimatorControllerData instance with the updated parameter default, or the original controller",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.addTransition",
+      "label": "Method",
+      "name": "ControllerEdits.addTransition",
+      "parent": "ControllerEdits",
+      "signature": "static addTransition(c: AnimatorControllerData, from: string, to: string): AnimatorControllerData",
+      "description": "Adds a new transition to the controller data, provided the target state exists and the source state is either 'ANY_STATE' or an existing state. If parameters exist, it automatically adds a condition based on the first parameter; otherwise, it sets the exit time to 1.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "from": "The name of the source state or 'ANY_STATE'",
+        "to": "The name of the target state"
+      },
+      "returns": "A new AnimatorControllerData instance with the added transition, or the original controller if validation fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone",
+        "AnimatorControllers.transition",
+        "ControllerEdits.conditionFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.updateTransition",
+      "label": "Method",
+      "name": "ControllerEdits.updateTransition",
+      "parent": "ControllerEdits",
+      "signature": "static updateTransition(c: AnimatorControllerData, index: number, patch: Partial<Pick<AnimatorTransition, 'duration' | 'exitTime'>>): AnimatorControllerData",
+      "description": "Updates a transition at a specific index by applying a patch. It clamps the duration to be non-negative and handles null values for exitTime.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "index": "The index of the transition to update",
+        "patch": "A partial object containing 'duration' or 'exitTime'"
+      },
+      "returns": "A new AnimatorControllerData instance with the updated transition, or the original controller if the index is out of bounds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.removeTransition",
+      "label": "Method",
+      "name": "ControllerEdits.removeTransition",
+      "parent": "ControllerEdits",
+      "signature": "static removeTransition(c: AnimatorControllerData, index: number): AnimatorControllerData",
+      "description": "Removes the transition located at the specified index from the controller's transitions array, returning a new cloned controller.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "index": "The index of the transition to remove"
+      },
+      "returns": "A new AnimatorControllerData instance with the transition removed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.moveTransition",
+      "label": "Method",
+      "name": "ControllerEdits.moveTransition",
+      "parent": "ControllerEdits",
+      "signature": "static moveTransition(c: AnimatorControllerData, index: number, by: -1 | 1): AnimatorControllerData",
+      "description": "Swaps the transition at the given index with the transition at a calculated target index (index + by). It returns the original controller if either the source or target transition does not exist.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "index": "The index of the transition to move",
+        "by": "The offset (-1 or 1) to move the transition by"
+      },
+      "returns": "A new AnimatorControllerData instance with the transition moved, or the original controller if validation fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.addCondition",
+      "label": "Method",
+      "name": "ControllerEdits.addCondition",
+      "parent": "ControllerEdits",
+      "signature": "static addCondition(c: AnimatorControllerData, index: number): AnimatorControllerData",
+      "description": "Adds a condition to the transition at the specified index, provided the controller has parameters and the transition exists. The condition added is based on the first parameter of the controller.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "index": "The index of the transition to modify"
+      },
+      "returns": "A new AnimatorControllerData instance with the added condition, or the original controller if validation fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone",
+        "ControllerEdits.conditionFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.updateCondition",
+      "label": "Method",
+      "name": "ControllerEdits.updateCondition",
+      "parent": "ControllerEdits",
+      "signature": "static updateCondition(c: AnimatorControllerData, index: number, at: number, patch: Partial<AnimatorCondition>): AnimatorControllerData",
+      "description": "Updates a specific condition within a transition. It applies the patch, and if the associated parameter's type changes or is modified, it ensures the condition's mode is valid for the parameter's current type. It also sets the condition's value based on the parameter's type.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "index": "The index of the transition containing the condition",
+        "at": "The index of the condition within the transition's conditions array",
+        "patch": "A partial object containing properties to update the condition"
+      },
+      "returns": "A new AnimatorControllerData instance with the updated condition, or the original controller if the condition is not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone",
+        "AnimatorControllers.modesFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.removeCondition",
+      "label": "Method",
+      "name": "ControllerEdits.removeCondition",
+      "parent": "ControllerEdits",
+      "signature": "static removeCondition(c: AnimatorControllerData, index: number, at: number): AnimatorControllerData",
+      "description": "Removes a condition from a specific transition at the given index and condition position. It returns a new cloned controller.",
+      "params": {
+        "c": "The input AnimatorControllerData",
+        "index": "The index of the transition",
+        "at": "The index of the condition within the transition"
+      },
+      "returns": "A new AnimatorControllerData instance with the condition removed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.clone"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-edits.ts#ControllerEdits.conditionFor",
+      "label": "Method",
+      "name": "ControllerEdits.conditionFor",
+      "parent": "ControllerEdits",
+      "signature": "static conditionFor(parameter: string, type: AnimatorParameterType): AnimatorCondition",
+      "description": "Generates a default AnimatorCondition object for a given parameter and type. It sets the mode to the first available mode for that type and sets a default value (0.1 for 'float', 0 otherwise).",
+      "params": {
+        "parameter": "The name of the parameter the condition relates to",
+        "type": "The data type of the parameter"
+      },
+      "returns": "A new AnimatorCondition object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorControllers.modesFor"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

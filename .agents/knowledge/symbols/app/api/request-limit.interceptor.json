@@ -1,0 +1,132 @@
+{
+  "source_path": "/app/api/request-limit.interceptor.ts",
+  "symbols": [
+    {
+      "id": "/app/api/request-limit.interceptor.ts#MAX_API_REQUESTS",
+      "label": "Constant",
+      "name": "MAX_API_REQUESTS",
+      "parent": "",
+      "signature": "export const MAX_API_REQUESTS = 6;",
+      "description": "Defines the maximum number of API requests that are allowed to be in flight concurrently.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/request-limit.interceptor.ts#MAX_API_REQUESTS_PER_SECOND",
+      "label": "Constant",
+      "name": "MAX_API_REQUESTS_PER_SECOND",
+      "parent": "",
+      "signature": "export const MAX_API_REQUESTS_PER_SECOND = 12;",
+      "description": "Sets the maximum number of API requests that are allowed to start within any single second.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/request-limit.interceptor.ts#BUSY_RETRIES",
+      "label": "Constant",
+      "name": "BUSY_RETRIES",
+      "parent": "",
+      "signature": "export const BUSY_RETRIES = 3;",
+      "description": "Specifies the maximum number of times a GET request that receives a 503 (busy) response will be retried.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/request-limit.interceptor.ts#BUSY_DELAY_MS",
+      "label": "Constant",
+      "name": "BUSY_DELAY_MS",
+      "parent": "",
+      "signature": "const BUSY_DELAY_MS = 500;",
+      "description": "Sets the base delay in milliseconds before the first retry attempt when a 503 error occurs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/request-limit.interceptor.ts#RequestLimitInterceptor",
+      "label": "Class",
+      "name": "RequestLimitInterceptor",
+      "parent": "",
+      "signature": "@Injectable() export class RequestLimitInterceptor implements HttpInterceptor {",
+      "description": "Implements an Angular HTTP Interceptor responsible for throttling API requests based on concurrent limits and handling retries for 503 responses on GET requests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/request-limit.interceptor.ts#RequestLimitInterceptor.constructor",
+      "label": "Constructor",
+      "name": "RequestLimitInterceptor.constructor",
+      "parent": "RequestLimitInterceptor",
+      "signature": "constructor(@Inject(API_URL) private readonly apiUrl: string) {}",
+      "description": "Initializes the interceptor by injecting the configured API URL, which is used to filter which requests are subject to throttling and retry logic.",
+      "params": {
+        "@Inject(API_URL)": "The API URL string injected from './api-url.token' used for request filtering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/request-limit.interceptor.ts#RequestLimitInterceptor.intercept",
+      "label": "Method",
+      "name": "RequestLimitInterceptor.intercept",
+      "parent": "RequestLimitInterceptor",
+      "signature": "intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>>",
+      "description": "Handles an incoming HTTP request by first checking if its URL matches the configured API URL; if it does, it passes the request through the gating mechanism. If the method is not 'GET', it returns the gated observable directly. For 'GET' requests, it pipes the gated observable with a retry logic that specifically targets 503 errors, waiting exponentially longer up to BUSY_RETRIES times.",
+      "params": {
+        "req": "The incoming HttpRequest object.",
+        "next": "The HttpHandler used to pass the request to the next interceptor or the backend."
+      },
+      "returns": "An Observable emitting HttpEvent<unknown>.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.gated"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/request-limit.interceptor.ts#RequestLimitInterceptor.gated",
+      "label": "Method",
+      "name": "RequestLimitInterceptor.gated",
+      "parent": "RequestLimitInterceptor",
+      "signature": "private gated(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>>",
+      "description": "Wraps the request execution within an Observable that manages queueing via RequestGate. It calls this.gate.enter(start) to queue the request, and returns a cleanup function that calls this.gate.drop(start) if the Observable is unsubscribed before the request starts, or unsubscribes the inner subscription and calls this.gate.leave() if the request has started.",
+      "params": {
+        "req": "The HttpRequest object to be processed.",
+        "next": "The HttpHandler used to pass the request to the next interceptor or the backend."
+      },
+      "returns": "An Observable emitting HttpEvent<unknown>.",
+      "raises": [],
+      "side_effects": "Mutates the state of the RequestGate by calling enter, leave, and drop.",
+      "calls": [
+        "this.gate.enter",
+        "this.gate.leave",
+        "this.gate.drop",
+        "next.handle"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

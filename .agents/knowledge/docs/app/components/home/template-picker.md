@@ -1,40 +1,41 @@
-# TemplatePicker (`app/components/home/template-picker.ts`)
+# TemplatePicker (`src/app/components/home/template-picker.ts`)
 
-This component renders a collection of project templates, organizing them into groups of starting points and examples, and emits events when a template is selected or confirmed.
+This component renders a collection of project templates, grouping them into starting points and examples, and handles user selection via clicks or double-clicks.
 
 ## Look here to
-- How to change the grouping logic for templates displayed in the picker
-- Where to modify the template display structure (e.g., adding new card types)
-- How to trigger the `picked` or `confirmed` events from within the component
-- What data structure `ProjectTemplate` must adhere to for proper rendering
+- How to structure the display logic for 'example' vs 'starting_points' template groups?
+- Where to hook into the template selection process (single click vs double click)?
+- How to pass the list of `ProjectTemplate` objects into this component?
+- What controls the display of the 'examples' section hint text?
 
 ## Not here
-- The definition of `ProjectTemplate` models: defined in `../../api/models/omega-api.models`.
-- The implementation of internationalization lookups: handled by `../../../i18n/i18n`.
-- The rendering logic for individual templates: handled by `<app-template-card>`.
+- The definition of a `ProjectTemplate` object: defined in [../../api/models/omega-api.models](/api/models/omega-api.models.md).
+- The translation keys used for titles and hints: managed by [i18n/i18n.ts](/i18n/i18n.md).
+- The rendering of individual template cards: handled by <app-template-card> in [./template-card.md](/app/components/home/template-card.md).
 
 ## How it works
 ### Rendering Template Groups
-1. The component receives `templates` via the `templates` input.
-2. The `groups` computed property calls `TemplateGroups.of(this.templates())` to structure the flat list of templates into groups.
-3. The template renders a loop over these groups (`@for (group of groups()...)`).
-4. Inside the loop, it conditionally displays a header based on whether the group category is 'example' or not, using the translated string from `tr`.
-5. A nested loop iterates over `group.templates` to render a `<app-template-card>` for each template.
-6. Clicking the button associated with a template emits the template's ID via the `picked` output.
-7. Double-clicking the button associated with a template emits the template's ID via the `confirmed` output.
+1. The component computes the structure using `groups = computed(() => TemplateGroups.of(this.templates()))`.
+2. It iterates over the resulting `groups` using `@for`.
+3. If `group.category` is 'example', it renders the 'examples' section, displaying a title and hint, and renders the cards using `<ng-container *ngTemplateOutlet="cards; context: { $implicit: group.templates }">`.
+4. Otherwise (if not 'example'), it checks if `group.templates.length > 1` to conditionally show the 'starting_points' title, and then renders the cards.
+5. The template itself defines a local template `#cards` which iterates over the provided `templates` array for the current group, rendering a `<button>` for each template.
+6. Clicking the button emits the template ID via `picked.emit(t.id)`, and double-clicking emits via `confirmed.emit(t.id)`.
 
 ## Changing it
-### Modifying Template Grouping Logic
-1. Modify the implementation within `TemplateGroups.of` (if it were accessible or if the logic were in this file) to change how `ProjectTemplate[]` is categorized.
-2. Update the conditional rendering logic within the template if the category names ('example', 'starting_points') change.
+### Modifying the template grouping logic
+1. Modify the logic inside `groups = computed(() => TemplateGroups.of(this.templates()))` if the grouping mechanism needs alteration.
+2. Update the template structure (`@for` block) if the display conditions for 'example' vs 'starting_points' change.
+3. Ensure the `TemplateGroups` class handles the new grouping logic correctly.
 
-### Changing Event Emission Behavior
-1. If the selection logic needs to change (e.g., only emit on single click), modify the `(click)` or `(dblclick)` binding on the template button element in the template string.
+### Changing selection behavior
+1. Modify the template's button binding: change `(click)="picked.emit(t.id)"` or `(dblclick)="confirmed.emit(t.id)"` to alter how selection events are emitted.
 
 ## Contracts & pitfalls
-- The `templates` input must be provided and must be an array of `ProjectTemplate` objects.
-- The `TemplateGroups.of` function relies on the structure of `ProjectTemplate` to correctly categorize templates.
-- The component relies on the `TemplateCard` component to correctly render the data passed via the `template` input binding.
+- The input `templates` must be an array of `ProjectTemplate` objects.
+- The component relies on `TemplateGroups.of()` correctly interpreting the input `templates` to define categories ('example' vs others).
+- Selection events (`picked` and `confirmed`) emit the template ID (`string`).
+- The component uses `ChangeDetectionStrategy.OnPush`, meaning external state changes must trigger Angular change detection for updates to reflect.
 
 ## Configuration
 No configuration.

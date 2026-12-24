@@ -1,0 +1,247 @@
+{
+  "source_path": "/editor/shader-graph/nodes/subgraph-nodes.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#SUBGRAPH_INPUT",
+      "label": "Constant",
+      "name": "SUBGRAPH_INPUT",
+      "parent": "",
+      "signature": "export const SUBGRAPH_INPUT = 'subgraph.input';",
+      "description": "A string constant used to identify nodes that represent the input interface of a subgraph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#SUBGRAPH_OUTPUT",
+      "label": "Constant",
+      "name": "SUBGRAPH_OUTPUT",
+      "parent": "",
+      "signature": "export const SUBGRAPH_OUTPUT = 'subgraph.output';",
+      "description": "A string constant used to identify nodes that represent the output interface of a subgraph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#SIZES",
+      "label": "Constant",
+      "name": "SIZES",
+      "parent": "",
+      "signature": "const SIZES = ['1', '2', '3', '4'] as const;",
+      "description": "A constant array defining the possible sizes for subgraph ports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE: SettingDef = { id: 'size', labelKey: 'setting.value_type', kind: 'select', default: '1', options: SIZES.map((value) => ({ value, labelKey: `option.value_type_${value}` })) };",
+      "description": "A setting definition object that controls the size of a subgraph port, allowing selection from predefined sizes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#NAME",
+      "label": "Constant",
+      "name": "NAME",
+      "parent": "",
+      "signature": "const NAME: SettingDef = { id: 'name', labelKey: 'setting.port_name', kind: 'text', default: '' };",
+      "description": "A setting definition object that allows setting a custom name for a subgraph port.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#subgraphPortType",
+      "label": "Function",
+      "name": "subgraphPortType",
+      "parent": "",
+      "signature": "export function subgraphPortType(node: Pick<GraphNode, 'values'>): PortType",
+      "description": "Calculates the appropriate PortType for a subgraph node based on its 'size' setting. It attempts to convert the size value to a number and checks if it corresponds to a defined size in SIZES; otherwise, it defaults to size 1.",
+      "params": {
+        "node": "A node object containing its 'values' property, which holds configuration settings."
+      },
+      "returns": "The determined PortType.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "typeOfSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#subgraphPortName",
+      "label": "Function",
+      "name": "subgraphPortName",
+      "parent": "",
+      "signature": "export function subgraphPortName(node: Pick<GraphNode, 'values'>, fallback: string): string",
+      "description": "Retrieves the name for a subgraph port, prioritizing the name set in the node's values. If the name is missing or empty, it returns the provided fallback string.",
+      "params": {
+        "node": "A node object containing its 'values' property.",
+        "fallback": "A string to use if the node's name setting is empty."
+      },
+      "returns": "The determined port name string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#INPUT",
+      "label": "Constant",
+      "name": "INPUT",
+      "parent": "",
+      "signature": "const INPUT: NodeDef = { type: SUBGRAPH_INPUT, category: 'subgraph', labelKey: 'node.subgraph_input', inputs: [{ id: 'default', labelKey: 'port.default', type: 'float', default: [0] }], outputs: [{ id: 'out', labelKey: 'port.value', type: 'float' }], settings: [NAME, SIZE], specialize(node) { ... }, emit: (ctx) => ({ out: ctx.input('default') }) };",
+      "description": "Defines the structure for a subgraph input node. This node accepts external values, which are then passed into the subgraph. Its specialization adjusts the input port type and sets a default value based on the node's size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphPortType",
+        "subgraphPortName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#INPUT.specialize",
+      "label": "Method",
+      "name": "INPUT.specialize",
+      "parent": "INPUT",
+      "signature": "specialize(node)",
+      "description": "Dynamically adjusts the INPUT node definition based on the provided node configuration. It calculates the port type using subgraphPortType, determines the size, creates the output port, and returns a specialized definition where the input port's type is set and its default value is an array of zeros matching the calculated size.",
+      "params": {
+        "node": "The node object whose values are used to specialize the definition."
+      },
+      "returns": "A specialized NodeDef object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphPortType",
+        "subgraphPortName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#INPUT.emit",
+      "label": "Method",
+      "name": "INPUT.emit",
+      "parent": "INPUT",
+      "signature": "emit: (ctx) => ({ out: ctx.input('default') })",
+      "description": "Emits the value from the input port named 'default' provided in the execution context.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "An object containing the 'out' property with the emitted value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#OUTPUT",
+      "label": "Constant",
+      "name": "OUTPUT",
+      "parent": "",
+      "signature": "const OUTPUT: NodeDef = { type: SUBGRAPH_OUTPUT, category: 'subgraph', labelKey: 'node.subgraph_output', inputs: [{ id: 'value', labelKey: 'port.value', type: 'float', default: [0] }], outputs: [], settings: [NAME, SIZE], specialize(node) { ... }, emit: (ctx) => ({ value: ctx.input('value') }) };",
+      "description": "Defines the structure for a subgraph output node. This node provides values back to the graph. Its specialization adjusts the input port type and sets a default value based on the node's size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphPortType",
+        "subgraphPortName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#OUTPUT.specialize",
+      "label": "Method",
+      "name": "OUTPUT.specialize",
+      "parent": "OUTPUT",
+      "signature": "specialize(node)",
+      "description": "Dynamically adjusts the OUTPUT node definition based on the provided node configuration. It calculates the port type using subgraphPortType, determines the size, creates the input port, and returns a specialized definition where the input port's type is set and its default value is an array of zeros matching the calculated size.",
+      "params": {
+        "node": "The node object whose values are used to specialize the definition."
+      },
+      "returns": "A specialized NodeDef object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphPortType",
+        "subgraphPortName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#OUTPUT.emit",
+      "label": "Method",
+      "name": "OUTPUT.emit",
+      "parent": "OUTPUT",
+      "signature": "emit: (ctx) => ({ value: ctx.input('value') })",
+      "description": "Emits the value from the input port named 'value' provided in the execution context.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "An object containing the 'value' property with the emitted value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#subgraphOutputDefault",
+      "label": "Function",
+      "name": "subgraphOutputDefault",
+      "parent": "",
+      "signature": "export function subgraphOutputDefault(node: GraphNode): string",
+      "description": "Generates the GLSL string representing the default value for a subgraph output when no external value is linked. It determines the port type and uses the node's 'value' setting, defaulting to an empty array if that setting is not an array.",
+      "params": {
+        "node": "The graph node object for which the default output value is being calculated."
+      },
+      "returns": "The GLSL string representation of the default value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphPortType",
+        "literal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/subgraph-nodes.ts#SUBGRAPH_NODES",
+      "label": "Constant",
+      "name": "SUBGRAPH_NODES",
+      "parent": "",
+      "signature": "export const SUBGRAPH_NODES: readonly NodeDef[] = [INPUT, OUTPUT];",
+      "description": "An exported array containing the definitions for both the INPUT and OUTPUT subgraph nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

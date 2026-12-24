@@ -3,51 +3,54 @@
     "name": "ViewportToolbar",
     "source_path": "/editor/viewport/toolbar/viewport-toolbar.ts",
     "doc_path": "/editor/viewport/toolbar/viewport-toolbar.json",
-    "type": "controller"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary UI controller for the editor's viewport toolbar, managing user interactions related to view modes, gizmo settings, and display options. It delegates state changes for view mode, aspect ratio, and transformation space to the EditorService. It also handles persistence for engine statistics visibility by interacting with EditorSettingsService. The component relies heavily on reactive signals derived from core services to maintain UI synchronization."
+    "semantic_summary": "This component renders the interactive toolbar for the viewport, managing controls for gizmo modes, 2D/3D view switching, and aspect ratio selection. It acts as a primary UI controller, relying heavily on EditorService and EditorSettingsService to maintain the single source of truth for viewport state. Its logic handles state toggles, such as transforming between World and Local space, and persists settings changes via the settings service."
   },
   "graph_edges": [
     {
       "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
-      "target": "/editor/core/editor.service.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
-      "target": "/editor/core/editor.settings.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
-      "target": "/editor/viewport/camera/game-view.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
-      "target": "/editor/viewport/gizmos/gizmo-mode.enum.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
-      "target": "/editor/viewport/scene-editor/transform-space.enum.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/editor/core/editor.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
-      "target": "/app/components/icon/icon.ts",
+      "target": "/editor/core/editor.settings.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
+      "target": "/editor/ui/stage/ui-stage.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
+      "target": "/editor/viewport/camera/game-view.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
+      "target": "/editor/viewport/gizmos/gizmo-mode.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
+      "target": "/editor/viewport/scene-editor/transform-space.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/viewport-toolbar.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/core/rxjs-interop"
+    ],
     "has_side_effects": true
   }
 }

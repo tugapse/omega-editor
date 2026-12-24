@@ -1,0 +1,74 @@
+{
+  "source_path": "/editor/inspectors/sprite-shape-inspector/shape-points.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/sprite-shape-inspector/shape-points.ts#ShapePoints",
+      "label": "Class",
+      "name": "ShapePoints",
+      "parent": "",
+      "signature": "export class ShapePoints {",
+      "description": "Utility class that provides static methods for manipulating arrays of Point2 coordinates, specifically for editing shape points within an inspector context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sprite-shape-inspector/shape-points.ts#ShapePoints.setCoordinate",
+      "label": "Method",
+      "name": "ShapePoints.setCoordinate",
+      "parent": "ShapePoints",
+      "signature": "static setCoordinate(points: readonly Point2[], index: number, axis: 0 | 1, value: number): Point2[] | null",
+      "description": "Updates a single coordinate (x or y) of an existing shape point in a copied array. It validates that the value is finite and the index is within bounds; otherwise, it returns null.",
+      "params": {
+        "points": "The array of shape points to modify",
+        "index": "The index of the point whose coordinate is to be changed",
+        "axis": "The coordinate axis to modify (0 for x, 1 for y)",
+        "value": "The new coordinate value"
+      },
+      "returns": "A new array of points with the specified coordinate updated, or null if validation fails.",
+      "raises": [],
+      "side_effects": "Creates a copy of the input points array.",
+      "calls": [
+        "ShapePoints.copy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sprite-shape-inspector/shape-points.ts#ShapePoints.append",
+      "label": "Method",
+      "name": "ShapePoints.append",
+      "parent": "ShapePoints",
+      "signature": "static append(points: readonly Point2[]): Point2[]",
+      "description": "Appends a new point to the end of the shape points array. It calculates the step vector based on the last two points to determine the direction of the new point, rounding the new coordinates to two decimal places.",
+      "params": {
+        "points": "The existing array of shape points"
+      },
+      "returns": "A new array of points including the newly appended point.",
+      "raises": [],
+      "side_effects": "Creates a copy of the input points array and pushes a new point onto it.",
+      "calls": [
+        "ShapePoints.copy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sprite-shape-inspector/shape-points.ts#ShapePoints.copy",
+      "label": "Method",
+      "name": "ShapePoints.copy",
+      "parent": "ShapePoints",
+      "signature": "static copy(points: readonly Point2[]): Point2[]",
+      "description": "Returns a new array where each point is a shallow copy of the original point's coordinates, ensuring the original array remains unmodified.",
+      "params": {
+        "points": "The array of shape points to copy"
+      },
+      "returns": "A new array containing copies of the original points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

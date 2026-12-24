@@ -1,0 +1,85 @@
+{
+  "source_path": "/editor/shader-graph/scene/shader-graph-scene.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/scene/shader-graph-scene.ts#shaderFor",
+      "label": "Function",
+      "name": "shaderFor",
+      "parent": "",
+      "signature": "function shaderFor(gl: WebGL2RenderingContext, material: GraphMaterial, compiled: CompiledShaderGraph): Shader",
+      "description": "Determines and constructs the appropriate Shader instance based on the compiled graph's mode. It returns either a GraphUnlitShader or a GraphShader.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for shader creation",
+        "material": "The GraphMaterial associated with the shader",
+        "compiled": "The CompiledShaderGraph containing mode information"
+      },
+      "returns": "A Shader instance (GraphUnlitShader or GraphShader)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/scene/shader-graph-scene.ts#use",
+      "label": "Function",
+      "name": "use",
+      "parent": "",
+      "signature": "async function use(renderer: MeshRendererBehaviour, shader: Shader): Promise<void>",
+      "description": "Applies a specified shader to a renderer and asynchronously waits for the shader to complete its initialization process.",
+      "params": {
+        "renderer": "The MeshRendererBehaviour instance to receive the shader",
+        "shader": "The Shader instance to be applied"
+      },
+      "returns": "A Promise that resolves when the shader is initialized",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/scene/shader-graph-scene.ts#applyShaderGraph",
+      "label": "Function",
+      "name": "applyShaderGraph",
+      "parent": "",
+      "signature": "export async function applyShaderGraph(gl: WebGL2RenderingContext, entity: SceneEntity, uri: string, compiled: CompiledShaderGraph, label: string): Promise<HistoryEntry | null>",
+      "description": "Applies a compiled shader graph to a scene entity's mesh renderer. It captures the entity's original shader state, creates a new GraphMaterial, applies the new shader, and returns a HistoryEntry object allowing for undo/redo operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext",
+        "entity": "The SceneEntity to which the shader will be applied",
+        "uri": "The URI of the shader graph",
+        "compiled": "The CompiledShaderGraph data",
+        "label": "A descriptive label for the history entry"
+      },
+      "returns": "A HistoryEntry object containing undo/redo functions, or null if the entity lacks a mesh renderer or mesh data",
+      "raises": [],
+      "side_effects": "Mutates the entity's renderer shader state; creates a new GraphMaterial",
+      "calls": [
+        "shaderFor",
+        "use"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/scene/shader-graph-scene.ts#refreshShaderGraph",
+      "label": "Function",
+      "name": "refreshShaderGraph",
+      "parent": "",
+      "signature": "export async function refreshShaderGraph(gl: WebGL2RenderingContext, scene: Scene | undefined, uri: string, compiled: CompiledShaderGraph): Promise<number>",
+      "description": "Iterates through entities in a scene to update materials that reference a specific shader graph URI. It first removes old shader references, then updates the material's graph and rebuilds or applies the new shader if the existing shader type matches the required mode.",
+      "params": {
+        "gl": "The WebGL2RenderingContext",
+        "scene": "The Scene object, which may be undefined",
+        "uri": "The URI of the shader graph to refresh",
+        "compiled": "The CompiledShaderGraph data"
+      },
+      "returns": "The total count of renderers whose shaders were modified",
+      "raises": [],
+      "side_effects": "Mutates materials and shaders across entities in the scene; calls Resources.for(gl).shaders.remove(uri)",
+      "calls": [
+        "shaderFor",
+        "use"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

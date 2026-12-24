@@ -1,0 +1,126 @@
+{
+  "source_path": "/runtime/project-settings.ts",
+  "symbols": [
+    {
+      "id": "/src/runtime/project-settings.ts#ProjectDimension",
+      "label": "Type",
+      "name": "ProjectDimension",
+      "parent": "",
+      "signature": "export type ProjectDimension = '2d' | '3d';",
+      "description": "Defines whether a project is configured for 2D or 3D rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/project-settings.ts#ProjectSettings",
+      "label": "Interface",
+      "name": "ProjectSettings",
+      "parent": "",
+      "signature": "export interface ProjectSettings { dimension: ProjectDimension; sortingLayers: string[]; pixelsPerUnit: number; pixelArt: boolean; camera2D: Camera2DSettings; scene3D: Scene3DSettings; physics: PhysicsSettings; }",
+      "description": "Represents the complete configuration settings for a project, including dimension, rendering, and physics parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/project-settings.ts#ProjectSettingsData",
+      "label": "Class",
+      "name": "ProjectSettingsData",
+      "parent": "",
+      "signature": "export class ProjectSettingsData {",
+      "description": "Provides static methods for generating default, reading from, and applying project settings to the engine state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/project-settings.ts#ProjectSettingsData.defaults",
+      "label": "Method",
+      "name": "ProjectSettingsData.defaults",
+      "parent": "ProjectSettingsData",
+      "signature": "static defaults(dimension: ProjectDimension = '3d'): ProjectSettings",
+      "description": "Generates a baseline ProjectSettings object based on the specified dimension. For '2d' projects, it initializes sorting layers to ['Background', SortingLayers.DEFAULT, 'Foreground']; otherwise, it uses [SortingLayers.DEFAULT].",
+      "params": {
+        "dimension": "The project dimension to default settings for, defaults to '3d'."
+      },
+      "returns": "A new ProjectSettings object with default values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NewSceneSettings.camera2D",
+        "NewSceneSettings.scene3D",
+        "PhysicsSettingsData.defaults"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/project-settings.ts#ProjectSettingsData.forNewProject",
+      "label": "Method",
+      "name": "ProjectSettingsData.forNewProject",
+      "parent": "ProjectSettingsData",
+      "signature": "static forNewProject(existing: ProjectSettings | null, dimension: ProjectDimension): ProjectSettings | null",
+      "description": "Determines if a new project setup requires dimension modification. It returns null if the existing project already matches the target dimension, or a new settings object with the target dimension if it differs.",
+      "params": {
+        "existing": "The current project settings, or null if none exists.",
+        "dimension": "The target dimension ('2d' or '3d')."
+      },
+      "returns": "The new ProjectSettings object if a change is needed, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/project-settings.ts#ProjectSettingsData.read",
+      "label": "Method",
+      "name": "ProjectSettingsData.read",
+      "parent": "ProjectSettingsData",
+      "signature": "static read(data: unknown): ProjectSettings",
+      "description": "Parses raw input data into a structured ProjectSettings object. It infers the dimension, establishes defaults, and overrides values from the input data, falling back to defaults if data is missing or invalid.",
+      "params": {
+        "data": "The raw input data object."
+      },
+      "returns": "A fully constructed ProjectSettings object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingValues.record",
+        "ProjectSettingsData.defaults",
+        "NewSceneSettings.readCamera2D",
+        "NewSceneSettings.readScene3D",
+        "PhysicsSettingsData.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/project-settings.ts#ProjectSettingsData.apply",
+      "label": "Method",
+      "name": "ProjectSettingsData.apply",
+      "parent": "ProjectSettingsData",
+      "signature": "static apply(settings: ProjectSettings): void",
+      "description": "Commits the provided ProjectSettings to the running engine state. This involves updating the global sorting layer state and configuring the physics engine's dimension and options.",
+      "params": {
+        "settings": "The ProjectSettings object containing the configuration to apply."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates global state via SortingLayers.set and ScenePhysics.",
+      "calls": [
+        "SortingLayers.set",
+        "ScenePhysics.options",
+        "PhysicsSettingsData.worldOptions"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

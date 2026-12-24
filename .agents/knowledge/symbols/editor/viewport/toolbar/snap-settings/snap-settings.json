@@ -7,7 +7,7 @@
       "name": "StepField",
       "parent": "",
       "signature": "interface StepField { key: keyof SnapSettings; label: string; unit: string; min: number; max: number; }",
-      "description": "Defines the structure for a single snap setting field used in the UI configuration.",
+      "description": "Defines the structure for a single field used in the snap settings configuration panel.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,16 +21,14 @@
       "name": "SnapSettingsButton",
       "parent": "",
       "signature": "export class SnapSettingsButton { ... }",
-      "description": "Manages the UI for configuring gizmo snapping limits (move, rotate, scale) via a toolbar button and associated popover panel. It subscribes to settings changes and handles UI interactions like toggling the panel and updating values.",
+      "description": "Component that manages the UI for configuring gizmo snapping limits via a toolbar button and settings panel. It reads and writes snap settings to the editor state.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state of the EditorSettingsService when settings are updated; reads window dimensions for popover positioning.",
+      "side_effects": "Mutates the state managed by EditorSettingsService when settings are updated.",
       "calls": [
-        "EditorSettingsService.onSettingsChanged",
-        "PopoverPosition.beside",
-        "GizmoSnap.clean",
-        "this.service.apply"
+        "EditorSettingsService.apply",
+        "GizmoSnap.clean"
       ],
       "docstring_drift": ""
     },
@@ -40,7 +38,7 @@
       "name": "SnapSettingsButton.tr",
       "parent": "SnapSettingsButton",
       "signature": "protected readonly tr = tr;",
-      "description": "Holds the localized string translation object used to fetch labels and units for the snap settings fields.",
+      "description": "A localized string accessor used to retrieve human-readable labels for the snap settings fields.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -53,8 +51,8 @@
       "label": "Property",
       "name": "SnapSettingsButton.fields",
       "parent": "SnapSettingsButton",
-      "signature": "protected readonly fields: StepField[] = [ ... ];",
-      "description": "Contains an array of StepField objects, which defines the configuration structure for the move, rotate, and scale snap limits displayed in the UI.",
+      "signature": "protected readonly fields: StepField[] = [ ... ]",
+      "description": "An array defining the configuration fields displayed in the settings panel, including keys, labels, units, and min/max constraints derived from SNAP_LIMITS.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -68,7 +66,7 @@
       "name": "SnapSettingsButton.open",
       "parent": "SnapSettingsButton",
       "signature": "protected readonly open = signal(false);",
-      "description": "A signal that tracks the open/closed state of the snap settings popover panel.",
+      "description": "A signal that tracks the open/closed state of the settings panel.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -82,7 +80,7 @@
       "name": "SnapSettingsButton.service",
       "parent": "SnapSettingsButton",
       "signature": "private readonly service = inject(EditorSettingsService);",
-      "description": "Injects the EditorSettingsService, which provides reactive access to the application's global settings.",
+      "description": "Injected instance of EditorSettingsService, used to read and apply changes to the global editor settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -96,11 +94,11 @@
       "name": "SnapSettingsButton.steps",
       "parent": "SnapSettingsButton",
       "signature": "protected readonly steps = toSignal(this.service.onSettingsChanged.pipe(map((settings) => ({ ...settings.snap }))), { requireSync: true });",
-      "description": "Derives a signal containing only the 'snap' portion of the current editor settings by subscribing to the EditorSettingsService's settings change stream.",
+      "description": "A signal derived from the service's settings change observable, providing a reactive view of the current snap settings.",
       "params": {},
-      "returns": "an object containing the current snap settings",
+      "returns": "",
       "raises": [],
-      "side_effects": "Subscribes to EditorSettingsService.onSettingsChanged",
+      "side_effects": "",
       "calls": [
         "EditorSettingsService.onSettingsChanged"
       ],
@@ -112,7 +110,7 @@
       "name": "SnapSettingsButton.button",
       "parent": "SnapSettingsButton",
       "signature": "private readonly button = viewChild.required<ElementRef<HTMLElement>>('button');",
-      "description": "A reference to the HTML button element associated with the snap settings, acquired via viewChild.",
+      "description": "A reference to the HTML element identified by 'button' within the component's template.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -126,7 +124,7 @@
       "name": "SnapSettingsButton.panel",
       "parent": "SnapSettingsButton",
       "signature": "private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');",
-      "description": "A reference to the HTML panel element that displays the snap settings, acquired via viewChild.",
+      "description": "A reference to the HTML element identified by 'panel' within the component's template.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -140,16 +138,14 @@
       "name": "SnapSettingsButton.onToggle",
       "parent": "SnapSettingsButton",
       "signature": "protected onToggle(event: Event): void",
-      "description": "Toggles the visibility of the popover panel. If the panel opens, it calculates and applies CSS positioning styles (left/top) relative to the button using PopoverPosition.beside.",
+      "description": "Toggles the visibility of the settings panel. If the panel is opened, it calculates and sets the CSS 'left' and 'top' styles to position the panel adjacent to the button while ensuring it remains within the viewport boundaries.",
       "params": {
         "event": "The event object triggered by the button click"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the `open` signal state; modifies the CSS style of the panel element.",
-      "calls": [
-        "PopoverPosition.beside"
-      ],
+      "side_effects": "Mutates the style properties of the panel element.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -158,17 +154,17 @@
       "name": "SnapSettingsButton.set",
       "parent": "SnapSettingsButton",
       "signature": "protected set(key: keyof SnapSettings, input: HTMLInputElement): void",
-      "description": "Updates a specific snap setting based on user input from an HTML element. It validates that the input is a non-empty, finite number; if valid, it cleans and updates the setting via GizmoSnap.clean, applies the change via the service, and then synchronizes the input element's value with the new setting.",
+      "description": "Updates a specific snap setting based on user input from an HTML element. It validates that the input is non-empty and a finite number; if valid, it cleans the value using GizmoSnap.clean, applies the change via the service, and then resets the input field's value to reflect the saved state.",
       "params": {
-        "key": "The key of the snap setting to update (e.g., 'move')",
+        "key": "The key of the snap setting to modify (e.g., 'move', 'rotate')",
         "input": "The HTML input element containing the user's value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state within EditorSettingsService via GizmoSnap.clean and service.apply(); updates the input element's value.",
+      "side_effects": "Mutates the settings object held by the service and updates the input element's value.",
       "calls": [
         "GizmoSnap.clean",
-        "this.service.apply"
+        "EditorSettingsService.apply"
       ],
       "docstring_drift": ""
     }

@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "/editor/scene/entities/behaviour-creator.service.ts#HIDDEN",
-      "label": "Constant",
+      "label": "Variable",
       "name": "HIDDEN",
       "parent": "",
-      "signature": "const HIDDEN = new Set([ ... ])",
-      "description": "A set containing names of entity behaviours that are intentionally excluded from the available selection list in the editor UI, such as base classes or terrain-specific behaviours.",
+      "signature": "const HIDDEN = new Set([...])",
+      "description": "A set containing names of behaviours that are intentionally not offered to the user, such as base classes or terrain-specific behaviours.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Class",
       "name": "BehaviourCreatorService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class BehaviourCreatorService { ... }",
-      "description": "Service that manages the addition and removal of entity behaviours within the scene, integrating with the editor's state, script registry, and history tracking.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class BehaviourCreatorService {",
+      "description": "Service that manages the creation and addition of EntityBehaviour components to SceneEntity objects within the editor scene. It handles the logic for making these additions undoable.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "BehaviourCreatorService.kinds",
       "parent": "BehaviourCreatorService",
       "signature": "kinds(): ClassMetadata[]",
-      "description": "Retrieves metadata for all available entity and render behaviours by querying ObjectInstanciator. It filters this list to exclude behaviours present in the HIDDEN set and those marked as gone by the ScriptRegistryService.",
+      "description": "Returns an array of all available behaviours that can be added to an entity, filtering out those that are explicitly hidden or marked as gone by the script registry.",
       "params": {},
       "returns": "an array of ClassMetadata objects representing available behaviours",
       "raises": [],
@@ -52,17 +52,16 @@
       "name": "BehaviourCreatorService.add",
       "parent": "BehaviourCreatorService",
       "signature": "add(entities: readonly SceneEntity[], kind: ClassMetadata): void",
-      "description": "Adds a specified behaviour kind to a list of entities. If behaviours are successfully added, it records the action in the scene history service to allow for undo and redo operations.",
+      "description": "Adds a new behaviour of a specified kind to every entity in the provided list. It records this action in the history service to allow for undoing the operation.",
       "params": {
-        "entities": "The entities to which the behaviour will be added",
-        "kind": "The metadata of the behaviour to add"
+        "entities": "The entities to which the behaviour should be added",
+        "kind": "The metadata describing the behaviour to add"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the entities by adding behaviours; records history actions",
+      "side_effects": "mutates the provided SceneEntity objects by adding behaviours; emits scene update event",
       "calls": [
         "BehaviourCreatorService.addTo",
-        "BehaviourCreatorService.remove",
         "SceneHistoryService.record",
         "BehaviourCreatorService.find"
       ],
@@ -74,16 +73,18 @@
       "name": "BehaviourCreatorService.addTo",
       "parent": "BehaviourCreatorService",
       "signature": "private addTo(entities: readonly SceneEntity[], kind: ClassMetadata): string[]",
-      "description": "Iterates over the provided entities, instantiates the behaviour using ObjectInstanciator. It then adds the instantiated behaviour to each entity and collects the UUIDs of all successfully added behaviours. Finally, it emits a scene updated event.",
+      "description": "Iterates over a list of entities, instantiating the specified behaviour for each one. It prepares the behaviour using renderer and sprite defaults, adds it to the entity, and emits a scene update event.",
       "params": {
-        "entities": "The list of entities to receive the behaviour",
+        "entities": "The entities to which the behaviour will be added",
         "kind": "The metadata of the behaviour to instantiate"
       },
-      "returns": "an array of UUID strings corresponding to the added behaviours",
+      "returns": "an array of UUIDs corresponding to the newly added behaviours",
       "raises": [],
-      "side_effects": "mutates entities by adding behaviours; emits EditorService.onSceneUpdated",
+      "side_effects": "mutates the provided SceneEntity objects; emits scene update event",
       "calls": [
         "ObjectInstanciator.instanciateObjectFromJsonData",
+        "RendererDefaults.prepare",
+        "SpriteDefaults.prepare",
         "SceneEntity.addBehaviour",
         "EditorService.onSceneUpdated.emit"
       ],
@@ -95,14 +96,14 @@
       "name": "BehaviourCreatorService.remove",
       "parent": "BehaviourCreatorService",
       "signature": "private remove(entities: string[], behaviours: string[]): void",
-      "description": "Removes specified behaviours from entities identified by their UUIDs. It iterates through the found entities and removes the matching behaviours, subsequently emitting a scene updated event.",
+      "description": "Removes specified behaviours from entities identified by their UUIDs. It then emits a scene update event to notify downstream systems of the change.",
       "params": {
-        "entities": "Array of UUIDs identifying the entities to modify",
-        "behaviours": "Array of UUIDs identifying the behaviours to remove"
+        "entities": "An array of UUIDs identifying the entities to modify",
+        "behaviours": "An array of UUIDs identifying the behaviours to remove from those entities"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates entities by removing behaviours; emits EditorService.onSceneUpdated",
+      "side_effects": "mutates the entities found by UUIDs; emits scene update event",
       "calls": [
         "BehaviourCreatorService.find",
         "SceneEntity.removeBehaviour",
@@ -116,11 +117,11 @@
       "name": "BehaviourCreatorService.find",
       "parent": "BehaviourCreatorService",
       "signature": "private find(uuids: string[]): SceneEntity[]",
-      "description": "Locates and returns an array of SceneEntity objects from the editor's scene objects collection whose UUIDs match the provided list.",
+      "description": "Retrieves an array of SceneEntity objects from the editor's scene objects collection that match the provided list of UUIDs.",
       "params": {
-        "uuids": "An array of UUID strings to search for"
+        "uuids": "An array of UUIDs to search for"
       },
-      "returns": "an array of SceneEntity objects matching the provided UUIDs",
+      "returns": "an array of matching SceneEntity objects",
       "raises": [],
       "side_effects": "",
       "calls": [],

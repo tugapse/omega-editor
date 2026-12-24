@@ -21,7 +21,7 @@
       "name": "ProjectSoundService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class ProjectSoundService { ... }",
-      "description": "Service that manages the sound configuration, including volume settings and filter presets, for the currently open project, persisting these settings to the project file.",
+      "description": "Service that manages the sound configuration for an open project, including global volume settings and custom filter presets, persisting this data to a project asset file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,14 +35,12 @@
       "name": "ProjectSoundService.constructor",
       "parent": "ProjectSoundService",
       "signature": "constructor() { ... }",
-      "description": "Initializes the service by setting up an effect that observes the active project ID. When a project ID is detected, it triggers the service to open and load the project's sound configuration.",
+      "description": "Initializes the service by setting up an Angular effect that observes the current project ID, triggering the loading of sound settings when the ID changes.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "subscribes to EditorStateService to monitor project changes",
-      "calls": [
-        "EditorStateService.activeProject"
-      ],
+      "side_effects": "sets up an observable effect that calls this.open(id) upon project ID change",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -50,15 +48,13 @@
       "label": "Method",
       "name": "ProjectSoundService.whenReady",
       "parent": "ProjectSoundService",
-      "signature": "async whenReady(): Promise<void>",
-      "description": "Resolves once the open project's sound configuration is fully loaded and ready for modifications.",
+      "signature": "async whenReady(): Promise<void> { ... }",
+      "description": "Resolves once the open project's sound configuration has been successfully loaded and is ready for modification.",
       "params": {},
       "returns": "a promise that resolves when the sound configuration is ready",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ProjectSoundService.open"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -66,19 +62,18 @@
       "label": "Method",
       "name": "ProjectSoundService.set",
       "parent": "ProjectSoundService",
-      "signature": "set(key: keyof SoundSettings, value: number): void",
-      "description": "Changes a specific sound setting (like volume or maxVoices) for the currently active project. It applies the change immediately to the running game instance and requires a subsequent call to save() to persist the change.",
+      "signature": "set(key: keyof SoundSettings, value: number): void { ... }",
+      "description": "Changes a specific sound setting, which is immediately reflected in the running sound scene if the project is ready. The change is also queued to be saved later.",
       "params": {
-        "key": "The key of the setting to change (e.g., 'maxVoices')",
+        "key": "The key of the sound setting to modify",
         "value": "The new numerical value for the setting"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal settings state and updates the running game instance's sound parameters",
+      "side_effects": "mutates the internal settings signal and potentially the live Sound.scene state",
       "calls": [
         "SoundSettingsReader.read",
-        "Sound.setVolume",
-        "Sound.scene.maxVoices"
+        "Sound.setVolume"
       ],
       "docstring_drift": ""
     },
@@ -87,12 +82,12 @@
       "label": "Method",
       "name": "ProjectSoundService.reset",
       "parent": "ProjectSoundService",
-      "signature": "reset(): Promise<void>",
-      "description": "Resets all sound settings back to their default values. It applies these defaults to the running game instance and then triggers a save operation to persist the reset state to the project file.",
+      "signature": "reset(): Promise<void> { ... }",
+      "description": "Resets all sound settings back to their default values and then triggers a save operation to persist the reset state.",
       "params": {},
       "returns": "a promise that resolves after the settings are reset and saved",
       "raises": [],
-      "side_effects": "mutates the internal settings state and updates the running game instance's sound parameters",
+      "side_effects": "mutates the internal settings signal and triggers a file save",
       "calls": [
         "GameSound.apply",
         "ProjectSoundService.save"
@@ -104,15 +99,15 @@
       "label": "Method",
       "name": "ProjectSoundService.savePreset",
       "parent": "ProjectSoundService",
-      "signature": "savePreset(name: string, filters: readonly AudioFilter[]): Promise<void>",
-      "description": "Adds or updates a named filter preset within the project's sound configuration. It maps the provided filters to a serializable format and then triggers a save operation to persist the structure.",
+      "signature": "savePreset(name: string, filters: readonly AudioFilter[]): Promise<void> { ... }",
+      "description": "Saves a new filter preset by adding it to the service's collection. It ensures the preset is unique by name and then triggers a save of the entire configuration.",
       "params": {
         "name": "The unique name for the preset",
-        "filters": "An array of AudioFilter objects to be saved as the preset"
+        "filters": "An array of AudioFilter objects to form the preset"
       },
-      "returns": "a promise that resolves after the preset is updated and saved",
+      "returns": "a promise that resolves after the preset is saved and the configuration is written",
       "raises": [],
-      "side_effects": "mutates the internal presets state and triggers a save operation",
+      "side_effects": "mutates the internal presets signal and triggers a file save",
       "calls": [
         "ProjectSoundService.withoutId",
         "ProjectSoundService.save"
@@ -124,14 +119,14 @@
       "label": "Method",
       "name": "ProjectSoundService.removePreset",
       "parent": "ProjectSoundService",
-      "signature": "removePreset(name: string): Promise<void>",
-      "description": "Removes a named filter preset from the project's sound configuration. It updates the internal presets state and then triggers a save operation to persist the change.",
+      "signature": "removePreset(name: string): Promise<void> { ... }",
+      "description": "Removes a named filter preset from the service's collection and subsequently saves the updated configuration.",
       "params": {
         "name": "The name of the preset to remove"
       },
-      "returns": "a promise that resolves after the preset is removed and saved",
+      "returns": "a promise that resolves after the preset is removed and the configuration is written",
       "raises": [],
-      "side_effects": "mutates the internal presets state and triggers a save operation",
+      "side_effects": "mutates the internal presets signal and triggers a file save",
       "calls": [
         "ProjectSoundService.save"
       ],
@@ -142,12 +137,12 @@
       "label": "Method",
       "name": "ProjectSoundService.filtersOf",
       "parent": "ProjectSoundService",
-      "signature": "filtersOf(name: string): AudioFilter[]",
-      "description": "Retrieves the actual AudioFilter objects corresponding to a named preset. It finds the preset by name, clones its filters, and converts them back from serialized JSON data.",
+      "signature": "filtersOf(name: string): AudioFilter[] { ... }",
+      "description": "Retrieves the list of AudioFilter objects corresponding to a given preset name by reconstructing them from the stored JSON data.",
       "params": {
         "name": "The name of the preset whose filters are to be retrieved"
       },
-      "returns": "an array of AudioFilter objects matching the specified preset",
+      "returns": "an array of AudioFilter objects",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -160,15 +155,14 @@
       "label": "Method",
       "name": "ProjectSoundService.save",
       "parent": "ProjectSoundService",
-      "signature": "save(): Promise<void>",
-      "description": "Serializes the current sound settings and presets into a JSON structure and uploads this data as an asset to the project file. It ensures sequential writes by chaining onto the existing saving promise.",
+      "signature": "save(): Promise<void> { ... }",
+      "description": "Serializes the current settings and presets into a JSON structure and uploads this data as an asset to the project's designated sound configuration file, ensuring sequential writes.",
       "params": {},
       "returns": "a promise that resolves when the asset upload is complete",
       "raises": [],
-      "side_effects": "writes the sound configuration to the project file on disk via asset upload, potentially showing a toast notification on failure",
+      "side_effects": "writes data to the project asset file via uploadAsset, potentially triggering a toast error on failure",
       "calls": [
-        "this.assets.uploadAsset",
-        "this.toast.show"
+        "this.assets.uploadAsset"
       ],
       "docstring_drift": ""
     },
@@ -177,16 +171,16 @@
       "label": "Method",
       "name": "ProjectSoundService.open",
       "parent": "ProjectSoundService",
-      "signature": "private open(projectId: string | null): Promise<void>",
-      "description": "Manages the loading process for a specific project's sound configuration. It checks if the service is already loading or ready for the given project ID; if not, it resets the state and initiates the private read operation.",
+      "signature": "private open(projectId: string | null): Promise<void> { ... }",
+      "description": "Handles the logic for loading or preparing the sound configuration for a given project ID. It prevents redundant loading if the ID matches and loading is already in progress.",
       "params": {
-        "projectId": "The ID of the project whose sound configuration should be loaded"
+        "projectId": "The ID of the project to open"
       },
-      "returns": "a promise that resolves when the loading process for that project is complete or if no project ID was provided",
+      "returns": "a promise that resolves when the loading state is established",
       "raises": [],
-      "side_effects": "mutates internal state (projectId, ready, reading, settings, presets)",
+      "side_effects": "sets internal state flags (projectId, ready, reading) and initiates the read process if necessary",
       "calls": [
-        "ProjectSoundService.read"
+        "this.read"
       ],
       "docstring_drift": ""
     },
@@ -195,14 +189,14 @@
       "label": "Method",
       "name": "ProjectSoundService.read",
       "parent": "ProjectSoundService",
-      "signature": "private async read(projectId: string): Promise<void>",
-      "description": "Reads the project's sound configuration from its associated asset file. It lists assets for the project, finds the specific sound configuration file, fetches its content, parses the JSON, and updates the service's settings and presets, setting the service to ready upon success.",
+      "signature": "private async read(projectId: string): Promise<void> { ... }",
+      "description": "Reads the project's sound configuration file by listing project assets, finding the specific sound asset, fetching its content, and parsing the JSON data to update the service's settings and presets.",
       "params": {
-        "projectId": "The ID of the project to read sound settings for"
+        "projectId": "The ID of the project whose sound settings are to be read"
       },
-      "returns": "a promise that resolves when the configuration has been successfully loaded",
+      "returns": "a promise that resolves when the settings have been successfully loaded",
       "raises": [],
-      "side_effects": "reads assets from the project via AssetService, updates internal settings and presets state",
+      "side_effects": "reads the project asset file from storage",
       "calls": [
         "this.assets.listAssets",
         "this.assets.getTextAssetContent",
@@ -217,12 +211,12 @@
       "label": "Method",
       "name": "ProjectSoundService.readPresets",
       "parent": "ProjectSoundService",
-      "signature": "static readPresets(value: unknown): FilterPreset[]",
-      "description": "Filters an unknown value to ensure it is an array containing only valid FilterPreset objects. It checks that each item has a string name and an array of filters.",
+      "signature": "static readPresets(value: unknown): FilterPreset[] { ... }",
+      "description": "Filters an unknown value to ensure it is an array containing only objects that possess both a string 'name' and an array of 'filters'.",
       "params": {
-        "value": "The raw value retrieved from the project JSON for presets"
+        "value": "The raw data structure containing presets"
       },
-      "returns": "an array of FilterPreset objects that conform to the expected structure",
+      "returns": "an array of valid FilterPreset objects",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -233,12 +227,12 @@
       "label": "Method",
       "name": "ProjectSoundService.withoutId",
       "parent": "ProjectSoundService",
-      "signature": "private static withoutId(filter: AudioFilter): JsonSerializedData",
-      "description": "Converts an AudioFilter object into a serializable JSON structure by removing internal identifiers ('uuid' and '_uuid'). This ensures that presets are not tied to specific filter instances.",
+      "signature": "private static withoutId(filter: AudioFilter): JsonSerializedData { ... }",
+      "description": "Converts an AudioFilter object into a serializable JSON structure by explicitly removing the 'uuid' and '_uuid' properties.",
       "params": {
-        "filter": "The AudioFilter object to be stripped of its IDs"
+        "filter": "The AudioFilter object to serialize"
       },
-      "returns": "a JsonSerializedData object without UUIDs",
+      "returns": "a JsonSerializedData object",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -249,12 +243,12 @@
       "label": "Method",
       "name": "ProjectSoundService.parse",
       "parent": "ProjectSoundService",
-      "signature": "private static parse(text: string): Record<string, unknown>",
-      "description": "Attempts to parse a raw string as JSON. If parsing fails, it safely returns an empty object to prevent runtime errors during configuration loading.",
+      "signature": "private static parse(text: string): Record<string, unknown> { ... }",
+      "description": "Parses a JSON string into a JavaScript object, returning an empty object if parsing fails.",
       "params": {
-        "text": "The raw string content expected to be JSON"
+        "text": "The JSON string content"
       },
-      "returns": "the parsed JSON object, or an empty object if parsing fails",
+      "returns": "the parsed object, or an empty object if parsing fails",
       "raises": [],
       "side_effects": "",
       "calls": [],

@@ -1,0 +1,544 @@
+{
+  "source_path": "/editor/inspectors/ui-inspector/ui-fields.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#FieldBase",
+      "label": "Interface",
+      "name": "FieldBase",
+      "parent": "",
+      "signature": "interface FieldBase { key: string; label: string; hint?: string; }",
+      "description": "Base structure for an inspector field, containing identification metadata. It requires a unique key and a human-readable label for the UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiNumberField",
+      "label": "Interface",
+      "name": "UiNumberField",
+      "parent": "FieldBase",
+      "signature": "export interface UiNumberField extends FieldBase { kind: 'number'; min?: number; max?: number; step: number; }",
+      "description": "Defines a UI field specifically for numeric input. It includes constraints such as minimum, maximum, and the increment step size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiSliderField",
+      "label": "Interface",
+      "name": "UiSliderField",
+      "parent": "FieldBase",
+      "signature": "export interface UiSliderField extends FieldBase { kind: 'slider'; min: number; max: number; step: number; }",
+      "description": "Defines a UI field implemented as a slider control. It mandates minimum and maximum bounds, along with a defined step for value changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiGroupField",
+      "label": "Interface",
+      "name": "UiGroupField",
+      "parent": "FieldBase",
+      "signature": "export interface UiGroupField extends FieldBase { kind: 'group'; parts: readonly string[]; step: number; min?: number; }",
+      "description": "Represents a group of related numeric values, such as coordinates (x, y) or dimensions (sides). It exposes specific internal parts via the 'parts' array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiChoiceField",
+      "label": "Interface",
+      "name": "UiChoiceField",
+      "parent": "FieldBase",
+      "signature": "export interface UiChoiceField extends FieldBase { kind: 'choice'; options: readonly { value: string | number; label: string }[]; }",
+      "description": "Defines a field that allows selection from a predefined list of options. Each option has a distinct value and a display label.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiPlainField",
+      "label": "Interface",
+      "name": "UiPlainField",
+      "parent": "FieldBase",
+      "signature": "export interface UiPlainField extends FieldBase { kind: 'switch' | 'color' | 'line' | 'lines' | 'font' | 'image'; }",
+      "description": "Defines a field whose type is determined by the 'kind' property, covering various non-numeric inputs like switches, colors, lines, fonts, or images.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiField",
+      "label": "Type",
+      "name": "UiField",
+      "parent": "",
+      "signature": "export type UiField = UiNumberField | UiSliderField | UiGroupField | UiChoiceField | UiPlainField;",
+      "description": "A union type representing any valid inspector field structure that can be used in UI definitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiSection",
+      "label": "Interface",
+      "name": "UiSection",
+      "parent": "",
+      "signature": "export interface UiSection { title: string | null; fields: readonly UiField[]; }",
+      "description": "Structures a group of related UI fields. It optionally has a title for grouping and contains an array of UiField definitions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#snake",
+      "label": "Function",
+      "name": "snake",
+      "parent": "",
+      "signature": "const snake = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);",
+      "description": "Converts a camelCase string key into snake_case format by replacing uppercase letters with an underscore followed by the lowercase version.",
+      "params": {
+        "key": "The input string key to convert"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#label",
+      "label": "Function",
+      "name": "label",
+      "parent": "",
+      "signature": "const label = (key: string) => `label.${snake(key)}`;",
+      "description": "Generates a standardized label string for a field by prepending 'label.' to the snake_cased version of the input key.",
+      "params": {
+        "key": "The key used to generate the label"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "snake"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#plain",
+      "label": "Function",
+      "name": "plain",
+      "parent": "",
+      "signature": "const plain = (kind: UiPlainField['kind']) => (key: string, hint?: string): UiPlainField => ({ kind, key, label: label(key), hint });",
+      "description": "Factory function that creates a UiPlainField instance for a specified kind. It automatically generates the label using the provided key.",
+      "params": {
+        "kind": "The kind of the plain field ('switch', 'color', etc.)",
+        "key": "The unique key for the field",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#on",
+      "label": "Function",
+      "name": "on",
+      "parent": "",
+      "signature": "const on = plain('switch')",
+      "description": "A specialized factory function for creating a UiPlainField of kind 'switch'.",
+      "params": {
+        "key": "The unique key for the field",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "plain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#color",
+      "label": "Function",
+      "name": "color",
+      "parent": "",
+      "signature": "const color = plain('color')",
+      "description": "A specialized factory function for creating a UiPlainField of kind 'color'.",
+      "params": {
+        "key": "The unique key for the field",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "plain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#line",
+      "label": "Function",
+      "name": "line",
+      "parent": "",
+      "signature": "const line = plain('line')",
+      "description": "A specialized factory function for creating a UiPlainField of kind 'line'.",
+      "params": {
+        "key": "The unique key for the field",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "plain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#lines",
+      "label": "Function",
+      "name": "lines",
+      "parent": "",
+      "signature": "const lines = plain('lines')",
+      "description": "A specialized factory function for creating a UiPlainField of kind 'lines'.",
+      "params": {
+        "key": "The unique key for the field",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "plain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#font",
+      "label": "Function",
+      "name": "font",
+      "parent": "",
+      "signature": "const font = plain('font')",
+      "description": "A specialized factory function for creating a UiPlainField of kind 'font'.",
+      "params": {
+        "key": "The unique key for the field",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "plain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#image",
+      "label": "Function",
+      "name": "image",
+      "parent": "",
+      "signature": "const image = plain('image')",
+      "description": "A specialized factory function for creating a UiPlainField of kind 'image'.",
+      "params": {
+        "key": "The unique key for the field",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "plain"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#num",
+      "label": "Function",
+      "name": "num",
+      "parent": "",
+      "signature": "const num = (key: string, step = 1, min: number | undefined = 0, hint?: string): UiNumberField => ({ kind: 'number', key, label: label(key), step, min, hint });",
+      "description": "Factory function to create a UiNumberField. It configures the field with a key, step size, optional minimum bound, and an optional hint.",
+      "params": {
+        "key": "The unique key for the number field",
+        "step": "The increment step size (default 1)",
+        "min": "The minimum allowed value (default 0)",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#slide",
+      "label": "Function",
+      "name": "slide",
+      "parent": "",
+      "signature": "const slide = (key: string, min: number, max: number, step: number, hint?: string): UiSliderField => ({ kind: 'slider', key, label: label(key), min, max, step, hint });",
+      "description": "Factory function to create a UiSliderField. It requires defining the minimum, maximum, and step for the slider control.",
+      "params": {
+        "key": "The unique key for the slider field",
+        "min": "The minimum value for the slider",
+        "max": "The maximum value for the slider",
+        "step": "The increment step size",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#point",
+      "label": "Function",
+      "name": "point",
+      "parent": "",
+      "signature": "const point = (key: string, step = 1, min?: number, hint?: string): UiGroupField => ({ kind: 'group', key, label: label(key), parts: ['x', 'y'], step, min, hint });",
+      "description": "Factory function to create a UiGroupField representing a point (x, y). It defaults the parts array to ['x', 'y'].",
+      "params": {
+        "key": "The unique key for the group field",
+        "step": "The increment step size (default 1)",
+        "min": "The minimum allowed value",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#sides",
+      "label": "Function",
+      "name": "sides",
+      "parent": "",
+      "signature": "const sides = (key: string, hint?: string): UiGroupField => ({ kind: 'group', key, label: label(key), parts: ['left', 'top', 'right', 'bottom'], step: 1, min: 0, hint });",
+      "description": "Factory function to create a UiGroupField representing the four sides of an object. It hardcodes the parts array to ['left', 'top', 'right', 'bottom'].",
+      "params": {
+        "key": "The unique key for the group field",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#choice",
+      "label": "Function",
+      "name": "choice",
+      "parent": "",
+      "signature": "const choice = (key: string, values: readonly (string | number)[], hint?: string): UiChoiceField => ({ kind: 'choice', key, label: label(key), hint, options: values.map((value) => ({ value, label: `option.${snake(String(value))}` })), });",
+      "description": "Factory function to create a UiChoiceField. It maps input values to options, generating a label for each option based on its value's snake_cased string representation.",
+      "params": {
+        "key": "The unique key for the choice field",
+        "values": "An array of possible values (strings or numbers) for the choices",
+        "hint": "Optional hint string for the field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "label",
+        "snake"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#CONTROL",
+      "label": "Constant",
+      "name": "CONTROL",
+      "parent": "",
+      "signature": "const CONTROL: UiSection = { title: 'title.states', fields: [on('interactable', 'info.interactable'), color('hoverShade'), color('pressedShade'), slide('disabledOpacity', 0, 1, 0.01), on('blocksPointer', 'info.blocks_pointer')] };",
+      "description": "A predefined UiSection containing common control settings, such as interactability, hover/pressed shades, and pointer blocking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on",
+        "color",
+        "slide"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#textLook",
+      "label": "Function",
+      "name": "textLook",
+      "parent": "",
+      "signature": "const textLook = (size: UiField): UiSection[] => [ { title: null, fields: [lines('text'), font('font', 'info.font'), size, choice('weight', [300, 400, 500, 600, 700, 900]), on('italic'), color('color'), choice('align', ['left', 'center', 'right'])] } ];",
+      "description": "Generates an array containing a single UiSection defining text appearance properties. It incorporates the provided size field and standard options for font, color, and alignment.",
+      "params": {
+        "size": "A UiField instance, typically a number field, defining the text size"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "lines",
+        "font",
+        "choice",
+        "on",
+        "color"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#TEXT_EFFECTS",
+      "label": "Function",
+      "name": "TEXT_EFFECTS",
+      "parent": "",
+      "signature": "const TEXT_EFFECTS = (step: number): UiSection => ({ title: 'title.effects', fields: [num('outline', step), color('outlineColor'), on('shadow'), color('shadowColor'), point('shadowOffset', step), num('shadowBlur', step)] });",
+      "description": "Constructs a UiSection dedicated to text effects. It includes fields for outline, shadow properties, and blur, using the provided step value for numeric controls.",
+      "params": {
+        "step": "The step value to be used for numeric fields within the effects section"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "num",
+        "color",
+        "on",
+        "point"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UI_SECTIONS",
+      "label": "Constant",
+      "name": "UI_SECTIONS",
+      "parent": "",
+      "signature": "export const UI_SECTIONS: Readonly<Record<string, readonly UiSection[]>> = { ... }",
+      "description": "An exported map that associates component names (like UiCanvas or UiImage) with an array of predefined UiSection definitions. This serves as the central registry for inspector configurations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiFields",
+      "label": "Class",
+      "name": "UiFields",
+      "parent": "",
+      "signature": "export class UiFields { ... }",
+      "description": "Utility class providing static methods for common tasks within the UI inspector context, such as rounding numbers, converting colors, and parsing string inputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiFields.round",
+      "label": "Method",
+      "name": "UiFields.round",
+      "parent": "UiFields",
+      "signature": "static round(value: unknown): number",
+      "description": "Rounds a given value to two decimal places if it is a finite number. If the input is not a number, it returns 0.",
+      "params": {
+        "value": "The unknown value to be rounded"
+      },
+      "returns": "the rounded number, or 0 if the input is not a number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiFields.hex",
+      "label": "Method",
+      "name": "UiFields.hex",
+      "parent": "UiFields",
+      "signature": "static hex(color: Color): string",
+      "description": "Converts an omega-game-engine Color object into its standardized hexadecimal string representation (e.g., #RRGGBB).",
+      "params": {
+        "color": "The Color object to convert"
+      },
+      "returns": "the hexadecimal string representation of the color",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiFields.setHex",
+      "label": "Method",
+      "name": "UiFields.setHex",
+      "parent": "UiFields",
+      "signature": "static setHex(color: Color, hex: string): void",
+      "description": "Parses a hexadecimal color string and updates the RGB components of a provided Color object. It preserves the original alpha channel.",
+      "params": {
+        "color": "The Color object whose components will be updated",
+        "hex": "The hexadecimal string (expected to start with '#')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the color object passed as argument",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/ui-inspector/ui-fields.ts#UiFields.parse",
+      "label": "Method",
+      "name": "UiFields.parse",
+      "parent": "UiFields",
+      "signature": "static parse(text: string, min?: number): number | null",
+      "description": "Attempts to convert a trimmed input string into a finite number. If successful, it returns the value clamped by the provided minimum bound; otherwise, it returns null.",
+      "params": {
+        "text": "The input string from the UI field",
+        "min": "The minimum allowed numeric value (optional)"
+      },
+      "returns": "the clamped number, or null if the string is empty or non-numeric",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

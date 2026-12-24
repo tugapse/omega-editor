@@ -1,0 +1,195 @@
+{
+  "source_path": "/editor/shader-graph/model/graph-edits.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#freshId",
+      "label": "Function",
+      "name": "freshId",
+      "parent": "",
+      "signature": "freshId(prefix: string, existingIds: string[]): string",
+      "description": "Generates a new, unique identifier string based on a provided prefix and a list of existing IDs to ensure uniqueness across the graph state.",
+      "params": {
+        "prefix": "The prefix for the new ID (e.g., 'n' for node).",
+        "existingIds": "An array of IDs already present in the graph."
+      },
+      "returns": "A unique string ID.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#addNode",
+      "label": "Function",
+      "name": "addNode",
+      "parent": "",
+      "signature": "addNode(graph: ShaderGraph, type: string, x: number, y: number): { graph: ShaderGraph; id: string } | null",
+      "description": "Adds a new node of a specified type to the graph, returning a new graph instance if successful. It returns null if the node type is marked as single and already exists in the graph.",
+      "params": {
+        "graph": "The current ShaderGraph instance.",
+        "type": "The string identifier for the node type.",
+        "x": "The x-coordinate for the new node.",
+        "y": "The y-coordinate for the new node."
+      },
+      "returns": "An object containing the new graph and the node's ID, or null if the addition fails.",
+      "raises": [],
+      "side_effects": "Creates a new node and updates the graph state immutably.",
+      "calls": [
+        "NodeRegistry.get",
+        "freshId"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#moveNodes",
+      "label": "Function",
+      "name": "moveNodes",
+      "parent": "",
+      "signature": "moveNodes(graph: ShaderGraph, ids: ReadonlySet<string>, dx: number, dy: number): ShaderGraph",
+      "description": "Moves a set of specified nodes by a given offset (dx, dy), returning a new ShaderGraph instance with updated coordinates for the affected nodes.",
+      "params": {
+        "graph": "The current ShaderGraph instance.",
+        "ids": "A set of IDs corresponding to the nodes to be moved.",
+        "dx": "The change in the x-coordinate.",
+        "dy": "The change in the y-coordinate."
+      },
+      "returns": "A new ShaderGraph instance with the moved nodes.",
+      "raises": [],
+      "side_effects": "Creates a new graph state by modifying node coordinates.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#removeNodes",
+      "label": "Function",
+      "name": "removeNodes",
+      "parent": "",
+      "signature": "removeNodes(graph: ShaderGraph, ids: ReadonlySet<string>): ShaderGraph",
+      "description": "Removes specified nodes and any associated links from the graph, while explicitly preserving nodes marked as 'single' in the NodeRegistry.",
+      "params": {
+        "graph": "The current ShaderGraph instance.",
+        "ids": "A set of IDs of the nodes to be removed."
+      },
+      "returns": "A new ShaderGraph instance with the removed nodes and links filtered out.",
+      "raises": [],
+      "side_effects": "Creates a new graph state by filtering nodes and links.",
+      "calls": [
+        "NodeRegistry.get",
+        "groupsWithout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#connect",
+      "label": "Function",
+      "name": "connect",
+      "parent": "",
+      "signature": "connect(graph: ShaderGraph, from: PortRef, to: PortRef, types: ReadonlyMap<string, PortType>): { graph: ShaderGraph } | { refused: ConnectRefusal }",
+      "description": "Establishes a link between two ports, returning a new graph if all checks pass. It refuses the connection if nodes are the same, types are incompatible, or if creating the link would result in a graph cycle.",
+      "params": {
+        "graph": "The current ShaderGraph instance.",
+        "from": "A reference to the source port.",
+        "to": "A reference to the target port.",
+        "types": "A map containing the current type of dynamic ports."
+      },
+      "returns": "Either a new ShaderGraph instance containing the link, or an object indicating the reason for refusal.",
+      "raises": [],
+      "side_effects": "Creates a new link and updates the graph state immutably.",
+      "calls": [
+        "NodeRegistry.forNode",
+        "canConnect",
+        "wouldCycle",
+        "freshId"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#disconnect",
+      "label": "Function",
+      "name": "disconnect",
+      "parent": "",
+      "signature": "disconnect(graph: ShaderGraph, to: PortRef): ShaderGraph",
+      "description": "Removes a specific link pointing to a target port, returning a new ShaderGraph instance without that link.",
+      "params": {
+        "graph": "The current ShaderGraph instance.",
+        "to": "A reference to the target port whose incoming link is to be removed."
+      },
+      "returns": "A new ShaderGraph instance with the specified link removed.",
+      "raises": [],
+      "side_effects": "Creates a new graph state by filtering links.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#setValue",
+      "label": "Function",
+      "name": "setValue",
+      "parent": "",
+      "signature": "setValue(graph: ShaderGraph, nodeId: string, key: string, value: NodeValue): ShaderGraph",
+      "description": "Sets a specific value for a given node, returning a new ShaderGraph instance with the updated node values.",
+      "params": {
+        "graph": "The current ShaderGraph instance.",
+        "nodeId": "The ID of the node whose value is to be set.",
+        "key": "The property key to set on the node.",
+        "value": "The value to assign to the key."
+      },
+      "returns": "A new ShaderGraph instance with the modified node.",
+      "raises": [],
+      "side_effects": "Creates a new graph state by mutating the values object of a node.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#GraphClip",
+      "label": "Type",
+      "name": "GraphClip",
+      "parent": "",
+      "signature": "interface GraphClip { nodes: GraphNode[]; links: GraphLink[]; groups?: GraphGroup[]; }",
+      "description": "A structure representing a collection of nodes, links, and optional groups that can be copied and pasted as a single unit within the graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#copyNodes",
+      "label": "Function",
+      "name": "copyNodes",
+      "parent": "",
+      "signature": "copyNodes(graph: ShaderGraph, ids: ReadonlySet<string>): GraphClip",
+      "description": "Filters the graph to select nodes, links, and groups based on a set of IDs. It excludes nodes that are marked as single-output nodes when creating the clip.",
+      "params": {
+        "graph": "The current ShaderGraph instance.",
+        "ids": "A set of IDs of the nodes to be included in the copy operation."
+      },
+      "returns": "A GraphClip object containing the selected nodes, links, and groups.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-edits.ts#pasteClip",
+      "label": "Function",
+      "name": "pasteClip",
+      "parent": "",
+      "signature": "pasteClip(graph: ShaderGraph, clip: GraphClip, dx: number, dy: number): { graph: ShaderGraph; ids: string[] }",
+      "description": "Pastes a GraphClip into the existing graph, generating new, unique IDs for all nodes and links within the clip. It applies the specified offset (dx, dy) to the pasted nodes and returns the new graph along with an array of the newly created node IDs.",
+      "params": {
+        "graph": "The original ShaderGraph instance to paste into.",
+        "clip": "The GraphClip containing the elements to be pasted.",
+        "dx": "The horizontal offset to apply to the pasted nodes.",
+        "dy": "The vertical offset to apply to the pasted nodes."
+      },
+      "returns": "An object containing the new ShaderGraph and an array of the IDs of the newly created nodes.",
+      "raises": [],
+      "side_effects": "Creates a new graph state, adding new nodes, links, and groups, and generates new unique IDs.",
+      "calls": [
+        "freshId"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

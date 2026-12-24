@@ -1,54 +1,55 @@
 # EntityMenu (`src/editor/shell/editor-main-menu/menus/entity-menu.ts`)
 
-This file constructs the menu structure for entity creation and entity actions available within the editor's main menu context.
+This file constructs the primary menu structure for entities, determining which entity creation options are available based on project settings and which entity-related actions are available for the currently selected entity in the scene tree.
 
 ## Look here to
-- How to add a new entity type (primitive, light, camera, etc.) to the available menu options.
-- Where to find the logic for actions related to the currently selected entity in the scene.
-- How to change the default icons or labels for built-in entity types.
-- What conditions disable the 'focus' action in the entity menu.
+- determine the full list of entity creation options available in the main menu
+- see how the menu dynamically changes based on whether the project is set to 2D mode
+- find the logic for adding entity-specific actions (like focus) when an entity is selected
+- understand how light types are mapped to menu labels
+- check the conditions under which the 'focus' action is enabled in the menu
 
 ## Not here
-- The definition of an `EntityKind` or its metadata: see [editor/scene/entities/entity-creator.service.md](/editor/scene/entities/entity-creator.service.md).
-- The implementation of adding an entity to the scene: see [editor/scene/entities/entity-creator.service.md](/editor/scene/entities/entity-creator.service.md).
-- The structure of the menu nodes themselves: see [editor/shell/context-menu/context-menu.model.md](/editor/shell/context-menu/context-menu.model.md).
+- The definition of available entity types: managed by [editor/scene/entities/entity-creator.service.md].
+- The logic for adding entities to the scene: handled by [editor/scene/entities/entity-creator.service.md].
+- The structure of a menu item: defined in [editor/shell/context-menu/context-menu.model.md].
+- The current view mode of the editor: checked via [editor/core/editor.service.md].
 
 ## How it works
-### Building the Entity Menu Structure
-1. The `items()` method is called to generate the menu array.
-2. It first calls `this.creator.kinds()` to retrieve all available entity kinds.
-3. It uses helper functions (`add`, `group`) to structure the menu:
-    - It adds sections for 'empty', 'primitive', 'light', 'camera', 'sound', 'terrain', and 'other' entities.
-    - For each entity group, it maps the available `EntityKind`s to `MenuNode`s using `this.row()`.
-    - It appends the results of `this.selection()` to include context-aware actions.
+### Building the main entity menu structure
+1. The `items()` method is called to generate the menu nodes.
+2. It retrieves all available entity kinds using `this.creator.kinds()`.
+3. It constructs groups of menu items: 'empty', 'primitive', 'light', 'camera', 'sound', 'terrain', 'water', 'text', 'ui', and 'other', using helper functions to filter kinds by group.
+4. It checks `this.projectSettings.is2D()` to conditionally include or exclude the '2d' group.
+5. It calls `this.selection()` to append entity-specific actions to the end of the list.
 
-### Determining Entity Menu Items
-1. The `row()` method processes a single `EntityKind`.
-2. It checks if the kind belongs to the 'light' group and uses `LIGHTS` to determine a specific label and icon based on `kind.metadata.name`.
-3. If it's not a light, it uses `kind.metadata.name` as the label, unless the group is 'camera', in which case it uses the translated string for 'menu.camera'.
+### Generating entity creation rows
+1. The `row()` method takes an `EntityKind` and an icon.
+2. It checks if the kind belongs to the 'light' group and uses the `LIGHTS` map to find a specific light configuration.
+3. It determines the menu label: using the specific light key if available, falling back to 'menu.camera' if the group is 'camera', or using the kind's metadata name otherwise.
 4. It returns a `MenuNode` where the `run` function executes `this.creator.add(kind)`.
 
-### Generating Selection Actions
+### Generating selection actions
 1. The `selection()` method retrieves the `primaryEntity()` from `this.tree`.
-2. It filters nodes from `this.tree.buildForSelection()` that match the regex `FROM_TREE` to find relevant scene tree entries.
-3. It constructs the 'focus' action, which is disabled if no entity exists or if `this.editor.viewMode()` is 'game'.
-4. It maps the filtered shared nodes into menu items, ensuring `separatorBefore` is false for these items.
+2. It builds a list of shared menu nodes by filtering nodes from `this.tree.buildForSelection()` that match the regex `FROM_TREE`.
+3. It creates the 'focus' action node, which is disabled if no entity exists or if `this.editor.viewMode()` is not 'scene'.
+4. It returns the 'focus' node followed by the mapped shared nodes.
 
 ## Changing it
-### Adding a new entity type (e.g., 'ParticleSystem')
-1. Define the new entity kind in the entity creator service (external to this file).
-2. If the entity is a light, update the `LIGHTS` record in this file.
-3. If it's a standard entity, update the `kinds` filtering logic or add a new group entry in `items()` to include the new type.
+### Adding a new entity creation category
+1. Update the `EntityGroup` definitions within `EntityCreatorService` (or related configuration).
+2. Modify the `items()` method in this file to include a new group structure (e.g., `...group('new-group', ...)`).
+3. Implement the necessary filtering logic in the `add` helper function if the new group requires specific filtering.
 
-### Modifying the 'focus' action behavior
-1. Change the condition in `selection()` to alter when the 'focus' action is disabled (e.g., checking a different view mode).
-2. If the focus action needs to call a different method, update the `run` function within the 'focus' menu node definition.
+### Modifying the 'focus' action logic
+1. Change the condition in `selection()` that checks `this.editor.viewMode() !== 'scene'`.
+2. If the logic relies on entity state, ensure the necessary entity state checks are performed against `this.tree.primaryEntity()`.
 
 ## Contracts & pitfalls
-- The `run` function in menu items relies on `this.creator.add(kind)` executing successfully; failure here will result in undefined behavior for the user.
-- The `selection()` method relies on `this.tree.primaryEntity()` returning a non-null entity for the 'focus' action to be enabled.
-- The `LIGHTS` map requires that `kind.metadata.name` exactly matches a key in `LIGHTS` for light entities to receive specialized labels/icons.
-- The regex `FROM_TREE` dictates which scene tree nodes appear in the selection menu; changing this affects context menu visibility.
+- The `LIGHTS` map must contain keys matching the `kind.metadata.name` for light entities to display the correct menu label.
+- The `FROM_TREE` regex dictates which nodes from the scene tree are eligible for selection actions; changing this affects menu visibility.
+- The 'focus' action is strictly tied to the editor being in 'scene' view mode as reported by [editor/core/editor.service.md].
+- The `run` function in `row()` relies on `EntityCreatorService.add(kind)` succeeding without error.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,283 @@
+{
+  "source_path": "/editor/animator-controller/controller-session.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSelection",
+      "label": "Type",
+      "name": "ControllerSelection",
+      "parent": "",
+      "signature": "export type ControllerSelection = { kind: 'state'; name: string } | { kind: 'transition'; index: number } | null;",
+      "description": "Represents what is selected within the animation graph, which can be a specific state, a transition identified by its index, or null if nothing is selected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerLive",
+      "label": "Interface",
+      "name": "ControllerLive",
+      "parent": "",
+      "signature": "export interface ControllerLive { state: string; values: Record<string, number | boolean>; }",
+      "description": "Defines the structure for the live state of an animator controller while the game is actively running.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession",
+      "label": "Class",
+      "name": "ControllerSession",
+      "parent": "",
+      "signature": "@Injectable() export class ControllerSession implements OnDestroy {",
+      "description": "Manages the state, live parameters, and controller data for a specific Animator instance within the editor environment. It allows panels to interact with the running game state by finding the Animator, tracking its controller, and updating its state based on editor edits.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.controller",
+      "label": "Property",
+      "name": "ControllerSession.controller",
+      "parent": "ControllerSession",
+      "signature": "readonly controller = signal<AnimatorControllerData>(AnimatorControllers.empty());",
+      "description": "Holds the AnimatorControllerData as presented to the panels, representing the current state of the controller.",
+      "params": {},
+      "returns": "AnimatorControllerData",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.selection",
+      "label": "Property",
+      "name": "ControllerSession.selection",
+      "parent": "ControllerSession",
+      "signature": "readonly selection = signal<ControllerSelection>(null);",
+      "description": "Tracks the currently selected item within the animation graph, which can be a state or a transition.",
+      "params": {},
+      "returns": "ControllerSelection",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.live",
+      "label": "Property",
+      "name": "ControllerSession.live",
+      "parent": "ControllerSession",
+      "signature": "readonly live = signal<ControllerLive | null>(null);",
+      "description": "Stores the live state of the animator while the game is running, including the current state name and parameter values.",
+      "params": {},
+      "returns": "ControllerLive | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.clips",
+      "label": "Property",
+      "name": "ControllerSession.clips",
+      "parent": "ControllerSession",
+      "signature": "readonly clips = signal<string[]>([]);",
+      "description": "Maintains an array of strings representing the clips associated with the Animator's states.",
+      "params": {},
+      "returns": "string[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.found",
+      "label": "Property",
+      "name": "ControllerSession.found",
+      "parent": "ControllerSession",
+      "signature": "readonly found = signal(true);",
+      "description": "Indicates whether the Animator is currently present in the scene and has an associated controller.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.selectedState",
+      "label": "Method",
+      "name": "ControllerSession.selectedState",
+      "parent": "ControllerSession",
+      "signature": "readonly selectedState = computed(() => {",
+      "description": "Computes and returns the specific state object corresponding to the currently selected item in the animation graph, if the selection kind is 'state'.",
+      "params": {},
+      "returns": "AnimatorControllerData['states'][number] | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.selectedTransition",
+      "label": "Method",
+      "name": "ControllerSession.selectedTransition",
+      "parent": "ControllerSession",
+      "signature": "readonly selectedTransition = computed(() => {",
+      "description": "Computes and returns the specific transition object corresponding to the currently selected item in the animation graph, if the selection kind is 'transition'.",
+      "params": {},
+      "returns": "{ index: number, transition: AnimatorControllerData['transitions'][number] } | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.animator",
+      "label": "Method",
+      "name": "ControllerSession.animator",
+      "parent": "ControllerSession",
+      "signature": "animator(): Animator | null {",
+      "description": "Retrieves the Animator instance associated with this session by searching the current editor scene using the session's stored animator ID.",
+      "params": {},
+      "returns": "Animator | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerSession.findAnimator"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.entityName",
+      "label": "Method",
+      "name": "ControllerSession.entityName",
+      "parent": "ControllerSession",
+      "signature": "entityName(): string {",
+      "description": "Returns the name of the entity upon which the Animator component is attached, or an empty string if the animator cannot be found.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.apply",
+      "label": "Method",
+      "name": "ControllerSession.apply",
+      "parent": "ControllerSession",
+      "signature": "apply(next: AnimatorControllerData, rename?: { from: string; to: string }): void {",
+      "description": "Applies a new controller data set to the Animator instance. It first checks if the data is different from the current controller; if so, it calls animator.useController(next). It then updates the internal controller state and adjusts the selection if a state was renamed according to the provided rename map. Finally, it notifies other systems of the scene update.",
+      "params": {
+        "next": "The new AnimatorControllerData to apply",
+        "rename": "Optional map detailing state renames from 'from' to 'to'"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the Animator instance via animator.useController(next); emits scene update event",
+      "calls": [
+        "Animator.useController",
+        "ControllerSession.dropStaleSelection",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.setLive",
+      "label": "Method",
+      "name": "ControllerSession.setLive",
+      "parent": "ControllerSession",
+      "signature": "setLive(name: string, value: number | boolean): void {",
+      "description": "Sets a specific parameter's value on the live Animator instance. After setting the value, it triggers a call to watch() to ensure the internal live state reflects the change.",
+      "params": {
+        "name": "The name of the parameter to set",
+        "value": "The numerical or boolean value to assign to the parameter"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the Animator instance via animator.set(name, value)",
+      "calls": [
+        "Animator.set",
+        "ControllerSession.watch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.findAnimator",
+      "label": "Method",
+      "name": "ControllerSession.findAnimator",
+      "parent": "ControllerSession",
+      "signature": "static findAnimator(scene: Scene, id: string): Animator | null {",
+      "description": "Searches through all objects and their behaviors within a given scene to locate an Animator instance whose UUID matches the provided ID.",
+      "params": {
+        "scene": "The scene object to search within",
+        "id": "The UUID of the target Animator"
+      },
+      "returns": "Animator | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.find",
+      "label": "Method",
+      "name": "ControllerSession.find",
+      "parent": "ControllerSession",
+      "signature": "private find(scene: Scene | undefined): void {",
+      "description": "Locates the Animator instance for this session within the provided scene. If found, it updates the session's internal controller state to match the Animator's current controller, populates the list of available clips, and ensures the selection remains valid against the newly loaded controller.",
+      "params": {
+        "scene": "The scene object to search within, or undefined if no scene is available"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.controller, this.clips, this.found",
+      "calls": [
+        "ControllerSession.findAnimator",
+        "ControllerSession.dropStaleSelection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.watch",
+      "label": "Method",
+      "name": "ControllerSession.watch",
+      "parent": "ControllerSession",
+      "signature": "private watch(): void {",
+      "description": "Periodically checks the live state of the Animator while the game is running. If the scene is running and the Animator has a controller, it iterates over all defined parameters, reads their current values from the Animator, and updates the session's live state. If the game is not running, it clears the live state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.live",
+      "calls": [
+        "Animator.get",
+        "ControllerSession.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-session.ts#ControllerSession.dropStaleSelection",
+      "label": "Method",
+      "name": "ControllerSession.dropStaleSelection",
+      "parent": "ControllerSession",
+      "signature": "private dropStaleSelection(): void {",
+      "description": "Validates the current selection against the current controller data. If the selected state no longer exists in the controller's states, or if the selected transition index is out of bounds, the selection is reset to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.selection",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

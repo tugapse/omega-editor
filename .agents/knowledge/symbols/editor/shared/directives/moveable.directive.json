@@ -2,21 +2,21 @@
   "source_path": "/editor/shared/directives/moveable.directive.ts",
   "symbols": [
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective",
       "label": "Class",
       "name": "MovableDirective",
       "parent": "",
       "signature": "export class MovableDirective implements OnInit, OnDestroy",
-      "description": "Directive that makes the host HTML element draggable and/or resizable within the viewport. It requires the host element to have absolute or fixed positioning. It manages the state of dragging and resizing, automatically creating a default resize handle if one is not specified.",
+      "description": "Directive that attaches drag and resize functionality to a host HTML element, allowing it to be moved and resized within the viewport. It requires the host element to have absolute or fixed positioning for movement to function correctly.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the host element's style and class, and the document body's cursor.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.movableHandleId",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.movableHandleId",
       "label": "Property",
       "name": "MovableDirective.movableHandleId",
       "parent": "MovableDirective",
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.resizeHandleId",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.resizeHandleId",
       "label": "Property",
       "name": "MovableDirective.resizeHandleId",
       "parent": "MovableDirective",
       "signature": "@Input() resizeHandleId?: string;",
-      "description": "The optional ID of the child element within the host that acts as the resize handle. If omitted or not found, the directive automatically creates a default resize handle.",
+      "description": "The optional ID of the child element within the host that acts as the resize handle. If this is not provided or the element is not found, a default resize handle will be created.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.showResize",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.showResize",
       "label": "Property",
       "name": "MovableDirective.showResize",
       "parent": "MovableDirective",
       "signature": "@Input() showResize = true;",
-      "description": "A boolean flag that determines whether the directive should attempt to create or use a resize handle.",
+      "description": "A boolean flag that determines whether a default resize handle should be programmatically created if no specific resize handle ID is provided.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,40 +58,82 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.initialX",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.initialX",
       "label": "Property",
       "name": "MovableDirective.initialX",
       "parent": "MovableDirective",
       "signature": "@Input() initialX?: number;",
-      "description": "Sets the initial horizontal translation (translateX) of the host element in pixels, overriding any computed style.",
+      "description": "Sets the initial X translation position in pixels for the host element, overriding any position derived from CSS transforms.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Sets the initial transform style on the host element.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.initialY",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.initialY",
       "label": "Property",
       "name": "MovableDirective.initialY",
       "parent": "MovableDirective",
       "signature": "@Input() initialY?: number;",
-      "description": "Sets the initial vertical translation (translateY) of the host element in pixels, overriding any computed style.",
+      "description": "Sets the initial Y translation position in pixels for the host element, overriding any position derived from CSS transforms.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Sets the initial transform style on the host element.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.isDragging",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.dragMoved",
+      "label": "Property",
+      "name": "MovableDirective.dragMoved",
+      "parent": "MovableDirective",
+      "signature": "readonly dragMoved = output<{ x: number; y: number }>();",
+      "description": "Emits an event containing the current X and Y coordinates of the mouse while the element is being dragged.",
+      "params": {},
+      "returns": "An object containing the current mouse coordinates {x: number, y: number}.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.dragEnded",
+      "label": "Property",
+      "name": "MovableDirective.dragEnded",
+      "parent": "MovableDirective",
+      "signature": "readonly dragEnded = output<{ x: number; y: number }>();",
+      "description": "Emits an event containing the final X and Y coordinates of the mouse after the element has finished dragging.",
+      "params": {},
+      "returns": "An object containing the final mouse coordinates {x: number, y: number}.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.moved",
+      "label": "Property",
+      "name": "MovableDirective.moved",
+      "parent": "MovableDirective",
+      "signature": "private moved = false;",
+      "description": "Internal flag tracking whether any movement occurred during a drag operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.isDragging",
       "label": "Property",
       "name": "MovableDirective.isDragging",
       "parent": "MovableDirective",
       "signature": "private isDragging = signal(false);",
-      "description": "Internal signal tracking whether the element is currently being dragged.",
+      "description": "Internal signal tracking the current state of the element being dragged.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,12 +142,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.startDragX",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.startDragX",
       "label": "Property",
       "name": "MovableDirective.startDragX",
       "parent": "MovableDirective",
       "signature": "private startDragX = signal(0);",
-      "description": "Internal signal storing the starting X coordinate relative to the element's current transform when dragging begins.",
+      "description": "Internal signal storing the starting X coordinate of the mouse when dragging begins.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,12 +156,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.startDragY",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.startDragY",
       "label": "Property",
       "name": "MovableDirective.startDragY",
       "parent": "MovableDirective",
       "signature": "private startDragY = signal(0);",
-      "description": "Internal signal storing the starting Y coordinate relative to the element's current transform when dragging begins.",
+      "description": "Internal signal storing the starting Y coordinate of the mouse when dragging begins.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -128,12 +170,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.translateX",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.translateX",
       "label": "Property",
       "name": "MovableDirective.translateX",
       "parent": "MovableDirective",
       "signature": "private translateX = signal(0);",
-      "description": "Internal signal holding the current horizontal translation value applied to the host element.",
+      "description": "Internal signal holding the current X translation value applied to the host element.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -142,12 +184,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.translateY",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.translateY",
       "label": "Property",
       "name": "MovableDirective.translateY",
       "parent": "MovableDirective",
       "signature": "private translateY = signal(0);",
-      "description": "Internal signal holding the current vertical translation value applied to the host element.",
+      "description": "Internal signal holding the current Y translation value applied to the host element.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -156,12 +198,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.dragHandleElement",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.dragHandleElement",
       "label": "Property",
       "name": "MovableDirective.dragHandleElement",
       "parent": "MovableDirective",
       "signature": "private dragHandleElement: HTMLElement | null = null;",
-      "description": "Internal reference to the DOM element identified by `movableHandleId` that serves as the drag handle.",
+      "description": "Reference to the child element identified by `movableHandleId` that serves as the drag handle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -170,12 +212,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.isResizing",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.isResizing",
       "label": "Property",
       "name": "MovableDirective.isResizing",
       "parent": "MovableDirective",
       "signature": "private isResizing = signal(false);",
-      "description": "Internal signal tracking whether the element is currently being resized.",
+      "description": "Internal signal tracking the current state of the element being resized.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -184,7 +226,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.startResizeWidth",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.startResizeWidth",
       "label": "Property",
       "name": "MovableDirective.startResizeWidth",
       "parent": "MovableDirective",
@@ -198,7 +240,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.startResizeHeight",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.startResizeHeight",
       "label": "Property",
       "name": "MovableDirective.startResizeHeight",
       "parent": "MovableDirective",
@@ -212,12 +254,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.startResizeClientX",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.startResizeClientX",
       "label": "Property",
       "name": "MovableDirective.startResizeClientX",
       "parent": "MovableDirective",
       "signature": "private startResizeClientX = signal(0);",
-      "description": "Internal signal storing the mouse X coordinate when resizing starts.",
+      "description": "Internal signal storing the initial X coordinate of the mouse when resizing begins.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -226,12 +268,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.startResizeClientY",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.startResizeClientY",
       "label": "Property",
       "name": "MovableDirective.startResizeClientY",
       "parent": "MovableDirective",
       "signature": "private startResizeClientY = signal(0);",
-      "description": "Internal signal storing the mouse Y coordinate when resizing starts.",
+      "description": "Internal signal storing the initial Y coordinate of the mouse when resizing begins.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -240,12 +282,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.animationFrameId",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.resizeHandleElement",
+      "label": "Property",
+      "name": "MovableDirective.resizeHandleElement",
+      "parent": "MovableDirective",
+      "signature": "private resizeHandleElement: HTMLElement | null = null;",
+      "description": "Reference to the child element identified by `resizeHandleId` or the programmatically created default resize handle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.animationFrameId",
       "label": "Property",
       "name": "MovableDirective.animationFrameId",
       "parent": "MovableDirective",
       "signature": "private animationFrameId: number | null = null;",
-      "description": "Internal tracker for the ID returned by requestAnimationFrame, used for cancellation.",
+      "description": "Stores the ID returned by requestAnimationFrame to allow for cancellation during cleanup.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -254,12 +310,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.lastMouseX",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.lastMouseX",
       "label": "Property",
       "name": "MovableDirective.lastMouseX",
       "parent": "MovableDirective",
       "signature": "private lastMouseX = signal(0);",
-      "description": "Internal signal storing the most recent mouse X coordinate during movement events.",
+      "description": "Internal signal tracking the most recent X coordinate of the mouse event.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -268,12 +324,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.lastMouseY",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.lastMouseY",
       "label": "Property",
       "name": "MovableDirective.lastMouseY",
       "parent": "MovableDirective",
       "signature": "private lastMouseY = signal(0);",
-      "description": "Internal signal storing the most recent mouse Y coordinate during movement events.",
+      "description": "Internal signal tracking the most recent Y coordinate of the mouse event.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -282,15 +338,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.constructor",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.constructor",
       "label": "Constructor",
       "name": "MovableDirective.constructor",
       "parent": "MovableDirective",
       "signature": "constructor(private el: ElementRef, private renderer: Renderer2) {}",
-      "description": "Initializes the directive by injecting ElementRef and Renderer2 to gain access to the host DOM element and rendering utilities.",
+      "description": "Initializes the directive by injecting the host element reference and the Renderer2 service.",
       "params": {
-        "el": "The host element reference",
-        "renderer": "The Angular Renderer2 service"
+        "el": "The host element reference provided by ElementRef",
+        "renderer": "The Renderer2 service used for DOM manipulation"
       },
       "returns": "",
       "raises": [],
@@ -299,83 +355,85 @@
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.ngOnInit",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.ngOnInit",
       "label": "Method",
       "name": "MovableDirective.ngOnInit",
       "parent": "MovableDirective",
       "signature": "ngOnInit(): void",
-      "description": "Initializes the directive by querying for the drag handle element. It checks for a specified resize handle; if none is found and resizing is enabled, it programmatically creates a default resize handle. It then checks for initial X/Y inputs to set the transform immediately, otherwise, it reads the current transform from the window's computed style.",
+      "description": "Initializes the directive by finding the drag handle element and checking for a resize handle. If no resize handle is found and `showResize` is true, it programmatically creates and appends a default resize handle. It then reads the host element's current CSS transform to set initial translation signals if no explicit `initialX` or `initialY` inputs are provided.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Modifies the host element's DOM by appending a default resize handle if necessary; reads computed styles from the host element.",
+      "side_effects": "Queries the host element for specified child elements; potentially creates and appends a new DOM element to the host element.",
       "calls": [
         "RandomId.create"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.ngOnDestroy",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.ngOnDestroy",
       "label": "Method",
       "name": "MovableDirective.ngOnDestroy",
       "parent": "MovableDirective",
       "signature": "ngOnDestroy(): void",
-      "description": "Cleans up resources when the directive is destroyed. It cancels any pending animation frame requests and resets the body's cursor to default.",
+      "description": "Cleans up resources when the directive is destroyed. It cancels any pending animation frame to prevent memory leaks and resets the global cursor style on the document body to 'default'.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Cancels animation frame requests and resets the document body cursor.",
+      "side_effects": "Cancels requestAnimationFrame; modifies the global document body cursor style.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.onMouseDown",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.onMouseDown",
       "label": "Method",
       "name": "MovableDirective.onMouseDown",
       "parent": "MovableDirective",
       "signature": "@HostListener('mousedown', ['$event']) onMouseDown(event: MouseEvent): void",
-      "description": "Handles the mousedown event on the host element. It checks if the click is on the resize handle to initiate resizing, or if it's on the drag handle to initiate dragging. If resizing starts, it records initial dimensions and sets the cursor to 'se-resize'. If dragging starts, it records the starting offset and sets the cursor to 'grabbing'.",
+      "description": "Handles the mousedown event on the host element. It checks if the click originated on the resize handle, initiating resizing if true, or if it originated on the drag handle, initiating dragging. It prevents default browser actions and sets the appropriate cursor style on the body.",
       "params": {
         "event": "The mouse event object"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Changes the host element's class and the document body's cursor based on the handle clicked.",
+      "side_effects": "Changes the host element's CSS classes ('dragging' or 'resizing'); changes the document body cursor style; sets internal state signals.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.onMouseMove",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.onMouseMove",
       "label": "Method",
       "name": "MovableDirective.onMouseMove",
       "parent": "MovableDirective",
       "signature": "@HostListener('document:mousemove', ['$event']) onMouseMove(event: MouseEvent): void",
-      "description": "Handles the document mousemove event while dragging or resizing is active. It schedules updates via requestAnimationFrame to ensure smooth rendering. If dragging, it calculates the new position, clamping the coordinates within viewport boundaries. If resizing, it calculates the new dimensions, ensuring they meet minimum size constraints (150px width, 100px height).",
+      "description": "Handles the mousemove event globally while dragging or resizing is active. It uses requestAnimationFrame to calculate and apply position updates (for dragging) or size updates (for resizing) smoothly, ensuring the calculated values are clamped within viewport boundaries.",
       "params": {
         "event": "The mouse event object"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the host element's transform or dimensions based on mouse movement; schedules rendering updates via requestAnimationFrame.",
+      "side_effects": "Updates the host element's transform or width/height styles; emits the `dragMoved` event if dragging is active; schedules updates via requestAnimationFrame.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.onMouseUp",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.onMouseUp",
       "label": "Method",
       "name": "MovableDirective.onMouseUp",
       "parent": "MovableDirective",
-      "signature": "@HostListener('document:mouseup') onMouseUp(): void",
-      "description": "Stops any active dragging or resizing operation when the mouse button is released over the document. It resets the state signals (isDragging, isResizing) and reverts the host element's class and the document body's cursor to default.",
-      "params": {},
+      "signature": "@HostListener('document:mouseup', ['$event']) onMouseUp(event: MouseEvent): void",
+      "description": "Handles the mouseup event globally, terminating any active dragging or resizing operation. It resets the host element's classes, restores the document body cursor, and emits the `dragEnded` event if movement occurred during the drag.",
+      "params": {
+        "event": "The mouse event object"
+      },
       "returns": "",
       "raises": [],
-      "side_effects": "Removes 'dragging' or 'resizing' classes from the host element and resets the document body cursor.",
+      "side_effects": "Removes CSS classes from the host element; resets the document body cursor; emits the `dragEnded` event.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.onContextMenu",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.onContextMenu",
       "label": "Method",
       "name": "MovableDirective.onContextMenu",
       "parent": "MovableDirective",
@@ -386,17 +444,17 @@
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Prevents the default browser context menu from appearing.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/src/editor/shared/directives/moveable.directive.ts#MovableDirective.onHoverMouseMove",
+      "id": "/editor/shared/directives/moveable.directive.ts#MovableDirective.onHoverMouseMove",
       "label": "Method",
       "name": "MovableDirective.onHoverMouseMove",
       "parent": "MovableDirective",
       "signature": "@HostListener('mousemove', ['$event']) onHoverMouseMove(event: MouseEvent): void",
-      "description": "Updates the cursor style on the host element based on where the mouse is hovering. It sets the cursor to 'se-resize' if over the resize handle, 'grab' if over the drag handle, and 'default' otherwise, provided no active drag or resize operation is in progress.",
+      "description": "Manages the cursor style on the host element based on the mouse position. It sets the cursor to 'se-resize' when hovering over the resize handle, 'grab' when hovering over the drag handle, and 'default' otherwise, provided no drag or resize operation is active.",
       "params": {
         "event": "The mouse event object"
       },

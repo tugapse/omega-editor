@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "DockService",
+    "source_path": "/editor/shell/docking/dock.service.ts",
+    "doc_path": "/editor/shell/docking/dock.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the state of windows docked within various zones of the editor workspace, controlling which window is currently visible in each zone. It subscribes to the active window ID stream to update the 'picked' state for relevant zones. The service calculates which windows belong to which zone and provides methods to programmatically select or determine the currently shown window within a specific dock zone."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/docking/dock.service.ts",
+      "target": "/editor/core/editor-host.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/core/rxjs-interop"
+    ],
+    "has_side_effects": true
+  }
+}

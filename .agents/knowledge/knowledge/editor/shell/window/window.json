@@ -6,13 +6,33 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, AssetExplorerWindow, serves as the primary visual container for a configurable window within the editor interface. It manages the window's display state, including title, size, and stacking order, by accepting various inputs. Its core responsibility involves coordinating focus events and managing the closing lifecycle, which checks the child component's ability to close before signaling the WindowService."
+    "semantic_summary": "This component implements the visual representation of a floating window within the editor workspace, managing its state through injected services. It handles user interactions such as focusing, minimizing, maximizing, and docking the window element. The component is responsible for tracking the window's position and size when it is not maximized, ensuring state persistence across interactions like dragging and dropping."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/window/window.ts",
-      "target": "/editor/shell/window/window.service.json",
-      "relation": "depends_on"
+      "target": "/editor/shell/docking/dock-drag.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window/window.ts",
+      "target": "/editor/shell/docking/dock-zone-labels.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window/window.ts",
+      "target": "/editor/shell/pop-out/pop-out.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window/window.ts",
+      "target": "/editor/help/editor-guide.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window/window.ts",
+      "target": "/editor/help/help-topics.json",
+      "relation": "imports"
     },
     {
       "source": "/editor/shell/window/window.ts",
@@ -21,7 +41,7 @@
     },
     {
       "source": "/editor/shell/window/window.ts",
-      "target": "/app/components/icon/icon.json",
+      "target": "/editor/shell/popup-menu/popup-menu.json",
       "relation": "imports"
     },
     {
@@ -33,6 +53,6 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": false
+    "has_side_effects": true
   }
 }

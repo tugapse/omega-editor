@@ -1,0 +1,163 @@
+{
+  "source_path": "/editor/shader-graph/files/shader-graph-files.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/files/shader-graph-files.service.ts#ShaderGraphFile",
+      "label": "Type",
+      "name": "ShaderGraphFile",
+      "parent": "",
+      "signature": "export interface ShaderGraphFile { id: string; path: string; }",
+      "description": "Represents a shader graph file within the project, containing its unique ID and its virtual path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-files.service.ts#ShaderGraphFilesService",
+      "label": "Class",
+      "name": "ShaderGraphFilesService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ShaderGraphFilesService { private readonly api = inject(AssetService); private readonly explorer = inject(AssetsExplorerService); }",
+      "description": "Service that manages the reading, writing, and retrieval of .shadergraph files and their corresponding compiled .shader.json assets using the project's asset API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-files.service.ts#ShaderGraphFilesService.load",
+      "label": "Method",
+      "name": "ShaderGraphFilesService.load",
+      "parent": "ShaderGraphFilesService",
+      "signature": "async load(projectId: string, file: ShaderGraphFile): Promise<ShaderGraph>",
+      "description": "Reads a shader graph file by fetching its raw text content from the asset service and parsing it into a ShaderGraph object. It throws a DocumentError if the file is not a graph this editor reads.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "file": "The ShaderGraphFile object containing the ID and path of the graph to load."
+      },
+      "returns": "a ShaderGraph object",
+      "raises": [
+        "DocumentError when the file is not a graph this editor reads."
+      ],
+      "side_effects": "",
+      "calls": [
+        "AssetService.getTextAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-files.service.ts#ShaderGraphFilesService.create",
+      "label": "Method",
+      "name": "ShaderGraphFilesService.create",
+      "parent": "ShaderGraphFilesService",
+      "signature": "async create(projectId: string, folder: string, name: string): Promise<ShaderGraphFile>",
+      "description": "Creates a new, default shader graph file. It determines the target folder, writes a default graph, uploads the new file, and returns its ID and virtual path.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "folder": "The folder where the new graph should be created (empty string uses the kind's default folder).",
+        "name": "The name of the graph without the extension."
+      },
+      "returns": "a ShaderGraphFile object containing the new ID and path",
+      "raises": [],
+      "side_effects": "uploads a new asset to the project",
+      "calls": [
+        "AssetKinds.ofType",
+        "ShaderGraphDocumentFile.write",
+        "AssetService.uploadAsset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-files.service.ts#ShaderGraphFilesService.save",
+      "label": "Method",
+      "name": "ShaderGraphFilesService.save",
+      "parent": "ShaderGraphFilesService",
+      "signature": "async save(projectId: string, file: ShaderGraphFile, graph: ShaderGraph, compiled: CompiledShaderGraph | null): Promise<string | null>",
+      "description": "Writes the provided graph content to the asset service. If compiled data is present, it also uploads the compiled JSON asset beside the graph file and returns its URI; otherwise, it returns null.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "file": "The ShaderGraphFile object representing the graph being saved.",
+        "graph": "The ShaderGraph object to be serialized and saved.",
+        "compiled": "The compiled ShaderGraph object, or null if no compiled version exists."
+      },
+      "returns": "the asset:// URI of the compiled file, or null if no compiled data was provided",
+      "raises": [],
+      "side_effects": "updates raw asset content, uploads compiled assets, and refreshes the explorer state",
+      "calls": [
+        "AssetService.updateRawAssetContent",
+        "AssetPaths.parent",
+        "ShaderGraphDocumentFile.compiledName",
+        "AssetService.uploadAsset",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-files.service.ts#ShaderGraphFilesService.compiledOf",
+      "label": "Method",
+      "name": "ShaderGraphFilesService.compiledOf",
+      "parent": "ShaderGraphFilesService",
+      "signature": "async compiledOf(projectId: string, graphPath: string): Promise<{ uri: string; compiled: CompiledShaderGraph } | null>",
+      "description": "Retrieves the compiled version of a shader graph file. It calculates the expected path, searches the project's asset list for a matching compiled asset, and fetches its content if found.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "graphPath": "The virtual path of the original shader graph file."
+      },
+      "returns": "an object containing the URI and compiled data, or null if the compiled asset is not found",
+      "raises": [],
+      "side_effects": "reads the project's asset list and fetches asset content",
+      "calls": [
+        "AssetPaths.join",
+        "AssetPaths.parent",
+        "ShaderGraphDocumentFile.compiledName",
+        "AssetService.listAssets",
+        "AssetService.getTextAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-files.service.ts#ShaderGraphFilesService.images",
+      "label": "Method",
+      "name": "ShaderGraphFilesService.images",
+      "parent": "ShaderGraphFilesService",
+      "signature": "async images(projectId: string): Promise<{ uri: string; name: string }[]>",
+      "description": "Lists all image assets available in the project. It filters the project's assets to include only those with an 'image' type and returns them as an array of URI and name objects, sorted by name.",
+      "params": {
+        "projectId": "The ID of the project."
+      },
+      "returns": "an array of objects, each containing the URI and name of an image asset",
+      "raises": [],
+      "side_effects": "reads the project's asset list",
+      "calls": [
+        "AssetService.listAssets",
+        "AssetKinds.ofExtension",
+        "AssetPaths.extension"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-files.service.ts#ShaderGraphFilesService.blob",
+      "label": "Method",
+      "name": "ShaderGraphFilesService.blob",
+      "parent": "ShaderGraphFilesService",
+      "signature": "async blob(projectId: string, uri: string): Promise<Blob>",
+      "description": "Fetches the raw byte content of an asset identified by its asset:// URI. It slices the prefix off the URI before requesting the content from the asset service.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "uri": "The asset:// URI of the file whose content is requested."
+      },
+      "returns": "a Blob object containing the asset's raw data",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetService.getRawAssetContent"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}
