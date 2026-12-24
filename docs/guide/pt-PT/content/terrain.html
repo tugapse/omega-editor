@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terreno · Guia do editor</title>
+  <meta name="description" content="Um terreno é chão que moldas com pincéis: colinas, vales, caminhos e grutas, com relva e árvores que crescem sozinhas. É feito de peças quadradas, chamadas blocos.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/content/terrain.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html" aria-current="page">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Terreno</h1>
+<p>Um terreno é chão que moldas com pincéis: colinas, vales, caminhos e grutas, com relva e árvores que crescem sozinhas. É feito de peças quadradas, chamadas blocos.</p>
+<p><a class="picture" href="../../images/terrain.webp" target="_blank"><img src="../../images/terrain.webp" alt="Um campo de golfe feito de terreno, com as ferramentas de escultura no inspetor" loading="lazy"></a></p>
+<h2 id="create-a-terrain"><a class="anchor" href="#create-a-terrain">Criar um terreno</a></h2>
+<ol>
+<li>Escolhe <b class="ui">Entidade</b> ▸ <b class="ui">Terreno</b> ▸ <b class="ui">Terreno</b>.</li>
+<li>Escolhe o <b class="ui">Tamanho do bloco</b> e quantos blocos tem em largura e profundidade.</li>
+<li>Escolhe <b class="ui">Criar</b> e seleciona o terreno para ver as suas ferramentas no inspetor.</li>
+</ol>
+<p>Se tiveres um mapa de alturas, uma imagem em que o branco é alto e o preto é baixo, escolhe antes <b class="ui">Terreno a partir de Mapa de Altura</b>.</p>
+<h2 id="shape-the-ground"><a class="anchor" href="#shape-the-ground">Moldar o chão</a></h2>
+<ol>
+<li>Abre a aba <b class="ui">Esculpir</b> no inspetor.</li>
+<li>Escolhe uma ferramenta e define o tamanho e a força do pincel.</li>
+<li>Mantém premido o botão esquerdo do rato e pinta no viewport.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Ferramenta</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Elevar</b> e <b class="ui">Baixar</b></td>
+<td>Puxam o chão para cima ou empurram-no para baixo</td>
+</tr>
+<tr>
+<td><b class="ui">Suavizar</b></td>
+<td>Suaviza as encostas íngremes</td>
+</tr>
+<tr>
+<td><b class="ui">Aplanar</b></td>
+<td>Faz uma zona plana, para um edifício</td>
+</tr>
+<tr>
+<td><b class="ui">Rampa</b></td>
+<td>Arrasta de um ponto ao outro, para uma rampa direita</td>
+</tr>
+<tr>
+<td><b class="ui">Carimbar</b></td>
+<td>Carrega para pôr uma colina, uma cratera, um planalto ou um vulcão já feitos</td>
+</tr>
+<tr>
+<td><b class="ui">Erodir</b></td>
+<td>Desgasta o chão, como faz a chuva</td>
+</tr>
+</tbody></table>
+<p><kbd>Ctrl</kbd> e a roda do rato mudam o tamanho do pincel. O botão direito continua a rodar a câmara.</p>
+<h3 id="let-the-editor-do-it"><a class="anchor" href="#let-the-editor-do-it">Deixar o editor fazer</a></h3>
+<p><b class="ui">Gerar relevo</b>, na mesma aba, cria uma paisagem inteira. Muda a <b class="ui">Semente</b> para teres outra. Para manter parte do teu trabalho, marca <b class="ui">Só onde pintado</b> e pinta as zonas onde pode atuar.</p>
+<h2 id="colour-the-ground"><a class="anchor" href="#colour-the-ground">Dar cor ao chão</a></h2>
+<p>O chão é coberto por camadas, como relva, terra e rocha. Na aba <b class="ui">Camadas</b> cada uma tem uma textura e regras: em que alturas e inclinações aparece. A rocha nas encostas íngremes e a relva no plano aparecem sozinhas.</p>
+<p>Para retocar à mão, abre a aba <b class="ui">Pintar</b>, escolhe uma camada e pinta. <b class="ui">Apagar</b> devolve as regras.</p>
+<h2 id="grass-trees-and-stones"><a class="anchor" href="#grass-trees-and-stones">Relva, árvores e pedras</a></h2>
+<p>Na aba <b class="ui">Plantas</b>, marca o que deve crescer e define a densidade e até que distância é desenhado. Para escolher onde, pinta com <b class="ui">Desenhar</b> e <b class="ui">Apagar</b>. As tuas próprias plantas vêm dos <a href="terrain-details.html">detalhes de terreno</a>.</p>
+<h2 id="caves-and-more-ground"><a class="anchor" href="#caves-and-more-ground">Grutas e mais chão</a></h2>
+<ul>
+<li><strong><b class="ui">Cavernas</b>:</strong> escolhe <b class="ui">Criar</b>, carrega no chão onde fica a entrada, e outra vez em cada curva.</li>
+<li><strong><b class="ui">Blocos</b>:</strong> carrega num sinal de mais ao lado do terreno para juntar um bloco, ou num bloco para o apagar.</li>
+</ul>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Apagar um bloco não se pode anular.</li>
+<li>Terrenos grandes demoram mais a editar e a guardar. Começa pequeno. Podes adicionar blocos a qualquer momento.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../content/shader-graph.html"><small>Anterior</small>Shader graphs</a><a class="next" href="../content/terrain-details.html"><small>Seguinte</small>Relva, árvores e rochas tuas</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#create-a-terrain">Criar um terreno</a></li><li><a href="#shape-the-ground">Moldar o chão</a></li><li><a href="#colour-the-ground">Dar cor ao chão</a></li><li><a href="#grass-trees-and-stones">Relva, árvores e pedras</a></li><li><a href="#caves-and-more-ground">Grutas e mais chão</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

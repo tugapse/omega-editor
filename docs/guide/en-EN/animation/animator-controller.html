@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switch between animations · Editor Guide</title>
+  <meta name="description" content="A character stands, walks, runs and jumps. An animator controller decides which of those animations plays, and blends from one to the next. You draw it as a map: a box for each animation, and an arrow for each change.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/animation/animator-controller.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html" aria-current="page">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Switch between animations</h1>
+<p>A character stands, walks, runs and jumps. An animator controller decides which of those animations plays, and blends from one to the next. You draw it as a map: a box for each animation, and an arrow for each change.</p>
+<h2 id="get-the-animations-in"><a class="anchor" href="#get-the-animations-in">Get the animations in</a></h2>
+<ol>
+<li>Select the character. Its animator shows its <b class="ui">Clips</b> in the inspector.</li>
+<li>Choose <b class="ui">Add clips</b>, or drop model or animation files there.</li>
+<li>Use the play button beside a clip to see it in the scene.</li>
+</ol>
+<h2 id="make-the-controller"><a class="anchor" href="#make-the-controller">Make the controller</a></h2>
+<ol>
+<li>In the animator, under <b class="ui">Controller</b>, choose <b class="ui">Create from the clips</b>. Each clip becomes a box, called a state.</li>
+<li>Choose <b class="ui">Edit controller</b> to open the map.</li>
+<li>Select the state it should begin with, and choose <b class="ui">Start here</b>.</li>
+<li>Drag from the dot of a state to another state, to make an arrow, called a transition.</li>
+</ol>
+<h2 id="say-when-to-change"><a class="anchor" href="#say-when-to-change">Say when to change</a></h2>
+<p>Transitions look at parameters, which are values that your scripts set, such as the speed.</p>
+<ol>
+<li>Under <b class="ui">Parameters</b>, add one. A <b class="ui">Number</b> is for a speed, a <b class="ui">Switch</b> is on or off, and a <b class="ui">Trigger</b> happens once, as a jump does.</li>
+<li>Select a transition, and choose <b class="ui">Add condition</b>.</li>
+<li>Pick the parameter and the test, for example speed <b class="ui">is above</b> 0.1.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Blend</b></td>
+<td>How many seconds the two animations mix. 0.2 looks natural</td>
+</tr>
+<tr>
+<td><b class="ui">Exit time</b></td>
+<td>Waits until this part of the animation has played. 1 is all of it</td>
+</tr>
+<tr>
+<td><b class="ui">Any state</b></td>
+<td>Transitions from here can happen at any moment, as when hit</td>
+</tr>
+</tbody></table>
+<h2 id="try-it"><a class="anchor" href="#try-it">Try it</a></h2>
+<p>Play the scene with the map open. The current state is marked, and you can change the parameters by hand.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>A transition with no condition and no exit time is never taken.</li>
+<li>When several transitions could happen, the first one in the list wins.</li>
+<li>Without a controller, only a script can choose what plays.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../animation/poses.html"><small>Previous</small>Pose a character</a><a class="next" href="../animation/sound.html"><small>Next</small>Sound and music</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#get-the-animations-in">Get the animations in</a></li><li><a href="#make-the-controller">Make the controller</a></li><li><a href="#say-when-to-change">Say when to change</a></li><li><a href="#try-it">Try it</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scripts · Editor Guide</title>
+  <meta name="description" content="A script is a behaviour you write yourself, in TypeScript. Use one for the rules of your game: how the player moves, what a coin does, when a door opens.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/code/scripts.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html" aria-current="page">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Scripts</h1>
+<p>A script is a behaviour you write yourself, in TypeScript. Use one for the rules of your game: how the player moves, what a coin does, when a door opens.</p>
+<h2 id="write-your-first-script"><a class="anchor" href="#write-your-first-script">Write your first script</a></h2>
+<ol>
+<li>Choose <b class="ui">File</b> ▸ <b class="ui">New</b> ▸ <b class="ui">Script</b>, and name it, for example <code>Spinner</code>.</li>
+<li>Double-click it in the Asset Explorer to open it. It already has the parts you need.</li>
+<li>Change <code>update</code>, which runs on every frame, and <code>speed</code>:</li>
+</ol>
+<pre><code class="language-ts">speed = 90;
+
+override update(elapsed: number): void {
+    this.transform.rotate(0, this.speed * elapsed, 0);
+}
+</code></pre>
+<ol start="4">
+<li>Press <kbd>Ctrl</kbd>+<kbd>S</kbd>. The script is saved, checked and compiled.</li>
+<li>Select an entity, add a behaviour, and search for <code>Spinner</code>.</li>
+<li>Play the scene.</li>
+</ol>
+<p><code>elapsed</code> is the time since the last frame, in seconds. Multiply by it, and the speed is the same on every computer.</p>
+<h2 id="settings-in-the-inspector"><a class="anchor" href="#settings-in-the-inspector">Settings in the inspector</a></h2>
+<p>Every public field of the script, such as <code>speed</code>, shows in the inspector. Each entity can have its own value, saved with the scene. Fields that start with <code>_</code> do not show.</p>
+<p>To shape how a field looks, write one of these above it. Type <code>@</code> in the code editor to see them all.</p>
+<table>
+<thead>
+<tr>
+<th>Write</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@range(0, 10, 0.1)</code></td>
+<td>Show a slider</td>
+</tr>
+<tr>
+<td><code>@header(&quot;Movement&quot;)</code></td>
+<td>Start a section with a title</td>
+</tr>
+<tr>
+<td><code>@tooltip(&quot;…&quot;)</code></td>
+<td>Explain the field when the mouse is over it</td>
+</tr>
+<tr>
+<td><code>@hidden</code></td>
+<td>Keep it out of the inspector</td>
+</tr>
+</tbody></table>
+<h2 id="when-each-part-runs"><a class="anchor" href="#when-each-part-runs">When each part runs</a></h2>
+<ul>
+<li><code>onStart</code> runs once, when the game starts.</li>
+<li><code>update</code> runs on every frame.</li>
+<li><code>onStop</code> runs when the game stops, or the entity is removed.</li>
+</ul>
+<h2 id="when-something-fails"><a class="anchor" href="#when-something-fails">When something fails</a></h2>
+<p>If the script has an error, it is saved but not compiled, and a message shows the file and the line. What fails while the game runs is in the <b class="ui">Console</b> tab of the bottom panel.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>You do not have to reload the scene after you save a script.</li>
+<li>Scenes find a behaviour by its name. If you rename it, the scenes that used it no longer find it.</li>
+<li>How to do things with code, with examples: <b class="ui">Help</b> ▸ <b class="ui">Engine Guide</b>. Everything there is to use: <b class="ui">Help</b> ▸ <b class="ui">Engine Documentation</b>.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../two-d/interface.html"><small>Previous</small>Menus and on-screen text</a><a class="next" href="../code/code-editor.html"><small>Next</small>The code editor</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#write-your-first-script">Write your first script</a></li><li><a href="#settings-in-the-inspector">Settings in the inspector</a></li><li><a href="#when-each-part-runs">When each part runs</a></li><li><a href="#when-something-fails">When something fails</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

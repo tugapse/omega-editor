@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The code editor · Editor Guide</title>
+  <meta name="description" content="The code editor has all the scripts of the project, with suggestions as you type and errors marked in place. You can use it full screen, or beside the scene to see your changes at once.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/code/code-editor.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html" aria-current="page">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>The code editor</h1>
+<p>The code editor has all the scripts of the project, with suggestions as you type and errors marked in place. You can use it full screen, or beside the scene to see your changes at once.</p>
+<p><a class="picture" href="../../images/code-editor.webp" target="_blank"><img src="../../images/code-editor.webp" alt="A script open in the code editor" loading="lazy"></a></p>
+<h2 id="ways-to-open-it"><a class="anchor" href="#ways-to-open-it">Ways to open it</a></h2>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Double-click a script in the Asset Explorer</td>
+<td>One script, in a window over the scene</td>
+</tr>
+<tr>
+<td><b class="ui">Window</b> ▸ <b class="ui">Code Editor</b></td>
+<td>All the scripts, in the whole page</td>
+</tr>
+<tr>
+<td><b class="ui">Window</b> ▸ <b class="ui">Code Editor in its own window</b></td>
+<td>A second screen, with the scene still in sight</td>
+</tr>
+</tbody></table>
+<p>The project&#39;s page also has a button for it, so you can write code without opening a scene.</p>
+<h2 id="work-with-scripts"><a class="anchor" href="#work-with-scripts">Work with scripts</a></h2>
+<ul>
+<li>The list on the left has every script. Right-click it to make a new file or to delete one.</li>
+<li>Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save. Scripts are checked and compiled, and the open scene takes the new code.</li>
+<li>A mark on a file says that it has changes to save.</li>
+</ul>
+<h2 id="help-while-you-write"><a class="anchor" href="#help-while-you-write">Help while you write</a></h2>
+<ul>
+<li>Type <code>this.</code> to see what a script can use.</li>
+<li>Hold the mouse over a name to read what it is.</li>
+<li><kbd>F1</kbd>, inside the code, opens the list of everything the code editor can do.</li>
+<li><kbd>Ctrl</kbd>+<kbd>F</kbd> searches the file.</li>
+</ul>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>Scripts can import other scripts of the project, and the engine. Other packages cannot be used.</li>
+<li>Closing the code editor with changes to save asks you first.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../code/scripts.html"><small>Previous</small>Scripts</a><a class="next" href="../code/ai-assistants.html"><small>Next</small>Work with an AI assistant</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#ways-to-open-it">Ways to open it</a></li><li><a href="#work-with-scripts">Work with scripts</a></li><li><a href="#help-while-you-write">Help while you write</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

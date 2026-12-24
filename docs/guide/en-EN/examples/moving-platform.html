@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A platform that goes up and down · Editor Guide</title>
+  <meta name="description" content="A platform that moves by itself and carries what is on it, made with keys and no code.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/examples/moving-platform.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html" aria-current="page">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>A platform that goes up and down</h1>
+<p>A platform that moves by itself and carries what is on it, made with keys and no code.</p>
+<h2 id="make-the-platform"><a class="anchor" href="#make-the-platform">Make the platform</a></h2>
+<ol>
+<li>Add a cube, stretch it into a platform, and name it <code>Platform</code>.</li>
+<li>Add a rigid body, and choose <b class="ui">Kinematic</b>. It then moves only as the animation says, and pushes what it meets.</li>
+<li>If the body has no collider, choose <b class="ui">+ Collider</b>.</li>
+</ol>
+<h2 id="animate-it"><a class="anchor" href="#animate-it">Animate it</a></h2>
+<ol>
+<li>With the platform selected, open the <b class="ui">Animation</b> tab, and choose <b class="ui">Create clip</b>.</li>
+<li>Set the <b class="ui">Duration</b> to 4 seconds, and turn on the loop.</li>
+<li>Choose <b class="ui">Record</b>.</li>
+<li>At the start, move the platform a little and put it back, to make the first key.</li>
+<li>Click the middle of the timeline, at 2 seconds, and move the platform up.</li>
+<li>Select the first key and press <kbd>Ctrl</kbd>+<kbd>C</kbd>. Click the end, at 4 seconds, and press <kbd>Ctrl</kbd>+<kbd>V</kbd>. The loop then has no jump.</li>
+<li>Choose <b class="ui">Record</b> again to stop.</li>
+</ol>
+<p>Press <kbd>Space</kbd> to watch it, and play the scene to ride it.</p>
+<h2 id="change-it"><a class="anchor" href="#change-it">Change it</a></h2>
+<ul>
+<li>For a smooth start and stop, select the keys and choose another <b class="ui">Easing</b>.</li>
+<li>For a pause at the top, put two equal keys there, one second apart.</li>
+<li>For several platforms, save it as a <a href="../scene/prefabs.html">prefab</a>. They all move as one. To start one later, give it a clip of its own.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../examples/door.html"><small>Previous</small>A door that opens</a><a class="next" href="../examples/start-menu.html"><small>Next</small>A start menu</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#make-the-platform">Make the platform</a></li><li><a href="#animate-it">Animate it</a></li><li><a href="#change-it">Change it</a></li></ul>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The inspector · Editor Guide</title>
+  <meta name="description" content="The inspector, on the right, shows the settings of the selected entity. What you change shows in the scene at once, and Ctrl+Z undoes it.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/scene/inspector.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html" aria-current="page">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>The inspector</h1>
+<p>The inspector, on the right, shows the settings of the selected entity. What you change shows in the scene at once, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it.</p>
+<p><a class="picture" href="../../images/inspector.webp" target="_blank"><img src="../../images/inspector.webp" alt="The inspector with the settings of a light" loading="lazy"></a></p>
+<h2 id="what-every-entity-has"><a class="anchor" href="#what-every-entity-has">What every entity has</a></h2>
+<ul>
+<li><strong><b class="ui">Name</b>:</strong> how you and your scripts find it.</li>
+<li><strong><b class="ui">Tag</b>:</strong> a word that several entities can share, such as &quot;enemy&quot;.</li>
+<li><strong><b class="ui">Transform</b>:</strong> its <b class="ui">Position</b>, <b class="ui">Rotation</b> and <b class="ui">Scale</b>. The rotation is in degrees. Inside another entity, they count from that one.</li>
+</ul>
+<p>Lights and cameras have their own settings here too. See <a href="cameras-and-lights.html">Cameras and lights</a>.</p>
+<h2 id="behaviours"><a class="anchor" href="#behaviours">Behaviours</a></h2>
+<p>An entity does nothing by itself. Behaviours give it something to be or to do: a shape to draw, a body for the physics, a sound, or a script of yours.</p>
+<ol>
+<li>Select an entity.</li>
+<li>Under <b class="ui">Behaviours</b>, choose the button to add one.</li>
+<li>Search for it by name, and pick it.</li>
+</ol>
+<p>Each behaviour has its own section. Turn off <b class="ui">Active</b> to try the scene without it, or remove it with <b class="ui">Remove</b>.</p>
+<h2 id="link-to-another-entity"><a class="anchor" href="#link-to-another-entity">Link to another entity</a></h2>
+<p>Some settings ask for an entity or a prefab, for example what a camera should follow.</p>
+<ul>
+<li>Click the field and search for it, or</li>
+<li>drag it there, from the scene tree or from the Asset Explorer.</li>
+</ul>
+<p>The same works with textures, models, materials and sounds.</p>
+<h2 id="more-room-for-the-scene"><a class="anchor" href="#more-room-for-the-scene">More room for the scene</a></h2>
+<p>Turn the inspector into a floating window with <b class="ui">View</b> ▸ <b class="ui">Inspector as Window</b>.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>Hold the mouse over the name of a setting to read what it does.</li>
+<li>If the entity is a copy of a <a href="prefabs.html">prefab</a>, a bar at the top says so, and tells how many things differ.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/viewport.html"><small>Previous</small>The viewport</a><a class="next" href="../scene/cameras-and-lights.html"><small>Next</small>Cameras and lights</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#what-every-entity-has">What every entity has</a></li><li><a href="#behaviours">Behaviours</a></li><li><a href="#link-to-another-entity">Link to another entity</a></li><li><a href="#more-room-for-the-scene">More room for the scene</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

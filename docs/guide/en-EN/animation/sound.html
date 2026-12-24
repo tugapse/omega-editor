@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound and music · Editor Guide</title>
+  <meta name="description" content="Sounds come from entities in the scene. A radio is louder when you are near it, and music is the same everywhere. The editor also has a mixer, to make sounds and songs of your own.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/animation/sound.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html" aria-current="page">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Sound and music</h1>
+<p>Sounds come from entities in the scene. A radio is louder when you are near it, and music is the same everywhere. The editor also has a mixer, to make sounds and songs of your own.</p>
+<p><a class="picture" href="../../images/sound-mixer.webp" target="_blank"><img src="../../images/sound-mixer.webp" alt="The sound mixer with one of the demo songs" loading="lazy"></a></p>
+<h2 id="add-a-sound"><a class="anchor" href="#add-a-sound">Add a sound</a></h2>
+<ol>
+<li>Upload the sound file to the <a href="../content/asset-explorer.html">Asset Explorer</a>.</li>
+<li>Drag it to the scene. You get an entity that plays it.</li>
+<li>In the inspector, choose <b class="ui">Listen, with the filters</b> to hear it.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Volume</b> and <b class="ui">Pitch</b></td>
+<td>How loud, and how high</td>
+</tr>
+<tr>
+<td><b class="ui">Pitch variation</b></td>
+<td>A little different each time, so that steps do not sound alike</td>
+</tr>
+<tr>
+<td><b class="ui">Loop</b></td>
+<td>Starts again when it ends</td>
+</tr>
+<tr>
+<td><b class="ui">Play on start</b></td>
+<td>Plays as soon as the game starts</td>
+</tr>
+<tr>
+<td><b class="ui">Category</b></td>
+<td>Which volume it obeys: effects, music or synthesizer</td>
+</tr>
+<tr>
+<td><b class="ui">3D sound</b></td>
+<td>0% is the same everywhere, for music. 100% comes from its place</td>
+</tr>
+<tr>
+<td><b class="ui">Full volume up to</b> and <b class="ui">Heard up to</b></td>
+<td>Where it is loudest, and from where it is not heard</td>
+</tr>
+</tbody></table>
+<p>With several sounds in one emitter, a random one plays each time.</p>
+<h2 id="effects"><a class="anchor" href="#effects">Effects</a></h2>
+<p>Under <b class="ui">Filters</b>, add an <b class="ui">Echo</b>, a <b class="ui">Reverb</b> and others, or pick a preset such as <b class="ui">Telephone</b> or <b class="ui">Underwater</b>. <b class="ui">Save as preset</b> keeps your own mix for other sounds.</p>
+<h2 id="volumes-of-the-game"><a class="anchor" href="#volumes-of-the-game">Volumes of the game</a></h2>
+<p>In the <a href="../workspace/settings.html">settings</a>, <b class="ui">Project sound</b> has the volumes the game starts with, and how many sounds can play at once. Fewer are lighter on phones.</p>
+<h2 id="make-your-own-sounds"><a class="anchor" href="#make-your-own-sounds">Make your own sounds</a></h2>
+<p><b class="ui">Window</b> ▸ <b class="ui">Sound Mixer</b> opens the mixer.</p>
+<ol>
+<li>Drag sounds from the list on the left to the timeline.</li>
+<li>Double-click a sound to change it, or make a new one with the add button.</li>
+<li>Press <kbd>Space</kbd> to listen.</li>
+<li>Choose <b class="ui">Save WAV to Project</b> to get it as a sound of the project.</li>
+</ol>
+<p>Load one of the demo songs to see how a whole song is made.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>The main camera is what hears the game, unless an entity has an audio listener.</li>
+<li>To silence only the editor while you test, use <b class="ui">Game</b> ▸ <b class="ui">Mute Game</b>.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../animation/animator-controller.html"><small>Previous</small>Switch between animations</a><a class="next" href="../two-d/sprites.html"><small>Next</small>Sprites</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#add-a-sound">Add a sound</a></li><li><a href="#effects">Effects</a></li><li><a href="#volumes-of-the-game">Volumes of the game</a></li><li><a href="#make-your-own-sounds">Make your own sounds</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

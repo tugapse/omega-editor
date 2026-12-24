@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cameras and lights · Editor Guide</title>
+  <meta name="description" content="A camera decides what the player sees, and lights decide how it looks. Both are entities: you place them and turn them like anything else.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/scene/cameras-and-lights.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html" aria-current="page">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Cameras and lights</h1>
+<p>A camera decides what the player sees, and lights decide how it looks. Both are entities: you place them and turn them like anything else.</p>
+<h2 id="add-a-camera"><a class="anchor" href="#add-a-camera">Add a camera</a></h2>
+<p>Choose <b class="ui">Entity</b> ▸ <b class="ui">Camera</b>. The game is seen through the camera that has <b class="ui">Main camera</b> on. Turning it on for one camera turns it off for the others.</p>
+<p>To put a camera exactly where you are looking from, open its menu in the scene tree and choose <b class="ui">Camera</b> ▸ <b class="ui">Align with view</b>.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Projection</b></td>
+<td><b class="ui">Perspective</b> makes far things small. <b class="ui">Orthographic</b> does not, as in most 2D games</td>
+</tr>
+<tr>
+<td><b class="ui">Field of view</b></td>
+<td>How wide a perspective camera sees</td>
+</tr>
+<tr>
+<td><b class="ui">View height</b></td>
+<td>How much an orthographic camera sees. It is half the height</td>
+</tr>
+<tr>
+<td><b class="ui">Near</b> and <b class="ui">Far</b></td>
+<td>What is closer or further than this is not drawn</td>
+</tr>
+<tr>
+<td><b class="ui">Draw into a texture</b></td>
+<td>Sends the picture to a texture, for a mirror, a map or a security screen</td>
+</tr>
+</tbody></table>
+<h2 id="add-a-light"><a class="anchor" href="#add-a-light">Add a light</a></h2>
+<p>Choose <b class="ui">Entity</b> ▸ <b class="ui">Lights</b>, and one of these:</p>
+<table>
+<thead>
+<tr>
+<th>Light</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Directional Light</b></td>
+<td>The sun. It comes from one direction, everywhere. Turn it to aim it</td>
+</tr>
+<tr>
+<td><b class="ui">Point Light</b></td>
+<td>A bulb or a fire. It shines all around, up to its <b class="ui">Range</b></td>
+</tr>
+<tr>
+<td><b class="ui">Spot Light</b></td>
+<td>A torch or a lamp. It shines in a cone</td>
+</tr>
+<tr>
+<td><b class="ui">Ambient Light</b></td>
+<td>A little light on everything, so that nothing is fully black</td>
+</tr>
+</tbody></table>
+<p>2D scenes have two lights of their own, in <b class="ui">Entity</b> ▸ <b class="ui">2D</b>. They light sprites that are set to be lit.</p>
+<h2 id="shadows"><a class="anchor" href="#shadows">Shadows</a></h2>
+<p>Turn on <b class="ui">Casts shadows</b> in the light. Then only the objects that cast shadows, in their own settings, shade the others.</p>
+<ul>
+<li>If you see stripes on lit surfaces, raise <b class="ui">Depth bias</b> a little.</li>
+<li>If shadows come apart from the objects, lower it.</li>
+</ul>
+<h2 id="reflections-of-a-room"><a class="anchor" href="#reflections-of-a-room">Reflections of a room</a></h2>
+<p>Shiny materials reflect the sky. Indoors, that looks wrong. Add a <b class="ui">Reflection probe</b> from the <b class="ui">Lights</b> menu, scale it to fit the room, and choose <b class="ui">Photograph now</b>. Materials with reflection inside its box then mirror the room.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>Every light with shadows takes work. In a big scene, keep them for the ones that matter.</li>
+<li>A camera with too small a <b class="ui">Near</b> makes distant surfaces flicker.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/inspector.html"><small>Previous</small>The inspector</a><a class="next" href="../scene/sky-and-water.html"><small>Next</small>Sky, time of day and water</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#add-a-camera">Add a camera</a></li><li><a href="#add-a-light">Add a light</a></li><li><a href="#shadows">Shadows</a></li><li><a href="#reflections-of-a-room">Reflections of a room</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menus e texto no ecrã · Guia do editor</title>
+  <meta name="description" content="A interface é o que o jogador vê por cima do jogo: a pontuação, a barra de vida, um menu com botões. Faz-se na vista UI, num ecrã plano só para ela.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/two-d/interface.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html" aria-current="page">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Menus e texto no ecrã</h1>
+<p>A interface é o que o jogador vê por cima do jogo: a pontuação, a barra de vida, um menu com botões. Faz-se na vista <b class="ui">UI</b>, num ecrã plano só para ela.</p>
+<h2 id="start-an-interface"><a class="anchor" href="#start-an-interface">Começar uma interface</a></h2>
+<ol>
+<li>Abre a aba <b class="ui">UI</b> por cima do viewport.</li>
+<li>Escolhe <b class="ui">Adicionar um canvas</b>. O canvas é o ecrã onde fica tudo o resto.</li>
+<li>Com o canvas selecionado, escolhe <b class="ui">Entidade</b> ▸ <b class="ui">Interface</b>, e adiciona <b class="ui">Texto</b>, <b class="ui">Botão</b> ou outro elemento.</li>
+<li>Arrasta-o para o lugar, e arrasta os cantos para lhe mudares o tamanho.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Painel</b></td>
+<td>Uma caixa por trás de outros elementos</td>
+</tr>
+<tr>
+<td><b class="ui">Texto</b> e <b class="ui">Imagem</b></td>
+<td>Palavras e imagens</td>
+</tr>
+<tr>
+<td><b class="ui">Botão</b></td>
+<td>Uma coisa para carregar</td>
+</tr>
+<tr>
+<td><b class="ui">Interruptor</b>, <b class="ui">Barra deslizante</b> e <b class="ui">Campo de texto</b></td>
+<td>Opções que o jogador escolhe</td>
+</tr>
+<tr>
+<td><b class="ui">Barra de progresso</b></td>
+<td>Vida, energia ou carregamento</td>
+</tr>
+<tr>
+<td><b class="ui">Disposição</b></td>
+<td>Arruma o que tem dentro em linha, em coluna ou em grelha</td>
+</tr>
+<tr>
+<td><b class="ui">Lista com deslocamento</b></td>
+<td>Uma lista maior do que o espaço que tem</td>
+</tr>
+</tbody></table>
+<h2 id="make-it-fit-every-screen"><a class="anchor" href="#make-it-fit-every-screen">Servir em todos os ecrãs</a></h2>
+<ul>
+<li><strong><b class="ui">Âncora</b>:</strong> prende um elemento a um canto, a um lado ou ao centro. Uma pontuação presa em cima à direita fica lá em qualquer ecrã.</li>
+<li><strong><b class="ui">Escala</b>:</strong> no canvas, <b class="ui">Cresce com o ecrã</b> faz tudo crescer com o ecrã.</li>
+<li><strong><b class="ui">Evita o recorte do ecrã</b>:</strong> foge do recorte da câmara de um telemóvel.</li>
+</ul>
+<p>Escolhe outro ecrã na barra de ferramentas, como <b class="ui">Telemóvel</b>, para confirmar.</p>
+<h2 id="a-pause-menu"><a class="anchor" href="#a-pause-menu">Um menu de pausa</a></h2>
+<p>No canvas do menu, ativa <b class="ui">Fica com os comandos todos</b>. Enquanto está à vista, o jogo não recebe cliques nem teclas, e o menu pode usar-se com as setas ou com um comando.</p>
+<h2 id="signs-in-the-world"><a class="anchor" href="#signs-in-the-world">Letreiros no mundo</a></h2>
+<p><b class="ui">Canvas no mundo</b> é uma interface numa superfície da cena, como um painel de controlo. <b class="ui">Texto 3D</b> serve para o nome por cima de uma personagem: ativa <b class="ui">Virado para a câmara</b>, e lê-se sempre.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Um botão não faz nada enquanto um script, na mesma entidade, não disser o que faz. Vê <a href="../code/scripts.html">Scripts</a>.</li>
+<li>Dentro de uma disposição, o lugar de cada elemento é o da ordem na árvore da cena.</li>
+<li>Envia um tipo de letra para o projeto para teres as mesmas letras em todos os aparelhos.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../two-d/tilemaps.html"><small>Anterior</small>Mapas de mosaicos</a><a class="next" href="../code/scripts.html"><small>Seguinte</small>Scripts</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#start-an-interface">Começar uma interface</a></li><li><a href="#make-it-fit-every-screen">Servir em todos os ecrãs</a></li><li><a href="#a-pause-menu">Um menu de pausa</a></li><li><a href="#signs-in-the-world">Letreiros no mundo</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

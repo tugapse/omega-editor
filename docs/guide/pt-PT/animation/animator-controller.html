@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mudar entre animações · Guia do editor</title>
+  <meta name="description" content="Uma personagem está parada, anda, corre e salta. Um controlador de animação decide qual dessas animações toca, e mistura uma com a seguinte. Desenha-se como um mapa: uma caixa para cada animação e uma seta para cada mudança.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/animation/animator-controller.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html" aria-current="page">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Mudar entre animações</h1>
+<p>Uma personagem está parada, anda, corre e salta. Um controlador de animação decide qual dessas animações toca, e mistura uma com a seguinte. Desenha-se como um mapa: uma caixa para cada animação e uma seta para cada mudança.</p>
+<h2 id="get-the-animations-in"><a class="anchor" href="#get-the-animations-in">Juntar as animações</a></h2>
+<ol>
+<li>Seleciona a personagem. O animador mostra os <b class="ui">Clips</b> no inspetor.</li>
+<li>Escolhe <b class="ui">Acrescentar clips</b> ou arrasta para lá ficheiros de modelos ou de animações.</li>
+<li>Usa o botão de tocar ao lado de um clip para o ver na cena.</li>
+</ol>
+<h2 id="make-the-controller"><a class="anchor" href="#make-the-controller">Criar o controlador</a></h2>
+<ol>
+<li>No animador, em <b class="ui">Controlador</b>, escolhe <b class="ui">Criar a partir dos clips</b>. Cada clip passa a ser uma caixa, chamada estado.</li>
+<li>Escolhe <b class="ui">Editar controlador</b> para abrir o mapa.</li>
+<li>Seleciona o estado por onde deve começar e escolhe <b class="ui">Começar aqui</b>.</li>
+<li>Arrasta do ponto de um estado para outro estado, para criar uma seta, chamada transição.</li>
+</ol>
+<h2 id="say-when-to-change"><a class="anchor" href="#say-when-to-change">Dizer quando muda</a></h2>
+<p>As transições olham para parâmetros, valores que os teus scripts mudam, como a velocidade.</p>
+<ol>
+<li>Em <b class="ui">Parâmetros</b>, adiciona um. <b class="ui">Número</b> serve para uma velocidade, <b class="ui">Interruptor</b> está ligado ou desligado, e <b class="ui">Gatilho</b> acontece uma vez, como um salto.</li>
+<li>Seleciona uma transição e escolhe <b class="ui">Acrescentar condição</b>.</li>
+<li>Escolhe o parâmetro e o teste, por exemplo velocidade <b class="ui">é maior que</b> 0.1.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Mistura</b></td>
+<td>Durante quantos segundos se misturam as duas animações. 0.2 fica natural</td>
+</tr>
+<tr>
+<td><b class="ui">Tempo de saída</b></td>
+<td>Espera que passe esta parte da animação. 1 é a animação toda</td>
+</tr>
+<tr>
+<td><b class="ui">Qualquer estado</b></td>
+<td>As transições que saem daqui podem acontecer a qualquer momento, como ao ser atingida</td>
+</tr>
+</tbody></table>
+<h2 id="try-it"><a class="anchor" href="#try-it">Experimentar</a></h2>
+<p>Joga a cena com o mapa aberto. O estado atual fica marcado, e podes mudar os parâmetros à mão.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Uma transição sem condição e sem tempo de saída nunca acontece.</li>
+<li>Quando podem acontecer várias transições, ganha a primeira da lista.</li>
+<li>Sem um controlador, só um script pode escolher o que toca.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../animation/poses.html"><small>Anterior</small>Pôr uma personagem em pose</a><a class="next" href="../animation/sound.html"><small>Seguinte</small>Som e música</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#get-the-animations-in">Juntar as animações</a></li><li><a href="#make-the-controller">Criar o controlador</a></li><li><a href="#say-when-to-change">Dizer quando muda</a></li><li><a href="#try-it">Experimentar</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

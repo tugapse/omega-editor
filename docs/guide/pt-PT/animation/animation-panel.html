@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animar com chaves · Guia do editor</title>
+  <meta name="description" content="No painel de animação moves, rodas e mudas coisas ao longo do tempo: uma porta que abre, uma plataforma que sobe e desce, uma luz a piscar. Dizes como as coisas estão em certos momentos, chamados chaves, e o editor preenche o que fica no meio.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/animation/animation-panel.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html" aria-current="page">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Animar com chaves</h1>
+<p>No painel de animação moves, rodas e mudas coisas ao longo do tempo: uma porta que abre, uma plataforma que sobe e desce, uma luz a piscar. Dizes como as coisas estão em certos momentos, chamados chaves, e o editor preenche o que fica no meio.</p>
+<p><a class="picture" href="../../images/animation.webp" target="_blank"><img src="../../images/animation.webp" alt="O painel de animação por baixo da cena, com as chaves de um golfista" loading="lazy"></a></p>
+<h2 id="animate-something"><a class="anchor" href="#animate-something">Animar uma coisa</a></h2>
+<ol>
+<li>Seleciona a entidade na cena.</li>
+<li>Abre a aba <b class="ui">Animação</b> do painel inferior.</li>
+<li>Escolhe <b class="ui">Criar clip</b>. Um clip é uma animação, e é um ficheiro do projeto.</li>
+<li>Escolhe <b class="ui">Gravar</b>.</li>
+<li>Escolhe um momento na linha do tempo, e depois move ou roda a entidade, ou muda um valor no inspetor. Cada mudança passa a ser uma chave.</li>
+<li>Vai para outro momento, e muda-a outra vez.</li>
+<li>Volta a escolher <b class="ui">Gravar</b> para parar, e prime <kbd>Space</kbd> para ver.</li>
+</ol>
+<h2 id="work-with-keys"><a class="anchor" href="#work-with-keys">Trabalhar com as chaves</a></h2>
+<table>
+<thead>
+<tr>
+<th>Faz isto</th>
+<th>Para</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Arrastar uma chave</td>
+<td>Mudar o momento em que acontece</td>
+</tr>
+<tr>
+<td><kbd>K</kbd></td>
+<td>Pôr uma chave em todas as propriedades, no cursor</td>
+</tr>
+<tr>
+<td><kbd>Shift</kbd>+<kbd>←</kbd> e <kbd>Shift</kbd>+<kbd>→</kbd></td>
+<td>Ir para a chave anterior ou seguinte</td>
+</tr>
+<tr>
+<td><kbd>Delete</kbd></td>
+<td>Apagar as chaves selecionadas</td>
+</tr>
+<tr>
+<td><b class="ui">Suavização</b></td>
+<td>Escolher como se passa de uma chave à seguinte: sempre igual, suave ou de repente</td>
+</tr>
+</tbody></table>
+<p>A linha <b class="ui">Todas as keys</b> move juntas todas as chaves de um momento.</p>
+<p>Para animar o que não se move à mão, como uma cor, escolhe <b class="ui">Adicionar propriedade</b> e procura-o. O que está dentro da entidade pode animar-se no mesmo clip.</p>
+<h2 id="the-clip"><a class="anchor" href="#the-clip">O clip</a></h2>
+<p>Na barra do painel escolhes a <b class="ui">Duração</b>, quantos fotogramas tem por segundo, e se repete. Os botões da barra mostram o clip na cena. Essa pré-visualização nunca muda a cena que guardas.</p>
+<h2 id="play-it-in-the-game"><a class="anchor" href="#play-it-in-the-game">Usar no jogo</a></h2>
+<p>A entidade fica com um animador que tem o clip. Para escolher entre vários enquanto o jogo corre, como estar parado, andar e saltar, usa um <a href="animator-controller.html">controlador de animação</a>.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Se mudares o nome ou o lugar do que um clip anima, a linha dele diz que não o encontrou. Devolve-lhe o nome antigo, e volta a funcionar.</li>
+<li>Para animar uma personagem com ossos, vê <a href="poses.html">Pôr uma personagem em pose</a>.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../content/terrain-details.html"><small>Anterior</small>Relva, árvores e rochas tuas</a><a class="next" href="../animation/poses.html"><small>Seguinte</small>Pôr uma personagem em pose</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#animate-something">Animar uma coisa</a></li><li><a href="#work-with-keys">Trabalhar com as chaves</a></li><li><a href="#the-clip">O clip</a></li><li><a href="#play-it-in-the-game">Usar no jogo</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

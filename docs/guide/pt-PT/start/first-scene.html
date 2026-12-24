@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Construir a tua primeira cena · Guia do editor</title>
+  <meta name="description" content="Uma cena é um lugar do teu jogo: um nível, um menu, uma sala. Tudo nela é uma entidade, como um cubo, uma luz ou uma câmara. Esta página leva-te de uma cena vazia para uma com algo para ver.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/start/first-scene.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html" aria-current="page">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Construir a tua primeira cena</h1>
+<p>Uma cena é um lugar do teu jogo: um nível, um menu, uma sala. Tudo nela é uma entidade, como um cubo, uma luz ou uma câmara. Esta página leva-te de uma cena vazia para uma com algo para ver.</p>
+<p><a class="picture" href="../../images/editor.webp" target="_blank"><img src="../../images/editor.webp" alt="O editor com um campo de golfe aberto: a árvore da cena à esquerda, o viewport no meio, o inspetor à direita e os ficheiros abaixo" loading="lazy"></a></p>
+<h2 id="what-is-on-the-screen"><a class="anchor" href="#what-is-on-the-screen">O que está no ecrã</a></h2>
+<ul>
+<li><strong>Esquerda:</strong> a <a href="../scene/scene-tree.html">árvore da cena</a>, com todas as entidades da cena.</li>
+<li><strong>Meio:</strong> o <a href="../scene/viewport.html">viewport</a>, onde vês a cena e moves as coisas.</li>
+<li><strong>Direita:</strong> o <a href="../scene/inspector.html">inspetor</a>, com as definições do que está selecionado.</li>
+<li><strong>Em baixo:</strong> os ficheiros do teu projeto, a consola e o painel de animação.</li>
+</ul>
+<h2 id="add-something"><a class="anchor" href="#add-something">Adicionar alguma coisa</a></h2>
+<ol>
+<li>Abre o menu <b class="ui">Entidade</b>.</li>
+<li>Escolhe <b class="ui">Primitivas</b>, depois um cubo. Num projeto 2D, escolhe <b class="ui">2D</b> e um sprite quadrado.</li>
+<li>A nova entidade aparece à tua frente, já selecionada.</li>
+</ol>
+<h2 id="move-it"><a class="anchor" href="#move-it">Mover</a></h2>
+<ol>
+<li>Prime <kbd>1</kbd> para mover, <kbd>2</kbd> para rodar ou <kbd>3</kbd> para redimensionar.</li>
+<li>Arrasta uma das setas, dos anéis ou das pegas coloridas da entidade. Mantém <kbd>Ctrl</kbd> premido para avançar em passos.</li>
+<li>Para números exatos, escreve-os em <b class="ui">Transformação</b> no inspetor.</li>
+</ol>
+<h2 id="look-around"><a class="anchor" href="#look-around">Olhar à volta</a></h2>
+<ul>
+<li>Mantém o botão direito do rato premido e move o rato para olhar à volta.</li>
+<li>Enquanto o manténs pressionado, usa <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> para voar, e <kbd>Q</kbd> <kbd>E</kbd> para descer e subir.</li>
+<li>Mantém o botão do meio premido para deslizar a vista, e roda a roda para te aproximares do que está debaixo do rato.</li>
+<li>Prime <kbd>F</kbd> para enquadrar a entidade selecionada.</li>
+</ul>
+<h2 id="give-the-game-a-camera"><a class="anchor" href="#give-the-game-a-camera">Dar uma câmara ao jogo</a></h2>
+<p>Vês a cena pela câmara do próprio editor, que não faz parte do jogo. O jogo precisa de uma sua, na cena.</p>
+<ol>
+<li>Move a vista para onde o jogo deve ser visto.</li>
+<li>Escolhe <b class="ui">Entidade</b> ▸ <b class="ui">Câmara</b>.</li>
+<li>Muda para a vista <b class="ui">Jogo</b>, acima do viewport, para ver o que a câmara vê.</li>
+</ol>
+<p>As novas cenas 2D têm uma câmara desde o início. As novas cenas 3D começam com um céu e um sol, mas sem câmara, a não ser que peças uma nas <a href="../workspace/settings.html">definições do projeto</a>.</p>
+<h2 id="save"><a class="anchor" href="#save">Guardar</a></h2>
+<p>Prime <kbd>Ctrl</kbd>+<kbd>S</kbd>, ou escolhe <b class="ui">Ficheiro</b> ▸ <b class="ui">Gravar cena</b>. Depois experimenta-a: <a href="play-and-build.html">jogar a cena</a>.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li><kbd>Ctrl</kbd>+<kbd>Z</kbd> anula a última alteração, e <kbd>Ctrl</kbd>+<kbd>Y</kbd> volta a fazê-la.</li>
+<li>Prime <kbd>F1</kbd> em qualquer lado para abrir este guia na página sobre o que está debaixo do rato.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../start/first-project.html"><small>Anterior</small>Criar um projeto</a><a class="next" href="../start/play-and-build.html"><small>Seguinte</small>Jogar e exportar o teu jogo</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#what-is-on-the-screen">O que está no ecrã</a></li><li><a href="#add-something">Adicionar alguma coisa</a></li><li><a href="#move-it">Mover</a></li><li><a href="#look-around">Olhar à volta</a></li><li><a href="#give-the-game-a-camera">Dar uma câmara ao jogo</a></li><li><a href="#save">Guardar</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

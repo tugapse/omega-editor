@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trabalhar com um assistente de IA · Guia do editor</title>
+  <meta name="description" content="Um assistente de IA que fale MCP, como o Claude Code, pode trabalhar nos teus projetos Omega: ler as cenas e os scripts, e mudá-los quando lhe pedires. Liga-se uma só vez, com um endereço e a tua autorização.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/code/ai-assistants.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html" aria-current="page">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Trabalhar com um assistente de IA</h1>
+<p>Um assistente de IA que fale MCP, como o Claude Code, pode trabalhar nos teus projetos Omega: ler as cenas e os scripts, e mudá-los quando lhe pedires. Liga-se uma só vez, com um endereço e a tua autorização.</p>
+<h2 id="connect-an-assistant"><a class="anchor" href="#connect-an-assistant">Ligar um assistente</a></h2>
+<ol>
+<li>Abre <b class="ui">Editar</b> ▸ <b class="ui">Definições</b>, e escolhe <b class="ui">MCP e Tokens API</b>.</li>
+<li>Copia o <b class="ui">URL do Endpoint MCP</b>.</li>
+<li>Adiciona-o ao teu assistente como servidor MCP.</li>
+<li>Se o assistente souber iniciar sessão sozinho, abre uma página que pede a tua autorização. Aceita, e está pronto.</li>
+</ol>
+<h2 id="if-it-asks-for-a-token"><a class="anchor" href="#if-it-asks-for-a-token">Se ele pedir um token</a></h2>
+<ol>
+<li>Na mesma página, escreve um nome para o token, como o do assistente.</li>
+<li>Escolhe quanto tempo dura.</li>
+<li>Escolhe <b class="ui">Criar</b>, e copia logo o token. Só é mostrado uma vez.</li>
+<li>Cola-o nas definições do assistente.</li>
+</ol>
+<h2 id="take-the-permission-back"><a class="anchor" href="#take-the-permission-back">Retirar a autorização</a></h2>
+<p>Todos os assistentes que chegam aos teus projetos estão em <b class="ui">Tokens ativos</b>. Escolhe <b class="ui">Revogar</b> ao lado de um para o parar.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Um token abre os teus projetos a quem o tiver. Nunca o partilhes, e nunca o ponhas num script.</li>
+<li>Guarda a cena antes de o assistente a mudar, para não escreverem um por cima do outro.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../code/code-editor.html"><small>Anterior</small>O editor de código</a><a class="next" href="../examples/coins.html"><small>Seguinte</small>Moedas e pontuação</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#connect-an-assistant">Ligar um assistente</a></li><li><a href="#if-it-asks-for-a-token">Se ele pedir um token</a></li><li><a href="#take-the-permission-back">Retirar a autorização</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Omega Editor</title>
+<script>
+  const languages = ["en-EN","pt-PT"];
+  const wanted = [localStorage.getItem('omega.locale'), ...navigator.languages].filter(Boolean);
+  const found = wanted.map((w) => languages.find((l) => l === w || l.slice(0, 2) === w.slice(0, 2))).find(Boolean);
+  location.replace((found ?? languages[0]) + '/start/first-project.html');
+</script>
+<a href="en-EN/start/first-project.html">Omega Editor guide</a>

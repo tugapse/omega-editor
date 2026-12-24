@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animate with keys · Editor Guide</title>
+  <meta name="description" content="In the animation panel you move, turn and change things over time: a door that opens, a platform that goes up and down, a light that flickers. You set how things are at some moments, called keys, and the editor fills in what is between them.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/animation/animation-panel.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html" aria-current="page">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Animate with keys</h1>
+<p>In the animation panel you move, turn and change things over time: a door that opens, a platform that goes up and down, a light that flickers. You set how things are at some moments, called keys, and the editor fills in what is between them.</p>
+<p><a class="picture" href="../../images/animation.webp" target="_blank"><img src="../../images/animation.webp" alt="The animation panel under the scene, with the keys of a golfer" loading="lazy"></a></p>
+<h2 id="animate-something"><a class="anchor" href="#animate-something">Animate something</a></h2>
+<ol>
+<li>Select the entity in the scene.</li>
+<li>Open the <b class="ui">Animation</b> tab in the bottom panel.</li>
+<li>Choose <b class="ui">Create clip</b>. A clip is one animation, and is a file of the project.</li>
+<li>Choose <b class="ui">Record</b>.</li>
+<li>Click a moment on the timeline, then move or turn the entity, or change a value in the inspector. Each change becomes a key.</li>
+<li>Go to another moment, and change it again.</li>
+<li>Choose <b class="ui">Record</b> again to stop, and press <kbd>Space</kbd> to watch it.</li>
+</ol>
+<h2 id="work-with-keys"><a class="anchor" href="#work-with-keys">Work with keys</a></h2>
+<table>
+<thead>
+<tr>
+<th>Do this</th>
+<th>To</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Drag a key</td>
+<td>Change when it happens</td>
+</tr>
+<tr>
+<td><kbd>K</kbd></td>
+<td>Add a key to every property at the cursor</td>
+</tr>
+<tr>
+<td><kbd>Shift</kbd>+<kbd>←</kbd> and <kbd>Shift</kbd>+<kbd>→</kbd></td>
+<td>Go to the previous or next key</td>
+</tr>
+<tr>
+<td><kbd>Delete</kbd></td>
+<td>Delete the selected keys</td>
+</tr>
+<tr>
+<td><b class="ui">Easing</b></td>
+<td>Choose how the change goes from a key to the next: steady, smooth, or all at once</td>
+</tr>
+</tbody></table>
+<p>The row <b class="ui">All keys</b> moves all the keys of a moment together.</p>
+<p>To animate something that you cannot move by hand, such as a colour, choose <b class="ui">Add property</b> and search for it. What is inside the entity can be animated in the same clip.</p>
+<h2 id="the-clip"><a class="anchor" href="#the-clip">The clip</a></h2>
+<p>In the bar of the panel, set the <b class="ui">Duration</b>, the frames a second, and whether it repeats. The buttons in the bar preview the clip in the scene. The preview never changes the scene you save.</p>
+<h2 id="play-it-in-the-game"><a class="anchor" href="#play-it-in-the-game">Play it in the game</a></h2>
+<p>The entity gets an animator that has the clip. To choose between several clips while the game runs, such as standing, walking and jumping, use an <a href="animator-controller.html">animator controller</a>.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>If you rename or move what a clip animates, its row says that it was not found. Give it the old name back, and it works again.</li>
+<li>To animate a character with bones, see <a href="poses.html">Pose a character</a>.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../content/terrain-details.html"><small>Previous</small>Grass, trees and rocks of your own</a><a class="next" href="../animation/poses.html"><small>Next</small>Pose a character</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#animate-something">Animate something</a></li><li><a href="#work-with-keys">Work with keys</a></li><li><a href="#the-clip">The clip</a></li><li><a href="#play-it-in-the-game">Play it in the game</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sky, time of day and water · Editor Guide</title>
+  <meta name="description" content="The sky fills the background and lights the whole scene. Add water for a lake or a sea. Both change with the light and move by themselves.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/scene/sky-and-water.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html" aria-current="page">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Sky, time of day and water</h1>
+<p>The sky fills the background and lights the whole scene. Add water for a lake or a sea. Both change with the light and move by themselves.</p>
+<h2 id="set-up-the-sky"><a class="anchor" href="#set-up-the-sky">Set up the sky</a></h2>
+<p>New 3D scenes come with a sky. Select it in the scene tree to see its settings.</p>
+<p><b class="ui">Colours from</b> is the choice that matters most:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Atmosphere</b></td>
+<td>A real sky. Its colours follow the height of the sun</td>
+</tr>
+<tr>
+<td><b class="ui">Colours</b></td>
+<td>Colours you pick for the top, the horizon and the ground</td>
+</tr>
+<tr>
+<td><b class="ui">Picture</b></td>
+<td>A picture all around, twice as wide as high. An <code>.hdr</code> file also keeps how strong its light is</td>
+</tr>
+</tbody></table>
+<p>For a quick start, pick one of the ready-made skies: <b class="ui">Clear</b>, <b class="ui">Cloudy</b>, <b class="ui">Storm</b>, <b class="ui">Sunset</b> or <b class="ui">Night</b>.</p>
+<p>Then adjust each part in its section: <b class="ui">Sun</b>, <b class="ui">Moon</b>, <b class="ui">Clouds</b> and <b class="ui">Stars</b>. <b class="ui">Volume</b> gives the clouds real height, and <b class="ui">Shadow on the scene</b> lets them darken the ground.</p>
+<h2 id="move-the-sun"><a class="anchor" href="#move-the-sun">Move the sun</a></h2>
+<p>The sun is where the scene&#39;s directional light comes from. Turn that light, and the sky follows.</p>
+<p>To make the day go by, add a sun behaviour to that light. It has these settings:</p>
+<ul>
+<li><strong><b class="ui">Time</b>:</strong> the hour of the day now.</li>
+<li><strong><b class="ui">Speed</b>:</strong> how fast the day goes by in the game. With 0 it stops.</li>
+<li><strong><b class="ui">Height at noon</b>:</strong> how high the sun gets.</li>
+<li><strong><b class="ui">Lights the scene</b>:</strong> a soft light from the moon, at night.</li>
+</ul>
+<h2 id="add-water"><a class="anchor" href="#add-water">Add water</a></h2>
+<ol>
+<li>Choose <b class="ui">Entity</b> ▸ <b class="ui">Water</b>.</li>
+<li>Scale it to the size of your lake or sea. Its height is the water&#39;s level.</li>
+<li>Set the waves: <b class="ui">Height</b>, <b class="ui">Length</b> and <b class="ui">Speed</b>.</li>
+<li>Pick the colours for <b class="ui">Shallow water</b> and <b class="ui">Deep water</b>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Clarity</b></td>
+<td>How far you see through the water</td>
+</tr>
+<tr>
+<td><b class="ui">Shore depth</b></td>
+<td>How wide the foam is at the shore</td>
+</tr>
+<tr>
+<td><b class="ui">Mirrors</b></td>
+<td>What it mirrors: the sky, the sky and the scene, or one colour</td>
+</tr>
+<tr>
+<td><b class="ui">Under water</b></td>
+<td>How things look while the camera is under the surface</td>
+</tr>
+</tbody></table>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>To see the waves without playing, turn on <b class="ui">Moves in the editor</b>.</li>
+<li>Clouds with volume and reflections of the scene take more work. You can lower them for weak machines in <b class="ui">Engine Quality</b>, in the <a href="../workspace/settings.html">settings</a>.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/cameras-and-lights.html"><small>Previous</small>Cameras and lights</a><a class="next" href="../scene/physics.html"><small>Next</small>Physics</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#set-up-the-sky">Set up the sky</a></li><li><a href="#move-the-sun">Move the sun</a></li><li><a href="#add-water">Add water</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>
