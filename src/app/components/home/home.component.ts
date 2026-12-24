@@ -10,6 +10,7 @@ import { NewProjectDialog } from './project-dialogs/new-project-dialog';
 import { DeleteProjectDialog } from './project-dialogs/delete-project-dialog';
 import { BuildDialog } from './project-dialogs/build-dialog/build-dialog';
 import { ProjectSettingsDialog } from './project-dialogs/project-settings-dialog/project-settings-dialog';
+import { EditorGuide } from '@editor/help/editor-guide.service';
 import { VERSIONS } from '../../versions';
 import { scoped } from '../../../i18n/i18n';
 
@@ -31,6 +32,7 @@ const tr = scoped('app.home');
 export class HomeComponent implements OnInit {
   protected readonly tr = tr;
   protected readonly versions = VERSIONS;
+  protected readonly guideUrl = EditorGuide.url();
 
   readonly home = inject(HomeService);
   private route = inject(ActivatedRoute);
