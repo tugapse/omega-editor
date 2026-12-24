@@ -68,7 +68,8 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 | **Editor guide** | How to use the editor, page by page: in the editor itself (**Help ▸ Editor Guide**, or F1 over anything). Its pages are in [`help/`](help/en-EN) |
 | **🧠 Knowledge Viewer** | [tugapse.github.io/omega-editor/knowledge](https://tugapse.github.io/omega-editor/knowledge/): the editor's code as an explorable 3D graph (folders, files and how they depend on each other) |
 | **Editor API reference** | [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/): TypeDoc pages for the editor's classes, services and functions |
-| **Engine docs** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): the `omega-game-engine` API the editor is built on, with a guide and examples. Also in the editor: **Help ▸ Engine Documentation** |
+| **Engine guide** | [tugapse.github.io/omega-game-engine/guide](https://tugapse.github.io/omega-game-engine/guide/): how to write scripts and games with the engine, with examples. Also in the editor: **Help ▸ Engine Guide** |
+| **Engine docs** | [tugapse.github.io/omega-game-engine](https://tugapse.github.io/omega-game-engine/): the `omega-game-engine` API the editor is built on. Also in the editor: **Help ▸ Engine Documentation** |
 
 <p align="center">
   <a href="https://tugapse.github.io/omega-editor/knowledge/" target="_blank">
@@ -161,7 +162,7 @@ Sound.setVolume('music', 0.4);
 
 **Edit ▸ Settings ▸ Project sound** sets the volumes the game starts with and how many sounds are heard at once, for Play and for the exported game. It also lists the project's own filter presets, saved from the inspector. They are kept in `Build/sound.json`.
 
-Browsers play nothing before the first click: sounds that repeat wait for it, and the others are skipped. The [engine's guide](https://tugapse.github.io/omega-game-engine/documents/Sound_and_music.html) shows how to write your own filter; registered in `main.ts`, it appears in the inspector's list.
+Browsers play nothing before the first click: sounds that repeat wait for it, and the others are skipped. The [engine's guide](https://tugapse.github.io/omega-game-engine/guide/sound.html) shows how to write your own filter; registered in `main.ts`, it appears in the inspector's list.
 
 ---
 

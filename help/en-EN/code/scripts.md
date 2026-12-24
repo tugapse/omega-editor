@@ -49,4 +49,4 @@ If the script has an error, it is saved but not compiled, and a message shows th
 
 - You do not have to reload the scene after you save a script.
 - Scenes find a behaviour by its name. If you rename it, the scenes that used it no longer find it.
-- Everything your scripts can use is in the engine's documentation: {{editor.editor_main_menu.menu.help}} ▸ {{editor.editor_main_menu.menu.engine_docs}}.
+- How to do things with code, with examples: {{editor.editor_main_menu.menu.help}} ▸ {{editor.editor_main_menu.menu.engine_guide}}. Everything there is to use: {{editor.editor_main_menu.menu.help}} ▸ {{editor.editor_main_menu.menu.engine_docs}}.
