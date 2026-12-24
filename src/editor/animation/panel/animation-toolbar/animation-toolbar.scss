@@ -1,0 +1,70 @@
+@use '../../../shared/styles/inspector-controls' as controls;
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 4px 8px;
+  border-bottom: var(--editor-panel-border);
+}
+.group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &.end {
+    margin-left: auto;
+  }
+}
+.entity {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+input[type='number'] {
+  @include controls.field;
+  width: 56px;
+}
+select {
+  @include controls.select-field;
+  max-width: 180px;
+}
+button {
+  padding: 4px 8px;
+  font: inherit;
+  color: var(--editor-icon-button-color);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--editor-icon-button-hover-color);
+    background: var(--editor-icon-button-hover-background);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  &.on {
+    color: var(--editor-icon-button-selected-color);
+    background: var(--editor-icon-button-selected-background);
+  }
+}
+.record i {
+  color: #d9534f;
+}
+.record.on {
+  color: #fff;
+  background: #b03a36;
+
+  i {
+    color: #fff;
+  }
+}

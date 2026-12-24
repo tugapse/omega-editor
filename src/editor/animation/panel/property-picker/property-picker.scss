@@ -1,0 +1,61 @@
+@use '../../../shared/styles/inspector-controls' as controls;
+
+.toggle {
+  padding: 2px 6px;
+  font: inherit;
+  color: var(--editor-icon-button-color);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--editor-icon-button-hover-color);
+  }
+}
+.menu {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 280px;
+  max-height: min(360px, 60vh);
+  padding: 6px;
+  color: var(--editor-panel-color);
+  background: var(--editor-panel-background);
+  border: var(--editor-panel-border);
+  box-shadow: var(--editor-modal-shadow);
+}
+select {
+  @include controls.select-field;
+}
+input {
+  @include controls.field;
+  text-align: left;
+}
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 4px 6px;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--editor-icon-button-hover-color);
+      background: var(--editor-icon-button-hover-background);
+    }
+  }
+  p {
+    margin: 6px;
+    opacity: 0.8;
+  }
+}

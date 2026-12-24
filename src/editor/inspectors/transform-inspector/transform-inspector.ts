@@ -1,5 +1,6 @@
 import { Component, inject, Input, ChangeDetectionStrategy } from "@angular/core";
 import { DragEventData, DragHandleDirective } from "@editor/shared/directives/mouse-drag.directive";
+import { AnimationPreviewService } from "@editor/animation/preview/animation-preview.service";
 import { InpectorTogglePanel } from "../inpector-toggle-panel/inpector-toggle-panel";
 import { SceneEntity, Transform } from "omega-game-engine";
 import { EngineLogger } from "src/engine/engine-logger";
@@ -30,6 +31,13 @@ export class TransformInspector {
 
   private valueScale = 0.1;
   private confirmService = inject(ConfirmationService);
+  private animation = inject(AnimationPreviewService);
+
+  /** The clip in the Animation panel moves this row. */
+  protected animated(row: TransformRow): boolean {
+    const property = { [TransformRow.Position]: 'position', [TransformRow.Rotation]: 'rotation', [TransformRow.Scale]: 'scale' }[row];
+    return this.animation.animates(this.transform.parentEntity, 'Transform', property);
+  }
 
   /**
    * Handles dragging an axis handle to modify the transform property.

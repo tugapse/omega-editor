@@ -71,8 +71,8 @@ export class EditorSettings extends JsonSerializable {
     showFooter: true,
     /** The Inspector floats as a window instead of filling the right panel. */
     inspectorFloating: false,
-    /** Tab shown in the footer: the console or the Asset Explorer. */
-    footerTab: 'console' as 'console' | 'assets',
+    /** Tab shown in the footer: the console, the Asset Explorer or the Animation panel. */
+    footerTab: 'console' as 'console' | 'assets' | 'animation',
   };
   /** Configuration related to the editor's viewport rendering. */
   public viewport = {

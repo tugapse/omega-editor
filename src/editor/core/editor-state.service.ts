@@ -26,7 +26,7 @@ export class EditorStateService {
   /** Defines the primary view displayed in the central panel ('canvas', 'assets', 'code' or the Prop Creator). */
   public centralView = signal<CentralView>('canvas');
   /** Tab of the bottom panel; null until the panel reads the saved choice. */
-  public footerTab = signal<'console' | 'assets' | null>(null);
+  public footerTab = signal<'console' | 'assets' | 'animation' | null>(null);
   /** A script path (under Scripts/) that the code editor should open; this is cleared once the script is opened. */
   public requestedScript = signal<string | null>(null);
 

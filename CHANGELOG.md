@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Animation panel (bottom panel → Animation): clips with keys for any property of an entity and of what is under it. Record turns what you change with the gizmos or the inspector into keys; the dope sheet moves, copies and eases them, with an undo of its own. Clips are `.anim` files played by the entity's Animator. The clip shown never goes into the saved scene.
+- An Animator's clip list takes `.anim` files; ▶ opens them in the Animation panel.
+
 ## 0.27.0 (2026-12-23)
 
 ### Added

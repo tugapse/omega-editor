@@ -1,0 +1,184 @@
+$names: 260px;
+$line: color-mix(in srgb, var(--editor-panel-color) 14%, transparent);
+
+:host {
+  display: block;
+  min-width: 0;
+}
+.scroller {
+  height: 100%;
+  overflow: auto;
+}
+.sheet {
+  position: relative;
+  min-width: 100%;
+  min-height: 100%;
+}
+.head,
+.row {
+  display: flex;
+}
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: 26px;
+  background: var(--editor-panel-background);
+  border-bottom: 1px solid $line;
+}
+.name {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: $names;
+  padding: 2px 6px;
+  background: var(--editor-panel-background);
+  border-right: 1px solid $line;
+}
+.head .name {
+  justify-content: space-between;
+}
+button {
+  flex: none;
+  padding: 2px 5px;
+  font-size: 10px;
+  color: var(--editor-icon-button-color);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--editor-icon-button-hover-color);
+  }
+}
+.ruler {
+  position: relative;
+  flex: 1;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.mark {
+  position: absolute;
+  bottom: 0;
+  height: 5px;
+  padding-left: 3px;
+  border-left: 1px solid $line;
+  font-size: 10px;
+  white-space: nowrap;
+
+  &.big {
+    height: 18px;
+  }
+}
+.row {
+  min-height: 24px;
+
+  &.first {
+    border-top: 1px solid $line;
+  }
+  &.missing .name {
+    color: var(--editor-error-color);
+  }
+}
+.texts {
+  flex: 1;
+  min-width: 0;
+
+  small,
+  .label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  small {
+    font-weight: 600;
+    opacity: 0.75;
+  }
+  .label {
+    padding-left: 8px;
+  }
+}
+.value {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.lane {
+  position: relative;
+  flex: 1;
+  border-bottom: 1px solid $line;
+  touch-action: none;
+}
+.key {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -5px 0 0 -5px;
+  background: var(--editor-icon-button-color);
+  border: 1px solid var(--editor-panel-background);
+  transform: rotate(45deg);
+  cursor: pointer;
+  touch-action: none;
+
+  &.step {
+    transform: none;
+  }
+  &:hover,
+  &.selected {
+    background: var(--editor-icon-button-hover-color);
+  }
+  &.selected {
+    box-shadow: 0 0 0 2px var(--editor-panel-color);
+  }
+}
+.hint {
+  position: sticky;
+  left: 0;
+  width: max-content;
+  max-width: 90vw;
+  margin: 12px;
+  opacity: 0.8;
+}
+// Over the lanes, under the names.
+.over {
+  position: absolute;
+  inset: 0 0 0 $names;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--editor-panel-color) 6%, transparent);
+  border-left: 1px solid $line;
+}
+.cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--editor-icon-button-hover-color);
+
+  &.recording {
+    background: #d9534f;
+  }
+}
+.marquee {
+  position: absolute;
+  background: color-mix(in srgb, var(--editor-icon-button-hover-color) 18%, transparent);
+  border: 1px solid var(--editor-icon-button-hover-color);
+}

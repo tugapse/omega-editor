@@ -22,6 +22,7 @@ export class WindowMenu {
     return [
       { id: 'assets', label: tr('menu.asset_explorer'), icon: 'fa-folder', run: () => this.panels.showAssets() },
       { id: 'console', label: tr('menu.console'), icon: 'fa-terminal', run: () => this.panels.showConsole() },
+      { id: 'animation', label: tr('menu.animation'), icon: 'fa-person-running', run: () => this.panels.showAnimation() },
       { id: 'code', label: tr('menu.code_editor'), icon: 'fa-code', run: () => this.state.setCentralView('code') },
       { id: 'project-sound', label: tr('menu.project_sound'), icon: 'fa-volume-high', separatorBefore: true, run: () => ProjectSoundWindow.open(this.windows) },
       {
