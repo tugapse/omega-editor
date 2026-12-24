@@ -12,7 +12,6 @@ import { ConfirmationModalComponent } from "./components/confirmation-modal/conf
 import { LoadingOverlayComponent } from "./components/loading/loading.component";
 import { HelpKey } from "@editor/help/help-key.service";
 import { LoadingService } from "./services/loading.service";
-import { OmegaCoreBridgeService } from "./services/omega-core-bridge.service";
 
 /**
  * @component
@@ -42,13 +41,10 @@ export class App implements OnDestroy, AfterViewInit {
   /**
    * @constructor
    * @param {EditorService} editorService - Service providing access to editor state and events.
-   * @param {OmegaCoreBridgeService} omegaCoreBridge - Bridge service for interacting with the core engine.
    */
   constructor(
     private editorService: EditorService,
-    private omegaCoreBridge: OmegaCoreBridgeService,
   ) {
-    this.omegaCoreBridge.runTestCalculation();
     inject(DestroyRef).onDestroy(inject(HelpKey).listen());
 
     this.editorService.onSceneLoaded.subscribe(

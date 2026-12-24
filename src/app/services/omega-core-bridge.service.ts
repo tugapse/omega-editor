@@ -35,6 +35,9 @@ export interface OmegaEngineExports {
  * @description Service responsible for bridging the Angular application environment
  * with the underlying .NET WebAssembly engine core. It handles the initialization
  * and exposure of engine functionalities.
+ *
+ * An experiment, which nothing calls now. Its files (`assets/wasm`, 36 MB) stay in the repository but
+ * out of the build: to use it again, take `wasm/**` out of the `ignore` of the assets in `angular.json`.
  * @injectable
  * @providesIn root
  */

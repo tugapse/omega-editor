@@ -1,21 +1,23 @@
 {
   "name": "omega-editor",
-  "version": "0.29.0",
+  "version": "0.29.1",
   "scripts": {
     "ng": "ng",
-    "build-player": "node scripts/player.mjs",
+    "build-rapier": "node scripts/rapier.mjs",
+    "build-player": "npm run build-rapier && node scripts/player.mjs",
     "build-help": "node scripts/help.mjs",
     "prestart": "node scripts/locales.mjs && npm run build-player && npm run build-help",
     "start": "ng serve",
     "dev": "scripts/dev.sh",
     "prebuild": "node scripts/locales.mjs && npm run build-player && npm run build-help",
     "build": "ng build",
+    "compress": "node scripts/compress.mjs",
     "watch": "ng build --watch --configuration development",
-    "pretest": "node scripts/locales.mjs && node scripts/help.mjs --check && npx tsc -p player",
+    "pretest": "node scripts/locales.mjs && node scripts/help.mjs --check && npm run build-rapier && npx tsc -p player",
     "test": "ng test --watch=false --browsers=ChromeHeadless",
     "test:watch": "ng test",
     "check-templates": "node scripts/check-templates.mjs",
-    "build-docs": "npx typedoc && node scripts/docs-postbuild.mjs"
+    "build-docs": "npm run build-rapier && npx typedoc && node scripts/docs-postbuild.mjs"
   },
   "prettier": {
     "overrides": [
@@ -42,7 +44,7 @@
     "geotiff": "^3.0.5",
     "gl-matrix": "^3.4.4",
     "monaco-editor": "^0.55.1",
-    "omega-game-engine": "^9.7.1",
+    "omega-game-engine": "^9.7.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "uuid": "^11.1.0",

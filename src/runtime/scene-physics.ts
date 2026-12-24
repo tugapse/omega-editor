@@ -12,7 +12,7 @@ import {
 } from 'omega-game-engine';
 import type { ProjectDimension } from './project-settings';
 
-/** Rapier (3D, or 2D for 2D projects), loaded the first time a scene with physics plays. */
+/** Rapier (3D, or 2D for 2D projects), loaded the first time a scene with physics plays. Made by scripts/rapier.mjs. */
 let rapier: Promise<PhysicsBackend> | null = null;
 let rapier2d: Promise<PhysicsBackend> | null = null;
 
@@ -48,8 +48,8 @@ export class ScenePhysics {
     if (!ScenePhysics.needed(scene)) return null;
     try {
       const backend = ScenePhysics.dimension === '2d'
-        ? (rapier2d ??= import('@dimforge/rapier2d-compat').then((m) => Rapier2DBackend.load(m.default)))
-        : (rapier ??= import('@dimforge/rapier3d-compat').then((m) => RapierBackend.load(m.default)));
+        ? (rapier2d ??= import('../../build/rapier/rapier2d').then((m) => Rapier2DBackend.load(m.default)))
+        : (rapier ??= import('../../build/rapier/rapier3d').then((m) => RapierBackend.load(m.default)));
       const world = new PhysicsWorld(await backend, scene.physics.over(ScenePhysics.options));
       PhysicsWorld.main = world;
       scene.addBehaviour(world);
