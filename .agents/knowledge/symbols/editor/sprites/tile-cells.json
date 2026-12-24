@@ -1,0 +1,76 @@
+{
+  "source_path": "/editor/sprites/tile-cells.ts",
+  "symbols": [
+    {
+      "id": "src/editor/sprites/tile-cells.ts#TileCells",
+      "label": "Class",
+      "name": "TileCells",
+      "parent": "",
+      "signature": "export class TileCells {",
+      "description": "Utility class providing static methods for geometric calculations related to tilemaps. It handles finding ray intersections with tile planes, mapping local coordinates to grid cells, and generating cell sequences along a line segment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/tile-cells.ts#TileCells.localHit",
+      "label": "Method",
+      "name": "TileCells.localHit",
+      "parent": "TileCells",
+      "signature": "static localHit(origin: vec3, direction: vec3, model: mat4): [number, number] | null",
+      "description": "Calculates where a ray intersects the tilemap's local XY plane. It inverts the model matrix, transforms the origin and direction, and determines the intersection parameter t. It returns the local (x, y) coordinates of the hit point if the intersection is in front of the origin and the ray is not parallel to the plane; otherwise, it returns null.",
+      "params": {
+        "origin": "The starting point of the ray in 3D space",
+        "direction": "The direction vector of the ray",
+        "model": "The transformation matrix defining the tilemap's position/orientation"
+      },
+      "returns": "The local [x, y] coordinates of the hit point, or null if the ray is parallel or the intersection is behind the origin.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert",
+        "vec4.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/tile-cells.ts#TileCells.cell",
+      "label": "Method",
+      "name": "TileCells.cell",
+      "parent": "TileCells",
+      "signature": "static cell(local: readonly [number, number], tileSize: number, width: number, height: number): [number, number] | null",
+      "description": "Determines the tile grid cell index corresponding to a given local coordinate point. It calculates the cell indices by flooring the local coordinates divided by the tile size and checks if these indices fall within the specified map boundaries (width and height). It returns the cell coordinates if within bounds, or null otherwise.",
+      "params": {
+        "local": "The local [x, y] coordinate point",
+        "tileSize": "The dimension of a single tile",
+        "width": "The width of the tilemap in cells",
+        "height": "The height of the tilemap in cells"
+      },
+      "returns": "The [x, y] cell coordinates, or null if the point is outside the map boundaries.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/tile-cells.ts#TileCells.line",
+      "label": "Method",
+      "name": "TileCells.line",
+      "parent": "TileCells",
+      "signature": "static line(from: readonly [number, number], to: readonly [number, number]): [number, number][]",
+      "description": "Generates an array of tile cells that lie along a straight line segment between two specified cells. It calculates the maximum coordinate difference to determine the number of steps, interpolates points along the line, and pushes the resulting cell coordinates to the output array, ensuring no adjacent duplicate cells are included.",
+      "params": {
+        "from": "The starting cell coordinates [x, y]",
+        "to": "The ending cell coordinates [x, y]"
+      },
+      "returns": "An array of [x, y] cell coordinates representing the line segment, including both start and end points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

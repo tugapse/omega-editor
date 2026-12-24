@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "WindowContentDirective",
+    "source_path": "/editor/shell/window/window-content.directive.ts",
+    "doc_path": "/editor/shell/window/window-content.directive.json",
+    "type": "directive"
+  },
+  "vector_memory": {
+    "semantic_summary": "This directive manages the visibility and positioning of a floating window's content element on the screen. It relies on injecting the host element and the WindowContents service to control the display lifecycle. Upon initialization, it calls the service's 'show' method using the required window ID and host element. When the directive is destroyed, it signals the service to clean up the content using the 'leave' method."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/window/window-content.directive.ts",
+      "target": "/editor/shell/window/window-contents.service.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

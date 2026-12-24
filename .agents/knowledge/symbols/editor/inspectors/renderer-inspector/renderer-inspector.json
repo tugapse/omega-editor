@@ -1,0 +1,196 @@
+{
+  "source_path": "/editor/inspectors/renderer-inspector/renderer-inspector.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector",
+      "label": "Class",
+      "name": "RendererInspector",
+      "parent": "",
+      "signature": "export class RendererInspector {",
+      "description": "Component responsible for displaying and managing the inspector panel for mesh rendering behaviours, including material settings, drawing properties, and shader configurations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.renderer",
+      "label": "Property",
+      "name": "RendererInspector.renderer",
+      "parent": "RendererInspector",
+      "signature": "@Input({ required: true }) set renderer(renderer: MeshRendererBehaviour):",
+      "description": "Sets the renderer behaviour input, which initializes an internal RendererTarget instance.",
+      "params": {
+        "renderer": "The MeshRendererBehaviour instance to be inspected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the internal target property using the provided renderer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.renderer",
+      "label": "Method",
+      "name": "RendererInspector.renderer",
+      "parent": "RendererInspector",
+      "signature": "get renderer(): MeshRendererBehaviour {",
+      "description": "Returns the bound MeshRendererBehaviour instance via the internal target.",
+      "params": {},
+      "returns": "the bound MeshRendererBehaviour",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.behaviour",
+      "label": "Method",
+      "name": "RendererInspector.behaviour",
+      "parent": "RendererInspector",
+      "signature": "get behaviour(): MeshRendererBehaviour {",
+      "description": "Returns the renderer instance, which is the behaviour being inspected.",
+      "params": {},
+      "returns": "the MeshRendererBehaviour",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.picksMesh",
+      "label": "Method",
+      "name": "RendererInspector.picksMesh",
+      "parent": "RendererInspector",
+      "signature": "protected get picksMesh(): boolean {",
+      "description": "Checks if the current renderer instance is specifically a MeshRendererBehaviour, indicating it is a standard mesh.",
+      "params": {},
+      "returns": "true if the renderer is a MeshRendererBehaviour, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.hasOwnMesh",
+      "label": "Method",
+      "name": "RendererInspector.hasOwnMesh",
+      "parent": "RendererInspector",
+      "signature": "protected get hasOwnMesh(): boolean {",
+      "description": "Determines if the renderer draws a mesh that is saved with it (a primitive's), rather than one loaded from a model file.",
+      "params": {},
+      "returns": "true if the renderer has its own mesh data and no URI is set, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.onMesh",
+      "label": "Method",
+      "name": "RendererInspector.onMesh",
+      "parent": "RendererInspector",
+      "signature": "protected async onMesh(uri: string): Promise<void> {",
+      "description": "Attempts to load a mesh from a specified URI by calling renderer.useMeshUri. If successful, it notifies the editor of the scene update; otherwise, it logs an error.",
+      "params": {
+        "uri": "The URI string of the mesh to load"
+      },
+      "returns": "a Promise that resolves when the operation is complete",
+      "raises": [],
+      "side_effects": "Calls renderer.useMeshUri, which may modify the renderer state; emits scene update event on success.",
+      "calls": [
+        "RendererInspector.renderer.useMeshUri",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.shownAbove",
+      "label": "Property",
+      "name": "RendererInspector.shownAbove",
+      "parent": "RendererInspector",
+      "signature": "protected readonly shownAbove = ['material'];",
+      "description": "A read-only array listing sections that are shown above the material settings in the inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.shows",
+      "label": "Method",
+      "name": "RendererInspector.shows",
+      "parent": "RendererInspector",
+      "signature": "static shows(behaviour: EntityBehaviour): boolean {",
+      "description": "Determines if a given entity behaviour is one that should be inspected by this component, specifically checking if it is a MeshRendererBehaviour or SkinnedMeshRendererBehaviour.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to check"
+      },
+      "returns": "true if the behaviour is a MeshRendererBehaviour or SkinnedMeshRendererBehaviour, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.title",
+      "label": "Method",
+      "name": "RendererInspector.title",
+      "parent": "RendererInspector",
+      "signature": "protected get title(): string {",
+      "description": "Returns a localized title string for the inspector, differentiating between skinned and standard mesh renderers.",
+      "params": {},
+      "returns": "the localized title string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.hasKnownMaterial",
+      "label": "Method",
+      "name": "RendererInspector.hasKnownMaterial",
+      "parent": "RendererInspector",
+      "signature": "protected get hasKnownMaterial(): boolean {",
+      "description": "Checks if the renderer's shader possesses a material that is recognized by MaterialSettings, indicating it is an engine-defined material.",
+      "params": {},
+      "returns": "true if the shader has a material that MaterialSettings recognizes, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.graphNeedsTransparent",
+      "label": "Method",
+      "name": "RendererInspector.graphNeedsTransparent",
+      "parent": "RendererInspector",
+      "signature": "protected get graphNeedsTransparent(): boolean {",
+      "description": "Determines if the graph material is required to read the scene behind the object, which is only relevant for non-transparent objects.",
+      "params": {},
+      "returns": "true if the graph material reads the scene and the renderer's render layer is not TRANSPARENT, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/renderer-inspector/renderer-inspector.ts#RendererInspector.graphMaterial",
+      "label": "Method",
+      "name": "RendererInspector.graphMaterial",
+      "parent": "RendererInspector",
+      "signature": "protected get graphMaterial(): GraphMaterial | null {",
+      "description": "Retrieves the material associated with the shader graph, returning it if it is an instance of GraphMaterial, or null otherwise.",
+      "params": {},
+      "returns": "the GraphMaterial instance, or null if the material is not a GraphMaterial",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

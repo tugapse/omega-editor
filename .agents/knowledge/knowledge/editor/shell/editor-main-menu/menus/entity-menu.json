@@ -6,23 +6,28 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component is responsible for constructing the entire menu structure presented in the editor's main entity menu. It aggregates available entity kinds from the creator service and organizes them into logical groups like primitives, lights, and cameras. It also dynamically generates context-aware actions based on the currently selected entity in the scene tree, such as focusing on that entity."
+    "semantic_summary": "This component is responsible for constructing the primary entity creation and action menu structure within the editor shell. It dynamically generates menu nodes by querying available entity kinds from the creator service and filtering them based on project settings, such as the active 2D mode. It also populates entity-specific actions, like focusing an entity, by inspecting the current scene tree selection, ensuring the menu reflects the current editor context."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/editor-main-menu/menus/entity-menu.ts",
       "target": "/editor/scene/entities/entity-creator.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/entity-menu.ts",
       "target": "/editor/scene/tree/scene-tree-menu.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/entity-menu.ts",
       "target": "/editor/core/editor.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/entity-menu.ts",
+      "target": "/editor/project/project-settings.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/entity-menu.ts",

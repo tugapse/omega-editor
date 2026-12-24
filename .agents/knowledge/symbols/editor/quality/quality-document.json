@@ -1,0 +1,148 @@
+{
+  "source_path": "/editor/quality/quality-document.ts",
+  "symbols": [
+    {
+      "id": "/editor/quality/quality-document.ts#KIND",
+      "label": "Variable",
+      "name": "KIND",
+      "parent": "",
+      "signature": "const KIND = AssetKinds.ofType('quality');",
+      "description": "A constant derived from AssetKinds that identifies the 'quality' asset type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetKinds.ofType"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/quality-document.ts#FORMAT",
+      "label": "Variable",
+      "name": "FORMAT",
+      "parent": "",
+      "signature": "const FORMAT = KIND.document!;",
+      "description": "A constant representing the document format associated with the quality asset kind.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/quality-document.ts#QualityDocument",
+      "label": "Class",
+      "name": "QualityDocument",
+      "parent": "",
+      "signature": "export class QualityDocument {",
+      "description": "Manages the reading, writing, and discovery of project-specific quality profile settings found in .quality files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/quality-document.ts#QualityDocument.FOLDER",
+      "label": "Constant",
+      "name": "FOLDER",
+      "parent": "QualityDocument",
+      "signature": "static readonly FOLDER = KIND.folder!;",
+      "description": "A static read-only property defining the folder path for quality files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/quality-document.ts#QualityDocument.NAME",
+      "label": "Constant",
+      "name": "NAME",
+      "parent": "QualityDocument",
+      "signature": "static readonly NAME = `Quality.${KIND.extensions[0]}`;",
+      "description": "A static read-only property defining the default file name for quality profiles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/quality-document.ts#QualityDocument.find",
+      "label": "Method",
+      "name": "QualityDocument.find",
+      "parent": "QualityDocument",
+      "signature": "static find<T extends { virtualPath: string }>(files: readonly T[]): T | undefined",
+      "description": "Finds the active quality profile file from a list of project files. It filters files ending with the quality extension, sorts them alphabetically by virtualPath, and returns the first element.",
+      "params": {
+        "files": "The project's files array"
+      },
+      "returns": "The matching file object, or undefined if none are found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/quality-document.ts#QualityDocument.read",
+      "label": "Method",
+      "name": "QualityDocument.read",
+      "parent": "QualityDocument",
+      "signature": "static read(text: string): QualityProfileSet",
+      "description": "Reads quality profiles from a given text string. It first uses EditorDocuments.read to parse the text into data, and then passes that data to QualityProfiles.read to obtain the QualityProfileSet.",
+      "params": {
+        "text": "The text content of the quality file"
+      },
+      "returns": "The QualityProfileSet object containing the profiles",
+      "raises": [
+        "DocumentError when it is not a quality file or is newer than the editor"
+      ],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read",
+        "QualityProfiles.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/quality-document.ts#QualityDocument.write",
+      "label": "Method",
+      "name": "QualityDocument.write",
+      "parent": "QualityDocument",
+      "signature": "static write(set: QualityProfileSet): string",
+      "description": "Serializes a QualityProfileSet object back into the required file text format. It utilizes EditorDocuments.write for serialization.",
+      "params": {
+        "set": "The QualityProfileSet to serialize"
+      },
+      "returns": "The string content of the quality file",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/quality-document.ts#QualityDocument.defaults",
+      "label": "Method",
+      "name": "QualityDocument.defaults",
+      "parent": "QualityDocument",
+      "signature": "static defaults(): QualityProfileSet",
+      "description": "Generates the default set of quality profiles for a new quality file. It maps defined RenderQuality levels to profile entries, using PreviewQuality.preset for overrides, and sets default desktop and mobile qualities.",
+      "params": {},
+      "returns": "A QualityProfileSet object containing default profiles",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PreviewQuality.preset"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

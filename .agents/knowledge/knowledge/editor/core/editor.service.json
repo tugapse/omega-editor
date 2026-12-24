@@ -6,12 +6,17 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service acts as the central state and interaction manager for the entire editor environment. It orchestrates scene lifecycle management, camera control (handling 3D/2D view switching), and the dynamic reloading of the game engine runtime. It integrates various subsystems like resource loading, editor settings, and authentication to provide a cohesive editing experience."
+    "semantic_summary": "This service acts as the central orchestrator for the editor environment, managing the entire lifecycle from rendering context initialization to scene loading and engine runtime management. It controls camera state, handles view mode switching between 2D and 3D, and provides interfaces for interacting with project settings and asset loading. Its primary role is to bridge the editor UI/logic with the underlying game engine instance."
   },
   "graph_edges": [
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/editor/core/editor-settings.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/editor.service.ts",
+      "target": "/editor/project/project-settings.service.ts",
       "relation": "depends_on"
     },
     {
@@ -41,6 +46,21 @@
     },
     {
       "source": "/editor/core/editor.service.ts",
+      "target": "/editor/scene/entities/entity-tree.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/editor.service.ts",
+      "target": "/editor/viewport/camera/camera-focus.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/editor.service.ts",
+      "target": "/editor/viewport/camera/editor-views.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/editor.service.ts",
       "target": "/editor/viewport/camera/game-view.ts",
       "relation": "depends_on"
     },
@@ -51,22 +71,22 @@
     },
     {
       "source": "/editor/core/editor.service.ts",
-      "target": "/editor/viewport/camera/editor-views.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/core/editor.service.ts",
       "target": "/editor/viewport/scene-editor/editor-camera-behaviour.ts",
       "relation": "depends_on"
     },
     {
       "source": "/editor/core/editor.service.ts",
-      "target": "/editor/viewport/camera/camera-focus.ts",
+      "target": "/editor/viewport/scene-editor/transform-space.enum.ts",
       "relation": "depends_on"
     },
     {
       "source": "/editor/core/editor.service.ts",
-      "target": "/editor/scene/entities/entity-tree.ts",
+      "target": "/editor/sprites/tile-paint-state.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/editor.service.ts",
+      "target": "/editor/sprites/shape-edit-state.ts",
       "relation": "depends_on"
     },
     {
@@ -83,8 +103,8 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "omega-game-engine",
       "rxjs",
-      "@angular/core",
       "gl-matrix"
     ],
     "has_side_effects": true

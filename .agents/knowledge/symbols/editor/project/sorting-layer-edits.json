@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/project/sorting-layer-edits.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/sorting-layer-edits.ts#SortingLayerEdits",
+      "label": "Class",
+      "name": "SortingLayerEdits",
+      "parent": "",
+      "signature": "export class SortingLayerEdits {",
+      "description": "Utility class that provides static methods for manipulating the ordered list of sorting layers within the editor project. It performs transformations on the input array without managing the layer list state itself.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/sorting-layer-edits.ts#SortingLayerEdits.add",
+      "label": "Method",
+      "name": "SortingLayerEdits.add",
+      "parent": "SortingLayerEdits",
+      "signature": "static add(layers: readonly string[], base: string): string[]",
+      "description": "Adds a new sorting layer to the end of the provided list. It iteratively checks for conflicts, appending suffixes like 'base 2', 'base 3', etc., until a non-conflicting name is found.",
+      "params": {
+        "layers": "The current array of sorting layer names",
+        "base": "The base name for the new sorting layer"
+      },
+      "returns": "A new array containing the original layers plus the newly named layer at the end",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/sorting-layer-edits.ts#SortingLayerEdits.rename",
+      "label": "Method",
+      "name": "SortingLayerEdits.rename",
+      "parent": "SortingLayerEdits",
+      "signature": "static rename(layers: readonly string[], from: string, to: string): string[] | null",
+      "description": "Renames a specified sorting layer from one name to another within the list. It returns null if the target name is empty, if the source name is SortingLayers.DEFAULT, or if the target name already exists in the list (and is different from the source).",
+      "params": {
+        "layers": "The current array of sorting layer names",
+        "from": "The current name of the layer to be renamed",
+        "to": "The desired new name for the layer"
+      },
+      "returns": "A new array with the renamed layer, or null if renaming conditions are not met",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/sorting-layer-edits.ts#SortingLayerEdits.remove",
+      "label": "Method",
+      "name": "SortingLayerEdits.remove",
+      "parent": "SortingLayerEdits",
+      "signature": "static remove(layers: readonly string[], name: string): string[]",
+      "description": "Removes a specified sorting layer from the list. If the provided name is SortingLayers.DEFAULT, it returns a copy of the original array unchanged; otherwise, it filters out the specified name.",
+      "params": {
+        "layers": "The current array of sorting layer names",
+        "name": "The name of the layer to remove"
+      },
+      "returns": "A new array with the layer removed, or a copy of the original array if the name is SortingLayers.DEFAULT",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/sorting-layer-edits.ts#SortingLayerEdits.move",
+      "label": "Method",
+      "name": "SortingLayerEdits.move",
+      "parent": "SortingLayerEdits",
+      "signature": "static move(layers: readonly string[], name: string, by: -1 | 1): string[]",
+      "description": "Moves a specified sorting layer up or down in the stack. It finds the index of the layer and swaps it with the element at the target index calculated by adding 'by' to the current index. It returns the original array if the layer is not found or if the target index is out of bounds.",
+      "params": {
+        "layers": "The current array of sorting layer names",
+        "name": "The name of the layer to move",
+        "by": "The direction of the move (-1 for backward, 1 for forward)"
+      },
+      "returns": "A new array with the layer moved, or a copy of the original array if the move is invalid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

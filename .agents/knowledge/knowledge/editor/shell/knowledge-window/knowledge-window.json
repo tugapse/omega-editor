@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "KnowledgeWindow",
+    "source_path": "/editor/shell/knowledge-window/knowledge-window.ts",
+    "doc_path": "/editor/shell/knowledge-window/knowledge-window.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary view for displaying the engine's Knowledge viewer within the editor shell. It utilizes an EmbeddedPage to render documentation from a hardcoded external URL. Its architectural role is presentation, relying on the WindowService to manage the actual window lifecycle and adhering to OnPush change detection for state management."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/knowledge-window/knowledge-window.ts",
+      "target": "/editor/shell/window/window.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/knowledge-window/knowledge-window.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/knowledge-window/knowledge-window.ts",
+      "target": "/editor/shell/knowledge-window/knowledge-window.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

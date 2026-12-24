@@ -1,0 +1,103 @@
+{
+  "source_path": "/editor/shader-graph/model/graph-types.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/model/graph-types.ts#PortType",
+      "label": "Type",
+      "name": "PortType",
+      "parent": "",
+      "signature": "export type PortType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'texture';",
+      "description": "Defines the possible data types that can flow along a connection between ports in the shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/model/graph-types.ts#NodeValue",
+      "label": "Type",
+      "name": "NodeValue",
+      "parent": "",
+      "signature": "export type NodeValue = number[] | string;",
+      "description": "Represents a value held by a node, which can be an array of numbers (for unlinked inputs or settings) or a string (for names or URIs).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/model/graph-types.ts#GraphNode",
+      "label": "Interface",
+      "name": "GraphNode",
+      "parent": "",
+      "signature": "export interface GraphNode { id: string; type: string; x: number; y: number; values: Record<string, NodeValue>; }",
+      "description": "Represents a single node within the shader graph structure. It holds its unique identifier, its type definition, its position on the canvas, and its configuration values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/model/graph-types.ts#PortRef",
+      "label": "Interface",
+      "name": "PortRef",
+      "parent": "",
+      "signature": "export interface PortRef { node: string; port: string; }",
+      "description": "Specifies a specific connection point on a node, referencing both the node's ID and the port's name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/model/graph-types.ts#GraphLink",
+      "label": "Interface",
+      "name": "GraphLink",
+      "parent": "",
+      "signature": "export interface GraphLink { id: string; from: PortRef; to: PortRef; }",
+      "description": "Defines the data flow between two points in the graph by linking an output port (from) to an input port (to).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/model/graph-types.ts#GraphGroup",
+      "label": "Interface",
+      "name": "GraphGroup",
+      "parent": "",
+      "signature": "export interface GraphGroup { id: string; title: string; nodes: string[]; }",
+      "description": "Acts as a named container for a subset of nodes, allowing them to be treated and moved together as a single unit during editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/model/graph-types.ts#ShaderGraph",
+      "label": "Interface",
+      "name": "ShaderGraph",
+      "parent": "",
+      "signature": "export interface ShaderGraph { nodes: GraphNode[]; links: GraphLink[]; groups?: GraphGroup[]; }",
+      "description": "Aggregates all components of a shader graph, including the collection of nodes, the links defining data flow between them, and an optional collection of groups.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

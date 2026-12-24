@@ -1,0 +1,36 @@
+{
+  "component": {
+    "name": "TilePaintTool",
+    "source_path": "/editor/sprites/tile-paint-tool.ts",
+    "doc_path": "/editor/sprites/tile-paint-tool.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the TilePaintTool, responsible for handling tile painting or erasing operations on a tilemap within the editor's Scene view. It manages the tool's state, including tracking mouse input and the state of the tilemap before modifications. The core logic involves raycasting from screen coordinates to determine the affected cell, applying tile changes along a line segment during a drag stroke, and recording the changes for undo functionality upon stroke completion."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/sprites/tile-paint-tool.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/sprites/tile-paint-tool.ts",
+      "target": "/editor/terrain/tools/terrain-overlay.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/sprites/tile-paint-tool.ts",
+      "target": "/editor/viewport/scene-editor/raycast.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

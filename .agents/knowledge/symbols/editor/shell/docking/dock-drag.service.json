@@ -1,0 +1,166 @@
+{
+  "source_path": "/editor/shell/docking/dock-drag.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService",
+      "label": "Class",
+      "name": "DockDragService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class DockDragService {",
+      "description": "Service that manages the logic for dragging windows or tabs over workspace guides, calculating potential drop zones, and executing the docking action upon release.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.dock"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.measure",
+      "label": "Property",
+      "name": "DockDragService.measure",
+      "parent": "DockDragService",
+      "signature": "measure: (() => DockAreas) | null = null;",
+      "description": "A function that measures the workspace dimensions; it should be set by the service while the workspace is visible.",
+      "params": {},
+      "returns": "a function that returns DockAreas, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.areas",
+      "label": "Property",
+      "name": "DockDragService.areas",
+      "parent": "DockDragService",
+      "signature": "private readonly areas = signal<DockAreas | null>(null);",
+      "description": "Internal signal holding the current workspace areas, which is set when the workspace is measured.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.pointer",
+      "label": "Property",
+      "name": "DockDragService.pointer",
+      "parent": "DockDragService",
+      "signature": "private readonly pointer = signal({ x: 0, y: 0 });",
+      "description": "Internal signal tracking the current mouse pointer coordinates during a drag operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.guides",
+      "label": "Property",
+      "name": "DockDragService.guides",
+      "parent": "DockDragService",
+      "signature": "readonly guides = computed(() => {",
+      "description": "Computes and returns the set of visual guides to show based on the current workspace areas. It returns an empty array if no areas are available.",
+      "params": {},
+      "returns": "an array of DockGuides",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockGuides.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.over",
+      "label": "Property",
+      "name": "DockDragService.over",
+      "parent": "DockDragService",
+      "signature": "readonly over = computed(() => DockGuides.zoneAt(this.guides(), this.pointer().x, this.pointer().y));",
+      "description": "Computes and returns the specific zone of the guide that is currently under the mouse pointer coordinates.",
+      "params": {},
+      "returns": "the zone at the current pointer location",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockGuides.zoneAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.preview",
+      "label": "Property",
+      "name": "DockDragService.preview",
+      "parent": "DockDragService",
+      "signature": "readonly preview = computed(() => {",
+      "description": "Computes and returns a preview of what the window would look like if it were dropped at the current location, provided areas and a zone are available.",
+      "params": {},
+      "returns": "the preview object, or null if areas or zone is missing",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockGuides.preview"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.move",
+      "label": "Method",
+      "name": "DockDragService.move",
+      "parent": "DockDragService",
+      "signature": "move(x: number, y: number): void",
+      "description": "Updates the internal pointer position to the given (x, y) coordinates. If the workspace areas have not been set, it attempts to measure them using the provided measure function.",
+      "params": {
+        "x": "the x coordinate of the pointer",
+        "y": "the y coordinate of the pointer"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockDragService.areas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.drop",
+      "label": "Method",
+      "name": "DockDragService.drop",
+      "parent": "DockDragService",
+      "signature": "drop(id: string, x: number, y: number): boolean",
+      "description": "Finalizes a drag operation by updating the pointer, determining the current drop zone, resetting the drag state, and docking the window if a valid zone is found. It returns true if a zone was identified.",
+      "params": {
+        "id": "the ID of the window being dropped",
+        "x": "the x coordinate of the drop point",
+        "y": "the y coordinate of the drop point"
+      },
+      "returns": "boolean indicating if a valid drop zone was found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockDragService.move",
+        "DockDragService.cancel",
+        "WindowService.dock"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-drag.service.ts#DockDragService.cancel",
+      "label": "Method",
+      "name": "DockDragService.cancel",
+      "parent": "DockDragService",
+      "signature": "cancel(): void",
+      "description": "Resets the internal state of the drag operation by clearing the currently measured workspace areas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

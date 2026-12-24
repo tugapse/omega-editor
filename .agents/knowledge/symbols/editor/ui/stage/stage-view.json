@@ -1,0 +1,150 @@
+{
+  "source_path": "/editor/ui/stage/stage-view.ts",
+  "symbols": [
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#MARGIN",
+      "label": "Constant",
+      "name": "MARGIN",
+      "parent": "",
+      "signature": "const MARGIN = 32;",
+      "description": "Defines the fixed margin in pixels around the screen when it is fitted to the view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#MIN_ZOOM",
+      "label": "Constant",
+      "name": "MIN_ZOOM",
+      "parent": "",
+      "signature": "const MIN_ZOOM = 0.05;",
+      "description": "Sets the minimum allowed zoom level for the stage view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#MAX_ZOOM",
+      "label": "Constant",
+      "name": "MAX_ZOOM",
+      "parent": "",
+      "signature": "const MAX_ZOOM = 16;",
+      "description": "Sets the maximum allowed zoom level for the stage view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#StageView",
+      "label": "Class",
+      "name": "StageView",
+      "parent": "",
+      "signature": "export class StageView {",
+      "description": "Manages the scaling (zoom) and positioning (origin) of the editable screen within the overall UI viewport. It calculates initial fits, handles programmatic zooming while keeping points stationary, and allows for panning.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#StageView.viewport",
+      "label": "Method",
+      "name": "StageView.viewport",
+      "parent": "StageView",
+      "signature": "viewport(screen: UiPoint, width: number, height: number): UiViewport",
+      "description": "Calculates and returns the current viewport state. If the zoom is null, it computes the required zoom by finding the minimum ratio between available space and screen dimensions, clamps this zoom, and calculates the origin to center the screen. If zoom is already set, it returns the current state.",
+      "params": {
+        "screen": "The screen's size (CSS px)",
+        "width": "The view's width",
+        "height": "The view's height"
+      },
+      "returns": "A UiViewport object containing the calculated or current zoom and origin.",
+      "raises": [],
+      "side_effects": "Mutates this.origin if zoom is null, calculating the centering based on screen size and zoom.",
+      "calls": [
+        "StageView.clamp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#StageView.fit",
+      "label": "Method",
+      "name": "StageView.fit",
+      "parent": "StageView",
+      "signature": "fit(): void",
+      "description": "Resets the stage view's zoom state by setting the internal zoom property to null, which forces the next call to viewport() to recalculate the initial fit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.zoom to null.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#StageView.zoomAt",
+      "label": "Method",
+      "name": "StageView.zoomAt",
+      "parent": "StageView",
+      "signature": "zoomAt(factor: number, x: number, y: number, now: UiViewport): void",
+      "description": "Zooms the stage view by a given factor while ensuring that the point (x, y) remains stationary during the transformation. It calculates the new zoom, clamps it, updates the zoom, and adjusts the origin to compensate for the scaling.",
+      "params": {
+        "factor": "The multiplicative factor for the zoom",
+        "x": "The x-coordinate of the point to keep stationary",
+        "y": "The y-coordinate of the point to keep stationary",
+        "now": "The current UiViewport state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.zoom and this.origin.",
+      "calls": [
+        "StageView.clamp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#StageView.pan",
+      "label": "Method",
+      "name": "StageView.pan",
+      "parent": "StageView",
+      "signature": "pan(dx: number, dy: number, now: UiViewport): void",
+      "description": "Moves or pans the stage view by specified pixel offsets (dx, dy) while adopting the zoom level from the provided current viewport state.",
+      "params": {
+        "dx": "The horizontal pixel offset",
+        "dy": "The vertical pixel offset",
+        "now": "The current UiViewport state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.zoom and this.origin.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-view.ts#StageView.clamp",
+      "label": "Method",
+      "name": "StageView.clamp",
+      "parent": "StageView",
+      "signature": "private static clamp(zoom: number): number",
+      "description": "Constrains a given zoom value to remain within the predefined minimum (MIN_ZOOM) and maximum (MAX_ZOOM) limits.",
+      "params": {
+        "zoom": "The zoom value to be clamped"
+      },
+      "returns": "The clamped zoom value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

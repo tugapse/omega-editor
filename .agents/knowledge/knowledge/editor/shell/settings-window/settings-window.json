@@ -3,25 +3,20 @@
     "name": "SettingsWindow",
     "source_path": "/editor/shell/settings-window/settings-window.ts",
     "doc_path": "/editor/shell/settings-window/settings-window.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary controller for the editor's settings window UI, managing the display and interaction for various configuration sections like viewport camera properties and MCP tokens. It initializes state, defines structured numeric fields for camera parameters (e.g., fieldOfView, nearPlane), and handles user input validation, including clamping values within defined min/max bounds. It relies heavily on EditorSettingsService to persist and globally apply all modifications made through its methods like setNumber and setButton."
+    "semantic_summary": "This component serves as the central aggregation point for displaying all editor, project, and engine settings within a unified window structure. It defines the UI layout through a 'groups' array, which dictates the organization of various settings sections. It relies on the SettingsSection service to determine the currently active section upon initialization and enforces OnPush change detection for performance."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/settings-window/settings-window.ts",
-      "target": "/editor/core/editor-settings.json",
+      "target": "/editor/audio/project-sound-window/project-sound-window.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shell/settings-window/settings-window.ts",
-      "target": "/editor/shell/window/window.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shell/settings-window/settings-window.ts",
-      "target": "/editor/core/editor.settings.json",
+      "target": "/editor/project/project-settings-window/project-settings-window.json",
       "relation": "imports"
     },
     {
@@ -33,16 +28,13 @@
       "source": "/editor/shell/settings-window/settings-window.ts",
       "target": "/i18n/i18n.json",
       "relation": "imports"
-    },
-    {
-      "source": "/editor/shell/settings-window/settings-window.ts",
-      "target": "/editor/shell/settings-window/mcp-tokens-section/mcp-tokens-section.json",
-      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
-    "has_side_effects": true
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
   }
 }

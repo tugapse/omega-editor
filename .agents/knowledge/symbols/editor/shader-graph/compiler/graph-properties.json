@@ -1,0 +1,103 @@
+{
+  "source_path": "/editor/shader-graph/compiler/graph-properties.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/compiler/graph-properties.ts#uniformName",
+      "label": "Function",
+      "name": "uniformName",
+      "parent": "",
+      "signature": "export function uniformName(name: string, taken: ReadonlySet<string>): string",
+      "description": "Generates a unique GLSL uniform name from a given property name. It sanitizes the input name to create a base string, then iteratively appends suffixes like '_2', '_3' if the base name is already present in the provided set.",
+      "params": {
+        "name": "The symbolic property name to convert",
+        "taken": "A set of uniform names already in use"
+      },
+      "returns": "A unique string suitable for a GLSL uniform name",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-properties.ts#propertyDefault",
+      "label": "Function",
+      "name": "propertyDefault",
+      "parent": "",
+      "signature": "export function propertyDefault(kind: PortType | 'color', value: NodeValue): number[] | string",
+      "description": "Calculates a default value for a property based on its type and the provided value. If the kind is 'texture', it returns the string value; otherwise, it creates an array of numbers sized according to the port type, filling with provided values or defaults (1 for 'color', 0 otherwise).",
+      "params": {
+        "kind": "The type of the property (PortType or 'color')",
+        "value": "The NodeValue associated with the property"
+      },
+      "returns": "An array of numbers or a string representing the default value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-properties.ts#PropertyTable",
+      "label": "Class",
+      "name": "PropertyTable",
+      "parent": "",
+      "signature": "export class PropertyTable {",
+      "description": "Manages the collection of all graph properties, mapping symbolic names to unique GLSL uniform names. It tracks registered properties and provides methods to list them or generate GLSL uniform declarations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-properties.ts#PropertyTable.use",
+      "label": "Method",
+      "name": "PropertyTable.use",
+      "parent": "PropertyTable",
+      "signature": "use(name: string, kind: PortType | 'color', value: NodeValue): string | null",
+      "description": "Registers a property by its name, generating a unique GLSL uniform name if it is new. If the name already exists, it returns the existing uniform name only if the provided kind matches the stored type; otherwise, it returns null to indicate a type conflict.",
+      "params": {
+        "name": "The symbolic name of the property",
+        "kind": "The type of the property (PortType or 'color')",
+        "value": "The NodeValue associated with the property"
+      },
+      "returns": "The generated or existing uniform name, or null if a type conflict occurs",
+      "raises": [],
+      "side_effects": "Mutates internal maps and sets to store the property and its uniform name",
+      "calls": [
+        "uniformName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-properties.ts#PropertyTable.list",
+      "label": "Method",
+      "name": "PropertyTable.list",
+      "parent": "PropertyTable",
+      "signature": "list(): GraphProperty[]",
+      "description": "Retrieves all properties that have been registered in the order they were first used. It returns a copy of the values stored in the internal name map.",
+      "params": {},
+      "returns": "An array of GraphProperty objects in registration order",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/graph-properties.ts#PropertyTable.declarations",
+      "label": "Method",
+      "name": "PropertyTable.declarations",
+      "parent": "PropertyTable",
+      "signature": "declarations(): string[]",
+      "description": "Generates an array of strings, where each string is a GLSL uniform declaration statement. It iterates over all registered properties and constructs the appropriate uniform declaration based on the property's type.",
+      "params": {},
+      "returns": "An array of GLSL uniform declaration strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "glslType"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

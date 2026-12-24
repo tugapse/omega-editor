@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "SkeletonGizmo",
+    "source_path": "/editor/viewport/scene-editor/skeleton-gizmo.ts",
+    "doc_path": "/editor/viewport/scene-editor/skeleton-gizmo.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This class manages the visual rendering and interaction detection for a character's skeleton within the viewport. It utilizes a TerrainOverlay to project 3D bone positions to 2D screen coordinates, drawing bones and joints based on a provided PoseSkeleton. Its primary responsibilities include updating the visualization frame, handling mouse hit detection via boneAt, and providing cleanup methods like clear and destroy."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/scene-editor/skeleton-gizmo.ts",
+      "target": "/editor/terrain/tools/terrain-overlay.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/scene-editor/skeleton-gizmo.ts",
+      "target": "/editor/animation/pose/pose-skeleton.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/scene-editor/skeleton-gizmo.ts",
+      "target": "/editor/viewport/scene-editor/skeleton-gizmo.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

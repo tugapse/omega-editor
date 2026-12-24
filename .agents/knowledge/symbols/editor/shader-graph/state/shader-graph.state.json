@@ -1,0 +1,576 @@
+{
+  "source_path": "/editor/shader-graph/state/shader-graph.state.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#clipboard",
+      "label": "Variable",
+      "name": "clipboard",
+      "parent": "",
+      "signature": "let clipboard: GraphClip | null = null;",
+      "description": "A shared variable holding the contents of the clipboard, accessible across all graph windows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global clipboard state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState",
+      "label": "Class",
+      "name": "ShaderGraphState",
+      "parent": "",
+      "signature": "@Injectable() export class ShaderGraphState {",
+      "description": "Manages the complete state of a single shader graph instance, encompassing its structure, user selections, compilation results, and history for undo/redo operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.graph",
+      "label": "Property",
+      "name": "graph",
+      "parent": "ShaderGraphState",
+      "signature": "readonly graph = signal<ShaderGraph>({ nodes: [], links: [] });",
+      "description": "Holds the current structure of the shader graph, initialized with empty nodes and links.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.selection",
+      "label": "Property",
+      "name": "selection",
+      "parent": "ShaderGraphState",
+      "signature": "readonly selection = signal<ReadonlySet<string>>(new Set());",
+      "description": "Maintains the set of currently selected node IDs within the graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.dirty",
+      "label": "Property",
+      "name": "dirty",
+      "parent": "ShaderGraphState",
+      "signature": "readonly dirty = signal(false);",
+      "description": "Indicates whether the graph state has been modified since it was last loaded or saved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.version",
+      "label": "Property",
+      "name": "version",
+      "parent": "ShaderGraphState",
+      "signature": "private readonly version = signal(0);",
+      "description": "A counter that increments on every state change, used to track changes for undo/redo functionality.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.subgraphType",
+      "label": "Property",
+      "name": "subgraphType",
+      "parent": "ShaderGraphState",
+      "signature": "readonly subgraphType = signal<string | null>(null);",
+      "description": "Stores the type of the graph if it is functioning as a subgraph; otherwise, it is null for a top-level shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.result",
+      "label": "Property",
+      "name": "result",
+      "parent": "ShaderGraphState",
+      "signature": "readonly result = computed(() => (this.subgraphType() ? compileSubgraph(this.graph()) : compileShaderGraph(this.graph())));",
+      "description": "Computes the compiled output of the graph. It executes `compileSubgraph` if `subgraphType` is set, otherwise it executes `compileShaderGraph` on the current graph state.",
+      "params": {},
+      "returns": "the compiled graph or subgraph",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "compileSubgraph",
+        "compileShaderGraph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.canUndo",
+      "label": "Property",
+      "name": "canUndo",
+      "parent": "ShaderGraphState",
+      "signature": "readonly canUndo = computed(() => (this.version(), this.history.canUndo));",
+      "description": "Determines if an undo operation is possible by checking the version counter and the history object's capability.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHistory.canUndo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.canRedo",
+      "label": "Property",
+      "name": "canRedo",
+      "parent": "ShaderGraphState",
+      "signature": "readonly canRedo = computed(() => (this.version(), this.history.canRedo));",
+      "description": "Determines if a redo operation is possible by checking the version counter and the history object's capability.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHistory.canRedo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.selectedNode",
+      "label": "Property",
+      "name": "selectedNode",
+      "parent": "ShaderGraphState",
+      "signature": "readonly selectedNode = computed(() => { const ids = [...this.selection()]; return ids.length === 1 ? this.graph().nodes.find((n) => n.id === ids[0]) ?? null : null; });",
+      "description": "Returns the single node object if exactly one node is selected; otherwise, it returns null.",
+      "params": {},
+      "returns": "the selected Node object, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.history",
+      "label": "Property",
+      "name": "history",
+      "parent": "ShaderGraphState",
+      "signature": "private history = new GraphHistory<ShaderGraph>();",
+      "description": "Manages the sequence of past graph states, enabling undo and redo operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHistory"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.load",
+      "label": "Method",
+      "name": "ShaderGraphState.load",
+      "parent": "ShaderGraphState",
+      "signature": "load(graph: ShaderGraph): void",
+      "description": "Initializes the state when loading a graph. It resets the history, sets the graph structure, clears selection, sets the state to clean, and increments the version counter.",
+      "params": {
+        "graph": "The ShaderGraph structure to load"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.markSaved",
+      "label": "Method",
+      "name": "ShaderGraphState.markSaved",
+      "parent": "ShaderGraphState",
+      "signature": "markSaved(): void",
+      "description": "Marks the graph state as saved, setting the dirty flag to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.markDirty",
+      "label": "Method",
+      "name": "ShaderGraphState.markDirty",
+      "parent": "ShaderGraphState",
+      "signature": "markDirty(): void",
+      "description": "Marks the graph state as dirty, indicating that changes have been made since the last save.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.apply",
+      "label": "Method",
+      "name": "ShaderGraphState.apply",
+      "parent": "ShaderGraphState",
+      "signature": "private apply(next: ShaderGraph, key: string | null = null): void",
+      "description": "Applies a new graph state (`next`) after saving the current state to history. It updates the graph, flags it as dirty, and increments the version counter.",
+      "params": {
+        "next": "The resulting ShaderGraph state after a modification",
+        "key": "An optional key describing the change for history tracking"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHistory.push"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.addNode",
+      "label": "Method",
+      "name": "ShaderGraphState.addNode",
+      "parent": "ShaderGraphState",
+      "signature": "addNode(type: string, x: number, y: number): string | null",
+      "description": "Adds a new node of a specified type at given coordinates. If successful, it applies the change to the state, sets the new node as selected, and returns the new node's ID.",
+      "params": {
+        "type": "The type string for the node",
+        "x": "The x-coordinate for the node placement",
+        "y": "The y-coordinate for the node placement"
+      },
+      "returns": "the ID of the added node, or null if creation failed",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "addNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.moveNodes",
+      "label": "Method",
+      "name": "ShaderGraphState.moveNodes",
+      "parent": "ShaderGraphState",
+      "signature": "moveNodes(ids: ReadonlySet<string>, dx: number, dy: number, dragId: string): void",
+      "description": "Moves a set of specified nodes by a delta (dx, dy). This entire movement operation is recorded as a single undo step.",
+      "params": {
+        "ids": "A set of IDs for the nodes to move",
+        "dx": "The change in x-coordinate",
+        "dy": "The change in y-coordinate",
+        "dragId": "An identifier for the drag operation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "moveNodes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.removeSelected",
+      "label": "Method",
+      "name": "ShaderGraphState.removeSelected",
+      "parent": "ShaderGraphState",
+      "signature": "removeSelected(): void",
+      "description": "Removes all currently selected nodes from the graph. If nodes are removed, the state is updated, and the selection is cleared.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "removeNodes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.connect",
+      "label": "Method",
+      "name": "ShaderGraphState.connect",
+      "parent": "ShaderGraphState",
+      "signature": "connect(from: PortRef, to: PortRef): ConnectRefusal | null",
+      "description": "Attempts to link two ports. It validates the connection using the current compilation result's port types; if refused, it returns the refusal reason; otherwise, it applies the successful connection to the state.",
+      "params": {
+        "from": "The source port reference",
+        "to": "The target port reference"
+      },
+      "returns": "the ConnectRefusal object if the connection is refused, or null if successful",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "connect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.disconnect",
+      "label": "Method",
+      "name": "ShaderGraphState.disconnect",
+      "parent": "ShaderGraphState",
+      "signature": "disconnect(to: PortRef): void",
+      "description": "Removes a link pointing to a specified port. It first checks if any link exists to that port before applying the disconnection to the state.",
+      "params": {
+        "to": "The port reference to disconnect from"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "disconnect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.setValue",
+      "label": "Method",
+      "name": "ShaderGraphState.setValue",
+      "parent": "ShaderGraphState",
+      "signature": "setValue(nodeId: string, key: string, value: NodeValue): void",
+      "description": "Sets a specific value for a given key on a specified node. Changes are wrapped in a history step to ensure rapid successive value changes are treated as one undo step.",
+      "params": {
+        "nodeId": "The ID of the node whose value is to be set",
+        "key": "The key identifier for the value",
+        "value": "The NodeValue to assign"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "setValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.select",
+      "label": "Method",
+      "name": "ShaderGraphState.select",
+      "parent": "ShaderGraphState",
+      "signature": "select(id: string, add: boolean): void",
+      "description": "Adds or removes a specific node ID from the current selection set. If `add` is true, it adds the ID; otherwise, it removes it.",
+      "params": {
+        "id": "The ID of the node to select or deselect",
+        "add": "Boolean indicating whether to add (true) or remove (false) the ID"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.selectMany",
+      "label": "Method",
+      "name": "ShaderGraphState.selectMany",
+      "parent": "ShaderGraphState",
+      "signature": "selectMany(ids: Iterable<string>, add = false): void",
+      "description": "Updates the selection set by adding or replacing it with a collection of node IDs. If `add` is true, the new IDs are merged with the existing selection.",
+      "params": {
+        "ids": "An iterable collection of node IDs",
+        "add": "Boolean indicating whether to add to the current selection (default false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.groupSelected",
+      "label": "Method",
+      "name": "ShaderGraphState.groupSelected",
+      "parent": "ShaderGraphState",
+      "signature": "groupSelected(title: string): string | null",
+      "description": "Groups the currently selected nodes into a new group with the provided title. If grouping is successful, it applies the change and returns the new group's ID.",
+      "params": {
+        "title": "The title to assign to the new group"
+      },
+      "returns": "the ID of the newly created group, or null if grouping fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "groupNodes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.ungroup",
+      "label": "Method",
+      "name": "ShaderGraphState.ungroup",
+      "parent": "ShaderGraphState",
+      "signature": "ungroup(groupId: string): void",
+      "description": "Removes a group identified by `groupId` from the graph structure, while retaining the nodes within it.",
+      "params": {
+        "groupId": "The ID of the group to ungroup"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ungroup"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.renameGroup",
+      "label": "Method",
+      "name": "ShaderGraphState.renameGroup",
+      "parent": "ShaderGraphState",
+      "signature": "renameGroup(groupId: string, title: string): void",
+      "description": "Renames a specific group identified by `groupId` to the new `title`. The operation is applied to the state if the group exists and the title is different.",
+      "params": {
+        "groupId": "The ID of the group to rename",
+        "title": "The new title for the group"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "renameGroup"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.selectNone",
+      "label": "Method",
+      "name": "ShaderGraphState.selectNone",
+      "parent": "ShaderGraphState",
+      "signature": "selectNone(): void",
+      "description": "Clears the current selection, setting the selection set to empty if it currently contains any nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.selectAll",
+      "label": "Method",
+      "name": "ShaderGraphState.selectAll",
+      "parent": "ShaderGraphState",
+      "signature": "selectAll(): void",
+      "description": "Sets the selection to include every node present in the current graph structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.copy",
+      "label": "Method",
+      "name": "ShaderGraphState.copy",
+      "parent": "ShaderGraphState",
+      "signature": "copy(): void",
+      "description": "Copies the currently selected nodes by generating a clip. If nodes are successfully copied, the clip is stored in the global clipboard.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global clipboard state",
+      "calls": [
+        "copyNodes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.paste",
+      "label": "Method",
+      "name": "ShaderGraphState.paste",
+      "parent": "ShaderGraphState",
+      "signature": "paste(dx = 40, dy = 40): void",
+      "description": "Pastes the content from the global clipboard into the graph at the specified offset (defaulting to 40x40). The resulting graph is applied, and the pasted nodes are selected.",
+      "params": {
+        "dx": "The x-offset for pasting (default 40)",
+        "dy": "The y-offset for pasting (default 40)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "pasteClip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.duplicate",
+      "label": "Method",
+      "name": "ShaderGraphState.duplicate",
+      "parent": "ShaderGraphState",
+      "signature": "duplicate(): void",
+      "description": "Duplicates the currently selected nodes. It copies the selection to the clipboard and then pastes it into the graph, applying the resulting state and selecting the new nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "copyNodes",
+        "pasteClip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.undo",
+      "label": "Method",
+      "name": "ShaderGraphState.undo",
+      "parent": "ShaderGraphState",
+      "signature": "undo(): void",
+      "description": "Reverts the graph state to the previous state stored in history. If a previous state exists, it updates the graph, flags it as dirty, and ensures the selection remains valid against the new graph structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHistory.undo",
+        "dropMissingSelection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.redo",
+      "label": "Method",
+      "name": "ShaderGraphState.redo",
+      "parent": "ShaderGraphState",
+      "signature": "redo(): void",
+      "description": "Reapplies the next state in the history sequence. If a future state exists, it updates the graph, flags it as dirty, and ensures the selection remains valid against the new graph structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHistory.redo",
+        "dropMissingSelection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/state/shader-graph.state.ts#ShaderGraphState.dropMissingSelection",
+      "label": "Method",
+      "name": "ShaderGraphState.dropMissingSelection",
+      "parent": "ShaderGraphState",
+      "signature": "private dropMissingSelection(): void",
+      "description": "Filters the current selection set, retaining only those node IDs that still exist in the graph after an undo or redo operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

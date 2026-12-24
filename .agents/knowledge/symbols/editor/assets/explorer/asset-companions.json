@@ -1,0 +1,120 @@
+{
+  "source_path": "/editor/assets/explorer/asset-companions.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/explorer/asset-companions.ts#RULES",
+      "label": "Constant",
+      "name": "RULES",
+      "parent": "",
+      "signature": "const RULES: Record<string, (name: string) => string> = { ... }",
+      "description": "Maps editor file extensions to functions that transform the editor file name into its corresponding engine file name. This object dictates the naming convention for companion files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-companions.ts#CompanionFile",
+      "label": "Interface",
+      "name": "CompanionFile",
+      "parent": "",
+      "signature": "export interface CompanionFile { id: string; name: string; folder: string; }",
+      "description": "Represents a file that exists alongside an editor asset, such as a compiled JSON or binary file. It contains identifiers for locating the file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-companions.ts#AssetCompanions",
+      "label": "Class",
+      "name": "AssetCompanions",
+      "parent": "",
+      "signature": "export class AssetCompanions { ... }",
+      "description": "Provides static utility methods for determining the relationship between editor asset files and their corresponding engine companion files. It handles name transformations and filtering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-companions.ts#AssetCompanions.nameFor",
+      "label": "Method",
+      "name": "AssetCompanions.nameFor",
+      "parent": "AssetCompanions",
+      "signature": "static nameFor(name: string): string | null",
+      "description": "Determines the expected engine file name given an editor file name. It first finds the file's extension and then applies the relevant transformation rule from RULES.",
+      "params": {
+        "name": "The name of the editor file"
+      },
+      "returns": "the expected engine file name, or null if no rule exists for the file's extension",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.extension"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-companions.ts#AssetCompanions.of",
+      "label": "Method",
+      "name": "AssetCompanions.of",
+      "parent": "AssetCompanions",
+      "signature": "static of<T extends CompanionFile>(sources: readonly CompanionFile[], files: readonly T[]): T[]",
+      "description": "Filters a list of potential engine files to return only those that correspond to the expected companions of the provided editor sources. It builds a set of expected keys from the sources and filters the input files against this set.",
+      "params": {
+        "sources": "A list of editor files (sources)",
+        "files": "A list of potential engine files"
+      },
+      "returns": "an array containing only the engine files that match the expected companions of the sources",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetCompanions.nameFor",
+        "AssetCompanions.key"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-companions.ts#AssetCompanions.hidden",
+      "label": "Method",
+      "name": "AssetCompanions.hidden",
+      "parent": "AssetCompanions",
+      "signature": "static hidden(files: readonly CompanionFile[]): Set<string>",
+      "description": "Identifies and returns the IDs of files within a provided list that are companions to other files also present in that same list. This is used to find 'hidden' or associated files.",
+      "params": {
+        "files": "A list of files to check for companion relationships"
+      },
+      "returns": "a Set containing the IDs of the files that are companions to other files in the input list",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetCompanions.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/asset-companions.ts#AssetCompanions.key",
+      "label": "Method",
+      "name": "AssetCompanions.key",
+      "parent": "AssetCompanions",
+      "signature": "private static key(folder: string, name: string): string",
+      "description": "Normalizes a file path by joining the folder and name and converting the result to lowercase. This standardized key is used for internal lookups.",
+      "params": {
+        "folder": "The file's folder path",
+        "name": "The file's name"
+      },
+      "returns": "the lowercase, slash-separated path string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

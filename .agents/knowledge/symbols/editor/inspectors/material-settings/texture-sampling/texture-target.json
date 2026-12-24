@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/inspectors/material-settings/texture-sampling/texture-target.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/material-settings/texture-sampling/texture-target.ts#TextureTarget",
+      "label": "Class",
+      "name": "TextureTarget",
+      "parent": "",
+      "signature": "export class TextureTarget extends SettingsTarget {",
+      "description": "Manages and applies texture sampling parameters (minFilter, wrapS, wrapT) to a specific Texture object using the SettingsTarget pattern. It ensures that magFilter is correctly set based on the minFilter setting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/material-settings/texture-sampling/texture-target.ts#TextureTarget.constructor",
+      "label": "Constructor",
+      "name": "TextureTarget.constructor",
+      "parent": "TextureTarget",
+      "signature": "constructor(readonly texture: Texture)",
+      "description": "Initializes the TextureTarget by storing a reference to the target Texture object, which is used by the parent SettingsTarget.",
+      "params": {
+        "texture": "The Texture object to which parameters will be applied"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/material-settings/texture-sampling/texture-target.ts#TextureTarget.set",
+      "label": "Method",
+      "name": "TextureTarget.set",
+      "parent": "TextureTarget",
+      "signature": "override set(at: string, value: number | boolean | string): void",
+      "description": "Applies texture sampling parameters based on the provided address ('at') and value. If 'minFilter' is set, it automatically derives and sets 'magFilter' based on the pixelation check. If 'wrapS' is set, it also sets 'wrapT' to the same value before applying all changes.",
+      "params": {
+        "at": "The parameter address to modify ('minFilter' or 'wrapS')",
+        "value": "The value to set for the parameter, which must be convertible to a number for filtering/wrapping"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the Texture object's minFilter, magFilter, wrapS, and wrapT properties; calls texture.setTextureParameters() to apply changes.",
+      "calls": [
+        "TextureTarget.isPixelated",
+        "Texture.setTextureParameters"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/material-settings/texture-sampling/texture-target.ts#TextureTarget.isPixelated",
+      "label": "Method",
+      "name": "TextureTarget.isPixelated",
+      "parent": "TextureTarget",
+      "signature": "private static isPixelated(filter: TextureFilterMode): boolean",
+      "description": "Determines if a given texture filter mode indicates a pixelated sampling behavior. It returns true if the filter mode is NEAREST or any of its mipmapped variants.",
+      "params": {
+        "filter": "The TextureFilterMode to check"
+      },
+      "returns": "true if the filter mode is considered pixelated, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

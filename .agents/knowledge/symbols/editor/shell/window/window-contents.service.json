@@ -1,0 +1,185 @@
+{
+  "source_path": "/editor/shell/window/window-contents.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WINDOW_CONTENT_ATTRIBUTE",
+      "label": "Constant",
+      "name": "WINDOW_CONTENT_ATTRIBUTE",
+      "parent": "",
+      "signature": "export const WINDOW_CONTENT_ATTRIBUTE = 'data-window-content';",
+      "description": "A string constant used as the HTML attribute name to mark content belonging to a window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#Closable",
+      "label": "Interface",
+      "name": "Closable",
+      "parent": "",
+      "signature": "interface Closable { canClose?(): boolean; }",
+      "description": "Defines an optional contract for components that can determine if they should be allowed to close, typically due to unsaved changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents",
+      "label": "Class",
+      "name": "WindowContents",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class WindowContents {",
+      "description": "Service that manages the lifecycle and rendering of components displayed within various window types (floating, docked, or standalone browser windows). It subscribes to window list changes to maintain synchronization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents.constructor",
+      "label": "Constructor",
+      "name": "WindowContents.constructor",
+      "parent": "WindowContents",
+      "signature": "constructor() {",
+      "description": "Initializes the service by subscribing to the windows observable stream from WindowService. This triggers the initial synchronization of window components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "subscribes to this.windows.windows$ and calls this.sync() upon receiving data",
+      "calls": [
+        "WindowService.windows$"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents.show",
+      "label": "Method",
+      "name": "WindowContents.show",
+      "parent": "WindowContents",
+      "signature": "show(id: string, place: HTMLElement): void {",
+      "description": "Puts a window's content into a specified DOM element. It retrieves the component's native element and appends it to the target place only if it is not already parented there.",
+      "params": {
+        "id": "The ID of the window whose content should be shown",
+        "place": "The HTMLElement where the content should be appended"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the DOM by appending an element to 'place'",
+      "calls": [
+        "WindowContents.element"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents.leave",
+      "label": "Method",
+      "name": "WindowContents.leave",
+      "parent": "WindowContents",
+      "signature": "leave(place: HTMLElement): void {",
+      "description": "Removes all window content elements that are currently parented to the specified HTMLElement. This is called when a container element is about to be removed from the DOM.",
+      "params": {
+        "place": "The HTMLElement from which content should be removed"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the DOM by removing child elements",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents.element",
+      "label": "Method",
+      "name": "WindowContents.element",
+      "parent": "WindowContents",
+      "signature": "element(id: string): HTMLElement | null {",
+      "description": "Retrieves the native HTMLElement associated with a given window ID from the internal tracking map. Returns null if no component is tracked for that ID.",
+      "params": {
+        "id": "The ID of the window"
+      },
+      "returns": "the native HTMLElement, or null if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents.close",
+      "label": "Method",
+      "name": "WindowContents.close",
+      "parent": "WindowContents",
+      "signature": "close(id: string): void {",
+      "description": "Attempts to close a window by first checking if the component instance implements the Closable interface and if its canClose() method returns false. If closing is permitted, it delegates the actual closing action to WindowService.",
+      "params": {
+        "id": "The ID of the window to close"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "calls WindowService.close(id) if closing is permitted",
+      "calls": [
+        "WindowService.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents.closeAll",
+      "label": "Method",
+      "name": "WindowContents.closeAll",
+      "parent": "WindowContents",
+      "signature": "closeAll(): void {",
+      "description": "Iterates over all currently tracked window components and calls the close method on each one, effectively closing all managed windows.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "calls WindowContents.close for every tracked window",
+      "calls": [
+        "WindowContents.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents.sync",
+      "label": "Method",
+      "name": "WindowContents.sync",
+      "parent": "WindowContents",
+      "signature": "private sync(open: readonly WindowConfig[]): void {",
+      "description": "Synchronizes the tracked window components against the provided list of currently open windows. It destroys any tracked components whose IDs are missing from the new list and creates new components for any windows present in the new list but not yet tracked.",
+      "params": {
+        "open": "A read-only array of WindowConfig objects representing all currently open windows"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "destroys ComponentRefs and creates new ones, modifying this.refs",
+      "calls": [
+        "WindowContents.create"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window/window-contents.service.ts#WindowContents.create",
+      "label": "Method",
+      "name": "WindowContents.create",
+      "parent": "WindowContents",
+      "signature": "private create(window: WindowConfig): ComponentRef<unknown> {",
+      "description": "Instantiates a new window component based on the provided WindowConfig. It uses the EnvironmentInjector to create the component, sets input values from the configuration, marks the component's host element with the window content attribute, and attaches the component's view to the application.",
+      "params": {
+        "window": "The configuration object defining the window, including its component type and inputs"
+      },
+      "returns": "the newly created ComponentRef",
+      "raises": [],
+      "side_effects": "mutates the DOM by setting an attribute on the component's native element; adds a new entry to this.refs",
+      "calls": [
+        "createComponent",
+        "this.app.attachView"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

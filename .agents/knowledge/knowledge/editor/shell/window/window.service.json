@@ -6,9 +6,19 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is the central state manager for the application shell, responsible for controlling the lifecycle, visibility, and stacking order (z-index) of all editor windows and floating panels. It manages two primary state streams: the collection of active windows and the ID of the currently focused element. Key functionalities include opening new windows, focusing existing ones, raising layers, and gracefully handling window closures to maintain a coherent active state."
+    "semantic_summary": "This service is the central state manager for all editor windows and floating panels within the application. It controls the lifecycle, focus hierarchy (z-index), and placement of windows. Key responsibilities include opening new instances, managing focus transitions, minimizing/maximizing windows, and determining the active window based on visibility and stacking order."
   },
   "graph_edges": [
+    {
+      "source": "/editor/shell/window/window.service.ts",
+      "target": "/editor/shell/docking/workspace-layout.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window/window.service.ts",
+      "target": "/editor/shell/docking/dock-zones.json",
+      "relation": "imports"
+    },
     {
       "source": "/editor/shell/window/window.service.ts",
       "target": "/editor/shell/window/window.interface.json",
@@ -18,11 +28,6 @@
       "source": "/editor/shell/window/window.service.ts",
       "target": "/app/random-id.json",
       "relation": "imports"
-    },
-    {
-      "source": "/editor/shell/window/window.service.ts",
-      "target": "/editor/shell/window/window.service.json",
-      "relation": "depends_on"
     }
   ],
   "metadata": {

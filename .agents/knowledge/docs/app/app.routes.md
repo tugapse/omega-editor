@@ -1,41 +1,45 @@
-# Application Routing Configuration (`app/app.routes.ts`)
+# Application Routing Configuration (`src/app/app.routes.ts`)
 
-This file defines the complete URL mapping structure for the application, directing specific paths to the appropriate Angular components while enforcing authentication checks for protected routes.
+This file defines the complete URL routing structure for the Omega Editor application, mapping paths to specific components and applying necessary authentication and lifecycle guards.
 
 ## Look here to
-- change the default landing page when the URL is empty
-- add a new protected route that requires authentication
-- modify the path structure for accessing a specific project's code editor
-- see which components are protected by the `authGuard`
-- update the component shown for an unknown URL (`**`)
+- determine the path for the main code workspace component
+- see which routes require authentication via `authGuard`
+- find the redirect path for the root URL ('')
+- check the guard applied to the `CodeWorkspaceComponent`
+- locate the component responsible for handling unknown URLs (`**`)
 
 ## Not here
-- the logic for checking authentication: handled by [guards/auth.guard.ts](/guards/auth.guard.ts)
-- the implementation details of the `Editor` component: found in [editor/editor.md](/editor/editor.md)
-- the implementation of the `CodeWorkspaceComponent`: found in [code-editor/editor/code-editor.component.md](/code-editor/editor/code-editor.component.md)
+- details on the `authGuard` logic: see [guards/auth.guard.md](/guards/auth.guard.md).
+- implementation of the `CodeWorkspaceComponent`: see [code-editor/editor/code-editor.component.md](/code-editor/editor/code-editor.component.md).
+- logic for leaving the code window: see [code-editor/code-window.guard.md](/code-editor/code-window.guard.md).
+- definition of `CODE_ROUTE` or `EDITOR_ROUTE`: see [src/app/routing/editor-reuse.strategy.md](/src/app/routing/editor-reuse.strategy.md).
 
 ## How it works
-### Initial Route Resolution
-1. The router checks for an exact match against the defined paths.
-2. If the path is `login`, `register`, or `oauth/authorize`, the corresponding component is loaded directly.
-3. If the path matches `home` or `home/:project`, the `authGuard` is executed before loading `HomeComponent`.
-4. If the path matches `code/:project` or `editor/:project/:scene`, the `authGuard` is executed before loading `CodeWorkspaceComponent` or `Editor`, respectively.
-5. If the path is empty (`''`), the router redirects to `home` using `redirectTo: 'home'`.
-6. If no other path matches, the router loads `NotFoundComponent` via the wildcard path (`**`).
+### Initial Load Flow
+1. The application attempts to match the current URL against the defined routes.
+2. If the path is empty (''), it redirects to 'home' (`redirectTo: 'home', pathMatch: 'full'`).
+3. If no path matches, it loads `NotFoundComponent` (`path: '**'`).
+4. If the path is 'login', it loads `LoginComponent`.
+5. If the path is 'register', it loads `RegisterComponent`.
+6. If the path is 'oauth/authorize', it loads `OAuthAuthorizeComponent`.
+7. If the path is 'home' or 'home/:project', it loads `HomeComponent` only if `authGuard` permits activation.
+8. If the path matches `CODE_ROUTE`, it loads `CodeWorkspaceComponent` only if both `authGuard` and `codeWindowGuard` permit activation, and the `canDeactivate` hook allows leaving.
+9. If the path matches `EDITOR_ROUTE`, it loads `Editor` only if `authGuard` permits activation.
 
 ## Changing it
 ### Adding a new protected route
-1. Define the new path object in the `routes` array.
-2. Assign the target component to the `component` property.
-3. Add `canActivate: [authGuard]` to the route object to enforce authentication.
+1. Define the new path and component in `src/app/app.routes.ts`.
+2. If authentication is required, add `canActivate: [authGuard]` to the route definition.
+3. If the route requires specific lifecycle checks, add appropriate guards/hooks.
 
-### Changing the default redirect
-1. Modify the route object where `path: ''` to point to a different path string in `redirectTo`.
+### Modifying the default landing page
+1. Change the `redirectTo` target in the root path entry (`path: ''`) within `src/app/app.routes.ts`.
 
 ## Contracts & pitfalls
-- All routes requiring user access must include `canActivate: [authGuard]`.
-- The wildcard route `**` must be the last entry in the `routes` array to function correctly as a fallback.
-- The empty path `''` is explicitly set to redirect to `home` with `pathMatch: 'full'`.
+- Routes using `canActivate: [authGuard]` require the user to be authenticated according to the logic in [guards/auth.guard.md](/guards/auth.guard.md).
+- The `CodeWorkspaceComponent` route enforces a strict exit contract via `canDeactivate: [(code: CodeWorkspaceComponent) => code.canLeave()]`. If `canLeave()` returns false, the user cannot navigate away.
+- The root path redirects to 'home' only when `pathMatch: 'full'` is used.
 
 ## Configuration
 No configuration.

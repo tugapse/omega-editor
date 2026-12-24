@@ -1,0 +1,235 @@
+{
+  "source_path": "/editor/inspectors/ui-inspector/ui-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector",
+      "label": "Class",
+      "name": "UiInspector",
+      "parent": "",
+      "signature": "export class UiInspector {",
+      "description": "Component responsible for rendering the UI inspector panel that displays and allows modification of settings for specific EntityBehaviour types like UiBehaviour, UiCanvas, and TextBehaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.shows",
+      "label": "Method",
+      "name": "UiInspector.shows",
+      "parent": "UiInspector",
+      "signature": "static shows(behaviour: EntityBehaviour): boolean",
+      "description": "Determines if a given EntityBehaviour is eligible to be displayed in the UI inspector by checking if it is an instance of UiBehaviour, UiCanvas, or TextBehaviour and if its className exists in UI_SECTIONS.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to check"
+      },
+      "returns": "boolean indicating eligibility",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.sections",
+      "label": "Method",
+      "name": "UiInspector.sections",
+      "parent": "UiInspector",
+      "signature": "protected get sections(): UiField[]",
+      "description": "Retrieves the specific UI fields associated with the behaviour's class name by looking up the className in UI_SECTIONS.",
+      "params": {},
+      "returns": "an array of UiField structures",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.title",
+      "label": "Method",
+      "name": "UiInspector.title",
+      "parent": "UiInspector",
+      "signature": "protected get title(): string",
+      "description": "Generates the inspector title string by transforming the behaviour's class name into a title-cased format and looking it up in the internationalization scope.",
+      "params": {},
+      "returns": "the localized title string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped.tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.rect",
+      "label": "Method",
+      "name": "UiInspector.rect",
+      "parent": "UiInspector",
+      "signature": "protected get rect(): UiRect | null",
+      "description": "Returns the UiRect instance if the current behaviour is an instance of UiRect; otherwise, it returns null.",
+      "params": {},
+      "returns": "the UiRect object or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.value",
+      "label": "Method",
+      "name": "UiInspector.value",
+      "parent": "UiInspector",
+      "signature": "protected value(field: UiField): any",
+      "description": "Reads the current value of a specific field from the behaviour's state by accessing the property keyed by the field's key.",
+      "params": {
+        "field": "The UiField defining the property to read"
+      },
+      "returns": "the current value of the field",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.set",
+      "label": "Method",
+      "name": "UiInspector.set",
+      "parent": "UiInspector",
+      "signature": "protected set(field: UiField, value: unknown): void",
+      "description": "Updates the behaviour's property by setting the value corresponding to the field's key on the target behaviour object.",
+      "params": {
+        "field": "The UiField defining the property to update",
+        "value": "The new value to assign"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the behaviour object",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.setNumber",
+      "label": "Method",
+      "name": "UiInspector.setNumber",
+      "parent": "UiInspector",
+      "signature": "protected setNumber(field: UiField, event: Event): void",
+      "description": "Parses the input value from an HTMLInputElement, applying minimum constraints if present, and updates the behaviour's property if the parsed value is not null.",
+      "params": {
+        "field": "The UiField defining the number property",
+        "event": "The DOM event triggered by the input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiFields.parse"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.setPart",
+      "label": "Method",
+      "name": "UiInspector.setPart",
+      "parent": "UiInspector",
+      "signature": "protected setPart(field: UiGroupField, part: string, event: Event): void",
+      "description": "Parses the input value from an HTMLInputElement using the field's minimum constraint and updates a specific part within a nested property of the behaviour.",
+      "params": {
+        "field": "The UiGroupField defining the nested property",
+        "part": "The specific part of the nested property to update",
+        "event": "The DOM event triggered by the input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the nested property of the behaviour object",
+      "calls": [
+        "UiFields.parse"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.setChoice",
+      "label": "Method",
+      "name": "UiInspector.setChoice",
+      "parent": "UiInspector",
+      "signature": "protected setChoice(field: UiField, event: Event): void",
+      "description": "Reads the selected value from an HTMLSelectElement and updates the behaviour's property, converting the value to a Number if the current stored value is a number.",
+      "params": {
+        "field": "The UiField defining the choice property",
+        "event": "The DOM event triggered by the select element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.setColor",
+      "label": "Method",
+      "name": "UiInspector.setColor",
+      "parent": "UiInspector",
+      "signature": "protected setColor(field: UiField, event: Event): void",
+      "description": "Updates the hexadecimal representation of the colour property on the behaviour by using UiFields.setHex with the current value and the input value from the HTMLInputElement.",
+      "params": {
+        "field": "The UiField defining the colour property",
+        "event": "The DOM event triggered by the colour input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiFields.setHex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.setAlpha",
+      "label": "Method",
+      "name": "UiInspector.setAlpha",
+      "parent": "UiInspector",
+      "signature": "protected setAlpha(field: UiField, event: Event): void",
+      "description": "Updates the alpha component of the behaviour's Color property by converting the input value from the HTMLInputElement to a Number.",
+      "params": {
+        "field": "The UiField defining the alpha property",
+        "event": "The DOM event triggered by the alpha input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the Color object within the behaviour",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.setImage",
+      "label": "Method",
+      "name": "UiInspector.setImage",
+      "parent": "UiInspector",
+      "signature": "protected setImage(field: UiField, choice: TextureChoice | null): void",
+      "description": "Sets the image property on the behaviour by assigning the URI from the provided TextureChoice, or an empty string if the choice is null.",
+      "params": {
+        "field": "The UiField defining the image property",
+        "choice": "The TextureChoice object selected by the user, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-inspector.ts#UiInspector.target",
+      "label": "Property",
+      "name": "UiInspector.target",
+      "parent": "UiInspector",
+      "signature": "private get target(): any",
+      "description": "Provides a direct reference to the behaviour instance (`this.behaviour`) which is used for reading and writing its properties.",
+      "params": {},
+      "returns": "the behaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "source_path": "/editor/animation/panel/model-clip-picker/model-clip-picker.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animation/panel/model-clip-picker/model-clip-picker.ts#ModelClipPicker",
+      "label": "Class",
+      "name": "ModelClipPicker",
+      "parent": "",
+      "signature": "export class ModelClipPicker {",
+      "description": "Component that provides a UI element allowing a user to select an existing model clip from an animation session and create a mutable copy of it. It renders a select element populated with available clips from the session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/model-clip-picker/model-clip-picker.ts#ModelClipPicker.tr",
+      "label": "Property",
+      "name": "ModelClipPicker.tr",
+      "parent": "ModelClipPicker",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the scoped translation function for the component's strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/model-clip-picker/model-clip-picker.ts#ModelClipPicker.session",
+      "label": "Property",
+      "name": "ModelClipPicker.session",
+      "parent": "ModelClipPicker",
+      "signature": "protected readonly session = inject(AnimationSession);",
+      "description": "Injects and holds the instance of the AnimationSession service, which manages the animation state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/model-clip-picker/model-clip-picker.ts#ModelClipPicker.copy",
+      "label": "Method",
+      "name": "ModelClipPicker.copy",
+      "parent": "ModelClipPicker",
+      "signature": "protected copy(event: Event): void",
+      "description": "Retrieves the selected clip index from the event target, fetches the corresponding clip object from the session's list, and if found, calls session.create() to generate a mutable copy. It then resets the select element's value.",
+      "params": {
+        "event": "The DOM event triggered by the change in the select element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the value of the HTMLSelectElement and calls session.create()",
+      "calls": [
+        "AnimationSession.create"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

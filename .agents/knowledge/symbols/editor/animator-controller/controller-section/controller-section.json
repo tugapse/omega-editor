@@ -1,0 +1,114 @@
+{
+  "source_path": "/editor/animator-controller/controller-section/controller-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/animator-controller/controller-section/controller-section.ts#AnimatorControllerSection",
+      "label": "Class",
+      "name": "AnimatorControllerSection",
+      "parent": "",
+      "signature": "export class AnimatorControllerSection {",
+      "description": "Component that manages the lifecycle and display of an Animator controller section. It allows the controller to be created from available clips, opened in a window, or removed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/controller-section/controller-section.ts#AnimatorControllerSection.behaviour",
+      "label": "Property",
+      "name": "AnimatorControllerSection.behaviour",
+      "parent": "AnimatorControllerSection",
+      "signature": "@Input({ required: true }) set behaviour(animator: Animator):",
+      "description": "Sets the Animator instance for the component. When set, it initializes the internal animator state and triggers a refresh of the summary.",
+      "params": {
+        "animator": "The Animator instance provided as input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets the internal animator property and calls refresh()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/controller-section/controller-section.ts#AnimatorControllerSection.create",
+      "label": "Method",
+      "name": "AnimatorControllerSection.create",
+      "parent": "AnimatorControllerSection",
+      "signature": "create(): void",
+      "description": "Creates an Animator controller based on the available clips. It extracts clip names, applies the controller using the animator, updates the UI state, and then opens the controller window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the animator's controller state, triggers UI updates, and opens a window",
+      "calls": [
+        "AnimatorControllers.fromClips"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/controller-section/controller-section.ts#AnimatorControllerSection.edit",
+      "label": "Method",
+      "name": "AnimatorControllerSection.edit",
+      "parent": "AnimatorControllerSection",
+      "signature": "edit(): void",
+      "description": "Opens the dedicated Animator controller window using the window service, passing the animator's UUID and parent name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "opens a window via WindowService",
+      "calls": [
+        "AnimatorControllerWindow.open"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/controller-section/controller-section.ts#AnimatorControllerSection.remove",
+      "label": "Method",
+      "name": "AnimatorControllerSection.remove",
+      "parent": "AnimatorControllerSection",
+      "signature": "remove(): void",
+      "description": "Removes the current animator controller after prompting the user for confirmation. If confirmed, it sets the controller to null and updates the UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "prompts user via confirm(), mutates the animator's controller state, triggers UI updates",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/controller-section/controller-section.ts#AnimatorControllerSection.changed",
+      "label": "Method",
+      "name": "AnimatorControllerSection.changed",
+      "parent": "AnimatorControllerSection",
+      "signature": "private changed(): void",
+      "description": "Updates the component's internal state by refreshing the summary signal and emitting a scene update event to the editor service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the summary signal, emits event on EditorService",
+      "calls": [
+        "AnimatorControllerSection.refresh",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/controller-section/controller-section.ts#AnimatorControllerSection.refresh",
+      "label": "Method",
+      "name": "AnimatorControllerSection.refresh",
+      "parent": "AnimatorControllerSection",
+      "signature": "private refresh(): void",
+      "description": "Calculates and sets the summary string for the animator controller. It checks if the animator has a controller and uses the translation service to format the summary based on the count of states, transitions, and parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the summary signal",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

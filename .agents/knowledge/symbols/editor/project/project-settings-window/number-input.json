@@ -1,0 +1,38 @@
+{
+  "source_path": "/editor/project/project-settings-window/number-input.ts",
+  "symbols": [
+    {
+      "id": "src/editor/project/project-settings-window/number-input.ts#NumberInput",
+      "label": "Class",
+      "name": "NumberInput",
+      "parent": "",
+      "signature": "export class NumberInput {",
+      "description": "Class that provides a static method to read and sanitize a numeric value entered into an HTML input field, ensuring it respects defined minimum and maximum limits.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/project-settings-window/number-input.ts#NumberInput.read",
+      "label": "Method",
+      "name": "NumberInput.read",
+      "parent": "NumberInput",
+      "signature": "static read(event: Event, current: number, [min, max]: SettingLimits): number",
+      "description": "Reads the typed value from an HTML input element, sanitizes it by clamping it between minimum and maximum bounds if finite, and writes the resulting value back to the input field. If the typed value is not finite (e.g., empty or non-numeric), it retains the original current value.",
+      "params": {
+        "event": "The field's change event.",
+        "current": "The current numeric value of the field.",
+        "min": "The minimum allowed value (optional).",
+        "max": "The maximum allowed value (optional)."
+      },
+      "returns": "The sanitized numeric value, which is written back to the input element.",
+      "raises": [],
+      "side_effects": "Mutates the DOM element's value property by setting input.value = String(value).",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

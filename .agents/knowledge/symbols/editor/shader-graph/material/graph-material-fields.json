@@ -1,0 +1,273 @@
+{
+  "source_path": "/editor/shader-graph/material/graph-material-fields.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields",
+      "label": "Class",
+      "name": "GraphMaterialFields",
+      "parent": "",
+      "signature": "export class GraphMaterialFields implements OnChanges {",
+      "description": "Component that renders the inspector fields for a GraphMaterial, displaying its properties and allowing direct modification of numerical and texture values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.ngOnChanges",
+      "label": "Method",
+      "name": "GraphMaterialFields.ngOnChanges",
+      "parent": "GraphMaterialFields",
+      "signature": "ngOnChanges(): void",
+      "description": "Initializes the component by resetting the failed state and asynchronously loading the material's graph. If loading succeeds, it sets the properties; otherwise, it marks the component as failed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphMaterial.loadGraph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.graphFile",
+      "label": "Method",
+      "name": "GraphMaterialFields.graphFile",
+      "parent": "GraphMaterialFields",
+      "signature": "protected graphFile(): { id: string; path: string } | null",
+      "description": "Determines the path to the .shadergraph file associated with the material's graph URI. It first finds the compiled file using the AssetsExplorerService and then attempts to find the corresponding .shadergraph file in the explorer's file list.",
+      "params": {},
+      "returns": "An object containing the file ID and path, or null if the file cannot be located.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.findFile",
+        "AssetsExplorerService.files"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.graphName",
+      "label": "Method",
+      "name": "GraphMaterialFields.graphName",
+      "parent": "GraphMaterialFields",
+      "signature": "protected graphName(): string",
+      "description": "Returns the name of the associated shader graph file by extracting the last segment of its path, or falls back to a translated default label if no file path is found.",
+      "params": {},
+      "returns": "The name of the shader graph file as a string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.openGraph",
+      "label": "Method",
+      "name": "GraphMaterialFields.openGraph",
+      "parent": "GraphMaterialFields",
+      "signature": "protected openGraph(): void",
+      "description": "Opens the associated shader graph editor window if both the graph file path and the project ID are available. It uses the WindowService to manage the window opening process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphWindow.open",
+        "AssetsExplorerService.projectId"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.numbers",
+      "label": "Method",
+      "name": "GraphMaterialFields.numbers",
+      "parent": "GraphMaterialFields",
+      "signature": "protected numbers(p: GraphProperty): number[]",
+      "description": "Retrieves an array of numerical values associated with a specific GraphProperty from the material. It first reads the current version to ensure data freshness.",
+      "params": {
+        "p": "The GraphProperty whose numerical values are to be retrieved"
+      },
+      "returns": "An array of numbers representing the property's values.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.hex",
+      "label": "Method",
+      "name": "GraphMaterialFields.hex",
+      "parent": "GraphMaterialFields",
+      "signature": "protected hex(p: GraphProperty): string",
+      "description": "Converts the numerical values of a GraphProperty into a hexadecimal color string using the colorToHex utility, based on the property's current values.",
+      "params": {
+        "p": "The GraphProperty to convert"
+      },
+      "returns": "A hexadecimal color string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.setNumber",
+      "label": "Method",
+      "name": "GraphMaterialFields.setNumber",
+      "parent": "GraphMaterialFields",
+      "signature": "protected setNumber(p: GraphProperty, index: number, raw: string): void",
+      "description": "Updates a specific numerical value within a GraphProperty. It first attempts to convert the raw string input to a finite number; if conversion fails, it returns immediately. If successful, it creates a new array with the updated value and calls the internal set method.",
+      "params": {
+        "p": "The GraphProperty to modify",
+        "index": "The index of the number to update",
+        "raw": "The raw string representation of the new number"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphMaterialFields.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.setHex",
+      "label": "Method",
+      "name": "GraphMaterialFields.setHex",
+      "parent": "GraphMaterialFields",
+      "signature": "protected setHex(p: GraphProperty, hex: string): void",
+      "description": "Updates a GraphProperty's value by converting a provided hexadecimal string into a color format and then calling the internal set method.",
+      "params": {
+        "p": "The GraphProperty to modify",
+        "hex": "The hexadecimal color string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphMaterialFields.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.reset",
+      "label": "Method",
+      "name": "GraphMaterialFields.reset",
+      "parent": "GraphMaterialFields",
+      "signature": "protected reset(p: GraphProperty): void",
+      "description": "Removes the value associated with a GraphProperty from the material's values object and then triggers a change notification.",
+      "params": {
+        "p": "The GraphProperty whose value should be reset"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphMaterialFields.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.hasOwn",
+      "label": "Method",
+      "name": "GraphMaterialFields.hasOwn",
+      "parent": "GraphMaterialFields",
+      "signature": "protected hasOwn(p: GraphProperty): boolean",
+      "description": "Checks if a GraphProperty has an associated value in the material. It checks for texture presence if the property type is 'texture', or checks for value presence otherwise, ensuring the check reflects the current material state.",
+      "params": {
+        "p": "The GraphProperty to check"
+      },
+      "returns": "True if the property has a value, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.textureOf",
+      "label": "Method",
+      "name": "GraphMaterialFields.textureOf",
+      "parent": "GraphMaterialFields",
+      "signature": "protected textureOf(p: GraphProperty): Texture | null",
+      "description": "Retrieves the Texture object associated with a specific GraphProperty from the material's texture map, ensuring the retrieval reflects the current state.",
+      "params": {
+        "p": "The GraphProperty to check for a texture"
+      },
+      "returns": "The Texture object if present, or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.setTexture",
+      "label": "Method",
+      "name": "GraphMaterialFields.setTexture",
+      "parent": "GraphMaterialFields",
+      "signature": "protected async setTexture(p: GraphProperty, choice: TextureChoice | null): Promise<void>",
+      "description": "Sets or removes a texture for a given property. It first manages resource handles by releasing any existing handle for that property. If no choice is provided, it removes the texture from the material and notifies of changes. If a choice is provided, it acquires a new texture handle, updates the material, and notifies of changes.",
+      "params": {
+        "p": "The GraphProperty to assign a texture to",
+        "choice": "The TextureChoice object, or null to remove the texture"
+      },
+      "returns": "A promise that resolves when the operation is complete.",
+      "raises": [],
+      "side_effects": "Mutates the material's texture map and the static held resource map.",
+      "calls": [
+        "Resources.for.textures.acquire",
+        "GraphMaterialFields.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.set",
+      "label": "Method",
+      "name": "GraphMaterialFields.set",
+      "parent": "GraphMaterialFields",
+      "signature": "private set(p: GraphProperty, numbers: number[]): void",
+      "description": "Updates the numerical values for a GraphProperty within the material by setting the corresponding entry in the material's values object and then triggering a change notification.",
+      "params": {
+        "p": "The GraphProperty whose values are being set",
+        "numbers": "The array of new numerical values"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphMaterialFields.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.changed",
+      "label": "Method",
+      "name": "GraphMaterialFields.changed",
+      "parent": "GraphMaterialFields",
+      "signature": "private changed(): void",
+      "description": "Increments the internal version counter to signal a change in the material's state and emits an onSceneUpdated event via the EditorService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal version signal and emits an event via EditorService.",
+      "calls": [
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/material/graph-material-fields.ts#GraphMaterialFields.held",
+      "label": "Variable",
+      "name": "GraphMaterialFields.held",
+      "parent": "",
+      "signature": "private static held = new WeakMap<GraphMaterial, Map<string, ResourceHandle<Texture>>>()",
+      "description": "A static WeakMap used to track and manage texture resources held by this inspector for each material instance, ensuring resources can be released when slots are replaced.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

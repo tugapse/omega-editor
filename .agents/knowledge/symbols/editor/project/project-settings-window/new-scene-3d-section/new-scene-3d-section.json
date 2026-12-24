@@ -1,0 +1,156 @@
+{
+  "source_path": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection",
+      "label": "Class",
+      "name": "ProjectNewScene3DSection",
+      "parent": "",
+      "signature": "export class ProjectNewScene3DSection {",
+      "description": "Component that manages the UI section within Project Settings, defining the default starting configuration for new 3D scenes. It initializes by injecting ProjectSettingsService and accessing SCENE_3D_LIMITS, rendering UI based on parts and current scene state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.settings",
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection.tr",
+      "label": "Property",
+      "name": "ProjectNewScene3DSection.tr",
+      "parent": "ProjectNewScene3DSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized translation function imported from the i18n module, used to fetch localized labels for UI elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection.project",
+      "label": "Property",
+      "name": "ProjectNewScene3DSection.project",
+      "parent": "ProjectNewScene3DSection",
+      "signature": "protected readonly project = inject(ProjectSettingsService);",
+      "description": "Injected instance of ProjectSettingsService, which is used to read and modify the project's settings, specifically the scene3D configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection.limits",
+      "label": "Property",
+      "name": "ProjectNewScene3DSection.limits",
+      "parent": "ProjectNewScene3DSection",
+      "signature": "protected readonly limits = SCENE_3D_LIMITS;",
+      "description": "Holds the configuration limits for 3D scene properties, sourced from SCENE_3D_LIMITS, which constrains input values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection.parts",
+      "label": "Property",
+      "name": "ProjectNewScene3DSection.parts",
+      "parent": "ProjectNewScene3DSection",
+      "signature": "protected readonly parts = [ { key: 'sky', label: tr('label.sky') }, { key: 'sun', label: tr('label.sun') }, { key: 'ambientLight', label: tr('label.ambient_light') }, { key: 'camera', label: tr('label.camera') } ] as const;",
+      "description": "Defines the structure of the UI parts exposed in the settings view, mapping keys to localized labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr.label.sky",
+        "tr.label.sun",
+        "tr.label.ambient_light",
+        "tr.label.camera"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection.scene",
+      "label": "Method",
+      "name": "ProjectNewScene3DSection.scene",
+      "parent": "ProjectNewScene3DSection",
+      "signature": "protected get scene(): Scene3DSettings {",
+      "description": "Retrieves the current 3D scene configuration object from the project settings service.",
+      "params": {},
+      "returns": "the Scene3DSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection.toggle",
+      "label": "Method",
+      "name": "ProjectNewScene3DSection.toggle",
+      "parent": "ProjectNewScene3DSection",
+      "signature": "protected toggle(key: 'sky' | 'sun' | 'ambientLight' | 'camera', event: Event): void {",
+      "description": "Updates the state of a specific toggle switch. It extracts the checked status from the event target and calls the internal change method with the updated boolean value for the given key.",
+      "params": {
+        "key": "The key identifying the toggle ('sky', 'sun', 'ambientLight', or 'camera')",
+        "event": "The DOM event triggered by the toggle interaction"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectNewScene3DSection.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection.setNumber",
+      "label": "Method",
+      "name": "ProjectNewScene3DSection.setNumber",
+      "parent": "ProjectNewScene3DSection",
+      "signature": "protected setNumber(key: 'fieldOfView' | 'farPlane', event: Event): void {",
+      "description": "Updates a numerical setting based on user input. It uses NumberInput.read to parse the input against the defined limits for the key, then triggers a state change with the parsed number.",
+      "params": {
+        "key": "The key identifying the number field ('fieldOfView' or 'farPlane')",
+        "event": "The DOM event triggered by the number input interaction"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NumberInput.read",
+        "ProjectNewScene3DSection.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts#ProjectNewScene3DSection.change",
+      "label": "Method",
+      "name": "ProjectNewScene3DSection.change",
+      "parent": "ProjectNewScene3DSection",
+      "signature": "private change(changes: Partial<Scene3DSettings>): void {",
+      "description": "Mutates the current scene state by applying provided changes. It merges the incoming changes into the current scene3D object and calls the project service to persist this updated state.",
+      "params": {
+        "changes": "A partial object containing the scene3D properties to be updated"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state managed by ProjectSettingsService",
+      "calls": [
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

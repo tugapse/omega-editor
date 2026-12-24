@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing the state and visibility of various panels within the editor viewport. It provides logic to generate menu toggles, handle panel state changes, and manage viewport transitions like fullscreen. It interacts heavily with settings, state, and host services to persist changes and trigger UI updates."
+    "semantic_summary": "This service is responsible for managing the visibility and docking state of various editor panels, such as sidebars, footers, and inspectors. It provides methods to generate menu toggles based on current settings and handles the logic for showing or hiding specific panels. It interacts heavily with settings, docking, and host state to maintain UI consistency, especially concerning full-screen mode."
   },
   "graph_edges": [
     {
@@ -31,17 +31,22 @@
     },
     {
       "source": "/editor/shell/editor-main-menu/panels.service.ts",
+      "target": "/editor/shell/docking/dock.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/panels.service.ts",
+      "target": "/editor/shell/docking/dock-zones.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/panels.service.ts",
       "target": "/editor/core/editor-host.service.json",
       "relation": "depends_on"
     },
     {
       "source": "/editor/shell/editor-main-menu/panels.service.ts",
       "target": "/editor/assets/explorer/assets-explorer.component.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/shell/editor-main-menu/panels.service.ts",
-      "target": "/editor/shell/context-menu/context-menu.model.json",
       "relation": "depends_on"
     },
     {

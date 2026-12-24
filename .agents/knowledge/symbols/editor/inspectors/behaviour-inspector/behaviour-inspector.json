@@ -2,12 +2,28 @@
   "source_path": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
   "symbols": [
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped(\"editor.inspectors.behaviour_inspector\")",
+      "description": "A localized string resource object used for internationalization within this component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector",
       "label": "Class",
       "name": "BehaviourInspector",
       "parent": "",
       "signature": "export class BehaviourInspector extends ObjectInspector {",
-      "description": "Inspector component responsible for displaying and allowing modification of properties related to an EntityBehaviour instance. It dynamically renders inspectors based on the properties of the selected behaviour object, handling enums and booleans specifically.",
+      "description": "Inspector that displays fields of an EntityBehaviour instance according to its class's inspector attributes, even if the behaviour lacks specific inspector definitions. It handles property loading, reference injection, and material property lifting.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +32,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.tr",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.tr",
       "label": "Property",
       "name": "BehaviourInspector.tr",
       "parent": "BehaviourInspector",
       "signature": "protected readonly tr = tr;",
-      "description": "Translation helper instance used to access localized strings.",
+      "description": "A read-only reference to the localized string resource object for this inspector.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +46,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector._renderProperties",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.layout",
       "label": "Property",
-      "name": "BehaviourInspector._renderProperties",
+      "name": "BehaviourInspector.layout",
       "parent": "BehaviourInspector",
-      "signature": "_renderProperties: ITargetProperty[] = [];",
-      "description": "Array to hold properties rendered for general inspection.",
+      "signature": "protected layout: InspectorLayout<ITargetProperty> = { description: \"\", rows: [] };",
+      "description": "Stores the layout structure of the properties as determined by the class's inspector attributes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector._renderEnable",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.target",
       "label": "Property",
-      "name": "BehaviourInspector._renderEnable",
+      "name": "BehaviourInspector.target",
       "parent": "BehaviourInspector",
-      "signature": "_renderEnable: ITargetProperty[] = [];",
-      "description": "Array to hold properties rendered specifically for boolean toggles.",
+      "signature": "protected target?: BehaviourTarget;",
+      "description": "Holds the target object for which the inspector is currently displaying properties.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,56 +74,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.constructor",
-      "label": "Constructor",
-      "name": "BehaviourInspector.constructor",
-      "parent": "BehaviourInspector",
-      "signature": "constructor(private confirmationService: ConfirmationService) {",
-      "description": "Initializes the inspector by injecting the ConfirmationService, which is used later to prompt users before performing actions like removing a behaviour.",
-      "params": {
-        "confirmationService": "Service used to prompt user confirmations before actions like removal."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.drawingEnums",
-      "label": "Property",
-      "name": "BehaviourInspector.drawingEnums",
-      "parent": "BehaviourInspector",
-      "signature": "protected drawingEnums: { [key: string]: { key: string; value: number }[] } = {",
-      "description": "Prepares mapping structures for rendering various rendering-related enums. It maps enum names (like RenderLayer) to an array of objects containing the key (name) and value of each enum member.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.renderBooleans",
-      "label": "Property",
-      "name": "BehaviourInspector.renderBooleans",
-      "parent": "BehaviourInspector",
-      "signature": "protected renderBooleans = [\"enableCullFace\", \"enableDephTest\", \"enableBlend\", \"writeToDephBuffer\", \"castShadows\", \"receiveShadows\"];",
-      "description": "A list of property names that are boolean and should be rendered as toggles within the inspector.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.denyProperties",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.denyProperties",
       "label": "Property",
       "name": "BehaviourInspector.denyProperties",
       "parent": "BehaviourInspector",
-      "signature": "override denyProperties: string[] = [\"active\", \"parent\", \"enableLights\", \"mesh\", \"time\", \"drawPrimitiveType\", ...Object.keys(this.drawingEnums), \"blendMode\", ...this.renderBooleans];",
-      "description": "Defines properties that should be explicitly denied rendering in this inspector, including internal properties, engine-related properties, and specific behaviour properties.",
+      "signature": "override denyProperties: string[] = [\"active\", \"parent\"];",
+      "description": "Specifies a list of properties that every behaviour possesses but which the inspector should not display as settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -116,98 +88,174 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.behaviour",
-      "label": "Method",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#behaviour",
+      "label": "Property",
       "name": "BehaviourInspector.behaviour",
       "parent": "BehaviourInspector",
       "signature": "@Input() set behaviour(value: EntityBehaviour) {",
-      "description": "Sets the behaviour object. When a new behaviour is provided, it updates the internal selected object state and immediately calls loadProperties to refresh the displayed properties.",
+      "description": "Sets the behaviour instance that this inspector will inspect. When set, it triggers property loading.",
       "params": {
-        "value": "The EntityBehaviour instance to inspect."
+        "value": "The behaviour instance to inspect"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal state (_selectedObject) and triggers property loading.",
+      "side_effects": "updates internal state (_selectedObject) and calls loadProperties()",
       "calls": [
         "BehaviourInspector.loadProperties"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.get behaviour",
-      "label": "Method",
-      "name": "BehaviourInspector.get behaviour",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#behaviour",
+      "label": "Property",
+      "name": "BehaviourInspector.behaviour",
       "parent": "BehaviourInspector",
       "signature": "get behaviour() {",
-      "description": "Retrieves the currently selected EntityBehaviour object from the internal state, returning undefined if no object is selected.",
+      "description": "Retrieves the currently selected behaviour instance being inspected.",
       "params": {},
-      "returns": "The behaviour object, or undefined if not selected.",
+      "returns": "the selected EntityBehaviour instance, or undefined",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.loadProperties",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#shownAbove",
+      "label": "Property",
+      "name": "BehaviourInspector.shownAbove",
+      "parent": "BehaviourInspector",
+      "signature": "protected readonly shownAbove = [\"material\"];",
+      "description": "A list indicating properties that the shader's inspector omits, but which this behaviour inspector displays.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#liftMaterial",
+      "label": "Method",
+      "name": "BehaviourInspector.liftMaterial",
+      "parent": "BehaviourInspector",
+      "signature": "private liftMaterial(): void {",
+      "description": "Moves the material property from within the shader's properties list to a top-level position beside the shader property for easier viewing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal _properties array by splicing in the material item",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#loadProperties",
       "label": "Method",
       "name": "BehaviourInspector.loadProperties",
       "parent": "BehaviourInspector",
       "signature": "protected override loadProperties(): void {",
-      "description": "Overrides the base method to populate rendering structures. It first calls the super implementation, then iterates through defined drawing enums to create ITargetProperty objects for enums, and subsequently iterates over renderBooleans to populate properties marked as boolean.",
+      "description": "Loads and filters all properties for the behaviour. It first calls the super implementation, then filters out base fields, injects reference slots, lifts material properties, calculates the layout, and initializes the target if necessary.",
       "params": {},
       "returns": "",
+      "raises": [],
+      "side_effects": "mutates this._properties and this.layout; potentially creates a new BehaviourTarget instance",
+      "calls": [
+        "ObjectInspector.loadProperties",
+        "BehaviourInspector.baseField",
+        "BehaviourInspector.withReferences",
+        "BehaviourInspector.liftMaterial",
+        "InspectorLayouts.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#withReferences",
+      "label": "Method",
+      "name": "BehaviourInspector.withReferences",
+      "parent": "BehaviourInspector",
+      "signature": "private withReferences(behaviour: EntityBehaviour, found: ITargetProperty[]): ITargetProperty[] {",
+      "description": "Augments the list of found properties by injecting reference slots for fields present on the behaviour but not already in the property list. It ensures that reference fields, even when empty, are displayed.",
+      "params": {
+        "behaviour": "The behaviour instance",
+        "found": "The initial list of properties found"
+      },
+      "returns": "an array of ITargetProperty including injected reference slots",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "getInspectorSpec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#missingOf",
+      "label": "Method",
+      "name": "BehaviourInspector.missingOf",
+      "parent": "BehaviourInspector",
+      "signature": "protected missingOf(key: string): string | undefined {",
+      "description": "Checks if a field key is currently waiting for a reference target within the behaviour instance.",
+      "params": {
+        "key": "The property key to check"
+      },
+      "returns": "the ID of the entity waiting for the reference, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityRefs.waitingFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#onReferencePicked",
+      "label": "Method",
+      "name": "BehaviourInspector.onReferencePicked",
+      "parent": "BehaviourInspector",
+      "signature": "onReferencePicked(row: InspectorRow<ITargetProperty>, value: ReferenceValue): void {",
+      "description": "Handles the selection of a reference value from a row. If the row is not read-only, it clears any pending reference waits for that key, sets the behaviour property using the picked value (treating prefab types specially), and updates the row's value.",
+      "params": {
+        "row": "The inspector row containing the reference field",
+        "value": "The selected reference value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the behaviour instance property and the InspectorRow value",
+      "calls": [
+        "EntityRefs.forget"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#baseField",
+      "label": "Method",
+      "name": "BehaviourInspector.baseField",
+      "parent": "BehaviourInspector",
+      "signature": "static baseField(behaviour: EntityBehaviour | undefined, key: string): boolean {",
+      "description": "Determines if a property is a base field that should always be hidden from inspection. It returns true for 'name' or for 'renderLayer' if the behaviour is not an instance of RendererBehaviour.",
+      "params": {
+        "behaviour": "The behaviour instance",
+        "key": "The property key"
+      },
+      "returns": "true if the property is a base field, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.onEnumChanged",
-      "label": "Method",
-      "name": "BehaviourInspector.onEnumChanged",
-      "parent": "BehaviourInspector",
-      "signature": "onEnumChanged(item: ITargetProperty, $event: DropdownItem) {",
-      "description": "Handles the change event for an enum property. It directly updates the property value on the selected behaviour object using the value from the provided dropdown item.",
-      "params": {
-        "item": "The property definition being changed.",
-        "$event": "The selected item from the dropdown."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the property on the selected behaviour object.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.onDefaultChanged",
+      "id": "src/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#onDefaultChanged",
       "label": "Method",
       "name": "BehaviourInspector.onDefaultChanged",
       "parent": "BehaviourInspector",
-      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color) {",
-      "description": "Handles the change event for a default property. It first checks if the incoming value is an instance of Event to prevent assignment errors. If valid, it updates the property on the behaviour object using the getter/setter mechanism.",
+      "signature": "onDefaultChanged(row: InspectorRow<ITargetProperty>, value: string | number | boolean | NumberRange | Color) {",
+      "description": "Updates a field's value based on its control input, provided the value is not an Event and the row is not read-only. It clamps the input value according to the row's constraints before assigning it to the behaviour property.",
       "params": {
-        "item": "The property definition being changed.",
-        "value": "The new value assigned to the property."
+        "row": "The inspector row",
+        "value": "The new value from the control"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the property on the behaviour object via its setter.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts#BehaviourInspector.onRemoveBehaviourRequested",
-      "label": "Method",
-      "name": "BehaviourInspector.onRemoveBehaviourRequested",
-      "parent": "BehaviourInspector",
-      "signature": "onRemoveBehaviourRequested() {",
-      "description": "Prompts the user for confirmation regarding the removal of the current behaviour using the ConfirmationService. If the user confirms, it executes the parent entity's removeBehaviour method, passing the current behaviour instance.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "triggers a confirmation dialog and potentially calls parent.removeBehaviour.",
+      "side_effects": "mutates the behaviour instance property",
       "calls": [
-        "ConfirmationService.confirm"
+        "InspectorLayouts.clamp"
       ],
       "docstring_drift": ""
     }

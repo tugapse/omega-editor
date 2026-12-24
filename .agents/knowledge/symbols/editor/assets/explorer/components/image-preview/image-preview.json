@@ -1,0 +1,391 @@
+{
+  "source_path": "/editor/assets/explorer/components/image-preview/image-preview.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview",
+      "label": "Class",
+      "name": "ImagePreview",
+      "parent": "",
+      "signature": "export class ImagePreview {",
+      "description": "Component that renders an image, allowing users to view it at various zoom levels, pan, and switch between fitted and actual size within a designated container. It manages image loading, view transformations, and user interactions like zooming and panning.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state signals (size, view, dragging) and emits the closed event.",
+      "calls": [
+        "ImageViews.fit",
+        "ImageViews.centred",
+        "ImageViews.zoomAt",
+        "ImageViews.wheel",
+        "ImageViews.pan",
+        "this.closed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.name",
+      "label": "Property",
+      "name": "ImagePreview.name",
+      "parent": "ImagePreview",
+      "signature": "readonly name = input.required<string>()",
+      "description": "Input property required to specify the name associated with the image being previewed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.url",
+      "label": "Property",
+      "name": "ImagePreview.url",
+      "parent": "ImagePreview",
+      "signature": "readonly url = input.required<string>()",
+      "description": "Input property required to specify the URL of the image to be displayed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.closed",
+      "label": "Property",
+      "name": "ImagePreview.closed",
+      "parent": "ImagePreview",
+      "signature": "readonly closed = output<void>()",
+      "description": "Output event emitted when the image preview component is closed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the closed event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.size",
+      "label": "Property",
+      "name": "ImagePreview.size",
+      "parent": "ImagePreview",
+      "signature": "protected readonly size = signal<Size | null>(null)",
+      "description": "Holds the image's intrinsic dimensions (width and height) once it has successfully loaded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal size signal upon image load.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.view",
+      "label": "Property",
+      "name": "ImagePreview.view",
+      "parent": "ImagePreview",
+      "signature": "protected readonly view = signal<ImageView | null>(null)",
+      "description": "Holds the current view state, which includes scale and translation, determining how the image is displayed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view signal when fitting, zooming, or panning.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.drag",
+      "label": "Property",
+      "name": "ImagePreview.drag",
+      "parent": "ImagePreview",
+      "signature": "private drag: { id: number; x: number; y: number } | null = null",
+      "description": "Stores the initial pointer coordinates when a drag operation (panning) is initiated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal drag state during pointer events.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.dragging",
+      "label": "Property",
+      "name": "ImagePreview.dragging",
+      "parent": "ImagePreview",
+      "signature": "protected readonly dragging = signal(false)",
+      "description": "A signal indicating whether the user is currently performing a drag operation (panning) on the image.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal dragging state during pointer events.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.zoom",
+      "label": "Property",
+      "name": "ImagePreview.zoom",
+      "parent": "ImagePreview",
+      "signature": "protected readonly zoom = computed(() => ImageViews.percent(this.view()?.scale ?? 1))",
+      "description": "Computes the current zoom level as a percentage based on the view's scale factor.",
+      "params": {},
+      "returns": "the current zoom level as a percentage",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ImageViews.percent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.pixelated",
+      "label": "Property",
+      "name": "ImagePreview.pixelated",
+      "parent": "ImagePreview",
+      "signature": "protected readonly pixelated = computed(() => (this.view()?.scale ?? 1) >= 2)",
+      "description": "Determines if the current scale is 2 or greater, indicating that the image is being viewed at a level where pixels are expected to appear square.",
+      "params": {},
+      "returns": "a boolean indicating if the scale is 2 or greater",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.transform",
+      "label": "Property",
+      "name": "ImagePreview.transform",
+      "parent": "ImagePreview",
+      "signature": "protected readonly transform = computed(() => { const v = this.view(); return v ? `translate(${v.x}px, ${v.y}px) scale(${v.scale})` : 'none'; })",
+      "description": "Computes the CSS transform string necessary to apply the current view's translation and scaling to the image element.",
+      "params": {},
+      "returns": "a CSS transform string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.onLoad",
+      "label": "Method",
+      "name": "ImagePreview.onLoad",
+      "parent": "ImagePreview",
+      "signature": "protected onLoad(event: Event): void",
+      "description": "Handles the image load event by extracting the natural width and height from the loaded HTMLImageElement and setting the internal size signal. After setting the size, it immediately calls fit() to establish the initial view.",
+      "params": {
+        "event": "The DOM event triggered when the image finishes loading"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal size signal and triggers a view update via fit().",
+      "calls": [
+        "this.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.fit",
+      "label": "Method",
+      "name": "ImagePreview.fit",
+      "parent": "ImagePreview",
+      "signature": "protected fit(): void",
+      "description": "Calculates and sets the initial view state by fitting the image's known size within the component's current bounding box using ImageViews.fit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view signal.",
+      "calls": [
+        "ImageViews.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.actualSize",
+      "label": "Method",
+      "name": "ImagePreview.actualSize",
+      "parent": "ImagePreview",
+      "signature": "protected actualSize(): void",
+      "description": "Sets the view state to display the image at its actual pixel dimensions, centered within the container, provided the image size is known.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view signal.",
+      "calls": [
+        "ImageViews.centred"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.stepZoom",
+      "label": "Method",
+      "name": "ImagePreview.stepZoom",
+      "parent": "ImagePreview",
+      "signature": "protected stepZoom(direction: 1 | -1): void",
+      "description": "Adjusts the current view's scale by one step (in or out) around the center of the container, provided a view state exists.",
+      "params": {
+        "direction": "The direction of the zoom step (1 for in, -1 for out)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view signal.",
+      "calls": [
+        "ImageViews.zoomAt",
+        "ImageViews.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.onWheel",
+      "label": "Method",
+      "name": "ImagePreview.onWheel",
+      "parent": "ImagePreview",
+      "signature": "protected onWheel(event: WheelEvent): void",
+      "description": "Handles mouse wheel events to zoom the image. It prevents default behavior, calculates the zoom factor based on the delta, and applies the zoom centered at the cursor's position within the component.",
+      "params": {
+        "event": "The wheel event containing delta information"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view signal.",
+      "calls": [
+        "this.pointIn",
+        "ImageViews.zoomAt",
+        "ImageViews.wheel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.onPointerDown",
+      "label": "Method",
+      "name": "ImagePreview.onPointerDown",
+      "parent": "ImagePreview",
+      "signature": "protected onPointerDown(event: PointerEvent): void",
+      "description": "Initiates panning by capturing the pointer event and storing the initial coordinates. It only proceeds if the event button is the left mouse button and a view state is active.",
+      "params": {
+        "event": "The pointer down event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal drag state and sets the dragging signal to true.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.onPointerMove",
+      "label": "Method",
+      "name": "ImagePreview.onPointerMove",
+      "parent": "ImagePreview",
+      "signature": "protected onPointerMove(event: PointerEvent): void",
+      "description": "Updates the image view by panning it based on the difference between the current and initial pointer coordinates, but only if a drag operation is active for the current pointer ID.",
+      "params": {
+        "event": "The pointer move event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view signal and updates the drag coordinates.",
+      "calls": [
+        "ImageViews.pan"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.onPointerUp",
+      "label": "Method",
+      "name": "ImagePreview.onPointerUp",
+      "parent": "ImagePreview",
+      "signature": "protected onPointerUp(event: PointerEvent): void",
+      "description": "Terminates the panning operation by resetting the drag state and setting the dragging signal to false, provided the pointer ID matches the active drag ID.",
+      "params": {
+        "event": "The pointer up event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets the internal drag state and sets the dragging signal to false.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.onDoubleClick",
+      "label": "Method",
+      "name": "ImagePreview.onDoubleClick",
+      "parent": "ImagePreview",
+      "signature": "protected onDoubleClick(): void",
+      "description": "Toggles the view between the fitted state and the actual size state. If the current scale is very close to the fitted scale, it switches to actual size; otherwise, it sets the view to the fitted state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view signal.",
+      "calls": [
+        "ImageViews.fit",
+        "ImageViews.centred"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.onKey",
+      "label": "Method",
+      "name": "ImagePreview.onKey",
+      "parent": "ImagePreview",
+      "signature": "@HostListener('document:keydown', ['$event']) protected onKey(event: KeyboardEvent): void",
+      "description": "Listens for global keydown events, ignoring modifier keys and input fields. It executes specific actions based on the pressed key (Escape, +, =, -, 0, 1) to close, zoom, fit, or set actual size.",
+      "params": {
+        "event": "The keyboard event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the closed event or modifies the view state based on the key pressed.",
+      "calls": [
+        "this.closed.emit",
+        "this.stepZoom",
+        "this.fit",
+        "this.actualSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.onResize",
+      "label": "Method",
+      "name": "ImagePreview.onResize",
+      "parent": "ImagePreview",
+      "signature": "@HostListener('window:resize') protected onResize(): void",
+      "description": "Responds to window resize events by automatically recalculating and setting the view to fit the image within the new container dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view signal.",
+      "calls": [
+        "this.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.boxSize",
+      "label": "Method",
+      "name": "ImagePreview.boxSize",
+      "parent": "ImagePreview",
+      "signature": "private boxSize(): Size",
+      "description": "Retrieves the current width and height of the designated 'box' element by querying its bounding rectangle.",
+      "params": {},
+      "returns": "the size object containing width and height",
+      "raises": [],
+      "side_effects": "Reads the DOM element's dimensions.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-preview.ts#ImagePreview.pointIn",
+      "label": "Method",
+      "name": "ImagePreview.pointIn",
+      "parent": "ImagePreview",
+      "signature": "private pointIn(event: MouseEvent): [number, number]",
+      "description": "Calculates the coordinates of a mouse event relative to the top-left corner of the component's bounding box.",
+      "params": {
+        "event": "The mouse event"
+      },
+      "returns": "a tuple containing the relative x and y coordinates",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

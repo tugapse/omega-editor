@@ -1,0 +1,46 @@
+{
+  "component": {
+    "name": "ShapeEditTool",
+    "source_path": "/editor/sprites/shape-edit-tool.ts",
+    "doc_path": "/editor/sprites/shape-edit-tool.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the interactive editing logic for a sprite shape's vertices within a scene view. It manages user interactions like dragging, adding, and removing points based on mouse and keyboard input. It relies on projection, raycasting, and shape handles to translate screen events into geometric modifications, ensuring each change is recorded for undo functionality."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/sprites/shape-edit-tool.ts",
+      "target": "/editor/core/editor.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/sprites/shape-edit-tool.ts",
+      "target": "/editor/terrain/tools/terrain-overlay.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/sprites/shape-edit-tool.ts",
+      "target": "/editor/viewport/scene-editor/raycast.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/sprites/shape-edit-tool.ts",
+      "target": "/editor/sprites/shape-edit-state.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/sprites/shape-edit-tool.ts",
+      "target": "/editor/sprites/shape-handles.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

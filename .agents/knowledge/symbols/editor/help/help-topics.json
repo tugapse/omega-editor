@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/help/help-topics.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/help/help-topics.ts#HELP_TOPICS",
+      "label": "Constant",
+      "name": "HELP_TOPICS",
+      "parent": "",
+      "signature": "export const HELP_TOPICS: Readonly<Record<string, string>> = { ... }",
+      "description": "A map that associates specific UI element local names (selectors) with corresponding help documentation page paths. The innermost element's topic takes precedence when traversing up the DOM hierarchy.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/help/help-topics.ts#helpPageAt",
+      "label": "Function",
+      "name": "helpPageAt",
+      "parent": "",
+      "signature": "export function helpPageAt(element: Element | null): string | undefined",
+      "description": "Determines the appropriate help page path for a given DOM element by traversing up its parent elements. It checks the element's local name against the HELP_TOPICS map, returning the path of the first match encountered (innermost element wins).",
+      "params": {
+        "element": "The starting DOM Element, or null if no element is provided."
+      },
+      "returns": "The help page path string, or undefined if no matching topic is found in the hierarchy.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/help/help-topics.ts#helpPageOf",
+      "label": "Function",
+      "name": "helpPageOf",
+      "parent": "",
+      "signature": "export function helpPageOf(component: Type<unknown>): string | undefined",
+      "description": "Retrieves the help page path associated with a specific component instance. It uses reflection to get the component's selector and looks up that selector in the HELP_TOPICS map.",
+      "params": {
+        "component": "The Angular Type object representing the component instance."
+      },
+      "returns": "The help page path string, or undefined if the component's selector is not found in HELP_TOPICS.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "reflectComponentType"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

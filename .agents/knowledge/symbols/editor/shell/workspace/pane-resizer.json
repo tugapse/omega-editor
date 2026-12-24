@@ -1,0 +1,169 @@
+{
+  "source_path": "/editor/shell/workspace/pane-resizer.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer",
+      "label": "Class",
+      "name": "PaneResizer",
+      "parent": "",
+      "signature": "export class PaneResizer {",
+      "description": "Component that renders the draggable separator bar between panes in the workspace, managing the resizing logic and persisting the new pane sizes via WorkspaceLayoutService. It handles pointer events for resizing and double-clicks for resetting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (`this.from`) and emits events (`resizing`). Calls methods on injected services.",
+      "calls": [
+        "WorkspaceLayoutService.sizes",
+        "WorkspaceLayoutService.resize",
+        "WorkspaceLayoutService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.pane",
+      "label": "Property",
+      "name": "PaneResizer.pane",
+      "parent": "PaneResizer",
+      "signature": "readonly pane = input.required<PaneId>()",
+      "description": "Input required to identify the specific pane this resizer bar is associated with.",
+      "params": {
+        "pane": "The ID of the pane this resizer belongs to"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.after",
+      "label": "Property",
+      "name": "PaneResizer.after",
+      "parent": "PaneResizer",
+      "signature": "readonly after = input(false)",
+      "description": "Input boolean indicating if the pane associated with this resizer comes after the current pane in the layout order.",
+      "params": {
+        "after": "Whether the pane comes after the current one (defaults to false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.resizing",
+      "label": "Property",
+      "name": "PaneResizer.resizing",
+      "parent": "PaneResizer",
+      "signature": "readonly resizing = output<boolean>()",
+      "description": "Output event that signals whether the pane resizing operation is currently active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits a boolean value indicating the active state of resizing.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.horizontal",
+      "label": "Property",
+      "name": "PaneResizer.horizontal",
+      "parent": "PaneResizer",
+      "signature": "protected readonly horizontal = computed(() => this.pane() === 'bottom')",
+      "description": "Computes whether the resizer should be horizontal based on the associated pane ID being 'bottom'.",
+      "params": {},
+      "returns": "A boolean indicating if the resizer is horizontal",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.start",
+      "label": "Method",
+      "name": "PaneResizer.start",
+      "parent": "PaneResizer",
+      "signature": "protected start(event: PointerEvent): void",
+      "description": "Initiates the resizing process when a left mouse button is pressed on the resizer bar. It captures the pointer, records the initial position and size, and emits that resizing has begun.",
+      "params": {
+        "event": "The PointerEvent object triggered by pointerdown"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Captures the pointer, sets `this.from`, and emits `resizing` as true.",
+      "calls": [
+        "PaneResizer.position"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.move",
+      "label": "Method",
+      "name": "PaneResizer.move",
+      "parent": "PaneResizer",
+      "signature": "protected move(event: PointerEvent): void",
+      "description": "Updates the pane size continuously while the user drags the resizer. It calculates the distance moved from the starting point and calls the layout service to resize the pane, adjusting the size based on the `after` input.",
+      "params": {
+        "event": "The PointerEvent object triggered by pointermove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the pane size via `WorkspaceLayoutService.resize`.",
+      "calls": [
+        "PaneResizer.position",
+        "WorkspaceLayoutService.resize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.end",
+      "label": "Method",
+      "name": "PaneResizer.end",
+      "parent": "PaneResizer",
+      "signature": "protected end(): void",
+      "description": "Finalizes the resizing operation when the pointer is released or lost. It resets the starting state (`this.from`) and persists the final size changes using the layout service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets `this.from` and calls `WorkspaceLayoutService.save`.",
+      "calls": [
+        "WorkspaceLayoutService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.reset",
+      "label": "Method",
+      "name": "PaneResizer.reset",
+      "parent": "PaneResizer",
+      "signature": "protected reset(): void",
+      "description": "Forces the pane size back to its predefined default size. It applies this default size using the layout service and then persists the change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the pane size via `WorkspaceLayoutService.resize` and calls `WorkspaceLayoutService.save`.",
+      "calls": [
+        "WorkspaceLayoutService.resize",
+        "WorkspaceLayoutService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/workspace/pane-resizer.ts#PaneResizer.position",
+      "label": "Method",
+      "name": "PaneResizer.position",
+      "parent": "PaneResizer",
+      "signature": "private position(event: PointerEvent): number",
+      "description": "Determines the coordinate value to use for resizing based on the current orientation. It returns `event.clientY` if the resizer is horizontal, and `event.clientX` otherwise.",
+      "params": {
+        "event": "The PointerEvent object"
+      },
+      "returns": "A number representing the relevant coordinate (Y for horizontal, X for vertical)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

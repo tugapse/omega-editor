@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "RequestGate",
+    "source_path": "/app/api/request-gate.ts",
+    "doc_path": "/app/api/request-gate.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the RequestGate class, a concurrency control mechanism designed to throttle task execution based on two constraints: a maximum concurrent execution limit (`limit`) and a maximum rate of starts per second (`perSecond`). It manages a queue of waiting tasks, ensuring that tasks only proceed when both resource capacity and temporal rate limits are satisfied. The gate uses an injected `GateClock` to manage time progression, enabling precise control over rate-limiting waits."
+  },
+  "graph_edges": [
+    {
+      "source": "/app/api/request-gate.ts",
+      "target": "/app/api/request-gate.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "Date"
+    ],
+    "has_side_effects": true
+  }
+}

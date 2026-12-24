@@ -1,0 +1,57 @@
+{
+  "source_path": "/editor/inspectors/settings/behaviour-target.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/settings/behaviour-target.ts#BehaviourTarget",
+      "label": "Class",
+      "name": "BehaviourTarget",
+      "parent": "",
+      "signature": "export class BehaviourTarget<T extends EntityBehaviour = EntityBehaviour> extends SettingsTarget {",
+      "description": "Service that wraps an EntityBehaviour to expose its settings within an editor inspector context, providing specific logic for editor-time behavior control.",
+      "params": {
+        "T": "The type of EntityBehaviour to wrap, defaulting to EntityBehaviour"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/behaviour-target.ts#BehaviourTarget.constructor",
+      "label": "Constructor",
+      "name": "BehaviourTarget.constructor",
+      "parent": "BehaviourTarget",
+      "signature": "constructor(readonly behaviour: T) {",
+      "description": "Constructs a new BehaviourTarget instance, wrapping the provided behaviour object.",
+      "params": {
+        "behaviour": "The specific EntityBehaviour instance to wrap"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/settings/behaviour-target.ts#BehaviourTarget.set",
+      "label": "Method",
+      "name": "BehaviourTarget.set",
+      "parent": "BehaviourTarget",
+      "signature": "override set(at: string, value: number | boolean | string): void {",
+      "description": "Updates the behaviour's settings based on the provided key and value. If the key is 'playInEditor' and the behaviour is not an Animator, it sets the parent's updateInEditor flag. If the key is 'defaultClip' and the behaviour is an Animator, it immediately triggers the default clip preview.",
+      "params": {
+        "at": "The setting key (e.g., 'playInEditor' or 'defaultClip')",
+        "value": "The value to set for the given key"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.behaviour.parent.updateInEditor if conditions are met; calls AnimatorPreview.playDefault if conditions are met",
+      "calls": [
+        "SettingsTarget.set",
+        "AnimatorPreview.playDefault"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "source_path": "/editor/inspectors/animator-clips/clip-names.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/animator-clips/clip-names.ts#ClipNames",
+      "label": "Class",
+      "name": "ClipNames",
+      "parent": "",
+      "signature": "export class ClipNames {",
+      "description": "Utility class providing pure methods for deriving and ensuring unique names for animation clips based on file names and existing name sets. It helps resolve name collisions by appending numerical suffixes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/animator-clips/clip-names.ts#ClipNames.stem",
+      "label": "Method",
+      "name": "ClipNames.stem",
+      "parent": "ClipNames",
+      "signature": "static stem(fileName: string): string",
+      "description": "Extracts a file's name without its directory path or extension. It splits the path by '/', takes the last element, and then removes the extension using a regex replacement. If the result is empty, it returns the original file name.",
+      "params": {
+        "fileName": "The full file path"
+      },
+      "returns": "The file name without directory or extension",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/animator-clips/clip-names.ts#ClipNames.forFile",
+      "label": "Method",
+      "name": "ClipNames.forFile",
+      "parent": "ClipNames",
+      "signature": "static forFile(fileName: string, clipNames: readonly string[], taken: readonly string[]): string[]",
+      "description": "Generates a list of unique clip names for a given file. It first derives the file stem, then iterates over the provided clip names, generating a unique name for each using ClipNames.unique. It tracks used names in a local set to ensure uniqueness within the current file's context.",
+      "params": {
+        "fileName": "The file name path",
+        "clipNames": "A list of potential clip names",
+        "taken": "A list of names already used globally"
+      },
+      "returns": "An array of unique clip names",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ClipNames.stem",
+        "ClipNames.unique"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/animator-clips/clip-names.ts#ClipNames.unique",
+      "label": "Method",
+      "name": "ClipNames.unique",
+      "parent": "ClipNames",
+      "signature": "static unique(name: string, taken: ReadonlySet<string>): string",
+      "description": "Ensures a given name is unique within a set of already taken names. If the name is already present in the set, it iteratively appends numerical suffixes (starting from 2) until a unique combination is found and returns that new name.",
+      "params": {
+        "name": "The name to check for uniqueness",
+        "taken": "A set of names already in use"
+      },
+      "returns": "A unique string name",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

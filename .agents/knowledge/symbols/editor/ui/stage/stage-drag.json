@@ -1,0 +1,160 @@
+{
+  "source_path": "/editor/ui/stage/stage-drag.ts",
+  "symbols": [
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#StageHandle",
+      "label": "Type",
+      "name": "StageHandle",
+      "parent": "",
+      "signature": "export type StageHandle = 'move' | 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';",
+      "description": "Defines the possible types of interaction handles that can be used for dragging or resizing a UI element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#RESIZE_HANDLES",
+      "label": "Constant",
+      "name": "RESIZE_HANDLES",
+      "parent": "",
+      "signature": "export const RESIZE_HANDLES: readonly Exclude<StageHandle, 'move'>[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];",
+      "description": "Provides a read-only array containing all StageHandle types that represent resizing handles, excluding the 'move' handle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#DragOptions",
+      "label": "Interface",
+      "name": "DragOptions",
+      "parent": "",
+      "signature": "export interface DragOptions { keepRatio?: boolean; free?: boolean; }",
+      "description": "Defines optional parameters that control the behavior of the drag operation, such as maintaining aspect ratio or allowing free movement.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#StageDrag",
+      "label": "Class",
+      "name": "StageDrag",
+      "parent": "",
+      "signature": "export class StageDrag {",
+      "description": "Manages the logic for dragging and resizing a UiNode element within the editor stage, handling transformations and snapping interactions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#StageDrag.constructor",
+      "label": "Constructor",
+      "name": "StageDrag.constructor",
+      "parent": "StageDrag",
+      "signature": "constructor(node: UiNode, onScreen: AffineMatrix, readonly handle: StageHandle, private readonly start: UiPoint, private readonly lines: SnapLines, private readonly reach = 6)",
+      "description": "Initializes the StageDrag instance by capturing the node's initial state, the screen transformation, the handle type, and the starting pointer position. It calculates the necessary matrices to map view coordinates to the parent's space and determines the node's transformation relative to its space.",
+      "params": {
+        "node": "The element, as it is at the start.",
+        "onScreen": "The canvas's place on the view.",
+        "handle": "What is dragged.",
+        "start": "Where the pointer went down.",
+        "lines": "What it can stick to.",
+        "reach": "How near that has to be, in pixels of the view."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Affine.invert",
+        "Affine.multiply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#StageDrag.parent",
+      "label": "Property",
+      "name": "StageDrag.parent",
+      "parent": "StageDrag",
+      "signature": "get parent(): UiPoint {",
+      "description": "Returns the room coordinate (UiPoint) which represents the parent's size against which the element's anchors are calculated.",
+      "params": {},
+      "returns": "the room coordinate of the parent",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#StageDrag.to",
+      "label": "Method",
+      "name": "StageDrag.to",
+      "parent": "StageDrag",
+      "signature": "to(x: number, y: number, options: DragOptions = {}): SnapResult",
+      "description": "Calculates the resulting state of the element after a drag or resize operation based on the current pointer position. If the handle is 'move', it calculates a movement vector in parent space. If it's a resize handle, it calculates displacement in local space, applies aspect ratio constraints if requested, and returns a resize result, unless the node is not straight or ratio keeping is disabled, in which case it returns a result with empty guides.",
+      "params": {
+        "x": "The pointer's x coordinate in view pixels.",
+        "y": "The pointer's y coordinate in view pixels.",
+        "options": "Options controlling the drag behavior, such as keeping the aspect ratio or allowing free movement."
+      },
+      "returns": "a SnapResult object containing the resulting box and potential guides",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "StageDrag.side",
+        "Affine.invert",
+        "Affine.apply",
+        "StageDrag.resized",
+        "StageSnap.move",
+        "StageSnap.resize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#StageDrag.side",
+      "label": "Method",
+      "name": "StageDrag.side",
+      "parent": "StageDrag",
+      "signature": "static side(handle: StageHandle): UiPoint",
+      "description": "Determines the directional vector (UiPoint) corresponding to a given drag handle. It returns {x: 0, y: 0} if the handle is 'move', otherwise it returns a point indicating the direction of the side (e.g., {x: 1, y: 0} for 'e').",
+      "params": {
+        "handle": "The StageHandle indicating which side is being dragged."
+      },
+      "returns": "a UiPoint indicating the direction of the handle",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-drag.ts#StageDrag.resized",
+      "label": "Method",
+      "name": "StageDrag.resized",
+      "parent": "StageDrag",
+      "signature": "private resized(width: number, height: number, side: UiPoint): UiBox",
+      "description": "Calculates the new UiBox dimensions and position when resizing, ensuring that the opposite corner of the box remains fixed relative to the pivot point, regardless of the node's rotation or scaling.",
+      "params": {
+        "width": "The new width of the box.",
+        "height": "The new height of the box.",
+        "side": "The UiPoint indicating which side is being resized."
+      },
+      "returns": "the resulting UiBox",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Affine.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

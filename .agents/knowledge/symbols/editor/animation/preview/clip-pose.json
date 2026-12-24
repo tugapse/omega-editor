@@ -1,0 +1,136 @@
+{
+  "source_path": "/editor/animation/preview/clip-pose.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/animation/preview/clip-pose.ts#Rest",
+      "label": "Type",
+      "name": "Rest",
+      "parent": "",
+      "signature": "interface Rest { entity: SceneEntity; binding: TrackBinding; value: TrackValue; }",
+      "description": "A structure used to store the original state of a property before an animation clip is applied. It holds references to the entity, the binding mechanism, and the saved value.",
+      "params": {
+        "entity": "The SceneEntity whose original state is being saved",
+        "binding": "The TrackBinding associated with the property",
+        "value": "The original TrackValue of the property"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/clip-pose.ts#ClipPose",
+      "label": "Class",
+      "name": "ClipPose",
+      "parent": "",
+      "signature": "export class ClipPose {",
+      "description": "Manages the temporary application of an animation clip onto a scene entity. It preserves the entity's original property values and ensures they can be restored afterward.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/clip-pose.ts#ClipPose.rest",
+      "label": "Property",
+      "name": "ClipPose.rest",
+      "parent": "ClipPose",
+      "signature": "private readonly rest = new Map<string, Rest>();",
+      "description": "Stores the original state of properties that are being overridden by the animation clip. The map keys are property names, and values are Rest objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/clip-pose.ts#ClipPose.posed",
+      "label": "Property",
+      "name": "ClipPose.posed",
+      "parent": "ClipPose",
+      "signature": "get posed(): boolean { return this.rest.size > 0; }",
+      "description": "Checks whether the entity is currently displaying an animation clip. This is true if the internal rest map contains any stored state.",
+      "params": {},
+      "returns": "true if the clip is active (rest map is not empty), false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/clip-pose.ts#ClipPose.constructor",
+      "label": "Constructor",
+      "name": "ClipPose.constructor",
+      "parent": "ClipPose",
+      "signature": "constructor(readonly root: SceneEntity) {}",
+      "description": "Initializes the ClipPose instance, requiring a root SceneEntity onto which the clip will be applied.",
+      "params": {
+        "root": "The SceneEntity that will be the target of the animation clip"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/clip-pose.ts#ClipPose.apply",
+      "label": "Method",
+      "name": "ClipPose.apply",
+      "parent": "ClipPose",
+      "signature": "apply(clip: AnimationClipData, time: number): void",
+      "description": "Applies the animation clip to the root entity at a specified time. It first restores original values for properties not affected by the clip, and then iterates through the clip's tracks, sampling values and writing them to the entity's bindings.",
+      "params": {
+        "clip": "The AnimationClipData containing the tracks to apply",
+        "time": "The time point at which the clip should be sampled"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal rest map by deleting entries for properties whose original values were restored, and writes animated values to the entity's bindings.",
+      "calls": [
+        "TrackPlayer.keyOf",
+        "TrackSampler.sample",
+        "TrackBinding.resolve",
+        "this.keep",
+        "binding.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/clip-pose.ts#ClipPose.keep",
+      "label": "Method",
+      "name": "ClipPose.keep",
+      "parent": "ClipPose",
+      "signature": "keep(key: string, binding: TrackBinding, value: TrackValue): void",
+      "description": "Records the current value of a property on the entity as its original state before the clip takes effect. It only records the state if the entity associated with the binding is different from the one already stored for that key.",
+      "params": {
+        "key": "The property name being tracked",
+        "binding": "The TrackBinding for the property",
+        "value": "The current TrackValue of the property"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal rest map by setting or updating an entry for the given key.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/clip-pose.ts#ClipPose.restore",
+      "label": "Method",
+      "name": "ClipPose.restore",
+      "parent": "ClipPose",
+      "signature": "restore(): void",
+      "description": "Reverts all properties modified by the animation clip back to their original, saved state. It iterates over all stored rest entries, writes the saved value back to the corresponding binding, and then clears the internal rest map.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal rest map by clearing it, and writes saved values to the entity's bindings.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "source_path": "/app/routing/editor-reuse.strategy.ts",
+  "symbols": [
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EDITOR_ROUTE",
+      "label": "Constant",
+      "name": "EDITOR_ROUTE",
+      "parent": "",
+      "signature": "export const EDITOR_ROUTE = 'editor/:project/:scene';",
+      "description": "Defines the route path pattern for the scene editor, expecting project and scene parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#CODE_ROUTE",
+      "label": "Constant",
+      "name": "CODE_ROUTE",
+      "parent": "",
+      "signature": "export const CODE_ROUTE = 'code/:project';",
+      "description": "Defines the route path pattern for the code editor, expecting a project parameter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#Parkable",
+      "label": "Interface",
+      "name": "Parkable",
+      "parent": "",
+      "signature": "export interface Parkable { onParked(): void; }",
+      "description": "Interface that marks a component as parkable, requiring it to implement the onParked method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#ParkedEditor",
+      "label": "Type",
+      "name": "ParkedEditor",
+      "parent": "",
+      "signature": "interface ParkedEditor { project: string; scene: string; handle: DetachedRouteHandle; }",
+      "description": "A structure holding the necessary state information for a parked editor, including project, scene, and the route handle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy",
+      "label": "Class",
+      "name": "EditorReuseStrategy",
+      "parent": "BaseRouteReuseStrategy",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EditorReuseStrategy extends BaseRouteReuseStrategy {",
+      "description": "Service that implements custom route reuse logic to keep the scene editor alive when navigating to the code editor for the same project, allowing the scene to resume with unsaved changes upon return.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy.sceneOf",
+      "label": "Method",
+      "name": "EditorReuseStrategy.sceneOf",
+      "parent": "EditorReuseStrategy",
+      "signature": "sceneOf(project: string): string | null",
+      "description": "Returns the scene associated with a given project if the strategy currently has a parked state matching that project; otherwise, it returns null.",
+      "params": {
+        "project": "The project identifier to check against the parked state"
+      },
+      "returns": "the scene string, or null if no matching parked state exists",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy.shouldDetach",
+      "label": "Method",
+      "name": "EditorReuseStrategy.shouldDetach",
+      "parent": "EditorReuseStrategy",
+      "signature": "override shouldDetach(route: ActivatedRouteSnapshot): boolean",
+      "description": "Determines if the current route should be detached from the component instance. It returns true only if the route path matches EDITOR_ROUTE and the project ID derived from the current navigation's final URL matches the route's project parameter.",
+      "params": {
+        "route": "The activated route snapshot being checked"
+      },
+      "returns": "true if the route should be detached, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorReuseStrategy.codeProjectOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy.store",
+      "label": "Method",
+      "name": "EditorReuseStrategy.store",
+      "parent": "EditorReuseStrategy",
+      "signature": "override store(route: ActivatedRouteSnapshot, handle: DetachedRouteHandle | null): void",
+      "description": "Stores the route handle and associated project/scene state if a handle is provided. If a handle exists, it calls the component's onParked method and initiates navigation monitoring via follow().",
+      "params": {
+        "route": "The activated route snapshot",
+        "handle": "The detached route handle, or null if the editor is back on screen"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets the internal 'parked' state, calls onParked() on the component instance, subscribes to router events",
+      "calls": [
+        "EditorReuseStrategy.follow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy.shouldAttach",
+      "label": "Method",
+      "name": "EditorReuseStrategy.shouldAttach",
+      "parent": "EditorReuseStrategy",
+      "signature": "override shouldAttach(route: ActivatedRouteSnapshot): boolean",
+      "description": "Checks if the current route should attach to a parked instance. It returns true if a parked state exists, the route path is EDITOR_ROUTE, and both the project and scene parameters match the stored parked state.",
+      "params": {
+        "route": "The activated route snapshot being checked"
+      },
+      "returns": "true if the route should attach, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy.retrieve",
+      "label": "Method",
+      "name": "EditorReuseStrategy.retrieve",
+      "parent": "EditorReuseStrategy",
+      "signature": "override retrieve(route: ActivatedRouteSnapshot): DetachedRouteHandle | null",
+      "description": "Retrieves the stored detached route handle if the route matches the criteria for attachment; otherwise, it returns null.",
+      "params": {
+        "route": "The activated route snapshot"
+      },
+      "returns": "the stored DetachedRouteHandle, or null if attachment criteria are not met",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy.codeProjectOf",
+      "label": "Method",
+      "name": "EditorReuseStrategy.codeProjectOf",
+      "parent": "EditorReuseStrategy",
+      "signature": "static codeProjectOf(url: UrlTree | undefined): string | null",
+      "description": "Extracts the project identifier from a given URL tree, specifically targeting the structure used by the code editor route.",
+      "params": {
+        "url": "The UrlTree object representing the navigation URL"
+      },
+      "returns": "the project string if the URL structure matches, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy.router",
+      "label": "Method",
+      "name": "EditorReuseStrategy.router",
+      "parent": "EditorReuseStrategy",
+      "signature": "private get router(): Router",
+      "description": "Provides access to the Angular Router service by injecting the Injector.",
+      "params": {},
+      "returns": "the Router instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/routing/editor-reuse.strategy.ts#EditorReuseStrategy.follow",
+      "label": "Method",
+      "name": "EditorReuseStrategy.follow",
+      "parent": "EditorReuseStrategy",
+      "signature": "private follow(): void",
+      "description": "Subscribes to router events to monitor navigation. If a NavigationEnd event occurs and the resulting project does not match the parked project, it clears the parked state and destroys the detached route handle.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "subscribes to router events, clears internal state, calls destroyDetachedRouteHandle",
+      "calls": [
+        "EditorReuseStrategy.codeProjectOf",
+        "destroyDetachedRouteHandle"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

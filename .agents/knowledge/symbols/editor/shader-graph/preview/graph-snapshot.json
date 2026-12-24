@@ -1,0 +1,60 @@
+{
+  "source_path": "/editor/shader-graph/preview/graph-snapshot.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/preview/graph-snapshot.ts#SNAPSHOT_SIZE",
+      "label": "Constant",
+      "name": "SNAPSHOT_SIZE",
+      "parent": "",
+      "signature": "export const SNAPSHOT_SIZE = 192;",
+      "description": "Defines the side length, in pixels, for the generated graph snapshot image.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/preview/graph-snapshot.ts#VIEW",
+      "label": "Variable",
+      "name": "VIEW",
+      "parent": "",
+      "signature": "const VIEW: PreviewView = { yaw: 0.5, pitch: 0.3, distance: 3.6 };",
+      "description": "Stores the default camera perspective settings used for rendering the graph preview, setting the initial yaw, pitch, and distance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/preview/graph-snapshot.ts#snapshotGraph",
+      "label": "Function",
+      "name": "snapshotGraph",
+      "parent": "",
+      "signature": "export async function snapshotGraph(compiled: CompiledShaderGraph, loadImage: PreviewImageLoader, size = SNAPSHOT_SIZE): Promise<Blob>",
+      "description": "Draws a compiled shader graph onto a 3D ball representation, waits for all necessary textures to load, and returns the result as a PNG Blob. It ensures the renderer is destroyed regardless of success or failure.",
+      "params": {
+        "compiled": "The compiled shader graph object.",
+        "loadImage": "A function used to read project images for texture properties.",
+        "size": "The desired side size of the snapshot canvas, defaulting to SNAPSHOT_SIZE."
+      },
+      "returns": "A Blob object containing the PNG image of the graph snapshot.",
+      "raises": [
+        "Error when there is no WebGL2 support or the graph fails to compile on the GPU.",
+        "Error if renderer.setGraph returns a non-null error.",
+        "Error if canvas.toBlob returns null."
+      ],
+      "side_effects": "Creates a canvas element, initializes and uses a GraphPreviewRenderer instance, and calls renderer.destroy() in a finally block.",
+      "calls": [
+        "GraphPreviewRenderer.setGraph",
+        "GraphPreviewRenderer.draw",
+        "GraphPreviewRenderer.texturesLoaded",
+        "GraphPreviewRenderer.destroy"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "source_path": "/editor/assets/explorer/font-sample.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/explorer/font-sample.ts#FontSample",
+      "label": "Class",
+      "name": "FontSample",
+      "parent": "",
+      "signature": "export class FontSample {",
+      "description": "Utility class that renders visual samples of a font file into a PNG image URL for display. It manages the lifecycle of font registration and drawing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/font-sample.ts#FontSample.draw",
+      "label": "Method",
+      "name": "FontSample.draw",
+      "parent": "FontSample",
+      "signature": "static async draw(file: Blob, size: number): Promise<string>",
+      "description": "Draws a font sample by loading a font from a Blob, rendering specific text samples onto a canvas, and returning an object URL for the resulting PNG. It ensures the font is unregistered after drawing.",
+      "params": {
+        "file": "The font's file (Blob)",
+        "size": "The side dimension of the resulting image in pixels"
+      },
+      "returns": "A string representing the object URL of the generated PNG image.",
+      "raises": [
+        "Error when the font could not be drawn."
+      ],
+      "side_effects": "Registers the font globally via document.fonts.add() and creates a transient object URL.",
+      "calls": [
+        "FontFace.load",
+        "document.fonts.add",
+        "document.createElement",
+        "canvas.getContext",
+        "FontSample.line",
+        "canvas.toBlob",
+        "document.fonts.delete"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/explorer/font-sample.ts#FontSample.line",
+      "label": "Method",
+      "name": "FontSample.line",
+      "parent": "FontSample",
+      "signature": "private static line(ctx: CanvasRenderingContext2D, family: string, text: string, height: number, size: number, y: number): void",
+      "description": "Draws a single line of text onto the provided canvas context. It checks if the text width exceeds 90% of the available room and proportionally scales the font size down if necessary to fit.",
+      "params": {
+        "ctx": "The 2D rendering context of the canvas",
+        "family": "The font family name to use for rendering",
+        "text": "The string content to draw",
+        "height": "The initial font size in pixels",
+        "size": "The overall size dimension of the canvas",
+        "y": "The vertical position where the text is drawn"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the canvas context by setting font properties and drawing text.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

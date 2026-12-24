@@ -1,0 +1,155 @@
+{
+  "source_path": "/editor/project/project-settings-window/physics-section/physics-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection",
+      "label": "Class",
+      "name": "ProjectPhysicsSection",
+      "parent": "",
+      "signature": "export class ProjectPhysicsSection {",
+      "description": "Component that manages and displays the physics-related settings for a project, specifically gravity vectors and simulation step configurations. It injects ProjectSettingsService to interact with project state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.is2D",
+        "this.project.settings",
+        "this.project.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection.tr",
+      "label": "Property",
+      "name": "ProjectPhysicsSection.tr",
+      "parent": "ProjectPhysicsSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A read-only property holding the localized translation function for this component's scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection.project",
+      "label": "Property",
+      "name": "ProjectPhysicsSection.project",
+      "parent": "ProjectPhysicsSection",
+      "signature": "protected readonly project = inject(ProjectSettingsService);",
+      "description": "A read-only property that injects an instance of ProjectSettingsService, providing access to the project's settings state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection.limits",
+      "label": "Property",
+      "name": "ProjectPhysicsSection.limits",
+      "parent": "ProjectPhysicsSection",
+      "signature": "protected readonly limits = PHYSICS_LIMITS;",
+      "description": "A read-only property holding the global physics limits configuration imported from PHYSICS_LIMITS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection.axes",
+      "label": "Method",
+      "name": "ProjectPhysicsSection.axes",
+      "parent": "ProjectPhysicsSection",
+      "signature": "protected axes(): string[]",
+      "description": "Determines and returns an array of gravity axes ('X', 'Y', or 'X', 'Y', 'Z') based on whether the current project is configured as 2D or 3D.",
+      "params": {},
+      "returns": "an array of strings representing the visible gravity axes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.is2D"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection.setGravity",
+      "label": "Method",
+      "name": "ProjectPhysicsSection.setGravity",
+      "parent": "ProjectPhysicsSection",
+      "signature": "protected setGravity(axis: number, event: Event): void",
+      "description": "Updates the gravity value for a specified axis by reading the new value from the provided event and ensuring it adheres to the defined gravity limits. It then persists this change to the project settings.",
+      "params": {
+        "axis": "The index of the gravity axis to modify",
+        "event": "The input event containing the new value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal gravity state and calls this.change",
+      "calls": [
+        "NumberInput.read",
+        "this.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection.setSteps",
+      "label": "Method",
+      "name": "ProjectPhysicsSection.setSteps",
+      "parent": "ProjectPhysicsSection",
+      "signature": "protected setSteps(key: 'stepsPerSecond' | 'maxStepsPerFrame', event: Event): void",
+      "description": "Updates a simulation step setting (either 'stepsPerSecond' or 'maxStepsPerFrame') by parsing the new value from the event against the corresponding physics limits, and then persists the update.",
+      "params": {
+        "key": "The key identifying the step setting to change ('stepsPerSecond' or 'maxStepsPerFrame')",
+        "event": "The input event containing the new value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal step setting state and calls this.change",
+      "calls": [
+        "NumberInput.read",
+        "this.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection.physics",
+      "label": "Method",
+      "name": "ProjectPhysicsSection.physics",
+      "parent": "ProjectPhysicsSection",
+      "signature": "protected get physics(): PhysicsSettings",
+      "description": "Retrieves the current physics settings object by accessing the physics sub-object of the project's settings state.",
+      "params": {},
+      "returns": "the current PhysicsSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/physics-section/physics-section.ts#ProjectPhysicsSection.change",
+      "label": "Method",
+      "name": "ProjectPhysicsSection.change",
+      "parent": "ProjectPhysicsSection",
+      "signature": "private change(changes: Partial<PhysicsSettings>): void",
+      "description": "Persists partial updates to the physics settings by merging the provided changes into the current physics state and calling the project service's change method.",
+      "params": {
+        "changes": "A partial object containing the settings to be updated"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the global/shared state via ProjectSettingsService.change",
+      "calls": [
+        "this.project.change"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "source_path": "/editor/animator-controller/controller-window/controller-window.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animator-controller/controller-window/controller-window.ts#AnimatorControllerWindow",
+      "label": "Class",
+      "name": "AnimatorControllerWindow",
+      "parent": "",
+      "signature": "export class AnimatorControllerWindow implements OnInit, AfterViewInit {",
+      "description": "Component that manages the UI for editing an Animator's controller, displaying parameters, the state/transition graph, and selection controls in a unified window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-window/controller-window.ts#AnimatorControllerWindow.animatorId",
+      "label": "Property",
+      "name": "AnimatorControllerWindow.animatorId",
+      "parent": "AnimatorControllerWindow",
+      "signature": "readonly animatorId = input.required<string>()",
+      "description": "Provides the unique identifier (UUID) of the Animator whose controller this component is editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-window/controller-window.ts#AnimatorControllerWindow.open",
+      "label": "Method",
+      "name": "AnimatorControllerWindow.open",
+      "parent": "",
+      "signature": "static open(windows: WindowService, animatorId: string, entityName: string): void",
+      "description": "Opens the controller window for a specific Animator, or brings an existing window for that Animator to the front. It utilizes windows.openOnceWhere to check for existing instances.",
+      "params": {
+        "windows": "The service responsible for managing open windows.",
+        "animatorId": "The UUID of the Animator whose controller is to be opened.",
+        "entityName": "The human-readable name of the Animator entity."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the WindowService to manage window visibility and creation.",
+      "calls": [
+        "WindowService.openOnceWhere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-window/controller-window.ts#AnimatorControllerWindow.ngOnInit",
+      "label": "Method",
+      "name": "AnimatorControllerWindow.ngOnInit",
+      "parent": "AnimatorControllerWindow",
+      "signature": "ngOnInit(): void",
+      "description": "Initializes the component by opening the controller session for the Animator identified by the component's animatorId.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the ControllerSession for the given Animator ID.",
+      "calls": [
+        "ControllerSession.open"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-window/controller-window.ts#AnimatorControllerWindow.ngAfterViewInit",
+      "label": "Method",
+      "name": "AnimatorControllerWindow.ngAfterViewInit",
+      "parent": "AnimatorControllerWindow",
+      "signature": "ngAfterViewInit(): void",
+      "description": "Waits a short period (50ms) after the view is initialized to ensure the ControllerGraph is rendered, then calls its center method to focus the graph view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerGraph.center"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-window/controller-window.ts#AnimatorControllerWindow.addState",
+      "label": "Method",
+      "name": "AnimatorControllerWindow.addState",
+      "parent": "AnimatorControllerWindow",
+      "signature": "protected addState(event: Event): void",
+      "description": "Adds a new state to the controller graph based on a user selection event. It retrieves the selected clip value, determines the view center coordinates, generates the necessary edits, applies them to the session, and updates the selection.",
+      "params": {
+        "event": "The DOM event triggered by the user selection."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the ControllerSession state by applying edits and setting the selection.",
+      "calls": [
+        "ControllerGraph.viewCenter",
+        "ControllerEdits.addState",
+        "ControllerSession.controller",
+        "ControllerSession.apply",
+        "ControllerSession.selection.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animator-controller/controller-window/controller-window.ts#AnimatorControllerWindow.center",
+      "label": "Method",
+      "name": "AnimatorControllerWindow.center",
+      "parent": "AnimatorControllerWindow",
+      "signature": "protected center(): void",
+      "description": "Calls the center method on the associated ControllerGraph instance to focus the graph view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerGraph.center"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

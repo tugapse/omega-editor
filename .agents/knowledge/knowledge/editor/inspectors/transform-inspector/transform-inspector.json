@@ -3,10 +3,10 @@
     "name": "TransformInspector",
     "source_path": "/editor/inspectors/transform-inspector/transform-inspector.ts",
     "doc_path": "/editor/inspectors/transform-inspector/transform-inspector.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as a UI inspector for manipulating the transform properties (Position, Rotation, Scale) of a SceneEntity. It manages user interaction through two primary mechanisms: drag events, which modify transforms based on mouse delta, and direct input field changes, which update vector components. It ensures transform integrity by calling updateMatrices() after any modification and utilizes a ConfirmationService for reset operations."
+    "semantic_summary": "This component serves as an inspector panel for visualizing and modifying the transform properties (Position, Rotation, Scale) of a SceneEntity. It manages user interaction through drag events and direct input field editing. It ensures transform integrity by calling updateMatrices() after any modification and relies on external services for confirmation and animation state checking."
   },
   "graph_edges": [
     {
@@ -16,12 +16,12 @@
     },
     {
       "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
-      "target": "/app/services/confirmation.service.json",
+      "target": "/editor/animation/preview/animation-preview.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/transform-inspector/transform-inspector.ts",
-      "target": "/app/components/icon/icon.json",
+      "target": "/app/services/confirmation.service.json",
       "relation": "imports"
     },
     {

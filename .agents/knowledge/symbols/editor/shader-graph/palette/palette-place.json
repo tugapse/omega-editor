@@ -1,0 +1,40 @@
+{
+  "source_path": "/editor/shader-graph/palette/palette-place.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/palette/palette-place.ts#Place",
+      "label": "Interface",
+      "name": "Place",
+      "parent": "",
+      "signature": "export interface Place { x: number; y: number; }",
+      "description": "Represents the top-left corner coordinates of a box.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/palette/palette-place.ts#placeInside",
+      "label": "Function",
+      "name": "placeInside",
+      "parent": "",
+      "signature": "export function placeInside(at: Place, size: { width: number; height: number }, area: { width: number; height: number }, margin = 6): Place",
+      "description": "Calculates the constrained top-left corner (Place) for a box to ensure it remains entirely within a specified area, respecting margins. It moves the placement left or up if the requested position would exceed the area boundaries, but never past the defined margins on the top or left.",
+      "params": {
+        "at": "The requested placement coordinates (Place) where the box was asked to go.",
+        "size": "An object containing the box's width and height.",
+        "area": "An object defining the total width and height of the container area.",
+        "margin": "The space to keep from every edge, defaulting to 6."
+      },
+      "returns": "A new Place object containing the calculated, constrained x and y coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "placeInside.fit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

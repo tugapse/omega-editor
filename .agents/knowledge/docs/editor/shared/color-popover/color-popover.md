@@ -1,52 +1,54 @@
 # ColorPopover (`src/editor/shared/color-popover/color-popover.ts`)
 
-This component manages the display and interaction of the color picker popover, handling both standard color selection and screen color picking via the EyeDropper API.
+This component manages the display and interaction of the color picker popover, handling both manual hex input and screen color picking via the EyeDropper API.
 
 ## Look here to
-- How to trigger the popover to appear next to a specific field element.
-- Where to modify the logic for handling color changes when the user interacts with the `ColorPickerComponent`.
-- How to implement or change the screen color picking functionality using the EyeDropper.
-- What to do when the popover is dismissed (the `settled` event).
+- How to position the popover relative to a specific field using `Anchor`?
+- Where is the logic to handle color selection from the `ColorPickerComponent`?
+- How to trigger the screen color picking feature using `pickFromScreen()`?
+- What are the events (`picked`, `settled`) emitted when a color is chosen or the picker is released?
+- How is the initial color value (`value`) used to set up the picker state?
 
 ## Not here
-- The implementation details of the color picker itself: see [app/components/color-picker/color-picker.md].
-- The translation keys used for aria-labels: see [i18n/i18n.md].
-- The definition of the anchor element type: see ./popover-position.md.
+- The implementation details of the `ColorPickerComponent` itself ([app/components/color-picker/color-picker.md]).
+- The translation keys used for the popover title (`tr('title.color')` uses [i18n/i18n.md]).
+- The specific positioning logic for popovers ([./popover-position.ts]).
 
 ## How it works
 ### Initialization Flow
-1. `ngOnInit` calls `this.show(this.value())` to initialize the internal color state based on the required `value` input.
+1. `ngOnInit` calls `show(this.value())` to initialize the internal color state based on the required input `value`.
 
 ### Opening the Popover
-1. The `open()` method is called to display the popover.
-2. It calculates the necessary `left` and `top` coordinates using `PopoverPosition.beside` based on the `anchor` input and the host element's position.
-3. It applies these coordinates directly to the host element's style.
+1. Calling `open()` sets the host element's position using `PopoverPosition.beside` based on the provided `anchor` and current viewport dimensions.
+2. `host.showPopover()` is called to display the component.
 
 ### Color Selection Flow (Picker Interaction)
-1. When the `ColorPickerComponent` emits a color via `onPicker(hex: string)`, the component checks if the picker is actively dragging (`isColorAreaDragging` or `isHueSliderDragging`).
-2. If dragging, `this.hex` is updated, `this.moved` is set to true, and `this.picked.emit(hex)` is called.
+1. When the `ColorPickerComponent` emits a color during a drag event (`onPicker`), the internal `hex` signal is updated, `moved` is set to true, and `picked.emit(hex)` is called.
+2. When the document detects a mouse up event (`release()`), if `moved` is true, `settled.emit()` is called, and `moved` is reset to false.
 
-### Color Selection Flow (Screen Picking)
-1. `pickFromScreen()` attempts to instantiate and open the `EyeDropper`.
-2. If successful, the resulting `sRGBHex` is used to call `this.choose()`.
+### Color Selection Flow (Manual Input)
+1. When the host element receives an input event (`setHex`), it attempts to match the input value against the `HEX` regex.
+2. If a match is found, `choose()` is called, which updates the state and emits both `picked` and `settled`.
+3. If no match is found, the input field's value is overwritten with the current internal `hex()` value.
 
-### Finalizing Selection
-1. `choose(hex: string)` updates the internal state (`this.show(hex)`), emits the final color via `this.picked.emit(hex)`, and emits `this.settled.emit()`.
-2. `release()` is called when the document receives a `mouseup` event; if `this.moved` is true, it resets `this.moved` and emits `this.settled.emit()`.
+### Screen Picking Flow
+1. Calling `pickFromScreen()` attempts to instantiate and open the `EyeDropper` API.
+2. If successful, the returned hex string is passed to `choose()`, updating the state and emitting both `picked` and `settled`.
 
 ## Changing it
-### Changing the initial color state
-1. Modify the logic inside `this.show(hex: string)` to change how the input `hex` string is parsed into RGB components for the `shown` signal.
-2. Ensure the `HEX` regex correctly matches the desired input format.
+### Adjusting initial color state
+1. Modify the logic within `ngOnInit` if the initial color should be derived from a different source than `this.value()`.
+2. Ensure the `value` input remains required if the component relies on it for initialization.
 
-### Modifying the drag detection for color updates
-1. Change the condition within `protected onPicker(hex: string)` to alter when `this.picked.emit(hex)` is triggered (e.g., removing the check for `isColorAreaDragging`).
+### Changing how drag events affect selection
+1. Modify the condition in `onPicker` to change when `this.moved` is set to true (currently: `!picker.isColorAreaDragging && !picker.isHueSliderDragging`).
+2. If you change this, ensure `release()` logic still correctly triggers `settled.emit()` based on the new `moved` state.
 
 ## Contracts & pitfalls
-- The popover relies on the host element having `popover: 'manual'` and `role: 'dialog'` set in its host bindings.
-- The `open()` method assumes `PopoverPosition.beside` can successfully calculate coordinates for the viewport.
-- `protected setHex(e: Event)` assumes the input field value can be parsed by the `HEX` regex, otherwise it overwrites the field value with the current internal hex state.
-- The screen picking relies on the global `window` object having an `EyeDropper` constructor available.
+- The component relies on the `Anchor` input to correctly calculate positioning via `PopoverPosition.beside`.
+- `onPicker` only emits a color if the picker is actively dragging a color area or hue slider; otherwise, it ignores the input.
+- The `EyeDropper` API availability is checked via `canPick`, and `pickFromScreen` handles potential failures by catching errors and returning `null`.
+- The `settled` event is only emitted if `moved` is true when `release()` is called, meaning a selection action must have occurred for it to fire.
 
 ## Configuration
 No configuration.

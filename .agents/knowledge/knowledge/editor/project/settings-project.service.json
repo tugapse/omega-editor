@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "SettingsProject",
+    "source_path": "/editor/project/settings-project.service.ts",
+    "doc_path": "/editor/project/settings-project.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages which project's settings are currently displayed, prioritizing a manually selected project ID over the editor's active project. It uses an internal signal to track the 'shown' project, falling back to the EditorStateService's active project if no specific project is explicitly shown. Its primary role is to mediate the displayed project context for settings operations."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/settings-project.service.ts",
+      "target": "/editor/core/editor-state.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

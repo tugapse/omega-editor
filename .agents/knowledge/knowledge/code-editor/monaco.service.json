@@ -6,25 +6,35 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is the central manager for the Monaco Code Editor integration within the application. It handles the complex asynchronous loading of Monaco dependencies, initializes the editor instance with custom themes and TypeScript compiler options, and provides methods for managing editor state, such as model retention, disposal, and retrieving content. It specifically customizes language support for GLSL, registering built-in functions and preprocessor directives for specialized shader editing tasks."
+    "semantic_summary": "This service encapsulates the entire lifecycle management for the Monaco Code Editor instance within the application. It handles asynchronous dependency loading, configuration of TypeScript compiler options, and registering specialized language features, such as GLSL support. It provides core methods for creating, managing, and disposing of editor instances, while also offering utilities to retrieve content and manage diagnostic markers."
   },
   "graph_edges": [
     {
       "source": "/code-editor/monaco.service.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/code-editor/monaco.service.json",
       "relation": "imports"
     },
     {
       "source": "/code-editor/monaco.service.ts",
-      "target": "/app/app-url.ts",
+      "target": "/app/app-url.json",
       "relation": "imports"
+    },
+    {
+      "source": "/code-editor/monaco.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/monaco.service.ts",
+      "target": "/editor/editor.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core",
-      "ngZone"
+      "ngZone",
+      "window"
     ],
     "has_side_effects": true
   }

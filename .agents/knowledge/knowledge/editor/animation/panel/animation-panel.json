@@ -1,0 +1,48 @@
+{
+  "component": {
+    "name": "AnimationPanel",
+    "source_path": "/editor/animation/panel/animation-panel.ts",
+    "doc_path": "/editor/animation/panel/animation-panel.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary UI panel for managing and editing animation clips within the editor environment. It orchestrates the animation session lifecycle, activating and deactivating state tracking upon initialization and destruction. Its core responsibility is handling user input, specifically keyboard events, to trigger actions like play/stop, undo/redo, and frame navigation via the injected AnimationSession service."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/animation/panel/animation-panel.ts",
+      "target": "/editor/animation/panel/animation-panel.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/animation/panel/animation-panel.ts",
+      "target": "/editor/animation/panel/animation-session.service.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/animation/panel/animation-panel.ts",
+      "target": "/editor/animation/panel/animation-timeline/animation-timeline.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/animation/panel/animation-panel.ts",
+      "target": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/animation/panel/animation-panel.ts",
+      "target": "/editor/animation/panel/pose-bar/pose-bar.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/animation/panel/animation-panel.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

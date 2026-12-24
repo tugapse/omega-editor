@@ -1,0 +1,40 @@
+{
+  "source_path": "/runtime/game-quality.ts",
+  "symbols": [
+    {
+      "id": "/src/runtime/game-quality.ts#GameQuality",
+      "label": "Class",
+      "name": "GameQuality",
+      "parent": "",
+      "signature": "export class GameQuality {",
+      "description": "Manages and applies the visual quality profiles for a running game instance, determining the appropriate rendering settings based on the provided context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/game-quality.ts#GameQuality.start",
+      "label": "Method",
+      "name": "GameQuality.start",
+      "parent": "GameQuality",
+      "signature": "static start(set: QualityProfileSet | null, gl: WebGL2RenderingContext): void",
+      "description": "Initializes the game's visual quality settings by loading project profiles and then applying the suggested profile based on the provided WebGL context. If the provided set is null, no project-specific profiles are loaded, relying on engine defaults.",
+      "params": {
+        "set": "The project's profiles; null if none are provided.",
+        "gl": "The WebGL2RenderingContext used for drawing."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global state managed by QualityProfiles by loading and using profiles.",
+      "calls": [
+        "QualityProfiles.load",
+        "QualityProfiles.suggested",
+        "QualityProfiles.use"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

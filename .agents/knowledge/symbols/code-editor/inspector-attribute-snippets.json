@@ -1,0 +1,82 @@
+{
+  "source_path": "/code-editor/inspector-attribute-snippets.ts",
+  "symbols": [
+    {
+      "id": "/src/code-editor/inspector-attribute-snippets.ts#InspectorAttributeSnippet",
+      "label": "Interface",
+      "name": "InspectorAttributeSnippet",
+      "parent": "",
+      "signature": "export interface InspectorAttributeSnippet {",
+      "description": "Defines the structure for an inspector attribute snippet, holding its name, the Monaco snippet text to insert, and a catalog key for documentation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/inspector-attribute-snippets.ts#INSPECTOR_ATTRIBUTE_SNIPPETS",
+      "label": "Constant",
+      "name": "INSPECTOR_ATTRIBUTE_SNIPPETS",
+      "parent": "",
+      "signature": "export const INSPECTOR_ATTRIBUTE_SNIPPETS: readonly InspectorAttributeSnippet[] = [",
+      "description": "A readonly array containing predefined inspector attribute snippets, each mapping an attribute name to its insertion text and info key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/inspector-attribute-snippets.ts#ImportEdit",
+      "label": "Interface",
+      "name": "ImportEdit",
+      "parent": "",
+      "signature": "export interface ImportEdit {",
+      "description": "Defines the structure for an edit operation used to manage imports in the source code.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/inspector-attribute-snippets.ts#engineImportEdit",
+      "label": "Function",
+      "name": "engineImportEdit",
+      "parent": "",
+      "signature": "export function engineImportEdit(source: string, name: string): ImportEdit | null",
+      "description": "Determines the necessary import edit for a given attribute name. It checks existing named imports from 'omega-game-engine'; if found and the name is missing, it returns an edit to modify the existing import line. Otherwise, it returns an edit to insert a new import after the last existing import statement.",
+      "params": {
+        "source": "The source code string.",
+        "name": "The name of the attribute to check for import."
+      },
+      "returns": "An ImportEdit object describing the required change, or null if the name is already imported.",
+      "raises": [],
+      "side_effects": "reads the structure of the source code string to determine import locations.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/inspector-attribute-snippets.ts#registerInspectorAttributeSnippets",
+      "label": "Function",
+      "name": "registerInspectorAttributeSnippets",
+      "parent": "",
+      "signature": "export function registerInspectorAttributeSnippets(monaco: any): void",
+      "description": "Registers a completion item provider for the 'typescript' language in the Monaco editor instance. This provider triggers when '@' is typed, filters available snippets based on the typed prefix, and uses engineImportEdit to attach necessary text edits for automatic import insertion.",
+      "params": {
+        "monaco": "The Monaco editor instance."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Registers a completion item provider with the provided Monaco instance, potentially modifying the editor's behavior.",
+      "calls": [
+        "engineImportEdit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

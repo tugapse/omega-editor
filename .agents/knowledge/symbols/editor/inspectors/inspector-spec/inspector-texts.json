@@ -1,0 +1,200 @@
+{
+  "source_path": "/editor/inspectors/inspector-spec/inspector-texts.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#TextLookup",
+      "label": "Type",
+      "name": "TextLookup",
+      "parent": "",
+      "signature": "export type TextLookup = (key: string) => string | undefined;",
+      "description": "Defines a function signature for looking up text based on a given key, returning the text or undefined if not found.",
+      "params": {
+        "key": "The key string to look up"
+      },
+      "returns": "The found text string, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#catalog",
+      "label": "Variable",
+      "name": "catalog",
+      "parent": "",
+      "signature": "const catalog: TextLookup = (key) => (hasText(key) ? translate(key) : undefined);",
+      "description": "Provides a default text lookup function that checks if a key exists using hasText and, if so, translates it using translate.",
+      "params": {
+        "key": "The key string to look up"
+      },
+      "returns": "The translated text or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "hasText",
+        "translate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts",
+      "label": "Class",
+      "name": "InspectorTexts",
+      "parent": "",
+      "signature": "export class InspectorTexts {",
+      "description": "Manages localized or default strings for inspector fields by looking up keys within a specified namespace. It prioritizes catalog lookups over field attributes, falling back to field names if necessary.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts.constructor",
+      "label": "Constructor",
+      "name": "InspectorTexts.constructor",
+      "parent": "InspectorTexts",
+      "signature": "constructor(namespace: string | undefined, private readonly lookup: TextLookup = catalog)",
+      "description": "Initializes the InspectorTexts instance, setting an internal prefix based on the provided namespace. It accepts an optional custom lookup function to override the default catalog.",
+      "params": {
+        "namespace": "Optional namespace string to prefix lookups with",
+        "lookup": "A custom TextLookup function to use instead of the default catalog"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts.label",
+      "label": "Method",
+      "name": "InspectorTexts.label",
+      "parent": "InspectorTexts",
+      "signature": "label(name: string, field: FieldSpec | undefined): string",
+      "description": "Retrieves the localized label for a given field name. It first attempts to find a translation using the key 'label.<snake_case_name>'; if not found, it falls back to the field's native label; finally, it defaults to the field's title case name.",
+      "params": {
+        "name": "The name of the field",
+        "field": "The FieldSpec object associated with the field"
+      },
+      "returns": "The determined label string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorTexts.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts.tooltip",
+      "label": "Method",
+      "name": "InspectorTexts.tooltip",
+      "parent": "InspectorTexts",
+      "signature": "tooltip(name: string, field: FieldSpec | undefined): string",
+      "description": "Retrieves the localized tooltip for a field name. It searches for the key 'title.<snake_case_name>'; if found, it is returned; otherwise, it checks the field's tooltip property, defaulting to an empty string if neither is present.",
+      "params": {
+        "name": "The name of the field",
+        "field": "The FieldSpec object associated with the field"
+      },
+      "returns": "The determined tooltip string, or an empty string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorTexts.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts.description",
+      "label": "Method",
+      "name": "InspectorTexts.description",
+      "parent": "InspectorTexts",
+      "signature": "description(name: string, field: FieldSpec | undefined): string",
+      "description": "Retrieves the localized description for a field name. It looks up the key 'info.<snake_case_name>'; if found, it is returned; otherwise, it falls back to the field's description property, defaulting to an empty string.",
+      "params": {
+        "name": "The name of the field",
+        "field": "The FieldSpec object associated with the field"
+      },
+      "returns": "The determined description string, or an empty string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorTexts.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts.header",
+      "label": "Method",
+      "name": "InspectorTexts.header",
+      "parent": "InspectorTexts",
+      "signature": "header(header: string): string",
+      "description": "Retrieves a localized header text. It attempts to find a translation using the key 'title.header_<snake_case_header>'; if no translation is found, it returns the original header string provided.",
+      "params": {
+        "header": "The header string to look up"
+      },
+      "returns": "The determined header string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorTexts.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts.option",
+      "label": "Method",
+      "name": "InspectorTexts.option",
+      "parent": "InspectorTexts",
+      "signature": "option(name: string): string",
+      "description": "Retrieves the localized option name for an enum. It searches for the key 'option.<snake_case_name>'; if found, it is returned; otherwise, it returns the original name.",
+      "params": {
+        "name": "The name of the enum option"
+      },
+      "returns": "The determined option name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorTexts.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts.classDescription",
+      "label": "Method",
+      "name": "InspectorTexts.classDescription",
+      "parent": "InspectorTexts",
+      "signature": "classDescription(text: string | undefined): string",
+      "description": "Retrieves the class description. It first checks for a global 'info.description' translation; if that is missing, it falls back to the provided text, and finally defaults to an empty string.",
+      "params": {
+        "text": "The text provided as a fallback"
+      },
+      "returns": "The determined class description string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorTexts.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/inspector-texts.ts#InspectorTexts._find",
+      "label": "Method",
+      "name": "InspectorTexts._find",
+      "parent": "InspectorTexts",
+      "signature": "private find(key: string): string | undefined",
+      "description": "Performs the actual text lookup using the configured prefix. It prepends the instance's prefix to the provided key and passes the combined key to the internal lookup function.",
+      "params": {
+        "key": "The specific key to look up"
+      },
+      "returns": "The found text string, or undefined",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InspectorTexts.lookup"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

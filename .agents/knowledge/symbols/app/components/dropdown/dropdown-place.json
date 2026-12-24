@@ -1,0 +1,38 @@
+{
+  "source_path": "/app/components/dropdown/dropdown-place.ts",
+  "symbols": [
+    {
+      "id": "app/components/dropdown/dropdown-place.ts#ScreenBox",
+      "label": "Interface",
+      "name": "ScreenBox",
+      "parent": "",
+      "signature": "export interface ScreenBox { left: number; top: number; right: number; bottom: number; height: number; }",
+      "description": "Defines a rectangular area on the screen by its coordinates. It contains properties for the left, top, right, bottom, and height of the box.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/components/dropdown/dropdown-place.ts#listShift",
+      "label": "Function",
+      "name": "listShift",
+      "parent": "",
+      "signature": "export function listShift(list: ScreenBox, button: ScreenBox, window: { width: number; height: number }, margin = 4): { x: number; y: number }",
+      "description": "Calculates the optimal positional offset for a dropdown list relative to its triggering button within a constrained window. It first attempts to place the list below the button; if this overflows the window height, it attempts to place it above the button, falling back to a constrained position if necessary. The horizontal position is constrained by the window margins.",
+      "params": {
+        "list": "The current bounding box of the list element.",
+        "button": "The bounding box of the button that triggers the list.",
+        "window": "An object defining the total width and height of the display window.",
+        "margin": "The minimum space to keep from the edges of the window (default 4)."
+      },
+      "returns": "An object containing the calculated relative offsets { x: number, y: number } from the list's original drawing position.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

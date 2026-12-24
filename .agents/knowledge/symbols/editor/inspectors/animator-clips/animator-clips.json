@@ -1,0 +1,316 @@
+{
+  "source_path": "/editor/inspectors/animator-clips/animator-clips.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#ClipRow",
+      "label": "Type",
+      "name": "ClipRow",
+      "parent": "",
+      "signature": "interface ClipRow { uri: string; name: string; own: string; source: string; }",
+      "description": "Represents a single animation clip entry in the list, containing its source URI, user-defined name, engine-read name, and source string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#ModelFile",
+      "label": "Type",
+      "name": "ModelFile",
+      "parent": "",
+      "signature": "interface ModelFile { uri: string; name: string; }",
+      "description": "A structure representing a model file within the project, holding its URI and file name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips",
+      "label": "Class",
+      "name": "AnimatorClips",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-animator-clips', template: './animator-clips.html', styleUrls: ['../settings/settings.scss', './animator-clips.scss'], changeDetection: ChangeDetectionStrategy.Eager }) export class AnimatorClips { ... }",
+      "description": "Component that manages the display, selection, and manipulation of animation clips for a specific Animator instance. It loads models and updates the clip list based on the animator's state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the Animator instance's clipUris and clipNames arrays; emits scene updates via EditorService.",
+      "calls": [
+        "AssetService.listAssets",
+        "Resources.for(this.editor.gl).getModel",
+        "AnimatorClipList.add",
+        "AnimatorPreview.play",
+        "this.editor.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.behaviour",
+      "label": "Property",
+      "name": "AnimatorClips.behaviour",
+      "parent": "AnimatorClips",
+      "signature": "set behaviour(animator: Animator)",
+      "description": "Sets the Animator instance that this component manages. Upon setting, it resets messages, triggers a refresh, and loads available models.",
+      "params": {
+        "animator": "The Animator instance to manage"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers this.refresh() and this.loadModels()",
+      "calls": [
+        "this.refresh",
+        "this.loadModels"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.playing",
+      "label": "Property",
+      "name": "AnimatorClips.playing",
+      "parent": "AnimatorClips",
+      "signature": "protected playing = signal('')",
+      "description": "Holds the name of the clip that is currently playing in the scene view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.preview",
+      "label": "Method",
+      "name": "AnimatorClips.preview",
+      "parent": "AnimatorClips",
+      "signature": "preview(index: number): void",
+      "description": "Plays a specified animation clip in the scene view for previewing. If the clip originates from a file, it opens the file in the animation panel instead.",
+      "params": {
+        "index": "The index of the clip in the list to preview"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Emits scene updates via EditorService.",
+      "calls": [
+        "AnimatorClipList.isFile",
+        "this.animation.openFile",
+        "AnimatorPreview.play",
+        "this.editor.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.rename",
+      "label": "Method",
+      "name": "AnimatorClips.rename",
+      "parent": "AnimatorClips",
+      "signature": "rename(index: number, event: Event): void",
+      "description": "Renames a clip by taking the input value and ensuring the new name is unique among all other clips. It updates the animator's clip names and applies the change.",
+      "params": {
+        "index": "The index of the clip to rename",
+        "event": "The DOM event associated with the input field"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the Animator instance's clipNames array and potentially its defaultClip.",
+      "calls": [
+        "ClipNames.unique",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.remove",
+      "label": "Method",
+      "name": "AnimatorClips.remove",
+      "parent": "AnimatorClips",
+      "signature": "remove(index: number): void",
+      "description": "Removes a clip from the animator's list by index. If the removed clip was the default clip, the default clip is cleared.",
+      "params": {
+        "index": "The index of the clip to remove"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the Animator instance's clipUris and clipNames arrays.",
+      "calls": [
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.addFile",
+      "label": "Method",
+      "name": "AnimatorClips.addFile",
+      "parent": "AnimatorClips",
+      "signature": "async addFile(file: ModelFile, event?: MouseEvent): Promise<void>",
+      "description": "Adds clips from a given model file to the animator. If the file is an animation file, it adds a single clip directly; otherwise, it loads the model and adds all its clips, ensuring names are unique.",
+      "params": {
+        "file": "The model or animation file containing clips",
+        "event": "Optional mouse event"
+      },
+      "returns": "A promise that resolves when the operation is complete",
+      "raises": [],
+      "side_effects": "Mutates the Animator instance's clipUris and clipNames arrays; updates internal name maps.",
+      "calls": [
+        "ANIMATION.test",
+        "AnimatorClipList.add",
+        "Resources.for(this.editor.gl).getModel",
+        "ClipNames.forFile",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.toggle",
+      "label": "Method",
+      "name": "AnimatorClips.toggle",
+      "parent": "AnimatorClips",
+      "signature": "toggle(event: MouseEvent): void",
+      "description": "Toggles the visibility state of the clip list panel.",
+      "params": {
+        "event": "The mouse event triggering the toggle"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.close",
+      "label": "Method",
+      "name": "AnimatorClips.close",
+      "parent": "AnimatorClips",
+      "signature": "@HostListener('document:click') close(): void",
+      "description": "Closes the clip list panel when a click event occurs anywhere on the document.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.onDragOver",
+      "label": "Method",
+      "name": "AnimatorClips.onDragOver",
+      "parent": "AnimatorClips",
+      "signature": "onDragOver(event: DragEvent): void",
+      "description": "Handles the drag over event on the component area, preventing default behavior and setting the drag over state to true if the dragged asset type matches.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.onDragLeave",
+      "label": "Method",
+      "name": "AnimatorClips.onDragLeave",
+      "parent": "AnimatorClips",
+      "signature": "onDragLeave(): void",
+      "description": "Handles the drag leave event, resetting the drag over state to false.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.onDrop",
+      "label": "Method",
+      "name": "AnimatorClips.onDrop",
+      "parent": "AnimatorClips",
+      "signature": "onDrop(event: DragEvent): void",
+      "description": "Handles the drop event, parsing the dropped asset. It validates if the asset is an importable model or animation file before calling addFile to process it.",
+      "params": {
+        "event": "The drag event containing the asset data"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.addFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.apply",
+      "label": "Method",
+      "name": "AnimatorClips.apply",
+      "parent": "AnimatorClips",
+      "signature": "private async apply(): Promise<void>",
+      "description": "Applies changes made to the animator's clips by refreshing the UI state, reloading the engine clips, and notifying the scene update system.",
+      "params": {},
+      "returns": "A promise that resolves when updates are complete",
+      "raises": [],
+      "side_effects": "Mutates the Animator instance's state; emits scene updates via EditorService.",
+      "calls": [
+        "this.refresh",
+        "this.animator.reloadClips",
+        "AnimatorPreview.keepPlaying",
+        "this.editor.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.refresh",
+      "label": "Method",
+      "name": "AnimatorClips.refresh",
+      "parent": "AnimatorClips",
+      "signature": "private refresh(): void",
+      "description": "Refreshes the clip list display by iterating over the animator's clip URIs. It attempts to fetch model details to populate the clip's 'own' name field, updating the signal if successful.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Updates the internal rows signal; updates the playing clip signal.",
+      "calls": [
+        "this.source",
+        "Resources.for(this.editor.gl).getModel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.source",
+      "label": "Method",
+      "name": "AnimatorClips.source",
+      "parent": "AnimatorClips",
+      "signature": "private source(uri: string): string",
+      "description": "Determines the display source string for a clip URI. If the URI is known in the internal name map, it constructs a string showing the model name and clip index; otherwise, it returns the URI itself.",
+      "params": {
+        "uri": "The clip URI"
+      },
+      "returns": "The formatted source string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/animator-clips/animator-clips.ts#AnimatorClips.loadModels",
+      "label": "Method",
+      "name": "AnimatorClips.loadModels",
+      "parent": "AnimatorClips",
+      "signature": "private loadModels(): void",
+      "description": "Loads all potential model and animation files in the current project. It retrieves the project ID, calls AssetService to list assets, filters them by file extension, and populates the internal name map and model list.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal names map and models signal; triggers a refresh.",
+      "calls": [
+        "this.editorState.activeProject",
+        "this.assets.listAssets",
+        "this.refresh"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

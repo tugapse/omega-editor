@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/inspectors/material-settings/material-settings.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/material-settings/material-settings.ts#MaterialSettings",
+      "label": "Class",
+      "name": "MaterialSettings",
+      "parent": "",
+      "signature": "export class MaterialSettings {",
+      "description": "Component that manages and displays configurable settings for a specific engine material instance within the editor interface. It handles texture binding and scene updates based on material type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-settings/material-settings.ts#MaterialSettings.material",
+      "label": "Property",
+      "name": "MaterialSettings.material",
+      "parent": "MaterialSettings",
+      "signature": "@Input({ required: true }) set material(material: ColorMaterial)",
+      "description": "Sets the material instance for the component. When set, it initializes the target settings and filters the relevant material textures based on whether the material is LitMaterial or UnlitMaterial.",
+      "params": {
+        "material": "The ColorMaterial instance to manage"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal state (_material, target, textures) and filters MATERIAL_TEXTURES.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-settings/material-settings.ts#MaterialSettings.shows",
+      "label": "Method",
+      "name": "MaterialSettings.shows",
+      "parent": "MaterialSettings",
+      "signature": "static shows(shader: Shader): boolean",
+      "description": "Determines if a material setting inspector should be visible for a given shader. It checks if the shader's constructor matches the material's constructor type (e.g., LitShader with LitMaterial).",
+      "params": {
+        "shader": "The Shader instance to check visibility for"
+      },
+      "returns": "true if the shader and its material match expected types, otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-settings/material-settings.ts#MaterialSettings.textureOf",
+      "label": "Method",
+      "name": "MaterialSettings.textureOf",
+      "parent": "MaterialSettings",
+      "signature": "protected textureOf(field: TextureField): Texture | null",
+      "description": "Retrieves the corresponding Texture object for a given TextureField by querying the MaterialTextures registry using the internal material instance and the field's key.",
+      "params": {
+        "field": "The TextureField whose texture is being sought"
+      },
+      "returns": "the Texture object, or null if no match is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MaterialTextures.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/material-settings/material-settings.ts#MaterialSettings.setTexture",
+      "label": "Method",
+      "name": "MaterialSettings.setTexture",
+      "parent": "MaterialSettings",
+      "signature": "protected async setTexture(field: TextureField, choice: TextureChoice | null): Promise<void>",
+      "description": "Attempts to load a texture choice for a specific material field. It calls MaterialTextures.set against the editor's GL context and the bound material. Upon success, it emits a scene update event on the editor service; otherwise, it logs an error.",
+      "params": {
+        "field": "The TextureField to modify",
+        "choice": "The TextureChoice selected, which may be null"
+      },
+      "returns": "a Promise that resolves when the operation is complete",
+      "raises": [],
+      "side_effects": "Mutates the material state via MaterialTextures.set; emits an event on EditorService; logs errors to console.",
+      "calls": [
+        "MaterialTextures.set",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

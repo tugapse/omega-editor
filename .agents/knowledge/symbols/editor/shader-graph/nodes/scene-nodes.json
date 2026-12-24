@@ -1,0 +1,290 @@
+{
+  "source_path": "/editor/shader-graph/nodes/scene-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#NORMAL_IN",
+      "label": "Variable",
+      "name": "NORMAL_IN",
+      "parent": "",
+      "signature": "const NORMAL_IN: PortDef = { id: 'normal', labelKey: 'port.normal', type: 'vec3', implicit: 'i.normal' };",
+      "description": "Defines a port structure representing the surface normal vector, which is implicitly available as 'i.normal' in the evaluation context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#OBJECT_RANDOM",
+      "label": "Variable",
+      "name": "OBJECT_RANDOM",
+      "parent": "",
+      "signature": "const OBJECT_RANDOM = 'fract(sin(dot(graphObjectPosition(), vec3(12.9898, 78.233, 37.719))) * 43758.5453)';",
+      "description": "A constant string expression used to generate a pseudo-random value based on the object's position, ensuring the value is consistent for a stationary object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#CAMERA",
+      "label": "Variable",
+      "name": "CAMERA",
+      "parent": "",
+      "signature": "const CAMERA: NodeDef = { type: 'scene.camera', category: 'scene', labelKey: 'node.scene_camera', inputs: [], outputs: [ { id: 'position', labelKey: 'port.position', type: 'vec3' }, { id: 'distance', labelKey: 'port.distance', type: 'float' }, { id: 'forward', labelKey: 'port.forward', type: 'vec3' } ], emit: () => ({ position: 'u_cameraPosition', distance: 'length(u_cameraPosition - i.position)', forward: 'graphCameraForward()' }), };",
+      "description": "Defines a scene node that provides data related to the camera, including its position, distance from the pixel, and forward direction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphCameraForward()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#OBJECT",
+      "label": "Variable",
+      "name": "OBJECT",
+      "parent": "",
+      "signature": "const OBJECT: NodeDef = { type: 'scene.object', category: 'scene', labelKey: 'node.scene_object', inputs: [], outputs: [ { id: 'position', labelKey: 'port.position', type: 'vec3' }, { id: 'scale', labelKey: 'port.scale', type: 'vec3' }, { id: 'random', labelKey: 'port.random', type: 'float' } ], emit: () => ({ position: 'graphObjectPosition()', scale: 'graphObjectScale()', random: OBJECT_RANDOM }), };",
+      "description": "Defines a scene node that retrieves the position, scale, and a deterministic random value associated with the object in the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphObjectPosition()",
+        "graphObjectScale()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#SCREEN",
+      "label": "Variable",
+      "name": "SCREEN",
+      "parent": "",
+      "signature": "const SCREEN: NodeDef = { type: 'scene.screen', category: 'scene', labelKey: 'node.scene_screen', inputs: [], outputs: [ { id: 'uv', labelKey: 'port.uv', type: 'vec2' }, { id: 'aspect', labelKey: 'port.aspect', type: 'float' } ], emit: () => ({ uv: 'graphScreenUv(i.position)', aspect: 'graphScreenAspect()' }), };",
+      "description": "Defines a scene node that outputs the screen UV coordinates and the aspect ratio relevant to the current pixel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphScreenUv(i.position)",
+        "graphScreenAspect()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#MAIN_LIGHT",
+      "label": "Variable",
+      "name": "MAIN_LIGHT",
+      "parent": "",
+      "signature": "const MAIN_LIGHT: NodeDef = { type: 'scene.main_light', category: 'scene', labelKey: 'node.scene_main_light', inputs: [NORMAL_IN], outputs: [ { id: 'direction', labelKey: 'port.direction', type: 'vec3' }, { id: 'color', labelKey: 'port.color', type: 'vec3' }, { id: 'facing', labelKey: 'port.facing', type: 'float' } ], emit: (ctx) => ({ direction: 'graphMainLightDirection()', color: 'graphMainLightColor()', facing: `max(dot(normalize(${ctx.input('normal')}), graphMainLightDirection()), 0.0)` }), };",
+      "description": "Defines a scene node that calculates the main light's direction, color, and the facing factor based on the input normal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphMainLightDirection()",
+        "graphMainLightColor()",
+        "ctx.input('normal')"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#AMBIENT_LIGHT",
+      "label": "Variable",
+      "name": "AMBIENT_LIGHT",
+      "parent": "",
+      "signature": "const AMBIENT_LIGHT: NodeDef = { type: 'scene.ambient_light', category: 'scene', labelKey: 'node.scene_ambient_light', inputs: [NORMAL_IN], outputs: [ { id: 'color', labelKey: 'port.color', type: 'vec3' } ], emit: (ctx) => ({ color: `graphAmbientLight(${ctx.input('normal')})` }), };",
+      "description": "Defines a scene node that computes the ambient light color using the surface normal provided as input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphAmbientLight(ctx.input('normal'))"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#SCENE_UV",
+      "label": "Variable",
+      "name": "SCENE_UV",
+      "parent": "",
+      "signature": "const SCENE_UV: PortDef = { id: 'uv', labelKey: 'port.uv', type: 'vec2', implicit: 'graphSceneUv()' };",
+      "description": "Defines a port structure that implicitly provides the scene UV coordinates via the 'graphSceneUv()' function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#thicknessAt",
+      "label": "Function",
+      "name": "thicknessAt",
+      "parent": "",
+      "signature": "const thicknessAt = (uv: string) => `max(graphSceneDistance(${uv}) - graphPixelDistance(i.position), 0.0)`;",
+      "description": "Calculates the thickness of the scene at a given UV coordinate by subtracting the pixel distance from the scene distance, ensuring the result is never negative.",
+      "params": {
+        "uv": "The UV coordinate string to evaluate the thickness at"
+      },
+      "returns": "A GLSL string representing the calculated thickness",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphSceneDistance(uv)",
+        "graphPixelDistance(i.position)"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#SCENE_COLOR",
+      "label": "Variable",
+      "name": "SCENE_COLOR",
+      "parent": "",
+      "signature": "const SCENE_COLOR: NodeDef = { type: 'scene.scene_color', category: 'scene', labelKey: 'node.scene_scene_color', readsScene: true, inputs: [SCENE_UV], outputs: [ { id: 'color', labelKey: 'port.color', type: 'vec3' } ], emit: (ctx) => ({ color: `graphSceneColor(${ctx.input('uv')})` }), };",
+      "description": "Defines a scene node that reads the color value from the scene at a specified UV coordinate.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphSceneColor(ctx.input('uv'))"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#SCENE_DEPTH",
+      "label": "Variable",
+      "name": "SCENE_DEPTH",
+      "parent": "",
+      "signature": "const SCENE_DEPTH: NodeDef = { type: 'scene.scene_depth', category: 'scene', labelKey: 'node.scene_scene_depth', readsScene: true, inputs: [SCENE_UV], outputs: [ { id: 'distance', labelKey: 'port.distance', type: 'float' }, { id: 'thickness', labelKey: 'port.thickness', type: 'float' } ], emit: (ctx) => ({ distance: `graphSceneDistance(${ctx.input('uv')})`, thickness: thicknessAt(ctx.input('uv')) }), };",
+      "description": "Defines a scene node that reads both the scene distance and the thickness at a given UV coordinate.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphSceneDistance(ctx.input('uv'))",
+        "thicknessAt(ctx.input('uv'))"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#DEPTH_FADE",
+      "label": "Variable",
+      "name": "DEPTH_FADE",
+      "parent": "",
+      "signature": "const DEPTH_FADE: NodeDef = { type: 'scene.depth_fade', category: 'scene', labelKey: 'node.scene_depth_fade', readsScene: true, inputs: [ { id: 'distance', labelKey: 'port.distance', type: 'float', default: [1] } ], outputs: [ { id: 'fade', labelKey: 'port.fade', type: 'float' } ], emit: (ctx) => ({ fade: `clamp(${thicknessAt('graphSceneUv()')} / max(${ctx.input('distance')}, 0.0001), 0.0, 1.0)` }), };",
+      "description": "Defines a scene node that calculates a fade factor by comparing the scene thickness against a provided distance input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "thicknessAt('graphSceneUv()')",
+        "ctx.input('distance')"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#FRONT_FACE",
+      "label": "Variable",
+      "name": "FRONT_FACE",
+      "parent": "",
+      "signature": "const FRONT_FACE: NodeDef = { type: 'scene.front_face', category: 'scene', labelKey: 'node.scene_front_face', inputs: [], outputs: [ { id: 'front', labelKey: 'port.front', type: 'float' } ], emit: () => ({ front: '(gl_FrontFacing ? 1.0 : 0.0)' }), };",
+      "description": "Defines a scene node that checks if the current pixel is facing the front side of the geometry, returning 1.0 for front faces and 0.0 otherwise.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#REFLECTED_DIR",
+      "label": "Variable",
+      "name": "REFLECTED_DIR",
+      "parent": "",
+      "signature": "const REFLECTED_DIR: PortDef = { id: 'direction', labelKey: 'port.direction', type: 'vec3', implicit: 'reflect(-i.viewDir, i.normal)' };",
+      "description": "Defines a port structure that implicitly calculates the reflected direction vector using the view direction and the surface normal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#SCENE_REFLECTION",
+      "label": "Variable",
+      "name": "SCENE_REFLECTION",
+      "parent": "",
+      "signature": "const SCENE_REFLECTION: NodeDef = { type: 'scene.scene_reflection', category: 'scene', labelKey: 'node.scene_scene_reflection', readsScene: true, inputs: [REFLECTED_DIR], outputs: [ { id: 'color', labelKey: 'port.color', type: 'vec3' }, { id: 'found', labelKey: 'port.found', type: 'float' } ], emit: (ctx) => { const r = ctx.temp('vec4', `graphSceneReflection(i.position, normalize(${ctx.input('direction')}))`); return { color: `${r}.rgb`, found: `${r}.a` }; }, };",
+      "description": "Defines a scene node that performs a scene reflection lookup using the reflected direction, returning the reflected color and a flag indicating if a hit was found.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.temp('vec4', 'graphSceneReflection(i.position, normalize(ctx.input(\"direction\")))')"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#ENVIRONMENT",
+      "label": "Variable",
+      "name": "ENVIRONMENT",
+      "parent": "",
+      "signature": "const ENVIRONMENT: NodeDef = { type: 'scene.environment', category: 'scene', labelKey: 'node.scene_environment', litOnly: true, inputs: [REFLECTED_DIR, { id: 'blur', labelKey: 'port.blur', type: 'float', default: [0] }], outputs: [ { id: 'color', labelKey: 'port.color', type: 'vec3' } ], emit: (ctx) => ({ color: `graphEnvironment(i.position, normalize(${ctx.input('direction')}), ${ctx.input('blur')})` }), };",
+      "description": "Defines a scene node that samples the environment map, requiring a reflected direction and an optional blur factor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphEnvironment(i.position, normalize(ctx.input('direction')), ctx.input('blur'))"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#FOG",
+      "label": "Variable",
+      "name": "FOG",
+      "parent": "",
+      "signature": "const FOG: NodeDef = { type: 'scene.fog', category: 'scene', labelKey: 'node.scene_fog', litOnly: true, inputs: [ { id: 'color', labelKey: 'port.color', type: 'vec3', default: [1, 1, 1] } ], outputs: [ { id: 'color', labelKey: 'port.color', type: 'vec3' } ], emit: (ctx) => ({ color: `graphFog(${ctx.input('color')}, i.position)` }), };",
+      "description": "Defines a scene node that applies fog to the rendered color, using a specified color and the pixel's position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphFog(ctx.input('color'), i.position)"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/scene-nodes.ts#SCENE_NODES",
+      "label": "Variable",
+      "name": "SCENE_NODES",
+      "parent": "",
+      "signature": "export const SCENE_NODES: readonly NodeDef[] = [ CAMERA, OBJECT, SCREEN, MAIN_LIGHT, AMBIENT_LIGHT, SCENE_COLOR, SCENE_DEPTH, DEPTH_FADE, FRONT_FACE, SCENE_REFLECTION, ENVIRONMENT, FOG, ];",
+      "description": "Exports an array containing all defined scene-reading node definitions, making them available for use throughout the shader graph system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -7,14 +7,12 @@
       "name": "ProjectsPage",
       "parent": "",
       "signature": "export class ProjectsPage {",
-      "description": "Component that serves as the central hub for viewing, managing, and interacting with a collection of projects, handling display logic, sorting, and context menus.",
+      "description": "Component that serves as the central hub for viewing, managing, and interacting with a list of projects, handling features like sorting, searching, and context menu actions.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "HomeService.loadTemplates"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -23,7 +21,7 @@
       "name": "tr",
       "parent": "ProjectsPage",
       "signature": "protected readonly tr = tr;",
-      "description": "Translation instance used for localizing strings within this component.",
+      "description": "Translation instance used for localized strings within this component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -37,7 +35,7 @@
       "name": "home",
       "parent": "ProjectsPage",
       "signature": "readonly home = inject(HomeService);",
-      "description": "Injected service responsible for handling home-related operations such as loading templates, updating projects, and managing dialogs.",
+      "description": "Injected service responsible for handling home-related operations such as loading templates, opening projects, and managing dialogs.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -51,7 +49,7 @@
       "name": "menu",
       "parent": "ProjectsPage",
       "signature": "readonly menu = signal<{ project: ProjectResponse; x: number; y: number } | null>(null);",
-      "description": "Signal that holds the currently active menu state, including the associated project and its screen coordinates.",
+      "description": "Signal that holds the state of the currently active context menu, including the associated project and screen coordinates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -79,7 +77,7 @@
       "name": "renameText",
       "parent": "ProjectsPage",
       "signature": "readonly renameText = signal('');",
-      "description": "Signal that stores the text input currently being used for renaming a project.",
+      "description": "Signal that stores the text currently being entered for renaming a project.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -92,10 +90,10 @@
       "label": "Property",
       "name": "renameError",
       "parent": "ProjectsPage",
-      "signature": "readonly renameError = computed(() => { const id = this.renaming(); return id ? ProjectNames.projectError(this.renameText(), this.home.projects(), id) : null; });",
-      "description": "Computed signal that determines if there is a renaming error by checking the current rename text against validation rules for the active project.",
+      "signature": "readonly renameError = computed(() => {",
+      "description": "Computed signal that determines if there is a renaming error by calling ProjectNames.projectError with the current rename text and project ID.",
       "params": {},
-      "returns": "null or an error object",
+      "returns": "The error object from ProjectNames.projectError, or null if no renaming is active.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -109,13 +107,15 @@
       "label": "Property",
       "name": "sorts",
       "parent": "ProjectsPage",
-      "signature": "readonly sorts: { id: ProjectSort; label: string }[] = [ { id: 'recent', label: tr('sort.last_opened') }, { id: 'name', label: tr('sort.name') }, { id: 'created', label: tr('sort.created') } ];",
-      "description": "Defines the array of available sorting options for the project list, including IDs and localized labels.",
+      "signature": "readonly sorts: { id: ProjectSort; label: string }[] = [",
+      "description": "Array defining the available sorting options for the project list, including their ID and localized label.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "scoped.tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -124,14 +124,16 @@
       "name": "ProjectsPage.menuItems",
       "parent": "ProjectsPage",
       "signature": "menuItems(project: ProjectResponse): HomeMenuItem[]",
-      "description": "Generates the array of menu items available for a specific project, including options like 'editor', 'rename', 'archive', and 'delete'.",
+      "description": "Generates the list of available menu items for a given project, including options like 'editor', 'rename', and 'delete'.",
       "params": {
-        "project": "The project for which menu items are being generated"
+        "project": "The project for which menu items are being generated."
       },
-      "returns": "An array of HomeMenuItem objects",
+      "returns": "An array of HomeMenuItem objects.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "scoped.tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -142,10 +144,12 @@
       "signature": "readonly formatBytes = AssetFormat.bytes;",
       "description": "Utility function provided by AssetFormat to format file sizes.",
       "params": {},
-      "returns": "string",
+      "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "AssetFormat.bytes"
+      ],
       "docstring_drift": ""
     },
     {
@@ -156,10 +160,12 @@
       "signature": "readonly isArchived = ProjectList.isArchived;",
       "description": "Utility function provided by ProjectList to determine if a project is archived.",
       "params": {},
-      "returns": "boolean",
+      "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "ProjectList.isArchived"
+      ],
       "docstring_drift": ""
     },
     {
@@ -170,10 +176,12 @@
       "signature": "readonly lastActivity = ProjectList.lastActivity;",
       "description": "Utility function provided by ProjectList to calculate the time difference for a project.",
       "params": {},
-      "returns": "string",
+      "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "ProjectList.lastActivity"
+      ],
       "docstring_drift": ""
     },
     {
@@ -182,12 +190,14 @@
       "name": "relativeTime",
       "parent": "ProjectsPage",
       "signature": "readonly relativeTime = ProjectCard.relativeTime;",
-      "description": "Utility function provided by ProjectCard to calculate and return a relative time string.",
+      "description": "Utility function provided by ProjectCard to calculate relative time.",
       "params": {},
-      "returns": "string",
+      "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "ProjectCard.relativeTime"
+      ],
       "docstring_drift": ""
     },
     {
@@ -196,15 +206,16 @@
       "name": "ProjectsPage.sceneName",
       "parent": "ProjectsPage",
       "signature": "sceneName(fileName: string | null | undefined): string",
-      "description": "Returns the display name for the scene file if provided; otherwise, it returns a default localized message.",
+      "description": "Returns the display name for a scene file, or a default localized message if the provided file name is null or undefined.",
       "params": {
-        "fileName": "The file name of the scene"
+        "fileName": "The file name of the scene."
       },
-      "returns": "The display name or the default string",
+      "returns": "The display name string or the default string.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ProjectNames.sceneDisplay"
+        "ProjectNames.sceneDisplay",
+        "scoped.tr"
       ],
       "docstring_drift": ""
     },
@@ -214,15 +225,16 @@
       "name": "ProjectsPage.summary",
       "parent": "ProjectsPage",
       "signature": "summary(project: ProjectResponse): string",
-      "description": "Generates a summary string for the given project by calculating its size using the configured byte format.",
+      "description": "Generates a summary string for a given project by utilizing ProjectList.summary and AssetFormat.bytes.",
       "params": {
-        "project": "The project to be summarized"
+        "project": "The project to summarize."
       },
-      "returns": "The summary string",
+      "returns": "The summary string.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ProjectList.summary"
+        "ProjectList.summary",
+        "AssetFormat.bytes"
       ],
       "docstring_drift": ""
     },
@@ -232,7 +244,7 @@
       "name": "ProjectsPage",
       "parent": "ProjectsPage",
       "signature": "constructor() {",
-      "description": "Initializes the component state by calling the HomeService to load necessary templates.",
+      "description": "Initializes the component by calling HomeService.loadTemplates() to load necessary templates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -248,14 +260,15 @@
       "name": "ProjectsPage.activity",
       "parent": "ProjectsPage",
       "signature": "activity(project: ProjectResponse): string",
-      "description": "Determines and returns a localized string describing the last activity of a project, checking if it was last opened or last modified.",
+      "description": "Determines and returns a localized string describing the last activity of a project. It checks if the last opened time is after or equal to the updated time to decide between 'opened' or 'modified' status.",
       "params": {
-        "project": "The project to check activity for"
+        "project": "The project to check activity for."
       },
-      "returns": "A localized string describing the last activity",
+      "returns": "A localized string describing the last activity.",
       "raises": [],
       "side_effects": "",
       "calls": [
+        "scoped.tr",
         "ProjectCard.relativeTime"
       ],
       "docstring_drift": ""
@@ -268,7 +281,7 @@
       "signature": "open(project: ProjectResponse): void",
       "description": "Opens the specified project in the project page view, but only if the component is not currently in the process of renaming a project.",
       "params": {
-        "project": "The project to open"
+        "project": "The project to open."
       },
       "returns": "",
       "raises": [],
@@ -284,14 +297,14 @@
       "name": "ProjectsPage.openMenu",
       "parent": "ProjectsPage",
       "signature": "openMenu(project: ProjectResponse, event: MouseEvent): void",
-      "description": "Opens the context menu for a project at the specified coordinates, preventing default browser actions.",
+      "description": "Opens the context menu for a project by preventing default and stop propagation events, and sets the component's menu signal with the project and mouse coordinates.",
       "params": {
-        "project": "The project associated with the menu",
-        "event": "The mouse event object"
+        "project": "The project associated with the menu.",
+        "event": "The mouse event object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "modifies the component's menu signal state",
+      "side_effects": "Modifies the component's menu signal.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -301,9 +314,9 @@
       "name": "ProjectsPage.onMenuPick",
       "parent": "ProjectsPage",
       "signature": "onMenuPick(id: string): void",
-      "description": "Executes the action corresponding to the selected menu item ID, provided a project is currently selected in the menu.",
+      "description": "Executes a specific action on the project associated with the currently open menu by calling the act method.",
       "params": {
-        "id": "The ID of the action to perform"
+        "id": "The ID of the action to perform."
       },
       "returns": "",
       "raises": [],
@@ -319,10 +332,10 @@
       "name": "ProjectsPage.act",
       "parent": "ProjectsPage",
       "signature": "act(id: string, project: ProjectResponse): void",
-      "description": "Executes a specific action on a project based on the provided ID, routing to different service calls like opening in editor, renaming, or archiving.",
+      "description": "Executes a specific action on a project based on the provided ID by using a switch statement to delegate to various HomeService methods or set dialog states.",
       "params": {
-        "id": "The action identifier",
-        "project": "The project instance"
+        "id": "The action identifier.",
+        "project": "The project instance."
       },
       "returns": "",
       "raises": [],
@@ -346,10 +359,10 @@
       "name": "ProjectsPage.onCardKey",
       "parent": "ProjectsPage",
       "signature": "onCardKey(project: ProjectResponse, event: KeyboardEvent): void",
-      "description": "Handles keyboard events on a project card, triggering actions like opening the project on Enter, starting rename on F2, or opening the context menu.",
+      "description": "Handles keyboard events on a project card. It prevents actions if renaming is in progress, and triggers opening the project on 'Enter', starting rename on 'F2', or opening the delete dialog on 'Delete'.",
       "params": {
-        "project": "The project associated with the card",
-        "event": "The keyboard event object"
+        "project": "The project associated with the card.",
+        "event": "The keyboard event object."
       },
       "returns": "",
       "raises": [],
@@ -367,13 +380,13 @@
       "name": "ProjectsPage.startRename",
       "parent": "ProjectsPage",
       "signature": "startRename(project: ProjectResponse): void",
-      "description": "Initiates the renaming process for a project by setting the renaming state and populating the rename text field, then focusing the input element.",
+      "description": "Initiates the renaming process for a project by setting the renaming signal and the rename text to the project's current name, then focuses the corresponding input field.",
       "params": {
-        "project": "The project to rename"
+        "project": "The project to rename."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "modifies the component's renaming and renameText signals, and manipulates the DOM to focus the input",
+      "side_effects": "Focuses and selects the rename input field in the DOM.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -382,15 +395,16 @@
       "label": "Method",
       "name": "ProjectsPage.commitRename",
       "parent": "ProjectsPage",
-      "signature": "commitRename(project: ProjectResponse): Promise<void>",
-      "description": "Commits the renaming operation for a project if the new name is valid; it notifies the user of success or failure based on validation.",
+      "signature": "async commitRename(project: ProjectResponse): Promise<void>",
+      "description": "Commits the renaming operation by validating the new name against ProjectNames.projectError. If valid, it updates the project name via HomeService.update and notifies success; otherwise, it notifies an error.",
       "params": {
-        "project": "The project being renamed"
+        "project": "The project being renamed."
       },
-      "returns": "A promise that resolves when the update operation is complete",
+      "returns": "A promise that resolves when the update operation is complete.",
       "raises": [],
       "side_effects": "",
       "calls": [
+        "ProjectNames.projectError",
         "HomeService.notify",
         "HomeService.update"
       ],
@@ -402,7 +416,35 @@
       "name": "ProjectsPage.cancelRename",
       "parent": "ProjectsPage",
       "signature": "cancelRename(): void",
-      "description": "Cancels any ongoing renaming operation by resetting the renaming state.",
+      "description": "Cancels any ongoing renaming operation by setting the renaming signal to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#ProjectsPage.dropping",
+      "label": "Property",
+      "name": "dropping",
+      "parent": "ProjectsPage",
+      "signature": "readonly dropping = signal(false);",
+      "description": "Signal indicating whether a file is currently being dragged over the drop zone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/projects-page/projects-page.ts#ProjectsPage.dragDepth",
+      "label": "Property",
+      "name": "dragDepth",
+      "parent": "ProjectsPage",
+      "signature": "private dragDepth = 0;",
+      "description": "Internal counter used to track the depth of drag events to manage the dropping state correctly.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -416,9 +458,9 @@
       "name": "ProjectsPage.onImportPicked",
       "parent": "ProjectsPage",
       "signature": "onImportPicked(event: Event): void",
-      "description": "Handles the file selection event from an input element, extracts the first file, and passes it to the HomeService to import a zip file.",
+      "description": "Handles the file selection event from an input element, extracting the first file and passing it to HomeService.importZip if a file is present.",
       "params": {
-        "event": "The event object from the file input"
+        "event": "The event object from the file input."
       },
       "returns": "",
       "raises": [],
@@ -434,13 +476,13 @@
       "name": "ProjectsPage.onDragEnter",
       "parent": "ProjectsPage",
       "signature": "onDragEnter(event: DragEvent): void",
-      "description": "Handles the drag enter event, preventing default behavior, incrementing the drag depth counter, and setting the component's dropping state to true.",
+      "description": "Handles the drag enter event by checking if the event contains files; if so, it increments the drag depth counter and sets the dropping signal to true.",
       "params": {
-        "event": "The drag event"
+        "event": "The drag event."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal dragDepth counter and sets the dropping signal",
+      "side_effects": "Mutates the internal dragDepth counter and the dropping signal.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -450,9 +492,9 @@
       "name": "ProjectsPage.onDragOver",
       "parent": "ProjectsPage",
       "signature": "onDragOver(event: DragEvent): void",
-      "description": "Handles the drag over event, preventing default behavior and explicitly setting the drop effect to 'copy' for the data transfer.",
+      "description": "Handles the drag over event by preventing default behavior and explicitly setting the drop effect to 'copy' if the event contains files.",
       "params": {
-        "event": "The drag event"
+        "event": "The drag event."
       },
       "returns": "",
       "raises": [],
@@ -466,11 +508,11 @@
       "name": "ProjectsPage.onDragLeave",
       "parent": "ProjectsPage",
       "signature": "onDragLeave(): void",
-      "description": "Handles the drag leave event by decrementing the internal drag depth counter; if the depth reaches zero, it resets the counter and sets the dropping state to false.",
+      "description": "Handles the drag leave event by decrementing the internal drag depth counter; if the depth reaches zero, it resets the depth and sets the dropping signal to false.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal dragDepth counter and sets the dropping signal",
+      "side_effects": "Mutates the internal dragDepth counter and the dropping signal.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -480,13 +522,13 @@
       "name": "ProjectsPage.onDrop",
       "parent": "ProjectsPage",
       "signature": "onDrop(event: DragEvent): void",
-      "description": "Handles the drop event by preventing default behavior, resetting the drag state, and instructing the HomeService to import the first dropped file.",
+      "description": "Handles the drop event by ensuring files exist, preventing default behavior, resetting the drag depth, setting dropping to false, and initiating the import of the first dropped file via HomeService.importZip.",
       "params": {
-        "event": "The drag event containing the dropped files"
+        "event": "The drag event containing the dropped files."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "resets the internal dragDepth counter and sets the dropping signal to false",
+      "side_effects": "",
       "calls": [
         "HomeService.importZip"
       ],
@@ -498,9 +540,9 @@
       "name": "ProjectsPage.newProject",
       "parent": "ProjectsPage",
       "signature": "newProject(template?: string): void",
-      "description": "Opens the dialog interface to create a new project, optionally pre-filling it with a specified template.",
+      "description": "Opens the dialog interface to create a new project, optionally pre-filling it with a specified template identifier.",
       "params": {
-        "template": "Optional template identifier"
+        "template": "Optional template identifier."
       },
       "returns": "",
       "raises": [],

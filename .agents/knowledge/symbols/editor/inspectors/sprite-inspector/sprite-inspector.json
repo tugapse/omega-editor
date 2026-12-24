@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/inspectors/sprite-inspector/sprite-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/sprite-inspector/sprite-inspector.ts#SpriteInspector",
+      "label": "Class",
+      "name": "SpriteInspector",
+      "parent": "",
+      "signature": "export class SpriteInspector {",
+      "description": "Component that provides the UI inspector panel for a SpriteRendererBehaviour, allowing configuration of its texture, size, and sorting properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-inspector/sprite-inspector.ts#SpriteInspector.sprite",
+      "label": "Method",
+      "name": "SpriteInspector.sprite",
+      "parent": "SpriteInspector",
+      "signature": "set sprite(sprite: SpriteRendererBehaviour)",
+      "description": "Sets the SpriteRendererBehaviour instance that this inspector component will manage. It wraps the provided sprite into a BehaviourTarget and assigns it to the internal target property.",
+      "params": {
+        "sprite": "The SpriteRendererBehaviour instance to inspect"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal target property",
+      "calls": [
+        "BehaviourTarget"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-inspector/sprite-inspector.ts#SpriteInspector.size",
+      "label": "Method",
+      "name": "SpriteInspector.size",
+      "parent": "SpriteInspector",
+      "signature": "protected get size(): string",
+      "description": "Calculates and returns the size of the associated sprite behaviour as a formatted string. It extracts the width and height from the target's behaviour and formats them to three decimal places.",
+      "params": {},
+      "returns": "A string representing the width and height (e.g., \"W × H\")",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BehaviourTarget.behaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-inspector/sprite-inspector.ts#SpriteInspector.setImage",
+      "label": "Method",
+      "name": "SpriteInspector.setImage",
+      "parent": "SpriteInspector",
+      "signature": "protected setImage(choice: TextureChoice | null): void",
+      "description": "Updates the texture URI of the managed sprite behaviour. It extracts the URI from the provided TextureChoice, defaulting to an empty string if the choice is null, and then sets this URI on the behaviour target.",
+      "params": {
+        "choice": "The TextureChoice object containing the texture URI, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the behaviour target's state",
+      "calls": [
+        "BehaviourTarget.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

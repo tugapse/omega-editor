@@ -1,0 +1,182 @@
+{
+  "source_path": "/editor/shader-graph/user-nodes/user-nodes.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#UserNodeFileRef",
+      "label": "Type",
+      "name": "UserNodeFileRef",
+      "parent": "",
+      "signature": "export interface UserNodeFileRef { id: string; path: string; }",
+      "description": "A reference object describing a user node file within a project, containing its unique ID and virtual path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#UserNodesService",
+      "label": "Class",
+      "name": "UserNodesService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class UserNodesService { private readonly api = inject(AssetService); private readonly editor = inject(EditorService); private readonly graphs = inject(ShaderGraphFilesService); private readonly thumbnails = inject(ShaderGraphThumbnails); private project: string | null = null; private loading: Promise<void> | null = null; }",
+      "description": "Service that manages project-specific shader graph nodes defined in .shadernode files, handling loading, saving, and triggering recompilation of dependent shader graphs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#UserNodesService.load",
+      "label": "Method",
+      "name": "UserNodesService.load",
+      "parent": "UserNodesService",
+      "signature": "load(projectId: string, force = false): Promise<void>",
+      "description": "Puts a project's nodes in the registry, once per project (again with `force`). If not forced and the project is already loaded, it returns the existing loading promise. If loading, it calls readAll to fetch and register all nodes.",
+      "params": {
+        "projectId": "The ID of the project to load nodes for",
+        "force": "Boolean flag to force reloading all nodes, ignoring existing state"
+      },
+      "returns": "A promise that resolves when the nodes have been loaded or returns the existing loading promise",
+      "raises": [],
+      "side_effects": "sets this.project and initiates reading all assets for the project",
+      "calls": [
+        "UserNodesService.readAll"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#UserNodesService.read",
+      "label": "Method",
+      "name": "UserNodesService.read",
+      "parent": "UserNodesService",
+      "signature": "async read(projectId: string, id: string): Promise<UserNode>",
+      "description": "Reads a single user node file by fetching its content from the asset service and parsing it into a UserNode object.",
+      "params": {
+        "projectId": "The ID of the project containing the node",
+        "id": "The unique ID of the node asset"
+      },
+      "returns": "The parsed UserNode object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetService.getTextAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#UserNodesService.create",
+      "label": "Method",
+      "name": "UserNodesService.create",
+      "parent": "UserNodesService",
+      "signature": "async create(projectId: string, folder: string, name: string): Promise<UserNodeFileRef>",
+      "description": "Makes a new user node file with a free name in a specified folder. It generates starter content, uploads the file, reads it back, and registers the new node in the registry.",
+      "params": {
+        "projectId": "The ID of the project",
+        "folder": "The folder where the node should be created (optional)",
+        "name": "The name of the node without extension"
+      },
+      "returns": "A UserNodeFileRef containing the ID and path of the newly created node",
+      "raises": [],
+      "side_effects": "uploads a new asset to the project",
+      "calls": [
+        "AssetKinds.ofType",
+        "UserNodeFile.starter",
+        "UserNodeFile.write",
+        "AssetService.uploadAsset",
+        "AssetService.getTextAssetContent",
+        "UserNodeFile.read",
+        "NodeRegistry.putUserNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#UserNodesService.save",
+      "label": "Method",
+      "name": "UserNodesService.save",
+      "parent": "UserNodesService",
+      "signature": "async save(projectId: string, file: UserNodeFileRef, node: UserNode): Promise<number>",
+      "description": "Writes the provided node content to the asset, registers the updated node in the registry, and triggers a recompilation process for all dependent shader graphs.",
+      "params": {
+        "projectId": "The ID of the project",
+        "file": "The reference object of the node file to update",
+        "node": "The UserNode object containing the updated data"
+      },
+      "returns": "The count of shader graphs that were recompiled",
+      "raises": [],
+      "side_effects": "updates an asset in the project, mutates the node registry, and triggers graph compilation/view refresh",
+      "calls": [
+        "AssetService.updateRawAssetContent",
+        "NodeRegistry.putUserNode",
+        "UserNodesService.recompileUsers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#UserNodesService.recompileUsers",
+      "label": "Method",
+      "name": "UserNodesService.recompileUsers",
+      "parent": "UserNodesService",
+      "signature": "private async recompileUsers(projectId: string, type: string): Promise<number>",
+      "description": "Compiles and updates all shader graphs that utilize a node of the specified type, or any graph that transitively depends on it. It iterates over all shader graph assets, checks for node type presence, compiles if necessary, saves the result, and refreshes the editor view.",
+      "params": {
+        "projectId": "The ID of the project",
+        "type": "The type string of the node that was changed"
+      },
+      "returns": "The total number of shader graphs that were recompiled",
+      "raises": [],
+      "side_effects": "reads asset list, compiles shader graphs, updates graph assets, refreshes editor view, updates thumbnails",
+      "calls": [
+        "AssetService.listAssets",
+        "AssetKinds.ofExtension",
+        "ShaderGraphFilesService.load",
+        "compileShaderGraph",
+        "ShaderGraphFilesService.save",
+        "refreshShaderGraph",
+        "ShaderGraphThumbnails.take"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#UserNodesService.readAll",
+      "label": "Method",
+      "name": "UserNodesService.readAll",
+      "parent": "UserNodesService",
+      "signature": "private async readAll(projectId: string): Promise<void>",
+      "description": "Reads all user node files for a given project by listing all 'shadernode' assets, reading each one individually, and registering the resulting UserNode definitions into the node registry.",
+      "params": {
+        "projectId": "The ID of the project"
+      },
+      "returns": "A promise that resolves when all nodes have been read and registered",
+      "raises": [],
+      "side_effects": "reads multiple assets from the project",
+      "calls": [
+        "AssetService.listAssets",
+        "UserNodesService.read",
+        "NodeRegistry.setUserNodes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-nodes.service.ts#typesHolding",
+      "label": "Function",
+      "name": "typesHolding",
+      "parent": "",
+      "signature": "typesHolding(type: string): Set<string>",
+      "description": "Calculates and returns a set of all node types that are held by any subgraph, either directly or transitively, starting from the input type. It iteratively checks the entire node registry until no new types are added.",
+      "params": {
+        "type": "The starting node type to check for dependencies"
+      },
+      "returns": "A Set containing all node types that depend on the input type",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NodeRegistry.all"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

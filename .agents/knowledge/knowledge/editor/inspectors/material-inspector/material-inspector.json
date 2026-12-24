@@ -3,35 +3,40 @@
     "name": "MaterialInspector",
     "source_path": "/editor/inspectors/material-inspector/material-inspector.ts",
     "doc_path": "/editor/inspectors/material-inspector/material-inspector.json",
-    "type": "class"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as an inspector for ColorMaterial instances, managing both standard properties and specialized texture slot assignments. It handles the lifecycle of material properties by loading them, separating texture keys from standard ones, and managing resource acquisition for textures. It ensures memory safety by using a WeakMap to track and release held texture resources associated with a specific material instance."
+    "semantic_summary": "This component acts as the inspector UI controller for editing properties of a ColorMaterial, extending ObjectInspector. It manages the display of standard material properties and provides specialized logic for assigning texture resources to specific slots. It handles property loading, filtering based on material type (ColorMaterial vs GraphMaterial), and updating the scene upon texture changes. The component relies on external services for texture management and UI layout construction."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/material-inspector/material-inspector.ts",
-      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/material-inspector/material-inspector.ts",
-      "target": "/editor/inspectors/material-inspector/material-inspector.json",
+      "target": "/editor/inspectors/object-inspector/object-inspector.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/material-inspector/material-inspector.ts",
-      "target": "/editor/inspectors/material-inspector/material-inspector.json",
+      "target": "/editor/assets/texture-refs.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/material-inspector/material-inspector.ts",
-      "target": "/editor/assets/texture-refs.ts",
+      "target": "/editor/materials/asset-bar/material-asset-bar.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/material-inspector/material-inspector.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/editor/shader-graph/material/graph-material-fields.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/material-inspector/material-inspector.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],

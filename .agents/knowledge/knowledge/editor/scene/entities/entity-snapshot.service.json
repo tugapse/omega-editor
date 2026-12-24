@@ -1,17 +1,22 @@
 {
   "component": {
-    "name": "EntitySnapshotService",
+    "name": "entity-snapshot.service.ts",
     "source_path": "/editor/scene/entities/entity-snapshot.service.ts",
     "doc_path": "/editor/scene/entities/entity-snapshot.service.json",
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing the lifecycle of scene entity states, allowing entities to be captured into immutable snapshots and subsequently rebuilt within the scene. It handles both standalone data snapshots and complex linked prefab instances. The core logic involves converting entities to data structures via Prefabs.fromEntity and reconstructing them using Prefabs.instantiate, respecting ID preservation during restoration."
+    "semantic_summary": "This service is responsible for managing the state serialization and deserialization of scene entities, enabling operations like copy, paste, and undo. It captures an entity's current state into an EntitySnapshot, which can either contain raw data or a link to a prefab definition. The service provides a 'take' method to capture the state and a 'restore' method to rebuild the entity structure within the scene, respecting original IDs if requested."
   },
   "graph_edges": [
     {
       "source": "/editor/scene/entities/entity-snapshot.service.ts",
       "target": "/editor/assets/explorer/prefab-link.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/scene/entities/entity-snapshot.service.ts",
+      "target": "/editor/animation/preview/animation-preview.service.json",
       "relation": "imports"
     },
     {
@@ -23,8 +28,7 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "omega-game-engine",
-      "@angular/core"
+      "omega-game-engine"
     ],
     "has_side_effects": true
   }

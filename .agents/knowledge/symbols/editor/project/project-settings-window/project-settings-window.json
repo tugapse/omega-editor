@@ -1,0 +1,85 @@
+{
+  "source_path": "/editor/project/project-settings-window/project-settings-window.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/project-settings-window/project-settings-window.ts#tr",
+      "label": "Constant",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.project.project_settings_window');",
+      "description": "A localized string translator instance used to access localized strings specific to the project settings window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/project-settings-window.ts#ProjectSettingsWindow",
+      "label": "Class",
+      "name": "ProjectSettingsWindow",
+      "parent": "",
+      "signature": "export class ProjectSettingsWindow {",
+      "description": "Component that renders the main window for configuring project settings, enabling users to select the project dimension (2D or 3D) and configure settings sections based on that choice.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/project-settings-window.ts#ProjectSettingsWindow.tr",
+      "label": "Property",
+      "name": "ProjectSettingsWindow.tr",
+      "parent": "ProjectSettingsWindow",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string translator instance for the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/project-settings-window.ts#ProjectSettingsWindow.project",
+      "label": "Property",
+      "name": "ProjectSettingsWindow.project",
+      "parent": "ProjectSettingsWindow",
+      "signature": "protected readonly project = inject(ProjectSettingsService);",
+      "description": "Provides access to the injected ProjectSettingsService, which manages the authoritative state of the project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/project-settings-window.ts#ProjectSettingsWindow.setDimension",
+      "label": "Method",
+      "name": "ProjectSettingsWindow.setDimension",
+      "parent": "ProjectSettingsWindow",
+      "signature": "protected setDimension(dimension: ProjectDimension): void",
+      "description": "Updates the project's dimension state when the user interacts with the component. It calls the service's change method with the provided dimension.",
+      "params": {
+        "dimension": "The dimension type (2D or 3D) selected by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

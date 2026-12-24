@@ -2,12 +2,12 @@
   "source_path": "/editor/core/project-sync.service.ts",
   "symbols": [
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncHandlers",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncHandlers",
       "label": "Type",
       "name": "ProjectSyncHandlers",
       "parent": "",
       "signature": "export interface ProjectSyncHandlers { onExternalChange?: () => void; onScriptsRecompiled?: () => void; }",
-      "description": "Defines the callback handlers provided to the ProjectSyncService to notify external systems about state changes.",
+      "description": "Defines the callback handlers that the service uses to notify external components about state changes, such as external modifications or successful script recompilations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#POLL_INTERVAL_MS",
+      "id": "/src/editor/core/project-sync.service.ts#POLL_INTERVAL_MS",
       "label": "Constant",
       "name": "POLL_INTERVAL_MS",
       "parent": "",
       "signature": "const POLL_INTERVAL_MS = 5_000;",
-      "description": "Specifies the interval in milliseconds at which the background polling mechanism checks for external project updates.",
+      "description": "Defines the interval in milliseconds at which the background polling mechanism checks for project revisions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService",
       "label": "Class",
       "name": "ProjectSyncService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class ProjectSyncService {",
-      "description": "Service that manages background synchronization for a project, detecting external changes via conditional HTTP polling and automatically recompiling associated scripts when necessary.",
+      "description": "Service that manages background synchronization of project state by conditionally polling the backend for revisions and automatically recompiling project scripts when source files change.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService.onFocus",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.onFocus",
       "label": "Method",
       "name": "ProjectSyncService.onFocus",
       "parent": "ProjectSyncService",
       "signature": "private readonly onFocus = (): void => { void this.poll(); };",
-      "description": "Executes the polling mechanism when the browser window gains focus, ensuring prompt detection of external changes.",
+      "description": "Executes when the browser window gains focus, triggering a call to the poll method to check for external project updates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -60,12 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService.onVisibility",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.onVisibility",
       "label": "Method",
       "name": "ProjectSyncService.onVisibility",
       "parent": "ProjectSyncService",
       "signature": "private readonly onVisibility = (): void => { if (typeof document !== 'undefined' && document.visibilityState === 'visible') { void this.poll(); } };",
-      "description": "Executes the polling mechanism only when the document is visible, conserving resources when the tab is in the background.",
+      "description": "Executes when the document visibility changes, triggering a poll only if the tab is currently visible.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -76,19 +76,19 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService.start",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.start",
       "label": "Method",
       "name": "ProjectSyncService.start",
       "parent": "ProjectSyncService",
       "signature": "start(projectId: string, handlers: ProjectSyncHandlers = {}): void",
-      "description": "Initiates the synchronization process for a given project ID. It stops any existing timer, sets the project ID, attaches window/document event listeners, sets up the polling interval, and bootstraps the initial state.",
+      "description": "Starts the background synchronization process for a given project ID. It first stops any existing synchronization, sets the project context, resets revision tracking, and registers listeners to initiate polling when the tab gains focus or becomes visible. It then bootstraps the initial state.",
       "params": {
         "projectId": "The ID of the project to synchronize",
-        "handlers": "An object containing callback functions for external change and script recompilation events (defaults to empty object)"
+        "handlers": "Object containing callback functions for external change and script recompilation events"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Attaches event listeners to window and document; sets up a recurring interval timer.",
+      "side_effects": "Registers global window and document event listeners; starts a recurring interval timer.",
       "calls": [
         "ProjectSyncService.stop",
         "ProjectSyncService.bootstrap"
@@ -96,55 +96,73 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService.stop",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.stop",
       "label": "Method",
       "name": "ProjectSyncService.stop",
       "parent": "ProjectSyncService",
       "signature": "stop(): void",
-      "description": "Stops all ongoing synchronization activities. It clears the polling interval timer and removes the focus and visibility change event listeners, resetting the service state.",
+      "description": "Stops the background synchronization process by clearing the recurring interval timer and removing all associated event listeners from the window and document. It also resets the service's state variables.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Clears the interval timer and removes event listeners from window and document.",
+      "side_effects": "Clears the internal timer and removes event listeners.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService.compileScriptsIfStale",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.compileScriptsIfStale",
       "label": "Method",
       "name": "ProjectSyncService.compileScriptsIfStale",
       "parent": "ProjectSyncService",
       "signature": "async compileScriptsIfStale(projectId: string): Promise<boolean>",
-      "description": "Checks if any script asset is newer than the main bundle asset. If stale, it reads all script contents, compiles them using the compiler service, publishes the resulting bundle, and captures a new revision. Returns true if a fresh bundle was successfully compiled and published.",
+      "description": "Checks if any source script files are newer than the compiled bundle. If stale, it reads all scripts, bundles them using the compiler, publishes the result, and captures a new revision. It returns true if a fresh bundle was successfully compiled and published.",
       "params": {
         "projectId": "The ID of the project whose scripts are being checked"
       },
-      "returns": "A boolean indicating whether a fresh bundle was compiled and published",
+      "returns": "A boolean indicating if a fresh bundle was compiled and published",
       "raises": [],
-      "side_effects": "Reads script contents from code service; publishes a new bundle via code service; updates the service's last revision; shows toast notifications.",
+      "side_effects": "Reads script files from the code service; publishes the bundle via the code service; calls captureRevision.",
       "calls": [
         "AssetService.listAssets",
         "AssetCodeService.readScripts",
         "BrowserCompilerService.bundle",
         "AssetCodeService.publishBundle",
-        "ProjectSyncService.captureRevision",
-        "ToastService.show"
+        "ProjectSyncService.captureRevision"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService.bootstrap",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.own",
+      "label": "Method",
+      "name": "ProjectSyncService.own",
+      "parent": "ProjectSyncService",
+      "signature": "async own<T>(write: () => Promise<T>): Promise<T>",
+      "description": "Executes a provided write function, ensuring that the latest external state is known before execution by first polling. It guarantees that the project's revision is captured after the write completes, even if the write function throws an error.",
+      "params": {
+        "write": "A function that performs the local write operation and returns a Promise<T>"
+      },
+      "returns": "The result of the provided write function",
+      "raises": [],
+      "side_effects": "Calls poll() to check external state; calls captureRevision() in the finally block.",
+      "calls": [
+        "ProjectSyncService.poll",
+        "ProjectSyncService.captureRevision"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.bootstrap",
       "label": "Method",
       "name": "ProjectSyncService.bootstrap",
       "parent": "ProjectSyncService",
       "signature": "private async bootstrap(projectId: string): Promise<void>",
-      "description": "Establishes the initial state for a new project synchronization. It first captures the current project revision and then attempts to compile scripts if they are stale, triggering the onScriptsRecompiled handler if compilation succeeds.",
+      "description": "Performs the initial state checks for a project upon service startup. It first captures the current project revision and then checks if scripts need compilation; if compilation succeeds, it notifies handlers.",
       "params": {
         "projectId": "The ID of the project to bootstrap"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls captureRevision and compileScriptsIfStale; executes handlers if compilation is successful.",
+      "side_effects": "Calls captureRevision and compileScriptsIfStale.",
       "calls": [
         "ProjectSyncService.captureRevision",
         "ProjectSyncService.compileScriptsIfStale"
@@ -152,34 +170,34 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService.captureRevision",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.captureRevision",
       "label": "Method",
       "name": "ProjectSyncService.captureRevision",
       "parent": "ProjectSyncService",
       "signature": "private async captureRevision(projectId: string): Promise<void>",
-      "description": "Fetches the current revision and ETag for a given project ID from the backend. It updates the service's internal state with the latest revision and ETag, ignoring errors if the backend endpoint is not yet supported.",
+      "description": "Fetches the latest revision information (ETag and revision number) from the backend for the given project ID. It updates the service's internal state variables if the request is successful, ignoring errors if the backend does not support revision tracking.",
       "params": {
         "projectId": "The ID of the project to capture the revision for"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Reads the current revision and ETag from the remote project service.",
+      "side_effects": "Reads state from the backend via ProjectService.",
       "calls": [
         "ProjectService.getRevision"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/core/project-sync.service.ts#ProjectSyncService.poll",
+      "id": "/src/editor/core/project-sync.service.ts#ProjectSyncService.poll",
       "label": "Method",
       "name": "ProjectSyncService.poll",
       "parent": "ProjectSyncService",
       "signature": "private async poll(): Promise<void>",
-      "description": "Performs a conditional HTTP poll against the project revision endpoint. It checks if the project ID is set and if the service is not currently busy. If a revision change is detected, it triggers script compilation and notifies handlers; otherwise, it continues silently.",
+      "description": "Checks for external project updates by conditionally polling the backend using the last known ETag. If a revision change is detected, it updates the revision, checks for script staleness, notifies handlers, and reports external changes. It handles 304 Not Modified responses as normal.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Sets the busy state to true/false; performs network requests to check for revisions; potentially triggers script compilation and handler callbacks.",
+      "side_effects": "Reads state from the backend via ProjectService; potentially calls compileScriptsIfStale and notifies handlers.",
       "calls": [
         "ProjectService.getRevision",
         "ProjectSyncService.compileScriptsIfStale",

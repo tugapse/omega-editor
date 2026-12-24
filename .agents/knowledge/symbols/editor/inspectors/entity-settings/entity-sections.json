@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/inspectors/entity-settings/entity-sections.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-sections.ts#EntitySections",
+      "label": "Class",
+      "name": "EntitySections",
+      "parent": "",
+      "signature": "export class EntitySections {",
+      "description": "Service that determines which specific configuration sections are available for different types of entities within the editor environment. It provides static methods to retrieve these sections based on an entity instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-sections.ts#EntitySections.of",
+      "label": "Method",
+      "name": "EntitySections.of",
+      "parent": "EntitySections",
+      "signature": "static of(entity: SceneEntity): readonly SettingSection[]",
+      "description": "Returns the appropriate array of SettingSection objects for a given SceneEntity. It checks if the entity is an instance of Camera, Light, or Scene, returning the corresponding predefined sections, or an empty array if none match.",
+      "params": {
+        "entity": "The entity instance to check"
+      },
+      "returns": "A readonly array of SettingSection objects, or an empty array if the entity type is unhandled.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-sections.ts#EntitySections.keys",
+      "label": "Method",
+      "name": "EntitySections.keys",
+      "parent": "EntitySections",
+      "signature": "static keys(entity: SceneEntity): Set<string>",
+      "description": "Calculates and returns a Set containing the primary property names for all configuration fields associated with a given SceneEntity. It first determines the relevant sections using EntitySections.of and then extracts the first part of the 'at' property for every field in those sections.",
+      "params": {
+        "entity": "The entity instance whose keys are to be extracted"
+      },
+      "returns": "A Set of strings, where each string is the primary property name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntitySections.of"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

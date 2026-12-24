@@ -1,0 +1,60 @@
+{
+  "component": {
+    "name": "AnimatorClips",
+    "source_path": "/editor/inspectors/animator-clips/animator-clips.ts",
+    "doc_path": "/editor/inspectors/animator-clips/animator-clips.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the UI and logic for displaying, selecting, and manipulating animation clips associated with an Animator instance within the editor. It handles loading clips from project assets, allowing users to add new clips via file drops or list selection. Its primary role is synchronizing the editor's view state with the Animator's clip data, including previewing and renaming capabilities."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/animator-clips/animator-clips.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/animator-clips/animator-clips.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/animator-clips/animator-clips.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/animator-clips/animator-clips.ts",
+      "target": "/editor/assets/texture-refs.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/animator-clips/animator-clips.ts",
+      "target": "/editor/assets/explorer/model-import.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/animator-clips/animator-clips.ts",
+      "target": "/editor/animation/animator-clip-list.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/animator-clips/animator-clips.ts",
+      "target": "/editor/animation/animation-session.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/inspectors/animator-clips/animator-clips.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

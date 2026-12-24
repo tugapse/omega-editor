@@ -3,30 +3,25 @@
     "name": "ProjectSoundWindow",
     "source_path": "/editor/audio/project-sound-window/project-sound-window.ts",
     "doc_path": "/editor/audio/project-sound-window/project-sound-window.json",
-    "type": "controller"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the user interface for configuring a project's sound settings, including individual volume levels (master, sfx, music, synth) and overall voice limits. It initializes by asynchronously ensuring the underlying sound service is ready before allowing user interaction. The component exposes methods to set and persist sound value changes, relying on injected services for state management and window presentation."
+    "semantic_summary": "This component manages the user interface for configuring project-level audio parameters, such as volume levels for different sound types (master, sfx, music, synth) and the maximum concurrent voice count. It initializes by ensuring the ProjectSoundService is ready and allows users to update settings via input events. Changes are persisted by calling the service's save method after updating the internal state."
   },
   "graph_edges": [
     {
       "source": "/editor/audio/project-sound-window/project-sound-window.ts",
       "target": "/editor/audio/project-sound.service.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/audio/project-sound-window/project-sound-window.ts",
-      "target": "/editor/shell/window/window.service.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/audio/project-sound-window/project-sound-window.ts",
-      "target": "/runtime/sound-settings-reader.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/audio/project-sound-window/project-sound-window.ts",
       "target": "/editor/shared/directives/range-fill.directive.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/project-sound-window/project-sound-window.ts",
+      "target": "/runtime/sound-settings-reader.ts",
       "relation": "imports"
     },
     {
@@ -37,9 +32,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "@angular/core"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

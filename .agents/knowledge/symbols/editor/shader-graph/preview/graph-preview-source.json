@@ -1,0 +1,72 @@
+{
+  "source_path": "/editor/shader-graph/preview/graph-preview-source.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/preview/graph-preview-source.ts#previewVertex",
+      "label": "Function",
+      "name": "previewVertex",
+      "parent": "",
+      "signature": "export function previewVertex(graph?: CompiledShaderGraph | null): string",
+      "description": "Generates the GLSL source code for the preview's vertex shader. It conditionally includes vertex offset logic if the provided graph contains vertex manipulation instructions, and appends the graph's vertex source if movement is enabled.",
+      "params": {
+        "graph": "The compiled graph, which may be null."
+      },
+      "returns": "The complete GLSL string for the vertex shader.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphVertexSource"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/preview/graph-preview-source.ts#PREVIEW_VERTEX",
+      "label": "Constant",
+      "name": "PREVIEW_VERTEX",
+      "parent": "",
+      "signature": "export const PREVIEW_VERTEX = previewVertex(null);",
+      "description": "A constant holding the GLSL source code for the preview's vertex shader when no vertex movement is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "previewVertex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/preview/graph-preview-source.ts#PREVIEW_SCENE",
+      "label": "Constant",
+      "name": "PREVIEW_SCENE",
+      "parent": "",
+      "signature": "const PREVIEW_SCENE = `uniform mat4 u_viewProj;...`",
+      "description": "A large string containing hardcoded GLSL definitions for the preview's static scene, including definitions for the sun, sky, and lamp, which establish the visual environment for the preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/preview/graph-preview-source.ts#previewFragment",
+      "label": "Function",
+      "name": "previewFragment",
+      "parent": "",
+      "signature": "export function previewFragment(graph: CompiledShaderGraph): string",
+      "description": "Generates the GLSL source code for the preview's fragment shader. It constructs the shader by combining static scene definitions, the graph's computed template, and applies lighting logic conditionally based on whether the graph is marked as 'lit'.",
+      "params": {
+        "graph": "The compiled shader graph object."
+      },
+      "returns": "The complete GLSL string for the fragment shader.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "fillGraphTemplate",
+        "graphInputSource"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

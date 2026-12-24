@@ -1,0 +1,83 @@
+{
+  "source_path": "/editor/inspectors/water-inspector/water-inspector.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/water-inspector/water-inspector.ts#WaterInspector",
+      "label": "Class",
+      "name": "WaterInspector",
+      "parent": "",
+      "signature": "export class WaterInspector {",
+      "description": "Component responsible for rendering the inspector UI for a sheet of water, managing visual properties like waves, color, and foam. It initializes a WaterTarget instance when the water input is provided.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WaterTarget.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/water-inspector/water-inspector.ts#WaterInspector.water",
+      "label": "Method",
+      "name": "WaterInspector.water",
+      "parent": "WaterInspector",
+      "signature": "set water(water: WaterBehaviour)",
+      "description": "Sets the water behaviour object for the inspector. This triggers the creation of a WaterTarget instance, which is stored internally.",
+      "params": {
+        "water": "The WaterBehaviour object defining the water's properties"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal state by setting this.target",
+      "calls": [
+        "WaterTarget.new"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/water-inspector/water-inspector.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.inspectors.water_inspector');",
+      "description": "Holds the translation scope object for the water inspector strings, retrieved using the scoped function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/water-inspector/water-inspector.ts#sections",
+      "label": "Variable",
+      "name": "sections",
+      "parent": "",
+      "signature": "protected readonly sections = WATER_SECTIONS;",
+      "description": "Stores the defined sections for water settings, sourced from the WATER_SECTIONS constant.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/water-inspector/water-inspector.ts#target",
+      "label": "Variable",
+      "name": "target",
+      "parent": "WaterInspector",
+      "signature": "protected target!: WaterTarget;",
+      "description": "Stores the instance of WaterTarget, which is created when the water input is set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

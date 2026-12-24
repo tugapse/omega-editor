@@ -7,7 +7,7 @@
       "name": "ColorFieldDirective",
       "parent": "",
       "signature": "export class ColorFieldDirective implements OnDestroy",
-      "description": "Directive that attaches to color input elements to override default browser behavior, managing and displaying a custom color picker popover.",
+      "description": "Directive that intercepts clicks on color input elements to manage the display and interaction of a custom ColorPopover component. It handles opening, closing, and event dispatching for the color picker.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,9 +21,9 @@
       "name": "ColorFieldDirective.toggle",
       "parent": "ColorFieldDirective",
       "signature": "protected toggle(e: Event): void",
-      "description": "Prevents the default event behavior and toggles the visibility of the color popover. If a popover exists, it closes it; otherwise, it opens it.",
+      "description": "Toggles the state of the color picker popover. If a popover instance exists, it calls close(); otherwise, it calls open().",
       "params": {
-        "e": "The event triggered by a click on the input element"
+        "e": "The click event object"
       },
       "returns": "",
       "raises": [],
@@ -37,7 +37,7 @@
       "name": "ColorFieldDirective.ngOnDestroy",
       "parent": "ColorFieldDirective",
       "signature": "ngOnDestroy(): void",
-      "description": "Cleans up the directive by calling the close method to remove all event listeners and destroy the popover instance when the component is destroyed.",
+      "description": "Cleans up resources when the directive is destroyed by calling the close method.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -51,16 +51,17 @@
       "name": "ColorFieldDirective.open",
       "parent": "ColorFieldDirective",
       "signature": "private open(): void",
-      "description": "Initializes and displays the custom color picker popover. It creates a new ColorPopover instance, sets its input value and anchor position, subscribes to picked and settled events to update the input value and dispatch events, appends the popover to the body, attaches it to the view, and sets up global event listeners for interaction.",
+      "description": "Initializes and displays the color picker popover. It captures the input's document, creates the popover component, sets initial values, subscribes to picked/settled events, appends the popover to the body, and attaches global listeners.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates a ColorPopover instance, appends it to document.body, attaches it to the view, and adds global event listeners to document and window.",
+      "side_effects": "Attaches listeners for pointerdown, scroll, keydown to the page body, and resize to window. Appends the popover element to the body.",
       "calls": [
         "createComponent",
-        "ColorPopover.setInput",
-        "ColorPopover.instance.picked.subscribe",
-        "ColorPopover.instance.settled.subscribe",
+        "popover.setInput",
+        "popover.instance.picked.subscribe",
+        "popover.instance.settled.subscribe",
+        "this.page.body.append",
         "this.app.attachView",
         "popover.changeDetectorRef.detectChanges",
         "popover.instance.open"
@@ -73,11 +74,11 @@
       "name": "ColorFieldDirective.close",
       "parent": "ColorFieldDirective",
       "signature": "private readonly close = (): void =>",
-      "description": "Removes all global event listeners (pointerdown, scroll, keydown, resize) and destroys the active color popover instance. It clears the internal popover reference.",
+      "description": "Removes all event listeners attached during the open process and destroys the popover component instance, preventing memory leaks.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Removes global event listeners from document and window, and destroys the popover instance.",
+      "side_effects": "Removes event listeners from the page body and window. Destroys the popover component.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -87,9 +88,9 @@
       "name": "ColorFieldDirective.onOutside",
       "parent": "ColorFieldDirective",
       "signature": "private readonly onOutside = (e: Event): void =>",
-      "description": "Determines if a click event occurred outside the popover and the input element. If the target is outside the popover and the press is not considered an 'ownsPress', it calls close().",
+      "description": "Determines if a click event occurred outside the popover and the input field. If true, it triggers the close method.",
       "params": {
-        "e": "The event object, typically from pointerdown or scroll"
+        "e": "The event object"
       },
       "returns": "",
       "raises": [],
@@ -103,11 +104,11 @@
       "name": "ColorFieldDirective.ownsPress",
       "parent": "ColorFieldDirective",
       "signature": "private ownsPress(at: Node): boolean",
-      "description": "Checks if a given node is the input element itself or if it is contained within the input element or its associated label.",
+      "description": "Checks if a given node is either the directive's host input element or if it is contained within the input element or its associated label.",
       "params": {
-        "at": "The node element being checked"
+        "at": "The node being checked"
       },
-      "returns": "true if the node is the input or within its label, false otherwise",
+      "returns": "boolean",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -119,13 +120,13 @@
       "name": "ColorFieldDirective.onKey",
       "parent": "ColorFieldDirective",
       "signature": "private readonly onKey = (e: KeyboardEvent): void =>",
-      "description": "Handles keyboard events, specifically closing the color picker if the 'Escape' key is pressed. It stops propagation and refocuses the input element.",
+      "description": "Handles keyboard events, specifically closing the popover and refocusing the input when the 'Escape' key is pressed.",
       "params": {
-        "e": "The keyboard event"
+        "e": "The keyboard event object"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Stops event propagation and focuses the input element.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -135,13 +136,13 @@
       "name": "ColorFieldDirective.send",
       "parent": "ColorFieldDirective",
       "signature": "private send(type: 'input' | 'change'): void",
-      "description": "Dispatches a native 'input' or 'change' event on the bound HTML input element to notify the framework of the color selection.",
+      "description": "Dispatches a native 'input' or 'change' event on the host input element based on the provided type.",
       "params": {
         "type": "The type of event to dispatch ('input' or 'change')"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Dispatches a DOM event on the input element.",
+      "side_effects": "Dispatches a native DOM event on the input element.",
       "calls": [],
       "docstring_drift": ""
     }

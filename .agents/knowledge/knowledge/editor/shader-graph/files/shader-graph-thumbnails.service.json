@@ -1,0 +1,36 @@
+{
+  "component": {
+    "name": "ShaderGraphThumbnails",
+    "source_path": "/editor/shader-graph/files/shader-graph-thumbnails.service.ts",
+    "doc_path": "/editor/shader-graph/files/shader-graph-thumbnails.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing the lifecycle of thumbnail images for compiled shader graphs within the asset system. It orchestrates the process of capturing a graph's visual representation using external snapshot logic and persisting it via the AssetService. It ensures thread-safe, sequential processing of thumbnail generation requests using an internal queue and prevents redundant generation attempts using a session-based tracking set."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/files/shader-graph-thumbnails.service.ts",
+      "target": "/editor/shader-graph/files/shader-graph-thumbnails.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/files/shader-graph-thumbnails.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/files/shader-graph-thumbnails.service.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

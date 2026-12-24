@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the entire state, data fetching, and user interaction logic for the Asset Explorer panel within the editor. It handles loading project assets, managing view modes (grid/list), and implementing complex operations like renaming, moving, and deleting assets. It relies heavily on AssetTree for structural calculations and interacts with various API services to synchronize state with the backend."
+    "semantic_summary": "This service manages the entire state and lifecycle of the Asset Explorer panel, handling asset loading, navigation, searching, and manipulation within a project context. It synchronizes state with the active project via EditorStateService and persists view preferences to local storage. Core responsibilities include calculating the displayed asset list based on search or folder view, managing asset creation workflows (scripts, props, shaders), and handling complex operations like renaming and moving assets across the project structure."
   },
   "graph_edges": [
     {
@@ -31,27 +31,37 @@
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/assets/explorer/asset-tree.json",
+      "target": "/editor/project/project-settings.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/props/prop-types.json",
+      "target": "/shared/file-download.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/assets/explorer/asset-paths.json",
+      "target": "/editor/shader-graph/document/shader-graph-document-file.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/props/prop-defaults.json",
+      "target": "/editor/shader-graph/user-nodes/user-node-file.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/shader-graph/document/default-graph.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
       "target": "/editor/props/prop-document-file.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/props/prop-types.json",
       "relation": "imports"
     },
     {
@@ -62,21 +72,6 @@
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
       "target": "/editor/shell/window/window.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/assets/explorer/asset-kinds.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/shared/error-text.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/shared/file-download.service.json",
       "relation": "imports"
     },
     {
@@ -96,19 +91,27 @@
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/code-editor/script-window/script-window.json",
+      "target": "/editor/assets/explorer/asset-paths.json",
       "relation": "imports"
     },
     {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/assets/explorer/asset-companions.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+      {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
       "target": "/app/app-url.json",
       "relation": "imports"
     }
   ],
   "metadata": {
-    "environment_variables": [
-      "PREFS_KEY"
-    ],
+    "environment_variables": [],
     "external_dependencies": [
       "rxjs"
     ],

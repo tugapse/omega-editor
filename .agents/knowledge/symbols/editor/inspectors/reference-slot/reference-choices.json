@@ -1,0 +1,215 @@
+{
+  "source_path": "/editor/inspectors/reference-slot/reference-choices.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoice",
+      "label": "Interface",
+      "name": "ReferenceChoice",
+      "parent": "",
+      "signature": "export interface ReferenceChoice { id: string; name: string; where: string; value: SceneEntity | string; }",
+      "description": "Represents a selectable option for a reference field, which can point to either a scene entity or a prefab.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ListedAsset",
+      "label": "Interface",
+      "name": "ListedAsset",
+      "parent": "",
+      "signature": "export interface ListedAsset { id: string; filename: string; virtualPath?: string; assetType?: string; }",
+      "description": "Defines the structure of an asset as provided by the project's asset list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#PREFIX",
+      "label": "Constant",
+      "name": "PREFIX",
+      "parent": "",
+      "signature": "const PREFIX = 'asset://';",
+      "description": "A constant string prefix used to identify prefab URIs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices",
+      "label": "Class",
+      "name": "ReferenceChoices",
+      "parent": "",
+      "signature": "export class ReferenceChoices { ... }",
+      "description": "Provides static utility methods for generating and manipulating lists of selectable choices for reference fields, distinguishing between scene entities and prefabs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.prefabUri",
+      "label": "Method",
+      "name": "ReferenceChoices.prefabUri",
+      "parent": "ReferenceChoices",
+      "signature": "static prefabUri(id: string): string",
+      "description": "Constructs a full URI string for a prefab asset using the predefined prefix.",
+      "params": {
+        "id": "The asset ID."
+      },
+      "returns": "the full prefab URI string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.assetId",
+      "label": "Method",
+      "name": "ReferenceChoices.assetId",
+      "parent": "ReferenceChoices",
+      "signature": "static assetId(uri: string | null | undefined): string | null",
+      "description": "Extracts the asset ID from a given URI string if it starts with the prefab prefix.",
+      "params": {
+        "uri": "The URI string to parse."
+      },
+      "returns": "the asset ID string, or null if the URI is invalid or does not match the prefix",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.isPrefab",
+      "label": "Method",
+      "name": "ReferenceChoices.isPrefab",
+      "parent": "ReferenceChoices",
+      "signature": "static isPrefab(asset: Pick<ListedAsset, 'filename' | 'assetType'>): boolean",
+      "description": "Determines if a given asset is classified as a prefab by checking its asset type or filename extension.",
+      "params": {
+        "asset": "An asset object containing filename and assetType."
+      },
+      "returns": "true if the asset is a prefab, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.fits",
+      "label": "Method",
+      "name": "ReferenceChoices.fits",
+      "parent": "ReferenceChoices",
+      "signature": "static fits(reference: InspectorReference, entity: SceneEntity): boolean",
+      "description": "Checks if a specific scene entity is valid for a given inspector reference, ensuring the entity is not transient and matches required behaviours.",
+      "params": {
+        "reference": "The InspectorReference defining constraints.",
+        "entity": "The SceneEntity being checked."
+      },
+      "returns": "true if the entity meets all criteria, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.entities",
+      "label": "Method",
+      "name": "ReferenceChoices.entities",
+      "parent": "ReferenceChoices",
+      "signature": "static entities(objects: readonly SceneEntity[], reference: InspectorReference): ReferenceChoice[]",
+      "description": "Generates a list of selectable ReferenceChoices from a provided array of SceneEntity objects, filtering them based on the reference constraints.",
+      "params": {
+        "objects": "A read-only array of SceneEntity objects.",
+        "reference": "The InspectorReference dictating selection rules."
+      },
+      "returns": "an array of ReferenceChoice objects representing valid entities",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReferenceChoices.fits",
+        "ReferenceChoices.parentsOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.prefabs",
+      "label": "Method",
+      "name": "ReferenceChoices.prefabs",
+      "parent": "ReferenceChoices",
+      "signature": "static prefabs(assets: readonly ListedAsset[]): ReferenceChoice[]",
+      "description": "Generates a list of selectable ReferenceChoices from a provided array of ListedAsset objects, filtering only for prefabs and sorting the results.",
+      "params": {
+        "assets": "A read-only array of ListedAsset objects."
+      },
+      "returns": "a sorted array of ReferenceChoice objects representing prefab assets",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ReferenceChoices.isPrefab",
+        "ReferenceChoices.folderOf",
+        "ReferenceChoices.prefabUri"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.filter",
+      "label": "Method",
+      "name": "ReferenceChoices.filter",
+      "parent": "ReferenceChoices",
+      "signature": "static filter(choices: readonly ReferenceChoice[], search: string): ReferenceChoice[]",
+      "description": "Filters a list of ReferenceChoices, retaining only those whose name and location contain every word present in the search query.",
+      "params": {
+        "choices": "A read-only array of ReferenceChoice objects.",
+        "search": "The string used to filter choices."
+      },
+      "returns": "a filtered array of ReferenceChoice objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.parentsOf",
+      "label": "Method",
+      "name": "ReferenceChoices.parentsOf",
+      "parent": "ReferenceChoices",
+      "signature": "static parentsOf(entity: SceneEntity): string",
+      "description": "Constructs a string representing the parent hierarchy path of a SceneEntity, listing parents from the root down to the immediate parent.",
+      "params": {
+        "entity": "The SceneEntity whose parent path is required."
+      },
+      "returns": "a string containing the names of the parent entities separated by ' / '",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/reference-slot/reference-choices.ts#ReferenceChoices.folderOf",
+      "label": "Method",
+      "name": "ReferenceChoices.folderOf",
+      "parent": "ReferenceChoices",
+      "signature": "static folderOf(path: string): string",
+      "description": "Extracts the directory path from a given file path string by removing the file name component.",
+      "params": {
+        "path": "The input file path string."
+      },
+      "returns": "a string representing the folder path",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

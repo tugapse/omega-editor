@@ -1,0 +1,55 @@
+{
+  "source_path": "/editor/shell/settings-window/settings-navigation.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/settings-window/settings-navigation.service.ts#SettingsNavigation",
+      "label": "Class",
+      "name": "SettingsNavigation",
+      "parent": "",
+      "signature": "export class SettingsNavigation {",
+      "description": "Service that manages the opening of the Settings window, allowing navigation to specific sections or opening quality profile views. It injects dependencies to interact with window management, section tracking, and quality settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/settings-navigation.service.ts#SettingsNavigation.open",
+      "label": "Method",
+      "name": "SettingsNavigation.open",
+      "parent": "SettingsNavigation",
+      "signature": "open(section?: SettingsSectionId): void",
+      "description": "Opens the Settings window, optionally navigating to a specific section. If a section ID is provided, it sets that section as current before opening the window. Otherwise, it opens the window based on the last viewed section.",
+      "params": {
+        "section": "The ID of the settings section to open, optional"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the current section state via SettingsSection.current.set, and opens a window via WindowService.openOnce.",
+      "calls": [
+        "SettingsSection.current.set",
+        "WindowService.openOnce"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/settings-navigation.service.ts#SettingsNavigation.openQualityProfiles",
+      "label": "Method",
+      "name": "SettingsNavigation.openQualityProfiles",
+      "parent": "SettingsNavigation",
+      "signature": "openQualityProfiles(): void",
+      "description": "Triggers the opening of the quality profiles view. It first sets the quality mode to 'profile' using EngineQualityService and then calls open() to navigate to the 'engineQuality' section.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the quality mode via EngineQualityService.mode.set, and opens a window via SettingsNavigation.open.",
+      "calls": [
+        "EngineQualityService.mode.set",
+        "SettingsNavigation.open"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

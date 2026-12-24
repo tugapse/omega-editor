@@ -1,0 +1,54 @@
+{
+  "source_path": "/editor/shader-graph/properties/value-format.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/properties/value-format.ts#formatValue",
+      "label": "Function",
+      "name": "formatValue",
+      "parent": "",
+      "signature": "export function formatValue(numbers: readonly number[]): string",
+      "description": "Formats an array of numbers into a display string suitable for shader graph properties. It rounds each number to three decimal places and returns the single element as a string if the array has one element, otherwise it joins them into a parenthesized string.",
+      "params": {
+        "numbers": "A read-only array of numbers to be formatted"
+      },
+      "returns": "A string representation of the number array, or an empty string if the input array is empty.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/properties/value-format.ts#colorToHex",
+      "label": "Function",
+      "name": "colorToHex",
+      "parent": "",
+      "signature": "export function colorToHex(numbers: readonly number[]): string",
+      "description": "Converts an array of three numbers (assumed to be RGB components between 0 and 1) into a CSS hexadecimal color string. It clamps each component, scales it to 0-255, converts it to a two-digit hex string, and prefixes the result with '#'.",
+      "params": {
+        "numbers": "A read-only array of numbers representing RGB components (expected to have at least three elements)"
+      },
+      "returns": "A string in '#rrggbb' format.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": "The documentation states it assumes at least three elements, but the code uses `numbers[i] ?? 0`, implying it handles missing elements by defaulting to 0."
+    },
+    {
+      "id": "src/editor/shader-graph/properties/value-format.ts#hexToColor",
+      "label": "Function",
+      "name": "hexToColor",
+      "parent": "",
+      "signature": "export function hexToColor(hex: string, alpha = 1): number[]",
+      "description": "Converts a hexadecimal color string (e.g., \"#rrggbb\") into an sRGB vec4 array. It parses the hex string, extracts the R, G, and B components using bitwise operations, normalizes them to the 0-1 range, and includes the provided alpha value.",
+      "params": {
+        "hex": "The hex color string (e.g., \"#rrggbb\")",
+        "alpha": "The alpha value, defaulting to 1"
+      },
+      "returns": "An array of four numbers: [R, G, B, Alpha].",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": "The documentation states it defaults to [0, 0, 0, alpha] if parsing fails, which is consistent with `parseInt(hex.replace('#', ''), 16) || 0`."
+    }
+  ]
+}

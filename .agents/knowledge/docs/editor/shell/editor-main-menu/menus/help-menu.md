@@ -1,38 +1,36 @@
-# HelpMenu (`editor/shell/editor-main-menu/menus/help-menu.ts`)
+# HelpMenu (`src/editor/shell/editor-main-menu/menus/help-menu.ts`)
 
-This file defines the structure and behavior of the help menu within the editor's main menu, providing access to shortcuts and external documentation.
+This file defines the structure and available items for the main help menu in the editor shell, providing access to various guides, documentation, and knowledge bases.
 
 ## Look here to
-- How to add a new item to the main help menu?
-- Where is the logic to open the ShortcutsWindow from the help menu?
-- How to change the external URLs for engine or editor documentation?
-- What is the mechanism for opening a URL in a new browser tab from this menu?
+- define or modify the options available in the main help menu
+- change which services or windows are launched when selecting 'Editor Guide'
+- update the version displayed for the engine version menu item
+- control the visibility or functionality of the 'engine-version' menu item
 
 ## Not here
-- The structure of a menu item: defined in [editor/shell/context-menu/context-menu.model.md](/editor/shell/context-menu/context-menu.model.md).
-- The implementation of opening a window: handled by [editor/shell/window/window.service.md](/editor/shell/window/window.service.md).
-- Internationalization strings: managed by [i18n/i18n.md](/i18n/i18n.md).
+- the implementation details of the Editor Guide service ([editor/help/editor-guide.service.md]).
+- how the window service manages open windows ([editor/shell/window/window.service.md]).
+- the structure of the menu items themselves ([editor/shell/context-menu/context-menu.model.md]).
 
 ## How it works
 ### Generating Menu Items
-1. The `items()` method is called to generate the menu structure.
-2. It defines a helper function `page(url)` which returns a function that executes `window.open(url, '_blank', 'noopener')` when the menu item is selected.
-3. The returned array contains three items: one for shortcuts (which calls `this.windows.openOnce` to open `ShortcutsWindow`), one for engine docs (using `page(DOCS.engine)`), and one for editor docs (using `page(DOCS.editor)`).
+1. The `HelpMenu` class is instantiated and injects `WindowService` and `EditorGuide`.
+2. The `items()` method is called to generate the menu structure.
+3. It constructs an array of `MenuNode` objects, each mapping a menu ID (e.g., 'guide', 'engine-guide') to a label (translated via `tr`), an icon, and a `run` function.
+4. The `run` functions execute specific logic: calling `this.guide.open()` for the editor guide, or calling static `open()` methods on specific window components (e.g., `EngineGuideWindow.open(this.windows)`).
+5. The menu item for 'engine-version' is explicitly disabled (`disabled: true`).
 
 ## Changing it
-### Adding a new documentation link
-1. Define the new URL in the `DOCS` constant object within `HelpMenu`.
-2. Add a new object to the array returned by `items()`, using the `page(newUrl)` function for its `run` property.
-3. Provide a unique `id` and appropriate `label` (using `tr()`) for the new menu item.
-
-### Modifying the Shortcuts Window launch
-1. Modify the `run` function for the 'shortcuts' item in `items()`.
-2. Change the arguments passed to `this.windows.openOnce` to alter the window's title, component, or footer.
+### Adding a new help menu option
+1. Add a new entry object to the array returned by `items()` in `HelpMenu`.
+2. Define the necessary `run` function, which may involve calling a new service or window component.
+3. Ensure the corresponding translation key is available in the localization files managed by `scoped('editor.editor_main_menu')`.
 
 ## Contracts & pitfalls
-- The `tr` function must be correctly initialized via `scoped('editor.editor_main_menu')` to resolve menu labels correctly.
-- The `ShortcutsWindow` must be available for injection/instantiation when `run` is called.
-- The `page` helper relies on the global `window` object being available for `window.open`.
+- The `run` functions must correctly handle the `WindowService` instance passed to window opening methods.
+- The `engine-version` item is hardcoded as disabled and relies on the `VERSIONS.engine` constant from [app/versions.md].
+- The menu labels rely on the translation scope defined by `tr = scoped('editor.editor_main_menu')`.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,54 @@
+{
+  "source_path": "/editor/viewport/gizmos/gizmo-target.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/gizmos/gizmo-target.ts#GizmoTarget",
+      "label": "Class",
+      "name": "GizmoTarget",
+      "parent": "",
+      "signature": "export class GizmoTarget {",
+      "description": "Utility class providing static methods to determine if a SceneEntity exists in 3D world space and to calculate the vertices defining its bounding box or target points.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/gizmo-target.ts#GizmoTarget.isInWorld",
+      "label": "Method",
+      "name": "GizmoTarget.isInWorld",
+      "parent": "GizmoTarget",
+      "signature": "static isInWorld(entity: SceneEntity): boolean",
+      "description": "Checks if a SceneEntity should be considered part of the 3D world for gizmo rendering. It returns false if the entity has a UiRect behaviour or if its UiCanvas behaviour (if present) has a mode set to 'screen'.",
+      "params": {
+        "entity": "The SceneEntity to check for world presence"
+      },
+      "returns": "boolean indicating if the entity is in the world",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/gizmos/gizmo-target.ts#GizmoTarget.vertices",
+      "label": "Method",
+      "name": "GizmoTarget.vertices",
+      "parent": "GizmoTarget",
+      "signature": "static vertices(entity: SceneEntity): vec3[]",
+      "description": "Calculates the world-space vertices for an entity's bounding box or target area. It calculates vertices based on UiCanvas properties if present; otherwise, it uses the vertices from the RendererBehaviour's mesh data, or defaults to the vertices of a CubePrimitive if neither is available.",
+      "params": {
+        "entity": "The SceneEntity for which to calculate vertices"
+      },
+      "returns": "An array of vec3 representing the entity's vertices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CubePrimitive.vertices",
+        "vec3.fromValues"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,66 +1,74 @@
 # Editor (`src/editor/editor.ts`)
 
-This component orchestrates the entire editor UI, managing scene loading, rendering, user interactions, and state persistence for the editor application.
+This file is the main orchestrator component for the entire editor application, managing UI state, scene loading, rendering lifecycle, and user interaction across all editor tools.
 
 ## Look here to
-- How do I initiate the loading of a scene or prefab based on route parameters?
-- Where is the logic to handle scene saving to the API or saving a prefab?
-- How do I modify the editor behaviors like grid drawing or gizmo updates?
-- What triggers the reloading of scripts after exiting the code editor view?
-- How is the editor view state (camera position) saved and restored across sessions?
-- Where can I hook into frame rendering for things like thumbnail capture?
+- How to initiate loading a scene or prefab from a project ID and scene ID in the route?
+- Where is the logic for saving the current scene state to the API or local storage?
+- How to handle user input like dragging assets onto the viewport or double-clicking?
+- What must be done when the editor component is destroyed to clean up WebGL and subscriptions?
+- How does the editor manage the transition between 'scene' view and 'game' view?
 
 ## Not here
-- The core scene data structure: defined in `omega-game-engine`.
-- Asset loading and retrieval: handled by `AssetService` ([app/api/services/asset.service.md]).
-- Project lifecycle management: handled by `ProjectService` ([app/api/services/project.service.md]).
-- UI component definitions (e.g., TopBar, Workspace): defined in their respective modules.
+- The specific logic for rendering a single frame is handled by the canvas component ([editor/viewport/canvas/canvas.md]).
+- The definition of a Scene or SceneEntity is found in `omega-game-engine` types.
+- The logic for asset discovery and file system interaction is in the asset services ([app/api/services/asset.service.md]).
+- The specific UI components like the TopBar or WindowDock are defined in their respective modules ([editor/shell/top-bar/top-bar.md], [editor/shell/window-dock/window-dock.md]).
 
 ## How it works
-### Initialization and Scene Loading
-1. The component initializes, sets up event subscriptions via `subscribeEvents()`, and registers itself with `EditorHostService`.
-2. In `ngAfterViewInit()`, it reads `project` and `scene` IDs from the route.
-3. If IDs exist, it sets the active project via `editorState.setActiveProject()`, arms the `SceneLoadWatchdog`, and calls `editorService.reloadEngineRuntime()`.
-4. Upon engine reload, `handleEngineReloaded()` fetches the scene content via `assetService.getTextAssetContent()`.
-5. If the content is a prefab, `openPrefabMode()` is called; otherwise, `SceneManager.loadScene()` is executed.
-6. On successful scene load, `loadWatchdog.disarm()` is called, and `afterSceneLoaded()` runs to restore view and refresh prefab links.
+### Initializing Editor State
+1. The `Editor` constructor subscribes to various internal editor service events (`subscribeEvents`).
+2. An `effect` monitors `editorState.centralView()`: if the view changes away from "canvas" (e.g., to "code"), it checks if the scene was parked (`this.wasParked`) and requests a script reload if necessary.
+3. A second `effect` ensures `editorGridBehaviour.plane` is set to "xy" or "xz" based on `editorService.viewport2D()`.
 
-### Scene Playback Flow
-1. When entering game view, `onScenePlay()` is called, setting `this.playing = true` and transitioning the view mode.
-2. `ScenePhysics.start(scene)` initializes the physics world.
-3. `hostGameScenes()` sets up `PlaySceneHost` to allow game scripts to change scenes while playing.
-4. When the game stops, `onSceneStop()` is called, which saves the current state (`this.sceneState = SceneManager.creatSceneSnapshot(scene)`), destroys the current scene, and attempts to reload the scene from this snapshot.
+### Loading a Scene from Route
+1. `ngAfterViewInit` reads `project` and `scene` IDs from the `ActivatedRoute`.
+2. If IDs exist, `editorState.setActiveProject` is called, and `SceneLoadWatchdog` is armed.
+3. `editorService.reloadEngineRuntime()` is called. On success, `handleEngineReloaded` proceeds.
+4. `handleEngineReloaded` fetches the scene content via `assetService.getTextAssetContent`.
+5. If the content is a prefab, `openPrefabMode` is called; otherwise, `SceneManager.loadScene` is called.
+6. Upon successful scene load, `loadWatchdog` is disarmed, `sceneHistory` is cleared, and `afterSceneLoaded` is called to restore the view and refresh prefab links.
 
-### Saving State
-1. The `onSaveKey` listener triggers `saveSceneToApi()` on Ctrl+S.
-2. `saveSceneToApi()` checks if the editor is playing; if not, it serializes the scene, stores the current editor view state using `EditorViews.store()`, and calls `assetService.saveSceneAsset()`.
+### Saving a Scene to API
+1. `saveSceneToApi` is triggered (e.g., via Ctrl+S).
+2. If in prefab mode, `savePrefab` is called instead.
+3. `readSceneToSave` is called, which first calls `prefabLinks.storeOverrides` and attempts to save material changes via `materialFiles.saveChanged`.
+4. The scene data is wrapped with the current editor view state (`editorView`) and stored in `EditorViews.store`.
+5. `assetService.saveSceneAsset` is called to persist the data to the backend.
 
-### View Restoration
-1. `onBeforeUnload()` calls `rememberView()` to save the current camera state to session storage.
-2. `ngAfterViewInit()` checks for saved state or proceeds with loading.
-3. `afterSceneLoaded()` attempts to restore the view using `EditorViews.newer()` based on saved data.
+### Handling Asset Drop on Viewport
+1. `onViewportDrop` determines the asset type dropped.
+2. If it's a shader graph, `dropShaderGraph` uses `SceneRaycast.scene` to find a target entity, retrieves compiled data via `shaderGraphFiles.compiledOf`, and applies the shader using `applyShaderGraph`, recording the action in `sceneHistory`.
+3. If it's a material, `meshEntityAt` finds the target entity, and `applyMaterialAsset` applies the material, also recording the action in `sceneHistory`.
+
+### Game Playback Flow
+1. `onScenePlay` is triggered, setting `playing = true`.
+2. `editorService.setViewMode("game")` is called, and `ScenePhysics.start` initializes the physics world.
+3. `hostGameScenes` sets up `PlaySceneHost` to allow game scripts to change scenes while playing.
+4. `GameSound.start` and `GameQuality.start` initialize audio and rendering based on project settings.
+5. `onSceneStop` transitions out of play mode, saves the current state to `sceneState`, and reloads the scene from this state.
 
 ## Changing it
-### Modifying Scene Loading Logic
-1. Change the logic within `handleEngineReloaded()` to alter how `SceneManager.loadScene` is called or how `Json.parse` is handled.
-2. If changing prefab detection, update the check against `Prefabs.isData(sceneData)` in `handleEngineReloaded()`.
-3. Ensure `openPrefabMode()` is called correctly if the data structure changes, as it relies on `DefaultScene.create()`.
+### Modifying Scene Loading Timeout
+1. Change the constant `SCENE_LOAD_TIMEOUT_MS` at the top of the file.
+2. If the timeout logic needs adjustment, modify `onLoadTimeout` to change how `loadSlow` is set or how `showLoadError` is called.
 
-### Implementing Custom Editor Behaviors
-1. To add a new visual tool, instantiate it in `createEditorBehaviours()` (e.g., `new MyNewBehaviour(this.gl)`).
-2. Attach it to the scene in `addEditorBehaviours()` (e.g., `this.myNewBehaviour.parent = this.scene`).
-3. Update the rendering/update loops in `onRenderFrame()` or `onUpdateFrame()` to call the new behavior's methods.
+### Changing Asset Drop Behavior for Materials
+1. Modify `meshEntityAt` to change how the raycast is performed or how the entity is validated.
+2. Update `dropMaterial` to change the logic inside the `try` block, potentially changing which services are called or how `sceneHistory.record` is structured.
 
-### Customizing Save/Load Behavior
-1. To change what data is saved, modify the serialization within `saveSceneToApi()` or `currentPrefabData()`.
-2. To change recovery behavior, modify `loadFromStorage()` or the logic in `ngAfterViewInit()` to check for alternative storage sources.
+### Implementing a New Editor Behavior
+1. Create a new behavior class (e.g., `NewToolBehaviour`) and instantiate it in `createEditorBehaviours`.
+2. Implement `NewToolBehaviour`'s lifecycle methods (e.g., `updateEditor`, `destroy`).
+3. Update `onUpdateFrame` to call `newToolBehaviour?.updateEditor(ellapsed)` if the tool is active.
+4. Update `onCanvasResize` if the new behavior requires canvas dimensions.
 
 ## Contracts & pitfalls
-- The component relies heavily on `EditorService` ([editor/core/editor.service.md]) to manage the active scene and view modes; changes here require corresponding updates in this component.
-- The `SceneLoadWatchdog` ([editor/core/scene-load-watchdog.md]) enforces a 60-second load timeout; bypassing this requires modifying `SCENE_LOAD_TIMEOUT_MS`.
-- When exiting prefab mode (`leavePrefabMode`), the navigation logic depends on `Editor.lastScene()` ([editor/editor.ts]) and `AppUrl` ([app/app-url.md]) to correctly route back.
-- `onSceneStop()` relies on `this.sceneState` being correctly populated during `onScenePlay()` for successful state restoration.
-- The `onViewportDrop` relies on `AssetPlacementService.isPlaceable()` ([editor/assets/explorer/asset-placement.service.md]) to validate dropped assets.
+- The component relies heavily on `editorService.viewMode()` to determine if it is in "scene" view, which dictates whether gizmos or tools are active (`outOfSceneView`).
+- When saving, the component must ensure `this.playing` is false, otherwise, `saveSceneToApi` warns the user and exits.
+- `onSceneStop` relies on `this.sceneState` being correctly populated during `onScenePlay` to successfully reload the scene state.
+- `onBeforeUnload` relies on `editorService.currentView()` being accurate to correctly save the view state via `EditorViews.store`.
+- The `mouseRay` function assumes the canvas element is available and correctly sized via `this.gl?.canvas`.
 
 ## Configuration
 No configuration.

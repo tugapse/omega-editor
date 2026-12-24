@@ -1,0 +1,105 @@
+{
+  "source_path": "/editor/shell/docking/dock-pane.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/docking/dock-pane.ts#DockPane",
+      "label": "Class",
+      "name": "DockPane",
+      "parent": "",
+      "signature": "export class DockPane {",
+      "description": "Component that manages a specific zone within the workspace, rendering either the zone's own panel or a set of docked windows within that zone. It displays the zone's own content if the panel is provided and visible, or it renders docked tabs and windows if there are windows in the zone and sceneOnly is false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-pane.ts#DockPane.zone",
+      "label": "Property",
+      "name": "DockPane.zone",
+      "parent": "DockPane",
+      "signature": "readonly zone = input.required<DockZone>()",
+      "description": "Provides the specific DockZone associated with this pane instance, which dictates the scope of windows and panels managed by this component.",
+      "params": {},
+      "returns": "DockZone",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-pane.ts#DockPane.panel",
+      "label": "Property",
+      "name": "DockPane.panel",
+      "parent": "DockPane",
+      "signature": "readonly panel = input<DockPanel | null>(null)",
+      "description": "Provides the optional DockPanel content that should be displayed in the pane's 'own' layer. It is null if no panel is provided or if it is not intended to be shown.",
+      "params": {},
+      "returns": "DockPanel | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-pane.ts#DockPane.sceneOnly",
+      "label": "Property",
+      "name": "DockPane.sceneOnly",
+      "parent": "DockPane",
+      "signature": "readonly sceneOnly = input(false)",
+      "description": "Controls whether only the zone's own panel should be displayed, suppressing the rendering of any docked windows, regardless of whether they exist in the zone.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-pane.ts#DockPane.dock",
+      "label": "Property",
+      "name": "DockPane.dock",
+      "parent": "DockPane",
+      "signature": "protected readonly dock = inject(DockService)",
+      "description": "Injects the DockService, which is responsible for providing the list of windows currently associated with the zone.",
+      "params": {},
+      "returns": "DockService",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-pane.ts#DockPane.windows",
+      "label": "Property",
+      "name": "DockPane.windows",
+      "parent": "DockPane",
+      "signature": "protected readonly windows = inject(WindowService)",
+      "description": "Injects the WindowService, which is used to focus a specific window when a user interacts with a docked window layer.",
+      "params": {},
+      "returns": "WindowService",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-pane.ts#DockPane.shown",
+      "label": "Method",
+      "name": "DockPane.shown",
+      "parent": "DockPane",
+      "signature": "protected get shown(): string | null",
+      "description": "Determines which layer is currently visible. It returns null if sceneOnly is true, otherwise it queries the DockService to find the ID of the window shown within the current zone, considering if a panel is present.",
+      "params": {},
+      "returns": "string | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockService.shownIn"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

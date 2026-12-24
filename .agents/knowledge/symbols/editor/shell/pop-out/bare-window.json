@@ -1,0 +1,165 @@
+{
+  "source_path": "/editor/shell/pop-out/bare-window.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#MINIMIZED_WIDTH",
+      "label": "Constant",
+      "name": "MINIMIZED_WIDTH",
+      "parent": "",
+      "signature": "const MINIMIZED_WIDTH = 320;",
+      "description": "Defines the fixed width (320) that the window adopts when it is minimized to the pop-out bar.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#SLACK",
+      "label": "Constant",
+      "name": "SLACK",
+      "parent": "",
+      "signature": "const SLACK = 40;",
+      "description": "Defines a height buffer (40) used in the automatic restoration logic; if the window height exceeds the pop-out bar height plus this value, restoration is triggered.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#BareWindow",
+      "label": "Class",
+      "name": "BareWindow",
+      "parent": "",
+      "signature": "export class BareWindow {",
+      "description": "Manages the lifecycle and state transitions of a window instance presented without standard controls, specifically handling minimization and restoration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#BareWindow.constructor",
+      "label": "Constructor",
+      "name": "BareWindow.constructor",
+      "parent": "BareWindow",
+      "signature": "constructor(private readonly page: Window, place: HTMLElement, app: ApplicationRef, environmentInjector: EnvironmentInjector, about: { title: string; icon: string }, maximize: () => void)",
+      "description": "Initializes the BareWindow by creating the PopOutBar component, subscribing to its events, attaching the bar to the page, and setting up a global resize listener.",
+      "params": {
+        "page": "The window object representing the window instance",
+        "place": "The HTMLElement where the pop-out bar will be prepended",
+        "app": "The Angular ApplicationRef",
+        "environmentInjector": "The EnvironmentInjector used for component creation",
+        "about": "An object containing the window's title and icon",
+        "maximize": "A callback function executed when the window is maximized"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches event listeners to the window instance and the PopOutBar; modifies the DOM by prepending the bar element to the provided 'place' element.",
+      "calls": [
+        "createComponent",
+        "app.attachView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#BareWindow.destroy",
+      "label": "Method",
+      "name": "BareWindow.destroy",
+      "parent": "BareWindow",
+      "signature": "destroy(): void",
+      "description": "Cleans up resources associated with the window instance by removing the resize event listener, clearing any pending timeouts, and destroying the associated PopOutBar component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes the 'resize' event listener from the window instance; clears the internal settling timeout.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#BareWindow.toggle",
+      "label": "Method",
+      "name": "BareWindow.toggle",
+      "parent": "BareWindow",
+      "signature": "private toggle(): void",
+      "description": "Toggles the window's state between minimized and restored. If a restore dimension is set, it restores the window to that size and clears the restore state. Otherwise, it saves the current dimensions as the restore state and resizes the window to the fixed minimized width.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'restoreTo' state; calls page.resizeTo() to change the window dimensions.",
+      "calls": [
+        "this.setRestore"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#BareWindow.setRestore",
+      "label": "Method",
+      "name": "BareWindow.setRestore",
+      "parent": "BareWindow",
+      "signature": "private setRestore(size: { width: number; height: number } | null): void",
+      "description": "Updates the internal 'restoreTo' state to either a specific size or null. It then updates the PopOutBar component's 'minimized' input property and forces change detection on the bar.",
+      "params": {
+        "size": "The new restore dimensions, or null if the window should not be restored"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'restoreTo' state; triggers change detection on the PopOutBar component.",
+      "calls": [
+        "this.bar.setInput"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#BareWindow.onResize",
+      "label": "Method",
+      "name": "BareWindow.onResize",
+      "parent": "BareWindow",
+      "signature": "private readonly onResize = (): void => {",
+      "description": "Executes when the window is resized. It checks if the window is in a minimized state (i.e., 'restoreTo' is set) and, if so, calls the 'settle' method to check for automatic restoration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.settle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#BareWindow.settling",
+      "label": "Property",
+      "name": "BareWindow.settling",
+      "parent": "BareWindow",
+      "signature": "private settling?: ReturnType<typeof setTimeout>",
+      "description": "Stores the ID returned by setTimeout, allowing the window to clear the pending restoration check if resizing stops.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/pop-out/bare-window.ts#BareWindow.settle",
+      "label": "Method",
+      "name": "BareWindow.settle",
+      "parent": "BareWindow",
+      "signature": "private settle(): void",
+      "description": "Initiates a 300ms delay to determine if the window has been manually resized beyond the pop-out bar height. If the window is still in a minimized state ('restoreTo' is set) after the delay, and its inner height exceeds the bar height plus the slack value, it automatically restores the window by calling setRestore(null).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets or clears a timeout; potentially calls setRestore(null) to restore the window.",
+      "calls": [
+        "this.setRestore"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

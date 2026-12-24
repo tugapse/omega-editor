@@ -3,10 +3,10 @@
     "name": "EditorMainMenu",
     "source_path": "/editor/shell/editor-main-menu/editor-main-menu.ts",
     "doc_path": "/editor/shell/editor-main-menu/editor-main-menu.json",
-    "type": "component"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary orchestrator for the editor's main menu bar structure. It aggregates various specialized menus (File, Edit, View, etc.) into a unified BarMenu array. Its core responsibility involves initializing and managing the lifecycle of editor shortcuts via dependency injection. It renders the main menu bar component, ensuring shortcuts are started on initialization and stopped upon destruction."
+    "semantic_summary": "This component serves as the central coordinator for the application's main menu bar interface. It is responsible for assembling the top-level menu structure by aggregating various sub-menus (File, Edit, View, etc.). Architecturally, it manages the lifecycle of global keyboard shortcut services, ensuring they are activated upon initialization and properly deactivated upon destruction to maintain system integrity."
   },
   "graph_edges": [
     {
@@ -16,8 +16,18 @@
     },
     {
       "source": "/editor/shell/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/shell/shortcuts-window/play-shortcuts.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/editor-main-menu.ts",
       "target": "/i18n/i18n.ts",
       "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/editor-main-menu.ts",
+      "target": "/editor/shell/editor-main-menu/editor-main-menu.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

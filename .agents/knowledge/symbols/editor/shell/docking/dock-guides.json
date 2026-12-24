@@ -1,0 +1,143 @@
+{
+  "source_path": "/editor/shell/docking/dock-guides.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#Box",
+      "label": "Interface",
+      "name": "Box",
+      "parent": "",
+      "signature": "export interface Box { x: number; y: number; width: number; height: number; }",
+      "description": "Represents a rectangular area on the screen defined by its top-left corner (x, y) and its dimensions (width, height).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#DockAreas",
+      "label": "Interface",
+      "name": "DockAreas",
+      "parent": "",
+      "signature": "export interface DockAreas { workspace: Box; main: Box; sizes: Record<SizedZone, number>; }",
+      "description": "Aggregates the geometric areas of the workspace, the main content area, and size constraints for docking calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#DockGuide",
+      "label": "Interface",
+      "name": "DockGuide",
+      "parent": "",
+      "signature": "export interface DockGuide extends Box { zone: DockZone; }",
+      "description": "Represents a potential drop target area, extending the Box interface by associating it with a specific DockZone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#GUIDE_SIZE",
+      "label": "Constant",
+      "name": "GUIDE_SIZE",
+      "parent": "",
+      "signature": "export const GUIDE_SIZE = 44;",
+      "description": "Defines the fixed visual size (width and height) of the drop targets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#MARGIN",
+      "label": "Constant",
+      "name": "MARGIN",
+      "parent": "",
+      "signature": "const MARGIN = 14;",
+      "description": "Defines the fixed spacing used between the docking guides and the edges of the workspace.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#DockGuides",
+      "label": "Class",
+      "name": "DockGuides",
+      "parent": "",
+      "signature": "export class DockGuides {",
+      "description": "Provides static methods to calculate the geometric guides for window docking and determine which zone a coordinate falls into.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#DockGuides.of",
+      "label": "Method",
+      "name": "DockGuides.of",
+      "parent": "DockGuides",
+      "signature": "static of({ workspace, main }: DockAreas): DockGuide[]",
+      "description": "Calculates and returns an array of five specific DockGuide instances (left, center, split, bottom, right) based on the provided workspace and main area geometry.",
+      "params": {
+        "workspace": "The overall workspace area.",
+        "main": "The main content area of the scene."
+      },
+      "returns": "An array of DockGuide objects representing potential drop targets.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#DockGuides.zoneAt",
+      "label": "Method",
+      "name": "DockGuides.zoneAt",
+      "parent": "DockGuides",
+      "signature": "static zoneAt(guides: readonly DockGuide[], x: number, y: number): DockZone | null",
+      "description": "Determines the DockZone associated with a given pixel coordinate by iterating through the provided guides and returning the zone of the first guide whose bounding box contains the point.",
+      "params": {
+        "guides": "A read-only array of DockGuide instances.",
+        "x": "The x-coordinate of the point to check.",
+        "y": "The y-coordinate of the point to check."
+      },
+      "returns": "The DockZone if a guide contains the point, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/docking/dock-guides.ts#DockGuides.preview",
+      "label": "Method",
+      "name": "DockGuides.preview",
+      "parent": "DockGuides",
+      "signature": "static preview({ workspace, main, sizes }: DockAreas, zone: DockZone): Box",
+      "description": "Calculates the resulting Box dimensions for a window preview based on the target DockZone. It uses a switch statement to apply zone-specific geometry modifications to the workspace or main area.",
+      "params": {
+        "workspace": "The overall workspace area.",
+        "main": "The main content area.",
+        "sizes": "A record mapping SizedZone types to their numerical size constraints.",
+        "zone": "The specific DockZone for which the preview box is being calculated."
+      },
+      "returns": "A Box object representing the calculated preview area.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

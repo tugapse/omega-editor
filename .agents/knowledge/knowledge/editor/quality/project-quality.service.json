@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "project-quality.service.ts",
+    "source_path": "/editor/quality/project-quality.service.ts",
+    "doc_path": "/editor/quality/project-quality.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the quality profiles for an open project, responsible for reading, modifying, and asynchronously saving project quality settings to a dedicated file. It monitors the active project state via EditorStateService and triggers a reload upon project ID changes. Persistence is handled via a debounced write mechanism that uploads the serialized quality document to asset storage."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/quality/project-quality.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/quality/project-quality.service.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/quality/project-quality.service.ts",
+      "target": "/editor/shell/toast/toast.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/quality/project-quality.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

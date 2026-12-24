@@ -1,0 +1,114 @@
+{
+  "source_path": "/editor/shader-graph/state/graph-history.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/state/graph-history.ts#GraphHistory",
+      "label": "Class",
+      "name": "GraphHistory",
+      "parent": "",
+      "signature": "export class GraphHistory<T> {",
+      "description": "Manages the history stack for shader graph states, providing undo and redo functionality. It groups rapid, successive state changes into a single history step based on a time threshold.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/state/graph-history.ts#GraphHistory.constructor",
+      "label": "Constructor",
+      "name": "GraphHistory.constructor",
+      "parent": "GraphHistory",
+      "signature": "constructor(private readonly limit = 100, private readonly mergeMs = 600) {}",
+      "description": "Initializes the history manager with a maximum number of states to keep and a time threshold for merging rapid changes.",
+      "params": {
+        "limit": "The maximum number of states to store in history (default 100)",
+        "mergeMs": "The time threshold in milliseconds for merging successive state changes (default 600)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/state/graph-history.ts#GraphHistory.push",
+      "label": "Method",
+      "name": "GraphHistory.push",
+      "parent": "GraphHistory",
+      "signature": "push(before: T, key: string | null = null, now = Date.now()): void",
+      "description": "Records the state immediately preceding a change. It checks if the new state should be merged with the last recorded state if the key matches and the time difference is within the merge threshold. If merged, it skips adding a new entry.",
+      "params": {
+        "before": "The state the change starts from",
+        "key": "A key used to determine if successive changes should be merged (default null)",
+        "now": "The current time in milliseconds, used for testing (default Date.now())"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal 'done' stack and clears the 'undone' stack if a new entry is added.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/state/graph-history.ts#GraphHistory.undo",
+      "label": "Method",
+      "name": "GraphHistory.undo",
+      "parent": "GraphHistory",
+      "signature": "undo(current: T): T | null",
+      "description": "Reverts the state to the previous recorded state. It pops the last state from the done stack into 'before' and pushes the current state onto the undone stack for potential redoing.",
+      "params": {
+        "current": "The current state of the graph"
+      },
+      "returns": "The state before the last change, or null if no history exists",
+      "raises": [],
+      "side_effects": "Mutates the internal 'done' and 'undone' stacks.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/state/graph-history.ts#GraphHistory.redo",
+      "label": "Method",
+      "name": "GraphHistory.redo",
+      "parent": "GraphHistory",
+      "signature": "redo(current: T): T | null",
+      "description": "Reapplies a previously undone state. It pops a state from the undone stack into 'after' and pushes the current state onto the done stack.",
+      "params": {
+        "current": "The current state of the graph"
+      },
+      "returns": "The state after the last undo, or null if no undone states exist",
+      "raises": [],
+      "side_effects": "Mutates the internal 'done' and 'undone' stacks.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/state/graph-history.ts#GraphHistory.canUndo",
+      "label": "Property",
+      "name": "GraphHistory.canUndo",
+      "parent": "GraphHistory",
+      "signature": "get canUndo(): boolean",
+      "description": "Checks if there are any states available in the history stack that can be reverted to.",
+      "params": {},
+      "returns": "True if the done stack is not empty, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/state/graph-history.ts#GraphHistory.canRedo",
+      "label": "Property",
+      "name": "GraphHistory.canRedo",
+      "parent": "GraphHistory",
+      "signature": "get canRedo(): boolean",
+      "description": "Checks if there are any states available in the undone stack that can be reapplied.",
+      "params": {},
+      "returns": "True if the undone stack is not empty, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

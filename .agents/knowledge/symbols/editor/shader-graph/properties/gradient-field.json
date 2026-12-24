@@ -1,0 +1,258 @@
+{
+  "source_path": "/editor/shader-graph/properties/gradient-field.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField",
+      "label": "Class",
+      "name": "GradientField",
+      "parent": "",
+      "signature": "export class GradientField {",
+      "description": "Component that manages the visual and data representation of a gradient, allowing users to edit the positions and colors of gradient stops.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.tr",
+      "label": "Property",
+      "name": "GradientField.tr",
+      "parent": "GradientField",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds a reference to the internationalization strings object imported from '../shader-graph.i18n'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.values",
+      "label": "Property",
+      "name": "GradientField.values",
+      "parent": "GradientField",
+      "signature": "readonly values = input.required<readonly number[]>();",
+      "description": "Receives the required array of numbers that define the gradient values.",
+      "params": {
+        "values": "The required array of numbers"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.steps",
+      "label": "Property",
+      "name": "GradientField.steps",
+      "parent": "GradientField",
+      "signature": "readonly steps = input(false);",
+      "description": "Determines whether the gradient should be shown in steps instead of blended.",
+      "params": {
+        "steps": "Boolean flag indicating step visualization"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.changed",
+      "label": "Property",
+      "name": "GradientField.changed",
+      "parent": "GradientField",
+      "signature": "readonly changed = output<number[]>();",
+      "description": "Emits an array of numbers whenever a gradient stop is modified, added, or removed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.stops",
+      "label": "Property",
+      "name": "GradientField.stops",
+      "parent": "GradientField",
+      "signature": "protected readonly stops = computed(() => gradientStops(this.values()));",
+      "description": "Computes the current set of gradient stops based on the input values.",
+      "params": {},
+      "returns": "an array of GradientStop objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "gradientStops"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.css",
+      "label": "Property",
+      "name": "GradientField.css",
+      "parent": "GradientField",
+      "signature": "protected readonly css = computed(() => gradientCss(this.stops(), this.steps()));",
+      "description": "Computes the resulting CSS gradient string using the current stops and step configuration.",
+      "params": {},
+      "returns": "the CSS gradient string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "gradientCss"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.full",
+      "label": "Property",
+      "name": "GradientField.full",
+      "parent": "GradientField",
+      "signature": "protected readonly full = computed(() => this.stops().length >= GRADIENT_MAX_STOPS);",
+      "description": "Determines if the current number of gradient stops has reached the defined maximum limit.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.hex",
+      "label": "Method",
+      "name": "GradientField.hex",
+      "parent": "GradientField",
+      "signature": "protected hex(stop: GradientStop): string",
+      "description": "Converts the color property of a given GradientStop into its hexadecimal string representation.",
+      "params": {
+        "stop": "The GradientStop object whose color needs conversion"
+      },
+      "returns": "the hexadecimal color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "colorToHex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.setAt",
+      "label": "Method",
+      "name": "GradientField.setAt",
+      "parent": "GradientField",
+      "signature": "protected setAt(index: number, raw: string): void",
+      "description": "Updates the position ('at') of a specific gradient stop at the given index. It first attempts to parse the raw string input into a finite number; if parsing fails, the method returns silently.",
+      "params": {
+        "index": "The index of the gradient stop to modify",
+        "raw": "The string representation of the new position"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GradientField.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.setHex",
+      "label": "Method",
+      "name": "GradientField.setHex",
+      "parent": "GradientField",
+      "signature": "protected setHex(index: number, hex: string): void",
+      "description": "Updates the color of a specific gradient stop at the given index by converting the input hex string into the required color format. It uses the existing alpha channel of the stop for the conversion.",
+      "params": {
+        "index": "The index of the gradient stop to modify",
+        "hex": "The hexadecimal color string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "hexToColor",
+        "GradientField.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.setAlpha",
+      "label": "Method",
+      "name": "GradientField.setAlpha",
+      "parent": "GradientField",
+      "signature": "protected setAlpha(index: number, raw: string): void",
+      "description": "Updates the alpha channel of a specific gradient stop at the given index. It parses the raw string input; if it is not a finite number, the method returns silently.",
+      "params": {
+        "index": "The index of the gradient stop to modify",
+        "raw": "The string representation of the new alpha value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GradientField.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.add",
+      "label": "Method",
+      "name": "GradientField.add",
+      "parent": "GradientField",
+      "signature": "protected add(): void",
+      "description": "Adds a new gradient stop into the widest gap between existing stops, or defaults the position if only one stop exists. It calculates the color for the new stop using gradientAt and emits the updated values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "gradientAt",
+        "gradientValues",
+        "GradientField.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.remove",
+      "label": "Method",
+      "name": "GradientField.remove",
+      "parent": "GradientField",
+      "signature": "protected remove(index: number): void",
+      "description": "Removes a gradient stop at the specified index if more than one stop currently exists. It emits the resulting values after filtering the stops array.",
+      "params": {
+        "index": "The index of the stop to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "gradientValues",
+        "GradientField.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/gradient-field.ts#GradientField.update",
+      "label": "Method",
+      "name": "GradientField.update",
+      "parent": "GradientField",
+      "signature": "private update(index: number, change: (stop: GradientStop) => GradientStop): void",
+      "description": "Handles the core mutation of a specific stop by applying a provided change function to it. It then emits the new set of values derived from the modified stops.",
+      "params": {
+        "index": "The index of the stop to update",
+        "change": "A function that takes a GradientStop and returns the modified GradientStop"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "gradientValues",
+        "GradientField.changed.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

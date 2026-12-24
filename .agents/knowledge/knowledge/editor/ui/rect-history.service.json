@@ -1,0 +1,36 @@
+{
+  "component": {
+    "name": "RectHistoryService",
+    "source_path": "/editor/ui/rect-history.service.ts",
+    "doc_path": "/editor/ui/rect-history.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing the undo and redo history specifically for the positional and dimensional state of UI rectangle entities within the editor scene. It captures the state of a rectangle before and after modifications, using a defined RectState structure for tracking. It integrates with SceneHistoryService to record state changes, ensuring that modifications can be reverted or reapplied via undo/redo mechanisms."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/ui/rect-history.service.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/ui/rect-history.service.ts",
+      "target": "/editor/scene/history/scene-history.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/ui/rect-history.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine",
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

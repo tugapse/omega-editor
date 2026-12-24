@@ -1,0 +1,236 @@
+{
+  "source_path": "/editor/animation/panel/property-picker/property-picker.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#Choice",
+      "label": "Type",
+      "name": "Choice",
+      "parent": "",
+      "signature": "interface Choice { id: string; field: AnimatableField; label: string; }",
+      "description": "Represents a selectable property choice for an entity within the property picker.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker",
+      "label": "Class",
+      "name": "PropertyPicker",
+      "parent": "",
+      "signature": "export class PropertyPicker { ... }",
+      "description": "Manages the UI for selecting an entity and one of its animatable properties to add to an animation clip. It handles opening/closing the picker based on user interaction and populating available choices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.tr",
+      "label": "Property",
+      "name": "PropertyPicker.tr",
+      "parent": "PropertyPicker",
+      "signature": "protected readonly tr = tr;",
+      "description": "Stores the localized string resource for the property picker component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.session",
+      "label": "Property",
+      "name": "PropertyPicker.session",
+      "parent": "PropertyPicker",
+      "signature": "private readonly session = inject(AnimationSession);",
+      "description": "Injects and holds a reference to the AnimationSession service, which manages the state of the animation clip.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.element",
+      "label": "Property",
+      "name": "PropertyPicker.element",
+      "parent": "PropertyPicker",
+      "signature": "private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);",
+      "description": "Injects and holds a reference to the host HTML element of the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.open",
+      "label": "Property",
+      "name": "PropertyPicker.open",
+      "parent": "PropertyPicker",
+      "signature": "protected readonly open = signal(false);",
+      "description": "A signal that controls the visibility state of the property picker panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.place",
+      "label": "Property",
+      "name": "PropertyPicker.place",
+      "parent": "PropertyPicker",
+      "signature": "protected readonly place = signal({ left: 0, bottom: 0 });",
+      "description": "A signal storing the calculated screen position where the picker should be displayed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.search",
+      "label": "Property",
+      "name": "PropertyPicker.search",
+      "parent": "PropertyPicker",
+      "signature": "protected readonly search = signal('');",
+      "description": "A signal holding the current search query string used to filter available properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.entities",
+      "label": "Property",
+      "name": "PropertyPicker.entities",
+      "parent": "PropertyPicker",
+      "signature": "protected readonly entities = signal<{ entity: SceneEntity; name: string }[]>([]);",
+      "description": "A signal holding the list of all entities under the session's root, used for selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.entity",
+      "label": "Property",
+      "name": "PropertyPicker.entity",
+      "parent": "PropertyPicker",
+      "signature": "protected readonly entity = signal<SceneEntity | null>(null);",
+      "description": "A signal holding the currently selected SceneEntity within the picker.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.choices",
+      "label": "Method",
+      "name": "PropertyPicker.choices",
+      "parent": "PropertyPicker",
+      "signature": "protected readonly choices = computed<Choice[]>(() => { ... });",
+      "description": "Computes and returns the list of available animatable properties for the currently selected entity. It filters these properties to exclude those already tracked in the current clip and further filters them based on the current search term.",
+      "params": {},
+      "returns": "an array of Choice objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.root",
+        "AnimationSession.clip",
+        "TrackBinding.pathTo",
+        "AnimatableFields.of",
+        "TrackRows.label",
+        "ClipEdits.track",
+        "ClipEdits.keyOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.toggle",
+      "label": "Method",
+      "name": "PropertyPicker.toggle",
+      "parent": "PropertyPicker",
+      "signature": "protected toggle(event: MouseEvent): void",
+      "description": "Toggles the visibility of the property picker panel. If the picker is already open, it closes it. If not open, it calculates the screen position relative to the clicked element, populates the list of available entities under the session's root, sets the root as the entity if none is selected, and opens the picker.",
+      "params": {
+        "event": "The mouse event that triggered the toggle action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets the component's open state and place signal, populates entities signal",
+      "calls": [
+        "AnimationSession.root",
+        "TrackBinding.pathTo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.choose",
+      "label": "Method",
+      "name": "PropertyPicker.choose",
+      "parent": "PropertyPicker",
+      "signature": "protected choose(event: Event): void",
+      "description": "Updates the selected entity based on the index selected in the HTML dropdown element. It retrieves the corresponding entity from the list of available entities.",
+      "params": {
+        "event": "The event triggered by the selection change in the HTML element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates the component's entity signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.add",
+      "label": "Method",
+      "name": "PropertyPicker.add",
+      "parent": "PropertyPicker",
+      "signature": "protected add(choice: Choice): void",
+      "description": "Registers the selected property field into the current animation session. It checks if an entity is selected before calling the session's addField method.",
+      "params": {
+        "choice": "The selected property choice containing the field information"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the AnimationSession",
+      "calls": [
+        "AnimationSession.addField"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/panel/property-picker/property-picker.ts#PropertyPicker.onOutside",
+      "label": "Method",
+      "name": "PropertyPicker.onOutside",
+      "parent": "PropertyPicker",
+      "signature": "protected onOutside(event: Event): void",
+      "description": "Dismisses the property picker panel if the click event target is outside the component's native element. This is triggered by the host element's pointerdown event.",
+      "params": {
+        "event": "The mouse event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets the component's open state to false",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

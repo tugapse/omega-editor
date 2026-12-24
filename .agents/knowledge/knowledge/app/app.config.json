@@ -6,17 +6,22 @@
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central configuration hub for the Angular application, responsible for bootstrapping core services. It configures zone change detection for performance optimization and sets up the HTTP client with XHR support and interceptor integration. Crucially, it registers the AuthInterceptor globally and establishes the application's API base URL, prioritizing environment variables over derived paths."
+    "semantic_summary": "This component serves as the central configuration hub for the Angular application, defining core services such as routing, HTTP client setup, and interceptor registration. It initializes performance optimizations like event coalescing and sets the application's base API URL based on environment variables. It orchestrates the integration of authentication and request limiting interceptors into the HTTP pipeline."
   },
   "graph_edges": [
     {
       "source": "/app/app.config.ts",
-      "target": "/app/app.config.json",
+      "target": "/app/app.routes.md",
       "relation": "imports"
     },
     {
       "source": "/app/app.config.ts",
-      "target": "/app/app.routes.md",
+      "target": "/app/api/auth.interceptor.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.config.ts",
+      "target": "/app/api/request-limit.interceptor.md",
       "relation": "imports"
     },
     {
@@ -26,17 +31,12 @@
     },
     {
       "source": "/app/app.config.ts",
-      "target": "/app/api/auth.interceptor.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/app/app.config.ts",
       "target": "/app/api/api-url.token",
       "relation": "imports"
     },
     {
       "source": "/app/app.config.ts",
-      "target": "/app/app-url.md",
+      "target": "/app/app-url",
       "relation": "imports"
     }
   ],
@@ -49,6 +49,6 @@
       "@angular/router",
       "@angular/common/http"
     ],
-    "has_side_effects": false
+    "has_side_effects": true
   }
 }

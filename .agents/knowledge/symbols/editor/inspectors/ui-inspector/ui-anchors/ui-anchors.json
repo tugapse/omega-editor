@@ -1,0 +1,256 @@
+{
+  "source_path": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#PLACES",
+      "label": "Constant",
+      "name": "PLACES",
+      "parent": "",
+      "signature": "const PLACES: readonly UiAnchor[] = ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'];",
+      "description": "A fixed array containing predefined anchor points that can be used to constrain a UiRect.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#STRETCHES",
+      "label": "Constant",
+      "name": "STRETCHES",
+      "parent": "",
+      "signature": "const STRETCHES: readonly UiAnchor[] = ['stretch-top', 'stretch-bottom', 'stretch-left', 'stretch-right', 'stretch'];",
+      "description": "A fixed array containing predefined stretch anchors that define how a UiRect should expand.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors",
+      "label": "Class",
+      "name": "UiAnchors",
+      "parent": "",
+      "signature": "export class UiAnchors {",
+      "description": "Component that displays and allows modification of the anchor point, position, and size constraints of a UiRect within the editor interface. It manages state changes via RectHistoryService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.tr",
+      "label": "Property",
+      "name": "UiAnchors.tr",
+      "parent": "UiAnchors",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string translation object for the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.places",
+      "label": "Property",
+      "name": "UiAnchors.places",
+      "parent": "UiAnchors",
+      "signature": "protected readonly places = PLACES;",
+      "description": "Provides access to the fixed array of predefined anchor points.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.stretches",
+      "label": "Property",
+      "name": "UiAnchors.stretches",
+      "parent": "UiAnchors",
+      "signature": "protected readonly stretches = STRETCHES;",
+      "description": "Provides access to the fixed array of predefined stretch anchors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.round",
+      "label": "Property",
+      "name": "UiAnchors.round",
+      "parent": "UiAnchors",
+      "signature": "protected readonly round = UiFields.round;",
+      "description": "Holds the rounding utility provided by UiFields.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.margins",
+      "label": "Property",
+      "name": "UiAnchors.margins",
+      "parent": "UiAnchors",
+      "signature": "protected readonly margins = RectAxis.margins;",
+      "description": "Holds the margins utility provided by RectAxis.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.axes",
+      "label": "Property",
+      "name": "UiAnchors.axes",
+      "parent": "UiAnchors",
+      "signature": "protected readonly axes: readonly { axis: Axis; start: string; end: string }[] = [ { axis: 'x', start: 'left', end: 'right' }, { axis: 'y', start: 'top', end: 'bottom' } ];",
+      "description": "Defines the axes for which margin adjustments can be made, specifically mapping 'x' to 'left'/'right' and 'y' to 'top'/'bottom'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.history",
+      "label": "Property",
+      "name": "UiAnchors.history",
+      "parent": "UiAnchors",
+      "signature": "private readonly history = inject(RectHistoryService);",
+      "description": "Injects the RectHistoryService to manage and record state changes made to the UiRect.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.rect",
+      "label": "Property",
+      "name": "UiAnchors.rect",
+      "parent": "UiAnchors",
+      "signature": "@Input({ required: true }) rect!: UiRect;",
+      "description": "The required UiRect instance whose anchor, position, and size constraints are being inspected and modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.current",
+      "label": "Method",
+      "name": "UiAnchors.current",
+      "parent": "UiAnchors",
+      "signature": "protected get current(): UiAnchor | null { return RectAxis.anchorOf(this.rect, [...PLACES, ...STRETCHES]); }",
+      "description": "Calculates and returns the current anchor of the input UiRect by checking against all defined PLACES and STRETCHES.",
+      "params": {},
+      "returns": "the calculated UiAnchor, or null if no match is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RectAxis.anchorOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.anchor",
+      "label": "Method",
+      "name": "UiAnchors.anchor",
+      "parent": "UiAnchors",
+      "signature": "protected anchor(anchor: UiAnchor, event: MouseEvent): void { ... }",
+      "description": "Attempts to anchor the rectangle to a specified point based on a mouse event. If the shift key is pressed or the room context is unavailable, it directly sets the anchor; otherwise, it calculates min/max corners and moves the rectangle within the room.",
+      "params": {
+        "anchor": "The target UiAnchor for the rectangle.",
+        "event": "The mouse event object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the UiRect's anchor or position within the parent's context",
+      "calls": [
+        "RectAxis.corners",
+        "this.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.setPoint",
+      "label": "Method",
+      "name": "UiAnchors.setPoint",
+      "parent": "UiAnchors",
+      "signature": "protected setPoint(key: 'position' | 'size' | 'pivot', axis: Axis, event: Event): void { ... }",
+      "description": "Parses an input value from an event target and updates a specific property (position, size, or pivot) of the UiRect along a given axis if parsing is successful.",
+      "params": {
+        "key": "The property to modify ('position', 'size', or 'pivot').",
+        "axis": "The axis along which the property is being set.",
+        "event": "The DOM event object containing the input value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the UiRect's property values",
+      "calls": [
+        "UiFields.parse",
+        "this.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.setMargin",
+      "label": "Method",
+      "name": "UiAnchors.setMargin",
+      "parent": "UiAnchors",
+      "signature": "protected setMargin(axis: Axis, side: 'start' | 'end', event: Event): void { ... }",
+      "description": "Parses an input value from an event target and updates the margin of the UiRect for a specified axis and side, provided parsing succeeds.",
+      "params": {
+        "axis": "The axis for margin adjustment.",
+        "side": "The side ('start' or 'end') of the margin.",
+        "event": "The DOM event object containing the input value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the UiRect's margin values",
+      "calls": [
+        "UiFields.parse",
+        "RectAxis.setMargins",
+        "RectAxis.margins"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/ui-anchors.ts#UiAnchors.change",
+      "label": "Method",
+      "name": "UiAnchors.change",
+      "parent": "UiAnchors",
+      "signature": "private change(edit: (rect: UiRect) => void): void { ... }",
+      "description": "Executes a provided editing function on the UiRect within the context of the parent element, ensuring the change is recorded by the RectHistoryService.",
+      "params": {
+        "edit": "A function that takes a UiRect and performs the desired modification."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the UiRect via RectHistoryService",
+      "calls": [
+        "this.history.change"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

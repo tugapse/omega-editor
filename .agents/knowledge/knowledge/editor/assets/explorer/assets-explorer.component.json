@@ -3,55 +3,45 @@
     "name": "AssetsExplorerComponent",
     "source_path": "/editor/assets/explorer/assets-explorer.component.ts",
     "doc_path": "/editor/assets/explorer/assets-explorer.component.json",
-    "type": "controller"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary UI controller for the Asset Explorer panel, managing file browsing, selection, and asset lifecycle interactions. It orchestrates complex workflows such as opening assets, handling context menus, and managing drag-and-drop operations by delegating core state logic to the AssetsExplorerService. It provides reactive summaries of the current project state, including selection details and folder contents."
+    "semantic_summary": "This component serves as the primary UI panel for browsing and managing project assets, featuring tree and grid views. It orchestrates asset lifecycle interactions such as opening, placing into the scene, importing models, and managing context menus. It heavily relies on the AssetsExplorerService to maintain state and handles complex workflows like drag-and-drop operations and file uploads."
   },
   "graph_edges": [
     {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/explorer/assets-explorer.service.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/explorer/asset-kinds.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/explorer/asset-kinds.md",
+      "target": "/editor/assets/explorer/components/asset-context-menu/asset-context-menu.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/explorer/asset-paths.md",
+      "target": "/editor/assets/explorer/components/asset-grid/asset-grid.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/explorer/asset-types.md",
+      "target": "/editor/assets/explorer/components/asset-tree/asset-tree.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/explorer/dropped-files-reader.md",
+      "target": "/editor/assets/explorer/assets-upload-triger.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/explorer/model-import.service.md",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/explorer/asset-drag.md",
+      "target": "/editor/assets/explorer/asset-thumbnail.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/assets/texture-refs.json",
+      "target": "/editor/assets/explorer/asset-placement.service.json",
       "relation": "imports"
     },
     {
@@ -76,7 +66,7 @@
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/editor/shell/window/window.service.json",
+      "target": "/editor/materials/material-files.service.json",
       "relation": "imports"
     },
     {
@@ -90,8 +80,93 @@
       "relation": "imports"
     },
     {
+      "source": "/editor/assets/texture-refs.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/files/shader-graph-files.service.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/files/shader-graph-thumbnails.service.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/user-nodes/user-nodes.service.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/user-nodes/window/user-node-window.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/window/shader-graph-window.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/settings-window/settings-navigation.service.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/window/window.service.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/asset-paths.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/asset-kinds.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/asset-types.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/asset-context-menu/asset-context-menu.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/asset-grid/asset-grid.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/asset-tree/asset-tree.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/import-dialog/model-import-dialog.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/script-settings/script-settings-dialog.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/components/image-preview/image-preview.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.ts",
+      "relation": "imports"
+    },
+    {
       "source": "/editor/assets/explorer/assets-explorer.component.ts",
-      "target": "/app/api/services/asset.service.json",
+      "target": "/editor/assets/explorer/assets-explorer.component.json",
       "relation": "imports"
     }
   ],

@@ -6,8 +6,8 @@
       "label": "Class",
       "name": "GameMenu",
       "parent": "",
-      "signature": "export class GameMenu {",
-      "description": "Service that generates the list of interactive menu items available in the game control section of the editor interface. It reads the current host state and scene to determine menu item enablement and executes specific commands when items are selected.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class GameMenu {",
+      "description": "Service that defines the menu items available in the game-related section of the editor's main menu. It constructs the menu structure by reading the current host state and scene information, enabling or disabling actions based on the game's state.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,17 +21,16 @@
       "name": "GameMenu.items",
       "parent": "GameMenu",
       "signature": "items(): MenuNode[]",
-      "description": "Generates and returns an array of MenuNode objects representing the interactive game menu items. It determines the state of each item (enabled/disabled) based on the current host state (playing, isPaused) and the existence of the editor scene.",
+      "description": "Generates the array of MenuNode objects representing the game menu structure. It reads the current host state (playing, isPaused) and the current scene to conditionally set the 'disabled' flag for each menu item.",
       "params": {},
-      "returns": "An array of MenuNode objects",
+      "returns": "An array of MenuNode objects.",
       "raises": [],
       "side_effects": "",
       "calls": [
         "EditorService.requestScenePlay",
         "EditorService.requestScenePause",
         "EditorService.requestSceneStop",
-        "EditorService.setGameMuted",
-        "GameBuildLauncher.open"
+        "EditorService.setGameMuted"
       ],
       "docstring_drift": ""
     }

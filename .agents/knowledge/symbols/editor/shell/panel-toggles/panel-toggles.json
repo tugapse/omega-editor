@@ -1,0 +1,55 @@
+{
+  "source_path": "/editor/shell/panel-toggles/panel-toggles.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/panel-toggles/panel-toggles.ts#PanelButton",
+      "label": "Type",
+      "name": "PanelButton",
+      "parent": "",
+      "signature": "interface PanelButton { key: PanelKey; title: string; area: string; }",
+      "description": "Defines the structure for a single panel toggle button, holding its unique key, localized title, and the SVG path defining its icon area.",
+      "params": {
+        "key": "The unique identifier for the panel.",
+        "title": "The localized display name of the button.",
+        "area": "The SVG path string defining the button's icon area."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/panel-toggles/panel-toggles.ts#tr",
+      "label": "Function",
+      "name": "tr",
+      "parent": "",
+      "signature": "tr: (key: string) => string",
+      "description": "Retrieves a localized string based on a provided key from the scoped internationalization service.",
+      "params": {
+        "key": "The translation key to look up."
+      },
+      "returns": "the localized string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/panel-toggles/panel-toggles.ts#PanelToggles",
+      "label": "Class",
+      "name": "PanelToggles",
+      "parent": "",
+      "signature": "export class PanelToggles { protected readonly panels: PanelsService; protected readonly buttons: PanelButton[] = [ { key: 'showLeftpanel', title: tr('title.scene_tree'), area: 'M2 3h4v10H2z' }, { key: 'showFooter', title: tr('title.bottom_panel'), area: 'M2 9h12v4H2z' }, { key: 'showRightpanel', title: tr('title.inspector'), area: 'M10 3h4v10h-4z' } ]; }",
+      "description": "Component that renders the interactive buttons allowing users to show or hide various panels around the editor viewport. It initializes by injecting PanelsService and statically defines the available toggle buttons.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "injects PanelsService",
+      "calls": [
+        "PanelsService.inject"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

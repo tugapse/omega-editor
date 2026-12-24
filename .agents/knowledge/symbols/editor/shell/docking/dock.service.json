@@ -1,0 +1,91 @@
+{
+  "source_path": "/editor/shell/docking/dock.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/docking/dock.service.ts#DockService",
+      "label": "Class",
+      "name": "DockService",
+      "parent": "",
+      "signature": "class DockService {",
+      "description": "Service that manages the state of windows docked within various zones of the editor workspace, controlling which window is currently visible in each zone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock.service.ts#DockService.constructor",
+      "label": "Constructor",
+      "name": "DockService.constructor",
+      "parent": "DockService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by subscribing to the active window ID stream. When an ID is received, it checks if the ID is valid and if the window's place is not 'popout'. If valid, it updates the picked signal for that window's zone, and if the host is in fullscreen, it toggles fullscreen.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "subscribes to this.windows.activeWindowId$, potentially toggles fullscreen state on the host",
+      "calls": [
+        "WindowService.find",
+        "EditorHostService.toggleFullscreen"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock.service.ts#DockService.windowsIn",
+      "label": "Method",
+      "name": "DockService.windowsIn",
+      "parent": "DockService",
+      "signature": "windowsIn(zone: DockZone): readonly WindowConfig[]",
+      "description": "Calculates and returns the list of all windows that are placed in the specified dock zone by accessing the computed byZone signal.",
+      "params": {
+        "zone": "The specific dock zone to retrieve windows from"
+      },
+      "returns": "an array of WindowConfig objects representing windows in that zone",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock.service.ts#DockService.shownIn",
+      "label": "Method",
+      "name": "DockService.shownIn",
+      "parent": "DockService",
+      "signature": "shownIn(zone: DockZone, hasPanel: boolean): string | null",
+      "description": "Determines which window a zone should display. It first retrieves all windows in the zone, then checks if a window ID matching the currently picked ID exists in the zone's windows. It returns the window ID if found, null if the zone has a panel, or the ID of the first window in the zone if it does not have a panel.",
+      "params": {
+        "zone": "The dock zone to check",
+        "hasPanel": "A boolean indicating whether the zone possesses a panel"
+      },
+      "returns": "the ID of the shown window, null if the zone has a panel, or null if the zone has no panel and no windows are present",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockService.windowsIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock.service.ts#DockService.select",
+      "label": "Method",
+      "name": "DockService.select",
+      "parent": "DockService",
+      "signature": "select(zone: DockZone, id: string | null): void",
+      "description": "Manages the selection state for a given dock zone. If an ID is provided, it updates the picked state and calls the window service to focus that window. If the ID is null, it updates the picked state to undefined and unfocuses all windows within that zone.",
+      "params": {
+        "zone": "The dock zone to modify",
+        "id": "The ID of the window to select, or null to deselect"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the picked signal, calls WindowService.focus and WindowService.unfocus",
+      "calls": [
+        "WindowService.focus",
+        "WindowService.unfocus"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

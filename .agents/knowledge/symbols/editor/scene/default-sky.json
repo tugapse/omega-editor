@@ -1,0 +1,38 @@
+{
+  "source_path": "/editor/scene/default-sky.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/default-sky.ts#DefaultSky",
+      "label": "Class",
+      "name": "DefaultSky",
+      "parent": "",
+      "signature": "export class DefaultSky {",
+      "description": "Class that provides a static method to generate the default sky entity data structure for new scenes. It configures rendering behaviors such as sun, moon, stars, and volumetric clouds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/default-sky.ts#DefaultSky.entity",
+      "label": "Method",
+      "name": "DefaultSky.entity",
+      "parent": "DefaultSky",
+      "signature": "static entity(name: string): JsonSerializedData",
+      "description": "Generates the serialized data structure for a default sky scene entity given a name. It initializes a SkyboxMaterial with atmospheric rendering enabled, sets up celestial feature toggles (sun, moon, stars, clouds), and constructs the final entity data including the SkyboxRenderer behavior.",
+      "params": {
+        "name": "The name used to initialize the base SceneEntity."
+      },
+      "returns": "A JsonSerializedData object representing the configured default sky entity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SkyboxMaterial.toJsonObject",
+        "SceneEntity.instanciate"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

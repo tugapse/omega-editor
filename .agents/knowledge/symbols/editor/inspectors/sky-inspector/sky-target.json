@@ -1,0 +1,121 @@
+{
+  "source_path": "/editor/inspectors/sky-inspector/sky-target.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/sky-inspector/sky-target.ts#SkyMode",
+      "label": "Type",
+      "name": "SkyMode",
+      "parent": "",
+      "signature": "export type SkyMode = 'atmosphere' | 'colors' | 'picture';",
+      "description": "Defines the possible modes for the sky rendering, which dictates how the sky's appearance is determined.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/sky-target.ts#SkyTarget",
+      "label": "Class",
+      "name": "SkyTarget",
+      "parent": "",
+      "signature": "export class SkyTarget extends SettingsTarget {",
+      "description": "Manages the configuration and state synchronization of a skybox renderer within a scene. It determines the sky's mode and updates related behaviors like the sun based on the sky's material and scene state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/sky-target.ts#SkyTarget.constructor",
+      "label": "Constructor",
+      "name": "SkyTarget.constructor",
+      "parent": "SkyTarget",
+      "signature": "constructor(readonly sky: SkyboxRenderer)",
+      "description": "Initializes a SkyTarget instance, requiring a SkyboxRenderer instance to manage the sky's settings and state synchronization.",
+      "params": {
+        "sky": "The SkyboxRenderer instance associated with the sky."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/sky-target.ts#SkyTarget.shader",
+      "label": "Property",
+      "name": "SkyTarget.shader",
+      "parent": "SkyTarget",
+      "signature": "get shader(): SkyboxShader {",
+      "description": "Returns the SkyboxShader associated with the sky renderer, which contains the sky's settings.",
+      "params": {},
+      "returns": "the SkyboxShader instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/sky-target.ts#SkyTarget.sun",
+      "label": "Property",
+      "name": "SkyTarget.sun",
+      "parent": "SkyTarget",
+      "signature": "get sun(): SunBehaviour | undefined {",
+      "description": "Retrieves the active SunBehaviour within the scene by iterating over all objects in the sky's parent scene. It returns the first active sun found, or undefined if none is active.",
+      "params": {},
+      "returns": "the active SunBehaviour instance, or undefined",
+      "raises": [],
+      "side_effects": "reads the scene objects list from the sky's parent",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/sky-target.ts#SkyTarget.light",
+      "label": "Property",
+      "name": "SkyTarget.light",
+      "parent": "SkyTarget",
+      "signature": "get light(): DirectionalLight | undefined {",
+      "description": "Finds and returns the active DirectionalLight within the scene's lights array. It assumes any active DirectionalLight found is the relevant light for the sky.",
+      "params": {},
+      "returns": "the active DirectionalLight instance, or undefined",
+      "raises": [],
+      "side_effects": "reads the scene lights list from the sky's parent",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/sky-target.ts#SkyTarget.mode",
+      "label": "Property",
+      "name": "SkyTarget.mode",
+      "parent": "SkyTarget",
+      "signature": "get mode(): SkyMode {",
+      "description": "Determines the sky's rendering mode by inspecting the sky's material. It returns 'atmosphere' if material.atmosphere is truthy, 'picture' if material.panorama is truthy, otherwise it defaults to 'colors'.",
+      "params": {},
+      "returns": "the SkyMode ('atmosphere', 'colors', or 'picture')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/sky-target.ts#SkyTarget.apply",
+      "label": "Method",
+      "name": "SkyTarget.apply",
+      "parent": "SkyTarget",
+      "signature": "override apply(): void {",
+      "description": "Applies sky updates by calling the update method on the sun behaviour if one is found. This synchronizes the sun's position with the current sky state, even when the game is stopped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the sun behaviour if it exists",
+      "calls": [
+        "SkyTarget.sun.update"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

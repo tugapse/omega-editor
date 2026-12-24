@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the state and actions for the Engine Quality window, acting as a coordinator between preview settings and persistent scene quality data. It handles initializing quality snapshots upon scene load to enable rollbacks. Core responsibilities include setting preview overrides, copying preview settings to the active scene, and resetting scene quality to its initial loaded state."
+    "semantic_summary": "This service manages the synchronization of rendering quality settings across three contexts: the editor's preview, the active scene, and predefined quality profiles. It handles initialization by subscribing to scene load events to create quality snapshots for rollback capabilities. Core functionality includes setting preview overrides, applying presets to either preview or scene, and providing methods to read or write quality values directly to the active scene object."
   },
   "graph_edges": [
     {

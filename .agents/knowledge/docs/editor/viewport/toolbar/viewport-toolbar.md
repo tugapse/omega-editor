@@ -1,58 +1,59 @@
 # ViewportToolbar (`src/editor/viewport/toolbar/viewport-toolbar.ts`)
 
-This component manages the UI elements in the editor's top bar, controlling view modes, gizmo settings, and viewport display options like aspect ratio and statistics visibility.
+This component renders the interactive toolbar positioned alongside the viewport, providing controls for gizmo modes, view modes (2D/3D), aspect ratios, and engine settings visibility.
 
 ## Look here to
-- change the view mode between Scene and Game using `setViewMode`
-- modify the active gizmo mode via `setGizmoMode`
-- toggle the transformation space between World and Local using `toggleTransformSpace`
-- adjust the viewport aspect ratio using `setAspect`
-- control the visibility of engine statistics using `toggleStats`
-- toggle the viewport between 3D and 2D mode using `toggle2D`
+- change the available gizmo modes displayed in the toolbar
+- modify how the viewport switches between 2D and 3D modes
+- alter the logic for toggling the transformation space between World and Local
+- implement a new control for viewport settings, like engine statistics visibility
+- adjust the aspect ratio selection for the Game view
+- understand how the toolbar maintains focus when interacting with its buttons
 
 ## Not here
-- The underlying logic for view mode changes is handled by `EditorService` ([editor/core/editor.service.md]).
-- The definition of available view modes and aspects is in `GameView` ([editor/viewport/camera/game-view.md]).
-- The state persistence for settings is managed by `EditorSettingsService` ([editor/core/editor.settings.md]).
+- The definition of available gizmo modes: see [editor/viewport/gizmos/gizmo-mode.enum.md](/editor/viewport/gizmos/gizmo-mode.enum.md).
+- The logic for camera aspect ratios: see [editor/viewport/camera/game-view.md](/editor/viewport/camera/game-view.md).
+- The service responsible for managing the overall editor state: see [editor/core/editor.service.md](/editor/core/editor.service.md).
+- The service managing UI stage screens: see [editor/ui/stage/stage-screens.ts](/editor/ui/stage/stage-screens.ts).
 
 ## How it works
 ### Initializing ViewportToolbar
 1. The component initializes by injecting `EditorService` and `EditorSettingsService`.
-2. It reads current state values like `viewMode` and `gameAspect` from `editorService`.
-3. It converts reactive streams from `editorService` (`gizmoMode`, `transformSpace`) into signals using `toSignal`.
+2. It reads the current `viewMode` and `gameAspect` from `editorService`.
+3. It establishes reactive signals for `gizmoMode` and `transformSpace` from `editorService`.
+4. It computes `isWorld` based on the current `transformSpace` signal.
 
-### Setting View Mode
-1. A user action calls `setViewMode(mode)`.
-2. This delegates the change to `editorService.setViewMode(mode)`.
-
-### Toggling Transform Space
-1. A user action calls `toggleTransformSpace()`.
-2. The current state of `transformSpace()` is checked.
-3. `editorService.setTransformSpace` is called with the opposite space (`Local` if current is `World`, and vice-versa).
+### Toggling Transformation Space
+1. A call to `toggleTransformSpace()` checks the current state of `isWorld()`.
+2. It calls `editorService.setTransformSpace()` with the opposite value (`TransformSpace.Local` or `TransformSpace.World`).
 
 ### Toggling 2D Mode
-1. A user action calls `toggle2D()`.
-2. `editorService.setViewport2D` is called with the inverse of the current `is2D()` state.
+1. A call to `toggle2D()` reads the current `is2D()` state.
+2. It calls `editorService.setViewport2D()` with the inverted boolean value.
 
-### Toggling Statistics Visibility
-1. A user action calls `toggleStats()`.
-2. It reads the current visibility from `settings.settings.viewport.isEngineStatsVisible` via `statsVisible`.
-3. It flips this boolean and updates the setting via `settings.settings.viewport.isEngineStatsVisible = !this.statsVisible`.
-4. Finally, `settings.saveSettings()` is called to persist the change.
+### Setting Gizmo Mode
+1. A call to `setGizmoMode(mode)` passes the desired `mode` directly to `editorService.setGizmoMode(mode)`.
+
+### Toggling Game Muted State
+1. A call to `toggleMuted()` reads the current `muted()` state from `editorService`.
+2. It calls `editorService.setGameMuted()` with the inverted boolean value.
 
 ## Changing it
-### Changing the default GizmoMode on load
-1. Modify the `initialValue` passed to `toSignal` for `gizmoMode` in `ViewportToolbar`.
-2. Ensure the desired `GizmoMode` is defined in `GizmoMode` ([editor/viewport/gizmos/gizmo-mode.enum.md]).
+### Adding a new Gizmo Mode
+1. Define the new mode in [editor/viewport/gizmos/gizmo-mode.enum.md](/editor/viewport/gizmos/gizmo-mode.enum.md).
+2. Add a new entry to the `tools` array within `ViewportToolbar`, providing the mode, icon, and localized title.
+3. Update the template (`./viewport-toolbar.html`) to render the new tool button.
 
-### Changing the initial TransformSpace on load
-1. Modify the `initialValue` passed to `toSignal` for `transformSpace` in `ViewportToolbar`.
-2. Ensure the desired `TransformSpace` is defined in `TransformSpace` ([editor/viewport/scene-editor/transform-space.enum.ts]).
+### Changing the Aspect Ratio Selection
+1. Modify the `tools` array or related logic if a new aspect ratio needs to be exposed in the toolbar.
+2. Ensure the new `GameAspectId` is available in [editor/viewport/camera/game-view.md](/editor/viewport/camera/game-view.md).
+3. Update the template to include the new aspect ratio selection control.
 
 ## Contracts & pitfalls
-- The component relies on `EditorService` to hold the authoritative state for `viewMode`, `gameAspect`, `gizmoMode`, and `transformSpace`.
-- Changes to `isEngineStatsVisible` must be followed by calling `settings.saveSettings()` to persist the change.
-- The `toggleTransformSpace` logic assumes that `TransformSpace.World` and `TransformSpace.Local` are the only two possible states.
+- The component relies on `editorService` to hold the single source of truth for `gizmoMode`, `transformSpace`, and `viewMode`.
+- Changes to `editorService`'s state management (e.g., how `setGizmoMode` is implemented) will directly affect the toolbar's displayed state.
+- The `keepFocus` method prevents button clicks from losing viewport focus; this behavior must be maintained if the toolbar is moved or refactored.
+- `toggleStats()` modifies settings via `editorSettingsService` and immediately calls `settings.saveSettings()`, meaning setting visibility is persistent.
 
 ## Configuration
 No configuration.

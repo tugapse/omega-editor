@@ -1,0 +1,159 @@
+{
+  "source_path": "/editor/sprites/shape-handles.ts",
+  "symbols": [
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ScreenPoint",
+      "label": "Type",
+      "name": "ScreenPoint",
+      "parent": "",
+      "signature": "export type ScreenPoint = readonly [number, number] | null;",
+      "description": "Represents a point on the screen using renderer pixels; it can be null if the point is behind the camera.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ShapeHandles",
+      "label": "Class",
+      "name": "ShapeHandles",
+      "parent": "",
+      "signature": "export class ShapeHandles {",
+      "description": "Utility class providing static methods for geometric calculations related to manipulating the points of a sprite shape, such as finding the nearest point or side under a mouse cursor, and for modifying the point array itself.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ShapeHandles.nearestPoint",
+      "label": "Method",
+      "name": "ShapeHandles.nearestPoint",
+      "parent": "ShapeHandles",
+      "signature": "static nearestPoint(screen: readonly ScreenPoint[], mouse: readonly [number, number], radius: number): number",
+      "description": "Finds the index of the point on the shape that is closest to the given mouse position within a specified radius. It iterates over the screen points, calculates the Euclidean distance, and tracks the index corresponding to the minimum distance found that is less than or equal to the radius.",
+      "params": {
+        "screen": "Array of ScreenPoint representing the shape's points",
+        "mouse": "Coordinates of the mouse cursor",
+        "radius": "The maximum distance to search within"
+      },
+      "returns": "The index of the nearest point, or -1 if no point within the radius is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ShapeHandles.nearestSide",
+      "label": "Method",
+      "name": "ShapeHandles.nearestSide",
+      "parent": "ShapeHandles",
+      "signature": "static nearestSide(screen: readonly ScreenPoint[], closed: boolean, mouse: readonly [number, number], radius: number): number",
+      "description": "Determines the index of the side closest to the mouse cursor within a given radius. It iterates through potential sides defined by pairs of points, calculates the perpendicular distance from the mouse to each segment using toSegment, and tracks the index corresponding to the minimum distance found that is less than or equal to the radius.",
+      "params": {
+        "screen": "Array of ScreenPoint representing the shape's points",
+        "closed": "Boolean indicating if the shape is closed",
+        "mouse": "Coordinates of the mouse cursor",
+        "radius": "The maximum distance to search within"
+      },
+      "returns": "The index of the nearest side, or -1 if no side within the radius is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShapeHandles.toSegment"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ShapeHandles.insert",
+      "label": "Method",
+      "name": "ShapeHandles.insert",
+      "parent": "ShapeHandles",
+      "signature": "static insert(points: readonly Point2[], index: number, point: Point2): Point2[]",
+      "description": "Creates and returns a new array of points that includes the provided point inserted immediately after the specified index. It first maps the input points to a new array of Point2s and then uses splice to insert the new point.",
+      "params": {
+        "points": "The original array of shape points",
+        "index": "The index before which the new point should be inserted",
+        "point": "The new point to insert"
+      },
+      "returns": "A new array of Point2s containing the inserted point.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ShapeHandles.remove",
+      "label": "Method",
+      "name": "ShapeHandles.remove",
+      "parent": "ShapeHandles",
+      "signature": "static remove(points: readonly Point2[], index: number, min: number): Point2[]",
+      "description": "Creates and returns a new array of points with the point at the specified index removed, provided that the resulting array size remains greater than or equal to the minimum allowed size. It checks the length constraint before performing the splice operation.",
+      "params": {
+        "points": "The original array of shape points",
+        "index": "The index of the point to remove",
+        "min": "The minimum allowed number of points in the resulting array"
+      },
+      "returns": "A new array of Point2s with the point at 'index' removed, or the original points if removal is disallowed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ShapeHandles.same",
+      "label": "Method",
+      "name": "ShapeHandles.same",
+      "parent": "ShapeHandles",
+      "signature": "static same(a: readonly Point2[], b: readonly Point2[]): boolean",
+      "description": "Compares two arrays of points to determine if they are geometrically identical. It checks if both arrays have the same length and then verifies that every corresponding point in both arrays has identical x and y coordinates.",
+      "params": {
+        "a": "The first array of points to compare",
+        "b": "The second array of points to compare"
+      },
+      "returns": "True if the arrays are identical, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ShapeHandles.rounded",
+      "label": "Method",
+      "name": "ShapeHandles.rounded",
+      "parent": "ShapeHandles",
+      "signature": "static rounded(p: readonly [number, number]): Point2",
+      "description": "Rounds the coordinates of a given point to two decimal places. This function ensures coordinate consistency for typed and dragged values.",
+      "params": {
+        "p": "The point coordinates to round"
+      },
+      "returns": "A new Point2 with coordinates rounded to two decimal places.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/sprites/shape-handles.ts#ShapeHandles.toSegment",
+      "label": "Method",
+      "name": "ShapeHandles.toSegment",
+      "parent": "ShapeHandles",
+      "signature": "private static toSegment(p: readonly [number, number], a: readonly [number, number], b: readonly [number, number]): number",
+      "description": "Calculates the perpendicular distance from a point 'p' to the line segment defined by points 'a' and 'b'. It handles zero-length segments by defaulting the projection parameter 't' to 0.",
+      "params": {
+        "p": "The point to measure distance from",
+        "a": "The start point of the segment",
+        "b": "The end point of the segment"
+      },
+      "returns": "The perpendicular distance from point 'p' to the segment.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

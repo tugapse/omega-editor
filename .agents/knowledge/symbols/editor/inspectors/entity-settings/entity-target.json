@@ -1,0 +1,70 @@
+{
+  "source_path": "/editor/inspectors/entity-settings/entity-target.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-target.ts#EntityTarget",
+      "label": "Class",
+      "name": "EntityTarget",
+      "parent": "",
+      "signature": "export class EntityTarget extends SettingsTarget {",
+      "description": "Service that manages settings for a specific entity, allowing properties like camera or light settings to be modified within the editor interface. It enforces consistency rules between certain entity properties, such as cone angles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-target.ts#EntityTarget.constructor",
+      "label": "Constructor",
+      "name": "EntityTarget.constructor",
+      "parent": "EntityTarget",
+      "signature": "constructor(readonly entity: SceneEntity, private readonly _changed: () => void = () => {})",
+      "description": "Constructs an EntityTarget instance, binding it to a specific SceneEntity and an optional callback function. It initializes the parent SettingsTarget with a function that returns the provided entity.",
+      "params": {
+        "entity": "The SceneEntity instance whose settings are being targeted",
+        "_changed": "A callback function to execute when settings are applied, defaults to a no-op function"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-target.ts#EntityTarget.set",
+      "label": "Method",
+      "name": "EntityTarget.set",
+      "parent": "EntityTarget",
+      "signature": "override set(at: string, value: number | boolean | string): void",
+      "description": "Updates a specific setting attribute (`at`) of the entity with a given `value`. It first calls the parent's set method, then applies specific logic: if 'isMain' is set to true for a Camera with a scene, it makes it the main camera; it also enforces cone angle consistency by updating the opposing angle if the new value violates the constraint.",
+      "params": {
+        "at": "The attribute key being set (e.g., 'isMain', 'coneAngles.inner')",
+        "value": "The new value for the attribute, which can be a number, boolean, or string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the entity's state by calling super.set, and potentially calls GameView.makeMainCamera if 'isMain' is true.",
+      "calls": [
+        "SettingsTarget.set",
+        "GameView.makeMainCamera"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/entity-target.ts#EntityTarget.apply",
+      "label": "Method",
+      "name": "EntityTarget.apply",
+      "parent": "EntityTarget",
+      "signature": "override apply(): void",
+      "description": "Applies the changes made to the entity's settings. This method executes the internal `_changed` callback, notifying downstream systems that the entity properties have been modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Executes the internal `_changed` callback.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

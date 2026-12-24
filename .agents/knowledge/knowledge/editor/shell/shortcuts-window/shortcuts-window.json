@@ -3,15 +3,15 @@
     "name": "ShortcutsWindow",
     "source_path": "/editor/shell/shortcuts-window/shortcuts-window.ts",
     "doc_path": "/editor/shell/shortcuts-window/shortcuts-window.json",
-    "type": "component"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the static configuration structure for keyboard shortcuts utilized within the editor shell interface. It holds arrays of ShortcutGroup and Shortcut objects, detailing labels and associated key combinations. It relies on internationalization functions to resolve localized titles and labels, and uses Angular's OnPush change detection strategy for rendering efficiency."
+    "semantic_summary": "This component defines the static structure and configuration of keyboard shortcuts for the editor, organizing them into distinct functional groups like 'general', 'selection', and 'viewport'. It acts as a data container, holding arrays of ShortcutGroup and Shortcut objects, where each shortcut maps a localized label to one or more key combinations. It relies heavily on an internationalization service to resolve display strings for titles and labels, but does not contain the execution logic for these shortcuts."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/shortcuts-window/shortcuts-window.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],

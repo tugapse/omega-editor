@@ -1,0 +1,155 @@
+{
+  "source_path": "/editor/inspectors/entity-settings/scene-fields.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#foggy",
+      "label": "Function",
+      "name": "foggy",
+      "parent": "",
+      "signature": "const foggy = (scene: SettingsTarget) => !!scene.get('sceneFog.enabled');",
+      "description": "Checks if fog is enabled in the scene settings by reading the 'sceneFog.enabled' value from the SettingsTarget.",
+      "params": {
+        "scene": "The target object holding the current settings state"
+      },
+      "returns": "boolean indicating if fog is enabled",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#indexed",
+      "label": "Function",
+      "name": "indexed",
+      "parent": "",
+      "signature": "const indexed = (scene: SettingsTarget) => scene.get('spatialIndex.mode') !== SpatialIndexMode.None;",
+      "description": "Determines if spatial indexing is active by checking if the 'spatialIndex.mode' is not set to SpatialIndexMode.None in the SettingsTarget.",
+      "params": {
+        "scene": "The target object holding the current settings state"
+      },
+      "returns": "boolean indicating if spatial indexing is active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#minRate",
+      "label": "Constant",
+      "name": "minRate",
+      "parent": "",
+      "signature": "const [minRate, maxRate] = ScenePhysicsSettings.STEPS_PER_SECOND;",
+      "description": "The minimum rate value derived from ScenePhysicsSettings.STEPS_PER_SECOND, used as a minimum bound for physics steps per second.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#maxRate",
+      "label": "Constant",
+      "name": "maxRate",
+      "parent": "",
+      "signature": "const [minRate, maxRate] = ScenePhysicsSettings.STEPS_PER_SECOND;",
+      "description": "The maximum rate value derived from ScenePhysicsSettings.STEPS_PER_SECOND, used as a maximum bound for physics steps per second.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#minSteps",
+      "label": "Constant",
+      "name": "minSteps",
+      "parent": "",
+      "signature": "const [minSteps, maxSteps] = ScenePhysicsSettings.STEPS_PER_FRAME;",
+      "description": "The minimum steps value derived from ScenePhysicsSettings.STEPS_PER_FRAME, used as a minimum bound for physics steps per frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#maxSteps",
+      "label": "Constant",
+      "name": "maxSteps",
+      "parent": "",
+      "signature": "const [minSteps, maxSteps] = ScenePhysicsSettings.STEPS_PER_FRAME;",
+      "description": "The maximum steps value derived from ScenePhysicsSettings.STEPS_PER_FRAME, used as a maximum bound for physics steps per frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#ownGravity",
+      "label": "Function",
+      "name": "ownGravity",
+      "parent": "",
+      "signature": "const ownGravity = (scene: SettingsTarget) => !!scene.get('physics.ownGravity');",
+      "description": "Checks if the scene has explicitly enabled its own gravity by reading the 'physics.ownGravity' value from the SettingsTarget.",
+      "params": {
+        "scene": "The target object holding the current settings state"
+      },
+      "returns": "boolean indicating if own gravity is enabled",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#ownSteps",
+      "label": "Function",
+      "name": "ownSteps",
+      "parent": "",
+      "signature": "const ownSteps = (scene: SettingsTarget) => !!scene.get('physics.ownSteps');",
+      "description": "Checks if the scene has explicitly enabled its own steps by reading the 'physics.ownSteps' value from the SettingsTarget.",
+      "params": {
+        "scene": "The target object holding the current settings state"
+      },
+      "returns": "boolean indicating if own steps are enabled",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#flat",
+      "label": "Function",
+      "name": "flat",
+      "parent": "",
+      "signature": "const flat = () => ScenePhysics.dimension === '2d';",
+      "description": "Determines if the physics simulation is running in 2D mode by checking ScenePhysics.dimension.",
+      "params": {},
+      "returns": "boolean indicating if the dimension is 2d",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScenePhysics.dimension"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-settings/scene-fields.ts#SCENE_SECTIONS",
+      "label": "Constant",
+      "name": "SCENE_SECTIONS",
+      "parent": "",
+      "signature": "export const SCENE_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "An array defining all the configurable sections for the scene inspector. It contains sections for background color, fog settings, physics parameters, and spatial indexing.",
+      "params": {},
+      "returns": "readonly SettingSection[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

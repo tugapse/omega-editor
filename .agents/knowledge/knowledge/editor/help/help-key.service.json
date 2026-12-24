@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "HelpKey",
+    "source_path": "/editor/help/help-key.service.ts",
+    "doc_path": "/editor/help/help-key.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for managing the global keyboard event listener, specifically intercepting the F1 key press to trigger help documentation. It registers a global 'keydown' listener on the document, filtering out events from the Monaco editor and modifier key combinations. Upon a valid press, it determines the relevant help page based on the element under the pointer or the target element itself, deciding whether to open the guide in-editor or in a new tab based on the presence of the '<app-editor>' element."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/help/help-key.service.ts",
+      "target": "/editor/help/editor-guide.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/help/help-key.service.ts",
+      "target": "/editor/help/help-topics.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

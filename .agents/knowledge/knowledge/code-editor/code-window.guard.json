@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "code-window.guard",
+    "source_path": "/code-editor/code-window.guard.ts",
+    "doc_path": "/code-editor/code-window.guard.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a routing guard (`CanActivateFn`) designed to enforce a single-instance policy for the code editor view. It utilizes the injected `WindowService` to check if a window of the specific `CODE_WINDOW_KIND` ('code') is currently focused. If the code editor is already active, the guard returns false, blocking navigation to prevent multiple simultaneous instances from being active."
+  },
+  "graph_edges": [
+    {
+      "source": "/code-editor/code-window.guard.ts",
+      "target": "/editor/shell/window/window.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router"
+    ],
+    "has_side_effects": false
+  }
+}

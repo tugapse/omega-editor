@@ -1,0 +1,98 @@
+{
+  "source_path": "/editor/shader-graph/nodes/texture-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/texture-nodes.ts#TEXTURE",
+      "label": "Property",
+      "name": "TEXTURE",
+      "parent": "",
+      "signature": "const TEXTURE: PortDef = { id: 'texture', labelKey: 'port.texture', type: 'texture' };",
+      "description": "Defines the texture input port used by texture nodes in the shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/texture-nodes.ts#UV",
+      "label": "Property",
+      "name": "UV",
+      "parent": "",
+      "signature": "const UV: PortDef = { id: 'uv', labelKey: 'port.uv', type: 'vec2', implicit: 'i.uv' };",
+      "description": "Defines the UV coordinate input port, which is implicitly tied to 'i.uv'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/texture-nodes.ts#textureOf",
+      "label": "Function",
+      "name": "textureOf",
+      "parent": "",
+      "signature": "function textureOf(ctx: Parameters<NodeDef['emit']>[0]): string | null",
+      "description": "Checks if the texture input is linked in the context. If linked, it returns the texture identifier; otherwise, it reports a 'texture_not_linked' problem and returns null.",
+      "params": {
+        "ctx": "The execution context object for the node definition."
+      },
+      "returns": "the texture identifier string, or null if the texture is not linked",
+      "raises": [],
+      "side_effects": "reports a problem via ctx.problem if the texture is not linked",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/texture-nodes.ts#SAMPLE",
+      "label": "Constant",
+      "name": "SAMPLE",
+      "parent": "",
+      "signature": "const SAMPLE: NodeDef = { type: 'texture.sample', category: 'texture', labelKey: 'node.texture_sample', inputs: [TEXTURE, UV], outputs: [ { id: 'rgba', labelKey: 'port.rgba', type: 'vec4' }, { id: 'rgb', labelKey: 'port.rgb', type: 'vec3' }, { id: 'r', labelKey: 'port.r', type: 'float' }, { id: 'g', labelKey: 'port.g', type: 'float' }, { id: 'b', labelKey: 'port.b', type: 'float' }, { id: 'a', labelKey: 'port.alpha', type: 'float' } ], emit: (ctx) => { const texture = textureOf(ctx); const v = ctx.temp('vec4', texture ? `texture(${texture}, ${ctx.input('uv')})` : 'vec4(1.0)'); return { rgba: v, rgb: `${v}.rgb`, r: `${v}.r`, g: `${v}.g`, b: `${v}.b`, a: `${v}.a` }; } };",
+      "description": "Defines the texture sampling node. It requires a texture and UV input, samples the texture using the provided UV coordinates, and returns the resulting RGBA components.",
+      "params": {},
+      "returns": "an object mapping output IDs (rgba, rgb, r, g, b, a) to the derived values",
+      "raises": [],
+      "side_effects": "reads the texture input state via textureOf(ctx)",
+      "calls": [
+        "textureOf",
+        "ctx.temp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/texture-nodes.ts#NORMAL_MAP",
+      "label": "Constant",
+      "name": "NORMAL_MAP",
+      "parent": "",
+      "signature": "const NORMAL_MAP: NodeDef = { type: 'texture.normal_map', category: 'texture', labelKey: 'node.texture_normal_map', inputs: [TEXTURE, UV, { id: 'strength', labelKey: 'port.strength', type: 'float', default: [1] }], outputs: [{ id: 'out', labelKey: 'port.normal', type: 'vec3' }], emit: (ctx) => { const texture = textureOf(ctx); if (!texture) return { out: 'i.normal' }; return { out: ctx.temp('vec3', `graphTangentNormal(i, texture(${texture}, ${ctx.input('uv')}).rgb, ${ctx.input('strength')})`) }; }};",
+      "description": "Defines the normal map extraction node. It requires a texture, UV, and an optional strength factor. It calculates the tangent normal vector from the sampled texture data.",
+      "params": {},
+      "returns": "an object containing the calculated normal vector under the 'out' key, or an object returning 'i.normal' if the texture is missing",
+      "raises": [],
+      "side_effects": "reads the texture input state via textureOf(ctx)",
+      "calls": [
+        "textureOf",
+        "ctx.temp",
+        "graphTangentNormal"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/texture-nodes.ts#TEXTURE_NODES",
+      "label": "Constant",
+      "name": "TEXTURE_NODES",
+      "parent": "",
+      "signature": "export const TEXTURE_NODES: readonly NodeDef[] = [SAMPLE, NORMAL_MAP];",
+      "description": "An exported array containing all defined texture nodes (SAMPLE and NORMAL_MAP) available in the shader graph system.",
+      "params": {},
+      "returns": "an array of NodeDef objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

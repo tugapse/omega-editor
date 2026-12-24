@@ -3,64 +3,58 @@
 This component manages the entire sound mixing interface, orchestrating interactions between the timeline, preset management, sound design tools, and playback controls.
 
 ## Look here to
-- How do I trigger playback and ensure the playhead is visible on the timeline?
-- Where is the logic to save the current sequence as a WAV asset to the project?
-- How can I open the sound designer panel to edit a specific timeline note's preset?
-- What are the keyboard shortcuts implemented for selection, copy, paste, and playback control?
-- How is the project state loaded from a local JSON file?
-- Where is the default preset structure defined for the sound designer?
+- How do I change the default demo song loaded on startup?
+- Where can I modify the keyboard shortcuts for copy, paste, or playback control?
+- How is the sound designer panel initialized when editing a specific timeline note versus a standalone preset?
+- What logic controls when the WAV rendering process starts and uploads the asset?
+- How should I update the BPM and ensure the playback sequence rescales correctly?
 
 ## Not here
 - The definition of `MixerProjectData`, `SoundPatternPreset`, `SynthNote`, or `SynthPreset` structures are in `./synth.types`.
-- The core state management logic for notes and presets resides in `SoundMixerStateService` ([./sound-mixer-state.service.md]).
-- The actual audio rendering and playback sequencing is handled by `SoundMixerPlaybackService` ([./sound-mixer.service.md]).
+- The actual logic for saving presets to the global state is handled by `SoundMixerStateService` ([editor/audio/sound-mixer/sound-mixer-state.service.md]).
+- The low-level audio rendering and playback control is managed by `SoundMixerPlaybackService` ([editor/audio/sound-mixer/sound-mixer.service.md]).
+- The UI components like `MixerTimelineComponent` are defined in `./components/mixer-timeline/mixer-timeline`.
 
 ## How it works
-### Initialization Flow
-1. `ngAfterViewInit` calls `this.playback.loadDemoSong('chiptune_quest', this.state.presets())` to initialize playback with demo data.
-2. `ngOnDestroy` calls `this.playback.stopSequence()` to halt playback upon component destruction.
+### Initialization and Cleanup
+1. `ngAfterViewInit`: Calls `this.playback.loadDemoSong('chiptune_quest', this.state.presets())` to initialize playback with a demo song using current state presets.
+2. `ngOnDestroy`: Calls `this.playback.stopSequence()` to halt any active playback.
 
 ### Playback Control Flow
-1. `triggerPlay` calls `this.playback.playSequence((t) => this.timeline?.ensurePlayheadVisible(t))` to start playback, ensuring the playhead is visible at time `t`.
-2. `onSeek` calls `this.playback.seekTo(time, (t) => this.timeline?.ensurePlayheadVisible(t))` to move the playback position, ensuring the playhead is visible at time `t`.
-3. `onBpmChange` calls `this.state.setBpm(newBpm)` to update the BPM, and if the ratio is not 1, calls `this.playback.rescaleForBpm(ratio, (t) => this.timeline?.ensurePlayheadVisible(t))` to adjust the sequence timing.
+1. `triggerPlay`: Calls `this.playback.playSequence()`, passing a callback to ensure `this.timeline?.ensurePlayheadVisible(t)` is executed upon sequence start.
+2. `onSeek(time)`: Calls `this.playback.seekTo(time, ...)` to move playback, ensuring the playhead is visible via the callback.
+3. `onBpmChange(newBpm)`: Calls `this.state.setBpm(newBpm)` to get a ratio; if the ratio is not 1, it calls `this.playback.rescaleForBpm(ratio, ...)` to adjust the sequence, ensuring the playhead is visible.
 
-### Sound Designer Editing Flow
-1. To open for a new preset, `openDesigner` sets `editingPresetId` and `designerDraft` (using `getDefaultPreset` if no preset is provided), then sets `isDesignerOpen` to true.
-2. To open for a timeline note, `openDesignerForTimelineNote` sets `editingTimelineNoteId` and `designerDraft` based on the note, then sets `isDesignerOpen` to true.
-3. `savePreset` checks `editingTimelineNoteId()`: if set, it calls `this.state.updateNote(noteId, draft)`; otherwise, it calls `this.state.savePreset(draft, this.editingPresetId())`. Finally, it calls `closeDesigner()`.
+### Sound Designer Workflow
+1. `openDesigner(preset?)`: Sets `isDesignerOpen` to true. If a `preset` is provided, it sets `editingPresetId` and populates `designerDraft`; otherwise, it sets `editingPresetId` to null and populates `designerDraft` with a default preset.
+2. `openDesignerForTimelineNote(note)`: Sets `editingTimelineNoteId` to the note's ID, sets `editingPresetId` to null, populates `designerDraft` with the note's preset, and sets `isDesignerOpen` to true.
+3. `savePreset(draft)`: Checks `editingTimelineNoteId()`. If set, it calls `this.state.updateNote(noteId, draft)`; otherwise, it calls `this.state.savePreset(draft, this.editingPresetId())`. Finally, it calls `this.closeDesigner()`.
 
-### Pattern Creation Flow
-1. `openPatternNamePrompt` checks for selected notes, sets `isNamingPattern` to true, and populates `patternNameDraft`.
-2. `confirmSavePattern` calls `this.state.createPatternFromSelection(this.patternNameDraft())`, sets `isNamingPattern` to false, and shows a success toast if creation succeeded.
-
-### Project Export/Import Flow
-1. `saveWavToProject` checks for an active project ID and `isSavingAsset` status. It calls `this.playback.renderWavBlob()`, creates a `File` object, and uses `this.assetService.uploadAsset` to save the blob.
-2. `saveProjectJson` calls `this.state.toProjectData()` to get the data, creates a `Blob`, and uses `this.downloads.save` to trigger a download.
-3. `loadProjectJson` reads the file text, parses it, calls `this.playback.stopSequence()`, and then calls `this.state.loadProjectData(parsed)`.
+### Asset Export Flow
+1. `saveWavToProject()`: Checks for an active project ID and if `isSavingAsset` is false. Sets `isSavingAsset` to true. It calls `this.playback.renderWavBlob()` to get the audio blob. If successful, it creates a `File` object and calls `this.assetService.uploadAsset(projectId, file, ...)` using `firstValueFrom` to await completion. It handles success/error via `ToastService`.
 
 ## Changing it
-### Modifying Keyboard Shortcut Behavior
-1. Update the logic within `onKeyDown` to check for new key combinations or target elements.
-2. Ensure that checks for `this.isDesignerOpen()` and `this.isNamingPattern()` correctly gate the new behavior.
-3. If the shortcut interacts with state, ensure `this.state` methods (like `copySelection` or `duplicateSelection`) are correctly called.
+### Modifying Keyboard Shortcuts
+1. Locate the `onKeyDown` method.
+2. Adjust the conditional logic checking `event.key` or `event.code` to implement new shortcuts.
+3. Ensure that the guard clauses (`if (this.isDesignerOpen() || this.isNamingPattern()) return;`) correctly exclude the new shortcut from interfering with active designer/naming modes.
 
-### Changing the Default Preset Structure
-1. Modify the return object within `getDefaultPreset()`.
-2. Update the corresponding types in `./synth.types` if new fields are added or removed.
-3. Ensure that any component consuming `designerDraft` (like the Sound Designer) is prepared for the new structure.
+### Changing Demo Song Initialization
+1. Modify the call within `ngAfterViewInit`: `this.playback.loadDemoSong('chiptune_quest', this.state.presets())`.
+2. Change the string `'chiptune_quest'` to the desired demo song identifier.
 
-### Altering Project Persistence Format
-1. Modify the data structure returned by `this.state.toProjectData()` in `SoundMixerStateService`.
-2. Update the parsing logic in `loadProjectJson` to handle the new structure when calling `JSON.parse(text)`.
-3. Update the `MixerProjectData` definition in `./synth.types` to match the expected structure.
+### Implementing a New Preset Saving Path
+1. Determine if the new save action should target a timeline note or a standalone preset.
+2. If targeting a note, ensure the calling component sets `editingTimelineNoteId` correctly before calling `savePreset`.
+3. If targeting a standalone preset, ensure the calling component sets `editingPresetId` correctly.
+4. The logic inside `savePreset` handles the branching based on `editingTimelineNoteId()`.
 
 ## Contracts & pitfalls
-- `onKeyDown` ignores keyboard events if `isDesignerOpen()` or `isNamingPattern()` is true, meaning global shortcuts are disabled during those modes.
-- `pasteClipboard` relies on `this.playback.playbackTime()` being accurate; if it is 0, it falls back to the end time of the selected notes.
-- `saveWavToProject` requires an active project ID from `this.editorState.activeProject()`.
-- `clearTimeline` requires user confirmation via `ConfirmationService` before calling `this.state.clearSequence()`.
-- `onBpmChange` must handle the ratio calculation correctly; if the ratio is 1, no rescaling occurs.
+- The component relies on `editorState.activeProject()?.id` being present for `saveWavToProject` to proceed; if null, saving is skipped.
+- Keyboard shortcuts in `onKeyDown` are disabled if `isDesignerOpen()` or `isNamingPattern()` is true.
+- `pasteClipboard` relies on `this.playback.playbackTime()` being accurate to determine the paste target time; if it is 0, it falls back to the end of the selection.
+- `saveWavToProject` uses `firstValueFrom` on `assetService.uploadAsset`, meaning the component waits for the Observable to complete before setting `isSavingAsset` to false.
+- `clearTimeline` requires confirmation via `ConfirmationService` before calling `this.state.clearSequence()`.
 
 ## Configuration
 No configuration.

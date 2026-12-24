@@ -1,53 +1,39 @@
 # SettingsWindow (`src/editor/shell/settings-window/settings-window.ts`)
 
-This component manages the user interface and logic for the editor's settings window, specifically handling sections for viewport camera properties and MCP tokens.
+This component aggregates and displays all settings for the editor, project, and engine within a single window structure.
 
 ## Look here to
-- How do I change the available sections in the settings window (e.g., add a 'rendering' tab)?
-- Where is the logic to update a specific numeric setting like 'fieldOfView' while respecting min/max bounds?
-- How can I trigger the opening of the engine quality settings window?
-- What are the defined constraints (min/max/step) for the lens properties like 'nearPlane'?
+- change the structure or grouping of settings displayed in the settings window
+- add a new settings section (e.g., a new tab or group) to the main settings window
+- modify the component's change detection strategy
+- find out which specific settings components are loaded into the window
 
 ## Not here
-- The definition of `ViewportCameraSettings` or `DEFAULT_VIEWPORT_CAMERA`: see [editor/core/editor-settings.md](/editor/core/editor-settings.md).
-- The global mechanism for applying settings changes: handled by [EditorSettingsService](/editor/core/editor.settings.md).
-- The implementation of the `EngineQualityWindow`: see [editor/quality/engine-quality-window/engine-quality-window.md](/editor/quality/engine-quality-window/engine-quality-window.md).
+- the implementation details of individual settings sections (e.g., how `ProjectSettingsWindow` saves data) ([editor/project/project-settings-window/project-settings-window.md]).
+- the logic for managing the currently active settings section ([./settings-section.service]).
+- the translation keys used for labels (see [i18n/i18n.md]).
 
 ## How it works
-### Initialization and Structure
-1. The `SettingsWindow` component initializes its `section` state to `'viewportCamera'` and defines the available navigation options in `sections`.
-2. It pre-defines constant arrays, `lensFields` and `moveFields`, which structure the numeric inputs for the viewport camera using `NumberField` definitions.
-3. The constructor injects `EditorSettingsService` and `WindowService` to manage state and window operations.
-
-### Retrieving and Modifying Camera Settings
-1. To get the current camera configuration, the `camera` getter accesses `this.settingsService.settings.viewportCamera`.
-2. To read a specific value, `value(field: NumberField)` retrieves the value from `this.camera[field.key]`.
-3. To update a numeric field, `setNumber(field: NumberField, e: Event)` parses the input, clamps the value between `field.min` and `field.max`, updates `this.camera`, and calls `this.settingsService.apply()`.
-4. To reset settings, `resetCamera()` overwrites `this.camera` with `DEFAULT_VIEWPORT_CAMERA` and calls `this.settingsService.apply()`.
-
-### Handling Button Assignments
-1. `setButton(key: 'lookButton' | 'panButton', e: Event)` updates the selected button value (`v`) for either 'lookButton' or 'panButton'.
-2. It enforces a mutual exclusion contract: if the other control (`other`) already has the value `v`, it adopts the current value of the control being changed (`this.camera[key]`) before setting the new value for `this.camera[key]`.
-3. Finally, it calls `this.settingsService.apply()`.
+### Initialization and Rendering
+1. The `SettingsWindow` component initializes by injecting the `SettingsSection` service to retrieve the `current` active section.
+2. It defines the `groups` array, which dictates the layout: three main groups ('editor', 'project', 'engine').
+3. Each group contains an array of section configurations (`SectionGroup`), specifying the `id`, `label`, and `icon` for the contained sections.
+4. The component renders using its template, which utilizes the imported child components (`EngineQualityWindow`, `McpTokensSection`, etc.) based on the defined structure.
 
 ## Changing it
-### Adding a new numeric setting field (e.g., for 'mcpTokens')
-1. Define the new field structure adhering to `NumberField` (key, label, min, max, step, etc.).
-2. Add the new field definition to the appropriate array (`lensFields` or `moveFields`) or create a new array if it belongs to a different section.
-3. Ensure the corresponding `key` matches a property in `ViewportCameraSettings` defined in [editor/core/editor-settings.md](/editor/core/editor-settings.md).
-4. If the field is related to a new section, update the `sections` array and ensure the UI template (`settings-window.html`) supports rendering it.
+### Adding a new Editor Group
+1. Define a new `SectionGroup` object containing the desired `label` and an array of sections.
+2. Populate the sections array with new section configurations, ensuring the `id` matches a known `SettingsSectionId`.
+3. Update the `groups` array within `SettingsWindow` to include the new group definition.
 
-### Implementing a new settings section (e.g., 'rendering')
-1. Add a new entry to the `Section` type union.
-2. Update the `sections` array in `SettingsWindow` with the new section's ID, label, and icon.
-3. Implement the necessary logic within the component to handle the state change when this new section is selected.
-4. Ensure the template (`settings-window.html`) has the necessary navigation and rendering logic for the new section.
+### Adding a new Settings Section
+1. Define a new section configuration object (containing `id`, `label`, `icon`) and place it within an existing or new `SectionGroup` in the `groups` array.
+2. Ensure the corresponding component for the new `id` is imported into the `@Component` decorator's `imports` array.
 
 ## Contracts & pitfalls
-- Numeric updates via `setNumber` are strictly clamped between `field.min` and `field.max` before being applied.
-- The `setButton` method enforces a strict mutual exclusion contract between 'lookButton' and 'panButton'; if one button's value matches the other's, the other button adopts the first button's value upon change.
-- The component relies on `EditorSettingsService` to persist and globally apply changes via `apply()`.
-- The `camera` getter assumes that `this.settingsService.settings.viewportCamera` always contains a valid `ViewportCameraSettings` object.
+- The `groups` array structure dictates the entire UI layout; modifying it changes the user experience fundamentally.
+- The component relies on the `SettingsSection` service providing a valid `current` section upon initialization.
+- The component uses `ChangeDetectionStrategy.OnPush`, meaning any state changes must trigger change detection explicitly or through inputs/events handled by the child components.
 
 ## Configuration
 No configuration.

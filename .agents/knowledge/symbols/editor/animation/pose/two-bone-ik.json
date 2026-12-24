@@ -1,0 +1,98 @@
+{
+  "source_path": "/editor/animation/pose/two-bone-ik.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animation/pose/two-bone-ik.ts#MARGIN",
+      "label": "Constant",
+      "name": "MARGIN",
+      "parent": "",
+      "signature": "const MARGIN = 1e-3;",
+      "description": "A small constant used to define a margin in distance calculations to prevent division by zero or numerical instability.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/pose/two-bone-ik.ts#TwoBoneIk",
+      "label": "Class",
+      "name": "TwoBoneIk",
+      "parent": "",
+      "signature": "export class TwoBoneIk {",
+      "description": "Service that calculates the necessary rotations for two connected bones (like a thigh and shin) to position an end effector towards a specified target point in world space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/pose/two-bone-ik.ts#TwoBoneIk.reach",
+      "label": "Method",
+      "name": "TwoBoneIk.reach",
+      "parent": "TwoBoneIk",
+      "signature": "static reach(top: Transform, middle: Transform, end: Transform, target: vec3, bend: vec3 = vec3.fromValues(1, 0, 0)): void",
+      "description": "Calculates the required rotations for two bones to position an end effector towards a target point. It first preserves the end bone's rotation, calculates the maximum reachable distance, and then computes the necessary rotations for both bones to achieve the target position. It restores the end bone's original rotation afterward.",
+      "params": {
+        "top": "The first bone in the chain.",
+        "middle": "The bone that bends (knee or elbow).",
+        "end": "The end effector bone.",
+        "target": "The world position the end effector should reach.",
+        "bend": "The world axis around which the middle bone bends when the limb is straight (defaults to [1, 0, 0])."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the worldRotationQuat and matrices of the input Transform objects (top, middle, end).",
+      "calls": [
+        "vec3.clone",
+        "vec3.distance",
+        "vec3.subtract",
+        "vec3.cross",
+        "TwoBoneIk.across",
+        "TwoBoneIk.turn",
+        "quat.setAxisAngle",
+        "quat.rotationTo",
+        "end.updateMatrices"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/pose/two-bone-ik.ts#TwoBoneIk.across",
+      "label": "Method",
+      "name": "TwoBoneIk.across",
+      "parent": "TwoBoneIk",
+      "signature": "private static across(out: vec3, bone: vec3, near: vec3): void",
+      "description": "Generates an axis perpendicular to a given bone vector, attempting to stay as close as possible to a specified 'near' vector. If the initial calculation results in a near-zero vector, it falls back to using a predefined perpendicular axis based on the bone's alignment with the primary axes.",
+      "params": {
+        "out": "The vector to store the resulting perpendicular axis.",
+        "bone": "The vector representing the bone direction.",
+        "near": "The reference vector used to guide the perpendicular axis."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'out' vector.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/pose/two-bone-ik.ts#TwoBoneIk.turn",
+      "label": "Method",
+      "name": "TwoBoneIk.turn",
+      "parent": "TwoBoneIk",
+      "signature": "private static turn(bone: Transform, by: quat): void",
+      "description": "Applies a rotation quaternion to a bone's current world rotation. It multiplies the provided rotation quaternion by the bone's existing world rotation and then updates the bone's transformation matrices.",
+      "params": {
+        "bone": "The Transform object whose rotation is to be modified.",
+        "by": "The rotation quaternion to apply."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the worldRotationQuat and matrices of the input Transform object.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

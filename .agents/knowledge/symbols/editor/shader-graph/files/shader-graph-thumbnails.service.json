@@ -1,0 +1,66 @@
+{
+  "source_path": "/editor/shader-graph/files/shader-graph-thumbnails.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/files/shader-graph-thumbnails.service.ts#ShaderGraphThumbnails",
+      "label": "Class",
+      "name": "ShaderGraphThumbnails",
+      "parent": "",
+      "signature": "class ShaderGraphThumbnails {",
+      "description": "Service that manages the process of generating and saving thumbnail images for compiled shader graphs within the asset system. It ensures that thumbnail generation is sequential and prevents redundant attempts within a session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state: `tried` set and `queue` promise. Calls external services for snapshotting, saving, and refreshing.",
+      "calls": [
+        "AssetService.saveThumbnail",
+        "ShaderGraphFilesService.blob",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-thumbnails.service.ts#ShaderGraphThumbnails.take",
+      "label": "Method",
+      "name": "ShaderGraphThumbnails.take",
+      "parent": "ShaderGraphThumbnails",
+      "signature": "take(projectId: string, graphId: string, compiled: CompiledShaderGraph, refresh = true): Promise<void>",
+      "description": "Takes the picture of a graph and stores it by queuing the operation. It captures the graph snapshot, saves the resulting image via the AssetService, and optionally refreshes the asset explorer.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "graphId": "The ID of the shader graph.",
+        "compiled": "The compiled shader graph object.",
+        "refresh": "Boolean indicating whether to refresh the assets explorer after saving (default true)."
+      },
+      "returns": "A Promise that resolves when the thumbnail generation and saving process is complete.",
+      "raises": [],
+      "side_effects": "Adds `graphId` to the internal `tried` set. Updates the internal `queue` promise. Calls `snapshotGraph` and `AssetService.saveThumbnail`.",
+      "calls": [
+        "ShaderGraphFilesService.blob",
+        "AssetService.saveThumbnail",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/files/shader-graph-thumbnails.service.ts#ShaderGraphThumbnails.ensure",
+      "label": "Method",
+      "name": "ShaderGraphThumbnails.ensure",
+      "parent": "ShaderGraphThumbnails",
+      "signature": "ensure(projectId: string, graph: { id: string; path: string }): void",
+      "description": "Checks if a thumbnail has already been attempted for a given graph ID within the current session. If not, it checks if the compiled file exists and, if so, triggers the thumbnail generation process via `take`.",
+      "params": {
+        "projectId": "The ID of the project.",
+        "graph": "An object containing the graph's ID and path."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds `graph.id` to the internal `tried` set. Initiates an asynchronous check using `ShaderGraphFilesService.compiledOf` which may subsequently call `take`.",
+      "calls": [
+        "ShaderGraphFilesService.compiledOf",
+        "ShaderGraphThumbnails.take"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

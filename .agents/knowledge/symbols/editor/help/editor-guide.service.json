@@ -1,0 +1,117 @@
+{
+  "source_path": "/editor/help/editor-guide.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/help/editor-guide.service.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('help');",
+      "description": "A scoped translation function used to retrieve localized strings for the help guide interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/help/editor-guide.service.ts#FIRST_PAGE",
+      "label": "Constant",
+      "name": "FIRST_PAGE",
+      "parent": "",
+      "signature": "const FIRST_PAGE = 'start/first-project';",
+      "description": "Stores the default page path that the help guide will load if no specific page is requested.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/help/editor-guide.service.ts#EditorGuide",
+      "label": "Class",
+      "name": "EditorGuide",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EditorGuide {",
+      "description": "Service that manages the display and routing of the editor's built-in help guide, allowing it to open in a dedicated window or a new browser tab.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/help/editor-guide.service.ts#EditorGuide.page",
+      "label": "Property",
+      "name": "EditorGuide.page",
+      "parent": "EditorGuide",
+      "signature": "readonly page = signal<PageRequest>({ url: EditorGuide.url() });",
+      "description": "A signal holding the request details for the currently active help page, initialized with the default URL.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/help/editor-guide.service.ts#EditorGuide.url",
+      "label": "Method",
+      "name": "EditorGuide.url",
+      "parent": "EditorGuide",
+      "signature": "static url(page = FIRST_PAGE): string",
+      "description": "Constructs the full URL for a specified help page. It uses the current locale and the provided page path to build the path structure.",
+      "params": {
+        "page": "The specific page path to load, defaulting to FIRST_PAGE"
+      },
+      "returns": "The fully constructed URL string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AppUrl.to",
+        "currentLocale"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/help/editor-guide.service.ts#EditorGuide.open",
+      "label": "Method",
+      "name": "EditorGuide.open",
+      "parent": "EditorGuide",
+      "signature": "open(page?: string): void",
+      "description": "Opens the help guide, either in a dedicated window or by updating the internal page state. If a page is provided, it sets the internal page signal using EditorGuide.url(page); otherwise, it reopens the previously viewed guide.",
+      "params": {
+        "page": "Optional string specifying the page to load"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal page signal; instructs WindowService to open a guide window.",
+      "calls": [
+        "EditorGuide.url",
+        "this.windows.openOnce"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/help/editor-guide.service.ts#EditorGuide.openInTab",
+      "label": "Method",
+      "name": "EditorGuide.openInTab",
+      "parent": "EditorGuide",
+      "signature": "openInTab(page?: string): void",
+      "description": "Opens the help guide directly in a new browser tab. It constructs the target URL using EditorGuide.url(page) and calls window.open with specific parameters.",
+      "params": {
+        "page": "Optional string specifying the page to load"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Opens a new browser tab via window.open.",
+      "calls": [
+        "EditorGuide.url"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

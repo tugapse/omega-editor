@@ -1,0 +1,136 @@
+{
+  "source_path": "/code-editor/code-editor-theme.ts",
+  "symbols": [
+    {
+      "id": "src/code-editor/code-editor-theme.ts#CODE_THEME",
+      "label": "Constant",
+      "name": "CODE_THEME",
+      "parent": "",
+      "signature": "export const CODE_THEME = 'omega-dynamic-theme';",
+      "description": "The name under which the theme is defined within Monaco.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/code-editor-theme.ts#Rgb",
+      "label": "Type",
+      "name": "Rgb",
+      "parent": "",
+      "signature": "export type Rgb = [red: number, green: number, blue: number];",
+      "description": "A tuple representing an RGB color value with three numeric components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/code-editor-theme.ts#VARIABLES",
+      "label": "Constant",
+      "name": "VARIABLES",
+      "parent": "",
+      "signature": "const VARIABLES = { background: ['--global-background-color', '#0f111a'], foreground: ['--editor-panel-color', '#a6accd'], accent: ['--editor-panel-H-color', '#82aaff'], } as const;",
+      "description": "Stores the theme's default color variables, mapping color roles to an array containing a CSS variable name and a hardcoded fallback color.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/code-editor-theme.ts#parseColor",
+      "label": "Function",
+      "name": "parseColor",
+      "parent": "",
+      "signature": "export function parseColor(text: string): Rgb | null",
+      "description": "Parses a string to determine if it represents a color in hex format (#rgb or #rrggbb) or an rgba/rgb() function call, returning the RGB tuple or null if parsing fails.",
+      "params": {
+        "text": "The string containing the color value to parse"
+      },
+      "returns": "the parsed Rgb tuple, or null if the string is not a recognized color format",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/code-editor-theme.ts#toHex",
+      "label": "Function",
+      "name": "toHex",
+      "parent": "",
+      "signature": "export function toHex(color: Rgb): string",
+      "description": "Converts an RGB tuple into a standard hexadecimal color string format (#rrggbb).",
+      "params": {
+        "color": "The RGB tuple to convert"
+      },
+      "returns": "the color represented as a hex string (e.g., '#rrggbb')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/code-editor-theme.ts#mix",
+      "label": "Function",
+      "name": "mix",
+      "parent": "",
+      "signature": "export function mix(over: Rgb, under: Rgb, part: number): Rgb",
+      "description": "Blends two RGB colors based on a mixing factor, where 'part' dictates the influence of the 'over' color.",
+      "params": {
+        "over": "The color that is applied on top",
+        "under": "The color underneath",
+        "part": "The blending factor (0 to 1)"
+      },
+      "returns": "the resulting blended Rgb tuple",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/code-editor-theme.ts#isLight",
+      "label": "Function",
+      "name": "isLight",
+      "parent": "",
+      "signature": "export function isLight([red, green, blue]: Rgb): boolean",
+      "description": "Determines if a given color is considered light by calculating its relative luminance using the formula 0.299*R + 0.587*G + 0.114*B and checking if the result exceeds 140.",
+      "params": {
+        "red": "The red component of the color",
+        "green": "The green component of the color",
+        "blue": "The blue component of the color"
+      },
+      "returns": "true if the color is light, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/code-editor/code-editor-theme.ts#codeEditorTheme",
+      "label": "Function",
+      "name": "codeEditorTheme",
+      "parent": "",
+      "signature": "export function codeEditorTheme(read: (variable: string) => string)",
+      "description": "Generates the complete Monaco theme object by resolving colors from CSS variables or hardcoded fallbacks, determining the base theme (light/dark), and populating token rules and editor colors.",
+      "params": {
+        "read": "A function that accepts a CSS variable name (string) and returns its computed string value"
+      },
+      "returns": "the theme object structure",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "parseColor",
+        "toHex",
+        "mix",
+        "isLight"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

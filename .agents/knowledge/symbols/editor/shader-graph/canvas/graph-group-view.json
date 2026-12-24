@@ -1,0 +1,82 @@
+{
+  "source_path": "/editor/shader-graph/canvas/graph-group-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/canvas/graph-group-view.ts#GraphGroupView",
+      "label": "Class",
+      "name": "GraphGroupView",
+      "parent": "",
+      "signature": "export class GraphGroupView implements AfterViewChecked",
+      "description": "Component that renders the visual frame for a GraphGroup on the canvas. It manages drag interactions via the title bar and handles renaming via double-click.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-group-view.ts#GraphGroupView.ngAfterViewChecked",
+      "label": "Method",
+      "name": "GraphGroupView.ngAfterViewChecked",
+      "parent": "GraphGroupView",
+      "signature": "ngAfterViewChecked(): void",
+      "description": "Checks if the rename input field exists. If it exists and the component is not currently focused, it sets the focused state to true, focuses the field, and selects its content to prepare for editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-group-view.ts#GraphGroupView.press",
+      "label": "Method",
+      "name": "GraphGroupView.press",
+      "parent": "GraphGroupView",
+      "signature": "protected press(event: PointerEvent): void",
+      "description": "Checks if the event button is the primary button (button 0) and if the component is not in editing mode. If both conditions are met, it stops event propagation and emits the grab event.",
+      "params": {
+        "event": "The pointer event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-group-view.ts#GraphGroupView.onKey",
+      "label": "Method",
+      "name": "GraphGroupView.onKey",
+      "parent": "GraphGroupView",
+      "signature": "protected onKey(event: KeyboardEvent, value: string): void",
+      "description": "Stops event propagation and handles keyboard input during renaming. If the key pressed is 'Enter', it emits the renamed output with the current value; if it is 'Escape', it emits the renamed output with null.",
+      "params": {
+        "event": "The keyboard event object",
+        "value": "The string value associated with the key event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/graph-group-view.ts#GraphGroupView.onBlur",
+      "label": "Method",
+      "name": "GraphGroupView.onBlur",
+      "parent": "GraphGroupView",
+      "signature": "protected onBlur(value: string): void",
+      "description": "Emits the renamed output with the provided value if the component is currently in editing mode.",
+      "params": {
+        "value": "The new title string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

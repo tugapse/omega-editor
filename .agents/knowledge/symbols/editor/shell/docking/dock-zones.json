@@ -1,0 +1,63 @@
+{
+  "source_path": "/editor/shell/docking/dock-zones.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/docking/dock-zones.ts#DockZone",
+      "label": "Type",
+      "name": "DockZone",
+      "parent": "",
+      "signature": "export type DockZone = 'left' | 'right' | 'bottom' | 'center' | 'split';",
+      "description": "Defines the possible string literals representing locations where a window can be docked within the application workspace. These zones include 'left', 'right', 'bottom', 'center', and 'split'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-zones.ts#DOCK_ZONES",
+      "label": "Constant",
+      "name": "DOCK_ZONES",
+      "parent": "",
+      "signature": "export const DOCK_ZONES: readonly DockZone[] = ['left', 'split', 'center', 'bottom', 'right'];",
+      "description": "Exports a read-only array containing all valid docking zone strings in a specific, fixed order. This order dictates the sequence of available zones.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-zones.ts#SizedZone",
+      "label": "Type",
+      "name": "SizedZone",
+      "parent": "",
+      "signature": "export type SizedZone = Exclude<DockZone, 'center'>;",
+      "description": "Defines a subset of DockZone types, specifically excluding 'center'. These zones are intended to be those whose size the user can configure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/docking/dock-zones.ts#isDockZone",
+      "label": "Function",
+      "name": "isDockZone",
+      "parent": "",
+      "signature": "export function isDockZone(value: unknown): value is DockZone {",
+      "description": "Checks if a given unknown value is a recognized and valid DockZone. It returns a type guard assertion if the value is present in the DOCK_ZONES array.",
+      "params": {
+        "value": "The value to check against the list of known dock zones"
+      },
+      "returns": "a boolean assertion indicating if the value is a DockZone",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

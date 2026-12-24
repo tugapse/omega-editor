@@ -1,0 +1,123 @@
+{
+  "source_path": "/editor/ui/stage/stage-snap.ts",
+  "symbols": [
+    {
+      "id": "src/editor/ui/stage/stage-snap.ts#SnapLines",
+      "label": "Interface",
+      "name": "SnapLines",
+      "parent": "",
+      "signature": "export interface SnapLines { x: number[]; y: number[]; }",
+      "description": "Defines the coordinates where UI elements can snap to, containing arrays for X and Y snap lines.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-snap.ts#SnapResult",
+      "label": "Interface",
+      "name": "SnapResult",
+      "parent": "",
+      "signature": "export interface SnapResult { box: UiBox; guides: SnapLines; }",
+      "description": "Holds the result of a snapping operation, containing the potentially modified UIBox and the lines it snapped to.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-snap.ts#StageSnap",
+      "label": "Class",
+      "name": "StageSnap",
+      "parent": "",
+      "signature": "export class StageSnap {",
+      "description": "Provides static utility methods for calculating snapping points and applying snap logic when dragging or resizing UI elements within a stage environment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-snap.ts#StageSnap.lines",
+      "label": "Method",
+      "name": "StageSnap.lines",
+      "parent": "StageSnap",
+      "signature": "static lines(room: UiPoint, neighbours: readonly Pick<UiNode, 'x' | 'y' | 'width' | 'height'>[]): SnapLines",
+      "description": "Initializes a SnapLines object by setting the room's boundaries as initial snap points and then iterating over provided neighbors to push their edges into the X and Y line arrays.",
+      "params": {
+        "room": "The parent's size (UiPoint)",
+        "neighbours": "Array of neighboring UI nodes"
+      },
+      "returns": "A SnapLines object containing all relevant snap coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-snap.ts#StageSnap.move",
+      "label": "Method",
+      "name": "StageSnap.move",
+      "parent": "StageSnap",
+      "signature": "static move(box: UiBox, lines: SnapLines, reach: number): SnapResult",
+      "description": "Calculates the nearest snap point for the box's three X and three Y coordinates using StageSnap.nearest. It adjusts the box's position based on the calculated offset if a snap occurs, otherwise it rounds the position.",
+      "params": {
+        "box": "The UIBox to be moved",
+        "lines": "The SnapLines containing available snap points",
+        "reach": "The maximum distance allowed for a snap to occur"
+      },
+      "returns": "A SnapResult containing the potentially moved box and the guides it snapped to.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "StageSnap.nearest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-snap.ts#StageSnap.resize",
+      "label": "Method",
+      "name": "StageSnap.resize",
+      "parent": "StageSnap",
+      "signature": "static resize(box: UiBox, side: UiPoint, lines: SnapLines, reach: number): SnapResult",
+      "description": "Creates a mutable copy of the box and iteratively adjusts its position and size by checking if its edges can snap to the nearest lines. It uses the internal 'along' helper to manage X and Y resizing.",
+      "params": {
+        "box": "The original UIBox to be resized",
+        "side": "A point indicating the direction of resizing (-1 for left/top, 1 for right/bottom, 0 for no change)",
+        "lines": "The SnapLines containing available snap points",
+        "reach": "The maximum distance allowed for a snap to occur"
+      },
+      "returns": "A SnapResult containing the modified box and the guides it snapped to.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "StageSnap.nearest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/ui/stage/stage-snap.ts#StageSnap._nearest",
+      "label": "Method",
+      "name": "StageSnap._nearest",
+      "parent": "StageSnap",
+      "signature": "private static nearest(points: number[], lines: number[], reach: number): { by: number; line: number } | null",
+      "description": "Iterates through all provided lines and points to find the closest match within the specified reach. It updates the best match if the current difference is smaller than the best difference found so far.",
+      "params": {
+        "points": "Array of coordinates to check for snapping",
+        "lines": "Array of available snap lines",
+        "reach": "The maximum distance threshold for a snap"
+      },
+      "returns": "An object containing the offset ('by') and the line value if a match is found, or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

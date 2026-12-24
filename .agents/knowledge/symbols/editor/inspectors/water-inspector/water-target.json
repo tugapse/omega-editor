@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/inspectors/water-inspector/water-target.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/water-inspector/water-target.ts#REFLECTION_COLORS",
+      "label": "Constant",
+      "name": "REFLECTION_COLORS",
+      "parent": "",
+      "signature": "const REFLECTION_COLORS: Record<WaterReflection, [number, number, number]> = { scene: [1, 1, 1], sky: [1, 1, 1], color: [0.66, 0.8, 0.92] };",
+      "description": "Stores the default RGB color values associated with different water reflection types. This constant defines the base colors used when tinting the water.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/water-inspector/water-target.ts#WaterTarget",
+      "label": "Class",
+      "name": "WaterTarget",
+      "parent": "",
+      "signature": "export class WaterTarget extends BehaviourTarget<WaterBehaviour> {",
+      "description": "Manages and applies specific water reflection settings for a water behaviour instance. It overrides the set method to handle reflection source changes by tinting the water accordingly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/water-inspector/water-target.ts#WaterTarget.set",
+      "label": "Method",
+      "name": "WaterTarget.set",
+      "parent": "WaterTarget",
+      "signature": "override set(at: string, value: number | boolean | string): void",
+      "description": "Handles property setting when an inspector property is modified. If the attribute 'at' is 'reflectionSource', it calls the private tint method; otherwise, it delegates to the base class implementation.",
+      "params": {
+        "at": "The name of the property being set",
+        "value": "The value assigned to the property"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WaterTarget.tint",
+        "BehaviourTarget.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/water-inspector/water-target.ts#WaterTarget.tint",
+      "label": "Method",
+      "name": "WaterTarget.tint",
+      "parent": "WaterTarget",
+      "signature": "private tint(to: WaterReflection): void",
+      "description": "Applies a tint to the water based on a target reflection source. It compares the water's current color against the color defined for its current reflection source; if they are close enough (within 0.005 tolerance), it sets the water's color to the color defined for the target reflection source with an intensity of 1.",
+      "params": {
+        "to": "The target WaterReflection type to tint towards"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the water's color state via this.behaviour",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

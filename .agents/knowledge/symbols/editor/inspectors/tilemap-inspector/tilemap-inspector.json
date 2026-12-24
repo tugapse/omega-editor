@@ -1,0 +1,371 @@
+{
+  "source_path": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector",
+      "label": "Class",
+      "name": "TilemapInspector",
+      "parent": "",
+      "signature": "export class TilemapInspector implements OnDestroy {",
+      "description": "Component that manages the UI and logic for inspecting and editing a TilemapBehaviour. It allows users to select tilesets, choose tiles, and paint or erase on the map grid.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector.tr",
+      "label": "Property",
+      "name": "TilemapInspector.tr",
+      "parent": "TilemapInspector",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the internationalization function used for translating strings within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector.sections",
+      "label": "Property",
+      "name": "TilemapInspector.sections",
+      "parent": "TilemapInspector",
+      "signature": "protected readonly sections = TILEMAP_SECTIONS;",
+      "description": "Holds the configuration sections used for displaying settings related to the tilemap.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector.target",
+      "label": "Property",
+      "name": "TilemapInspector.target",
+      "parent": "TilemapInspector",
+      "signature": "protected target!: TilemapTarget;",
+      "description": "Stores the active TilemapTarget instance associated with the current TilemapBehaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector.tile",
+      "label": "Property",
+      "name": "TilemapInspector.tile",
+      "parent": "TilemapInspector",
+      "signature": "protected tile = 0;",
+      "description": "Stores the currently selected tile index for painting operations, defaulting to 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector.erase",
+      "label": "Property",
+      "name": "TilemapInspector.erase",
+      "parent": "TilemapInspector",
+      "signature": "protected erase = false;",
+      "description": "A boolean flag indicating whether the current painting action should erase tiles instead of painting them, defaulting to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector.editor",
+      "label": "Property",
+      "name": "TilemapInspector.editor",
+      "parent": "TilemapInspector",
+      "signature": "private readonly editor = inject(EditorService);",
+      "description": "Injected instance of EditorService, providing access to global editor state and tools.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector.history",
+      "label": "Property",
+      "name": "TilemapInspector.history",
+      "parent": "TilemapInspector",
+      "signature": "private readonly history = inject(SceneHistoryService);",
+      "description": "Injected instance of SceneHistoryService, responsible for recording and managing scene history.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#TilemapInspector.resources",
+      "label": "Property",
+      "name": "TilemapInspector.resources",
+      "parent": "TilemapInspector",
+      "signature": "private readonly resources = inject(EditorResourceLoader);",
+      "description": "Injected instance of EditorResourceLoader, used for retrieving asset preview URLs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#tilemap",
+      "label": "Method",
+      "name": "TilemapInspector.tilemap",
+      "parent": "TilemapInspector",
+      "signature": "set tilemap(tilemap: TilemapBehaviour) {",
+      "description": "Sets the TilemapBehaviour instance for the inspector. If an existing target is present and its behaviour differs from the new input, it stops painting before updating the target to use the new behaviour.",
+      "params": {
+        "tilemap": "The TilemapBehaviour instance to inspect."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal `this.target` property.",
+      "calls": [
+        "TilemapInspector.stopPainting"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#map",
+      "label": "Method",
+      "name": "TilemapInspector.map",
+      "parent": "TilemapInspector",
+      "signature": "protected get map(): TilemapBehaviour {",
+      "description": "Returns the TilemapBehaviour instance currently managed by the TilemapTarget.",
+      "params": {},
+      "returns": "the TilemapBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#painting",
+      "label": "Method",
+      "name": "TilemapInspector.painting",
+      "parent": "TilemapInspector",
+      "signature": "protected get painting(): boolean {",
+      "description": "Checks if the component is currently in a painting state by verifying if the editor's tilePaint tool is active and associated with the current map.",
+      "params": {},
+      "returns": "a boolean indicating if painting is active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.tilePaint"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#tiles",
+      "label": "Method",
+      "name": "TilemapInspector.tiles",
+      "parent": "TilemapInspector",
+      "signature": "protected get tiles(): number[] {",
+      "description": "Calculates and returns an array containing all possible tile indices based on the dimensions of the current map and the TilePalette count.",
+      "params": {},
+      "returns": "an array of tile indices (numbers)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TilePalette.count"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#tileStyle",
+      "label": "Method",
+      "name": "TilemapInspector.tileStyle",
+      "parent": "TilemapInspector",
+      "signature": "protected tileStyle(index: number): Record<string, string> {",
+      "description": "Generates the CSS style object for a given tile index. It first attempts to retrieve the tileset URI from the map and uses the resource loader to get a preview URL before applying the style via TilePalette.",
+      "params": {
+        "index": "The index of the tile to style."
+      },
+      "returns": "a record of CSS styles",
+      "raises": [],
+      "side_effects": "calls EditorResourceLoader.previewUrl to fetch a URL.",
+      "calls": [
+        "EditorResourceLoader.previewUrl",
+        "TilePalette.style"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#setTileset",
+      "label": "Method",
+      "name": "TilemapInspector.setTileset",
+      "parent": "TilemapInspector",
+      "signature": "protected setTileset(choice: TextureChoice | null): void {",
+      "description": "Updates the tileset URI within the TilemapTarget based on the provided TextureChoice. If the choice is null, it sets the URI to an empty string.",
+      "params": {
+        "choice": "The selected texture choice, or null."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal TilemapTarget state.",
+      "calls": [
+        "TilemapTarget.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#pick",
+      "label": "Method",
+      "name": "TilemapInspector.pick",
+      "parent": "TilemapInspector",
+      "signature": "protected pick(index: number): void {",
+      "description": "Selects a specific tile index for painting. It sets the internal tile index and ensures the erase flag is false, then immediately initiates the painting process.",
+      "params": {
+        "index": "The tile index to be selected."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates `this.tile` and `this.erase`, and initiates painting via `startPainting()`.",
+      "calls": [
+        "TilemapInspector.startPainting"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#togglePainting",
+      "label": "Method",
+      "name": "TilemapInspector.togglePainting",
+      "parent": "TilemapInspector",
+      "signature": "protected togglePainting(): void {",
+      "description": "Toggles the painting state. If painting is currently active, it stops the painting process; otherwise, it starts it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `stopPainting()` or `startPainting()`.",
+      "calls": [
+        "TilemapInspector.stopPainting",
+        "TilemapInspector.startPainting"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#toggleErase",
+      "label": "Method",
+      "name": "TilemapInspector.toggleErase",
+      "parent": "TilemapInspector",
+      "signature": "protected toggleErase(): void {",
+      "description": "Flips the erase mode flag. If painting is currently active, it restarts the painting process to apply the new erase state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates `this.erase` and potentially calls `startPainting()`.",
+      "calls": [
+        "TilemapInspector.startPainting"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#clear",
+      "label": "Method",
+      "name": "TilemapInspector.clear",
+      "parent": "TilemapInspector",
+      "signature": "protected clear(): void {",
+      "description": "Initiates the process of clearing the entire tilemap grid. It first saves the current grid state, then sets all tiles to -1, refreshes the map, and records the state transition in history.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates `this.map.grid.tiles` and calls `this.map.refresh()`.",
+      "calls": [
+        "TilemapInspector.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#startPainting",
+      "label": "Method",
+      "name": "TilemapInspector.startPainting",
+      "parent": "TilemapInspector",
+      "signature": "private startPainting(): void {",
+      "description": "Activates the tile painting tool by first deactivating any active terrain or shape editing tools. It then signals the paint operation to the editor service, providing the map, selected tile, erase state, and a history recording callback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates global editor state by calling `editor.tilePaint.next()`.",
+      "calls": [
+        "EditorService.terrainTool.next",
+        "EditorService.shapeEdit.next",
+        "EditorService.tilePaint.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#stopPainting",
+      "label": "Method",
+      "name": "TilemapInspector.stopPainting",
+      "parent": "TilemapInspector",
+      "signature": "private stopPainting(): void {",
+      "description": "Stops the active tile painting operation by sending a null signal to the editor's tilePaint stream, but only if painting is currently active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates global editor state by calling `editor.tilePaint.next(null)`.",
+      "calls": [
+        "EditorService.tilePaint.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#record",
+      "label": "Method",
+      "name": "TilemapInspector.record",
+      "parent": "TilemapInspector",
+      "signature": "private record(before: number[], after: number[], label: string): void {",
+      "description": "Records a state change in the scene history. It first checks for a parent UUID; if found, it defines a setter function that updates the map's grid tiles and emits a scene update event. It then records the history entry using the provided label and undo/redo functions.",
+      "params": {
+        "before": "The array of tile indices before the change.",
+        "after": "The array of tile indices after the change.",
+        "label": "A descriptive label for the history entry."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the map's grid tiles and emits `editor.onSceneUpdated`.",
+      "calls": [
+        "SceneHistoryService.record",
+        "EditorService.scene.getEntitieByUuid",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "TilemapInspector.ngOnDestroy",
+      "parent": "TilemapInspector",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Implements the OnDestroy lifecycle hook by ensuring that the painting process is stopped when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `stopPainting()` to clean up editor state.",
+      "calls": [
+        "TilemapInspector.stopPainting"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

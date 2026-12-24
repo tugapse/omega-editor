@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "EditorReuseStrategy",
+    "source_path": "/app/routing/editor-reuse.strategy.ts",
+    "doc_path": "/app/routing/editor-reuse.strategy.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service implements a custom Angular Route Reuse Strategy designed to maintain the state of the scene editor component when navigating to the code editor for the same project. It intercepts navigation events to decide when to detach and re-attach the editor component, preserving unsaved changes. It monitors router events to automatically destroy the parked editor handle if the user navigates away from the associated project context."
+  },
+  "graph_edges": [
+    {
+      "source": "/app/routing/editor-reuse.strategy.ts",
+      "target": "/app/routing/editor-reuse.strategy.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "source_path": "/editor/inspectors/sky-inspector/sky-fields.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#SkySection",
+      "label": "Interface",
+      "name": "SkySection",
+      "parent": "",
+      "signature": "export interface SkySection { title: string; shows: string; fields: SettingField[]; }",
+      "description": "Defines a section within the sky inspector UI. It groups related configuration fields and dictates when the entire section should be visible based on a specific setting key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#modes",
+      "label": "Function",
+      "name": "modes",
+      "parent": "",
+      "signature": "const modes = (...modes: SkyMode[]) => ({ modes });",
+      "description": "Creates a configuration object containing a list of SkyMode flags. This is used to group fields that apply across specific atmospheric or rendering modes.",
+      "params": {
+        "modes": "A variable number of SkyMode flags to include in the resulting object."
+      },
+      "returns": "An object containing the 'modes' array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#AIR",
+      "label": "Constant",
+      "name": "AIR",
+      "parent": "",
+      "signature": "const AIR = modes('atmosphere')",
+      "description": "A constant representing the configuration modes related to the atmosphere.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#COLORS",
+      "label": "Constant",
+      "name": "COLORS",
+      "parent": "",
+      "signature": "const COLORS = modes('colors')",
+      "description": "A constant representing the configuration modes related to colors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#PICTURE",
+      "label": "Constant",
+      "name": "PICTURE",
+      "parent": "",
+      "signature": "const PICTURE = modes('picture')",
+      "description": "A constant representing the configuration modes related to picture rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#NO_AIR",
+      "label": "Constant",
+      "name": "NO_AIR",
+      "parent": "",
+      "signature": "const NO_AIR = modes('colors', 'picture')",
+      "description": "A constant representing the configuration modes that exclude atmospheric effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#SKY_FIELDS",
+      "label": "Constant",
+      "name": "SKY_FIELDS",
+      "parent": "",
+      "signature": "export const SKY_FIELDS: readonly SettingField[] = [ ... ]",
+      "description": "Defines the core, universal settings for the sky environment. These fields control fundamental atmospheric and visual properties like turbidity and air density.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#SKY_SECTIONS",
+      "label": "Constant",
+      "name": "SKY_SECTIONS",
+      "parent": "",
+      "signature": "export const SKY_SECTIONS: readonly SkySection[] = [ ... ]",
+      "description": "Defines the structure of the sky inspector UI by grouping related fields into sections. Each section specifies its title, visibility condition, and the fields it contains.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#number",
+      "label": "Function",
+      "name": "number",
+      "parent": "",
+      "signature": "number(name: string, key: string, unit: string, min: number, max: number, step: number, modes: object)",
+      "description": "Creates a setting field for a numerical value. It defines the field's display name, the corresponding configuration key, unit, and constraints (min, max, step).",
+      "params": {
+        "name": "The display name of the field.",
+        "key": "The configuration key where the value is stored.",
+        "unit": "The unit displayed next to the value.",
+        "min": "The minimum allowed value.",
+        "max": "The maximum allowed value.",
+        "step": "The increment/decrement step size.",
+        "modes": "The set of modes this field applies to."
+      },
+      "returns": "A SettingField instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#color",
+      "label": "Function",
+      "name": "color",
+      "parent": "",
+      "signature": "color(name: string, key: string, modes: object)",
+      "description": "Creates a setting field for a color value. It defines the field's display name and the corresponding configuration key, applying it within specified rendering modes.",
+      "params": {
+        "name": "The display name of the field.",
+        "key": "The configuration key where the value is stored.",
+        "modes": "The set of modes this field applies to."
+      },
+      "returns": "A SettingField instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/sky-inspector/sky-fields.ts#toggle",
+      "label": "Function",
+      "name": "toggle",
+      "parent": "",
+      "signature": "toggle(name: string, key: string, modes: object)",
+      "description": "Creates a setting field for a boolean toggle. It defines the field's display name and the corresponding configuration key, applying it within specified rendering modes.",
+      "params": {
+        "name": "The display name of the field.",
+        "key": "The configuration key where the value is stored.",
+        "modes": "The set of modes this field applies to."
+      },
+      "returns": "A SettingField instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

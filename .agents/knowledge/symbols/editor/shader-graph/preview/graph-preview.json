@@ -1,0 +1,201 @@
+{
+  "source_path": "/editor/shader-graph/preview/graph-preview.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#REBUILD_MS",
+      "label": "Constant",
+      "name": "REBUILD_MS",
+      "parent": "",
+      "signature": "const REBUILD_MS = 300;",
+      "description": "Defines the delay in milliseconds that a compiled shader graph must remain unchanged before the preview compiles it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview",
+      "label": "Class",
+      "name": "GraphPreview",
+      "parent": "",
+      "signature": "export class GraphPreview implements AfterViewInit, OnDestroy {",
+      "description": "Manages the visual preview of a compiled shader graph, handling rendering, user interaction (rotation/zoom), and delayed recompilation based on input changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.constructor",
+      "label": "Constructor",
+      "name": "GraphPreview.constructor",
+      "parent": "GraphPreview",
+      "signature": "constructor() {",
+      "description": "Initializes the component by setting up an effect that watches the compiled input. If a compiled graph is present, it schedules a rebuild after REBUILD_MS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.ngAfterViewInit",
+      "label": "Method",
+      "name": "GraphPreview.ngAfterViewInit",
+      "parent": "GraphPreview",
+      "signature": "ngAfterViewInit(): void {",
+      "description": "Initializes the rendering system by creating a GraphPreviewRenderer instance, observing canvas resizing, and immediately rebuilding the graph if a compiled graph is available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes GraphPreviewRenderer and sets up a ResizeObserver on the canvas.",
+      "calls": [
+        "GraphPreviewRenderer",
+        "this.loadImage()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.ngOnDestroy",
+      "label": "Method",
+      "name": "GraphPreview.ngOnDestroy",
+      "parent": "GraphPreview",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Cleans up resources upon component destruction, including clearing the rebuild timer, stopping the animation frame loop, disconnecting the resize observer, and destroying the renderer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears timers, cancels animation frames, disconnects observers, and destroys the renderer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.setShape",
+      "label": "Method",
+      "name": "GraphPreview.setShape",
+      "parent": "GraphPreview",
+      "signature": "protected setShape(shape: PreviewShape): void {",
+      "description": "Updates the component's internal shape state and notifies the renderer to adopt the new shape, subsequently triggering a redraw.",
+      "params": {
+        "shape": "The shape to set, chosen from PreviewShape options"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's shape signal and calls renderer methods.",
+      "calls": [
+        "this.renderer.setShape",
+        "this.redraw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.rebuild",
+      "label": "Method",
+      "name": "GraphPreview.rebuild",
+      "parent": "GraphPreview",
+      "signature": "private rebuild(compiled: CompiledShaderGraph): void {",
+      "description": "Updates the renderer with the provided compiled graph. It records any GL errors returned by the renderer and then triggers a redraw.",
+      "params": {
+        "compiled": "The compiled shader graph to render"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.renderer.setGraph",
+        "this.redraw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.onDown",
+      "label": "Method",
+      "name": "GraphPreview.onDown",
+      "parent": "GraphPreview",
+      "signature": "protected onDown(e: PointerEvent): void {",
+      "description": "Captures the pointer ID and records the initial client coordinates when a pointer press occurs, setting up tracking for subsequent movement events.",
+      "params": {
+        "e": "The PointerEvent object from the pointer down event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal drag state and captures the pointer on the target element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.onMove",
+      "label": "Method",
+      "name": "GraphPreview.onMove",
+      "parent": "GraphPreview",
+      "signature": "protected onMove(e: PointerEvent): void {",
+      "description": "Updates the camera view parameters (yaw and pitch) based on the difference between the current and initial pointer coordinates during a drag operation. It then triggers a redraw.",
+      "params": {
+        "e": "The PointerEvent object from the pointer move event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view object's yaw and pitch properties, and calls redraw.",
+      "calls": [
+        "this.redraw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.onUp",
+      "label": "Method",
+      "name": "GraphPreview.onUp",
+      "parent": "GraphPreview",
+      "signature": "protected onUp(e: PointerEvent): void {",
+      "description": "Resets the internal drag state when the pointer is released, provided the released pointer matches the one that initiated the drag.",
+      "params": {
+        "e": "The PointerEvent object from the pointer up event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets the internal drag state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.onWheel",
+      "label": "Method",
+      "name": "GraphPreview.onWheel",
+      "parent": "GraphPreview",
+      "signature": "protected onWheel(e: WheelEvent): void {",
+      "description": "Modifies the camera distance based on the scroll delta provided by the wheel event. It prevents default and stop propagation, and then triggers a redraw.",
+      "params": {
+        "e": "The WheelEvent object from the wheel event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal view object's distance property and calls redraw.",
+      "calls": [
+        "this.redraw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/preview/graph-preview.ts#GraphPreview.redraw",
+      "label": "Method",
+      "name": "GraphPreview.redraw",
+      "parent": "GraphPreview",
+      "signature": "private redraw(): void {",
+      "description": "Manages the rendering loop by requesting the next animation frame if one is not already active. Inside the frame callback, it draws the scene using the renderer and recursively calls itself if the renderer is animated and the canvas is connected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Requests and manages the animation frame loop, calling renderer.draw.",
+      "calls": [
+        "requestAnimationFrame",
+        "this.renderer.draw"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

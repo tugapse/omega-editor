@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/inspectors/material-inspector/material-textures.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/material-inspector/material-textures.ts#MaterialTextures",
+      "label": "Class",
+      "name": "MaterialTextures",
+      "parent": "",
+      "signature": "export class MaterialTextures {",
+      "description": "Manages the association and lifecycle of textures within a ColorMaterial across different material slots. It provides static methods to retrieve and set textures for specific material slots.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/material-inspector/material-textures.ts#MaterialTextures.held",
+      "label": "Property",
+      "name": "MaterialTextures.held",
+      "parent": "MaterialTextures",
+      "signature": "private static readonly held = new WeakMap<object, Map<string, ResourceHandle<Texture>>>();",
+      "description": "Stores a map of held texture handles for each material instance. This WeakMap allows tracking resources associated with a material object reference for proper lifecycle management.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/material-inspector/material-textures.ts#MaterialTextures.of",
+      "label": "Method",
+      "name": "MaterialTextures.of",
+      "parent": "MaterialTextures",
+      "signature": "static of(material: ColorMaterial, key: string): Texture | null",
+      "description": "Retrieves the texture currently assigned to a specific slot key on a ColorMaterial. It accesses the material object via the provided key and checks if the retrieved value is an instance of Texture.",
+      "params": {
+        "material": "The ColorMaterial instance whose texture is being inspected",
+        "key": "The string key identifying the material slot"
+      },
+      "returns": "the Texture instance if found, or null if the slot is empty or the value is not a Texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/material-inspector/material-textures.ts#MaterialTextures.set",
+      "label": "Method",
+      "name": "MaterialTextures.set",
+      "parent": "MaterialTextures",
+      "signature": "static async set(gl: WebGL2RenderingContext, material: ColorMaterial, key: string, choice: TextureChoice | null): Promise<void>",
+      "description": "Loads a texture into a specified material slot, replacing any existing texture handle for that slot. It acquires a texture handle based on the provided choice's URI or a default missing URI, manages the resource handle lifecycle by releasing the old handle, and updates both the internal tracking map and the material object itself.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for texture acquisition",
+        "material": "The ColorMaterial instance receiving the texture",
+        "key": "The string key identifying the material slot",
+        "choice": "The TextureChoice object containing URI information, or null to indicate no specific choice"
+      },
+      "returns": "a Promise that resolves when the texture has been successfully set",
+      "raises": [],
+      "side_effects": "acquires a texture handle via Resources.for(gl).textures.acquire(), mutates the internal MaterialTextures.held WeakMap, and mutates the input material object by setting the value at the specified key.",
+      "calls": [
+        "Resources.for(gl).textures.acquire"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

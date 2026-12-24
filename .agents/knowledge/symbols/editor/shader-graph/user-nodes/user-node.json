@@ -1,0 +1,339 @@
+{
+  "source_path": "/editor/shader-graph/user-nodes/user-node.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#UserPortType",
+      "label": "Type",
+      "name": "UserPortType",
+      "parent": "",
+      "signature": "export type UserPortType = PortType;",
+      "description": "Represents the type of a user port, which is equivalent to the standard PortType.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#UserImplicit",
+      "label": "Type",
+      "name": "UserImplicit",
+      "parent": "",
+      "signature": "export type UserImplicit = 'uv' | 'position' | 'normal' | 'view_dir' | 'time';",
+      "description": "Defines predefined mesh values that an unlinked input of a user node can implicitly take.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#UserPort",
+      "label": "Interface",
+      "name": "UserPort",
+      "parent": "",
+      "signature": "export interface UserPort {\n  id: string;\n  name: string;\n  type: UserPortType;\n  default?: number[];\n  implicit?: UserImplicit;\n}",
+      "description": "Defines a port belonging to a user node, where its ID serves as the parameter name in the generated GLSL.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#UserNode",
+      "label": "Interface",
+      "name": "UserNode",
+      "parent": "",
+      "signature": "export interface UserNode {\n  name: string;\n  description: string;\n  inputs: UserPort[];\n  outputs: UserPort[];\n  glsl: string;\n  graph?: ShaderGraph;\n}",
+      "description": "Represents a user node as defined in its source file, containing its name, ports, GLSL body, and optionally a subgraph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#UserNodeProblem",
+      "label": "Interface",
+      "name": "UserNodeProblem",
+      "parent": "",
+      "signature": "export interface UserNodeProblem {\n  code: 'no_name' | 'no_outputs' | 'bad_id' | 'duplicate_id' | 'reserved_id' | 'texture_output';\n  args?: Record<string, string>;\n}",
+      "description": "Describes a compilation or structural problem found within a user node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#IMPLICIT_INPUTS",
+      "label": "Constant",
+      "name": "IMPLICIT_INPUTS",
+      "parent": "",
+      "signature": "export const IMPLICIT_INPUTS: Readonly<Record<UserImplicit, { glsl: string; type: PortType }>> = { ... };",
+      "description": "Provides a map of mesh values (like UV or position) to their corresponding GLSL string representation and PortType.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#USER_NODE_PREFIX",
+      "label": "Constant",
+      "name": "USER_NODE_PREFIX",
+      "parent": "",
+      "signature": "export const USER_NODE_PREFIX = 'user.asset://';",
+      "description": "The standard prefix used to identify user node types within the graph system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#LEGACY_USER_TYPE",
+      "label": "Constant",
+      "name": "LEGACY_USER_TYPE",
+      "parent": "",
+      "signature": "const LEGACY_USER_TYPE = /^user\\.([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;",
+      "description": "A regular expression used to match the old format of user node types before the current asset-based format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#USER_ID_MAX",
+      "label": "Constant",
+      "name": "USER_ID_MAX",
+      "parent": "",
+      "signature": "export const USER_ID_MAX = 32;",
+      "description": "Defines the maximum allowed length for a user node port ID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#USER_BODY_MARK",
+      "label": "Constant",
+      "name": "USER_BODY_MARK",
+      "parent": "",
+      "signature": "export const USER_BODY_MARK = '// user node body:';",
+      "description": "A specific comment marker placed just before the user-provided lines in the GLSL code to aid compiler error reporting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#IDENTIFIER",
+      "label": "Constant",
+      "name": "IDENTIFIER",
+      "parent": "",
+      "signature": "const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;",
+      "description": "A regular expression used to validate if a string conforms to a valid GLSL identifier format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#READS_SCENE",
+      "label": "Constant",
+      "name": "READS_SCENE",
+      "parent": "",
+      "signature": "const READS_SCENE = /\bgraphScene(Uv|Color|Distance|Reflection)\\s*\\(/;",
+      "description": "A regular expression used to detect if a user node's GLSL reads scene data by checking for calls to graphScene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#READS_LIGHTS",
+      "label": "Constant",
+      "name": "READS_LIGHTS",
+      "parent": "",
+      "signature": "const READS_LIGHTS = /\\bgraph(DirectLight|LocalLight|MainShadow|Environment|Fog|Highlight)\\s*\\(/;",
+      "description": "A regular expression used to detect if a user node's GLSL reads lighting information by checking for calls to specific graph lighting functions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#readsLights",
+      "label": "Function",
+      "name": "readsLights",
+      "parent": "",
+      "signature": "export function readsLights(glsl: string): boolean",
+      "description": "Checks if the provided GLSL string contains calls to any lighting functions, determining if the node should only run in lit graphs.",
+      "params": {
+        "glsl": "The GLSL source code string to inspect"
+      },
+      "returns": "true if the GLSL reads lights, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#RESERVED",
+      "label": "Constant",
+      "name": "RESERVED",
+      "parent": "",
+      "signature": "const RESERVED = new Set([...]);",
+      "description": "A set containing GLSL ES 3.00 keywords and names used by the graph system that cannot be used as user node port IDs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#userNodeType",
+      "label": "Function",
+      "name": "userNodeType",
+      "parent": "",
+      "signature": "export function userNodeType(assetId: string): string",
+      "description": "Generates the standardized node type string for a user node, prefixed with 'user.asset://' followed by the asset ID.",
+      "params": {
+        "assetId": "The unique identifier of the user node asset"
+      },
+      "returns": "The fully qualified node type string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#currentNodeType",
+      "label": "Function",
+      "name": "currentNodeType",
+      "parent": "",
+      "signature": "export function currentNodeType(type: string): string",
+      "description": "Converts a given node type string, checking if it matches a legacy format and rewrites it to the current asset-based format if necessary.",
+      "params": {
+        "type": "The node type string to check"
+      },
+      "returns": "The standardized node type string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#userFunctionName",
+      "label": "Function",
+      "name": "userFunctionName",
+      "parent": "",
+      "signature": "export function userFunctionName(assetId: string): string",
+      "description": "Generates a unique, sanitized GLSL function name for a user node based on its asset ID.",
+      "params": {
+        "assetId": "The unique identifier of the user node asset"
+      },
+      "returns": "A unique function name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#userNodeProblems",
+      "label": "Function",
+      "name": "userNodeProblems",
+      "parent": "",
+      "signature": "export function userNodeProblems(node: UserNode): UserNodeProblem[]",
+      "description": "Validates the structure of a user node, checking for issues like missing names, no outputs, invalid or reserved port IDs, and texture outputs.",
+      "params": {
+        "node": "The UserNode structure to validate"
+      },
+      "returns": "An array of UserNodeProblem objects detailing any found issues",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#userFunction",
+      "label": "Function",
+      "name": "userFunction",
+      "parent": "",
+      "signature": "export function userFunction(fn: string, node: UserNode): string",
+      "description": "Constructs the complete GLSL function signature string for a user node, including parameters derived from inputs and 'out' parameters for outputs.",
+      "params": {
+        "fn": "The unique function name generated for the node",
+        "node": "The UserNode containing the GLSL body and port definitions"
+      },
+      "returns": "The complete GLSL function source code string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#inputPort",
+      "label": "Function",
+      "name": "inputPort",
+      "parent": "",
+      "signature": "function inputPort(port: UserPort): PortDef",
+      "description": "Converts a UserPort definition into a PortDef, applying implicit mesh values if present or generating default values for numeric types.",
+      "params": {
+        "port": "The UserPort to convert"
+      },
+      "returns": "A PortDef object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "castExpr",
+        "portSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node.ts#userNodeDef",
+      "label": "Function",
+      "name": "userNodeDef",
+      "parent": "",
+      "signature": "export function userNodeDef(assetId: string, node: UserNode): NodeDef",
+      "description": "Creates a NodeDef for a user node, either by wrapping the GLSL body or by delegating to subgraphNodeDef if the node contains a graph.",
+      "params": {
+        "assetId": "The ID of the user node asset",
+        "node": "The UserNode structure"
+      },
+      "returns": "A NodeDef object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphNodeDef",
+        "userFunctionName",
+        "userNodeProblems",
+        "readsLights"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

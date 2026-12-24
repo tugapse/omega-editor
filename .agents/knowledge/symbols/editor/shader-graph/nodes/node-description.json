@@ -1,0 +1,76 @@
+{
+  "source_path": "/editor/shader-graph/nodes/node-description.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/node-description.ts#descriptionKey",
+      "label": "Function",
+      "name": "descriptionKey",
+      "parent": "",
+      "signature": "export function descriptionKey(def: Pick<NodeDef, 'labelKey'>): string",
+      "description": "Transforms a node's label key by replacing the prefix 'node.' with 'info.'. This is used to generate the correct catalog key for a node's description.",
+      "params": {
+        "def": "An object containing the 'labelKey' from a NodeDef."
+      },
+      "returns": "The transformed string key.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-description.ts#nodeLabel",
+      "label": "Function",
+      "name": "nodeLabel",
+      "parent": "",
+      "signature": "export function nodeLabel(def: Pick<NodeDef, 'labelKey' | 'label'>): string",
+      "description": "Retrieves a node's display name. It returns the user-provided label if present; otherwise, it calls the translation function 'tr' on the catalog key.",
+      "params": {
+        "def": "An object containing the 'labelKey' and optionally the 'label' from a NodeDef."
+      },
+      "returns": "The localized or user-provided string name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-description.ts#portLabel",
+      "label": "Function",
+      "name": "portLabel",
+      "parent": "",
+      "signature": "export function portLabel(port: Pick<PortDef, 'labelKey' | 'label'>): string",
+      "description": "Retrieves a port's display name. It returns the user-provided label if present; otherwise, it calls the translation function 'tr' on the catalog key.",
+      "params": {
+        "port": "An object containing the 'labelKey' and optionally the 'label' from a PortDef."
+      },
+      "returns": "The localized or user-provided string name.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/node-description.ts#nodeDescription",
+      "label": "Function",
+      "name": "nodeDescription",
+      "parent": "",
+      "signature": "export function nodeDescription(def: Pick<NodeDef, 'labelKey' | 'description'>): string",
+      "description": "Retrieves a node's localized description. It returns the user-provided description if available; otherwise, it generates the description key using 'descriptionKey' and translates it via 'tr'.",
+      "params": {
+        "def": "An object containing the 'labelKey' and optionally the 'description' from a NodeDef."
+      },
+      "returns": "The localized or user-provided string description.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "descriptionKey",
+        "tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

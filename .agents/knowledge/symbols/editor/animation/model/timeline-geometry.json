@@ -1,0 +1,213 @@
+{
+  "source_path": "/editor/animation/model/timeline-geometry.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#RulerMark",
+      "label": "Type",
+      "name": "RulerMark",
+      "parent": "",
+      "signature": "export interface RulerMark { time: number; x: number; label: string; }",
+      "description": "Represents a single mark on the timeline ruler, containing its time, pixel position, and display label.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TIMELINE_START",
+      "label": "Constant",
+      "name": "TIMELINE_START",
+      "parent": "",
+      "signature": "export const TIMELINE_START = 12;",
+      "description": "A fixed offset defining the starting coordinate of the timeline's coordinate system in pixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#LABEL_ROOM",
+      "label": "Constant",
+      "name": "LABEL_ROOM",
+      "parent": "",
+      "signature": "const LABEL_ROOM = 56;",
+      "description": "A constant defining the minimum required pixel spacing between two marks that display text.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry",
+      "label": "Class",
+      "name": "TimelineGeometry",
+      "parent": "",
+      "signature": "export class TimelineGeometry {",
+      "description": "Provides static methods for performing geometric calculations related to time-to-pixel conversions and timeline ruler rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.MIN_ZOOM",
+      "label": "Constant",
+      "name": "MIN_ZOOM",
+      "parent": "TimelineGeometry",
+      "signature": "static readonly MIN_ZOOM = 20;",
+      "description": "The minimum allowed zoom factor for timeline rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.MAX_ZOOM",
+      "label": "Constant",
+      "name": "MAX_ZOOM",
+      "parent": "TimelineGeometry",
+      "signature": "static readonly MAX_ZOOM = 4000;",
+      "description": "The maximum allowed zoom factor for timeline rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.toX",
+      "label": "Method",
+      "name": "TimelineGeometry.toX",
+      "parent": "TimelineGeometry",
+      "signature": "static toX(time: number, zoom: number): number",
+      "description": "Calculates the pixel x-coordinate corresponding to a given time in seconds, offset by TIMELINE_START.",
+      "params": {
+        "time": "Time value in seconds",
+        "zoom": "The current zoom factor"
+      },
+      "returns": "The calculated pixel x coordinate",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.toTime",
+      "label": "Method",
+      "name": "TimelineGeometry.toTime",
+      "parent": "TimelineGeometry",
+      "signature": "static toTime(x: number, zoom: number): number",
+      "description": "Converts a pixel x-coordinate back into a time value in seconds, ensuring the resulting time is never negative.",
+      "params": {
+        "x": "Pixel coordinate",
+        "zoom": "The current zoom factor"
+      },
+      "returns": "The corresponding time in seconds, or 0 if the calculation yields a negative result",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.zoom",
+      "label": "Method",
+      "name": "TimelineGeometry.zoom",
+      "parent": "TimelineGeometry",
+      "signature": "static zoom(value: number): number",
+      "description": "Clamps an input zoom value to ensure it remains within the predefined minimum and maximum zoom limits.",
+      "params": {
+        "value": "The zoom value to be clamped"
+      },
+      "returns": "The clamped zoom value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.fit",
+      "label": "Method",
+      "name": "TimelineGeometry.fit",
+      "parent": "TimelineGeometry",
+      "signature": "static fit(duration: number, width: number): number",
+      "description": "Calculates the necessary zoom level required to display a given clip duration within a specified width, clamping the result to valid limits.",
+      "params": {
+        "duration": "The duration of the clip",
+        "width": "The available width for rendering"
+      },
+      "returns": "The calculated and clamped zoom factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TimelineGeometry.zoom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.marks",
+      "label": "Method",
+      "name": "TimelineGeometry.marks",
+      "parent": "TimelineGeometry",
+      "signature": "static marks(until: number, fps: number, zoom: number): RulerMark[]",
+      "description": "Generates an array of RulerMark objects up to a specified time, determining the appropriate time interval step first.",
+      "params": {
+        "until": "The time up to which marks should be generated",
+        "fps": "Frames per second",
+        "zoom": "The current zoom factor"
+      },
+      "returns": "An array of RulerMark objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TimelineGeometry.step",
+        "TimelineGeometry.toX",
+        "TimelineGeometry.label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.label",
+      "label": "Method",
+      "name": "TimelineGeometry.label",
+      "parent": "TimelineGeometry",
+      "signature": "static label(time: number): string",
+      "description": "Formats a given time value (in seconds) into a readable string format ending with 's'.",
+      "params": {
+        "time": "The time value in seconds"
+      },
+      "returns": "A string representation of the time",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/timeline-geometry.ts#TimelineGeometry.step",
+      "label": "Method",
+      "name": "TimelineGeometry.step",
+      "parent": "TimelineGeometry",
+      "signature": "private static step(fps: number, zoom: number): number",
+      "description": "Determines the smallest appropriate time interval step by checking predefined frame and second intervals against a threshold scaled by the zoom factor.",
+      "params": {
+        "fps": "Frames per second",
+        "zoom": "The current zoom factor"
+      },
+      "returns": "The calculated time interval step",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

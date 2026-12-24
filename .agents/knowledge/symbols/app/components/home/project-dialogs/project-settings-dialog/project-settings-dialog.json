@@ -1,0 +1,144 @@
+{
+  "source_path": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts",
+  "symbols": [
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#tr",
+      "label": "Constant",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('app.home.project_dialogs.project_settings_dialog');",
+      "description": "A translation function scoped to the current module, used to retrieve localized strings for UI elements like tab labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#ProjectSettingsDialog",
+      "label": "Class",
+      "name": "ProjectSettingsDialog",
+      "parent": "",
+      "signature": "export class ProjectSettingsDialog implements OnInit, OnDestroy {",
+      "description": "Component that renders the settings dialog for a project, allowing users to switch between general project settings and audio-specific settings without opening the full editor. It manages the dialog's state and lifecycle events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits a 'closed' event when the dialog is closed; interacts with ToastService and SettingsProject service.",
+      "calls": [
+        "ToastService.inject",
+        "SettingsProject.inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#ProjectSettingsDialog.project",
+      "label": "Property",
+      "name": "ProjectSettingsDialog.project",
+      "parent": "ProjectSettingsDialog",
+      "signature": "readonly project = input.required<ProjectResponse>();",
+      "description": "Input property that receives the project data required to initialize and display the settings dialog.",
+      "params": {
+        "project": "The required project response data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#ProjectSettingsDialog.closed",
+      "label": "Property",
+      "name": "ProjectSettingsDialog.closed",
+      "parent": "ProjectSettingsDialog",
+      "signature": "readonly closed = output<void>();",
+      "description": "Output event emitter that signals when the dialog has been closed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the 'closed' event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#ProjectSettingsDialog.page",
+      "label": "Property",
+      "name": "ProjectSettingsDialog.page",
+      "parent": "ProjectSettingsDialog",
+      "signature": "protected readonly page = signal<'project' | 'sound'>('project');",
+      "description": "A signal maintaining the currently active tab within the dialog, defaulting to 'project'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#ProjectSettingsDialog.pages",
+      "label": "Property",
+      "name": "ProjectSettingsDialog.pages",
+      "parent": "ProjectSettingsDialog",
+      "signature": "protected readonly pages = [ { id: 'project', label: tr('tab.project'), icon: 'fa-sliders' }, { id: 'sound', label: tr('tab.sound'), icon: 'fa-volume-high' } ] as const;",
+      "description": "A constant array defining the available tabs in the dialog, including their IDs and localized labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#ngOnInit",
+      "label": "Method",
+      "name": "ProjectSettingsDialog.ngOnInit",
+      "parent": "ProjectSettingsDialog",
+      "signature": "ngOnInit(): void {",
+      "description": "Registers the dialog's context with the settings service upon initialization. It calls settingsProject.show() using the ID from the project input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls settingsProject.show() to register the dialog context.",
+      "calls": [
+        "SettingsProject.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ProjectSettingsDialog.ngOnDestroy",
+      "parent": "ProjectSettingsDialog",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Unregisters the dialog's context from the settings service when the component is destroyed. It calls settingsProject.show(null) to signal the removal of context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls settingsProject.show(null) to unregister the dialog context.",
+      "calls": [
+        "SettingsProject.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/project-dialogs/project-settings-dialog/project-settings-dialog.ts#close",
+      "label": "Method",
+      "name": "ProjectSettingsDialog.close",
+      "parent": "ProjectSettingsDialog",
+      "signature": "protected close(): void {",
+      "description": "Closes the dialog by first blurring focus from the active HTML element, ensuring proper state management, and then emitting the 'closed' output event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the document's active element focus; emits the 'closed' event.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

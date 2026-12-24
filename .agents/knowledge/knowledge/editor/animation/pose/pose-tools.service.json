@@ -1,0 +1,46 @@
+{
+  "component": {
+    "name": "PoseTools",
+    "source_path": "/editor/animation/pose/pose-tools.service.ts",
+    "doc_path": "/editor/animation/pose/pose-tools.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the core interaction logic for manipulating character poses within an animation session, specifically handling Inverse Kinematics (IK) and pose duplication. It monitors the animation session's posing state to dynamically control the editor's gizmo mode between Translate and Rotate. Key functionalities include copying the current skeleton state, applying a copied pose, and initiating IK calculations by calling TwoBoneIk.reach when a bone is pulled."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/animation/pose/pose-tools.service.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/animation/pose/pose-tools.service.ts",
+      "target": "/editor/viewport/gizmos/gizmo-mode.enum.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/animation/pose/pose-tools.service.ts",
+      "target": "/editor/animation/pose/pose-copy.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/animation/pose/pose-tools.service.ts",
+      "target": "/editor/animation/pose/pose-skeleton.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/animation/pose/pose-tools.service.ts",
+      "target": "/editor/animation/pose/two-bone-ik.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

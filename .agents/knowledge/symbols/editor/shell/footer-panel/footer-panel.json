@@ -6,7 +6,7 @@
       "label": "Type",
       "name": "FooterTab",
       "parent": "",
-      "signature": "type FooterTab = 'console' | 'assets'",
+      "signature": "type FooterTab = 'console' | 'assets' | 'animation';",
       "description": "Defines the possible tabs available in the editor's footer panel.",
       "params": {},
       "returns": "",
@@ -16,12 +16,28 @@
       "docstring_drift": ""
     },
     {
+      "id": "/editor/shell/footer-panel/footer-panel.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.footer_panel');",
+      "description": "A translation function scoped specifically for the footer panel context, used to localize UI labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
       "id": "/editor/shell/footer-panel/footer-panel.ts#EditorFooterPanelComponent",
       "label": "Class",
       "name": "EditorFooterPanelComponent",
       "parent": "",
-      "signature": "export class EditorFooterPanelComponent { ... }",
-      "description": "Component that renders the bottom panel of the editor, allowing users to switch between viewing console output and the Asset Explorer via tabs.",
+      "signature": "export class EditorFooterPanelComponent {",
+      "description": "Manages the user interface for the editor's bottom panel, providing tab navigation between Console, Assets Explorer, and Animation views.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +51,7 @@
       "name": "EditorFooterPanelComponent.tr",
       "parent": "EditorFooterPanelComponent",
       "signature": "protected readonly tr = tr;",
-      "description": "Provides the translation function scoped specifically to the footer panel context.",
+      "description": "Provides access to the translation function scoped to the footer panel context.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,9 +65,9 @@
       "name": "EditorFooterPanelComponent.tab",
       "parent": "EditorFooterPanelComponent",
       "signature": "readonly tab = computed<FooterTab>(() => this.state.footerTab() ?? 'console');",
-      "description": "Determines the currently active tab in the footer panel, defaulting to 'console' if the state service does not provide a value.",
+      "description": "Determines the currently active tab in the footer panel. It reads the state service and defaults to 'console' if the state is null.",
       "params": {},
-      "returns": "The active tab identifier (FooterTab)",
+      "returns": "the active tab identifier (FooterTab)",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -64,14 +80,14 @@
       "label": "Constructor",
       "name": "EditorFooterPanelComponent.constructor",
       "parent": "EditorFooterPanelComponent",
-      "signature": "constructor() { ... }",
-      "description": "Initializes the component by checking the current footer tab state. If the state is null, it sets the initial tab based on the user's saved settings, defaulting to 'console' if settings are also unavailable.",
+      "signature": "constructor() {",
+      "description": "Initializes the component by checking the current footer tab state. If the state is null, it sets the initial tab using the value from the editor settings, falling back to 'console'.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state held by EditorStateService and reads settings from EditorSettingsService.",
+      "side_effects": "mutates EditorStateService state and reads EditorSettingsService settings",
       "calls": [
-        "EditorStateService.footerTab.set",
+        "EditorStateService.footerTab",
         "EditorSettingsService.settings.workspace.footerTab"
       ],
       "docstring_drift": ""
@@ -81,17 +97,17 @@
       "label": "Method",
       "name": "EditorFooterPanelComponent.select",
       "parent": "EditorFooterPanelComponent",
-      "signature": "select(tab: FooterTab): void",
-      "description": "Selects a new tab for the footer panel. This method updates the component's observable state via EditorStateService, updates the in-memory settings object, and then persists the new tab selection to storage using EditorSettingsService.",
+      "signature": "select(tab: FooterTab): void {",
+      "description": "Selects a new tab for the footer panel. It updates the reactive state via EditorStateService, modifies the in-memory settings object, and then persists the change using EditorSettingsService.",
       "params": {
-        "tab": "The tab to select ('console' or 'assets')"
+        "tab": "The tab to select ('console', 'assets' or 'animation')"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state held by EditorStateService and updates/persists settings via EditorSettingsService.",
+      "side_effects": "mutates EditorStateService state, mutates EditorSettingsService settings, and triggers persistence",
       "calls": [
         "EditorStateService.footerTab.set",
-        "EditorSettingsService.settings.workspace.footerTab",
+        "EditorSettingsService.settings.workspace.footerTab = tab",
         "EditorSettingsService.saveSettings"
       ],
       "docstring_drift": ""

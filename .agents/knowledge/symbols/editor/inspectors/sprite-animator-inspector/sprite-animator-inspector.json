@@ -1,0 +1,229 @@
+{
+  "source_path": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector",
+      "label": "Class",
+      "name": "SpriteAnimatorInspector",
+      "parent": "",
+      "signature": "export class SpriteAnimatorInspector {",
+      "description": "Component that provides a UI inspector panel to configure the properties of a SpriteAnimatorBehaviour instance, managing its animation clips.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.tr",
+      "label": "Property",
+      "name": "SpriteAnimatorInspector.tr",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the translation function scoped for the sprite animator inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.animator",
+      "label": "Property",
+      "name": "SpriteAnimatorInspector.animator",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected animator!: SpriteAnimatorBehaviour;",
+      "description": "Stores the SpriteAnimatorBehaviour instance being inspected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.badFrames",
+      "label": "Property",
+      "name": "SpriteAnimatorInspector.badFrames",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected readonly badFrames = new Set<SpriteClip>();",
+      "description": "A set tracking SpriteClip instances whose frame input text could not be parsed correctly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.behaviour",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.behaviour",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "@Input({ required: true }) set behaviour(animator: SpriteAnimatorBehaviour)",
+      "description": "Sets the SpriteAnimatorBehaviour instance for the inspector. Upon setting, it clears the internal badFrames set and stores the provided animator.",
+      "params": {
+        "animator": "The SpriteAnimatorBehaviour instance to inspect"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal animator property and clears the badFrames set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.frames",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.frames",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected frames(clip: SpriteClip): string",
+      "description": "Formats the frames array of a given SpriteClip into a string representation suitable for display.",
+      "params": {
+        "clip": "The SpriteClip whose frames are to be formatted"
+      },
+      "returns": "A string representation of the clip's frames",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FrameList.format"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.add",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.add",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected add(): void",
+      "description": "Adds a new animation clip to the animator's list. It generates a unique name based on the translation key and appends a new clip object with default settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the animator's clips array by appending a new clip.",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.remove",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.remove",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected remove(clip: SpriteClip): void",
+      "description": "Removes a specified clip from the animator's list. If the removed clip was the designated default clip, it clears the animator's default clip identifier.",
+      "params": {
+        "clip": "The SpriteClip instance to be removed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the animator's clips array and potentially clears the defaultClip.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.rename",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.rename",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected rename(clip: SpriteClip, event: Event): void",
+      "description": "Renames a clip based on the value provided in the input event target. If the clip being renamed is the current default, it updates the animator's default clip name accordingly.",
+      "params": {
+        "clip": "The SpriteClip instance to be renamed",
+        "event": "The DOM event containing the new name"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the clip's name property and potentially updates the animator's defaultClip.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.setFrames",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.setFrames",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected setFrames(clip: SpriteClip, event: Event): void",
+      "description": "Parses the input string provided in the event target to determine the clip's frames. If parsing fails, the clip is added to the badFrames set; otherwise, it is removed from badFrames and the clip's frames are updated.",
+      "params": {
+        "clip": "The SpriteClip instance whose frames are being set",
+        "event": "The DOM event containing the frame input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the clip's frames property and modifies the badFrames set.",
+      "calls": [
+        "FrameList.parse"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.setFps",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.setFps",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected setFps(clip: SpriteClip, event: Event): void",
+      "description": "Reads the input value from the event target, converts it to a number, and updates the clip's FPS only if the resulting number is greater than zero.",
+      "params": {
+        "clip": "The SpriteClip instance whose FPS is being set",
+        "event": "The DOM event containing the FPS input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the clip's fps property.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.setLoop",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.setLoop",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected setLoop(clip: SpriteClip, event: Event): void",
+      "description": "Reads the checked state of the input element from the event target and sets the corresponding boolean value on the clip's loop property.",
+      "params": {
+        "clip": "The SpriteClip instance whose looping state is being set",
+        "event": "The DOM event containing the checkbox state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the clip's loop property.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.setDefault",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.setDefault",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected setDefault(event: Event): void",
+      "description": "Reads the selected value from the HTMLSelectElement provided in the event target and sets it as the animator's default clip name.",
+      "params": {
+        "event": "The DOM event containing the selected clip name"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the animator's defaultClip property.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts#SpriteAnimatorInspector.setSpeed",
+      "label": "Method",
+      "name": "SpriteAnimatorInspector.setSpeed",
+      "parent": "SpriteAnimatorInspector",
+      "signature": "protected setSpeed(event: Event): void",
+      "description": "Reads the input value from the event target, converts it to a number, and updates the animator's speed only if the value is non-negative.",
+      "params": {
+        "event": "The DOM event containing the speed input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the animator's speed property.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

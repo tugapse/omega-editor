@@ -1,0 +1,183 @@
+{
+  "source_path": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar",
+      "label": "Class",
+      "name": "AnimationToolbar",
+      "parent": "",
+      "signature": "export class AnimationToolbar {",
+      "description": "Component that manages the user interface elements for the animation toolbar. It allows users to select clips, set frame, duration, FPS, and control key easing for the active animation session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.clip",
+        "AnimationSession.selection",
+        "ClipEdits.keyAt",
+        "AnimationSession.open",
+        "AnimationSession.seek",
+        "AnimationSession.frame",
+        "AnimationSession.setDuration",
+        "AnimationSession.setFps",
+        "AnimationSession.setEase"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.tr",
+      "label": "Property",
+      "name": "AnimationToolbar.tr",
+      "parent": "AnimationToolbar",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized string reference used for internationalization within the toolbar component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.session",
+      "label": "Property",
+      "name": "AnimationToolbar.session",
+      "parent": "AnimationToolbar",
+      "signature": "protected readonly session = inject(AnimationSession);",
+      "description": "Injected instance of AnimationSession service, used to interact with the current animation state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.eases",
+      "label": "Property",
+      "name": "AnimationToolbar.eases",
+      "parent": "AnimationToolbar",
+      "signature": "protected readonly eases = TrackSampler.eases;",
+      "description": "A reference to the collection of easing presets provided by TrackSampler.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.ease",
+      "label": "Method",
+      "name": "AnimationToolbar.ease",
+      "parent": "AnimationToolbar",
+      "signature": "protected readonly ease = computed<KeyEase | ''>(() => {",
+      "description": "Computes the ease of the selected keys. It checks the current clip; if present, it iterates over all selected references, extracts the ease for the relevant key using ClipEdits.keyAt, and collects these eases into a Set. It returns the single ease if all selected keys share one, otherwise it returns an empty string.",
+      "params": {},
+      "returns": "the common KeyEase, or an empty string if no clip is active or if selected keys have differing eases",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.clip",
+        "AnimationSession.selection",
+        "ClipEdits.keyAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.openClip",
+      "label": "Method",
+      "name": "AnimationToolbar.openClip",
+      "parent": "AnimationToolbar",
+      "signature": "protected openClip(event: Event): void {",
+      "description": "Opens a clip based on the value selected in the event target element. It passes the selected value to the session's open method.",
+      "params": {
+        "event": "The DOM event triggered by the clip selection."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.open"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.setFrame",
+      "label": "Method",
+      "name": "AnimationToolbar.setFrame",
+      "parent": "AnimationToolbar",
+      "signature": "protected setFrame(event: Event): void {",
+      "description": "Updates the animation session's frame based on the input value provided in the event target. If the parsed frame is finite, it seeks the session using the frame divided by the session's FPS (defaulting to 60 if FPS is unavailable). It then updates the input element's value to reflect the current session frame.",
+      "params": {
+        "event": "The DOM event containing the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input element's value",
+      "calls": [
+        "AnimationSession.clip",
+        "AnimationSession.seek",
+        "AnimationSession.frame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.setDuration",
+      "label": "Method",
+      "name": "AnimationToolbar.setDuration",
+      "parent": "AnimationToolbar",
+      "signature": "protected setDuration(event: Event): void {",
+      "description": "Sets the duration of the animation session using the value from the input element. After setting the duration, it updates the input field to display the resulting session duration.",
+      "params": {
+        "event": "The DOM event containing the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input element's value",
+      "calls": [
+        "AnimationSession.setDuration",
+        "AnimationSession.clip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.setFps",
+      "label": "Method",
+      "name": "AnimationToolbar.setFps",
+      "parent": "AnimationToolbar",
+      "signature": "protected setFps(event: Event): void {",
+      "description": "Sets the frames per second (FPS) of the animation session using the value from the input element. It then updates the input field to display the resulting session FPS.",
+      "params": {
+        "event": "The DOM event containing the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input element's value",
+      "calls": [
+        "AnimationSession.setFps",
+        "AnimationSession.clip"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts#AnimationToolbar.setEase",
+      "label": "Method",
+      "name": "AnimationToolbar.setEase",
+      "parent": "AnimationToolbar",
+      "signature": "protected setEase(event: Event): void {",
+      "description": "Sets the easing value of the animation session if the selected value from the input element is not empty. It passes the selected ease directly to the session setter.",
+      "params": {
+        "event": "The DOM event containing the select element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.setEase"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

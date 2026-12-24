@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "PanelToggles",
+    "source_path": "/editor/shell/panel-toggles/panel-toggles.ts",
+    "doc_path": "/editor/shell/panel-toggles/panel-toggles.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for rendering the interactive toggle buttons that control the visibility of various panels within the editor viewport. It initializes by injecting the PanelsService to manage state and constructs a static array of buttons, each defining a panel key, localized title, and an SVG area for display. Its primary role is presentation, relying on PanelsService for actual state management when a button is clicked."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/panel-toggles/panel-toggles.ts",
+      "target": "/editor/shell/editor-main-menu/panels.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/panel-toggles/panel-toggles.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "source_path": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot",
+      "label": "Class",
+      "name": "PanoramaSlot",
+      "parent": "",
+      "signature": "export class PanoramaSlot {",
+      "description": "Component that manages a visual slot for displaying a sky texture, allowing users to select or drop an HDR or image file from the Asset Explorer. It derives the display name from the input URI and manages the open/closed state for user interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.files",
+        "TextureRefs.assetId",
+        "TextureRefs.uri"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.tr",
+      "label": "Property",
+      "name": "PanoramaSlot.tr",
+      "parent": "PanoramaSlot",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the internationalization function scoped for this component, used to retrieve localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.explorer",
+      "label": "Property",
+      "name": "PanoramaSlot.explorer",
+      "parent": "PanoramaSlot",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injected instance of AssetsExplorerService, used to interact with the asset explorer functionality like listing files or notifying errors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.uri",
+      "label": "Property",
+      "name": "PanoramaSlot.uri",
+      "parent": "PanoramaSlot",
+      "signature": "readonly uri = input('');",
+      "description": "Input signal representing the URI of the sky texture currently assigned to the slot. It defaults to an empty string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.picked",
+      "label": "Property",
+      "name": "PanoramaSlot.picked",
+      "parent": "PanoramaSlot",
+      "signature": "readonly picked = output<string>();",
+      "description": "Output event emitter that signals the URI of the asset selected by the user, or an empty string if no asset is picked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.isOpen",
+      "label": "Property",
+      "name": "PanoramaSlot.isOpen",
+      "parent": "PanoramaSlot",
+      "signature": "readonly isOpen = signal(false);",
+      "description": "Signal tracking whether the panorama slot component is currently open for user interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.isDragOver",
+      "label": "Property",
+      "name": "PanoramaSlot.isDragOver",
+      "parent": "PanoramaSlot",
+      "signature": "readonly isDragOver = signal(false);",
+      "description": "Signal tracking whether a drag operation is currently hovering over the slot area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.search",
+      "label": "Property",
+      "name": "PanoramaSlot.search",
+      "parent": "PanoramaSlot",
+      "signature": "readonly search = signal('');",
+      "description": "Signal holding the current search query string entered by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.name",
+      "label": "Method",
+      "name": "PanoramaSlot.name",
+      "parent": "PanoramaSlot",
+      "signature": "readonly name = computed(() => {",
+      "description": "Derives the display name for the slot. It checks the input URI, extracts the asset ID using TextureRefs.assetId, and then attempts to find the corresponding file name from the explorer's file list. If no ID is found, it defaults to the URI or a missing file error message.",
+      "params": {},
+      "returns": "the file name, or the URI, or a missing file error message",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureRefs.assetId",
+        "AssetsExplorerService.files"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.choices",
+      "label": "Method",
+      "name": "PanoramaSlot.choices",
+      "parent": "PanoramaSlot",
+      "signature": "readonly choices = computed(() => {",
+      "description": "Computes the list of assets available for selection. It filters the explorer's files to include only pictures (as defined by PanoramaSlot.isPicture) and those whose path matches the current search term case-insensitively. The results are then sorted by name.",
+      "params": {},
+      "returns": "an array of filtered and sorted file objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PanoramaSlot.isPicture",
+        "AssetsExplorerService.files"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.isPicture",
+      "label": "Method",
+      "name": "PanoramaSlot.isPicture",
+      "parent": "PanoramaSlot",
+      "signature": "static isPicture(file: { name: string; type?: string }): boolean {",
+      "description": "Checks if a given file object represents a picture file by testing its name against a regular expression that accepts HDR, PNG, JPEG, or WebP extensions.",
+      "params": {
+        "file": "The file object to check"
+      },
+      "returns": "true if the file name matches a picture extension, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.toggle",
+      "label": "Method",
+      "name": "PanoramaSlot.toggle",
+      "parent": "PanoramaSlot",
+      "signature": "toggle(event: MouseEvent): void {",
+      "description": "Toggles the open state of the panorama slot component. When called, it prevents default and propagation of the event, clears the current search term, and flips the internal isOpen signal.",
+      "params": {
+        "event": "The mouse event triggering the toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isOpen and search signals",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.choose",
+      "label": "Method",
+      "name": "PanoramaSlot.choose",
+      "parent": "PanoramaSlot",
+      "signature": "choose(id: string | null): void {",
+      "description": "Handles the selection of an asset by ID. It closes the component, emits the corresponding URI via the picked output, or emits an empty string if the provided ID is null.",
+      "params": {
+        "id": "The ID of the selected asset"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits a value via the picked output",
+      "calls": [
+        "TextureRefs.uri"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.close",
+      "label": "Method",
+      "name": "PanoramaSlot.close",
+      "parent": "PanoramaSlot",
+      "signature": "@HostListener('document:click') close(): void {",
+      "description": "Closes the panorama slot component when a click event occurs anywhere on the document body, provided the component is open.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isOpen signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.onDragOver",
+      "label": "Method",
+      "name": "PanoramaSlot.onDragOver",
+      "parent": "PanoramaSlot",
+      "signature": "onDragOver(event: DragEvent): void {",
+      "description": "Handles drag events entering the slot area. It checks if the drag type includes OMEGA_ASSET_DRAG_TYPE; if so, it prevents default behavior and sets the isDragOver signal to true.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isDragOver signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/sky-inspector/panorama-slot/panorama-slot.ts#PanoramaSlot.onDrop",
+      "label": "Method",
+      "name": "PanoramaSlot.onDrop",
+      "parent": "PanoramaSlot",
+      "signature": "onDrop(event: DragEvent): void {",
+      "description": "Handles asset drop events onto the slot. It first resets the isDragOver state, extracts the asset using AssetDrag.asset, and if the asset is a picture (checked via PanoramaSlot.isPicture), it calls choose(asset.id); otherwise, it notifies an error via the explorer service.",
+      "params": {
+        "event": "The drop event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isDragOver signal, calls choose, calls explorer.notify",
+      "calls": [
+        "AssetDrag.asset",
+        "PanoramaSlot.isPicture",
+        "PanoramaSlot.choose",
+        "AssetsExplorerService.notify"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

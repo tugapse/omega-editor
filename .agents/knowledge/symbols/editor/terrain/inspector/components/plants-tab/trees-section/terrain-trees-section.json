@@ -7,7 +7,7 @@
       "name": "TerrainTreesSection",
       "parent": "",
       "signature": "export class TerrainTreesSection {",
-      "description": "Component that manages the toggling and configuration of tree vegetation behaviour within the terrain inspector panel. It handles adding, removing, and updating the tree behaviour based on user interaction.",
+      "description": "Component that manages the toggling and configuration of tree vegetation behaviour within the terrain inspector panel. It provides methods to control tree presence, adjust various properties like density and draw distance, and update the prop library entries.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "TerrainTreesSection.tr",
       "parent": "TerrainTreesSection",
       "signature": "protected readonly tr = tr;",
-      "description": "A read-only property holding the translation function imported from '../../../terrain-labels'.",
+      "description": "A read-only property that holds a reference to the translation utility function imported from '../../../terrain-labels'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "TerrainTreesSection.constructor",
       "parent": "TerrainTreesSection",
       "signature": "constructor(protected readonly state: TerrainInspectorStateService) {}",
-      "description": "Initializes the component by accepting and storing the TerrainInspectorStateService instance to manage the overall terrain state.",
+      "description": "Initializes the component by accepting and storing the TerrainInspectorStateService, which manages the overall state of the terrain inspector.",
       "params": {
         "state": "The service managing the overall terrain inspector state."
       },
@@ -51,7 +51,7 @@
       "name": "TerrainTreesSection.trees",
       "parent": "TerrainTreesSection",
       "signature": "get trees(): TerrainVegetationBehaviour | undefined {",
-      "description": "Retrieves the currently active TerrainVegetationBehaviour instance associated with the terrain state, or undefined if none exists.",
+      "description": "Retrieves the current TerrainVegetationBehaviour instance associated with the terrain state, if one is active.",
       "params": {},
       "returns": "The tree behaviour instance or undefined.",
       "raises": [],
@@ -65,15 +65,16 @@
       "name": "TerrainTreesSection.toggleTrees",
       "parent": "TerrainTreesSection",
       "signature": "toggleTrees(): void",
-      "description": "Toggles the tree behaviour on the terrain entity. If a behaviour exists, it is removed from the entity. If none exists, a new TerrainVegetationBehaviour is created, configured with autoFill=false, and added to the entity. Finally, it notifies the scene of the update.",
+      "description": "Toggles the presence of the TerrainVegetationBehaviour on the terrain entity. If a behaviour exists, it is removed; otherwise, a new instance is created, configured with autoFill set to false, and added to the entity. Finally, it notifies the scene that the state has been updated.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the terrain entity by adding or removing a behaviour; notifies the scene state.",
+      "side_effects": "Mutates the terrain entity by adding or removing a behaviour; calls state notification methods.",
       "calls": [
-        "TerrainInspectorStateService.notifySceneUpdated",
-        "TerrainVegetationBehaviour.removeBehaviour",
-        "TerrainVegetationBehaviour.addBehaviour"
+        "TerrainVegetationBehaviour.constructor",
+        "entity.removeBehaviour",
+        "entity.addBehaviour",
+        "this.state.notifySceneUpdated"
       ],
       "docstring_drift": ""
     },
@@ -82,16 +83,35 @@
       "label": "Method",
       "name": "TerrainTreesSection.setTrees",
       "parent": "TerrainTreesSection",
-      "signature": "setTrees(key: 'density' | 'woods' | 'open' | 'seed', e: Event): void",
-      "description": "Updates a specific configuration property (density, woods, open, or seed) on the active tree behaviour instance. It parses the input event target's value as a number before assignment.",
+      "signature": "setTrees(key: 'density' | 'woods' | 'open' | 'seed' | 'drawDistance', e: Event): void",
+      "description": "Updates a specific numeric configuration property of the active tree behaviour. It retrieves the behaviour instance and sets the property value using the numeric content from the provided DOM event target.",
       "params": {
-        "key": "The property key to update ('density', 'woods', 'open', or 'seed').",
+        "key": "The property key to update ('density', 'woods', 'open', 'seed' or 'drawDistance').",
         "e": "The DOM event triggered by the input change."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the properties of the TerrainVegetationBehaviour instance if it exists.",
+      "side_effects": "Mutates the properties of the TerrainVegetationBehaviour instance.",
       "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/inspector/components/plants-tab/trees-section/terrain-trees-section.ts#TerrainTreesSection.setTreeOption",
+      "label": "Method",
+      "name": "TerrainTreesSection.setTreeOption",
+      "parent": "TerrainTreesSection",
+      "signature": "setTreeOption(key: 'roundLight' | 'impostors', e: Event): void",
+      "description": "Toggles a boolean drawing option for the tree behaviour. If the behaviour exists, it updates the specified option based on the checked state of the input element, and then notifies the scene that it has been edited.",
+      "params": {
+        "key": "The option key ('roundLight' or 'impostors').",
+        "e": "The checkbox's event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the properties of the TerrainVegetationBehaviour instance; calls state notification methods.",
+      "calls": [
+        "this.state.notifySceneEdited"
+      ],
       "docstring_drift": ""
     },
     {
@@ -100,15 +120,15 @@
       "name": "TerrainTreesSection.onBrushChange",
       "parent": "TerrainTreesSection",
       "signature": "onBrushChange(e: BrushChangeEvent): void",
-      "description": "Handles incoming brush change events from the terrain brush control. It delegates the update of the brush value to the terrain inspector state service.",
+      "description": "Processes changes originating from the terrain brush control. It passes the received brush event's key and value to the state service to update the terrain's brush value.",
       "params": {
         "e": "The event containing the brush key and value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the terrain inspector state by setting a new brush value.",
+      "side_effects": "Mutates the shared state managed by TerrainInspectorStateService.",
       "calls": [
-        "TerrainInspectorStateService.setBrushValue"
+        "this.state.setBrushValue"
       ],
       "docstring_drift": ""
     },
@@ -118,7 +138,7 @@
       "name": "TerrainTreesSection.layerNames",
       "parent": "TerrainTreesSection",
       "signature": "get layerNames(): string[] {",
-      "description": "Returns an array containing the names of all layers managed by the terrain state service.",
+      "description": "Returns an array containing the names of all terrain layers currently stored in the state.",
       "params": {},
       "returns": "An array of strings representing layer names.",
       "raises": [],
@@ -132,15 +152,15 @@
       "name": "TerrainTreesSection.setEntries",
       "parent": "TerrainTreesSection",
       "signature": "setEntries(entries: TerrainPropEntry[]): void",
-      "description": "Replaces the existing library of terrain properties (entries) on the tree behaviour. If the behaviour does not exist, the update is skipped. It then notifies the scene that an edit has occurred.",
+      "description": "Replaces the existing library of terrain prop entries. If a behaviour is active, it updates the behaviour's entries property with the provided array and notifies the scene that the state has been edited.",
       "params": {
-        "entries": "The new library of terrain property entries."
+        "entries": "The new library of terrain prop entries."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the entries property of the tree behaviour; notifies the scene state.",
+      "side_effects": "Mutates the entries property of the TerrainVegetationBehaviour instance; calls state notification methods.",
       "calls": [
-        "TerrainInspectorStateService.notifySceneEdited"
+        "this.state.notifySceneEdited"
       ],
       "docstring_drift": ""
     }

@@ -1,0 +1,68 @@
+{
+  "source_path": "/editor/viewport/scene-editor/pick-order.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/pick-order.ts#PickItem",
+      "label": "Type",
+      "name": "PickItem",
+      "parent": "",
+      "signature": "interface PickItem<T> { id: number; entity: T; renderer: RendererBehaviour; flat: boolean; alphaTest: boolean; }",
+      "description": "Represents a single renderer within the picking pass, containing metadata necessary for determining its picking order. It stores the entity, its renderer, a 1-based index from the original object list, and flags indicating if it is 2D or if its pixels are transparent.",
+      "params": {
+        "T": "The type of the entity being picked"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/pick-order.ts#PickOrder",
+      "label": "Class",
+      "name": "PickOrder",
+      "parent": "",
+      "signature": "class PickOrder { ... }",
+      "description": "Manages the logic for determining the correct picking order of entities during a rendering pass. It separates 3D (solid) and 2D (flat) elements and sorts them according to specific rules to ensure accurate interaction detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/pick-order.ts#PickOrder.isFlat",
+      "label": "Method",
+      "name": "PickOrder.isFlat",
+      "parent": "PickOrder",
+      "signature": "static isFlat(renderer: RendererBehaviour): boolean",
+      "description": "Determines if a given renderer should be treated as a 2D (flat) element for picking purposes. It returns true if the renderer is an instance of SpriteRendererBehaviour, TilemapBehaviour, or SpriteShapeBehaviour.",
+      "params": {
+        "renderer": "The renderer to check"
+      },
+      "returns": "true if the renderer is considered flat, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/pick-order.ts#PickOrder.of",
+      "label": "Method",
+      "name": "PickOrder.of",
+      "parent": "PickOrder",
+      "signature": "static of<T>(objects: readonly T[], rendererOf: (entity: T) => RendererBehaviour | undefined): PickItem<T>[]",
+      "description": "Generates an ordered array of PickItem objects from a collection of entities. It segregates entities into solid (3D) and flat (2D) lists, sorts the flat list by drawOrder (ascending), and returns the solid list followed by the sorted flat list.",
+      "params": {
+        "objects": "The array of entities to process",
+        "rendererOf": "A function that retrieves the RendererBehaviour for a given entity"
+      },
+      "returns": "An array of PickItem<T> objects in the final determined picking order",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

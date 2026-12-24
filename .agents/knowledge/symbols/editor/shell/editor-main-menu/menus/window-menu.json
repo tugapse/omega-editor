@@ -2,25 +2,31 @@
   "source_path": "/editor/shell/editor-main-menu/menus/window-menu.ts",
   "symbols": [
     {
-      "id": "/editor/shell/editor-main-menu/menus/window-menu.ts#WindowMenu",
-      "label": "Class",
-      "name": "WindowMenu",
+      "id": "/editor/shell/editor-main-menu/menus/window-menu.ts#tr",
+      "label": "Function",
+      "name": "tr",
       "parent": "",
-      "signature": "class WindowMenu {",
-      "description": "Service that defines the list of actions available under the \"Window\" menu in the editor's main interface. It constructs the menu structure by calling methods on injected services.",
+      "signature": "const tr = scoped('editor.editor_main_menu');",
+      "description": "Retrieves a localized string from the internationalization scope 'editor.editor_main_menu'.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "PanelsService.showAssets",
-        "PanelsService.showConsole",
-        "EditorStateService.setCentralView",
-        "ProjectSoundWindow.open",
-        "WindowService.openOnce",
-        "EngineQualityWindow.open",
-        "WindowService.closeAll"
-      ],
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/menus/window-menu.ts#WindowMenu",
+      "label": "Class",
+      "name": "WindowMenu",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class WindowMenu {",
+      "description": "Service that defines the structure and actions available in the main application window menu, providing access points to various editor features like panels, code navigation, and settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -29,19 +35,20 @@
       "name": "WindowMenu.items",
       "parent": "WindowMenu",
       "signature": "items(): MenuNode[]",
-      "description": "Generates and returns an array of MenuNode objects that constitute the Window menu structure. It populates the array with predefined actions, conditionally disabling the 'close-all' item based on the count of open windows.",
+      "description": "Constructs and returns an array of MenuNode objects that define the entire structure of the window menu. Each node specifies an ID, label, and a run function containing the action logic.",
       "params": {},
-      "returns": "An array of MenuNode objects representing the menu items.",
+      "returns": "An array of MenuNode objects defining the menu structure.",
       "raises": [],
       "side_effects": "",
       "calls": [
         "PanelsService.showAssets",
         "PanelsService.showConsole",
-        "EditorStateService.setCentralView",
-        "ProjectSoundWindow.open",
+        "PanelsService.showAnimation",
+        "CodeNavigation.open",
+        "CodeWorkspaceComponent.openWindow",
+        "SettingsNavigation.open",
         "WindowService.openOnce",
-        "EngineQualityWindow.open",
-        "WindowService.closeAll"
+        "WindowContents.closeAll"
       ],
       "docstring_drift": ""
     }

@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "pop-out.service.ts",
+    "source_path": "/editor/shell/pop-out/pop-out.service.ts",
+    "doc_path": "/editor/shell/pop-out/pop-out.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the lifecycle of editor windows displayed in separate browser pop-out windows, maintaining connection to the main editor state. It handles the initiation of pop-outs, attaching editor content to the external browser pages, and managing the return of content to the main document upon page hide events. It ensures proper cleanup of listeners and resources when a pop-out is disposed or maximized."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/pop-out/pop-out.service.ts",
+      "target": "/editor/shell/toast/toast.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/pop-out/pop-out.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "BrowserWindow",
+      "OpenedWindow",
+      "BareWindow",
+      "EventRelay",
+      "SharedFocus",
+      "StyleMirror"
+    ],
+    "has_side_effects": true
+  }
+}

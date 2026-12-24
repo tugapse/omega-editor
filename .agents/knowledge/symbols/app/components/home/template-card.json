@@ -2,12 +2,12 @@
   "source_path": "/app/components/home/template-card.ts",
   "symbols": [
     {
-      "id": "app/components/home/template-card.ts#TEMPLATE_ICONS",
+      "id": "/app/components/home/template-card.ts#TEMPLATE_ICONS",
       "label": "Constant",
       "name": "TEMPLATE_ICONS",
       "parent": "",
-      "signature": "const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file', sample: 'fa-shapes', showcase: 'fa-wand-magic-sparkles' };",
-      "description": "Maps template IDs (strings) to their corresponding Font Awesome icon class names. This constant provides predefined icon mappings for different project templates.",
+      "signature": "const TEMPLATE_ICONS: Record<string, string> = { empty: 'fa-file' };",
+      "description": "Maps template IDs to their corresponding Font Awesome icon class names.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/template-card.ts#TemplateCard",
+      "id": "/app/components/home/template-card.ts#TemplateCard",
       "label": "Class",
       "name": "TemplateCard",
       "parent": "",
       "signature": "export class TemplateCard {",
-      "description": "Component that renders a visual card representing a ProjectTemplate. It displays the template's icon, name, and description, and provides a mechanism to fetch its preview image.",
+      "description": "Component that renders a visual card representing a ProjectTemplate, displaying its icon, name, and description, and provides a mechanism to fetch its preview image.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/template-card.ts#TemplateCard.projects",
+      "id": "/app/components/home/template-card.ts#TemplateCard.projects",
       "label": "Property",
       "name": "TemplateCard.projects",
       "parent": "TemplateCard",
       "signature": "private projects = inject(ProjectService);",
-      "description": "Injects the ProjectService instance, which is used by the component to handle API interactions, such as fetching template previews.",
+      "description": "Injects the ProjectService to handle API interactions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,14 +44,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/template-card.ts#TemplateCard.template",
+      "id": "/app/components/home/template-card.ts#TemplateCard.template",
       "label": "Property",
       "name": "TemplateCard.template",
       "parent": "TemplateCard",
       "signature": "readonly template = input.required<ProjectTemplate>();",
-      "description": "Holds the required ProjectTemplate data object that this card component renders. This input must be provided when the component is used.",
+      "description": "Provides the required ProjectTemplate data necessary for the card to render correctly.",
       "params": {
-        "template": "The ProjectTemplate object required for rendering the card."
+        "template": "The ProjectTemplate object."
       },
       "returns": "",
       "raises": [],
@@ -60,28 +60,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/template-card.ts#TemplateCard.icon",
+      "id": "/app/components/home/template-card.ts#TemplateCard.icon",
       "label": "Property",
       "name": "TemplateCard.icon",
       "parent": "TemplateCard",
       "signature": "readonly icon = computed(() => TEMPLATE_ICONS[this.template().id] ?? 'fa-cube');",
-      "description": "Computes and returns the appropriate Font Awesome CSS class name for the template's icon. It looks up the template ID in TEMPLATE_ICONS, defaulting to 'fa-cube' if no mapping is found.",
+      "description": "Computes the appropriate icon class name by looking up the template's ID in TEMPLATE_ICONS; defaults to 'fa-cube' if the ID is not found.",
       "params": {},
-      "returns": "The CSS class name string for the icon.",
+      "returns": "The CSS class name for the icon.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "app/components/home/template-card.ts#TemplateCard.fetch",
+      "id": "/app/components/home/template-card.ts#TemplateCard.fetch",
       "label": "Property",
       "name": "TemplateCard.fetch",
       "parent": "TemplateCard",
       "signature": "readonly fetch = () => this.projects.getTemplatePreview(this.template().id);",
-      "description": "Returns a function that, when called, executes the API request to fetch the preview image for the template ID. This function is bound to the app-picture component.",
+      "description": "Returns a function that executes an API call to fetch the preview image for the template ID using the injected ProjectService.",
       "params": {},
-      "returns": "A function that returns a Promise<any>.",
+      "returns": "A function that returns a Promise resolving to any type.",
       "raises": [],
       "side_effects": "",
       "calls": [

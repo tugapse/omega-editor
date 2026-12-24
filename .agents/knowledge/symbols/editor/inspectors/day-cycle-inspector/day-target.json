@@ -1,0 +1,79 @@
+{
+  "source_path": "/editor/inspectors/day-cycle-inspector/day-target.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-target.ts#DayTarget",
+      "label": "Class",
+      "name": "DayTarget",
+      "parent": "",
+      "signature": "export class DayTarget extends SettingsTarget {",
+      "description": "Service that manages and exposes day cycle properties, specifically deriving the current sky mode from the associated SunBehaviour. It overrides the apply method to ensure the sun updates even when the game is stopped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-target.ts#DayTarget.constructor",
+      "label": "Constructor",
+      "name": "DayTarget.constructor",
+      "parent": "DayTarget",
+      "signature": "constructor(readonly sun: SunBehaviour)",
+      "description": "Constructs a new DayTarget instance, initializing it with a SunBehaviour object.",
+      "params": {
+        "sun": "The SunBehaviour instance associated with the day cycle."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-target.ts#DayTarget.mode",
+      "label": "Method",
+      "name": "DayTarget.mode",
+      "parent": "DayTarget",
+      "signature": "get mode(): SkyMode",
+      "description": "Determines the current sky mode by iterating through all objects in the parent scene of the provided sun. It attempts to retrieve a SkyboxRenderer behaviour from each entity; if found, it returns the mode from the corresponding SkyTarget, otherwise it defaults to 'colors'.",
+      "params": {},
+      "returns": "The determined SkyMode ('colors' if no sky behaviour is found)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-target.ts#DayTarget.ownLight",
+      "label": "Method",
+      "name": "DayTarget.ownLight",
+      "parent": "DayTarget",
+      "signature": "get ownLight(): boolean",
+      "description": "Checks if the sun's light is considered the primary light source for the current sky mode. It returns false if the mode is 'atmosphere' and the sun does not have a color derived from the sky.",
+      "params": {},
+      "returns": "A boolean indicating if the sun's light is the primary light source.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-target.ts#DayTarget.apply",
+      "label": "Method",
+      "name": "DayTarget.apply",
+      "parent": "DayTarget",
+      "signature": "override apply(): void",
+      "description": "Forces the sun to update its state by calling sun.update(0). This ensures that the sun's visual state is updated even when the game simulation is stopped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state of the sun object by forcing an update",
+      "calls": [
+        "SunBehaviour.update"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

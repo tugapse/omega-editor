@@ -6,12 +6,17 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the primary routing hub for the application, managing the display state between a project list view and a specific project detail view based on URL parameters. It initializes by subscribing to route changes to update the current project ID and triggers initial data loading via HomeService. It handles lifecycle events such as project creation and deletion, managing UI state transitions accordingly."
+    "semantic_summary": "This component acts as the primary hub for project navigation, managing the view state between a project list and a specific project detail view based on URL parameters. It initializes by subscribing to route parameter changes to set the active project ID and triggers initial data loading via HomeService. It handles lifecycle events such as project creation and deletion, and implements a global keyboard shortcut listener for search functionality when a dialog is active."
   },
   "graph_edges": [
     {
       "source": "/app/components/home/home.component.ts",
       "target": "/app/components/home/home.component.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.component.ts",
+      "target": "/editor/help/editor-guide.service.json",
       "relation": "imports"
     },
     {
@@ -23,9 +28,9 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "rxjs",
       "@angular/core",
-      "@angular/router",
-      "@angular/common"
+      "@angular/router"
     ],
     "has_side_effects": true
   }

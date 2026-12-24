@@ -6,12 +6,22 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "The EntityPicker class implements mouse picking functionality by rendering the entire scene into a texture, encoding entity IDs into the pixel color, and asynchronously reading back the pixel data. It manages the rendering pass, handles click events, and interprets the resulting entity ID to select the correct SceneEntity. It prioritizes icon-based selection over the rendering pass result, providing a robust mechanism for interactive scene querying."
+    "semantic_summary": "EntityPicker is a RendererBehaviour responsible for implementing entity picking by rendering the scene with entity indices encoded in color. It asynchronously reads back pixel data to determine which entity is under the mouse cursor. The component manages the rendering pass setup, including WebGL state configuration, and processes the returned entity ID to emit selection events via the SceneTreeService."
   },
   "graph_edges": [
     {
       "source": "/editor/viewport/scene-editor/entity-picker.ts",
-      "target": "/editor/scene/tree/scene-tree.service.json",
+      "target": "/editor/scene/tree/scene-tree.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/scene-editor/entity-picker.ts",
+      "target": "/editor/scene/tree/scene-tree.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/scene-editor/entity-picker.ts",
+      "target": "/main.ts",
       "relation": "imports"
     }
   ],

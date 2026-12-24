@@ -1,0 +1,140 @@
+{
+  "source_path": "/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts",
+  "symbols": [
+    {
+      "id": "src/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts#ProjectCamera2DSection",
+      "label": "Class",
+      "name": "ProjectCamera2DSection",
+      "parent": "",
+      "signature": "export class ProjectCamera2DSection {",
+      "description": "Component that renders the user interface for configuring the initial 2D camera settings within the project settings window. It manages state updates by calling methods on ProjectSettingsService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ProjectSettingsService when changes are applied.",
+      "calls": [
+        "ProjectSettingsService.settings",
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts#ProjectCamera2DSection.tr",
+      "label": "Property",
+      "name": "ProjectCamera2DSection.tr",
+      "parent": "ProjectCamera2DSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "Stores the localized strings for the project settings window, retrieved using the scoped function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts#ProjectCamera2DSection.project",
+      "label": "Property",
+      "name": "ProjectCamera2DSection.project",
+      "parent": "ProjectCamera2DSection",
+      "signature": "protected readonly project = inject(ProjectSettingsService);",
+      "description": "Injects the ProjectSettingsService, which is used to read and modify the project's settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts#ProjectCamera2DSection.camera",
+      "label": "Method",
+      "name": "ProjectCamera2DSection.camera",
+      "parent": "ProjectCamera2DSection",
+      "signature": "protected get camera(): Camera2DSettings {",
+      "description": "Retrieves the current 2D camera settings object from the project settings service.",
+      "params": {},
+      "returns": "the Camera2DSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts#ProjectCamera2DSection.background",
+      "label": "Method",
+      "name": "ProjectCamera2DSection.background",
+      "parent": "ProjectCamera2DSection",
+      "signature": "protected background(): string {",
+      "description": "Converts the stored background color value from the camera settings into a string format using HexColor.from.",
+      "params": {},
+      "returns": "the background color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HexColor.from"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts#ProjectCamera2DSection.setSize",
+      "label": "Method",
+      "name": "ProjectCamera2DSection.setSize",
+      "parent": "ProjectCamera2DSection",
+      "signature": "protected setSize(event: Event): void {",
+      "description": "Updates the camera size by reading the input event against defined size limits. It calls this.change with the validated size.",
+      "params": {
+        "event": "The event triggered by the size input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NumberInput.read",
+        "ProjectCamera2DSection.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts#ProjectCamera2DSection.setBackground",
+      "label": "Method",
+      "name": "ProjectCamera2DSection.setBackground",
+      "parent": "ProjectCamera2DSection",
+      "signature": "protected setBackground(event: Event): void {",
+      "description": "Updates the background color by reading the hex color from the input element's value and calling this.change.",
+      "params": {
+        "event": "The event triggered by the background color input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "HexColor.read",
+        "ProjectCamera2DSection.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/project-settings-window/camera-2d-section/camera-2d-section.ts#ProjectCamera2DSection.change",
+      "label": "Method",
+      "name": "ProjectCamera2DSection.change",
+      "parent": "ProjectCamera2DSection",
+      "signature": "private change(changes: Partial<Camera2DSettings>): void {",
+      "description": "Merges the provided partial settings changes into the current camera2D settings and persists the merged state by calling ProjectSettingsService.change.",
+      "params": {
+        "changes": "A partial object containing the settings to be updated"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ProjectSettingsService.",
+      "calls": [
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

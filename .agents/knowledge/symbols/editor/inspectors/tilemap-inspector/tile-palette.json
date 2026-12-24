@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/inspectors/tilemap-inspector/tile-palette.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/tilemap-inspector/tile-palette.ts#TilePalette",
+      "label": "Class",
+      "name": "TilePalette",
+      "parent": "",
+      "signature": "export class TilePalette {",
+      "description": "Service that provides static utility methods for calculating the count and generating CSS styles for individual tiles within a tile set image palette.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/tilemap-inspector/tile-palette.ts#TilePalette.MAX_TILES",
+      "label": "Constant",
+      "name": "MAX_TILES",
+      "parent": "",
+      "signature": "static readonly MAX_TILES = 1024;",
+      "description": "A constant defining the maximum number of tiles supported by the palette system, set to 1024.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/tilemap-inspector/tile-palette.ts#TilePalette.count",
+      "label": "Method",
+      "name": "TilePalette.count",
+      "parent": "TilePalette",
+      "signature": "static count(columns: number, rows: number): number",
+      "description": "Calculates the effective tile count by taking the minimum of the product of columns and rows (ensuring both are at least 1) and the hard limit defined by MAX_TILES.",
+      "params": {
+        "columns": "The number of columns in the tile grid",
+        "rows": "The number of rows in the tile grid"
+      },
+      "returns": "The calculated maximum number of tiles",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/tilemap-inspector/tile-palette.ts#TilePalette.style",
+      "label": "Method",
+      "name": "TilePalette.style",
+      "parent": "TilePalette",
+      "signature": "static style(url: string, columns: number, rows: number, index: number): Record<string, string>",
+      "description": "Generates a record containing CSS properties necessary to display a specific tile index from a tile set image. It calculates the tile's grid coordinates (column and row) using modulo and integer division, and determines the percentage offsets for background positioning, handling cases where columns or rows are 1 to prevent division by zero.",
+      "params": {
+        "url": "The URL of the tile set image",
+        "columns": "The total number of columns in the tile grid",
+        "rows": "The total number of rows in the tile grid",
+        "index": "The zero-based index of the tile to style"
+      },
+      "returns": "A record containing 'background-image', 'background-size', and 'background-position' CSS properties",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
