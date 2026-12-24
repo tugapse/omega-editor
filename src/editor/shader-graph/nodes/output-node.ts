@@ -1,6 +1,6 @@
 /**
- * The surface the graph makes: each linked input sets a field of the
- * engine's GraphOutput; the others keep the material's values.
+ * The surface the graph makes: each input with a link or a typed value sets a
+ * field of the engine's GraphOutput; the others keep the material's values.
  */
 import { NodeDef, PortDef } from './node-definition';
 
@@ -54,7 +54,7 @@ export const OUTPUT_NODE: NodeDef = {
     const mode = String(ctx.setting('mode'));
     if (mode === 'lit' && ctx.setting('fog') === 'off') ctx.declare('graph_no_fog', '#define GRAPH_NO_FOG');
     for (const f of OUTPUT_FIELDS) {
-      if (!f.field || !ctx.linked(f.id) || (f.modes && !f.modes.includes(mode))) continue;
+      if (!f.field || !ctx.given(f.id) || (f.modes && !f.modes.includes(mode))) continue;
       ctx.line(`o.${f.field} = ${ctx.input(f.id)};`);
       // The graph lights itself: the engine's lighting steps aside.
       if (f.id === 'lit_color') ctx.declare('graph_lit_color', '#define GRAPH_LIT_COLOR');

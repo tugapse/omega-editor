@@ -17,6 +17,11 @@ export const MATERIAL_TEXTURES: readonly TextureField[] = [
   { key: 'emissiveTex', label: 'label.emissive_texture', hint: 'info.emissive_texture' },
 ];
 
+/** What the colour texture's alpha does. */
+export const CUTOUT_SECTIONS: readonly SettingSection[] = [
+  { fields: [number('alpha_cutoff', 'alphaCutoff', '%', 0, 1, 0.01, { hint: 'info.alpha_cutoff' })] },
+];
+
 export const COLOR_SECTIONS: readonly SettingSection[] = [
   { fields: [color('color', 'color'), number('opacity', 'color.a', '%', 0, 1, 0.01, { hint: 'info.opacity' })] },
 ];
