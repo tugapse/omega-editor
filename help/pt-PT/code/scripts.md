@@ -49,4 +49,4 @@ Se o script tiver um erro, é guardado mas não compilado, e uma mensagem mostra
 
 - Não precisas de voltar a carregar a cena depois de guardares um script.
 - As cenas encontram um comportamento pelo nome. Se o mudares, as cenas que o usavam deixam de o encontrar.
-- Tudo o que os teus scripts podem usar está na documentação da engine: {{editor.editor_main_menu.menu.help}} ▸ {{editor.editor_main_menu.menu.engine_docs}}.
+- Como fazer coisas com código, com exemplos em inglês: {{editor.editor_main_menu.menu.help}} ▸ {{editor.editor_main_menu.menu.engine_guide}}. Tudo o que há para usar: {{editor.editor_main_menu.menu.help}} ▸ {{editor.editor_main_menu.menu.engine_docs}}.
