@@ -889,6 +889,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.editor_main_menu.menu.code_editor_window": "Code Editor in its own window",
   "editor.editor_main_menu.menu.editor_guide": "Editor Guide",
   "editor.embedded_page.status.loading": "Loading…",
+  "editor.engine_docs_window.title.window": "Engine Documentation",
   "editor.engine_quality_window.stats.fps_unit": "FPS",
   "editor.engine_quality_window.stats.frame_time_ms_description": "CPU time of a frame: update, render calls and the editor (ms)",
   "editor.engine_quality_window.stats.frame_label": "Frame",

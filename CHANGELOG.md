@@ -6,6 +6,10 @@
 
 - **Editor guide**: 32 pages, four of them examples with code to copy, about using the editor, with pictures and a search, in English and Portuguese. **F1** opens it on the page about what is under the pointer; windows have a **?** button for theirs; it is also in the Help menu and on the home page. It can be docked beside the scene, or moved to its own window.
 
+### Changed
+
+- Help ▸ **Engine Documentation** opens in a window of the editor, which can be docked or moved to its own window, instead of a new tab.
+
 ### Fixed
 
 - **Ctrl+P** plays and pauses the scene, and **Ctrl+O** stops it, as the buttons said. They work in the game too, and the Game menu and the shortcuts window show them.
