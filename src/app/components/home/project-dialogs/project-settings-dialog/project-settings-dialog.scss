@@ -1,0 +1,34 @@
+.dialog {
+  height: 640px;
+}
+
+nav {
+  display: flex;
+  gap: 4px;
+  padding: 8px 14px 0;
+  border-bottom: var(--editor-panel-border);
+
+  button {
+    padding: 8px 12px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    opacity: 0.75;
+
+    &:hover { opacity: 1; }
+    &.on {
+      opacity: 1;
+      border-bottom-color: var(--editor-panel-H-color);
+    }
+  }
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 8px;
+}

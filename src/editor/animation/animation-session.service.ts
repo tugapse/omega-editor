@@ -4,7 +4,7 @@ import { EditorService } from '@editor/core/editor.service';
 import { BehaviourCreatorService } from '@editor/scene/entities/behaviour-creator.service';
 import { SceneTreeMenuService } from '@editor/scene/tree/scene-tree-menu.service';
 import { SceneTreeService } from '@editor/scene/tree/scene-tree.service';
-import { ToastService } from '@editor/shell/toast/toastr.service';
+import { ToastService } from '@editor/shell/toast/toast.service';
 import { scoped } from '../../i18n/i18n';
 import { AnimationFilesService } from './animation-files.service';
 import { AnimatorClipList, ClipFile } from './animator-clip-list';
@@ -123,7 +123,7 @@ export class AnimationSession {
       console.error(`[Animation] Cannot read ${uri}`, error);
       if (ticket !== this.opening) return;
       this.uri.set(null);
-      this.toast.show(tr('error.clip_unreadable'), 'error');
+      this.toast.error(tr('error.clip_unreadable'));
     }
   }
 
@@ -160,7 +160,7 @@ export class AnimationSession {
       if (this.root() === root) await this.open(file.uri);
     } catch (error) {
       console.error('[Animation] Cannot make a clip', error);
-      this.toast.show(tr('error.clip_not_made'), 'error');
+      this.toast.error(tr('error.clip_not_made'));
     } finally {
       this.busy.set(false);
     }
@@ -392,7 +392,7 @@ export class AnimationSession {
         for (const animator of entity.getBehaviours(Animator)) if (animator.clipUris.includes(uri)) await animator.reloadClips();
     } catch (error) {
       console.error(`[Animation] Cannot write ${uri}`, error);
-      this.toast.show(tr('error.clip_not_saved'), 'error');
+      this.toast.error(tr('error.clip_not_saved'));
     }
   }
 

@@ -4,7 +4,9 @@ import { EditorService } from '@editor/core/editor.service';
 import { ScriptRegistryService } from '@editor/core/script-registry.service';
 import { SceneHistoryService } from '@editor/scene/history/scene-history.service';
 import { scoped } from '../../../i18n/i18n';
+import { ProjectSettingsService } from '@editor/project/project-settings.service';
 import { RendererDefaults } from './renderer-defaults';
+import { SpriteDefaults } from './sprite-defaults';
 
 const tr = scoped('editor.scene_tree');
 
@@ -25,6 +27,7 @@ export class BehaviourCreatorService {
   private readonly editor = inject(EditorService);
   private readonly scripts = inject(ScriptRegistryService);
   private readonly history = inject(SceneHistoryService);
+  private readonly projectSettings = inject(ProjectSettingsService);
 
   /** Every behaviour that can be added now, the project's included. */
   kinds(): ClassMetadata[] {
@@ -55,6 +58,7 @@ export class BehaviourCreatorService {
       const behaviour = ObjectInstanciator.instanciateObjectFromJsonData<EntityBehaviour>(kind.name, [this.editor.gl]);
       if (!behaviour) continue;
       RendererDefaults.prepare(behaviour, this.editor.gl);
+      SpriteDefaults.prepare(behaviour, this.projectSettings.settings());
       entity.addBehaviour(behaviour);
       added.push(behaviour.uuid);
     }

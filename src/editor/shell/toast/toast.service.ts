@@ -31,6 +31,11 @@ export class ToastService {
     if (duration > 0) this.timer = setTimeout(() => this.hide(), duration);
   }
 
+  /** Shows what went wrong, for longer. */
+  error(message: string): void {
+    this.show(message, 2 * TOAST_DURATION);
+  }
+
   /**
    * Hides the currently displayed toast message immediately.
    * Clears any pending timeout associated with the current toast.

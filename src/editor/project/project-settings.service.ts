@@ -1,9 +1,9 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { EditorStateService } from '@editor/core/editor-state.service';
-import { ToastService } from '@editor/shell/toast/toastr.service';
+import { ToastService } from '@editor/shell/toast/toast.service';
 import { ProjectSettings, ProjectSettingsData } from 'src/runtime/project-settings';
 import { scoped } from '../../i18n/i18n';
 import { ProjectSettingsStore } from './project-settings-store';
+import { SettingsProject } from './settings-project.service';
 
 const tr = scoped('editor.project.project_settings');
 
@@ -14,12 +14,14 @@ const tr = scoped('editor.project.project_settings');
 @Injectable({ providedIn: 'root' })
 export class ProjectSettingsService {
   private readonly store = inject(ProjectSettingsStore);
-  private readonly state = inject(EditorStateService);
+  private readonly project = inject(SettingsProject);
   private readonly toast = inject(ToastService);
 
   readonly settings = signal<ProjectSettings>(ProjectSettingsData.defaults());
   /** True once the open project's settings are read. */
   readonly ready = signal(false);
+  /** They could not be read: changing them would lose what the file says. */
+  readonly failed = signal(false);
   readonly is2D = computed(() => this.settings().dimension === '2d');
 
   private projectId: string | null = null;
@@ -28,7 +30,7 @@ export class ProjectSettingsService {
 
   constructor() {
     effect(() => {
-      const id = this.state.activeProject()?.id ?? null;
+      const id = this.project.id();
       untracked(() => {
         if (id !== this.projectId) void this.reload();
       });
@@ -36,9 +38,11 @@ export class ProjectSettingsService {
   }
 
   async reload(): Promise<void> {
-    const projectId = this.state.activeProject()?.id ?? null;
+    const projectId = this.project.id();
     this.projectId = projectId;
     this.ready.set(false);
+    this.failed.set(false);
+    this.path = null;
     this.show(ProjectSettingsData.defaults());
     if (!projectId) return;
     try {
@@ -46,25 +50,27 @@ export class ProjectSettingsService {
       if (this.projectId !== projectId) return;
       this.path = path;
       this.show(settings);
+      this.ready.set(true);
     } catch (error) {
       console.error("The project's settings could not be read.", error);
-    } finally {
-      if (this.projectId === projectId) this.ready.set(true);
+      if (this.projectId === projectId) this.failed.set(true);
     }
   }
 
   /** Changes some settings and saves them. */
   change(changes: Partial<ProjectSettings>): void {
+    if (!this.ready()) return;
     const next = ProjectSettingsData.read({ ...this.settings(), ...changes });
     this.show(next);
     const projectId = this.projectId;
     if (!projectId) return;
+    const path = this.path ?? undefined;
     this.saving = this.saving.then(async () => {
       try {
-        await this.store.write(projectId, next, this.path ?? undefined);
+        await this.store.write(projectId, next, path);
       } catch (error) {
         console.error(error);
-        this.toast.show(tr('error.not_saved'), 'error');
+        this.toast.error(tr('error.not_saved'));
       }
     });
   }

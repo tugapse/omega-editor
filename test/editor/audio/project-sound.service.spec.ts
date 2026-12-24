@@ -5,7 +5,7 @@ import { AssetService } from 'src/app/api/services/asset.service';
 import { testProviders } from '../../testing/test-providers';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { ProjectSoundService } from 'src/editor/audio/project-sound.service';
-import { ToastService } from '@editor/shell/toast/toastr.service';
+import { ToastService } from '@editor/shell/toast/toast.service';
 
 describe('ProjectSoundService', () => {
   beforeAll(() => new DependencyManager().registerDependencies());
