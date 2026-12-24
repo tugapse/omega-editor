@@ -5,6 +5,8 @@
 ### Changed
 
 - The editor no longer starts a .NET runtime when it opens, left from an experiment, and its 36 MB are out of the build.
+- The physics' WebAssembly is a file of its own, in the editor and in exported games, instead of text inside a script: 1.9 MB less.
+- `npm run compress` makes the `.gz` files a small server can send as they are.
 
 ## 0.29.0 (2026-12-24)
 

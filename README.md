@@ -137,7 +137,8 @@ The API repository has scripts that install the API and serve this editor from y
 For a sub-path, build the editor with the same base path; asset URLs, links and the API address (`<base>/api`) follow it:
 
 ```bash
-npx ng build --base-href /omega/
+npm run build -- --base-href /omega/
+npm run compress      # optional: for nginx's gzip_static, which the API's scripts turn on
 ```
 
 ---
@@ -211,7 +212,9 @@ All routes are on the API, under `/api` on the editor's origin. All except auth 
 | `npm run dev` | Editor + API locally (see Getting Started) |
 | `npm start` | Dev server on `:4200` (needs the API on `:8080`) |
 | `npm run build` | Production build into `dist/` |
+| `npm run compress` | After a build: a `.gz` beside each large file, for a server that sends them as they are (nginx's `gzip_static`) |
 | `npm run build-player` | The player of exported games into `build/player/` |
+| `npm run build-rapier` | The physics (Rapier) with its WebAssembly in a file of its own, into `build/rapier/` (part of `start`, `build` and `npm test`) |
 | `npm run watch` | Development build in watch mode |
 | `npm test` | Unit tests (Karma + Jasmine) |
 | `npm run check-templates` | Checks the project templates of `../omega-api`: files, types, scripts and tests |
