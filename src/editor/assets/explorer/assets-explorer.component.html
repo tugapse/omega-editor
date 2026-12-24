@@ -240,7 +240,7 @@
       [settings]="settings"
       [busy]="scriptBusy()"
       (save)="saveScriptSettings(settings.file, $event)"
-      (openCode)="closeScriptSettings(); svc.openScript(settings.file)"
+      (openCode)="closeScriptSettings(); svc.openScriptWindow(settings.file)"
       (closed)="closeScriptSettings()"
     ></app-script-settings-dialog>
   }

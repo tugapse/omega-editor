@@ -918,15 +918,6 @@ export class AssetsExplorerService {
   }
 
   /**
-   * Opens a script file directly in the code editor workspace.
-   * @param entry The script file entry.
-   */
-  openScript(entry: FileEntry): void {
-    const path = this.editablePath(entry);
-    if (path !== null) this.editorState.openScript(path);
-  }
-
-  /**
    * Opens a script in a window of its own over the scene: only its code, no workspace.
    * @param entry The script file entry.
    */

@@ -3,6 +3,18 @@
  * This interface specifies all necessary properties to initialize and manage a window component.
  */
 import { Type } from '@angular/core';
+import type { DockZone } from '../docking/dock-zones';
+
+/** Where a window is when it does not float: docked in the workspace, or in a browser window of its own. */
+export type WindowPlace = DockZone | 'popout';
+
+/** A floating window's position and size, in viewport pixels. */
+export interface WindowBounds {
+  x: number;
+  y: number;
+  width?: number;
+  height?: number;
+}
 
 /**
  * @interface WindowConfig
@@ -45,4 +57,10 @@ export interface WindowConfig {
    * @property {number} zIndex - The stacking order index for the window. Higher values appear on top.
    */
   zIndex: number;
+  /** What kind of window it is (e.g. 'script'): the next one of its kind opens docked where this one was. */
+  kind?: string;
+  /** Where it is; absent while it floats. */
+  place?: WindowPlace;
+  /** Where it floats, once it was moved from its first place. */
+  bounds?: WindowBounds;
 }

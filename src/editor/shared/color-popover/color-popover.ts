@@ -52,10 +52,16 @@ export class ColorPopover implements OnInit {
   open(): void {
     this.host.showPopover();
     const { left, top } = PopoverPosition.beside(
-      this.anchor(), this.host.getBoundingClientRect(), { width: window.innerWidth, height: window.innerHeight },
+      this.anchor(), this.host.getBoundingClientRect(), this.viewport(),
     );
     this.host.style.left = `${left}px`;
     this.host.style.top = `${top}px`;
+  }
+
+  /** The size of the browser window it is in. */
+  private viewport(): { width: number; height: number } {
+    const page = this.host.ownerDocument.defaultView ?? window;
+    return { width: page.innerWidth, height: page.innerHeight };
   }
 
   /** The picker also tells its colour when it is given one: only a drag counts. */

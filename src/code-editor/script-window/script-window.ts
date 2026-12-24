@@ -65,7 +65,7 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
    */
   static open(windows: WindowService, projectId: string, path: string): void {
     windows.openOnceWhere(
-      { component: ScriptWindow, title: path.split('/').pop() ?? path, iconName: 'fa-code', footer: SCRIPTS_DIR + path, inputs: { projectId, path } },
+      { component: ScriptWindow, kind: 'script', title: path.split('/').pop() ?? path, iconName: 'fa-code', footer: SCRIPTS_DIR + path, inputs: { projectId, path } },
       (w) => w.component === ScriptWindow && w.inputs?.['projectId'] === projectId && w.inputs?.['path'] === path,
     );
   }

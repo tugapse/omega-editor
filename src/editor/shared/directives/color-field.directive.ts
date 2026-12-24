@@ -14,6 +14,7 @@ export class ColorFieldDirective implements OnDestroy {
   private readonly input = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   private readonly app = inject(ApplicationRef);
   private readonly injector = inject(EnvironmentInjector);
+  private page: Document = document;
   private popover: ComponentRef<ColorPopover> | null = null;
 
   protected toggle(e: Event): void {
@@ -27,6 +28,8 @@ export class ColorFieldDirective implements OnDestroy {
   }
 
   private open(): void {
+    // The field may be in a browser window of its own.
+    this.page = this.input.ownerDocument;
     const popover = createComponent(ColorPopover, { environmentInjector: this.injector });
     this.popover = popover;
     popover.setInput('value', this.input.value);
@@ -36,20 +39,20 @@ export class ColorFieldDirective implements OnDestroy {
       this.send('input');
     });
     popover.instance.settled.subscribe(() => this.send('change'));
-    document.body.append(popover.location.nativeElement);
+    this.page.body.append(popover.location.nativeElement);
     this.app.attachView(popover.hostView);
     popover.changeDetectorRef.detectChanges();
     popover.instance.open();
-    document.addEventListener('pointerdown', this.onOutside, true);
-    document.addEventListener('scroll', this.onOutside, true);
-    document.addEventListener('keydown', this.onKey, true);
+    this.page.addEventListener('pointerdown', this.onOutside, true);
+    this.page.addEventListener('scroll', this.onOutside, true);
+    this.page.addEventListener('keydown', this.onKey, true);
     window.addEventListener('resize', this.close);
   }
 
   private readonly close = (): void => {
-    document.removeEventListener('pointerdown', this.onOutside, true);
-    document.removeEventListener('scroll', this.onOutside, true);
-    document.removeEventListener('keydown', this.onKey, true);
+    this.page.removeEventListener('pointerdown', this.onOutside, true);
+    this.page.removeEventListener('scroll', this.onOutside, true);
+    this.page.removeEventListener('keydown', this.onKey, true);
     window.removeEventListener('resize', this.close);
     const popover = this.popover;
     this.popover = null;

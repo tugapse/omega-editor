@@ -59,6 +59,6 @@ export class ProjectSoundWindow {
    * @param windows The window service.
    */
   static open(windows: WindowService): void {
-    windows.openOnce({ component: ProjectSoundWindow, title: tr('title.window'), iconName: 'fa-volume-high', footer: '' });
+    windows.openOnce({ component: ProjectSoundWindow, kind: 'project-sound', title: tr('title.window'), iconName: 'fa-volume-high', footer: '' });
   }
 }

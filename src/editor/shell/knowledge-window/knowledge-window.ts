@@ -5,9 +5,8 @@ import { scoped } from '../../../i18n/i18n';
 const tr = scoped('editor.knowledge_window');
 
 /**
- * Help ▸ Knowledge Viewer: the editor's code as a 3D graph. The viewer is an app
- * of its own, generated into docs/knowledge and copied to assets/knowledge by the
- * build (angular.json), so it runs in a frame.
+ * Help ▸ Engine Knowledge: the engine's code as a 3D graph. The viewer is a page of
+ * the engine's published documentation, shown in a frame.
  */
 @Component({
   selector: 'editor-knowledge-window',
@@ -36,6 +35,6 @@ export class KnowledgeWindow {
   }
 
   static open(windows: WindowService): void {
-    windows.openOnce({ component: KnowledgeWindow, title: tr('title.window'), iconName: 'fa-diagram-project', footer: '' });
+    windows.openOnce({ component: KnowledgeWindow, kind: 'knowledge', title: tr('title.window'), iconName: 'fa-diagram-project', footer: '' });
   }
 }

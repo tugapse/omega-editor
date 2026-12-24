@@ -86,7 +86,7 @@ export class UserNodeWindow implements OnInit, OnDestroy {
    */
   static open(windows: WindowService, projectId: string, file: UserNodeFileRef): void {
     windows.openOnceWhere(
-      { component: UserNodeWindow, title: file.path.split('/').pop() ?? file.path, iconName: 'fa-puzzle-piece', footer: file.path, inputs: { projectId, file } },
+      { component: UserNodeWindow, kind: 'user-node', title: file.path.split('/').pop() ?? file.path, iconName: 'fa-puzzle-piece', footer: file.path, inputs: { projectId, file } },
       (w) => w.component === UserNodeWindow && (w.inputs?.['file'] as UserNodeFileRef | undefined)?.id === file.id,
     );
   }

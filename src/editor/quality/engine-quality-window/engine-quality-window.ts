@@ -627,6 +627,6 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
 
   /** Opens the Engine Quality window, or brings it to the front. */
   static open(windows: WindowService): void {
-    windows.openOnce({ component: EngineQualityWindow, title: tr('group.engine_quality_window_title'), iconName: 'fa-gauge-high', footer: '' });
+    windows.openOnce({ component: EngineQualityWindow, kind: 'quality', title: tr('group.engine_quality_window_title'), iconName: 'fa-gauge-high', footer: '' });
   }
 }

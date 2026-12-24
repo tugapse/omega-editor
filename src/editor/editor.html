@@ -1,11 +1,8 @@
-@if (editorState.centralView() == "code") {
-  <app-omega-code-workspace class="code-view" [embedded]="true"></app-omega-code-workspace>
-}
 @if (editorState.centralView() == "prop") {
   <editor-prop-creator class="code-view"></editor-prop-creator>
 }
-<!-- The scene stays alive behind the code editor and the Prop Creator (same WebGL context), so it can come back. -->
-<div class="scene-view" [class.has-docked]="windowService.hasMinimized" [class.behind-code]="editorState.centralView() == 'code' || editorState.centralView() == 'prop'">
+<!-- The scene stays alive behind the Prop Creator (same WebGL context), so it can come back. -->
+<div class="scene-view" [class.has-docked]="windowService.hasMinimized" [class.behind-code]="editorState.centralView() == 'prop'">
   <editor-top-bar
     [scene]="scene"
     [isEditorPaused]="isPaused"
@@ -18,6 +15,7 @@
     [showLeft]="!isFullScreen && isLeftVisible"
     [showRight]="!isFullScreen && isRightVisible && !isInspectorFloating"
     [showFooter]="!isFullScreen && isFooterVisible"
+    [sceneOnly]="isFullScreen"
   >
     <div leftSidebar>
       <app-scene-tree [targetScene]="scene"></app-scene-tree>
@@ -88,19 +86,9 @@
 
   <div class="desktop-area">
     @for (win of windowService.windows$ | async; track win.id) {
-      <editor-window
-        [windowId]="win.id"
-        [windowtitle]="win.title"
-        [windowIconName]="win.iconName"
-        [windowFooter]="win.footer"
-        [isMaximized]="!!win.isMaximized"
-        [isMinimized]="!!win.isMinimized"
-        [childComponentType]="win.component"
-        [childInputs]="win.inputs"
-        [isActive]="win.id === (windowService.activeWindowId$ | async)"
-        [zIndex]="win.zIndex"
-      >
-      </editor-window>
+      @if (!win.place) {
+        <editor-window [win]="win" [isActive]="win.id === (windowService.activeWindowId$ | async)"></editor-window>
+      }
     }
   </div>
 </div>

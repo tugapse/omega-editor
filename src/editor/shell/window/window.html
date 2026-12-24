@@ -1,48 +1,68 @@
 <div
+  #frame
   class="window"
-  [class.focused]="isActive"
-  [class.maximized]="isMaximized"
-  [class.minimized]="isMinimized"
-  [style.z-index]="zIndex"
+  [class.focused]="isActive()"
+  [class.maximized]="maximized()"
+  [class.minimized]="win().isMinimized"
+  [style.z-index]="win().zIndex"
+  [style.width.px]="win().bounds?.width"
+  [style.height.px]="win().bounds?.height"
   appMovable
   movableHandleId="header"
   resizeHandleId="resize-handle"
+  [initialX]="win().bounds?.x"
+  [initialY]="win().bounds?.y"
+  (dragMoved)="dragged($event)"
+  (dragEnded)="dropped($event)"
 >
   <div class="header" id="header">
-    <app-icon [iconName]="windowIconName"></app-icon>
-    <span class="title">{{ windowtitle }}</span>
+    <app-icon [iconName]="win().iconName"></app-icon>
+    <span class="title">{{ win().title }}</span>
 
+    <app-icon
+      class="click-icon"
+      iconName="fa-table-columns"
+      [title]="tr('title.dock_window')"
+      (click)="openDockMenu($event)"
+    >
+    </app-icon>
+    <app-icon
+      class="click-icon"
+      iconName="fa-arrow-up-right-from-square"
+      [title]="tr('title.pop_out_window')"
+      (click)="openOutside()"
+    >
+    </app-icon>
     <app-icon
       class="click-icon"
       iconName="fa-window-minimize"
       [title]="tr('title.minimize_window')"
-      (click)="minimizeWindow()"
+      (click)="minimize()"
     >
     </app-icon>
     <app-icon
       class="click-icon"
       iconName="fa-maximize"
-      [title]="isMaximized ? tr('title.restore_window') : tr('title.maximize_window')"
-      (click)="isMaximized = !isMaximized"
+      [title]="maximized() ? tr('title.restore_window') : tr('title.maximize_window')"
+      (click)="toggleMaximized()"
     >
     </app-icon>
     <app-icon
       class="click-icon"
       iconName="fa-xmark"
       [title]="tr('title.close_window')"
-      (click)="closeWindow()"
+      (click)="contents.close(win().id)"
     >
     </app-icon>
   </div>
 
-  <div class="content">
-    <ng-container
-      *ngComponentOutlet="childComponentType; inputs: childInputs"
-    ></ng-container>
-  </div>
+  <div class="content" [windowContent]="win().id"></div>
 
   <section class="footer">
-    <span>{{ windowFooter }}</span>
+    <span>{{ win().footer }}</span>
     <app-icon id="resize-handle" iconName="fa-sort"></app-icon>
   </section>
 </div>
+@if (dockMenuAt(); as at) {
+  <editor-popup-menu [x]="at.x" [y]="at.y" [items]="dockItems()" (closed)="dockMenuAt.set(null)" />
+}

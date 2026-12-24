@@ -8,7 +8,7 @@ import { WindowService } from '../window/window.service';
 /** Where keys mean something else: text, and the panels with shortcuts of their own. */
 const ELSEWHERE = [
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], .monaco-editor',
-  'app-scene-tree, app-assets-explorer, editor-footer-panel, editor-window, [role="dialog"]',
+  'app-scene-tree, app-assets-explorer, editor-footer-panel, editor-window, [data-window-content], [role="dialog"]',
 ].join(', ');
 
 /**

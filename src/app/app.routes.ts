@@ -6,6 +6,8 @@ import { RegisterComponent } from './components/register/register';
 import { HomeComponent } from './components/home/home.component';
 import { NotFoundComponent } from './components/not-found/not-found.component';
 import { OAuthAuthorizeComponent } from './components/oauth-authorize/oauth-authorize.component';
+import { CODE_ROUTE, EDITOR_ROUTE } from './routing/editor-reuse.strategy';
+import { codeWindowGuard } from 'src/code-editor/code-window.guard';
 import { CodeWorkspaceComponent } from 'src/code-editor/editor/code-editor.component';
 
 /**
@@ -22,13 +24,14 @@ export const routes: Routes = [
   { path: 'home', component: HomeComponent, canActivate: [authGuard] },
   { path: 'home/:project', component: HomeComponent, canActivate: [authGuard] },
   {
-    path: 'code/:project',
+    path: CODE_ROUTE,
     component: CodeWorkspaceComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, codeWindowGuard],
+    canDeactivate: [(code: CodeWorkspaceComponent) => code.canLeave()],
   },
 
   {
-    path: 'editor/:project/:scene',
+    path: EDITOR_ROUTE,
     component: Editor,
     canActivate: [authGuard],
   },
