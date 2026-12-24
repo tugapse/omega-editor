@@ -37,6 +37,10 @@
     <app-new-project-dialog [initialTemplate]="d.template" (created)="onCreated($event)" (closed)="home.dialog.set(null)"></app-new-project-dialog>
   } @else if (d.kind === 'delete') {
     <app-delete-project-dialog [project]="d.project" (deleted)="onDeleted()" (closed)="home.dialog.set(null)"></app-delete-project-dialog>
+  } @else if (d.kind === 'settings') {
+    @defer (on immediate) {
+      <app-project-settings-dialog [project]="d.project" (closed)="home.dialog.set(null)"></app-project-settings-dialog>
+    }
   } @else if (d.kind === 'build') {
     @defer (on immediate) {
       <app-build-dialog [project]="d.project" (closed)="home.dialog.set(null)"></app-build-dialog>

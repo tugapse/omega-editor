@@ -1,0 +1,17 @@
+<h5>{{ tr('title.physics') }}</h5>
+<p class="hint">{{ tr('info.physics') }}</p>
+<div class="row" role="group" [attr.aria-label]="tr('label.gravity')">{{ tr('label.gravity') }}
+  <div class="parts">
+    @for (axis of axes(); track axis; let i = $index) {
+      <label>{{ axis }} <input type="number" step="0.1" [value]="physics.gravity[i]" (change)="setGravity(i, $event)" /></label>
+    }
+    <small>m/s²</small>
+  </div>
+</div>
+<p class="hint">{{ project.is2D() ? tr('info.gravity_2d') : tr('info.gravity_3d') }}</p>
+<label class="row" [title]="tr('info.steps_per_second')">{{ tr('label.steps_per_second') }}
+  <input type="number" step="10" [min]="limits.stepsPerSecond[0]" [max]="limits.stepsPerSecond[1]" [value]="physics.stepsPerSecond" (change)="setSteps('stepsPerSecond', $event)" />
+</label>
+<label class="row" [title]="tr('info.max_steps')">{{ tr('label.max_steps') }}
+  <input type="number" step="1" [min]="limits.maxStepsPerFrame[0]" [max]="limits.maxStepsPerFrame[1]" [value]="physics.maxStepsPerFrame" (change)="setSteps('maxStepsPerFrame', $event)" />
+</label>

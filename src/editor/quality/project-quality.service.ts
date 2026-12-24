@@ -3,7 +3,7 @@ import { QualityOverrides, QualityProfileSet, RenderQuality } from 'omega-game-e
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
-import { ToastService } from '@editor/shell/toast/toastr.service';
+import { ToastService } from '@editor/shell/toast/toast.service';
 import { scoped } from '../../i18n/i18n';
 import { PreviewQuality } from './preview-quality';
 import { QualityDocument } from './quality-document';
@@ -158,7 +158,7 @@ export class ProjectQualityService {
         await firstValueFrom(this.assets.uploadAsset(projectId, file, path.slice(0, cut), 'quality'));
       } catch (error) {
         console.error(error);
-        this.toast.show(tr('error.not_saved'), 'error');
+        this.toast.error(tr('error.not_saved'));
       }
     });
   }

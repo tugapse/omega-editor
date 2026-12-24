@@ -1,0 +1,15 @@
+<h5>{{ tr('title.new_scenes') }}</h5>
+<p class="hint">{{ tr('info.new_scenes') }}</p>
+@for (part of parts; track part.key) {
+  <label class="row">{{ part.label }}
+    <input type="checkbox" [checked]="scene[part.key]" (change)="toggle(part.key, $event)" />
+  </label>
+}
+@if (scene.camera) {
+  <label class="row">{{ tr('label.field_of_view') }}
+    <input type="number" step="1" [min]="limits.fieldOfView[0]" [max]="limits.fieldOfView[1]" [value]="scene.fieldOfView" (change)="setNumber('fieldOfView', $event)" />
+  </label>
+  <label class="row">{{ tr('label.far_plane') }}
+    <input type="number" step="100" [min]="limits.farPlane[0]" [max]="limits.farPlane[1]" [value]="scene.farPlane" (change)="setNumber('farPlane', $event)" />
+  </label>
+}

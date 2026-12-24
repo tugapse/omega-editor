@@ -6,7 +6,6 @@ import { FrameStatsService } from '@editor/viewport/engine-stats/frame-stats.ser
 import { EngineQualityService, QualityMode } from '@editor/quality/engine-quality.service';
 import { ProjectQualityService } from '@editor/quality/project-quality.service';
 import { ViewQuality } from '@editor/quality/view-quality';
-import { WindowService } from '@editor/shell/window/window.service';
 import { QUALITIES, SceneQuality, SceneQualityKey } from '@editor/quality/quality-model';
 import { PreviewQuality } from '@editor/quality/preview-quality';
 import { SceneQualityEditor } from '@editor/quality/scene-quality-editor';
@@ -617,16 +616,5 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
   /** Whether there is something to set: a profile in the Profiles tab. */
   get editable(): boolean {
     return this.mode !== 'profile' || !!this.profiles.selected();
-  }
-
-  /** Opens the window in the project's profiles. */
-  static openProfiles(windows: WindowService, quality: EngineQualityService): void {
-    quality.mode.set('profile');
-    EngineQualityWindow.open(windows);
-  }
-
-  /** Opens the Engine Quality window, or brings it to the front. */
-  static open(windows: WindowService): void {
-    windows.openOnce({ component: EngineQualityWindow, kind: 'quality', title: tr('group.engine_quality_window_title'), iconName: 'fa-gauge-high', footer: '' });
   }
 }

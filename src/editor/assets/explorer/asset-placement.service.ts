@@ -9,6 +9,7 @@ import { ModelImportService } from './model-import.service';
 import { scoped } from '../../../i18n/i18n';
 import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
+import { SpriteDefaults } from '@editor/scene/entities/sprite-defaults';
 import { SpriteEntities } from '@editor/scene/entities/sprite-entities';
 import { ProjectSettingsService } from '@editor/project/project-settings.service';
 
@@ -104,7 +105,8 @@ export class AssetPlacementService {
     const gl = this.editorService.gl;
     if (!scene || !gl) return null;
     const name = file.name.replace(/\.[^.]+$/, '');
-    const entity = SpriteEntities.image(gl, name, `asset://${file.id}`, this.projectSettings.settings().pixelsPerUnit);
+    const settings = this.projectSettings.settings();
+    const entity = SpriteDefaults.prepareEntity(SpriteEntities.image(gl, name, `asset://${file.id}`, settings.pixelsPerUnit), settings);
     if (parent) entity.transform.setParent(parent);
     scene.addEntity(entity);
     this.settle(entity, parent, at);

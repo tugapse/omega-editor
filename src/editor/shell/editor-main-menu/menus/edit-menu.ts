@@ -3,10 +3,9 @@ import { MenuNode } from '@editor/shell/context-menu/context-menu.model';
 import { SceneTreeMenuService } from '@editor/scene/tree/scene-tree-menu.service';
 import { SceneHistoryService } from '@editor/scene/history/scene-history.service';
 import { WindowService } from '@editor/shell/window/window.service';
-import { VERSIONS } from '../../../../app/versions';
 import { ShortcutsWindow } from '../../shortcuts-window/shortcuts-window';
 import { scoped } from '../../../../i18n/i18n';
-import { SettingsWindow } from '../../settings-window/settings-window';
+import { SettingsNavigation } from '../../settings-window/settings-navigation.service';
 
 const tr = scoped('editor.editor_main_menu');
 
@@ -15,6 +14,7 @@ const tr = scoped('editor.editor_main_menu');
 export class EditMenu {
   private readonly actions = inject(SceneTreeMenuService);
   private readonly history = inject(SceneHistoryService);
+  private readonly settings = inject(SettingsNavigation);
   private readonly windows = inject(WindowService);
 
   items(): MenuNode[] {
@@ -33,10 +33,7 @@ export class EditMenu {
         run: () => this.actions.requests.next({ kind: 'rename', entity: selected[0] }),
       },
       { id: 'delete', label: tr('menu.delete'), icon: 'fa-trash', shortcut: 'Delete', disabled: none, run: () => this.actions.remove(selected) },
-      {
-        id: 'settings', label: tr('menu.settings'), icon: 'fa-gear', separatorBefore: true,
-        run: () => this.windows.openOnce({ component: SettingsWindow, kind: 'settings', title: tr('window.settings'), iconName: 'fa-gear', footer: tr('menu.editor_version', { version: VERSIONS.editor }) }),
-      },
+      { id: 'settings', label: tr('menu.settings'), icon: 'fa-gear', separatorBefore: true, run: () => this.settings.open() },
       {
         id: 'shortcuts', label: tr('menu.shortcuts'), icon: 'fa-keyboard',
         run: () => this.windows.openOnce({ component: ShortcutsWindow, kind: 'shortcuts', title: tr('window.shortcuts'), iconName: 'fa-keyboard', footer: '' }),

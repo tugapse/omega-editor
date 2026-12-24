@@ -32,9 +32,9 @@ export interface HomeNotice {
 /**
  * @type {HomeDialog}
  * @description Defines the structure for a dialog that can be opened over the hub.
- * It can be for creating a new project, deleting an existing one or building one as a game.
+ * It can be for creating a new project, deleting an existing one, its settings, or building one as a game.
  */
-export type HomeDialog = { kind: 'new'; template?: string } | { kind: 'delete'; project: ProjectResponse } | { kind: 'build'; project: ProjectResponse };
+export type HomeDialog = { kind: 'new'; template?: string } | { kind: 'delete'; project: ProjectResponse } | { kind: 'build'; project: ProjectResponse } | { kind: 'settings'; project: ProjectResponse };
 
 const PREFS_KEY = 'omega.home';
 const SCENES_FOLDER = '/Scenes';
@@ -418,8 +418,8 @@ export class HomeService {
     const base = ProjectNames.sceneDisplay(ProjectNames.sceneFile(name));
     const free = ProjectNames.freeCopy(base, existing.filter((s) => HomeService.folderOf(s.virtualPath) === SCENES_FOLDER).map((s) => ProjectNames.sceneDisplay(s.filename)));
     const file = ProjectNames.sceneFile(free);
-    const dimension = await this.projectSettings.read(project.id).then((r) => r.settings.dimension, () => '3d' as const);
-    const blob = new File([JSON.stringify(DefaultScene.file(free, dimension))], file, { type: 'application/json' });
+    const settings = await this.projectSettings.read(project.id).then((r) => r.settings, () => undefined);
+    const blob = new File([JSON.stringify(DefaultScene.file(free, settings))], file, { type: 'application/json' });
     return firstValueFrom(this.assets.uploadAsset(project.id, blob, `${SCENES_FOLDER}/${file}`, EngineAssetType.Scene, 'rename'));
   }
 

@@ -1,6 +1,5 @@
 import { AnimationSession } from '@editor/animation/animation-session.service';
 import { AnimationPreviewService } from '@editor/animation/preview/animation-preview.service';
-import { ProjectSettingsWindow } from '@editor/project/project-settings-window/project-settings-window';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,8 +15,7 @@ import {
 } from '@angular/core';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 import { EditorService } from '@editor/core/editor.service';
-import { EngineQualityService } from '@editor/quality/engine-quality.service';
-import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
+import { SettingsNavigation } from '@editor/shell/settings-window/settings-navigation.service';
 import { WindowService } from '@editor/shell/window/window.service';
 import { ShaderGraphWindow } from '@editor/shader-graph/window/shader-graph-window';
 import { UserNodeWindow } from '@editor/shader-graph/user-nodes/window/user-node-window';
@@ -111,7 +109,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   protected readonly audioPreview = inject(AudioPreviewService);
   private settings = inject(EditorSettingsService);
   private windows = inject(WindowService);
-  private quality = inject(EngineQualityService);
+  private settingsPages = inject(SettingsNavigation);
   private editor = inject(EditorService);
   private editorState = inject(EditorStateService);
   private materialFiles = inject(MaterialFilesService);
@@ -289,7 +287,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.openQualityProfiles();
         return;
       case 'project':
-        ProjectSettingsWindow.open(this.windows);
+        this.settingsPages.open('project');
         return;
       case 'shadergraph':
         this.openShaderGraph({ id: entry.id, path: entry.path });
@@ -332,7 +330,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   /** Opens the project's quality profiles: they are made there when it has none. */
   openQualityProfiles(): void {
     this.newMenuOpen.set(false);
-    EngineQualityWindow.openProfiles(this.windows, this.quality);
+    this.settingsPages.openQualityProfiles();
   }
 
   /**

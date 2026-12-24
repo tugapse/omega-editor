@@ -1,5 +1,8 @@
 import { SortingLayers } from 'omega-game-engine';
+import { Camera2DSettings, NewSceneSettings, Scene3DSettings } from './new-scene-settings';
+import { PhysicsSettings, PhysicsSettingsData } from './physics-settings';
 import { ScenePhysics } from './scene-physics';
+import { SettingValues } from './setting-values';
 
 /** Whether a project makes a 2D or a 3D game. */
 export type ProjectDimension = '2d' | '3d';
@@ -11,6 +14,11 @@ export interface ProjectSettings {
   sortingLayers: string[];
   /** Pixels per world unit new sprites start with. */
   pixelsPerUnit: number;
+  /** New sprites, tilemaps and sprite shapes have sharp pixels. */
+  pixelArt: boolean;
+  camera2D: Camera2DSettings;
+  scene3D: Scene3DSettings;
+  physics: PhysicsSettings;
 }
 
 /** Reading, defaults and applying of project settings (pure but for `apply`). */
@@ -21,6 +29,10 @@ export class ProjectSettingsData {
       dimension,
       sortingLayers: dimension === '2d' ? ['Background', SortingLayers.DEFAULT, 'Foreground'] : [SortingLayers.DEFAULT],
       pixelsPerUnit: 100,
+      pixelArt: false,
+      camera2D: NewSceneSettings.camera2D(),
+      scene3D: NewSceneSettings.scene3D(),
+      physics: PhysicsSettingsData.defaults(),
     };
   }
 
@@ -36,7 +48,7 @@ export class ProjectSettingsData {
   }
 
   static read(data: unknown): ProjectSettings {
-    const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+    const d = SettingValues.record(data);
     const dimension: ProjectDimension = d['dimension'] === '2d' ? '2d' : '3d';
     const base = ProjectSettingsData.defaults(dimension);
     const layers = Array.isArray(d['sortingLayers'])
@@ -44,12 +56,21 @@ export class ProjectSettingsData {
       : base.sortingLayers;
     if (!layers.includes(SortingLayers.DEFAULT)) layers.unshift(SortingLayers.DEFAULT);
     const ppu = Number(d['pixelsPerUnit']);
-    return { dimension, sortingLayers: layers, pixelsPerUnit: ppu > 0 && Number.isFinite(ppu) ? ppu : base.pixelsPerUnit };
+    return {
+      dimension,
+      sortingLayers: layers,
+      pixelsPerUnit: ppu > 0 && Number.isFinite(ppu) ? ppu : base.pixelsPerUnit,
+      pixelArt: SettingValues.flag(d['pixelArt'], base.pixelArt),
+      camera2D: NewSceneSettings.readCamera2D(d['camera2D']),
+      scene3D: NewSceneSettings.readScene3D(d['scene3D']),
+      physics: PhysicsSettingsData.read(d['physics']),
+    };
   }
 
   /** Gives the engine what the settings decide for a running game: the sorting layers and the physics. */
   static apply(settings: ProjectSettings): void {
     SortingLayers.set(settings.sortingLayers);
     ScenePhysics.dimension = settings.dimension;
+    ScenePhysics.options = PhysicsSettingsData.worldOptions(settings.physics);
   }
 }

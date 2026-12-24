@@ -12,13 +12,20 @@
 - **Docking**: the editor's windows (scripts, shader graphs, the mixer, the Asset Explorer…) can be docked in the workspace: beside the scene, in its place, or as tabs with the scene tree, the inspector and the bottom panel. Drag a window onto a guide, or use its dock button; drag a tab out to float it again. Each kind of window opens where it was last docked, and the panels keep their sizes.
 - **Windows of their own**: a window can leave the page for a browser window, for another screen. In Chrome and Edge the first has no address bar; its title bar minimizes it to a strip, or maximizes it as an ordinary window. It goes on working with the scene, and closing it brings it back to the editor.
 - The whole code editor can be opened in a window of its own too (Window menu, or the button on its page), and its file list can be resized.
+- **Project settings** show what the kind of game needs. Both: gravity and the physics' steps, which were fixed; a scene can have its own in its settings (the title of the scene tree). 2D: pixel art for new sprites, and the size and background of new scenes' camera, besides the pixels per unit and sorting layers. 3D: whether new scenes start with a sky, a sun, an ambient light and a camera.
+- A project's settings and sound can be changed from the home page too (**Settings** on the project's page, or its menu), without opening it.
 
 ### Changed
 
 - The code editor button goes to the code editor's page (`/code/…`). The scene waits as it was, unsaved changes included, and loads the scripts once, when you go back, instead of at each save. Scripts opened from the Asset Explorer still open in a window, where each save reloads the scene.
 - The Help menu is about the engine: its documentation, its knowledge graph (instead of the editor's) and its version. The keyboard shortcuts are now in Edit, and the editor's version at the bottom of its Settings.
+- Engine Quality, Project Sound and Project settings are pages of the Settings window, with the editor's own, instead of windows apart. The Window menu opens each one.
 - The scene takes no work while something covers it (a maximized window, a window docked in its place, the Prop Creator), and is drawn only a few times a second behind a window in use. A game that plays goes on.
 - "Close all windows" asks before closing windows with unsaved changes.
+
+### Fixed
+
+- The notices that settings, sounds, quality profiles or animation clips could not be saved never showed; now they do. Project settings that could not be read are no longer written over with the defaults.
 
 ## 0.27.0 (2026-12-23)
 

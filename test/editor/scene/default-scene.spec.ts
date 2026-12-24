@@ -1,4 +1,5 @@
 import { DefaultScene } from 'src/editor/scene/default-scene';
+import { ProjectSettingsData } from 'src/runtime/project-settings';
 
 describe('DefaultScene', () => {
   it('a new scene\'s file has a sun, and a sky that lights it', () => {
@@ -12,11 +13,23 @@ describe('DefaultScene', () => {
   });
 
   it('a 2D scene has an orthographic camera over a plain colour and no sky', () => {
-    const { objects } = JSON.parse(JSON.stringify(DefaultScene.file('Flat', '2d')));
+    const { objects } = JSON.parse(JSON.stringify(DefaultScene.file('Flat', ProjectSettingsData.defaults('2d'))));
     expect(objects.map((o: { className: string }) => o.className)).toEqual(['Camera', 'Light']);
     const camera = objects[0];
     expect([camera.cameraType, camera.orthoSize, camera.isMain, camera.drawSkybox]).toEqual([1, 5, true, false]);
-    expect(camera.background).toEqual([...DefaultScene.BACKGROUND_2D]);
+    expect(camera.background).toEqual([0.19, 0.3, 0.47, 1]);
+  });
+
+  it('a new scene has what the project says', () => {
+    const settings = ProjectSettingsData.defaults();
+    settings.scene3D = { sky: false, sun: false, ambientLight: true, camera: true, fieldOfView: 75, farPlane: 500 };
+    const { objects } = JSON.parse(JSON.stringify(DefaultScene.file('Mine', settings)));
+    expect(objects.map((o: { className: string }) => o.className)).toEqual(['Camera', 'Light']);
+    expect([objects[0].fieldOfView, objects[0].farPlane, objects[0].isMain]).toEqual([75, 500, true]);
+
+    const flat = { ...ProjectSettingsData.defaults('2d'), camera2D: { size: 9, background: [1, 0, 0] as [number, number, number] } };
+    const [camera] = JSON.parse(JSON.stringify(DefaultScene.file('Flat', flat))).objects;
+    expect([camera.orthoSize, camera.background]).toEqual([9, [1, 0, 0, 1]]);
   });
 
   it('the 2D camera looks down -Z at the XY plane from 10 units away', () => {
