@@ -3860,5 +3860,6 @@ export const BUILT_IN: Record<string, string> = {
   "help.group.content": "Content",
   "help.group.animation": "Animation and sound",
   "help.group.two_d": "2D and interface",
-  "help.group.code": "Code"
+  "help.group.code": "Code",
+  "help.group.examples": "Examples"
 };
