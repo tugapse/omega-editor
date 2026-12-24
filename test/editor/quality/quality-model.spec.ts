@@ -8,10 +8,8 @@ import { EditorSettings } from '@editor/core/editor-settings';
 import { EditorService } from '@editor/core/editor.service';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 import { EngineQualityService } from '@editor/quality/engine-quality.service';
-import { WindowService } from '@editor/shell/window/window.service';
 import { PreviewQuality } from 'src/editor/quality/preview-quality';
 import { SceneQualityEditor } from 'src/editor/quality/scene-quality-editor';
-import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
 
 const gl = {} as WebGL2RenderingContext;
 
@@ -220,23 +218,5 @@ describe('EngineQualityService', () => {
     service.resetScene();
     expect(grass[0].radius).toBe(60);
     expect(scene.renderPipeline.settings.renderScale.value).toBe(1);
-  });
-});
-
-/**
- * @description Tests the behavior of the Engine Quality window component, specifically ensuring it only opens once.
- */
-describe('Engine Quality window', () => {
-  /**
-   * @description Verifies that the engine quality window opening function respects a singleton pattern
-   * managed by the WindowService, preventing multiple instances from being active simultaneously.
-   */
-  it('opens once', () => {
-    const windows = TestBed.inject(WindowService);
-    let count = 0;
-    windows.windows$.subscribe((w) => (count = w.length));
-    EngineQualityWindow.open(windows);
-    EngineQualityWindow.open(windows);
-    expect(count).toBe(1);
   });
 });

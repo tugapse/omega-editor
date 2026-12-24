@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { ProjectSoundService } from '@editor/audio/project-sound.service';
-import { WindowService } from '@editor/shell/window/window.service';
 import { SOUND_LIMITS, SoundSettings } from 'src/runtime/sound-settings-reader';
 import { scoped } from '../../../i18n/i18n';
 
@@ -52,13 +51,5 @@ export class ProjectSoundWindow {
     this.set(key, event);
     (event.target as HTMLInputElement).value = String(this.sound.settings()[key]);
     void this.sound.save();
-  }
-
-  /**
-   * Opens the project's sound settings.
-   * @param windows The window service.
-   */
-  static open(windows: WindowService): void {
-    windows.openOnce({ component: ProjectSoundWindow, kind: 'project-sound', title: tr('title.window'), iconName: 'fa-volume-high', footer: '' });
   }
 }

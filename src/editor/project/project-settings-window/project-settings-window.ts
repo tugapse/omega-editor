@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { SortingLayers } from 'omega-game-engine';
-import { WindowService } from '@editor/shell/window/window.service';
 import { ProjectDimension } from 'src/runtime/project-settings';
 import { scoped } from '../../../i18n/i18n';
 import { ProjectSettingsService } from '../project-settings.service';
@@ -19,10 +18,6 @@ export class ProjectSettingsWindow {
   protected readonly tr = tr;
   protected readonly project = inject(ProjectSettingsService);
   protected readonly defaultLayer = SortingLayers.DEFAULT;
-
-  static open(windows: WindowService): void {
-    windows.openOnce({ component: ProjectSettingsWindow, kind: 'project-settings', title: tr('title.window'), iconName: 'fa-sliders', footer: '' });
-  }
 
   protected setDimension(dimension: ProjectDimension): void {
     this.project.change({ dimension });
