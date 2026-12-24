@@ -204,12 +204,6 @@ All routes are on the API, under `/api` on the editor's origin. All except auth 
 
 ---
 
-## ⚠️ Known issues
-
-The full, current list is in the bugs sheet (see `BUGS.md`).
-
----
-
 ## 🛠 Development commands (editor)
 
 | Command | What it does |
