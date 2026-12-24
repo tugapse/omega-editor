@@ -23,6 +23,7 @@ export class TranslateDrag extends GizmoDrag {
    * @param space The space the gizmo works in.
    * @param axes One axis, or the two of a plane.
    * @param adjust Changes the new position before it is used (to snap it to others), when it is not on the grid.
+   * @param place Puts the transform at the new position its own way (a hand pulls its arm); false when it does not.
    */
   constructor(
     transform: Transform,
@@ -31,6 +32,7 @@ export class TranslateDrag extends GizmoDrag {
     space: TransformSpace,
     axes: AxisIndex[],
     private readonly adjust: (position: vec3) => void = () => {},
+    private readonly place: (position: vec3) => boolean = () => false,
   ) {
     super(transform, pressed);
     this.start = vec3.clone(transform.worldPosition);
@@ -47,6 +49,7 @@ export class TranslateDrag extends GizmoDrag {
     if (!free) return;
     const position = snap?.position(free, this.start, this.axes) ?? free;
     if (!snap) this.adjust(position);
+    if (this.place(position)) return;
     this.transform.setWorldPosition(position[0], position[1], position[2]);
     this.transform.updateMatrices();
   }

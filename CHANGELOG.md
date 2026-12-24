@@ -6,6 +6,9 @@
 
 - Animation panel (bottom panel → Animation): clips with keys for any property of an entity and of what is under it. Record turns what you change with the gizmos or the inspector into keys; the dope sheet moves, copies and eases them, with an undo of its own. Clips are `.anim` files played by the entity's Animator. The clip shown never goes into the saved scene.
 - An Animator's clip list takes `.anim` files; ▶ opens them in the Animation panel.
+- **Posing characters** in the Animation panel, for models with bones: **Pose** draws the skeleton over the model and records what is done to it. Click a joint and turn it; with **Pull**, dragging a hand or a foot bends the limb. **Key the pose** puts a key on every bone, and a pose can be copied, pasted, pasted with left and right swapped, or put back as the model's file has it.
+- **Edit a copy of…**: makes an animation file from a clip of the model, with only the keys that matter. The model is not changed.
+- The timeline has a line with all the keys, to move, copy or delete a whole pose at once.
 
 ## 0.27.0 (2026-12-23)
 

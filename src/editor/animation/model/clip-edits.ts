@@ -1,7 +1,7 @@
 import { AnimationClipData, AnimationKey, AnimationTrack, KeyEase, SceneEntity, TrackBinding, TrackPlayer, TrackSampler, TrackValue } from 'omega-game-engine';
 
-/** What a track animates: a path of names, a component and a property. */
-export type TrackTarget = Pick<AnimationTrack, 'path' | 'component' | 'property'>;
+/** What a track animates: a path of names, a component and a property; a bone's rotation also says how it turns. */
+export type TrackTarget = Pick<AnimationTrack, 'path' | 'component' | 'property' | 'turn'>;
 
 /** One key of a clip: its track (TrackPlayer.keyOf) and its time. */
 export interface KeyRef {
@@ -47,8 +47,8 @@ export class ClipEdits {
     const kept = ClipEdits.keyAt(track, time);
     const next: AnimationKey = { time: ClipEdits.round(time), value, ease: ease ?? kept?.ease ?? before?.ease ?? ClipEdits.defaultEase(target, value) };
     const keys = ClipEdits.sorted([...(track?.keys.filter((k) => k !== kept) ?? []), next]);
-    const { path, component, property } = target;
-    const tracks = track ? clip.tracks.map((t) => (t === track ? { ...t, keys } : t)) : [...clip.tracks, { path: [...path], component, property, keys }];
+    const { path, component, property, turn } = target;
+    const tracks = track ? clip.tracks.map((t) => (t === track ? { ...t, keys } : t)) : [...clip.tracks, { path: [...path], component, property, ...(turn ? { turn } : {}), keys }];
     return ClipEdits.fit({ ...clip, tracks });
   }
 
@@ -99,7 +99,7 @@ export class ClipEdits {
     if (!refs.length) return [];
     const start = Math.min(...refs.map((r) => r.time));
     return clip.tracks
-      .map(({ path, component, property, keys }) => ({ target: { path, component, property }, keys }))
+      .map(({ keys, ...target }) => ({ target, keys }))
       .map((t) => ({ ...t, keys: t.keys.filter((k) => ClipEdits.has(refs, TrackPlayer.keyOf(t.target), k.time)).map((k) => ({ ...k, time: ClipEdits.round(k.time - start) })) }))
       .filter((t) => t.keys.length);
   }

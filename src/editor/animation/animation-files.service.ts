@@ -21,11 +21,11 @@ export class AnimationFilesService {
   private readonly state = inject(EditorStateService);
   private readonly sync = inject(ProjectSyncService);
 
-  /** Makes a file for a clip, with a free name. Returns its address and name. */
-  async create(name: string): Promise<{ uri: string; name: string }> {
+  /** Makes a file for a clip (an empty one, or with what `from` has), with a free name. Returns its address and name. */
+  async create(name: string, from?: AnimationClipData): Promise<{ uri: string; name: string }> {
     const folder = KIND.folder!;
     const fileName = AssetPaths.free(`${name.replace(/[\\/:*?"<>|]/g, '_')}.anim`, this.explorer.namesIn(folder));
-    const text = AnimationClipFile.write(AnimationClipFile.empty(AssetPaths.split(fileName).base));
+    const text = AnimationClipFile.write({ ...(from ?? AnimationClipFile.empty('')), name: AssetPaths.split(fileName).base });
     const file = new File([text], fileName, { type: 'application/json' });
     const created = await this.sync.own(() => firstValueFrom(this.api.uploadAsset(this.project(), file, `${folder}/`, KIND.type, 'rename')));
     await this.explorer.refresh();

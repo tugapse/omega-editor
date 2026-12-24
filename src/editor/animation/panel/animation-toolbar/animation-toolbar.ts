@@ -3,12 +3,14 @@ import { KeyEase, TrackSampler } from 'omega-game-engine';
 import { scoped } from '../../../../i18n/i18n';
 import { AnimationSession } from '../../animation-session.service';
 import { ClipEdits } from '../../model/clip-edits';
+import { ModelClipPicker } from '../model-clip-picker/model-clip-picker';
 
 const tr = scoped('editor.animation.panel.animation_toolbar');
 
 /** Which clip, playing it, recording, and the settings of the clip and of the selected keys. */
 @Component({
   selector: 'editor-animation-toolbar',
+  imports: [ModelClipPicker],
   templateUrl: './animation-toolbar.html',
   styleUrl: './animation-toolbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

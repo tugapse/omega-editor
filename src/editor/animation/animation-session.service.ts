@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, NgZone, signal } from '@angular/core';
-import { AnimationClipData, Animator, KeyEase, SceneEntity, TrackBinding, TrackSampler } from 'omega-game-engine';
+import { AnimationClip, AnimationClipData, Animator, ChannelTracks, KeyEase, SceneEntity, TRANSFORM_COMPONENT, TrackBinding, TrackSampler, TrackValue } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
 import { BehaviourCreatorService } from '@editor/scene/entities/behaviour-creator.service';
 import { SceneTreeMenuService } from '@editor/scene/tree/scene-tree-menu.service';
@@ -11,6 +11,7 @@ import { AnimatorClipList, ClipFile } from './animator-clip-list';
 import { AnimatableField } from './model/animatable-fields';
 import { ClipEdits, CopiedKeys, KeyRef, TrackTarget } from './model/clip-edits';
 import { ClipHistory } from './model/clip-history';
+import { PoseSkeleton } from './pose/pose-skeleton';
 import { AnimationPreviewService } from './preview/animation-preview.service';
 
 const tr = scoped('editor.animation.animation_session');
@@ -38,6 +39,12 @@ export class AnimationSession {
   /** The Animator's entity, or the selected one when no Animator moves it yet. */
   readonly root = signal<SceneEntity | null>(null);
   readonly clips = signal<ClipFile[]>([]);
+  /** The clips that came with the model: played as they are, or copied to be changed. */
+  readonly modelClips = signal<AnimationClip[]>([]);
+  /** The bones under the entity, when it is a character. */
+  readonly skeleton = signal<PoseSkeleton | null>(null);
+  /** Whether the bones are shown and what is done to them becomes keys. */
+  readonly posing = signal(false);
   /** The address of the open clip. */
   readonly uri = signal<string | null>(null);
   readonly clip = this.history.clip.asReadonly();
@@ -66,7 +73,8 @@ export class AnimationSession {
 
   constructor() {
     inject(SceneTreeService).onEntitySelected.subscribe((entity: SceneEntity | null) => {
-      if (entity && this.active) this.follow(entity);
+      // While a character is posed, a click beside it does not leave it.
+      if (entity && this.active && !this.posing()) this.follow(entity);
     });
     this.editor.onSceneLoaded.subscribe(() => this.sceneChanged());
     this.editor.onSceneUpdated.subscribe(() => this.refresh());
@@ -96,6 +104,7 @@ export class AnimationSession {
     this.close();
     this.root.set(root);
     this.refresh();
+    void root.getBehaviour(Animator)?.whenLoaded().then(() => this.root() === root && this.refresh());
     const first = this.clips()[0];
     if (first) void this.open(first.uri);
   }
@@ -129,13 +138,15 @@ export class AnimationSession {
     return true;
   }
 
-  /** Makes a clip for the entity, with an Animator when it has none, and opens it. */
-  async create(): Promise<void> {
+  /** Makes a clip for the entity, with an Animator when it has none, and opens it. From a model's clip, it is a copy to change. */
+  async create(from?: AnimationClip): Promise<void> {
     const root = this.root();
     if (!root || this.busy()) return;
     this.busy.set(true);
     try {
-      const file = await this.files.create(tr('label.new_clip', { name: root.name }));
+      const file = from
+        ? await this.files.create(tr('label.clip_copy', { name: from.name }), ChannelTracks.of(root, from))
+        : await this.files.create(tr('label.new_clip', { name: root.name }));
       if (!root.getBehaviour(Animator)) {
         const kind = this.behaviours.kinds().find((k) => k.name === 'Animator');
         if (kind) this.behaviours.add([root], kind);
@@ -225,10 +236,46 @@ export class AnimationSession {
     this.recordTimer = null;
     if (!on) this.record();
     this.recording.set(on);
-    if (!on) return;
+    if (!on) {
+      this.posing.set(false);
+      return;
+    }
     this.pause();
     this.show();
     this.zone.runOutsideAngular(() => (this.recordTimer = setInterval(() => this.record(), RECORD_EVERY)));
+  }
+
+  /** Shows the bones and records what is done to them. */
+  setPosing(on: boolean): void {
+    if (on && (!this.skeleton() || !this.clip())) return;
+    this.setRecording(on);
+    this.posing.set(on);
+    // From now on every bone is watched, not only what is selected.
+    if (on) this.show();
+  }
+
+  /**
+   * Changes the pose of the whole character in one step: every bone gets a key at the cursor.
+   * @param apply Moves the bones.
+   */
+  pose(apply: (skeleton: PoseSkeleton) => void): void {
+    const root = this.root(), skeleton = this.skeleton();
+    if (!root || !skeleton || !this.posing()) return;
+    this.pause();
+    this.record();
+    const clip = this.clip()!, at = ClipEdits.snap(clip, this.time());
+    apply(skeleton);
+    let next = this.withChanges(clip);
+    for (const bone of skeleton.bones) {
+      const path = TrackBinding.pathTo(root, bone);
+      if (!path) continue;
+      for (const property of skeleton.parentOf(bone) ? ['rotation'] : ['position', 'rotation']) {
+        const target = this.targetOf(root, { path, component: TRANSFORM_COMPONENT, property }), track = ClipEdits.track(next, ClipEdits.keyOf(target));
+        const value: TrackValue | undefined = (track && TrackSampler.sample(track, at)) ?? TrackBinding.resolve(root, target)?.read();
+        if (value !== undefined) next = ClipEdits.setKey(next, target, at, value);
+      }
+    }
+    this.change(next);
   }
 
   /** Starts animating a property of an entity: a key at the cursor with the value it has. */
@@ -244,7 +291,7 @@ export class AnimationSession {
     const track = ClipEdits.track(clip, ClipEdits.keyOf(target)), at = ClipEdits.snap(clip, time);
     const value = (track && TrackSampler.sample(track, at)) ?? TrackBinding.resolve(root, target)?.read();
     if (value === undefined) return;
-    this.change(ClipEdits.setKey(clip, target, at, value));
+    this.change(ClipEdits.setKey(clip, this.targetOf(root, target), at, value));
     this.selection.set([{ track: ClipEdits.keyOf(target), time: at }]);
   }
 
@@ -378,22 +425,34 @@ export class AnimationSession {
 
   /** Makes keys of what was changed by hand since the last time. */
   private record(): void {
-    let clip = this.clip();
+    const clip = this.clip();
     if (!this.recording() || this.playing() || !clip) return;
-    const changes = this.preview.changes(this.watched());
-    if (!changes.length) return;
+    const recorded = this.withChanges(clip);
+    if (recorded !== clip) this.zone.run(() => this.change(recorded, 'record'));
+  }
+
+  /** The clip with keys for what was changed by hand; the same one when nothing was. */
+  private withChanges(clip: AnimationClipData): AnimationClipData {
+    const root = this.root()!, changes = this.preview.changes(this.watched());
     const at = ClipEdits.snap(clip, this.time());
-    for (const { target, key, before, value } of changes) {
+    for (const { target: changed, key, before, value } of changes) {
+      const target = this.targetOf(root, changed);
       // The first key of a property away from the start: it leaves from the value it had.
       if (!ClipEdits.track(clip, key) && at > 0) clip = ClipEdits.setKey(clip, target, 0, before);
       clip = ClipEdits.setKey(clip, target, at, value);
     }
-    const recorded = clip;
-    this.zone.run(() => this.change(recorded, 'record'));
+    return clip;
+  }
+
+  /** What a new track animates: a bone's rotation takes the shortest turn. */
+  private targetOf(root: SceneEntity, target: TrackTarget): TrackTarget {
+    const bone = target.component === TRANSFORM_COMPONENT && target.property === 'rotation' && this.skeleton()?.has(ClipEdits.entityOf(root, target));
+    return bone ? { ...target, turn: 'shortest' } : target;
   }
 
   private watched(): SceneEntity[] {
-    return this.selectionMenu.selectedEntities();
+    const selected = this.selectionMenu.selectedEntities();
+    return this.posing() ? [...new Set([...selected, ...this.skeleton()!.bones])] : selected;
   }
 
   private refresh(): void {
@@ -408,6 +467,9 @@ export class AnimationSession {
     }
     const clips = AnimatorClipList.files(root.getBehaviour(Animator) ?? null);
     this.clips.set(clips);
+    this.modelClips.set(AnimatorClipList.ofModels(root.getBehaviour(Animator) ?? null));
+    this.skeleton.set(PoseSkeleton.of(root));
+    if (this.posing() && !this.skeleton()) this.setPosing(false);
     if (this.uri() && !clips.some((c) => c.uri === this.uri())) this.closeClip();
   }
 
@@ -426,6 +488,8 @@ export class AnimationSession {
 
   private close(): void {
     this.closeClip();
+    this.modelClips.set([]);
+    this.skeleton.set(null);
     this.root.set(null);
   }
 

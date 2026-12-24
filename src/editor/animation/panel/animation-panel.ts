@@ -3,13 +3,14 @@ import { scoped } from '../../../i18n/i18n';
 import { AnimationSession } from '../animation-session.service';
 import { AnimationTimeline } from './animation-timeline/animation-timeline';
 import { AnimationToolbar } from './animation-toolbar/animation-toolbar';
+import { PoseBar } from './pose-bar/pose-bar';
 
 const tr = scoped('editor.animation.panel.animation_panel');
 
 /** The bottom panel's Animation tab: makes and edits the clips of the selected entity. */
 @Component({
   selector: 'editor-animation-panel',
-  imports: [AnimationToolbar, AnimationTimeline],
+  imports: [AnimationToolbar, AnimationTimeline, PoseBar],
   templateUrl: './animation-panel.html',
   styleUrl: './animation-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

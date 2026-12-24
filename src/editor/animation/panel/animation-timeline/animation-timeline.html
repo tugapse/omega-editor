@@ -11,6 +11,16 @@
         }
       </div>
     </div>
+    @if (times().length) {
+      <div class="row all">
+        <div class="name"><span class="label">{{ tr('label.all_keys') }}</span></div>
+        <div class="lane">
+          @for (time of times(); track time) {
+            <span class="key" [class.selected]="allSelected(time)" [style.left.px]="x(time)" [title]="tr('title.all_keys')" (pointerdown)="pressTime($event, time)"></span>
+          }
+        </div>
+      </div>
+    }
     @for (row of rows(); track row.key) {
       <div class="row" [class.missing]="row.missing" [class.first]="row.entity">
         <div class="name" [title]="row.missing ? tr('info.missing') : row.track.path.join(' / ')">

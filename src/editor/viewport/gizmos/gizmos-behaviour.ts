@@ -106,6 +106,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   private readonly HANDLE_ID_TRANSLATE_YZ = 12;
 
   public mouseClaimed = false;
+  /** A handle was pressed and let go without a drag: the click may be for what is behind it. */
+  public clicked?: (at: ScreenPoint) => void;
+  /** Moves what is dragged its own way, instead of just putting it there; false when it is not its to move. */
+  public place?: (transform: Transform, position: vec3) => boolean;
 
   override shader: Shader;
   public hoveredBoundingBoxColor: Color = Colors.grey;
@@ -780,6 +784,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       if (this.drag && this.activeHandle?.startsWith(GizmoMode.Translate))
         this.stitchDroppedTerrain();
       if (this.drag) this.editorService.sceneEdited.emit();
+      else if (this.activeHandle) this.clicked?.(this.pressedAt);
       this.activeHandle = null;
       this.drag = null;
     }
@@ -848,6 +853,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     vec3.copy(this.dragStartEntityPosition, transform.worldPosition);
     return new TranslateDrag(transform, pressedAt, view, transformSpace, axes, (position) =>
       this.snapTerrain(position),
+      (position) => this.place?.(transform, position) ?? false,
     );
   }
 

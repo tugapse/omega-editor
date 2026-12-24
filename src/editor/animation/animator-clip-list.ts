@@ -1,4 +1,4 @@
-import { Animator, SceneEntity } from 'omega-game-engine';
+import { AnimationClip, Animator, SceneEntity } from 'omega-game-engine';
 import { ClipNames } from '@editor/inspectors/animator-clips/clip-names';
 
 /** A clip file of an Animator. */
@@ -17,6 +17,11 @@ export class AnimatorClipList {
   static files(animator: Animator | null): ClipFile[] {
     if (!animator) return [];
     return animator.clipUris.flatMap((uri, i) => (AnimatorClipList.isFile(uri) ? [{ uri, name: animator.clipNames[i] || uri }] : []));
+  }
+
+  /** The clips that came with models, once loaded. */
+  static ofModels(animator: Animator | null): AnimationClip[] {
+    return animator?.clipList.filter((c) => c.channels.length) ?? [];
   }
 
   /** Adds a file under its name, or another when it is taken. */

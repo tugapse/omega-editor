@@ -1,5 +1,8 @@
 <editor-animation-toolbar></editor-animation-toolbar>
 @if (session.clip()) {
+  @if (session.skeleton()) {
+    <editor-pose-bar></editor-pose-bar>
+  }
   <editor-animation-timeline></editor-animation-timeline>
 } @else {
   <div class="empty">
