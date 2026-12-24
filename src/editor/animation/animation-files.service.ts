@@ -6,6 +6,7 @@ import { AssetKinds } from '@editor/assets/explorer/asset-kinds';
 import { AssetPaths } from '@editor/assets/explorer/asset-paths';
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
 import { EditorService } from '@editor/core/editor.service';
+import { ProjectSyncService } from '@editor/core/project-sync.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { ASSET_URI_PREFIX } from '@editor/assets/texture-refs';
 
@@ -18,6 +19,7 @@ export class AnimationFilesService {
   private readonly explorer = inject(AssetsExplorerService);
   private readonly editor = inject(EditorService);
   private readonly state = inject(EditorStateService);
+  private readonly sync = inject(ProjectSyncService);
 
   /** Makes a file for a clip, with a free name. Returns its address and name. */
   async create(name: string): Promise<{ uri: string; name: string }> {
@@ -25,7 +27,7 @@ export class AnimationFilesService {
     const fileName = AssetPaths.free(`${name.replace(/[\\/:*?"<>|]/g, '_')}.anim`, this.explorer.namesIn(folder));
     const text = AnimationClipFile.write(AnimationClipFile.empty(AssetPaths.split(fileName).base));
     const file = new File([text], fileName, { type: 'application/json' });
-    const created = await firstValueFrom(this.api.uploadAsset(this.project(), file, `${folder}/`, KIND.type, 'rename'));
+    const created = await this.sync.own(() => firstValueFrom(this.api.uploadAsset(this.project(), file, `${folder}/`, KIND.type, 'rename')));
     await this.explorer.refresh();
     return { uri: `${ASSET_URI_PREFIX}${created.id}`, name: AssetPaths.split(created.virtualPath.split('/').pop()!).base };
   }
@@ -36,7 +38,8 @@ export class AnimationFilesService {
 
   /** Writes a clip; Animators that load it from now on get the new one. */
   async write(uri: string, clip: AnimationClipData, project = this.project()): Promise<void> {
-    await firstValueFrom(this.api.updateRawAssetContent(project, AnimationFilesService.id(uri), { text: AnimationClipFile.write(clip) }));
+    const text = AnimationClipFile.write(clip);
+    await this.sync.own(() => firstValueFrom(this.api.updateRawAssetContent(project, AnimationFilesService.id(uri), { text })));
     Resources.for(this.editor.gl).animations.remove(uri);
   }
 

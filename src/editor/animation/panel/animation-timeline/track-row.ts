@@ -1,4 +1,13 @@
+import { scoped } from '../../../../i18n/i18n';
 import { AnimationTrack, SceneEntity, TRANSFORM_COMPONENT, TrackBinding, TrackPlayer, TrackValue } from 'omega-game-engine';
+
+const tr = scoped('editor.animation.panel.animation_timeline.track_row');
+/** The names of an entity's place; other properties go by their own. */
+const PLACE: Record<string, () => string> = {
+  position: () => tr('label.position'),
+  rotation: () => tr('label.rotation'),
+  scale: () => tr('label.scale'),
+};
 
 /** A track as the timeline lists it. */
 export interface TrackRow {
@@ -33,8 +42,9 @@ export class TrackRows {
 
   /** A property's name, after its component's unless it is the entity's place. */
   static label(component: string, property: string): string {
+    if (component === TRANSFORM_COMPONENT) return PLACE[property]?.() ?? property;
     const name = property.replace(/^shader\.material\./, '').split('.').map(TrackRows.words).join(' ');
-    return component === TRANSFORM_COMPONENT ? name : `${component.replace(/Behaviour$/, '')} › ${name}`;
+    return `${component.replace(/Behaviour$/, '')} › ${name}`;
   }
 
   /** A value in few characters. */

@@ -36,7 +36,7 @@ export class TimelineGeometry {
 
   /** The ruler's marks up to a time: on frames when they are far enough apart, on round times otherwise. */
   static marks(until: number, fps: number, zoom: number): RulerMark[] {
-    const step = TimelineGeometry.step(fps, zoom), parts = step * fps >= 5 ? 5 : 1;
+    const step = TimelineGeometry.step(fps, zoom), parts = step * fps >= 4.99 ? 5 : 1;
     const marks: RulerMark[] = [];
     for (let i = 0; (i * step) / parts <= until + 1e-6; i++) {
       const time = (i * step) / parts;
@@ -50,7 +50,7 @@ export class TimelineGeometry {
   }
 
   private static step(fps: number, zoom: number): number {
-    const frames = [1, 2, 5, 10].map((n) => n / fps), seconds = [0.5, 1, 2, 5, 10, 30, 60, 300];
-    return [...frames, ...seconds.filter((s) => s > 10 / fps)].find((s) => s * zoom >= LABEL_ROOM) ?? 600;
+    const frames = [1, 2, 5].map((n) => n / fps), seconds = [0.1, 0.2, 0.5, 1, 2, 5, 10, 30, 60, 300];
+    return [...frames, ...seconds.filter((s) => s > 5 / fps)].find((s) => s * zoom >= LABEL_ROOM) ?? 600;
   }
 }
