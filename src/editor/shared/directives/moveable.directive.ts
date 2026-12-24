@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, Renderer2, Input, OnInit, OnDestroy, signal } from '@angular/core';
+import { Directive, ElementRef, HostListener, output, Renderer2, Input, OnInit, OnDestroy, signal } from '@angular/core';
 import { RandomId } from 'src/app/random-id';
 
 /**
@@ -53,6 +53,10 @@ export class MovableDirective implements OnInit, OnDestroy {
   /** Starting position in px from the viewport's top-left; overrides the CSS transform. */
   @Input() initialX?: number;
   @Input() initialY?: number;
+  /** The mouse while the element is dragged, and where it was let go (viewport pixels). */
+  readonly dragMoved = output<{ x: number; y: number }>();
+  readonly dragEnded = output<{ x: number; y: number }>();
+  private moved = false;
 
   private isDragging = signal(false);
   private startDragX = signal(0);
@@ -227,6 +231,10 @@ export class MovableDirective implements OnInit, OnDestroy {
 
     this.lastMouseX.set(event.clientX);
     this.lastMouseY.set(event.clientY);
+    if (this.isDragging()) {
+      this.moved = true;
+      this.dragMoved.emit({ x: event.clientX, y: event.clientY });
+    }
 
     if (this.animationFrameId) {
       return;
@@ -274,8 +282,8 @@ export class MovableDirective implements OnInit, OnDestroy {
    * Handles the `mouseup` event on the document.
    * Stops any active dragging or resizing operation and resets the cursor.
    */
-  @HostListener('document:mouseup')
-  onMouseUp(): void {
+  @HostListener('document:mouseup', ['$event'])
+  onMouseUp(event: MouseEvent): void {
     if (this.isDragging() || this.isResizing()) {
       this.isDragging.set(false);
       this.isResizing.set(false);
@@ -287,6 +295,8 @@ export class MovableDirective implements OnInit, OnDestroy {
         cancelAnimationFrame(this.animationFrameId);
         this.animationFrameId = null;
       }
+      if (this.moved) this.dragEnded.emit({ x: event.clientX, y: event.clientY });
+      this.moved = false;
     }
   }
 

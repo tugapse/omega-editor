@@ -1,8 +1,9 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, RouteReuseStrategy } from '@angular/router';
 import { provideHttpClient, withInterceptorsFromDi, HTTP_INTERCEPTORS, withXhr } from '@angular/common/http';
 
 import { routes } from './app.routes';
+import { EditorReuseStrategy } from './routing/editor-reuse.strategy';
 import { AuthInterceptor } from './api/auth.interceptor';
 import { RequestLimitInterceptor } from './api/request-limit.interceptor';
 import { environment } from '../environment';
@@ -27,6 +28,7 @@ export const appConfig: ApplicationConfig = {
      * @type {import('@angular/router').Router}
      */
     provideRouter(routes),
+    { provide: RouteReuseStrategy, useExisting: EditorReuseStrategy },
     // Required to enable class-based interceptors in Standalone apps
     /**
      * @description Configures the HTTP client, enabling XHR support and interceptor integration via Dependency Injection.

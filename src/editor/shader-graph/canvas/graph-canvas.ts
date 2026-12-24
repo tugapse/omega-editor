@@ -237,7 +237,7 @@ export class GraphCanvas {
 
   /** Opens the menu at a screen point, on what is under it. */
   private openMenu(clientX: number, clientY: number): void {
-    const under = document.elementFromPoint(clientX, clientY) as HTMLElement | null;
+    const under = this.host.nativeElement.ownerDocument.elementFromPoint(clientX, clientY) as HTMLElement | null;
     const nodeId = under?.closest<HTMLElement>('[data-node-id]')?.dataset['nodeId'] ?? null;
     const groupId = under?.closest<HTMLElement>('[data-group]')?.dataset['group'] ?? null;
     // A right click on a node not selected works on that node.
@@ -402,7 +402,7 @@ export class GraphCanvas {
 
   /** The port dot under a screen point. */
   private portAt(clientX: number, clientY: number): { node: string; port: string; side: string } | null {
-    const el = (document.elementFromPoint(clientX, clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-port]');
+    const el = (this.host.nativeElement.ownerDocument.elementFromPoint(clientX, clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-port]');
     if (!el) return null;
     return { node: el.dataset['node']!, port: el.dataset['port']!, side: el.dataset['side']! };
   }

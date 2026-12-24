@@ -1,14 +1,21 @@
-<div class="workspace-root">
+<div class="workspace-root" [class.windowed]="windowed" [style.--tree-width.px]="layout.sizes().codeTree">
   <div class="leftSidebar">
+    @if (!windowed) {
     <div class="sidebar-header">
       <button
         class="go-back-btn"
-        [title]="embedded ? tr('button.back_to_scene_title') : tr('button.go_back_2')"
+        [title]="returnScene ? tr('button.back_to_scene_title') : tr('button.go_back_2')"
         (click)="triggerGoBack()"
       >
-        {{ embedded ? tr('button.back_to_scene') : tr('button.go_back') }}
+        {{ returnScene ? tr('button.back_to_scene') : tr('button.go_back') }}
       </button>
+      @if (returnScene) {
+        <button class="toolbar-btn" [title]="tr('title.open_in_window')" (click)="moveToWindow()">
+          <app-icon iconName="fa-arrow-up-right-from-square"></app-icon>
+        </button>
+      }
     </div>
+    }
 
     <div class="tree-toolbar">
       <button
@@ -47,6 +54,8 @@
       }
     </button>
   </div>
+
+  <editor-pane-resizer class="tree-resizer" pane="codeTree" />
 
   <ng-template #nodeTemplate let-node>
     @if (node) {

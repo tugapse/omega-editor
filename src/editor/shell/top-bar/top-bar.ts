@@ -10,6 +10,7 @@ import { EditorService } from "@editor/core/editor.service";
 import { Scene } from "omega-game-engine";
 import { Icon } from "src/app/components/icon/icon";
 
+import { CodeNavigation } from "@editor/core/code-navigation.service";
 import { EditorExitService } from "@editor/core/editor-exit.service";
 import { EditorStateService } from "@editor/core/editor-state.service";
 import { ThemeSelector } from "../theme-selector/theme-selector";
@@ -35,6 +36,7 @@ const tr = scoped("editor.top_bar");
 export class TopBar {
   protected readonly tr = tr;
   protected readonly exit = inject(EditorExitService);
+  private readonly codeNavigation = inject(CodeNavigation);
 
   /**
    * @input scene The current scene being edited.
@@ -89,9 +91,9 @@ export class TopBar {
 
   /**
    * @method onCodeEditor
-   * @description Changes the central view of the editor to display the code editor panel.
+   * @description Goes to the project's code editor, on its own page.
    */
   onCodeEditor() {
-    this.editorState.setCentralView("code");
+    this.codeNavigation.open();
   }
 }

@@ -1,0 +1,27 @@
+<div class="tabs" role="tablist">
+  @if (panel(); as own) {
+    <button type="button" class="tab" role="tab" [class.active]="shown === null" [attr.aria-selected]="shown === null" (click)="dock.select(zone(), null)">
+      <app-icon [iconName]="own.icon"></app-icon>
+      <span>{{ own.title }}</span>
+    </button>
+  }
+  @for (win of dock.windowsIn(zone()); track win.id) {
+    <div class="tab" [class.active]="shown === win.id" (mousedown)="press($event, win)" (auxclick)="auxClick($event, win)">
+      <button type="button" class="name" role="tab" [title]="win.footer || win.title" [attr.aria-selected]="shown === win.id" (click)="dock.select(zone(), win.id)">
+        <app-icon [iconName]="win.iconName"></app-icon>
+        <span>{{ win.title }}</span>
+      </button>
+      <button type="button" class="close" [title]="tr('title.close')" (mousedown)="$event.stopPropagation()" (click)="contents.close(win.id)">
+        <app-icon iconName="fa-xmark"></app-icon>
+      </button>
+    </div>
+  }
+</div>
+@if (shown; as id) {
+  <button type="button" class="tool" [title]="tr('title.pop_out')" (click)="popOut.open(id)">
+    <app-icon iconName="fa-arrow-up-right-from-square"></app-icon>
+  </button>
+  <button type="button" class="tool" [title]="tr('title.float')" (click)="windows.float(id)">
+    <app-icon iconName="fa-window-restore"></app-icon>
+  </button>
+}

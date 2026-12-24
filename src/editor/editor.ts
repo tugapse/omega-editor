@@ -50,7 +50,6 @@ import { WindowService } from "@editor/shell/window/window.service";
 import { EditorMainMenu } from "@editor/shell/editor-main-menu/editor-main-menu";
 import { NewTerrainDialog } from "@editor/terrain/creation/new-terrain-dialog/new-terrain-dialog";
 import { HeightmapTerrainDialog } from "@editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog";
-import { CodeWorkspaceComponent } from "../code-editor/editor/code-editor.component";
 import { PropCreatorComponent } from "@editor/props/creator/prop-creator.component";
 import {
   QualityProfiles,
@@ -139,7 +138,6 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     EngineStatsComponent,
     WorkspaceComponent,
     EditorMainMenu,
-    CodeWorkspaceComponent,
     PropCreatorComponent,
     Canvas,
     EditorFooterPanelComponent,
@@ -212,6 +210,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private readonly stopSilencing = GameSound.silenceWhenHidden();
   /** From Play to Stop, paused or not: the scene in the viewport is the game's, not the file's. */
   public playing = false;
+  /** The code editor was open in the scene's place. */
+  private wasParked = false;
   /** Scripts were compiled while the game played: they are loaded on Stop. */
   private reloadScriptsOnStop = false;
   /** The last reload of the scripts asked for; the next one waits for it. */
@@ -302,23 +302,20 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   ) {
     this.subscribeEvents();
     (window as any)["omegaEditor"] = this;
-    // The code view replaces the viewport: what was drawn over it goes too.
-    // Back from it, the scripts may have changed: reload them and the scene.
-    // So do scripts compiled elsewhere (the Asset Explorer).
-    let previousView = this.editorState.centralView();
+    // What was drawn over the viewport goes with it. Scripts compiled anywhere
+    // (a script window, the code editor) are loaded again, with the scene.
     let loadedBuild = this.editorState.scriptBuilds();
     effect(() => {
       const view = this.editorState.centralView();
       const build = this.editorState.scriptBuilds();
       if (view !== "canvas") TerrainOverlay.releaseAll();
-      else {
-        const fromCode = previousView === "code";
-        const rebuilt = build !== loadedBuild;
-        loadedBuild = build;
-        if (fromCode || rebuilt)
-          untracked(() => this.requestScriptsReload(fromCode));
-      }
-      previousView = view;
+      // Out of sight (the code editor is open), the scene waits: one reload when it is back.
+      if (view === "code") return;
+      const fromCode = this.wasParked;
+      this.wasParked = false;
+      if (build === loadedBuild) return;
+      loadedBuild = build;
+      untracked(() => this.requestScriptsReload(fromCode));
     });
     // The 2D view faces the XY plane: the grid lies there instead of on the ground.
     effect(() => {
@@ -408,7 +405,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
           });
           this.projectSync.start(projectId, {
             onExternalChange: () => void this.explorer.refresh(),
-            onScriptsRecompiled: () => this.requestScriptsReload(false),
+            onScriptsRecompiled: () => this.editorState.scriptBuilds.update((n) => n + 1),
           });
 
           SceneManager.loadScene(this.gl, sceneData)
@@ -903,6 +900,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.rememberView();
     this.endPlay();
     this.stopSilencing();
+    // What the windows show belongs to this project's scene.
+    this.windowService.closeAll();
     this.destroy$.next();
     this.destroy$.complete();
     this.editorService.gameEngine?.destroy();
@@ -917,6 +916,12 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.cameraPreview?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
     if (this.gl) Resources.releaseContext(this.gl);
+  }
+
+  /** Leaves the screen to the code editor, still alive (see EditorReuseStrategy). */
+  onParked(): void {
+    this.wasParked = true;
+    TerrainOverlay.releaseAll();
   }
 
   /**
@@ -1480,6 +1485,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       return;
     // The Prop Creator saves its prop itself, and so do windows marked data-saves-itself (the shader graph).
     if (this.editorState.centralView() === "prop") return;
+    // The code editor has its own Save, and the scene is not on screen.
+    if (this.editorState.centralView() === "code") return;
     if ((event.target as Element | null)?.closest?.("[data-saves-itself]")) return;
     event.preventDefault();
     if ((event.target as HTMLElement | null)?.tagName === "CANVAS")

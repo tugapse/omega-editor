@@ -1,37 +1,36 @@
-<div class="workspace-layout">
-  @if (showLeft) {
-    <aside class="panel" [style.width.px]="leftWidth">
+<div class="workspace-layout" #area>
+  @if (has('left', showLeft())) {
+    <editor-dock-pane class="panel side" zone="left" [panel]="showLeft() ? panels.left : null" [style.width.px]="layout.sizes().left">
       <ng-content select="[leftSidebar]"></ng-content>
-    </aside>
-    <div
-      class="resizer vertical"
-      (mousedown)="startResize('left', $event)"
-    ></div>
+    </editor-dock-pane>
+    <editor-pane-resizer pane="left" (resizing)="onResizing($event)" />
   }
 
   <section class="center-stack">
-    <div class="main-panel">
-      <ng-content select="[main]"></ng-content>
+    <div class="center-row">
+      <editor-dock-pane #main class="main-panel" zone="center" [panel]="panels.center" [sceneOnly]="sceneOnly()">
+        <ng-content select="[main]"></ng-content>
+      </editor-dock-pane>
+
+      @if (has('split', false)) {
+        <editor-pane-resizer pane="split" [after]="true" (resizing)="onResizing($event)" />
+        <editor-dock-pane class="panel split" zone="split" [style.width.px]="layout.sizes().split"></editor-dock-pane>
+      }
     </div>
 
-    @if (showFooter) {
-      <div
-        class="resizer horizontal"
-        (mousedown)="startResize('footer', $event)"
-      ></div>
-      <footer class="panel" [style.height.px]="footerHeight">
+    @if (has('bottom', showFooter())) {
+      <editor-pane-resizer pane="bottom" [after]="true" (resizing)="onResizing($event)" />
+      <editor-dock-pane class="panel bottom" zone="bottom" [panel]="showFooter() ? panels.bottom : null" [style.height.px]="layout.sizes().bottom">
         <ng-content select="[footer]"></ng-content>
-      </footer>
+      </editor-dock-pane>
     }
   </section>
 
-  @if (showRight) {
-    <div
-      class="resizer vertical"
-      (mousedown)="startResize('right', $event)"
-    ></div>
-    <aside class="panel" [style.width.px]="rightWidth">
+  @if (has('right', showRight())) {
+    <editor-pane-resizer pane="right" [after]="true" (resizing)="onResizing($event)" />
+    <editor-dock-pane class="panel side" zone="right" [panel]="showRight() ? panels.right : null" [style.width.px]="layout.sizes().right">
       <ng-content select="[rightSidebar]"></ng-content>
-    </aside>
+    </editor-dock-pane>
   }
 </div>
+<editor-dock-overlay />

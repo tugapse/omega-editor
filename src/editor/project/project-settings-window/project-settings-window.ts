@@ -21,7 +21,7 @@ export class ProjectSettingsWindow {
   protected readonly defaultLayer = SortingLayers.DEFAULT;
 
   static open(windows: WindowService): void {
-    windows.openOnce({ component: ProjectSettingsWindow, title: tr('title.window'), iconName: 'fa-sliders', footer: '' });
+    windows.openOnce({ component: ProjectSettingsWindow, kind: 'project-settings', title: tr('title.window'), iconName: 'fa-sliders', footer: '' });
   }
 
   protected setDimension(dimension: ProjectDimension): void {

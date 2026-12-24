@@ -20,6 +20,7 @@ import { fromEvent, Subject } from "rxjs";
 import { debounceTime, filter, takeUntil } from "rxjs/operators";
 import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/viewport/engine-stats/frame-stats.service";
+import { PopOutService } from "@editor/shell/pop-out/pop-out.service";
 import { SceneStats, SceneStatistics } from "@editor/scene/scene-statistics";
 import { GAME_ASPECTS, GameView } from "@editor/viewport/camera/game-view";
 import { UiStage } from "@editor/ui/stage/ui-stage";
@@ -131,6 +132,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
     private frameStats: FrameStatsService,
     private cdr: ChangeDetectorRef,
     private uiStage: UiStageService,
+    private popOuts: PopOutService,
   ) {
     // Play switches to the Game view from elsewhere: the screen shape follows any switch.
     effect(() => {
@@ -207,8 +209,11 @@ export class Canvas implements OnDestroy, AfterViewInit {
    */
   public shouldRender(): boolean {
     return (
+      // Left for the code editor, the viewport waits off the page.
+      this.canvasElement.isConnected &&
       !!this.editorService.gameEngine?.isTabActive &&
-      !!this.editorService.gameEngine?.isWindowFocused
+      // A window of the editor outside the page has the focus while its changes show here.
+      (!!this.editorService.gameEngine?.isWindowFocused || this.popOuts.any)
     );
   }
 
@@ -468,7 +473,8 @@ export class Canvas implements OnDestroy, AfterViewInit {
    * @param {boolean} [force=false] - If true, forces a resize even if dimensions match.
    */
   private resizeCanvas(force = false): void {
-    if (!this.glCanvas?.nativeElement) return;
+    // Off the page it has no size, and the scene would lose its proportions.
+    if (!this.glCanvas?.nativeElement.isConnected) return;
 
     const displayWidth = this.glCanvas.nativeElement.clientWidth;
     const displayHeight = this.glCanvas.nativeElement.clientHeight;
@@ -520,7 +526,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
    */
   private fitStage(): void {
     const stage = this.stage?.nativeElement;
-    if (!stage) return;
+    if (!stage?.isConnected) return;
     const ratio = this.viewMode() === "game" ? GAME_ASPECTS.find((a) => a.id === this.editorService.gameAspect())?.ratio ?? 0 : 0;
     const next = ratio > 0 ? GameView.fitAspect(stage.clientWidth, stage.clientHeight, ratio) : null;
     const same = next?.width === this.canvasSize?.width && next?.height === this.canvasSize?.height;

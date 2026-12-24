@@ -6,7 +6,6 @@ import {
   OnDestroy,
   inject,
   effect,
-  untracked,
   HostListener,
   signal,
   ChangeDetectorRef,
@@ -24,8 +23,13 @@ import { EditorStateService } from "@editor/core/editor-state.service";
 import { Subscription } from "rxjs";
 import { LoadingService } from "src/app/services/loading.service";
 import { ActivatedRoute, Router } from "@angular/router";
+import { EditorReuseStrategy } from "src/app/routing/editor-reuse.strategy";
+import { WindowService } from "@editor/shell/window/window.service";
+import { PopOutService } from "@editor/shell/pop-out/pop-out.service";
+import { WorkspaceLayoutService } from "@editor/shell/docking/workspace-layout.service";
+import { PaneResizer } from "@editor/shell/workspace/pane-resizer";
+import { CODE_WINDOW_KIND } from "../code-window.guard";
 import { MonacoService } from "../monaco.service";
-import { WorkspaceComponent } from "@editor/shell/workspace/workspace";
 import { scoped } from '../../i18n/i18n';
 import { ScriptTemplates } from "../script-templates";
 
@@ -61,7 +65,7 @@ export interface ToastMessage {
 @Component({
   selector: "app-omega-code-workspace",
   standalone: true,
-  imports: [CommonModule, Icon],
+  imports: [CommonModule, Icon, PaneResizer],
   templateUrl: "./code-editor.component.html",
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ["./code-editor.component.scss"],
@@ -71,11 +75,10 @@ export class CodeWorkspaceComponent
 {
   protected readonly tr = tr;
 
-  /**
-   * @input embedded
-   * @description If true, this component is embedded within another scene editor, affecting navigation behavior.
-   */
-  @Input() embedded = false;
+  /** In a window of the editor instead of on its own page. */
+  @Input() windowed = false;
+  /** The scene the code editor was opened from; null when opened from the project's page. */
+  protected returnScene: string | null = null;
 
   @ViewChild("monacoContainer") monacoContainer!: ElementRef;
 
@@ -87,6 +90,10 @@ export class CodeWorkspaceComponent
   private loadingService = inject(LoadingService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private windows = inject(WindowService);
+  private popOut = inject(PopOutService);
+  protected layout = inject(WorkspaceLayoutService);
+  private parkedEditor = inject(EditorReuseStrategy);
 
   private subscriptions = new Subscription();
   public projectId!: string;
@@ -146,15 +153,6 @@ export class CodeWorkspaceComponent
   }
 
   constructor() {
-    // Asked to open a script while the workspace is already loaded.
-    effect(() => {
-      if (this.editorState.requestedScript() && this.scripts.length && this.monacoService.isEditorReady()) {
-        untracked(() => {
-          this.openRequestedScript();
-          this.cdr.detectChanges();
-        });
-      }
-    });
     effect(() => {
       const project = this.editorState.activeProject();
       if (project?.id) {
@@ -180,11 +178,15 @@ export class CodeWorkspaceComponent
    * @description Initializes the component, checks route parameters for project ID, and sets up the initial state.
    */
   ngOnInit(): void {
-    this.loadingService.show();
+    // In a window, the scene stays usable meanwhile.
+    if (!this.windowed) this.loadingService.show();
 
     // Opened directly at /code/:project (e.g. from the project page): the
     // active project is otherwise only set by the scene editor.
     const routeProjectId = this.route.snapshot.paramMap.get("project");
+    if (this.windowed) return;
+    this.returnScene = this.route.snapshot.queryParamMap.get("scene") ?? (routeProjectId ? this.parkedEditor.sceneOf(routeProjectId) : null);
+    this.editorState.setCentralView("code");
     const active = this.editorState.activeProject();
     if (routeProjectId && active?.id !== routeProjectId) {
       this.editorState.setActiveProject({
@@ -286,7 +288,7 @@ export class CodeWorkspaceComponent
       }
       this.refreshTree();
 
-      if (!this.openRequestedScript() && this.tabs.length === 0) {
+      if (this.tabs.length === 0) {
         const first = this.scripts.find((f) => f.path === ENTRY_SCRIPT) ?? this.scripts[0];
         if (first) this.openScript(first);
       }
@@ -297,20 +299,6 @@ export class CodeWorkspaceComponent
       this.loadingService.hide();
       this.cdr.detectChanges();
     }
-  }
-
-  /**
-   * @method openRequestedScript
-   * @description Checks if the editor state has requested a specific script to be opened and opens it if available.
-   * @returns {boolean} True if a script was found and opened, false otherwise.
-   */
-  private openRequestedScript(): boolean {
-    const requested = this.editorState.requestedScript();
-    const script = requested ? this.scripts.find((f) => f.path === requested) : undefined;
-    if (!script) return false;
-    this.editorState.requestedScript.set(null);
-    this.openScript(script);
-    return true;
   }
 
   /**
@@ -478,20 +466,38 @@ export class CodeWorkspaceComponent
     return this.tabs.some((t) => t.isDirty);
   }
 
-  /**
-   * @method triggerGoBack
-   * @description Navigates back in the application history, prompting the user if there are unsaved changes.
-   */
+  /** Whether the page may be left; asks first when there are unsaved scripts. */
+  public canLeave(): boolean {
+    return !this.hasUnsavedChanges() || confirm(tr('question.unsaved_changes_go_back'));
+  }
+
+  /** A window asks before it closes. */
+  public canClose(): boolean {
+    return !this.hasUnsavedChanges() || confirm(tr('question.unsaved_changes_close'));
+  }
+
+  /** Opens the code editor in a browser window of its own, beside the scene. Call it from a click. */
+  static async openWindow(windows: WindowService, popOut: PopOutService): Promise<void> {
+    if (windows.focusKind(CODE_WINDOW_KIND)) return;
+    const id = windows.open({
+      component: CodeWorkspaceComponent, kind: CODE_WINDOW_KIND, title: tr('title.window'), iconName: 'fa-code', footer: '', inputs: { windowed: true },
+    });
+    await popOut.open(id);
+  }
+
+  /** Leaves this page for the scene, with the code in a window of its own. */
+  protected async moveToWindow(): Promise<void> {
+    if (await this.goBack()) await CodeWorkspaceComponent.openWindow(this.windows, this.popOut);
+  }
+
+  /** Goes back to the scene it was opened from, or to the project's page. */
   public triggerGoBack(): void {
-    if (this.hasUnsavedChanges()) {
-      const leave = confirm(
-        tr('question.unsaved_changes_go_back'),
-      );
-      if (!leave) return;
-    }
-    this.editorState.centralView.set("canvas");
-    if (this.embedded) return;
-    this.router.navigate(["/home", this.editorState.activeProject()?.id]);
+    void this.goBack();
+  }
+
+  private goBack(): Promise<boolean> {
+    const project = this.editorState.activeProject()?.id;
+    return this.router.navigate(this.returnScene ? ["/editor", project, this.returnScene] : ["/home", project]);
   }
 
   /**
@@ -505,8 +511,10 @@ export class CodeWorkspaceComponent
     event.stopPropagation();
 
     this.contextMenuVisible = true;
-    this.contextMenuX = event.clientX;
-    this.contextMenuY = event.clientY;
+    // From the workspace's corner: in a window it is not the page's.
+    const root = (event.currentTarget as HTMLElement).closest(".workspace-root")!.getBoundingClientRect();
+    this.contextMenuX = event.clientX - root.left;
+    this.contextMenuY = event.clientY - root.top;
     this.selectedContextMenuNode = node;
   }
 
@@ -690,6 +698,8 @@ export class CodeWorkspaceComponent
       }
 
       await this.codeService.publishBundle(projectId, result.code);
+      // The scene is out of sight: its editor loads the scripts once, when it is back on screen.
+      this.editorState.scriptBuilds.update((n) => n + 1);
       this.compileStatus = "success";
       this.showToast(tr('status.scripts_compiled_and_saved'), "success");
     } catch (err) {
@@ -717,6 +727,7 @@ export class CodeWorkspaceComponent
    * @description Cleans up all resources when the component is destroyed, including tabs, models, and subscriptions.
    */
   ngOnDestroy(): void {
+    if (!this.windowed) this.editorState.setCentralView("canvas");
     this.closeAllTabsWithoutCheck();
     this.disposeWorkspaceModels();
     this.subscriptions.unsubscribe();

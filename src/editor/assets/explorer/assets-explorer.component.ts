@@ -1182,7 +1182,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       this.settings.settings.workspace.footerTab = 'console';
       this.settings.saveSettings();
       this.editorState.footerTab.set('console');
-      this.windows.openOnce({ component: AssetsExplorerComponent, title: tr('title.asset_explorer'), iconName: 'fa-folder', footer: '' });
+      this.windows.openOnce({ component: AssetsExplorerComponent, kind: 'assets', title: tr('title.asset_explorer'), iconName: 'fa-folder', footer: '' });
     } else {
       AssetsExplorerComponent.showDocked(this.settings, this.windows, this.editor, this.editorState);
     }

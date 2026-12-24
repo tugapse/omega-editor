@@ -232,7 +232,7 @@ describe('Engine Quality window', () => {
    * managed by the WindowService, preventing multiple instances from being active simultaneously.
    */
   it('opens once', () => {
-    const windows = new WindowService();
+    const windows = TestBed.inject(WindowService);
     let count = 0;
     windows.windows$.subscribe((w) => (count = w.length));
     EngineQualityWindow.open(windows);

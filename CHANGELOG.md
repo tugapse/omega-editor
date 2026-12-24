@@ -9,6 +9,15 @@
 - **Posing characters** in the Animation panel, for models with bones: **Pose** draws the skeleton over the model and records what is done to it. Click a joint and turn it; with **Pull**, dragging a hand or a foot bends the limb. **Key the pose** puts a key on every bone, and a pose can be copied, pasted, pasted with left and right swapped, or put back as the model's file has it.
 - **Edit a copy of…**: makes an animation file from a clip of the model, with only the keys that matter. The model is not changed.
 - The timeline has a line with all the keys, to move, copy or delete a whole pose at once.
+- **Docking**: the editor's windows (scripts, shader graphs, the mixer, the Asset Explorer…) can be docked in the workspace: beside the scene, in its place, or as tabs with the scene tree, the inspector and the bottom panel. Drag a window onto a guide, or use its dock button; drag a tab out to float it again. Each kind of window opens where it was last docked, and the panels keep their sizes.
+- **Windows of their own**: a window can leave the page for a browser window, for another screen. In Chrome and Edge the first has no address bar; its title bar minimizes it to a strip, or maximizes it as an ordinary window. It goes on working with the scene, and closing it brings it back to the editor.
+- The whole code editor can be opened in a window of its own too (Window menu, or the button on its page), and its file list can be resized.
+
+### Changed
+
+- The code editor button goes to the code editor's page (`/code/…`). The scene waits as it was, unsaved changes included, and loads the scripts once, when you go back, instead of at each save. Scripts opened from the Asset Explorer still open in a window, where each save reloads the scene.
+- The Help menu is about the engine: its documentation, its knowledge graph (instead of the editor's) and its version. The keyboard shortcuts are now in Edit, and the editor's version at the bottom of its Settings.
+- "Close all windows" asks before closing windows with unsaved changes.
 
 ## 0.27.0 (2026-12-23)
 
