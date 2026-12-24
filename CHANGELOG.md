@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.3 (2026-12-24)
+
+### Added
+
+- The editor guide is on the web too, in English and Portuguese: https://tugapse.github.io/omega-editor/guide/
+
 ## 0.29.2 (2026-12-24)
 
 ### Added

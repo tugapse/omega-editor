@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Câmaras e luzes · Guia do editor</title>
+  <meta name="description" content="Uma câmara decide o que o jogador vê, e as luzes dão-lhe o ambiente. Ambas são entidades: coloca-as e muda-as como qualquer outra coisa.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/scene/cameras-and-lights.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html" aria-current="page">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Câmaras e luzes</h1>
+<p>Uma câmara decide o que o jogador vê, e as luzes dão-lhe o ambiente. Ambas são entidades: coloca-as e muda-as como qualquer outra coisa.</p>
+<h2 id="add-a-camera"><a class="anchor" href="#add-a-camera">Adicionar uma câmara</a></h2>
+<p>Escolhe <b class="ui">Entidade</b> ▸ <b class="ui">Câmara</b>. O jogo é visto através da câmara que tem <b class="ui">Câmara principal</b> ativada. Ao ativá-la numa câmara, desliga-se nas outras.</p>
+<p>Para colocar uma câmara exatamente onde estás a olhar, abre o seu menu na árvore da cena e escolhe <b class="ui">Câmara</b> ▸ <b class="ui">Alinhar com a vista</b>.</p>
+<table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Projeção</b></td>
+<td><b class="ui">Perspetiva</b> mostra mais pequeno o que está longe. <b class="ui">Ortográfica</b> não, como acontece na maioria dos jogos 2D</td>
+</tr>
+<tr>
+<td><b class="ui">Campo de visão</b></td>
+<td>A largura do que vê uma câmara de perspetiva</td>
+</tr>
+<tr>
+<td><b class="ui">Altura da vista</b></td>
+<td>Quanto vê uma câmara ortográfica. É metade da altura</td>
+</tr>
+<tr>
+<td><b class="ui">Perto</b> e <b class="ui">Longe</b></td>
+<td>O que está mais perto ou mais longe disto não é desenhado</td>
+</tr>
+<tr>
+<td><b class="ui">Desenhar numa textura</b></td>
+<td>Manda a imagem para uma textura: um espelho, um mapa ou um ecrã de segurança</td>
+</tr>
+</tbody></table>
+<h2 id="add-a-light"><a class="anchor" href="#add-a-light">Adicionar uma luz</a></h2>
+<p>Escolhe <b class="ui">Entidade</b> ▸ <b class="ui">Luzes</b>, e uma destas:</p>
+<table>
+<thead>
+<tr>
+<th>Luz</th>
+<th>Bom para</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Luz direcional</b></td>
+<td>O sol. Vem de uma só direção, em todo o lado. Roda-a para a apontar</td>
+</tr>
+<tr>
+<td><b class="ui">Luz pontual</b></td>
+<td>Uma lâmpada ou uma fogueira. Brilha para todos os lados, até ao seu <b class="ui">Alcance</b></td>
+</tr>
+<tr>
+<td><b class="ui">Foco de luz</b></td>
+<td>Uma lanterna ou um candeeiro. Brilha em cone</td>
+</tr>
+<tr>
+<td><b class="ui">Luz ambiente</b></td>
+<td>Um pouco de luz em tudo, para que nada fique totalmente preto</td>
+</tr>
+</tbody></table>
+<p>As cenas 2D têm duas luzes próprias, em <b class="ui">Entidade</b> ▸ <b class="ui">2D</b>. Iluminam os sprites que aceitam luz.</p>
+<h2 id="shadows"><a class="anchor" href="#shadows">Sombras</a></h2>
+<p>Ativa <b class="ui">Faz sombras</b> na luz. Só fazem sombra nos outros os objetos que têm as sombras ligadas nas suas próprias definições.</p>
+<ul>
+<li>Se vires riscas nas superfícies iluminadas, aumenta um pouco <b class="ui">Desvio de profundidade</b>.</li>
+<li>Se as sombras se separarem dos objetos, diminui-o.</li>
+</ul>
+<h2 id="reflections-of-a-room"><a class="anchor" href="#reflections-of-a-room">Reflexos de uma sala</a></h2>
+<p>Os materiais brilhantes refletem o céu, o que dentro de casa fica estranho. Adiciona <b class="ui">Sonda de reflexos</b> do menu <b class="ui">Luzes</b>, ajusta-lhe o tamanho à sala e escolhe <b class="ui">Fotografar agora</b>. Os materiais com reflexo que estejam dentro da caixa passam a espelhar a sala.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Cada luz com sombras dá trabalho. Numa cena grande, deixa-as só nas luzes que importam.</li>
+<li>Com <b class="ui">Perto</b> demasiado pequeno, as superfícies distantes tremem.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/inspector.html"><small>Anterior</small>O inspetor</a><a class="next" href="../scene/sky-and-water.html"><small>Seguinte</small>Céu, hora do dia e água</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#add-a-camera">Adicionar uma câmara</a></li><li><a href="#add-a-light">Adicionar uma luz</a></li><li><a href="#shadows">Sombras</a></li><li><a href="#reflections-of-a-room">Reflexos de uma sala</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

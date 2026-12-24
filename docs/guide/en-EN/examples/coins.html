@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coins and a score · Editor Guide</title>
+  <meta name="description" content="A coin that disappears when the player touches it, and a number on the screen that goes up. You can use the same steps for keys, hearts and checkpoints.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/examples/coins.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html" aria-current="page">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Coins and a score</h1>
+<p>A coin that disappears when the player touches it, and a number on the screen that goes up. You can use the same steps for keys, hearts and checkpoints.</p>
+<p>You need a scene with a player that has a rigid body and a collider, such as the one of the 2D starter project.</p>
+<h2 id="make-the-coin"><a class="anchor" href="#make-the-coin">Make the coin</a></h2>
+<ol>
+<li>Add a sprite or a 3D shape to the scene, and name it <code>Coin</code>.</li>
+<li>Add a collider to it, with no rigid body.</li>
+<li>In the collider, turn on <b class="ui">Sensor</b>, so that the player goes through it.</li>
+<li>Turn on <b class="ui">Contact events</b>, so that the script knows about the touch.</li>
+</ol>
+<h2 id="make-the-score"><a class="anchor" href="#make-the-score">Make the score</a></h2>
+<ol>
+<li>Open the <b class="ui">UI</b> tab, and choose <b class="ui">Add a canvas</b>.</li>
+<li>Add a <b class="ui">Text</b> to the canvas, and name it <code>Score</code>.</li>
+<li>Write 0 as its text, and tie it to the top right corner. See <a href="../two-d/interface.html#make-it-fit-every-screen">Make it fit every screen</a>.</li>
+</ol>
+<h2 id="write-the-script"><a class="anchor" href="#write-the-script">Write the script</a></h2>
+<p>Make a script called <code>Coin</code>, and save it with <kbd>Ctrl</kbd>+<kbd>S</kbd>:</p>
+<pre><code class="language-ts">import { ClassMetadata, ClassType, ColliderBehaviour, ScriptBehaviour, UiText } from &quot;omega-game-engine&quot;;
+
+export class Coin extends ScriptBehaviour {
+
+    static metadata: ClassMetadata = {
+        name: &quot;Coin&quot;,
+        type: ClassType.EntityBehaviour,
+        path: &quot;Scripts&quot;,
+        description: &quot;Adds to the score when the player touches it.&quot;,
+    };
+
+    points = 1;
+    playerName = &quot;Player&quot;;
+
+    protected override onStart(): void {
+        const collider = this.parent.getBehaviour(ColliderBehaviour);
+        if (!collider) return;
+        collider.onContact = (event, other) =&gt; {
+            const body = other.parent;
+            if (event.started &amp;&amp; this.parent.active &amp;&amp; body.name === this.playerName) this.take();
+        };
+    }
+
+    private take(): void {
+        this.parent.active = false;
+        const score = this.scene.getEntitieByName(&quot;Score&quot;)?.getBehaviour(UiText);
+        if (score) score.text = String(Number(score.text) + this.points);
+    }
+}
+</code></pre>
+<h2 id="put-it-together"><a class="anchor" href="#put-it-together">Put it together</a></h2>
+<ol>
+<li>Add the <code>Coin</code> behaviour to the coin.</li>
+<li>Check that the player&#39;s entity is called <code>Player</code>, or write its name in the inspector.</li>
+<li>Play the scene, and walk through the coin.</li>
+<li>Save the coin as a <a href="../scene/prefabs.html">prefab</a>, and place as many as you like.</li>
+</ol>
+<h2 id="change-it"><a class="anchor" href="#change-it">Change it</a></h2>
+<ul>
+<li>For a coin worth more, change <code>points</code> in the inspector of that coin.</li>
+<li>For a sound, add a <a href="../animation/sound.html">sound</a> to the scene, and play it from <code>take</code>.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../code/ai-assistants.html"><small>Previous</small>Work with an AI assistant</a><a class="next" href="../examples/door.html"><small>Next</small>A door that opens</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#make-the-coin">Make the coin</a></li><li><a href="#make-the-score">Make the score</a></li><li><a href="#write-the-script">Write the script</a></li><li><a href="#put-it-together">Put it together</a></li><li><a href="#change-it">Change it</a></li></ul>
+  </aside>
+</body>
+</html>

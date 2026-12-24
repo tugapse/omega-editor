@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prefabs · Guia do editor</title>
+  <meta name="description" content="Um prefab é uma entidade guardada como um ficheiro, com tudo o que está dentro. Usa um para tudo aquilo de que precisas de muitas cópias, como uma árvore, um inimigo ou um candeeiro. Se mudares o prefab, todas as cópias dele mudam também.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/scene/prefabs.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html" aria-current="page">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Prefabs</h1>
+<p>Um prefab é uma entidade guardada como um ficheiro, com tudo o que está dentro. Usa um para tudo aquilo de que precisas de muitas cópias, como uma árvore, um inimigo ou um candeeiro. Se mudares o prefab, todas as cópias dele mudam também.</p>
+<h2 id="get-a-prefab"><a class="anchor" href="#get-a-prefab">Obter um prefab</a></h2>
+<p>Qualquer modelo 3D que importes pode tornar-se um. Quando carregas um modelo, marca <b class="ui">Criar um prefab para cada modelo 3D</b>. Para um modelo que já está no projeto, abre o seu menu no Explorador de Recursos e escolhe <b class="ui">Importar como prefab</b>.</p>
+<h2 id="put-copies-in-the-scene"><a class="anchor" href="#put-copies-in-the-scene">Colocar cópias na cena</a></h2>
+<p>Arrasta o prefab do <a href="../content/asset-explorer.html">Explorador de Recursos</a> para o viewport ou para a árvore da cena. Arrasta outra vez para teres outra cópia.</p>
+<h2 id="change-every-copy"><a class="anchor" href="#change-every-copy">Mudar todas as cópias</a></h2>
+<ol>
+<li>No Explorador de Recursos, abre o menu do prefab e escolhe <b class="ui">Abrir prefab</b>. Uma barra acima do viewport mostra que o estás a editar.</li>
+<li>Faz as tuas alterações.</li>
+<li>Escolhe <b class="ui">Guardar</b>, ou prime <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+<li>Escolhe <b class="ui">Voltar à cena</b>.</li>
+</ol>
+<h2 id="change-one-copy"><a class="anchor" href="#change-one-copy">Mudar uma cópia</a></h2>
+<p>Seleciona-a na cena e muda-a como a qualquer outra entidade. Guarda as diferenças, e em tudo o resto continua a seguir o prefab. A barra no topo do inspetor mostra o que podes fazer a seguir:</p>
+<table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Aplicar ao prefab</b></td>
+<td>Escreve as alterações desta cópia no prefab, para todas as cópias</td>
+</tr>
+<tr>
+<td><b class="ui">Reverter</b></td>
+<td>Descarta as alterações desta cópia. Ela fica onde está</td>
+</tr>
+<tr>
+<td><b class="ui">Desligar</b></td>
+<td>Transforma-a numa entidade comum que já não segue o prefab</td>
+</tr>
+</tbody></table>
+<p>As mesmas ações estão na árvore da cena, no menu <b class="ui">Prefab</b> da entidade.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>O sítio onde está uma cópia não conta como uma alteração. Podes colocá-las livremente.</li>
+<li>Quando voltas a importar um modelo, o seu prefab continua ligado às tuas cenas.</li>
+<li>Se saíres de um prefab sem guardar, as alterações perdem-se. O editor pergunta primeiro.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/physics.html"><small>Anterior</small>Física</a><a class="next" href="../content/asset-explorer.html"><small>Seguinte</small>Os ficheiros e o Explorador de Recursos</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#get-a-prefab">Obter um prefab</a></li><li><a href="#put-copies-in-the-scene">Colocar cópias na cena</a></li><li><a href="#change-every-copy">Mudar todas as cópias</a></li><li><a href="#change-one-copy">Mudar uma cópia</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

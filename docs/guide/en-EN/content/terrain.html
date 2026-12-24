@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terrain · Editor Guide</title>
+  <meta name="description" content="A terrain is ground you shape with brushes: hills, valleys, paths and caves, with grass and trees that grow by themselves. It is made of square pieces, called chunks.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/content/terrain.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html" aria-current="page">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Terrain</h1>
+<p>A terrain is ground you shape with brushes: hills, valleys, paths and caves, with grass and trees that grow by themselves. It is made of square pieces, called chunks.</p>
+<p><a class="picture" href="../../images/terrain.webp" target="_blank"><img src="../../images/terrain.webp" alt="A golf course made of terrain, with the sculpting tools in the inspector" loading="lazy"></a></p>
+<h2 id="create-a-terrain"><a class="anchor" href="#create-a-terrain">Create a terrain</a></h2>
+<ol>
+<li>Choose <b class="ui">Entity</b> ▸ <b class="ui">Terrain</b> ▸ <b class="ui">Terrain</b>.</li>
+<li>Pick the <b class="ui">Chunk size</b> and how many chunks it has across and deep.</li>
+<li>Choose <b class="ui">Create</b>, and select the terrain to see its tools in the inspector.</li>
+</ol>
+<p>If you have a height map, a picture where white is high and black is low, choose <b class="ui">Terrain from Heightmap</b> instead.</p>
+<h2 id="shape-the-ground"><a class="anchor" href="#shape-the-ground">Shape the ground</a></h2>
+<ol>
+<li>Open the <b class="ui">Sculpt</b> tab.</li>
+<li>Pick a tool, and set the size and the strength of the brush.</li>
+<li>Hold the left mouse button and paint in the viewport.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Raise</b> and <b class="ui">Lower</b></td>
+<td>Pull the ground up or push it down</td>
+</tr>
+<tr>
+<td><b class="ui">Smooth</b></td>
+<td>Softens sharp slopes</td>
+</tr>
+<tr>
+<td><b class="ui">Flatten</b></td>
+<td>Makes a level area, for a building</td>
+</tr>
+<tr>
+<td><b class="ui">Ramp</b></td>
+<td>Drag from one point to another for a straight slope</td>
+</tr>
+<tr>
+<td><b class="ui">Stamp</b></td>
+<td>Click to place a ready-made hill, crater, plateau or volcano</td>
+</tr>
+<tr>
+<td><b class="ui">Erode</b></td>
+<td>Wears the ground down, as rain does</td>
+</tr>
+</tbody></table>
+<p><kbd>Ctrl</kbd> and the mouse wheel change the size of the brush. The right button still turns the camera.</p>
+<h3 id="let-the-editor-do-it"><a class="anchor" href="#let-the-editor-do-it">Let the editor do it</a></h3>
+<p><b class="ui">Generate relief</b>, in the same tab, makes a whole landscape. Change the <b class="ui">Seed</b> for a different one. To keep part of your work, turn on <b class="ui">Only where painted</b>, and paint where it may act.</p>
+<h2 id="colour-the-ground"><a class="anchor" href="#colour-the-ground">Colour the ground</a></h2>
+<p>The ground is covered by layers, such as grass, dirt and rock. In the <b class="ui">Layers</b> tab each one has a texture and rules: at which heights and slopes it appears. Rock on steep slopes and grass on flat ground come out by themselves.</p>
+<p>To touch it up by hand, open the <b class="ui">Paint</b> tab, pick a layer and paint. <b class="ui">Erase</b> brings the rules back.</p>
+<h2 id="grass-trees-and-stones"><a class="anchor" href="#grass-trees-and-stones">Grass, trees and stones</a></h2>
+<p>In the <b class="ui">Plants</b> tab, tick what should grow, and set how dense it is and how far away it is drawn. To choose where, paint with <b class="ui">Draw</b> and <b class="ui">Erase</b>. Plants of your own come from <a href="terrain-details.html">terrain details</a>.</p>
+<h2 id="caves-and-more-ground"><a class="anchor" href="#caves-and-more-ground">Caves and more ground</a></h2>
+<ul>
+<li><strong><b class="ui">Caves</b>:</strong> pick <b class="ui">Create</b>, click the ground where the entrance goes, and click again for each bend.</li>
+<li><strong><b class="ui">Chunks</b>:</strong> click a plus sign beside the terrain to add a chunk, or a chunk to delete it.</li>
+</ul>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>Deleting a chunk cannot be undone.</li>
+<li>Large terrains take longer to edit and to save. Start small. You can add chunks at any time.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../content/shader-graph.html"><small>Previous</small>Shader graphs</a><a class="next" href="../content/terrain-details.html"><small>Next</small>Grass, trees and rocks of your own</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#create-a-terrain">Create a terrain</a></li><li><a href="#shape-the-ground">Shape the ground</a></li><li><a href="#colour-the-ground">Colour the ground</a></li><li><a href="#grass-trees-and-stones">Grass, trees and stones</a></li><li><a href="#caves-and-more-ground">Caves and more ground</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

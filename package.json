@@ -1,6 +1,6 @@
 {
   "name": "omega-editor",
-  "version": "0.29.2",
+  "version": "0.29.3",
   "scripts": {
     "ng": "ng",
     "build-rapier": "node scripts/rapier.mjs",
@@ -17,7 +17,7 @@
     "test": "ng test --watch=false --browsers=ChromeHeadless",
     "test:watch": "ng test",
     "check-templates": "node scripts/check-templates.mjs",
-    "build-docs": "npm run build-rapier && npx typedoc && node scripts/docs-postbuild.mjs"
+    "build-docs": "npm run build-rapier && npm run build-help && npx typedoc && node scripts/docs-postbuild.mjs"
   },
   "prettier": {
     "overrides": [

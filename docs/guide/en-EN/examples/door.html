@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A door that opens · Editor Guide</title>
+  <meta name="description" content="A door that turns open when the player comes near, and closes when they leave. The same script moves gates, lids and bridges.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/examples/door.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html" aria-current="page">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>A door that opens</h1>
+<p>A door that turns open when the player comes near, and closes when they leave. The same script moves gates, lids and bridges.</p>
+<h2 id="make-the-door"><a class="anchor" href="#make-the-door">Make the door</a></h2>
+<ol>
+<li>Add an empty entity where the hinge goes, and name it <code>Door</code>.</li>
+<li>Put the model of the door inside it, moved to one side, so that its edge is on the hinge. The door then turns around its edge, and not around its middle.</li>
+</ol>
+<h2 id="write-the-script"><a class="anchor" href="#write-the-script">Write the script</a></h2>
+<p>Make a script called <code>Door</code>, and save it with <kbd>Ctrl</kbd>+<kbd>S</kbd>:</p>
+<pre><code class="language-ts">import { ClassMetadata, ClassType, ScriptBehaviour, range, tooltip } from &quot;omega-game-engine&quot;;
+
+export class Door extends ScriptBehaviour {
+
+    static metadata: ClassMetadata = {
+        name: &quot;Door&quot;,
+        type: ClassType.EntityBehaviour,
+        path: &quot;Scripts&quot;,
+        description: &quot;Opens when the player is near.&quot;,
+    };
+
+    playerName = &quot;Player&quot;;
+
+    @range(1, 10, 0.5)
+    @tooltip(&quot;How near the player has to be&quot;)
+    distance = 3;
+
+    @range(-180, 180, 5)
+    openAngle = 90;
+
+    @tooltip(&quot;Degrees a second&quot;)
+    speed = 180;
+
+    private _angle = 0;
+
+    override update(elapsed: number): void {
+        const target = this.playerIsNear() ? this.openAngle : 0;
+        const step = this.speed * elapsed;
+        const left = target - this._angle;
+        this._angle += Math.max(-step, Math.min(step, left));
+        this.transform.setLocalRotation(0, this._angle, 0);
+    }
+
+    private playerIsNear(): boolean {
+        const player = this.scene.getEntitieByName(this.playerName);
+        if (!player) return false;
+        const [x, y, z] = this.transform.worldPosition;
+        const [px, py, pz] = player.transform.worldPosition;
+        return Math.hypot(px - x, py - y, pz - z) &lt; this.distance;
+    }
+}
+</code></pre>
+<h2 id="put-it-together"><a class="anchor" href="#put-it-together">Put it together</a></h2>
+<ol>
+<li>Add the <code>Door</code> behaviour to the <code>Door</code> entity, not to the model inside it.</li>
+<li>Write the name of your player in the inspector, if it is another.</li>
+<li>Play the scene, and walk to the door.</li>
+</ol>
+<h2 id="change-it"><a class="anchor" href="#change-it">Change it</a></h2>
+<ul>
+<li>To open it the other way, use a negative <code>openAngle</code>.</li>
+<li>For a wall that the player cannot cross while it is closed, give the model a collider and a <b class="ui">Kinematic</b> rigid body.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../examples/coins.html"><small>Previous</small>Coins and a score</a><a class="next" href="../examples/moving-platform.html"><small>Next</small>A platform that goes up and down</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#make-the-door">Make the door</a></li><li><a href="#write-the-script">Write the script</a></li><li><a href="#put-it-together">Put it together</a></li><li><a href="#change-it">Change it</a></li></ul>
+  </aside>
+</body>
+</html>

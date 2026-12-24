@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Materials and textures · Editor Guide</title>
+  <meta name="description" content="A material decides how a surface looks: its colour, how rough or shiny it is, and the pictures on it. You find it in the inspector, in the section of whatever draws the entity.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/content/materials.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html" aria-current="page">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Materials and textures</h1>
+<p>A material decides how a surface looks: its colour, how rough or shiny it is, and the pictures on it. You find it in the inspector, in the section of whatever draws the entity.</p>
+<h2 id="change-how-something-looks"><a class="anchor" href="#change-how-something-looks">Change how something looks</a></h2>
+<ol>
+<li>Select the entity.</li>
+<li>Open <b class="ui">Material</b> in the inspector.</li>
+<li>Pick the <b class="ui">Colour</b>, or put a picture in the colour texture: click the field to choose one, or drop one from the Asset Explorer.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Roughness</b></td>
+<td>0% is polished, 100% is matt</td>
+</tr>
+<tr>
+<td><b class="ui">Metallic</b></td>
+<td>Makes it look like metal</td>
+</tr>
+<tr>
+<td><b class="ui">Relief</b></td>
+<td>How deep the bumps of its relief texture look</td>
+</tr>
+<tr>
+<td><b class="ui">Own light</b></td>
+<td>What shines by itself, even in the dark</td>
+</tr>
+<tr>
+<td><b class="ui">Reflection</b></td>
+<td>How much it mirrors the sky around it</td>
+</tr>
+<tr>
+<td><b class="ui">Repetitions</b></td>
+<td>How many times the textures repeat</td>
+</tr>
+</tbody></table>
+<h2 id="share-a-material"><a class="anchor" href="#share-a-material">Share a material</a></h2>
+<p>An object starts with a material of its own. To use the same one on others:</p>
+<ol>
+<li>Choose <b class="ui">Save as material</b>. It becomes a file of the project.</li>
+<li>Put that file in the material field of the other objects.</li>
+</ol>
+<p>From then on, a change shows on all of them. If one should differ, select it and choose <b class="ui">Make instance</b>. It gets its own copy.</p>
+<h2 id="leaves-torn-cloth-and-glass"><a class="anchor" href="#leaves-torn-cloth-and-glass">Leaves, torn cloth and glass</a></h2>
+<p><strong>Holes with clean edges</strong>, as in leaves, hair or torn cloth: use a texture with transparent parts, and raise <b class="ui">Cut out</b>. What is cut out hides nothing behind it, and casts no shadow. For thin things, also turn off <b class="ui">Hide faces</b> under <b class="ui">Drawing</b>, to see them from both sides.</p>
+<p><strong>Things you see through</strong>, as glass: lower <b class="ui">Opacity</b>. Then, under <b class="ui">Drawing</b>, set <b class="ui">Order</b> to <b class="ui">Transparent</b>.</p>
+<h2 id="textures-that-look-wrong"><a class="anchor" href="#textures-that-look-wrong">Textures that look wrong</a></h2>
+<p>Open <b class="ui">Filter and repeat</b> on the texture.</p>
+<ul>
+<li><strong>Blurred pixel art:</strong> choose a pixelated <b class="ui">Filter</b>.</li>
+<li><strong>A line at the edge, or a repeated picture:</strong> change <b class="ui">Beyond the edge</b>. <b class="ui">Repeats</b> tiles it, and <b class="ui">Stretches the edge</b> does not.</li>
+</ul>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li>For effects that ordinary settings cannot give, such as water, shields or moving patterns, make a <a href="shader-graph.html">shader graph</a>.</li>
+<li>Saving the scene also saves the materials you changed.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../content/asset-explorer.html"><small>Previous</small>Files and the Asset Explorer</a><a class="next" href="../content/shader-graph.html"><small>Next</small>Shader graphs</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#change-how-something-looks">Change how something looks</a></li><li><a href="#share-a-material">Share a material</a></li><li><a href="#leaves-torn-cloth-and-glass">Leaves, torn cloth and glass</a></li><li><a href="#textures-that-look-wrong">Textures that look wrong</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

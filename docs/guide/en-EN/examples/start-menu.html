@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A start menu · Editor Guide</title>
+  <meta name="description" content="A first screen with a button that starts the game. You make it as a scene of its own, so the game loads only when the player asks for it.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/examples/start-menu.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html" aria-current="page">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>A start menu</h1>
+<p>A first screen with a button that starts the game. You make it as a scene of its own, so the game loads only when the player asks for it.</p>
+<h2 id="make-the-menu"><a class="anchor" href="#make-the-menu">Make the menu</a></h2>
+<ol>
+<li>Create a scene called <code>Menu</code>, with a camera.</li>
+<li>Open the <b class="ui">UI</b> tab, and choose <b class="ui">Add a canvas</b>.</li>
+<li>Add a <b class="ui">Text</b> with the name of the game, and a <b class="ui">Button</b>.</li>
+</ol>
+<h2 id="write-the-script"><a class="anchor" href="#write-the-script">Write the script</a></h2>
+<p>Make a script called <code>OpenScene</code>, and save it with <kbd>Ctrl</kbd>+<kbd>S</kbd>:</p>
+<pre><code class="language-ts">import { ClassMetadata, ClassType, ScriptBehaviour, Scenes, UiButton } from &quot;omega-game-engine&quot;;
+
+export class OpenScene extends ScriptBehaviour {
+
+    static metadata: ClassMetadata = {
+        name: &quot;OpenScene&quot;,
+        type: ClassType.EntityBehaviour,
+        path: &quot;Scripts&quot;,
+        description: &quot;A button that opens a scene.&quot;,
+    };
+
+    sceneName = &quot;Level 1&quot;;
+
+    protected override onStart(): void {
+        const button = this.parent.getBehaviour(UiButton);
+        if (button) this.own(button.onClick.subscribe(() =&gt; void Scenes.load(this.sceneName)));
+    }
+}
+</code></pre>
+<p><code>own</code> disconnects the button when the scene ends.</p>
+<h2 id="put-it-together"><a class="anchor" href="#put-it-together">Put it together</a></h2>
+<ol>
+<li>Add the <code>OpenScene</code> behaviour to the button, on the same entity.</li>
+<li>In the inspector, write the name of your scene, as it is in the Asset Explorer, without <code>.scene</code>.</li>
+<li>Play the menu, and press the button.</li>
+<li>On the project&#39;s page, open the menu of the <code>Menu</code> scene and choose <b class="ui">Set as start scene</b>. The game now starts there.</li>
+</ol>
+<h2 id="change-it"><a class="anchor" href="#change-it">Change it</a></h2>
+<ul>
+<li>For a way back, put the same behaviour on a button of the level, with <code>Menu</code> as the scene.</li>
+<li>When you <a href="../start/play-and-build.html">build the game</a>, tick every scene that a button opens.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../examples/moving-platform.html"><small>Previous</small>A platform that goes up and down</a><span></span></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#make-the-menu">Make the menu</a></li><li><a href="#write-the-script">Write the script</a></li><li><a href="#put-it-together">Put it together</a></li><li><a href="#change-it">Change it</a></li></ul>
+  </aside>
+</body>
+</html>

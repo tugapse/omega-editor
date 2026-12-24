@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build your first scene · Editor Guide</title>
+  <meta name="description" content="A scene is a place in your game: a level, a menu, a room. Everything in it is an entity, such as a cube, a light or a camera. This page takes you from an empty scene to one with something to look at.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
+  <script src="../../help.js?v=92bfcbf41d" defer></script>
+</head>
+<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/start/first-scene.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html" aria-current="page">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Build your first scene</h1>
+<p>A scene is a place in your game: a level, a menu, a room. Everything in it is an entity, such as a cube, a light or a camera. This page takes you from an empty scene to one with something to look at.</p>
+<p><a class="picture" href="../../images/editor.webp" target="_blank"><img src="../../images/editor.webp" alt="The editor with a golf course open: the scene tree on the left, the viewport in the middle, the inspector on the right and the files below" loading="lazy"></a></p>
+<h2 id="what-is-on-the-screen"><a class="anchor" href="#what-is-on-the-screen">What is on the screen</a></h2>
+<ul>
+<li><strong>Left:</strong> the <a href="../scene/scene-tree.html">scene tree</a>, with every entity in the scene.</li>
+<li><strong>Middle:</strong> the <a href="../scene/viewport.html">viewport</a>, where you see the scene and move things.</li>
+<li><strong>Right:</strong> the <a href="../scene/inspector.html">inspector</a>, with the settings of what is selected.</li>
+<li><strong>Bottom:</strong> your project&#39;s files, the console and the animation panel.</li>
+</ul>
+<h2 id="add-something"><a class="anchor" href="#add-something">Add something</a></h2>
+<ol>
+<li>Open the <b class="ui">Entity</b> menu.</li>
+<li>Choose <b class="ui">Primitives</b>, then a cube. In a 2D project, choose <b class="ui">2D</b> and a square sprite.</li>
+<li>The new entity is placed in front of you and is selected.</li>
+</ol>
+<h2 id="move-it"><a class="anchor" href="#move-it">Move it</a></h2>
+<ol>
+<li>Press <kbd>1</kbd> to move, <kbd>2</kbd> to turn or <kbd>3</kbd> to scale.</li>
+<li>Drag one of the coloured arrows, rings or handles on the entity. Hold <kbd>Ctrl</kbd> to go in steps.</li>
+<li>For exact numbers, type them under <b class="ui">Transform</b> in the inspector.</li>
+</ol>
+<h2 id="look-around"><a class="anchor" href="#look-around">Look around</a></h2>
+<ul>
+<li>Hold the right mouse button and move the mouse to turn.</li>
+<li>While you hold it, use <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to fly, and <kbd>Q</kbd> <kbd>E</kbd> to go down and up.</li>
+<li>Hold the middle button to slide the view, and turn the wheel to get closer to what is under the mouse.</li>
+<li>Press <kbd>F</kbd> to frame the selected entity.</li>
+</ul>
+<h2 id="give-the-game-a-camera"><a class="anchor" href="#give-the-game-a-camera">Give the game a camera</a></h2>
+<p>You look at the scene through the editor&#39;s own camera, which is not part of the game. The game needs one in the scene.</p>
+<ol>
+<li>Move the view to where the game should be seen from.</li>
+<li>Choose <b class="ui">Entity</b> ▸ <b class="ui">Camera</b>.</li>
+<li>Switch to the <b class="ui">Game</b> view, above the viewport, to see what the camera sees.</li>
+</ol>
+<p>New 2D scenes have a camera from the start. New 3D scenes start with a sky and a sun, but with no camera unless you ask for one in the <a href="../workspace/settings.html">project settings</a>.</p>
+<h2 id="save"><a class="anchor" href="#save">Save</a></h2>
+<p>Press <kbd>Ctrl</kbd>+<kbd>S</kbd>, or choose <b class="ui">File</b> ▸ <b class="ui">Save Scene</b>. Then try it: <a href="play-and-build.html">play the scene</a>.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
+<ul>
+<li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes your last change, and <kbd>Ctrl</kbd>+<kbd>Y</kbd> does it again.</li>
+<li>Press <kbd>F1</kbd> anywhere to open this guide on the page about what is under the mouse.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../start/first-project.html"><small>Previous</small>Create a project</a><a class="next" href="../start/play-and-build.html"><small>Next</small>Play and export your game</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#what-is-on-the-screen">What is on the screen</a></li><li><a href="#add-something">Add something</a></li><li><a href="#move-it">Move it</a></li><li><a href="#look-around">Look around</a></li><li><a href="#give-the-game-a-camera">Give the game a camera</a></li><li><a href="#save">Save</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+  </aside>
+</body>
+</html>

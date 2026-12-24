@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A árvore da cena · Guia do editor</title>
+  <meta name="description" content="A árvore da cena, à esquerda, mostra todas as entidades da cena aberta. Usa-a para as selecionar, nomear, agrupar e copiar.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/scene/scene-tree.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html" aria-current="page">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>A árvore da cena</h1>
+<p>A árvore da cena, à esquerda, mostra todas as entidades da cena aberta. Usa-a para as selecionar, nomear, agrupar e copiar.</p>
+<p><a class="picture" href="../../images/scene-tree.webp" target="_blank"><img src="../../images/scene-tree.webp" alt="A árvore da cena de um jogo de plataformas" loading="lazy"></a></p>
+<h2 id="add-an-entity"><a class="anchor" href="#add-an-entity">Adicionar uma entidade</a></h2>
+<p>Usa o botão de adicionar no topo da árvore, ou o menu <b class="ui">Entidade</b>. Também podes arrastar um prefab, um modelo 3D ou um som do <a href="../content/asset-explorer.html">Explorador de Recursos</a> para a árvore.</p>
+<h2 id="select"><a class="anchor" href="#select">Selecionar</a></h2>
+<ul>
+<li>Escolhe uma entidade para a selecionar. As suas definições aparecem no inspetor.</li>
+<li>Mantém <kbd>Ctrl</kbd> premido e escolhe para juntar outras, ou <kbd>Shift</kbd> para escolher todas as que estão no meio.</li>
+<li>Com as setas, sobe e desce, e abre ou fecha um grupo.</li>
+<li><kbd>Ctrl</kbd>+<kbd>F</kbd> pesquisa: a árvore mostra apenas as entidades cujo nome tenha o que escreveste.</li>
+</ul>
+<h2 id="group-entities"><a class="anchor" href="#group-entities">Agrupar entidades</a></h2>
+<p>Uma entidade pode estar dentro de outra. Quando moves, rodas ou redimensionas a de fora, tudo o que está dentro vai com ela.</p>
+<ol>
+<li>Adiciona um <b class="ui">Objeto Vazio</b>, e nomeia-o.</li>
+<li>Arrasta as outras entidades para dentro dele.</li>
+</ol>
+<p>Para voltar a tirar uma entidade, abre o seu menu e escolhe <b class="ui">Mover para o topo da cena</b>.</p>
+<h2 id="the-menu-of-an-entity"><a class="anchor" href="#the-menu-of-an-entity">O menu de uma entidade</a></h2>
+<p>Carrega numa entidade com o botão direito do rato para o abrir.</p>
+<table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Adicionar comportamento</b></td>
+<td>Dá à entidade algo para fazer, como física, um som ou o teu script</td>
+</tr>
+<tr>
+<td><b class="ui">Criar filho...</b></td>
+<td>Adiciona uma nova entidade dentro desta</td>
+</tr>
+<tr>
+<td><b class="ui">Criar filho vazio</b></td>
+<td>Adiciona uma vazia dentro, para agrupar outras</td>
+</tr>
+<tr>
+<td><b class="ui">Duplicar</b></td>
+<td>Faz uma cópia ao lado dela</td>
+</tr>
+<tr>
+<td><b class="ui">Colar como filho</b></td>
+<td>Cola o que copiaste dentro desta</td>
+</tr>
+<tr>
+<td><b class="ui">Prefab</b></td>
+<td>O que podes fazer com uma cópia de um <a href="prefabs.html">prefab</a></td>
+</tr>
+<tr>
+<td><b class="ui">Câmara</b></td>
+<td>Para câmaras: <b class="ui">Alinhar com a vista</b> coloca-a onde estás a olhar</td>
+</tr>
+</tbody></table>
+<h2 id="the-scene-s-own-settings"><a class="anchor" href="#the-scene-s-own-settings">As definições da cena</a></h2>
+<p>O título no topo da árvore é a própria cena. Escolhe-o para ver as suas definições no inspetor: o fundo, o nevoeiro, a sua própria gravidade, e uma ajuda para cenas com milhares de entidades.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Uma marca ao lado do título da cena diz que há alterações por guardar. <kbd>Ctrl</kbd>+<kbd>S</kbd> guarda-as.</li>
+<li>Apagar, cortar e mover podem anular-se com <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../workspace/settings.html"><small>Anterior</small>Definições</a><a class="next" href="../scene/viewport.html"><small>Seguinte</small>O viewport</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#add-an-entity">Adicionar uma entidade</a></li><li><a href="#select">Selecionar</a></li><li><a href="#group-entities">Agrupar entidades</a></li><li><a href="#the-menu-of-an-entity">O menu de uma entidade</a></li><li><a href="#the-scene-s-own-settings">As definições da cena</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

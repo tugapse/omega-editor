@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>O viewport · Guia do editor</title>
+  <meta name="description" content="O viewport é onde vês a cena e colocas coisas nela. Três abas acima dele mudam o que vês: Cena para construir, UI para editar a interface do jogo, e Jogo para ver o que o jogador vai ver.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
+  <script src="../../help.js?v=cc99d52d85" defer></script>
+</head>
+<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/scene/viewport.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html" aria-current="page">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>O viewport</h1>
+<p>O viewport é onde vês a cena e colocas coisas nela. Três abas acima dele mudam o que vês: <b class="ui">Cena</b> para construir, <b class="ui">UI</b> para editar a <a href="../two-d/interface.html">interface</a> do jogo, e <b class="ui">Jogo</b> para ver o que o jogador vai ver.</p>
+<h2 id="move-around"><a class="anchor" href="#move-around">Mover-se</a></h2>
+<table>
+<thead>
+<tr>
+<th>Faz isto</th>
+<th>Para</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Mantém premido o botão direito do rato</td>
+<td>Olhar à volta</td>
+</tr>
+<tr>
+<td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>, <kbd>Q</kbd> <kbd>E</kbd></td>
+<td>Mover, e descer ou subir</td>
+</tr>
+<tr>
+<td><kbd>Shift</kbd></td>
+<td>Mover mais depressa</td>
+</tr>
+<tr>
+<td>Mantém premido o botão do meio do rato</td>
+<td>Deslizar a vista</td>
+</tr>
+<tr>
+<td>Roda a roda</td>
+<td>Aproximar ou afastar do que está debaixo do rato</td>
+</tr>
+<tr>
+<td><kbd>F</kbd>, ou um duplo clique numa entidade</td>
+<td>Enquadrá-la</td>
+</tr>
+</tbody></table>
+<p>Podes mudar os botões e as velocidades nas <a href="../workspace/settings.html">definições</a>, na página <b class="ui">Câmara do Viewport</b>.</p>
+<h2 id="move-rotate-and-scale"><a class="anchor" href="#move-rotate-and-scale">Mover, rodar e redimensionar</a></h2>
+<ol>
+<li>Seleciona uma entidade.</li>
+<li>Escolhe uma ferramenta: mover (<kbd>1</kbd>), rodar (<kbd>2</kbd>) ou redimensionar (<kbd>3</kbd>).</li>
+<li>Arrasta uma das pegas coloridas.</li>
+</ol>
+<p><kbd>4</kbd> alterna as pegas entre <b class="ui">Local</b>, que seguem a entidade, e <b class="ui">Mundo</b>, que nunca rodam.</p>
+<h3 id="go-in-steps"><a class="anchor" href="#go-in-steps">Ir em passos</a></h3>
+<p>Mantém <kbd>Ctrl</kbd> premido enquanto arrastas. O botão do íman na barra de ferramentas define o tamanho dos passos: <b class="ui">Tamanho da grelha</b>, <b class="ui">Rotação</b> e <b class="ui">Escala</b>.</p>
+<h2 id="the-2d-view"><a class="anchor" href="#the-2d-view">A vista 2D</a></h2>
+<p><b class="ui">Ver</b> ▸ <b class="ui">Vista 2D</b> mostra a cena plana, de frente. Só muda a tua vista: as câmaras da cena ficam como estão.</p>
+<h2 id="the-game-view"><a class="anchor" href="#the-game-view">A vista do jogo</a></h2>
+<p><b class="ui">Jogo</b> mostra o que a câmara principal da cena vê. Se a cena não tiver nenhuma, escolhe <b class="ui">Adicionar Câmara</b> para colocar uma onde estás a olhar. Escolhe outra <b class="ui">Forma do ecrã do jogo</b> para veres o jogo como ficaria noutro ecrã.</p>
+<p>Quando selecionas uma câmara na vista <b class="ui">Cena</b>, uma pequena imagem no canto mostra o que ela vê.</p>
+<h2 id="is-it-running-well"><a class="anchor" href="#is-it-running-well">O jogo corre bem?</a></h2>
+<p>Mostra as estatísticas com <b class="ui">Ver</b> ▸ <b class="ui">Estatísticas do motor</b>. Dizem quantas imagens são desenhadas por segundo, e quanto demora cada uma.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>O teclado é do jogo enquanto ele corre. Escolhe um sítio fora da imagem para usar as teclas do editor.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/scene-tree.html"><small>Anterior</small>A árvore da cena</a><a class="next" href="../scene/inspector.html"><small>Seguinte</small>O inspetor</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#move-around">Mover-se</a></li><li><a href="#move-rotate-and-scale">Mover, rodar e redimensionar</a></li><li><a href="#the-2d-view">A vista 2D</a></li><li><a href="#the-game-view">A vista do jogo</a></li><li><a href="#is-it-running-well">O jogo corre bem?</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>
