@@ -6,7 +6,7 @@ Um shader graph é um material desenhado por ti, a ligar caixas em vez de escrev
 
 ## Criar um
 
-1. No Explorador de Recursos, escolhe {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.new_shader_graph}} e dá-lhe um nome.
+1. No Explorador de Recursos, escolhe {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.shader}} ▸ {{editor.asset_explorer.assets_explorer.list.new_shader_graph}} e dá-lhe um nome.
 2. Dá-lhe um duplo clique para abrir o grafo.
 3. Prime <kbd>Space</kbd>, ou carrega com o botão direito do rato no espaço vazio, para adicionar um nó. Escreve para procurar.
 4. Puxa do ponto à direita de um nó para um ponto à esquerda de outro, para os ligar.
@@ -31,6 +31,22 @@ Adiciona um nó do grupo {{editor.shader_graph.category.property}}, como {{edito
 3. Liga o resultado dele a {{editor.shader_graph.port.emissive}} em {{editor.shader_graph.node.output_surface}}.
 4. Guarda.
 
+## Criar os teus nós
+
+Um grafo é um material completo. Também podes criar nós novos, para usar em qualquer grafo do projeto:
+
+- Um **{{editor.asset_explorer.assets_explorer.list.new_shader_subgraph}}** é um nó feito de outros nós, sem código. Usa um quando repetes os mesmos nós em vários grafos.
+- Um **{{editor.asset_explorer.assets_explorer.list.new_shader_node}}** é um nó escrito em GLSL. Usa um para o que é difícil de fazer com caixas, se souberes GLSL.
+
+Para criar um subgrafo:
+
+1. Escolhe {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.shader}} ▸ {{editor.asset_explorer.assets_explorer.list.new_shader_subgraph}} e dá-lhe um nome. Abre na mesma janela dos grafos.
+2. Adiciona uma {{editor.shader_graph.node.subgraph_input}} por cada valor que o nó recebe, e dá-lhe um nome e um tipo.
+3. Adiciona uma {{editor.shader_graph.node.subgraph_output}} por cada valor que ele dá. Precisa de pelo menos uma.
+4. Liga os teus nós entre elas e prime <kbd>Ctrl</kbd>+<kbd>S</kbd>.
+
+Num grafo, prime <kbd>Space</kbd> e encontra os teus nós em {{editor.shader_graph.category.user}}. Quando mudas um e o guardas, os grafos que o usam são compilados outra vez.
+
 ## Teclas úteis
 
 | Teclas | O que fazem |
@@ -45,4 +61,3 @@ Adiciona um nó do grupo {{editor.shader_graph.category.property}}, como {{edito
 - O nó {{editor.shader_graph.node.preview}} mostra o que passa num ponto qualquer do grafo. É a melhor forma de descobrir onde está o erro.
 - {{editor.shader_graph.menu.group_selection}} põe uma moldura com nome à volta dos nós, para um grafo grande se ler bem.
 - Os nós que leem o que está atrás da superfície só funcionam em objetos desenhados como {{editor.inspectors.renderer_inspector.option.layer_transparent}}.
-- Também podes criar nós teus: um {{editor.asset_explorer.assets_explorer.list.new_shader_subgraph}} a partir de outros nós, ou um {{editor.asset_explorer.assets_explorer.list.new_shader_node}} escrito em GLSL.

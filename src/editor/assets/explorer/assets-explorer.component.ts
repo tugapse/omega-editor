@@ -74,6 +74,16 @@ interface MenuState {
   folder: string;
 }
 
+/** A shader graph, or a node for them: written in GLSL, or made of a graph. */
+type ShaderKind = 'shadergraph' | 'shadernode' | 'shadersubgraph';
+
+/** What each "new shader" menu entry creates. */
+const SHADER_MENU: Record<'newShaderGraph' | 'newShaderNode' | 'newShaderSubgraph', ShaderKind> = {
+  newShaderGraph: 'shadergraph',
+  newShaderNode: 'shadernode',
+  newShaderSubgraph: 'shadersubgraph',
+};
+
 /** The category each "new terrain detail" menu entry creates. */
 const PROP_MENU: Record<'newPropTree' | 'newPropGrass' | 'newPropStone' | 'newPropRock', PropCategory> = {
   newPropTree: 'tree',
@@ -684,7 +694,16 @@ export class AssetsExplorerComponent implements OnDestroy {
           { id: 'newPropRock', label: tr('menu.new_prop_rock'), icon: 'fa-mountain' },
         ],
       },
-      { id: 'newShaderGraph', label: tr('menu.new_shader_graph'), icon: 'fa-diagram-project' },
+      {
+        id: 'newShader',
+        label: tr('menu.new_shader'),
+        icon: 'fa-wand-magic-sparkles',
+        children: [
+          { id: 'newShaderGraph', label: tr('list.new_shader_graph'), icon: 'fa-diagram-project' },
+          { id: 'newShaderSubgraph', label: tr('list.new_shader_subgraph'), icon: 'fa-cubes' },
+          { id: 'newShaderNode', label: tr('list.new_shader_node'), icon: 'fa-puzzle-piece' },
+        ],
+      },
       { id: 'newMaterial', label: tr('menu.new_material'), icon: 'fa-palette' },
       { id: 'qualityProfiles', label: tr('menu.quality_profiles'), icon: 'fa-gauge-high' },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
@@ -837,12 +856,12 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.goTo(state.folder);
         await this.svc.newProp(PROP_MENU[id]);
         break;
-      case 'newShaderGraph': {
+      case 'newShaderGraph':
+      case 'newShaderSubgraph':
+      case 'newShaderNode':
         this.goTo(state.folder);
-        const created = await this.svc.newShaderGraph();
-        if (created) this.openShaderGraph(created);
+        await this.newShader(SHADER_MENU[id]);
         break;
-      }
       case 'newMaterial':
         this.goTo(state.folder);
         await this.newMaterial();
@@ -898,22 +917,26 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | 'shadernode' | 'shadersubgraph' | 'material' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | ShaderKind | 'material' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
     if (kind === 'scene') await this.svc.newScene();
     if (kind === 'script') await this.svc.newScript();
     if (kind === 'tree' || kind === 'grass' || kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
+    if (kind === 'shadergraph' || kind === 'shadernode' || kind === 'shadersubgraph') await this.newShader(kind);
+    if (kind === 'material') await this.newMaterial();
+  }
+
+  /** Makes a shader graph, or a node for them, in the current folder, and opens it. */
+  private async newShader(kind: ShaderKind): Promise<void> {
     if (kind === 'shadergraph') {
       const created = await this.svc.newShaderGraph();
       if (created) this.openShaderGraph(created);
+      return;
     }
-    if (kind === 'shadernode' || kind === 'shadersubgraph') {
-      const created = await this.svc.newShaderNode(kind === 'shadersubgraph');
-      if (created) await this.openShaderNode(created);
-    }
-    if (kind === 'material') await this.newMaterial();
+    const created = await this.svc.newShaderNode(kind === 'shadersubgraph');
+    if (created) await this.openShaderNode(created);
   }
 
   /** Makes a lit material file in the current folder (or the materials' folder). */
