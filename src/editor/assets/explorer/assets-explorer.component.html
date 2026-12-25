@@ -29,9 +29,14 @@
               <li (click)="onNew('rock')"><i class="fa-solid fa-mountain"></i> {{ tr('list.prop_rock') }}</li>
             </ul>
           </li>
-          <li (click)="onNew('shadergraph')"><i class="fa-solid fa-diagram-project"></i> {{ tr('list.new_shader_graph') }}</li>
-          <li (click)="onNew('shadernode')"><i class="fa-solid fa-puzzle-piece"></i> {{ tr('list.new_shader_node') }}</li>
-          <li (click)="onNew('shadersubgraph')"><i class="fa-solid fa-cubes"></i> {{ tr('list.new_shader_subgraph') }}</li>
+          <li class="has-sub" aria-haspopup="menu">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> {{ tr('list.shader') }} <i class="fa-solid fa-caret-right sub-caret"></i>
+            <ul class="dropdown sub up">
+              <li (click)="onNew('shadergraph')"><i class="fa-solid fa-diagram-project"></i> {{ tr('list.new_shader_graph') }}</li>
+              <li (click)="onNew('shadersubgraph')"><i class="fa-solid fa-cubes"></i> {{ tr('list.new_shader_subgraph') }}</li>
+              <li (click)="onNew('shadernode')"><i class="fa-solid fa-puzzle-piece"></i> {{ tr('list.new_shader_node') }}</li>
+            </ul>
+          </li>
           <li (click)="onNew('material')"><i class="fa-solid fa-palette"></i> {{ tr('list.new_material') }}</li>
           <li (click)="openQualityProfiles()"><i class="fa-solid fa-gauge-high"></i> {{ tr('menu.quality_profiles') }}</li>
         </ul>

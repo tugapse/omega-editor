@@ -6,7 +6,7 @@ A shader graph is a material you draw yourself, by linking boxes instead of writ
 
 ## Make one
 
-1. In the Asset Explorer, choose {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.new_shader_graph}}, and name it.
+1. In the Asset Explorer, choose {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.shader}} ▸ {{editor.asset_explorer.assets_explorer.list.new_shader_graph}}, and name it.
 2. Double-click it to open the graph.
 3. Press <kbd>Space</kbd>, or right-click in the empty space, to add a node. Type to search.
 4. Drag from the dot on the right of a node to a dot on the left of another, to link them.
@@ -31,6 +31,22 @@ Add a node of the {{editor.shader_graph.category.property}} group, such as {{edi
 3. Link its result to {{editor.shader_graph.port.emissive}} on {{editor.shader_graph.node.output_surface}}.
 4. Save.
 
+## Make your own nodes
+
+A graph is a whole material. You can also make new nodes, to use in any graph of the project:
+
+- A **{{editor.asset_explorer.assets_explorer.list.new_shader_subgraph}}** is a node made of other nodes, with no code. Use one when you repeat the same nodes in several graphs.
+- A **{{editor.asset_explorer.assets_explorer.list.new_shader_node}}** is a node written in GLSL. Use one for what is hard to do with boxes, if you know GLSL.
+
+To make a subgraph:
+
+1. Choose {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.shader}} ▸ {{editor.asset_explorer.assets_explorer.list.new_shader_subgraph}}, and name it. It opens in the same window as the graphs.
+2. Add an {{editor.shader_graph.node.subgraph_input}} for each value the node receives, and give it a name and a type.
+3. Add an {{editor.shader_graph.node.subgraph_output}} for each value it gives. It needs at least one.
+4. Link your nodes between them, and press <kbd>Ctrl</kbd>+<kbd>S</kbd>.
+
+In a graph, press <kbd>Space</kbd> and find your nodes in {{editor.shader_graph.category.user}}. When you change one and save it, the graphs that use it are compiled again.
+
 ## Useful keys
 
 | Keys | What they do |
@@ -45,4 +61,3 @@ Add a node of the {{editor.shader_graph.category.property}} group, such as {{edi
 - The {{editor.shader_graph.node.preview}} node shows what goes through it at any point of the chain. It is the best way to find where something goes wrong.
 - {{editor.shader_graph.menu.group_selection}} puts a named frame around nodes, to keep a big graph readable.
 - Nodes that read what is behind the surface work only on objects drawn as {{editor.inspectors.renderer_inspector.option.layer_transparent}}.
-- You can make your own nodes: a {{editor.asset_explorer.assets_explorer.list.new_shader_subgraph}} out of other nodes, or a {{editor.asset_explorer.assets_explorer.list.new_shader_node}} written in GLSL.
