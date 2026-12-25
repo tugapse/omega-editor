@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "output-node",
+    "source_path": "/editor/shader-graph/nodes/output-node.ts",
+    "doc_path": "/editor/shader-graph/nodes/output-node.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the surface output node for a shader graph, managing which material properties are exposed to the final output. It dictates shader code generation by iterating over defined fields, conditionally emitting lines based on the node's 'mode' ('lit' or 'unlit') and 'fog' settings. The `emit` function handles preprocessor directives like `#define GRAPH_NO_FOG` and generates assignments to the output structure, ensuring only relevant fields are processed."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/nodes/output-node.ts",
+      "target": "/editor/shader-graph/nodes/output-node.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "NodeDef",
+      "PortDef"
+    ],
+    "has_side_effects": true
+  }
+}

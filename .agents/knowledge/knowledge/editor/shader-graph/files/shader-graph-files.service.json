@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "shader-graph-files.service.ts",
+    "source_path": "/editor/shader-graph/files/shader-graph-files.service.ts",
+    "doc_path": "/editor/shader-graph/files/shader-graph-files.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service acts as the primary interface for managing shader graph assets within a project, handling the lifecycle of both the source `.shadergraph` files and their compiled `.shader.json` counterparts. It orchestrates file loading, creation, saving, and retrieval of compiled assets using the underlying AssetService. It provides utility methods to list available image assets and fetch raw asset content via URI."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/files/shader-graph-files.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shader-graph/files/shader-graph-files.service.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shader-graph/files/shader-graph-files.service.ts",
+      "target": "/editor/assets/explorer/asset-paths.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shader-graph/files/shader-graph-files.service.ts",
+      "target": "/editor/assets/explorer/asset-kinds.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/shader-graph/files/shader-graph-files.service.ts",
+      "target": "/editor/assets/texture-refs.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

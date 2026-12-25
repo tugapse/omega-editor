@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, EditMenu, is responsible for dynamically constructing the array of menu nodes presented in the main edit menu interface. It determines the operational state (enabled/disabled) of each menu action by querying the current scene state, including entity selection and history status. It orchestrates calls to various services to execute actions like undo, redo, rename, and opening the settings window."
+    "semantic_summary": "This component, EditMenu, is responsible for dynamically constructing the list of actions displayed in the main application Edit menu. It aggregates state information from services like SceneTreeMenuService and SceneHistoryService to determine the enabled or disabled status of each menu item. Its primary function is to return an array of MenuNode objects, linking user actions to underlying service methods for execution."
   },
   "graph_edges": [
     {
@@ -31,6 +31,11 @@
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/edit-menu.ts",
+      "target": "/editor/shell/window/window.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/edit-menu.ts",
       "target": "/i18n/i18n.json",
       "relation": "imports"
     }
@@ -38,6 +43,6 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

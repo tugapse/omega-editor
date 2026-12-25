@@ -1,0 +1,227 @@
+{
+  "source_path": "/editor/shader-graph/compiler/subgraph-compiler.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#SUBGRAPH_DEFAULT",
+      "label": "Constant",
+      "name": "SUBGRAPH_DEFAULT",
+      "parent": "",
+      "signature": "export const SUBGRAPH_DEFAULT = '/* subgraph default */';",
+      "description": "A string constant used to represent the default value for a subgraph input when no explicit link is provided.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#subgraphEnds",
+      "label": "Function",
+      "name": "subgraphEnds",
+      "parent": "",
+      "signature": "export function subgraphEnds(graph: ShaderGraph): { inputs: GraphNode[]; outputs: GraphNode[] }",
+      "description": "Filters the nodes within a given shader graph to separate and sort all nodes that function as subgraph inputs and subgraph outputs based on their vertical and horizontal positions.",
+      "params": {
+        "graph": "The ShaderGraph instance to analyze"
+      },
+      "returns": "An object containing arrays of input and output GraphNodes, sorted by position.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#subgraphPorts",
+      "label": "Function",
+      "name": "subgraphPorts",
+      "parent": "",
+      "signature": "export function subgraphPorts(graph: ShaderGraph): { inputs: PortDef[]; outputs: PortDef[] }",
+      "description": "Calculates the defined ports for a subgraph, determining input and output definitions. It checks for implicit defaults based on link existence and populates default values for inputs if they are not explicitly linked.",
+      "params": {
+        "graph": "The ShaderGraph instance whose ports are to be determined"
+      },
+      "returns": "An object containing arrays of PortDef for inputs and outputs.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphEnds"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#SubgraphNeeds",
+      "label": "Type",
+      "name": "SubgraphNeeds",
+      "parent": "",
+      "signature": "export interface SubgraphNeeds { readsScene: boolean; litOnly: boolean; pixelOnly: boolean; }",
+      "description": "Defines the necessary data requirements of a subgraph, indicating whether it needs scene data, should only run in lit contexts, or should only run in pixel contexts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#subgraphNeeds",
+      "label": "Function",
+      "name": "subgraphNeeds",
+      "parent": "",
+      "signature": "export function subgraphNeeds(graph: ShaderGraph, lookup: NodeLookup = (t) => NodeRegistry.get(t), seen = new Set<string>()): SubgraphNeeds",
+      "description": "Recursively traverses a subgraph's nodes and nested subgraphs to aggregate the overall data requirements (scene reading, lighting context, pixel context) of the entire subgraph.",
+      "params": {
+        "graph": "The subgraph to analyze",
+        "lookup": "A function to retrieve node definitions by type",
+        "seen": "A set tracking subgraph types already processed to prevent infinite recursion"
+      },
+      "returns": "A SubgraphNeeds object summarizing all requirements.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphNeeds"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#inlining",
+      "label": "Variable",
+      "name": "inlining",
+      "parent": "",
+      "signature": "const inlining = new Set<string>();",
+      "description": "A set used to track the types of subgraphs currently being processed during an inlining operation to detect and prevent infinite recursion (cycles).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global 'inlining' set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#inlineSubgraph",
+      "label": "Function",
+      "name": "inlineSubgraph",
+      "parent": "",
+      "signature": "export function inlineSubgraph(type: string, graph: ShaderGraph, outer: EmitContext, lookup: NodeLookup = (t) => NodeRegistry.get(t)): Record<string, string>",
+      "description": "Inlines a subgraph's GLSL code into the context of the graph that uses it. It checks for recursion, determines execution order, and emits nodes sequentially, capturing output expressions.",
+      "params": {
+        "type": "The type of the subgraph to inline",
+        "graph": "The subgraph structure to be compiled",
+        "outer": "The emission context of the parent graph",
+        "lookup": "A function to retrieve node definitions by type"
+      },
+      "returns": "A map where keys are output node IDs and values are the resulting GLSL expressions for those outputs.",
+      "raises": [],
+      "side_effects": "Mutates the global 'inlining' set; calls outer context methods which affect the parent graph's state.",
+      "calls": [
+        "subgraphEnds",
+        "orderFrom",
+        "rooted",
+        "emitNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#ROOT",
+      "label": "Constant",
+      "name": "ROOT",
+      "parent": "",
+      "signature": "const ROOT = '\\u0000subgraph-root';",
+      "description": "A special link target string used to establish the correct execution order when calculating dependencies for subgraph outputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#rooted",
+      "label": "Function",
+      "name": "rooted",
+      "parent": "",
+      "signature": "function rooted(graph: ShaderGraph, outputs: readonly GraphNode[]): ShaderGraph",
+      "description": "Augments a given shader graph by adding special links from each specified output node to the special ROOT target, which is necessary for dependency ordering calculations.",
+      "params": {
+        "graph": "The original ShaderGraph",
+        "outputs": "An array of GraphNodes representing the subgraph outputs"
+      },
+      "returns": "A new ShaderGraph instance with added links.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#PREVIEW_OUTPUT",
+      "label": "Constant",
+      "name": "PREVIEW_OUTPUT",
+      "parent": "",
+      "signature": "const PREVIEW_OUTPUT = '\\u0000preview';",
+      "description": "A special node ID used as the target output node when compiling a subgraph preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#compileSubgraph",
+      "label": "Function",
+      "name": "compileSubgraph",
+      "parent": "",
+      "signature": "export function compileSubgraph(graph: ShaderGraph, lookup: NodeLookup = (t) => NodeRegistry.get(t)): CompileResult",
+      "description": "Compiles a subgraph in isolation for preview purposes. If the subgraph has no outputs, it compiles a preview graph and reports a specific error. Otherwise, it compiles a preview graph for each output and aggregates any resulting compilation problems.",
+      "params": {
+        "graph": "The subgraph to be compiled",
+        "lookup": "A function to retrieve node definitions by type"
+      },
+      "returns": "A CompileResult object containing the compiled result (if successful) and a list of aggregated problems.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphEnds",
+        "previewOf",
+        "compileShaderGraph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#previewOf",
+      "label": "Function",
+      "name": "previewOf",
+      "parent": "",
+      "signature": "function previewOf(graph: ShaderGraph, output: GraphNode | null, lookup: NodeLookup): ShaderGraph",
+      "description": "Creates a temporary ShaderGraph instance suitable for preview compilation. It determines if the preview should be 'lit' or 'unlit' based on the subgraph's needs and links the output to the special PREVIEW_OUTPUT node.",
+      "params": {
+        "graph": "The original subgraph",
+        "output": "The specific output node to compile for, or null if no outputs exist",
+        "lookup": "A function to retrieve node definitions by type"
+      },
+      "returns": "A new ShaderGraph instance incorporating the preview output node and necessary links.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphNeeds"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/subgraph-compiler.ts#isSubgraphEnd",
+      "label": "Function",
+      "name": "isSubgraphEnd",
+      "parent": "",
+      "signature": "export function isSubgraphEnd(def: Pick<NodeDef, 'category'>): boolean",
+      "description": "Checks if a given node definition belongs to the category of subgraph nodes (i.e., it is an input or output port of a subgraph).",
+      "params": {
+        "def": "A partial NodeDef containing the category property"
+      },
+      "returns": "True if the definition category is 'subgraph', false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

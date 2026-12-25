@@ -1,0 +1,98 @@
+{
+  "source_path": "/runtime/physics-settings.ts",
+  "symbols": [
+    {
+      "id": "/runtime/physics-settings.ts#PhysicsSettings",
+      "label": "Interface",
+      "name": "PhysicsSettings",
+      "parent": "",
+      "signature": "export interface PhysicsSettings { gravity: Triple; stepsPerSecond: number; maxStepsPerFrame: number; }",
+      "description": "Defines the structure for how a project's scenes are simulated in the physics engine. It encapsulates the necessary parameters for gravity, simulation speed, and frame step limits.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/physics-settings.ts#PHYSICS_LIMITS",
+      "label": "Constant",
+      "name": "PHYSICS_LIMITS",
+      "parent": "",
+      "signature": "export const PHYSICS_LIMITS = { gravity: [-1000, 1000], stepsPerSecond: [20, 240], maxStepsPerFrame: [1, 20], } satisfies Record<keyof PhysicsSettings, SettingLimits>;",
+      "description": "Holds the acceptable range limits for various physics settings, such as gravity magnitude and simulation step rates. These limits are used during the validation and coercion of input physics data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/physics-settings.ts#PhysicsSettingsData",
+      "label": "Class",
+      "name": "PhysicsSettingsData",
+      "parent": "",
+      "signature": "export class PhysicsSettingsData {",
+      "description": "Provides static methods for reading, validating, and converting raw input data into a structured PhysicsSettings object, and subsequently transforming it into engine-specific options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/physics-settings.ts#PhysicsSettingsData.defaults",
+      "label": "Method",
+      "name": "PhysicsSettingsData.defaults",
+      "parent": "PhysicsSettingsData",
+      "signature": "static defaults(): PhysicsSettings",
+      "description": "Returns a set of default physics settings used as a baseline when no specific configuration is provided. This ensures the simulation has sensible starting values.",
+      "params": {},
+      "returns": "the default PhysicsSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/physics-settings.ts#PhysicsSettingsData.read",
+      "label": "Method",
+      "name": "PhysicsSettingsData.read",
+      "parent": "PhysicsSettingsData",
+      "signature": "static read(data: unknown): PhysicsSettings",
+      "description": "Processes raw input data to construct a validated PhysicsSettings object. It first extracts raw values using SettingValues.record, then merges them with defaults, and finally coerces values like gravity and step rates against defined limits.",
+      "params": {
+        "data": "the raw input data containing physics settings"
+      },
+      "returns": "the resulting PhysicsSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingValues.record",
+        "PhysicsSettingsData.defaults",
+        "SettingValues.triple",
+        "SettingValues.number"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/physics-settings.ts#PhysicsSettingsData.worldOptions",
+      "label": "Method",
+      "name": "PhysicsSettingsData.worldOptions",
+      "parent": "PhysicsSettingsData",
+      "signature": "static worldOptions(settings: PhysicsSettings): PhysicsWorldOptions",
+      "description": "Transforms a validated PhysicsSettings object into the format required by the omega-game-engine's PhysicsWorldOptions. It calculates the fixed time step based on stepsPerSecond and copies the gravity vector.",
+      "params": {
+        "settings": "the validated PhysicsSettings object"
+      },
+      "returns": "the PhysicsWorldOptions object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

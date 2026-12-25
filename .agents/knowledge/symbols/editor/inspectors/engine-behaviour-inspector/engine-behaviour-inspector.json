@@ -1,0 +1,73 @@
+{
+  "source_path": "/editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.inspectors.engine_behaviour_inspector');",
+      "description": "A translation function scoped to the 'editor.inspectors.engine_behaviour_inspector' namespace, used to localize strings for the inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector.ts#EngineBehaviourInspector",
+      "label": "Class",
+      "name": "EngineBehaviourInspector",
+      "parent": "",
+      "signature": "export class EngineBehaviourInspector {",
+      "description": "Component responsible for displaying and managing configuration settings for specific engine behaviours attached to an entity within the editor interface. It determines if a behaviour should be shown and populates sections based on the behaviour type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector.ts#EngineBehaviourInspector.behaviour",
+      "label": "Method",
+      "name": "EngineBehaviourInspector.behaviour",
+      "parent": "EngineBehaviourInspector",
+      "signature": "@Input({ required: true }) set behaviour(behaviour: EntityBehaviour)",
+      "description": "Sets the input behaviour for the inspector. It determines the behaviour kind, instantiates a BehaviourTarget, sets the inspector's title and info text, populates the settings sections, and checks if the behaviour is an Animator.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to inspect"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (target, title, info, sections, animator)",
+      "calls": [
+        "EngineBehaviours.of",
+        "BehaviourTarget",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector.ts#EngineBehaviourInspector.shows",
+      "label": "Method",
+      "name": "EngineBehaviourInspector.shows",
+      "parent": "",
+      "signature": "static shows(behaviour: EntityBehaviour): boolean",
+      "description": "Checks whether a given EntityBehaviour should be displayed in the inspector panel by determining if it matches any known behaviour kind.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to check"
+      },
+      "returns": "boolean indicating if the behaviour should be shown",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EngineBehaviours.of"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

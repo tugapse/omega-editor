@@ -1,46 +1,42 @@
-# WorkspaceComponent (`src/editor/shell/workspace/workspace.ts`)
+# WorkspaceComponent (`editor/shell/workspace/workspace.ts`)
 
-This component manages the visual layout and dynamic resizing behavior of the editor workspace, controlling the dimensions of the left panel, right panel, and footer area.
+This component manages the overall layout of the editor, including the visibility of panels, the docking zones, and coordinating canvas resizing based on layout changes.
 
 ## Look here to
-- How do I change the minimum allowed width for the left panel during resizing?
-- Where do I implement logic to trigger a canvas resize after the user stops dragging a panel boundary?
-- How can I control the initial visibility of the left, right, or footer panels?
-- What is the flow for initiating and completing a panel resize operation?
+- How to control the visibility of the left, right, or footer panels in the workspace?
+- Where is the logic for triggering a canvas resize when the main editor area changes size?
+- How are the default panel definitions (scene tree, inspector, etc.) configured?
+- What happens when the component is destroyed regarding observers and drag measurements?
 
 ## Not here
-- The core logic for editor operations and canvas resizing is handled by the ([EditorService](/editor/core/editor.service.md)).
-- The HTML structure and styling are defined in the associated template and SCSS files.
+- The core logic for editing or rendering content is handled by the editor service ([editor/core/editor.service.md](/editor/core/editor.service.md)).
+- The definitions for docking zones and panels are managed by services like [DockService](/editor/shell/workspace/workspace.md) and [WorkspaceLayoutService](/editor/shell/workspace/workspace.md).
+- Internationalization strings are managed via [i18n/i18n.md](/i18n/i18n.md).
 
 ## How it works
-### Initiating Resize
-1. A resize handle is clicked, calling `startResize(panel, event)`.
-2. `startResize` captures the initial mouse coordinates (`startX`, `startY`) and the current dimensions (`startLeftWidth`, `startRightWidth`, `startFooterHeight`).
-3. The `resizing` state is set to the clicked `panel` ('left', 'right', or 'footer').
-4. The document cursor style is updated based on the `panel` being resized.
+### Initialization and Measurement
+1. On `ngAfterViewInit`, the `drag.measure` function is set to calculate the bounding boxes for the workspace area and the main editor area, incorporating current layout sizes from `layout.sizes()`.
+2. A `ResizeObserver` is initialized and attached to the main editor element (`this.main()`).
+3. The observer watches for size changes on the main element; if not currently resizing and the element has width, it calls `editor.requestCanvasResize()`.
 
-### Tracking Movement and Updating Dimensions
-1. While `resizing` is active, `onMouseMove(event)` listens for `document:mousemove`.
-2. `onMouseMove` calculates the delta movement (`deltaX`, `deltaY`).
-3. Based on the `resizing` state, the corresponding dimension (`leftWidth`, `rightWidth`, or `footerHeight`) is updated, ensuring a minimum size of 50 is maintained (e.g., moving right increases `leftWidth`).
-
-### Finalizing Resize
-1. When the mouse button is released, `onMouseUp()` listens for `document:mouseup`.
-2. If `resizing` is active, the state is reset to `null`, the cursor is reset to 'default', and `editorService.requestCanvasResize()` is called to finalize the layout change.
+### Handling Resizing State
+1. The `onResizing` method is called to set the internal `resizing` flag.
+2. If `resizing` becomes false, `editor.requestCanvasResize()` is called, ensuring the canvas updates after layout adjustments are complete.
 
 ## Changing it
-### Adjusting Minimum Resize Constraints
-1. Modify the `Math.max(50, ...)` calls within `onMouseMove` for the relevant panel ('left', 'right', or 'footer').
-2. If the minimum size needs to be dynamic, this component must be refactored to accept a configuration object containing these minimums via `@Input()`.
+### Adjusting Panel Visibility
+1. Modify the input binding for `showLeft`, `showRight`, or `showFooter` on `WorkspaceComponent`.
+2. If the change requires updating the visual representation of the panels, ensure the corresponding template (`./workspace.html`) reflects the new input state.
 
-### Changing Initial Panel Dimensions
-1. Modify the default values for `leftWidth`, `rightWidth`, or `footerHeight` at the top of the class.
-2. If these dimensions should be configurable per workspace instance, they must be exposed as `@Input()` properties.
+### Modifying Default Panel Definitions
+1. Change the `panels` record within `WorkspaceComponent`.
+2. Update the title or icon strings using the `tr()` function, which relies on the internationalization system ([i18n/i18n.md](/i18n/i18n.md)).
 
 ## Contracts & pitfalls
-- The component relies on `EditorService` being correctly injected to handle the final canvas size update via `requestCanvasResize()`.
-- The resizing logic assumes that the initial dimensions (`leftWidth`, `rightWidth`, `footerHeight`) are the correct starting points for the drag operation.
-- The `onMouseMove` logic uses `deltaX` and `deltaY` relative to the initial click point; ensure coordinate systems are consistent if this component is used in non-standard containers.
+- The `drag.measure` function must be correctly set in `ngAfterViewInit` to provide accurate bounding boxes for the docking system.
+- The `ResizeObserver` must be disconnected in `ngOnDestroy` to prevent memory leaks.
+- The `has` method relies on `this.sceneOnly()` being false to check for panel visibility, meaning if `sceneOnly` is true, no zones are considered "on screen" unless they have docked windows.
+- The `onResizing` method must be called externally to correctly manage the `resizing` flag before canvas resizing is requested.
 
 ## Configuration
 No configuration.

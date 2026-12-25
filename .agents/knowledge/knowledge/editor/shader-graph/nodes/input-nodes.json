@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "input-nodes",
+    "source_path": "/editor/shader-graph/nodes/input-nodes.ts",
+    "doc_path": "/editor/shader-graph/nodes/input-nodes.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines and exports a collection of standard input nodes for a shader graph system. It provides direct access to engine-provided pixel data such as UV coordinates, time, position, and normal vectors. The core logic involves a helper function, `input`, which constructs a `NodeDef` by wrapping a GLSL string into an emit function that provides the raw engine variable value. These definitions are aggregated into the `INPUT_NODES` constant for graph consumption."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/nodes/input-nodes.ts",
+      "target": "/editor/shader-graph/nodes/node-definition.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/nodes/input-nodes.ts",
+      "target": "/editor/shader-graph/model/graph-types.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

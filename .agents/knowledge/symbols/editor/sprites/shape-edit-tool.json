@@ -1,0 +1,225 @@
+{
+  "source_path": "/editor/sprites/shape-edit-tool.ts",
+  "symbols": [
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#REACH",
+      "label": "Constant",
+      "name": "REACH",
+      "parent": "",
+      "signature": "const REACH = 9;",
+      "description": "Defines the pixel tolerance required for the mouse to interact with a shape point or side.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool",
+      "label": "Class",
+      "name": "ShapeEditTool",
+      "parent": "",
+      "signature": "export class ShapeEditTool {",
+      "description": "Manages the interactive editing of a sprite shape's vertices within the Scene view. It handles point dragging, point addition, and point removal based on mouse and keyboard input, ensuring each modification results in a recorded undo step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.mouseClaimed",
+      "label": "Property",
+      "name": "ShapeEditTool.mouseClaimed",
+      "parent": "ShapeEditTool",
+      "signature": "mouseClaimed = false;",
+      "description": "A boolean flag indicating whether the gizmos and the picker are currently controlling the mouse input during shape editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.overlay",
+      "label": "Property",
+      "name": "ShapeEditTool.overlay",
+      "parent": "ShapeEditTool",
+      "signature": "private readonly overlay: TerrainOverlay;",
+      "description": "Holds an instance of TerrainOverlay, which is used to handle projection and context management for the shape editing tool.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.wasDown",
+      "label": "Property",
+      "name": "ShapeEditTool.wasDown",
+      "parent": "ShapeEditTool",
+      "signature": "private wasDown = false;",
+      "description": "Tracks the previous state of the mouse button being held down to detect the exact moment a press action begins.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.dragging",
+      "label": "Property",
+      "name": "ShapeEditTool.dragging",
+      "parent": "ShapeEditTool",
+      "signature": "private dragging = -1;",
+      "description": "Stores the index of the shape point currently being dragged. A value of -1 indicates no point is currently being dragged.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.before",
+      "label": "Property",
+      "name": "ShapeEditTool.before",
+      "parent": "ShapeEditTool",
+      "signature": "private before: Point2[] | null = null;",
+      "description": "Stores a snapshot of the shape's points taken immediately before an interaction begins, used for recording changes during the 'end' phase.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.constructor",
+      "label": "Constructor",
+      "name": "ShapeEditTool.constructor",
+      "parent": "ShapeEditTool",
+      "signature": "constructor(gl: WebGL2RenderingContext, private readonly editor: EditorService)",
+      "description": "Initializes the ShapeEditTool by creating a TerrainOverlay instance and storing a reference to the EditorService.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering.",
+        "editor": "The EditorService instance managing the overall editor state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes TerrainOverlay",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.updateEditor",
+      "label": "Method",
+      "name": "ShapeEditTool.updateEditor",
+      "parent": "ShapeEditTool",
+      "signature": "updateEditor(): void",
+      "description": "Executes the main loop logic for shape editing. It checks for valid state, projects shape points to screen space, performs raycasting to determine mouse interaction (hover/side hits), and updates the shape based on mouse down/up events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates mouseClaimed, dragging, before; calls overlay.begin() and overlay.release()",
+      "calls": [
+        "TerrainOverlay.begin",
+        "TerrainOverlay.release",
+        "shape.transform.updateMatrices",
+        "this.overlay.project",
+        "Raycast.screenPointToRayOrigin",
+        "Raycast.screenPointToRay",
+        "ShapeHandles.nearestPoint",
+        "ShapeHandles.nearestSide",
+        "this.press",
+        "this.end",
+        "this.draw"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.press",
+      "label": "Method",
+      "name": "ShapeEditTool.press",
+      "parent": "ShapeEditTool",
+      "signature": "private press(s: ShapeEditState, hover: number, side: number, local: [number, number] | null): void",
+      "description": "Handles the action when the mouse button is pressed down. It records the shape's initial state, and based on whether a point is hovered, a side is hit, or Ctrl is held, it either removes a point, inserts a new point on a side, or inserts a point at the end.",
+      "params": {
+        "s": "The current ShapeEditState.",
+        "hover": "The index of the nearest point if one is hovered, or -1.",
+        "side": "The index of the nearest side if one is hit, or -1.",
+        "local": "The local hit information from raycasting, or null."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.before, this.dragging; modifies shape.points",
+      "calls": [
+        "ShapeHandles.remove",
+        "ShapeHandles.insert",
+        "ShapeHandles.rounded",
+        "shape.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.end",
+      "label": "Method",
+      "name": "ShapeEditTool.end",
+      "parent": "ShapeEditTool",
+      "signature": "private end(s: ShapeEditState): void",
+      "description": "Finalizes the shape editing interaction when the mouse button is released. It captures the final state, resets internal tracking variables, and records the change in the ShapeEditState if the points have been modified.",
+      "params": {
+        "s": "The current ShapeEditState."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.before, this.dragging; calls s.record()",
+      "calls": [
+        "ShapeHandles.same",
+        "s.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.draw",
+      "label": "Method",
+      "name": "ShapeEditTool.draw",
+      "parent": "ShapeEditTool",
+      "signature": "private draw(ctx: CanvasRenderingContext2D, screen: ScreenPoint[], closed: boolean, active: number, side: number): void",
+      "description": "Renders the visual feedback for the shape editing tool. It draws lines connecting the shape points, highlighting the side under the mouse, and draws circles around the points, indicating which point is active or being hovered over.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "screen": "An array of shape points projected onto the screen.",
+        "closed": "A boolean indicating if the shape is closed.",
+        "active": "The index of the point currently being dragged or hovered.",
+        "side": "The index of the side under the mouse, or -1."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas context (ctx)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/sprites/shape-edit-tool.ts#ShapeEditTool.destroy",
+      "label": "Method",
+      "name": "ShapeEditTool.destroy",
+      "parent": "ShapeEditTool",
+      "signature": "destroy(): void",
+      "description": "Cleans up resources associated with the tool, specifically releasing the TerrainOverlay context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls this.overlay.destroy()",
+      "calls": [
+        "TerrainOverlay.destroy"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

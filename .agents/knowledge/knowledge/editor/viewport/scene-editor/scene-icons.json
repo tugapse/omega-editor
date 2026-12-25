@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "SceneIcons",
+    "name": "scene-icons",
     "source_path": "/editor/viewport/scene-editor/scene-icons.ts",
     "doc_path": "/editor/viewport/scene-editor/scene-icons.json",
-    "type": "class"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component is responsible for managing and rendering visual icons overlaid on the Scene view within the editor viewport. It handles the lifecycle of icons, including updating their positions based on scene changes, determining hover states via raycasting, and drawing entity-specific glyphs. Furthermore, it manages the visualization of selected entities' reach, such as camera frustums or light cones, by projecting world coordinates to screen space using a TerrainOverlay context."
+    "semantic_summary": "This component manages the rendering and interaction logic for visual icons representing various scene entities, such as lights, cameras, and probes, overlaid onto the main scene view. It handles projecting world positions to screen space, determining icon hit detection at specific coordinates, and drawing complex reach indicators like camera frustums or light cones for selected entities. Its primary role is providing visual feedback and selection capabilities for non-mesh scene elements within the viewport."
   },
   "graph_edges": [
     {
@@ -17,6 +17,11 @@
     {
       "source": "/editor/viewport/scene-editor/scene-icons.ts",
       "target": "/editor/viewport/scene-editor/audio-icons.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/scene-editor/scene-icons.ts",
+      "target": "/editor/viewport/scene-editor/probe-icons.ts",
       "relation": "imports"
     }
   ],

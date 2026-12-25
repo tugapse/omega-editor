@@ -6,7 +6,7 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as the primary inspector for a SceneEntity, managing the display and modification of its properties and associated behaviors within the editor environment. It handles complex entity lifecycle logic, including preparing properties for display, managing prefab overrides, and applying/reverting entity state changes relative to a prefab definition. It integrates various services to provide a comprehensive, interactive view of entity data."
+    "semantic_summary": "This component serves as the primary inspector for a SceneEntity, managing the display and modification of its properties and attached behaviours within the editor environment. It is responsible for complex entity lifecycle management, including preparing properties for display, handling property value changes, and managing prefab override operations. Key functionalities involve linking to asset explorers for prefab navigation and executing state changes via dedicated service injections."
   },
   "graph_edges": [
     {
@@ -36,12 +36,82 @@
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/assets/explorer/asset-paths.ts",
+      "target": "/editor/inspectors/object-inspector/object-inspector.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/viewport/camera/game-view.ts",
+      "target": "/editor/inspectors/controls/text-input-inspector/text-input-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/terrain/inspector/terrain-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/entity-settings/entity-sections.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/entity-settings/entity-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/reflection-probe-inspector/reflection-probe-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/renderer-inspector/renderer-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/sky-inspector/sky-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/sprite-inspector/sprite-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/ui-inspector/ui-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/water-inspector/water-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/editor/inspectors/water-inspector/water-volume-inspector.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
+      "target": "/i18n/i18n.ts",
       "relation": "imports"
     }
   ],

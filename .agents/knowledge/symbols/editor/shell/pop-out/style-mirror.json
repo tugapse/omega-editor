@@ -1,0 +1,134 @@
+{
+  "source_path": "/editor/shell/pop-out/style-mirror.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/pop-out/style-mirror.ts#RULES_CHECK_MS",
+      "label": "Constant",
+      "name": "RULES_CHECK_MS",
+      "parent": "",
+      "signature": "const RULES_CHECK_MS = 1000;",
+      "description": "Defines the time interval in milliseconds at which style synchronization checks are performed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/style-mirror.ts#StyleMirror",
+      "label": "Class",
+      "name": "StyleMirror",
+      "parent": "",
+      "signature": "export class StyleMirror {",
+      "description": "Service that maintains synchronization of CSS styles and classes between a source document and a target document, ensuring the target reflects changes in the source.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/style-mirror.ts#StyleMirror.constructor",
+      "label": "Constructor",
+      "name": "StyleMirror.constructor",
+      "parent": "StyleMirror",
+      "signature": "constructor(private readonly target: Document, private readonly source: Document = document)",
+      "description": "Initializes the style mirroring process by immediately calling sync(), setting up a MutationObserver on the source head and body, and starting a periodic synchronization timer.",
+      "params": {
+        "target": "The target Document object where styles will be mirrored.",
+        "source": "The source Document object to observe styles from (defaults to global document)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up MutationObserver on source.head and source.body; starts setInterval timer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/style-mirror.ts#StyleMirror.stop",
+      "label": "Method",
+      "name": "StyleMirror.stop",
+      "parent": "StyleMirror",
+      "signature": "stop(): void",
+      "description": "Stops the style mirroring process by disconnecting the MutationObserver and clearing the periodic synchronization interval.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disables DOM observation and stops the timer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/style-mirror.ts#StyleMirror.sync",
+      "label": "Method",
+      "name": "StyleMirror.sync",
+      "parent": "StyleMirror",
+      "signature": "private sync(): void",
+      "description": "Synchronizes styles and classes between the source and target documents. It first copies 'class' and 'style' attributes from source elements to target elements. It then prunes any tracked copies in the target that no longer exist in the source DOM, and finally iterates over all style/link elements in the source to ensure they are copied or updated in the target.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the target DOM by copying attributes and adding/removing style elements.",
+      "calls": [
+        "StyleMirror.copyAttribute",
+        "StyleMirror.copy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/style-mirror.ts#StyleMirror.copy",
+      "label": "Method",
+      "name": "StyleMirror.copy",
+      "parent": "StyleMirror",
+      "signature": "private copy(element: Element): void",
+      "description": "Ensures a specific source element's styles are mirrored in the target. If the element is a link, it ensures it is tracked. For style elements, it calculates the current text content, prioritizing textContent over cssRules, and updates the copy if the rules count or content has changed.",
+      "params": {
+        "element": "The source Element to be copied."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the target DOM by updating element content.",
+      "calls": [
+        "StyleMirror.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/style-mirror.ts#StyleMirror.add",
+      "label": "Method",
+      "name": "StyleMirror.add",
+      "parent": "StyleMirror",
+      "signature": "private add(element: Element, rules: number): Element",
+      "description": "Creates a clone of a source element and adds it to the target document's head. It handles setting the href for HTMLLinkElement copies and records the element and its copy in the internal copies map.",
+      "params": {
+        "element": "The source Element to clone and add.",
+        "rules": "The number of CSS rules associated with the element, used for tracking."
+      },
+      "returns": "The newly created copy Element in the target document.",
+      "raises": [],
+      "side_effects": "Mutates the target DOM by appending the new element to target.head.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/style-mirror.ts#StyleMirror.copyAttribute",
+      "label": "Method",
+      "name": "StyleMirror.copyAttribute",
+      "parent": "StyleMirror",
+      "signature": "private static copyAttribute(from: Element, to: Element, name: string): void",
+      "description": "Copies a specified attribute value from a source element to a target element. If the source lacks the attribute, the target's attribute is removed; otherwise, the attribute is set on the target only if it differs from the current value.",
+      "params": {
+        "from": "The source Element.",
+        "to": "The target Element.",
+        "name": "The name of the attribute to copy (e.g., 'class' or 'style')."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the target Element by setting or removing attributes.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

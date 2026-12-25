@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "ProjectNewScene3DSection",
+    "source_path": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts",
+    "doc_path": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the UI section within Project Settings dedicated to configuring the default starting state for new 3D scenes. It initializes by injecting ProjectSettingsService and reads scene configurations from SCENE_3D_LIMITS. It handles user input changes via toggle and number inputs, updating the scene3D properties within the ProjectSettingsService using an OnPush change detection strategy."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts",
+      "target": "/runtime/new-scene-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/new-scene-3d-section/new-scene-3d-section.ts",
+      "target": "/editor/project/project-settings-window/project-settings.service.md",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

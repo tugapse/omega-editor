@@ -6,10 +6,10 @@
   <title>Shader graphs · Guia do editor</title>
   <meta name="description" content="Um shader graph é um material desenhado por ti, a ligar caixas em vez de escrever código. Usa um para efeitos que um material normal não dá: um contorno a brilhar, lava a correr, uma parede a dissolver-se.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=cc99d52d85">
-  <script src="../../help.js?v=cc99d52d85" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=be59260e94">
+  <script src="../../help.js?v=be59260e94" defer></script>
 </head>
-<body data-search="../search.json?v=cc99d52d85" data-no-results="Nada encontrado.">
+<body data-search="../search.json?v=be59260e94" data-no-results="Nada encontrado.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
@@ -46,6 +46,7 @@
       <h2>Conteúdos</h2>
       <ul>
         <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/packages.html">Pacotes: usar os teus ficheiros noutros projetos</a></li>
         <li><a href="../content/materials.html">Materiais e texturas</a></li>
         <li><a href="../content/shader-graph.html" aria-current="page">Shader graphs</a></li>
         <li><a href="../content/terrain.html">Terreno</a></li>
@@ -86,7 +87,7 @@
 <p><a class="picture" href="../../images/shader-graph.webp" target="_blank"><img src="../../images/shader-graph.webp" alt="O grafo de um escudo de energia, com a pré-visualização numa bola" loading="lazy"></a></p>
 <h2 id="make-one"><a class="anchor" href="#make-one">Criar um</a></h2>
 <ol>
-<li>No Explorador de Recursos, escolhe <b class="ui">Novo</b> ▸ <b class="ui">Grafo de shader</b> e dá-lhe um nome.</li>
+<li>No Explorador de Recursos, escolhe <b class="ui">Novo</b> ▸ <b class="ui">Shader</b> ▸ <b class="ui">Grafo de shader</b> e dá-lhe um nome.</li>
 <li>Dá-lhe um duplo clique para abrir o grafo.</li>
 <li>Prime <kbd>Space</kbd>, ou carrega com o botão direito do rato no espaço vazio, para adicionar um nó. Escreve para procurar.</li>
 <li>Puxa do ponto à direita de um nó para um ponto à esquerda de outro, para os ligar.</li>
@@ -108,6 +109,20 @@
 <li>Liga o resultado dele a <b class="ui">Emissão</b> em <b class="ui">Saída da superfície</b>.</li>
 <li>Guarda.</li>
 </ol>
+<h2 id="make-your-own-nodes"><a class="anchor" href="#make-your-own-nodes">Criar os teus nós</a></h2>
+<p>Um grafo é um material completo. Também podes criar nós novos, para usar em qualquer grafo do projeto:</p>
+<ul>
+<li>Um <strong><b class="ui">Subgrafo de shader</b></strong> é um nó feito de outros nós, sem código. Usa um quando repetes os mesmos nós em vários grafos.</li>
+<li>Um <strong><b class="ui">Nó de shader</b></strong> é um nó escrito em GLSL. Usa um para o que é difícil de fazer com caixas, se souberes GLSL.</li>
+</ul>
+<p>Para criar um subgrafo:</p>
+<ol>
+<li>Escolhe <b class="ui">Novo</b> ▸ <b class="ui">Shader</b> ▸ <b class="ui">Subgrafo de shader</b> e dá-lhe um nome. Abre na mesma janela dos grafos.</li>
+<li>Adiciona uma <b class="ui">Entrada do subgrafo</b> por cada valor que o nó recebe, e dá-lhe um nome e um tipo.</li>
+<li>Adiciona uma <b class="ui">Saída do subgrafo</b> por cada valor que ele dá. Precisa de pelo menos uma.</li>
+<li>Liga os teus nós entre elas e prime <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+</ol>
+<p>Num grafo, prime <kbd>Space</kbd> e encontra os teus nós em <b class="ui">Nós do projeto</b>. Quando mudas um e o guardas, os grafos que o usam são compilados outra vez.</p>
 <h2 id="useful-keys"><a class="anchor" href="#useful-keys">Teclas úteis</a></h2>
 <table>
 <thead>
@@ -138,14 +153,13 @@
 <li>O nó <b class="ui">Pré-visualização</b> mostra o que passa num ponto qualquer do grafo. É a melhor forma de descobrir onde está o erro.</li>
 <li><b class="ui">Agrupar seleção</b> põe uma moldura com nome à volta dos nós, para um grafo grande se ler bem.</li>
 <li>Os nós que leem o que está atrás da superfície só funcionam em objetos desenhados como <b class="ui">Transparente</b>.</li>
-<li>Também podes criar nós teus: um <b class="ui">Subgrafo de shader</b> a partir de outros nós, ou um <b class="ui">Nó de shader</b> escrito em GLSL.</li>
 </ul>
     </article>
     <nav class="around"><a class="previous" href="../content/materials.html"><small>Anterior</small>Materiais e texturas</a><a class="next" href="../content/terrain.html"><small>Seguinte</small>Terreno</a></nav>
   </main>
   <aside>
     <h2>Nesta página</h2>
-    <ul><li><a href="#make-one">Criar um</a></li><li><a href="#use-it-on-an-object">Usar num objeto</a></li><li><a href="#let-each-material-choose">Deixar cada material escolher</a></li><li><a href="#example-a-glowing-edge">Exemplo: um contorno a brilhar</a></li><li><a href="#useful-keys">Teclas úteis</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+    <ul><li><a href="#make-one">Criar um</a></li><li><a href="#use-it-on-an-object">Usar num objeto</a></li><li><a href="#let-each-material-choose">Deixar cada material escolher</a></li><li><a href="#example-a-glowing-edge">Exemplo: um contorno a brilhar</a></li><li><a href="#make-your-own-nodes">Criar os teus nós</a></li><li><a href="#useful-keys">Teclas úteis</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
   </aside>
 </body>
 </html>

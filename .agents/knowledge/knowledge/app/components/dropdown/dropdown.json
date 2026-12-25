@@ -6,9 +6,14 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component is a reusable Angular UI element designed to display a selectable list of items, managing its visibility state internally. It implements lifecycle hooks to attach and detach a global document mouseup listener, ensuring the dropdown closes when the user clicks outside its bounds. Selection is handled via the `selectItem` method, which emits an `itemSelected` event and closes the component."
+    "semantic_summary": "This component implements a reusable Angular dropdown interface, managing its open/closed state and emitting an event upon item selection. It utilizes lifecycle hooks to set up and tear down a global mouseup listener for outside-click detection. Crucially, it integrates with a separate utility function to dynamically adjust its position within the viewport to prevent clipping."
   },
   "graph_edges": [
+    {
+      "source": "/app/components/dropdown/dropdown.ts",
+      "target": "/app/components/dropdown/dropdown.json",
+      "relation": "imports"
+    },
     {
       "source": "/app/components/dropdown/dropdown.ts",
       "target": "/i18n/i18n.json",

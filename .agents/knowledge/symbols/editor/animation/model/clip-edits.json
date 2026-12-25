@@ -1,0 +1,468 @@
+{
+  "source_path": "/editor/animation/model/clip-edits.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/model/clip-edits.ts#TrackTarget",
+      "label": "Type",
+      "name": "TrackTarget",
+      "parent": "",
+      "signature": "export type TrackTarget = Pick<AnimationTrack, 'path' | 'component' | 'property' | 'turn'>;",
+      "description": "Defines the specific properties of an animation track that are being manipulated, including the path, component, property, and optional turn information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#KeyRef",
+      "label": "Interface",
+      "name": "KeyRef",
+      "parent": "",
+      "signature": "export interface KeyRef { track: string; time: number; }",
+      "description": "Represents a reference to a specific key within an animation clip, containing the track identifier and the key's time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#CopiedKeys",
+      "label": "Type",
+      "name": "CopiedKeys",
+      "parent": "",
+      "signature": "export type CopiedKeys = { target: TrackTarget; keys: AnimationKey[] }[];",
+      "description": "A collection of keys that have been copied, grouping the keys by their target track and storing the keys relative to the starting time of the copy operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#SAME",
+      "label": "Constant",
+      "name": "SAME",
+      "parent": "",
+      "signature": "const SAME = 1e-4;",
+      "description": "A constant defining the time tolerance threshold used to determine if two time values are considered identical when comparing keys.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits",
+      "label": "Class",
+      "name": "ClipEdits",
+      "parent": "",
+      "signature": "export class ClipEdits {",
+      "description": "Provides static utility methods for manipulating and querying keyframes and tracks within an AnimationClipData structure. It handles operations like setting, moving, and pasting keys.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.snap",
+      "label": "Method",
+      "name": "ClipEdits.snap",
+      "parent": "ClipEdits",
+      "signature": "static snap(clip: AnimationClipData, time: number): number",
+      "description": "Calculates the nearest frame time for a given time value on the clip, ensuring the result is never before time zero. It uses the clip's frame rate (fps) for calculation.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "time": "The time value to snap."
+      },
+      "returns": "The time snapped to the nearest frame, guaranteed to be non-negative.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.keyOf",
+      "label": "Method",
+      "name": "ClipEdits.keyOf",
+      "parent": "ClipEdits",
+      "signature": "static keyOf(target: TrackTarget): string",
+      "description": "Retrieves the unique string identifier (key) associated with a given TrackTarget by querying the external TrackPlayer.",
+      "params": {
+        "target": "The track target definition."
+      },
+      "returns": "The unique key string for the track.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackPlayer.keyOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.entityOf",
+      "label": "Method",
+      "name": "ClipEdits.entityOf",
+      "parent": "ClipEdits",
+      "signature": "static entityOf(root: SceneEntity, track: TrackTarget): SceneEntity | null",
+      "description": "Determines the SceneEntity associated with a specific animation track by traversing the entity hierarchy starting from the root.",
+      "params": {
+        "root": "The root SceneEntity of the scene.",
+        "track": "The track target definition."
+      },
+      "returns": "The SceneEntity if found, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackBinding.entityAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.track",
+      "label": "Method",
+      "name": "ClipEdits.track",
+      "parent": "ClipEdits",
+      "signature": "static track(clip: AnimationClipData, key: string): AnimationTrack | undefined",
+      "description": "Searches the clip's tracks to find the specific AnimationTrack that corresponds to the given key identifier.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "key": "The key string identifier."
+      },
+      "returns": "The matching AnimationTrack, or undefined if no track is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackPlayer.keyOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.keyAt",
+      "label": "Method",
+      "name": "ClipEdits.keyAt",
+      "parent": "ClipEdits",
+      "signature": "static keyAt(track: AnimationTrack | undefined, time: number): AnimationKey | undefined",
+      "description": "Finds an AnimationKey within a track whose time is within the defined tolerance (SAME) of the provided time.",
+      "params": {
+        "track": "The animation track to search within.",
+        "time": "The time point to check for a key."
+      },
+      "returns": "The matching AnimationKey, or undefined if no key is found within tolerance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.setKey",
+      "label": "Method",
+      "name": "ClipEdits.setKey",
+      "parent": "ClipEdits",
+      "signature": "static setKey(clip: AnimationClipData, target: TrackTarget, time: number, value: TrackValue, ease?: KeyEase): AnimationClipData",
+      "description": "Inserts or updates a keyframe at a specified time for a given target. It finds the preceding key, checks for an existing key at that time, and defaults the easing if none is provided. It then rebuilds the clip structure, potentially creating a new track and finally calls fit to adjust duration.",
+      "params": {
+        "clip": "The current animation clip data.",
+        "target": "The target defining what is being animated.",
+        "time": "The time at which the key should be placed.",
+        "value": "The value associated with the keyframe.",
+        "ease": "Optional easing type for the new key."
+      },
+      "returns": "A new AnimationClipData instance with the keyframe updated or added.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by adding/modifying tracks and keys.",
+      "calls": [
+        "ClipEdits.track",
+        "ClipEdits.keyAt",
+        "ClipEdits.defaultEase",
+        "ClipEdits.sorted",
+        "ClipEdits.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.defaultEase",
+      "label": "Method",
+      "name": "ClipEdits.defaultEase",
+      "parent": "ClipEdits",
+      "signature": "static defaultEase(target: TrackTarget, value: TrackValue): KeyEase",
+      "description": "Determines the appropriate easing type ('step' or 'smooth') based on the type of the animated value or the property being targeted. It defaults to 'step' if the value is boolean or string, or if the property is 'frame'.",
+      "params": {
+        "target": "The track target definition.",
+        "value": "The value being animated."
+      },
+      "returns": "The determined KeyEase type.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.removeTrack",
+      "label": "Method",
+      "name": "ClipEdits.removeTrack",
+      "parent": "ClipEdits",
+      "signature": "static removeTrack(clip: AnimationClipData, key: string): AnimationClipData",
+      "description": "Removes an entire track from the clip if its key identifier matches the provided key. If no track is removed, it returns the original clip.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "key": "The key string identifier of the track to remove."
+      },
+      "returns": "A new AnimationClipData instance with the track removed, or the original clip.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by removing a track.",
+      "calls": [
+        "TrackPlayer.keyOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.removeKeys",
+      "label": "Method",
+      "name": "ClipEdits.removeKeys",
+      "parent": "ClipEdits",
+      "signature": "static removeKeys(clip: AnimationClipData, refs: readonly KeyRef[]): AnimationClipData",
+      "description": "Removes specific keys from all tracks in the clip based on a list of KeyRefs. It also removes any tracks that become empty after the removal process.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "refs": "A read-only array of key references to be removed."
+      },
+      "returns": "A new AnimationClipData instance with the specified keys removed.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by removing keys and potentially tracks.",
+      "calls": [
+        "ClipEdits.has",
+        "TrackPlayer.keyOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.moveKeys",
+      "label": "Method",
+      "name": "ClipEdits.moveKeys",
+      "parent": "ClipEdits",
+      "signature": "static moveKeys(clip: AnimationClipData, refs: readonly KeyRef[], by: number): { clip: AnimationClipData; refs: KeyRef[] }",
+      "description": "Moves a set of keys across multiple tracks by a uniform time offset specified by 'by'. It uses snap to ensure moved keys land on valid frames. If the shift is negligible, the original clip is returned.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "refs": "The references defining which keys should be moved.",
+        "by": "The uniform time offset to apply to the selected keys."
+      },
+      "returns": "An object containing the modified clip and the updated references for the moved keys.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by shifting key times.",
+      "calls": [
+        "ClipEdits.snap",
+        "ClipEdits.has",
+        "ClipEdits.sorted",
+        "ClipEdits.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.setEase",
+      "label": "Method",
+      "name": "ClipEdits.setEase",
+      "parent": "ClipEdits",
+      "signature": "static setEase(clip: AnimationClipData, refs: readonly KeyRef[], ease: KeyEase): AnimationClipData",
+      "description": "Updates the easing type for all keys in the clip that match the provided key references. It returns a new clip instance with the updated keys.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "refs": "The references specifying which keys to modify.",
+        "ease": "The new KeyEase to apply to the matched keys."
+      },
+      "returns": "A new AnimationClipData instance with the specified keys updated.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by changing key easing.",
+      "calls": [
+        "ClipEdits.has",
+        "TrackPlayer.keyOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.copy",
+      "label": "Method",
+      "name": "ClipEdits.copy",
+      "parent": "ClipEdits",
+      "signature": "static copy(clip: AnimationClipData, refs: readonly KeyRef[]): CopiedKeys",
+      "description": "Copies keys from the clip tracks that match the provided references. The resulting keys are time-shifted relative to the earliest key in the reference set.",
+      "params": {
+        "clip": "The animation clip data structure containing the keys to copy from.",
+        "refs": "The references defining the keys to be copied."
+      },
+      "returns": "An array of CopiedKeys, detailing the copied keys for each relevant track.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ClipEdits.has",
+        "TrackPlayer.keyOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.paste",
+      "label": "Method",
+      "name": "ClipEdits.paste",
+      "parent": "ClipEdits",
+      "signature": "static paste(clip: AnimationClipData, copied: CopiedKeys, time: number): { clip: AnimationClipData; refs: KeyRef[] }",
+      "description": "Pastes a set of copied keys into the clip starting at a specified time. For each copied key, it calculates the snapped target time and inserts the key using setKey, recording the resulting references.",
+      "params": {
+        "clip": "The destination animation clip data.",
+        "copied": "The structure containing the keys to be pasted.",
+        "time": "The starting time offset for the pasted keys."
+      },
+      "returns": "An object containing the resulting modified clip and the list of new key references created.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by adding new keys.",
+      "calls": [
+        "ClipEdits.snap",
+        "ClipEdits.setKey",
+        "TrackPlayer.keyOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.setDuration",
+      "label": "Method",
+      "name": "ClipEdits.setDuration",
+      "parent": "ClipEdits",
+      "signature": "static setDuration(clip: AnimationClipData, seconds: number): AnimationClipData",
+      "description": "Sets the duration of the animation clip, ensuring that the new duration is positive. It calls fit to ensure the duration is at least as long as the latest key.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "seconds": "The desired duration in seconds."
+      },
+      "returns": "A new AnimationClipData instance with the duration updated, or the original clip if seconds is not positive.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by changing the duration.",
+      "calls": [
+        "ClipEdits.fit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.setFps",
+      "label": "Method",
+      "name": "ClipEdits.setFps",
+      "parent": "ClipEdits",
+      "signature": "static setFps(clip: AnimationClipData, fps: number): AnimationClipData",
+      "description": "Sets the frame rate (FPS) of the animation clip, provided the value is between 1 and 240 inclusive. If the value is outside this range, the original clip is returned.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "fps": "The desired frame rate."
+      },
+      "returns": "A new AnimationClipData instance with the FPS updated, or the original clip if the input is invalid.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by changing the FPS.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.keyTimes",
+      "label": "Method",
+      "name": "ClipEdits.keyTimes",
+      "parent": "ClipEdits",
+      "signature": "static keyTimes(clip: AnimationClipData): number[]",
+      "description": "Extracts all unique key times from every track within the clip, returning them as a sorted array. It filters out times that are too close to the previous time point based on the SAME tolerance.",
+      "params": {
+        "clip": "The animation clip data structure."
+      },
+      "returns": "A sorted array of unique time values present in the clip.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.has",
+      "label": "Method",
+      "name": "ClipEdits.has",
+      "parent": "ClipEdits",
+      "signature": "static has(refs: readonly KeyRef[], track: string, time: number): boolean",
+      "description": "Checks if any key reference in the provided list matches the given track and time within the defined tolerance (SAME).",
+      "params": {
+        "refs": "A read-only array of key references to check against.",
+        "track": "The key string identifier of the track to check.",
+        "time": "The time point to check."
+      },
+      "returns": "True if a matching key reference is found, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.existing",
+      "label": "Method",
+      "name": "ClipEdits.existing",
+      "parent": "ClipEdits",
+      "signature": "static existing(clip: AnimationClipData, refs: readonly KeyRef[]): KeyRef[]",
+      "description": "Filters a list of provided key references to return only those keys that actually exist in the clip at the specified time.",
+      "params": {
+        "clip": "The animation clip data structure.",
+        "refs": "A read-only array of key references to check for existence."
+      },
+      "returns": "A filtered array of KeyRef objects that are present in the clip.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ClipEdits.track",
+        "ClipEdits.keyAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.fit",
+      "label": "Method",
+      "name": "ClipEdits.fit",
+      "parent": "ClipEdits",
+      "signature": "private static fit(clip: AnimationClipData): AnimationClipData",
+      "description": "Adjusts the clip's duration to match the time of its latest key if that time exceeds the current duration. It returns the clip, potentially with an updated duration.",
+      "params": {
+        "clip": "The animation clip data structure."
+      },
+      "returns": "The potentially modified AnimationClipData instance.",
+      "raises": [],
+      "side_effects": "Mutates the clip structure by updating the duration.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.sorted",
+      "label": "Method",
+      "name": "ClipEdits.sorted",
+      "parent": "ClipEdits",
+      "signature": "private static sorted(keys: AnimationKey[]): AnimationKey[]",
+      "description": "Sorts an array of AnimationKey objects in ascending order based on their time property.",
+      "params": {
+        "keys": "An array of AnimationKey objects."
+      },
+      "returns": "A new array of keys sorted by time.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/model/clip-edits.ts#ClipEdits.round",
+      "label": "Method",
+      "name": "ClipEdits.round",
+      "parent": "ClipEdits",
+      "signature": "private static round(seconds: number): number",
+      "description": "Rounds a given time value to a fixed precision (five decimal places) by multiplying by 1e5, rounding, and dividing by 1e5.",
+      "params": {
+        "seconds": "The time value to round."
+      },
+      "returns": "The rounded time value.",
+      "docstring_drift": ""
+    }
+  ]
+}

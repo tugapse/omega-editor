@@ -1,0 +1,52 @@
+{
+  "source_path": "/editor/ui/entities/ui-kinds.ts",
+  "symbols": [
+    {
+      "id": "/editor/ui/entities/ui-kinds.ts#UiKindEntry",
+      "label": "Interface",
+      "name": "UiKindEntry",
+      "parent": "",
+      "signature": "export interface UiKindEntry { kind: UiKind; labelKey: string; infoKey: string; icon: string; }",
+      "description": "Defines the structure for a single UI kind entry, holding metadata such as the kind type, its label key, info key, and associated icon.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-kinds.ts#entry",
+      "label": "Function",
+      "name": "entry",
+      "parent": "",
+      "signature": "const entry = (kind: UiKind, icon: string): UiKindEntry => ({ kind, icon, labelKey: `label.${kind}`, infoKey: `info.${kind}` });",
+      "description": "Constructs a UiKindEntry object by taking a UiKind and an icon string, automatically generating labelKey and infoKey based on the kind name.",
+      "params": {
+        "kind": "The specific UI kind from omega-game-engine",
+        "icon": "The icon string associated with the UI kind"
+      },
+      "returns": "A fully constructed UiKindEntry object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-kinds.ts#UI_KINDS",
+      "label": "Constant",
+      "name": "UI_KINDS",
+      "parent": "",
+      "signature": "export const UI_KINDS: readonly UiKindEntry[] = [ ... ]",
+      "description": "Provides a static, immutable array containing all predefined UI kind entries used throughout the editor interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "entry"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

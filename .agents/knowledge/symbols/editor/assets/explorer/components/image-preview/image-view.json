@@ -1,0 +1,248 @@
+{
+  "source_path": "/editor/assets/explorer/components/image-preview/image-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageView",
+      "label": "Interface",
+      "name": "ImageView",
+      "parent": "",
+      "signature": "export interface ImageView { scale: number; x: number; y: number; }",
+      "description": "Represents the position and scale of an image within a bounding box. It stores the scale (screen pixels per image pixel) and the top-left corner coordinates (x, y) in box pixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#Size",
+      "label": "Interface",
+      "name": "Size",
+      "parent": "",
+      "signature": "export interface Size { width: number; height: number; }",
+      "description": "Defines the dimensions of an object, typically representing width and height in pixels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews",
+      "label": "Class",
+      "name": "ImageViews",
+      "parent": "",
+      "signature": "export class ImageViews {",
+      "description": "Provides pure mathematical utilities for calculating the scale and position of an image within a bounding box without involving the DOM. It handles zooming and panning logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.MIN_SCALE",
+      "label": "Constant",
+      "name": "ImageViews.MIN_SCALE",
+      "parent": "ImageViews",
+      "signature": "static readonly MIN_SCALE = 0.05;",
+      "description": "Defines the minimum allowable zoom scale for an image view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.MAX_SCALE",
+      "label": "Constant",
+      "name": "ImageViews.MAX_SCALE",
+      "parent": "ImageViews",
+      "signature": "static readonly MAX_SCALE = 64;",
+      "description": "Defines the maximum allowable zoom scale for an image view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.STEPS",
+      "label": "Constant",
+      "name": "ImageViews.STEPS",
+      "parent": "ImageViews",
+      "signature": "static readonly STEPS = [0.05, 0.1, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64];",
+      "description": "A predefined array containing discrete zoom steps that the image view can transition through.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.MARGIN",
+      "label": "Constant",
+      "name": "ImageViews.MARGIN",
+      "parent": "ImageViews",
+      "signature": "static readonly MARGIN = 16;",
+      "description": "Defines the margin (in pixels) to be left around an image when calculating the maximum fit scale.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.fit",
+      "label": "Method",
+      "name": "ImageViews.fit",
+      "parent": "ImageViews",
+      "signature": "static fit(image: Size, box: Size): ImageView",
+      "description": "Calculates the maximum scale that allows an image to fit entirely within a specified bounding box, respecting a margin. It ensures that if the scale exceeds 1, it is floored to maintain sharp pixel art, and then centers the image using the clamped scale.",
+      "params": {
+        "image": "The size of the image.",
+        "box": "The size of the bounding box."
+      },
+      "returns": "An ImageView object representing the fitted and centered image.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ImageViews.centred",
+        "ImageViews.clamp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.centred",
+      "label": "Method",
+      "name": "ImageViews.centred",
+      "parent": "ImageViews",
+      "signature": "static centred(image: Size, box: Size, scale: number): ImageView",
+      "description": "Calculates the top-left corner (x, y) coordinates required to center an image of a given size within a bounding box at a specified scale.",
+      "params": {
+        "image": "The size of the image.",
+        "box": "The size of the bounding box.",
+        "scale": "The scale factor to use for rendering."
+      },
+      "returns": "An ImageView object with the calculated center coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.zoomAt",
+      "label": "Method",
+      "name": "ImageViews.zoomAt",
+      "parent": "ImageViews",
+      "signature": "static zoomAt(view: ImageView, scale: number, px: number, py: number): ImageView",
+      "description": "Determines the next discrete scale by clamping the input scale, calculates a ratio based on this next scale, and then adjusts the coordinates (x, y) to keep the point (px, py) fixed relative to the image during the zoom transition.",
+      "params": {
+        "view": "The current ImageView state.",
+        "scale": "The target scale for zooming.",
+        "px": "The x-coordinate of the point to keep fixed in box pixels.",
+        "py": "The y-coordinate of the point to keep fixed in box pixels."
+      },
+      "returns": "A new ImageView object reflecting the zoomed state.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ImageViews.clamp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.step",
+      "label": "Method",
+      "name": "ImageViews.step",
+      "parent": "ImageViews",
+      "signature": "static step(scale: number, direction: 1 | -1): number",
+      "description": "Finds the next or previous discrete zoom scale from the predefined steps array. If zooming in (direction > 0), it finds the smallest step greater than the current scale (with a tolerance of 1.001); if zooming out (direction < 0), it finds the largest step smaller than the current scale (with a tolerance of 1.001).",
+      "params": {
+        "scale": "The current scale.",
+        "direction": "1 for zooming in, -1 for zooming out."
+      },
+      "returns": "The next or previous discrete scale value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.wheel",
+      "label": "Method",
+      "name": "ImageViews.wheel",
+      "parent": "ImageViews",
+      "signature": "static wheel(scale: number, deltaY: number): number",
+      "description": "Calculates a new scale based on a scroll wheel delta. It applies an exponential factor derived from deltaY, where positive deltaY causes a zoom out, and then clamps the result.",
+      "params": {
+        "scale": "The current scale.",
+        "deltaY": "The scroll wheel delta (pixels, positive for down/out)."
+      },
+      "returns": "The new, clamped scale factor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ImageViews.clamp"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.pan",
+      "label": "Method",
+      "name": "ImageViews.pan",
+      "parent": "ImageViews",
+      "signature": "static pan(view: ImageView, dx: number, dy: number): ImageView",
+      "description": "Creates a new ImageView instance by applying pixel offsets (dx, dy) to the existing x and y coordinates of the view, effectively panning the image.",
+      "params": {
+        "view": "The current ImageView state.",
+        "dx": "The horizontal pixel offset.",
+        "dy": "The vertical pixel offset."
+      },
+      "returns": "A new ImageView object with updated coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.percent",
+      "label": "Method",
+      "name": "ImageViews.percent",
+      "parent": "ImageViews",
+      "signature": "static percent(scale: number): string",
+      "description": "Converts a given scale factor into a percentage string representation, rounding the result to the nearest whole number.",
+      "params": {
+        "scale": "The scale factor to convert."
+      },
+      "returns": "A string representing the scale as a percentage (e.g., '100%').",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/explorer/components/image-preview/image-view.ts#ImageViews.clamp",
+      "label": "Method",
+      "name": "ImageViews.clamp",
+      "parent": "ImageViews",
+      "signature": "private static clamp(scale: number): number",
+      "description": "Restricts the input scale to remain within the predefined minimum (MIN_SCALE) and maximum (MAX_SCALE) boundaries.",
+      "params": {
+        "scale": "The scale value to be constrained."
+      },
+      "returns": "The clamped scale value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

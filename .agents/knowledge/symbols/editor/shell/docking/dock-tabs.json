@@ -1,0 +1,164 @@
+{
+  "source_path": "/editor/shell/docking/dock-tabs.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DRAG_START",
+      "label": "Constant",
+      "name": "DRAG_START",
+      "parent": "",
+      "signature": "const DRAG_START = 6;",
+      "description": "Defines the minimum distance in pixels that a mouse press must travel before it is registered as the start of a drag action.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DockPanel",
+      "label": "Type",
+      "name": "DockPanel",
+      "parent": "",
+      "signature": "export interface DockPanel { title: string; icon: string; }",
+      "description": "Represents a panel within a docking zone, holding metadata like a title and an icon identifier.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DockTabs",
+      "label": "Class",
+      "name": "DockTabs",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-dock-tabs', imports: [Icon], templateUrl: './dock-tabs.html', styleUrl: './dock-tabs.scss', changeDetection: ChangeDetectionStrategy.OnPush, }) export class DockTabs implements OnDestroy {",
+      "description": "Manages the visual representation and interaction logic for tabs within a docking zone. It handles drag-and-drop behavior, allowing tabs to either remain docked or float when dragged outside a valid zone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by injected services (DockService, WindowService, etc.) during drag operations.",
+      "calls": [
+        "DockService.shownIn",
+        "WindowService.find",
+        "helpPageOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DockTabs.shown",
+      "label": "Property",
+      "name": "DockTabs.shown",
+      "parent": "DockTabs",
+      "signature": "protected get shown(): string | null { return this.dock.shownIn(this.zone(), !!this.panel()); }",
+      "description": "Determines whether the current docking zone is visible based on the zone and panel state, utilizing the injected DockService.",
+      "params": {},
+      "returns": "the visibility status (string or null)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockService.shownIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DockTabs.helpPage",
+      "label": "Method",
+      "name": "DockTabs.helpPage",
+      "parent": "DockTabs",
+      "signature": "protected helpPage(id: string): string | undefined { const win = this.windows.find(id); return win && helpPageOf(win.component); }",
+      "description": "Retrieves the corresponding help page string for a given window ID by first locating the window object and then querying the help topics service.",
+      "params": {
+        "id": "The ID of the window for which to find the help page"
+      },
+      "returns": "the help page string, or undefined if the window is not found or has no associated help page",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.find",
+        "helpPageOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DockTabs.press",
+      "label": "Method",
+      "name": "DockTabs.press",
+      "parent": "DockTabs",
+      "signature": "protected press(event: MouseEvent, win: WindowConfig): void { if (event.button !== 0) return; event.preventDefault(); this.dock.select(this.zone(), win.id); this.followDrag(win.id, event.clientX, event.clientY); }",
+      "description": "Handles a mouse press event on a tab. It immediately returns if the button pressed is not the left button (0). If it is the left button, it prevents default browser behavior, selects the window in the current zone, and initiates drag tracking.",
+      "params": {
+        "event": "The mouse event object",
+        "win": "The window configuration object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser actions; selects a window within the dock; initiates drag tracking.",
+      "calls": [
+        "DockService.select",
+        "DockTabs.followDrag"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DockTabs.auxClick",
+      "label": "Method",
+      "name": "DockTabs.auxClick",
+      "parent": "DockTabs",
+      "signature": "protected auxClick(event: MouseEvent, win: WindowConfig): void { if (event.button === 1) this.contents.close(win.id); }",
+      "description": "Checks for a middle mouse button click (button code 1). If detected, it calls the window contents service to close the associated window.",
+      "params": {
+        "event": "The mouse event object",
+        "win": "The window configuration object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Closes the window associated with the clicked tab via WindowContents.",
+      "calls": [
+        "WindowContents.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DockTabs.followDrag",
+      "label": "Method",
+      "name": "DockTabs.followDrag",
+      "parent": "DockTabs",
+      "signature": "private followDrag(id: string, startX: number, startY: number): void { let dragging = false; const move = (e: MouseEvent) => { dragging ||= Math.hypot(e.clientX - startX, e.clientY - startY) > DRAG_START; if (dragging) this.drag.move(e.clientX, e.clientY); }; const up = (e: MouseEvent) => { this.stopDrag?.(); if (!dragging || this.drag.drop(id, e.clientX, e.clientY)) return; const over = document.elementFromPoint(e.clientX, e.clientY); if (!over?.closest('editor-dock-tabs')) this.windows.float(id, { x: e.clientX - 60, y: e.clientY - 12 }); }; const key = (e: KeyboardEvent) => { if (e.key === 'Escape') this.stopDrag?.(); }; this.stopDrag = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); document.removeEventListener('keydown', key); this.stopDrag = null; queueMicrotask(() => this.drag.cancel()); }; document.addEventListener('mousemove', move); document.addEventListener('mouseup', up); document.addEventListener('keydown', key); }",
+      "description": "Initiates drag tracking for a window ID starting from specified coordinates. It sets up listeners for mouse movement, mouse up, and key down events. If the distance moved exceeds DRAG_START, dragging begins, and the drag service is updated. Upon mouse release, if no valid drop occurs, the window is floated using a fixed offset; otherwise, cleanup is performed.",
+      "params": {
+        "id": "The ID of the window being dragged",
+        "startX": "The starting X coordinate of the drag action",
+        "startY": "The starting Y coordinate of the drag action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches global event listeners (mousemove, mouseup, keydown) to the document; potentially floats a window if the drag is canceled outside the tab area; calls drag service methods.",
+      "calls": [
+        "DockDragService.move",
+        "DockDragService.drop",
+        "WindowService.float",
+        "DockTabs.stopDrag"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-tabs.ts#DockTabs.ngOnDestroy",
+      "label": "Method",
+      "name": "DockTabs.ngOnDestroy",
+      "parent": "DockTabs",
+      "signature": "ngOnDestroy(): void { this.stopDrag?.(); }",
+      "description": "Cleans up event listeners attached during the drag operation by calling the internal stopDrag function, preventing memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes global event listeners.",
+      "calls": [
+        "DockTabs.stopDrag"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

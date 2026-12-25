@@ -1,54 +1,59 @@
 # GizmosBoxBehaviour (`src/editor/viewport/gizmos/gizmos-behaviour.ts`)
 
-This file manages the visual representation and interactive manipulation (translation, rotation, scaling) of selected entities within the scene editor, handling mouse picking and drag operations.
+This file manages the visual display and interactive manipulation (translation, rotation, scaling) of selected and hovered entities within the scene editor using various gizmo representations.
 
 ## Look here to
-- change the snapping behavior when dragging a translation gizmo while holding Alt
-- modify the visual size or color of the bounding box for selected or hovered entities
-- implement a new gizmo mode (e.g., shearing) by extending the switch in `drawGizmo`
-- adjust the drag threshold required to initiate a drag operation
-- change how the gizmo scales based on screen distance using `GizmoScale.onScreen`
-- modify the logic for terrain stitching after a drag operation is completed
+- How to change the gizmo mode (Translate, Rotate, Scale) via keyboard input.
+- Where to modify the snapping behavior for gizmo drags when Ctrl is held.
+- How to adjust the visual size or color of the bounding boxes and gizmos.
+- How to implement custom logic when a gizmo handle is released (e.g., terrain placement).
+- How to change the transform space used for gizmo operations (Local vs. World).
 
 ## Not here
-- The core state management for gizmo mode or transform space is handled by [EditorService](/editor/core/editor.service.md).
-- Terrain footprint calculations and snapping logic are defined in [TerrainPlacement](/editor/terrain/creation/terrain-placement.ts).
-- The process of merging adjacent terrain patches is handled by [TerrainStitcher](/editor/terrain/creation/terrain-stitcher.ts).
+- The definition of the core editor state management: see [editor/core/editor.service.md](/editor/core/editor.service.md).
+- The logic for terrain footprint calculation and snapping: see [editor/terrain/creation/terrain-placement.ts](/editor/terrain/creation/terrain-placement.md).
+- The terrain stitching execution logic: see [editor/terrain/creation/terrain-stitcher.ts](/editor/terrain/creation/terrain-stitcher.md).
+- The main application entry point: see [main.md](/main.md).
 
 ## How it works
-### Gizmo Rendering Flow
-1. The `draw()` method is called, which first calls `handleGizmoInteraction()`.
-2. `handleGizmoInteraction()` checks for mouse movement and polls the `AsyncPixelReader` to see if a handle was picked.
-3. If a pick occurs, `applyHoveredHandle()` maps the ID to an internal string identifier.
-4. If the mouse is moved and no handle is active, `refreshTexture()` ensures the picking texture is current, and `drawPickingGizmo()` renders the gizmo using the `pickingShader` to capture mouse coordinates.
-5. If the mouse button is pressed and a handle is hovered, `activeHandle` is set, initiating interaction.
-6. If the mouse is held down, `startDrag()` determines the appropriate drag handler (`TranslateDrag`, `ScaleDrag`, or `RotateDrag`) based on `gizmoMode`.
-7. During a drag, the drag handler updates the entity's transform, potentially calling `snapTerrain()` if Alt is held.
-8. When the mouse button is released, the drag ends; if the active handle was a translation gizmo, `stitchDroppedTerrain()` is called to stitch terrain if movement occurred.
+### Main Render Loop
+1. `draw()` is called: It first calls `handleGizmoInteraction()`.
+2. If `selectedBoundingBox` exists, it draws the selected entity's bounding box using `drawBoundingBox()`.
+3. If `selectedEntity` exists, it calls `drawGizmo()` to render the active gizmo.
+4. If `hoveredBoundingBox` exists, it draws the hovered entity's bounding box using `drawBoundingBox()`.
 
-### Gizmo Transformation Calculation
-1. `updateGizmoTransform()` calculates the base transformation matrix (`_gizmoTransform`) based on whether `transformSpace` is `World` or `Local`.
-2. It then scales this matrix using `GizmoScale.onScreen` to ensure the gizmo appears visually consistent regardless of camera distance.
-3. This matrix is passed to `drawGizmo()`, which delegates drawing to the specific gizmo function (`drawTranslateGizmo`, etc.).
+### Gizmo Interaction Flow
+1. `handleGizmoInteraction()` checks for mouse movement and polls the `AsyncPixelReader` to detect if a gizmo handle was picked.
+2. If a pick occurs and no handle is active, `applyHoveredHandle()` maps the ID to a string, setting `hoveredHandle`.
+3. If the mouse button is pressed and no handle is active, `activeHandle` is set to `hoveredHandle`.
+4. If the mouse button is held and `activeHandle` is set, `startDrag()` is called, which returns a specific drag handler (`TranslateDrag`, `ScaleDrag`, or `RotateDrag`).
+5. The drag handler moves the gizmo, potentially calling `snapTerrain()` or the user-defined `place()` callback.
+6. When the mouse button is released, the drag ends; if the active handle started with `GizmoMode.Translate`, `stitchDroppedTerrain()` is called.
+
+### Gizmo Drawing Flow
+1. `drawGizmo()` determines the correct drawing function based on `gizmoMode` (e.g., `drawTranslateGizmo()`).
+2. `updateGizmoTransform()` calculates the necessary transformation matrix (`_gizmoTransform`) based on `transformSpace` (Local or World) and scales it based on screen distance using `GizmoScale.onScreen()`.
+3. The specific drawing function (e.g., `drawTranslateGizmo()`) uses the calculated matrix to draw the relevant components (cones, planes, tori) using the appropriate helper objects (`coneHelper`, `planeHelper`, etc.).
 
 ## Changing it
 ### Changing Gizmo Mode via Keyboard
-1. Modify the `handleKeyboardInput()` method to check for new key presses.
-2. Update the `GizmoMode` enum if a new mode is required.
-3. Add a new case to the `switch` statement inside `drawGizmo()` to call the new drawing function.
-4. Implement the new drawing function, ensuring it uses the correct helpers (`ConeHelper`, `ScaleBoxHelper`, etc.) and sets the appropriate colors/handles.
+1. Modify the `handleKeyboardInput()` method to check for different keys or map keys to different `GizmoMode` values.
+2. Ensure that the corresponding drawing function (`drawTranslateGizmo`, `drawScaleGizmo`, etc.) is correctly called within `drawGizmo()`.
 
-### Modifying Terrain Snapping Logic
-1. Update the `snapTerrain()` method to change the threshold calculation or the logic passed to `TerrainPlacement.snap()`.
-2. Ensure `Keybord.keyDown["alt"]` is correctly checked before calling `TerrainPlacement.others()`.
-3. If the snapping logic changes, verify that the `TransformSpace` setting does not interfere with the expected coordinate system for snapping.
+### Customizing Drag Behavior on Release
+1. Implement the `clicked` callback on the `GizmosBoxBehaviour` instance.
+2. In `handleGizmoInteraction()`, if `!Mouse.mouseButtonDown[0]` and `this.drag` is null, the `clicked?.(this.pressedAt)` line will execute the custom logic.
+
+### Modifying Terrain Snapping
+1. Modify the `snapTerrain()` method to change the snapping logic or the `threshold` calculation.
+2. Ensure `Keybord.keyDown["alt"]` is correctly checked if the Alt key is required for snapping.
 
 ## Contracts & pitfalls
-- The `GizmosBoxBehaviour` relies on `EditorService` to provide the current `gizmoMode` and `transformSpace` via subscriptions.
-- Interaction relies heavily on the `AsyncPixelReader` successfully polling the GPU texture; failure to poll correctly will result in no handle detection.
-- Dragging a translation gizmo triggers `stitchDroppedTerrain()`, which requires the entity to have a `TerrainBehaviour` and relies on `TerrainStitcher.stitch()` succeeding.
-- The visual size of the gizmo is dynamically scaled using `GizmoScale.onScreen`, meaning visual size is dependent on the current camera view and viewport dimensions.
-- The `setMatrices` method assumes the provided `Shader` object has the necessary uniform setters (`setMat4`).
+- `setTargetEntity()` requires the entity to pass `GizmoTarget.isInWorld(entity)` to display the bounding box.
+- `handleGizmoInteraction()` relies on `AsyncPixelReader` to poll for handle picks; failure to manage the reader state can lead to missed picks.
+- `drawGizmo()` relies on `this.selectedEntity` being present to draw any gizmo.
+- `setMatrices()` assumes `this.shader!` is available and correctly initialized before rendering.
+- `stitchDroppedTerrain()` requires the entity to have a `TerrainBehaviour` attached to execute stitching.
 
 ## Configuration
 No configuration.

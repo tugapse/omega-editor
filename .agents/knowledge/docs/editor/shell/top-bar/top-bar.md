@@ -1,45 +1,44 @@
-# TopBar (`editor/shell/top-bar/top-bar.ts`)
+# TopBar (`src/editor/shell/top-bar/top-bar.ts`)
 
-This component renders the primary toolbar at the top of the editor interface, providing global controls for scene playback, view switching, and display configuration.
+This component renders the main toolbar at the top of the editor interface, providing controls for scene playback, navigation, and view settings.
 
 ## Look here to
-- How to trigger scene playback, pause, or stop from the top bar
-- Where to change the central view to show the code editor panel
-- How to handle the fullscreen toggle event from the top bar
-- What inputs (`scene`, `isEditorPaused`, `fullscreen`) control the toolbar's appearance
-- How to inject and use `EditorExitService` or `EditorStateService` within this component
+- How to trigger scene playback, pause, or stop using the `TopBar`?
+- Where is the logic to navigate to the code editor located?
+- How can I modify the component's behavior based on the current `scene` or `isEditorPaused` state?
+- Which services are injected to manage editor state and exit procedures?
 
 ## Not here
-- The logic for scene playback control is managed by `EditorService` ([editor/core/editor.service.md]).
-- The global editor view state is managed by `EditorStateService` ([editor/core/editor-state.service.md]).
-- The icon rendering mechanism is defined in `Icon` ([app/components/icon/icon.md]).
+- The definition of `Scene` object: defined in `omega-game-engine`.
+- The implementation details of theme or language selection: handled by `ThemeSelector` and `LanguageSelector`.
+- The logic for toggling fullscreen: handled via the `toggleFullscreen` output event.
 
 ## How it works
-### Initializing the TopBar
-1. The `TopBar` component is instantiated, injecting `EditorService` and `EditorStateService`.
+### Initialization and State Access
+1. The `TopBar` component initializes by injecting `EditorExitService` and `CodeNavigation` using `inject()`.
 2. It receives the current `Scene` via the `@Input() scene` property.
-3. It uses `EditorExitService` via `inject(EditorExitService)` to access exit functionality.
+3. It accesses global editor state via the injected `EditorStateService` instance (`this.editorState`).
 
-### Controlling Scene Playback
-1. Calling `onPlay()` invokes `editorService.requestScenePlay(this.scene)`.
-2. Calling `onPause()` invokes `editorService.requestScenePause(this.scene)`.
-3. Calling `onStop()` invokes `editorService.requestSceneStop(this.scene)`.
+### Playback Control Flow
+1. Calling `onPlay()` invokes `this.editorService.requestScenePlay(this.scene)` to start playback.
+2. Calling `onPause()` invokes `this.editorService.requestScenePause(this.scene)` to pause playback.
+3. Calling `onStop()` invokes `this.editorService.requestSceneStop(this.scene)` to stop playback.
 
-### Switching Editor View
-1. Calling `onCodeEditor()` calls `this.editorState.setCentralView("code")` to change the primary view.
+### Code Editor Navigation Flow
+1. Calling `onCodeEditor()` calls `this.codeNavigation.open()` to navigate to the code editor view.
 
 ## Changing it
-### Modifying Scene Playback Behavior
-1. Update the implementation of `onPlay()`, `onPause()`, or `onStop()` to call different methods on `editorService`.
-2. Ensure the `Scene` object passed via `@Input() scene` is correctly populated before these methods are called.
+### Modifying Playback Behavior
+1. Change the logic within `onPlay()`, `onPause()`, or `onStop()` to interact with a different service or modify the scene object before calling the respective `editorService` method.
+2. Ensure the `scene` input property is correctly populated before calling these methods.
 
-### Changing the Default View on Load
-1. Modify the `onCodeEditor()` method to call `this.editorState.setCentralView()` with a different string identifier if the default view needs to change.
+### Changing Navigation Target
+1. Modify `onCodeEditor()` to call a different navigation method on `this.codeNavigation` if the destination needs to change.
 
 ## Contracts & pitfalls
-- The `scene` input must always be provided and must conform to the `Scene` type from `omega-game-engine`.
-- The `onPlay`, `onPause`, and `onStop` methods rely entirely on `EditorService` to execute state changes; they only request the action.
-- The `fullscreen` input defaults to `false` if not provided.
+- The `scene` input must be a valid `Scene` object from `omega-game-engine` for playback methods to function correctly.
+- The component relies on `EditorService` to handle the actual state changes for playback commands.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning state changes from inputs or injected services will be immediately reflected.
 
 ## Configuration
 No configuration.

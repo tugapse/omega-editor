@@ -1,0 +1,149 @@
+{
+  "source_path": "/editor/ui/stage/ui-stage.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#AROUND",
+      "label": "Constant",
+      "name": "AROUND",
+      "parent": "",
+      "signature": "const AROUND = [0.07, 0.08, 0.1] as const;",
+      "description": "Defines an array of numbers used to specify drawing boundaries around the screen area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#SCREEN",
+      "label": "Constant",
+      "name": "SCREEN",
+      "parent": "",
+      "signature": "const SCREEN = [0.33, 0.35, 0.4] as const;",
+      "description": "Defines an array of numbers used to specify the main screen drawing boundaries.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#UiStageService",
+      "label": "Class",
+      "name": "UiStageService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class UiStageService {",
+      "description": "Service that manages the rendering of the UI interface overlaid onto the editor's scene, handling screen selection and canvas drawing logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#UiStageService.constructor",
+      "label": "Constructor",
+      "name": "UiStageService.constructor",
+      "parent": "UiStageService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by subscribing to entity selection events from SceneTreeService, updating the selected entity state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "subscribes to SceneTreeService.onEntitySelected",
+      "calls": [
+        "SceneTreeService.onEntitySelected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#UiStageService.canvas",
+      "label": "Property",
+      "name": "UiStageService.canvas",
+      "parent": "UiStageService",
+      "signature": "get canvas(): UiCanvas | null {",
+      "description": "Retrieves the canvas currently being edited, prioritizing the selected entity's canvas, falling back to the first available canvas, or returning null.",
+      "params": {},
+      "returns": "the UiCanvas of the selected entity, the first canvas in the array, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#UiStageService.setScreen",
+      "label": "Method",
+      "name": "UiStageService.setScreen",
+      "parent": "UiStageService",
+      "signature": "setScreen(id: string): void {",
+      "description": "Sets the UI view to display on a specific screen identified by its ID, and subsequently adjusts the view to fit the new screen.",
+      "params": {
+        "id": "The ID of the screen to set"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal screen state and calls view.fit()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#UiStageService.draw",
+      "label": "Method",
+      "name": "UiStageService.draw",
+      "parent": "UiStageService",
+      "signature": "draw(gl: WebGL2RenderingContext): void {",
+      "description": "Renders the UI stage by determining the appropriate canvas, calculating the viewport, clearing drawing areas, and executing the drawing pass.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for drawing"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the viewport state, calls clear, enables/disables scissor testing, and updates the internal frame counter",
+      "calls": [
+        "UiStageService.clear",
+        "UiPass.screenCanvases",
+        "this.view.viewport",
+        "Font.beginFrame",
+        "this.pass.draw",
+        "this.frame.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#UiStageService.size",
+      "label": "Method",
+      "name": "UiStageService.size",
+      "parent": "UiStageService",
+      "signature": "private size(alone: UiCanvas | null): UiPoint {",
+      "description": "Calculates the required size point for drawing, prioritizing the selected canvas's world size, falling back to the current screen size, and finally using a hardcoded default size if neither is available.",
+      "params": {
+        "alone": "The canvas being evaluated"
+      },
+      "returns": "a UiPoint object representing the calculated size",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.service.ts#UiStageService.clear",
+      "label": "Method",
+      "name": "UiStageService.clear",
+      "parent": "UiStageService",
+      "signature": "private static clear(gl: WebGL2RenderingContext, [r, g, b]: readonly [number, number, number]): void {",
+      "description": "Clears the rendering buffer using the specified RGB color, setting the clear color and performing the clear operation.",
+      "params": {
+        "gl": "The WebGL2RenderingContext",
+        "[r, g, b]": "The RGB color components for clearing"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the rendering state of the WebGL context",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

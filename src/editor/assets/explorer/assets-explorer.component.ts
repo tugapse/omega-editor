@@ -33,6 +33,9 @@ import { AudioPreviewService } from '@editor/audio/audio-preview.service';
 import { DroppedFiles, DroppedFilesReader } from './dropped-files-reader';
 import { ModelImportReport, ModelImportService } from './model-import.service';
 import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
+import { PackageDialog } from '../packages/package-dialog/package-dialog';
+import { PackageLibraryWindow } from '../packages/library-window/library-window';
+import { PackageResponse } from 'src/app/api/models/package.models';
 import { ScriptSettingsDialog } from './components/script-settings/script-settings-dialog';
 import { ImagePreview } from './components/image-preview/image-preview';
 import { ScriptSettings, ScriptSettingsService } from './script-settings.service';
@@ -71,6 +74,16 @@ interface MenuState {
   folder: string;
 }
 
+/** A shader graph, or a node for them: written in GLSL, or made of a graph. */
+type ShaderKind = 'shadergraph' | 'shadernode' | 'shadersubgraph';
+
+/** What each "new shader" menu entry creates. */
+const SHADER_MENU: Record<'newShaderGraph' | 'newShaderNode' | 'newShaderSubgraph', ShaderKind> = {
+  newShaderGraph: 'shadergraph',
+  newShaderNode: 'shadernode',
+  newShaderSubgraph: 'shadersubgraph',
+};
+
 /** The category each "new terrain detail" menu entry creates. */
 const PROP_MENU: Record<'newPropTree' | 'newPropGrass' | 'newPropStone' | 'newPropRock', PropCategory> = {
   newPropTree: 'tree',
@@ -89,7 +102,7 @@ const PROP_MENU: Record<'newPropTree' | 'newPropGrass' | 'newPropStone' | 'newPr
 @Component({
   selector: 'app-assets-explorer',
   standalone: true,
-  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent, ScriptSettingsDialog, ImagePreview],
+  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent, ScriptSettingsDialog, PackageDialog, ImagePreview],
   templateUrl: './assets-explorer.component.html',
   styleUrls: ['./assets-explorer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,6 +144,8 @@ export class AssetsExplorerComponent implements OnDestroy {
   /** Reports of the last model import (the import dialog is open while set). */
   readonly importReports = signal<ModelImportReport[] | null>(null);
   readonly importBusy = signal<string | null>(null);
+  /** What a package is being made from (its dialog is open while set). */
+  readonly packaging = signal<AssetEntry[] | null>(null);
   /** The script whose settings are open. */
   readonly scriptSettings = signal<ScriptSettings | null>(null);
   readonly scriptBusy = signal(false);
@@ -575,6 +590,24 @@ export class AssetsExplorerComponent implements OnDestroy {
     await this.svc.buildScripts();
   }
 
+  /** Opens the user's library of packages. */
+  openLibrary(): void {
+    PackageLibraryWindow.open(this.windows);
+  }
+
+  /** The package is in the library: shows it there. */
+  packageSaved(saved: PackageResponse): void {
+    this.packaging.set(null);
+    this.svc.notify(tr('status.package_saved', { name: saved.name, version: saved.version }));
+    this.openLibrary();
+  }
+
+  /** Closes the package dialog. */
+  closePackaging(): void {
+    this.packaging.set(null);
+    this.focus();
+  }
+
   /** Closes the script settings. */
   closeScriptSettings(): void {
     this.scriptSettings.set(null);
@@ -661,7 +694,16 @@ export class AssetsExplorerComponent implements OnDestroy {
           { id: 'newPropRock', label: tr('menu.new_prop_rock'), icon: 'fa-mountain' },
         ],
       },
-      { id: 'newShaderGraph', label: tr('menu.new_shader_graph'), icon: 'fa-diagram-project' },
+      {
+        id: 'newShader',
+        label: tr('menu.new_shader'),
+        icon: 'fa-wand-magic-sparkles',
+        children: [
+          { id: 'newShaderGraph', label: tr('list.new_shader_graph'), icon: 'fa-diagram-project' },
+          { id: 'newShaderSubgraph', label: tr('list.new_shader_subgraph'), icon: 'fa-cubes' },
+          { id: 'newShaderNode', label: tr('list.new_shader_node'), icon: 'fa-puzzle-piece' },
+        ],
+      },
       { id: 'newMaterial', label: tr('menu.new_material'), icon: 'fa-palette' },
       { id: 'qualityProfiles', label: tr('menu.quality_profiles'), icon: 'fa-gauge-high' },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
@@ -709,6 +751,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       actions.push({ id: 'copyRef', label: tr('menu.copy_reference'), icon: 'fa-link' });
       actions.push({ id: 'usages', label: tr('menu.where_is_it_used'), icon: 'fa-diagram-project' });
     }
+    actions.push({ id: 'createPackage', label: tr('menu.create_package'), icon: 'fa-box', disabled: anyLocked, separator: true });
     actions.push({ id: 'trash', label: tr('menu.move_to_trash'), icon: 'fa-trash', shortcut: 'Del', danger: true, disabled: anyLocked, separator: true });
     return actions;
   }
@@ -779,6 +822,9 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'usages':
         if (first?.kind === 'file') await this.showUsages(first);
         break;
+      case 'createPackage':
+        this.packaging.set(state.targets);
+        break;
       case 'trash':
         await this.svc.trashEntries(state.targets);
         break;
@@ -810,12 +856,12 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.goTo(state.folder);
         await this.svc.newProp(PROP_MENU[id]);
         break;
-      case 'newShaderGraph': {
+      case 'newShaderGraph':
+      case 'newShaderSubgraph':
+      case 'newShaderNode':
         this.goTo(state.folder);
-        const created = await this.svc.newShaderGraph();
-        if (created) this.openShaderGraph(created);
+        await this.newShader(SHADER_MENU[id]);
         break;
-      }
       case 'newMaterial':
         this.goTo(state.folder);
         await this.newMaterial();
@@ -871,22 +917,26 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | 'shadergraph' | 'shadernode' | 'shadersubgraph' | 'material' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | ShaderKind | 'material' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
     if (kind === 'scene') await this.svc.newScene();
     if (kind === 'script') await this.svc.newScript();
     if (kind === 'tree' || kind === 'grass' || kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
+    if (kind === 'shadergraph' || kind === 'shadernode' || kind === 'shadersubgraph') await this.newShader(kind);
+    if (kind === 'material') await this.newMaterial();
+  }
+
+  /** Makes a shader graph, or a node for them, in the current folder, and opens it. */
+  private async newShader(kind: ShaderKind): Promise<void> {
     if (kind === 'shadergraph') {
       const created = await this.svc.newShaderGraph();
       if (created) this.openShaderGraph(created);
+      return;
     }
-    if (kind === 'shadernode' || kind === 'shadersubgraph') {
-      const created = await this.svc.newShaderNode(kind === 'shadersubgraph');
-      if (created) await this.openShaderNode(created);
-    }
-    if (kind === 'material') await this.newMaterial();
+    const created = await this.svc.newShaderNode(kind === 'shadersubgraph');
+    if (created) await this.openShaderNode(created);
   }
 
   /** Makes a lit material file in the current folder (or the materials' folder). */

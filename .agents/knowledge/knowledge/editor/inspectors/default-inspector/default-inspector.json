@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central dispatcher for rendering and managing the editing interface for properties within an editor inspector panel. It dynamically selects and utilizes specialized inspector components (like TextInputInspector or ColorInspector) based on the property type provided via the @Input(). Its core function is to mediate property value changes, updating the underlying object state and emitting a standardized 'change' event upon modification."
+    "semantic_summary": "This component serves as the primary dispatcher for rendering property inspectors within an editor panel. It dynamically selects and utilizes specialized inspector components (like Text, Boolean, Vector, etc.) based on the type of an incoming ITargetProperty. Its core responsibility is managing the flow of value changes, receiving updates from specialized inspectors and emitting the final modified value back to the parent system via an output event. It abstracts the specific rendering logic while centralizing the update mechanism via the _onPropertyChanged method."
   },
   "graph_edges": [
     {
@@ -27,31 +27,6 @@
     {
       "source": "/editor/inspectors/default-inspector/default-inspector.ts",
       "target": "/app/components/dropdown/dropdown.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/default-inspector/default-inspector.ts",
-      "target": "/editor/inspectors/controls/color-inspector/color-inspector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/default-inspector/default-inspector.ts",
-      "target": "/editor/inspectors/enum-inspector/enum-inspector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/default-inspector/default-inspector.ts",
-      "target": "/editor/inspectors/controls/number-range-inspector/number-range-inspector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/default-inspector/default-inspector.ts",
-      "target": "/editor/inspectors/object-inspector/object-inspector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/default-inspector/default-inspector.ts",
-      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],

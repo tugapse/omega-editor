@@ -1,0 +1,253 @@
+{
+  "source_path": "/editor/inspectors/font-slot/font-slot.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot",
+      "label": "Class",
+      "name": "FontSlot",
+      "parent": "",
+      "signature": "export class FontSlot {",
+      "description": "A component that manages a field for selecting a project font, allowing selection via URI input or drag-and-drop from the Asset Explorer. It emits the URI of the selected font, or an empty string if the device's own font is selected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.tr",
+      "label": "Property",
+      "name": "FontSlot.tr",
+      "parent": "FontSlot",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized translation function imported from the i18n module, used for displaying localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.explorer",
+      "label": "Property",
+      "name": "FontSlot.explorer",
+      "parent": "FontSlot",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injects the AssetsExplorerService to interact with the asset discovery and file listing mechanisms.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.uri",
+      "label": "Property",
+      "name": "FontSlot.uri",
+      "parent": "FontSlot",
+      "signature": "readonly uri = input('');",
+      "description": "Input property that accepts the URI of the currently selected font.",
+      "params": {
+        "uri": "The URI of the font"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.picked",
+      "label": "Property",
+      "name": "FontSlot.picked",
+      "parent": "FontSlot",
+      "signature": "readonly picked = output<string>();",
+      "description": "Output event that emits the URI of the font chosen by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.isOpen",
+      "label": "Property",
+      "name": "FontSlot.isOpen",
+      "parent": "FontSlot",
+      "signature": "readonly isOpen = signal(false);",
+      "description": "A signal that tracks whether the font selection interface is currently open.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.isDragOver",
+      "label": "Property",
+      "name": "FontSlot.isDragOver",
+      "parent": "FontSlot",
+      "signature": "readonly isDragOver = signal(false);",
+      "description": "A signal that tracks whether a drag operation is currently hovering over the component area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.search",
+      "label": "Property",
+      "name": "FontSlot.search",
+      "parent": "FontSlot",
+      "signature": "readonly search = signal('');",
+      "description": "A signal that holds the current text query used to filter font choices in the selection interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.name",
+      "label": "Property",
+      "name": "FontSlot.name",
+      "parent": "FontSlot",
+      "signature": "readonly name = computed(() => {",
+      "description": "Computes the display name for the font slot. It checks if the provided URI corresponds to an asset ID; if so, it retrieves the asset's name from the explorer files list. Otherwise, it defaults to the system label or an error message.",
+      "params": {},
+      "returns": "the asset's name, the system label, or an error message",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureRefs.assetId",
+        "FontSlot.explorer.files"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.choices",
+      "label": "Property",
+      "name": "FontSlot.choices",
+      "parent": "FontSlot",
+      "signature": "readonly choices = computed(() => {",
+      "description": "Computes the list of available font choices. It filters all files returned by the explorer to include only those identified as fonts, and further filters them based on the current search query.",
+      "params": {},
+      "returns": "an array of matching font file objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "FontSlot.isFont",
+        "FontSlot.explorer.files"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.isFont",
+      "label": "Method",
+      "name": "FontSlot.isFont",
+      "parent": "FontSlot",
+      "signature": "static isFont(file: { name: string; type?: string }): boolean",
+      "description": "Determines if a given file object represents a font. It returns true if the file's type is explicitly 'font' or if its name matches common font file extensions (.ttf, .otf, .woff2, or .woff).",
+      "params": {
+        "file": "The file object to check"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.toggle",
+      "label": "Method",
+      "name": "FontSlot.toggle",
+      "parent": "FontSlot",
+      "signature": "toggle(event: MouseEvent): void",
+      "description": "Toggles the visibility state of the font selection interface. It prevents the event from propagating, clears the search input, and flips the internal isOpen signal state.",
+      "params": {
+        "event": "The mouse event triggering the toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isOpen and search signals",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.choose",
+      "label": "Method",
+      "name": "FontSlot.choose",
+      "parent": "FontSlot",
+      "signature": "choose(id: string | null): void",
+      "description": "Handles the selection of a font by setting the interface to closed and emitting the corresponding URI. If an ID is provided, it converts it to a URI using TextureRefs.uri; otherwise, it emits an empty string.",
+      "params": {
+        "id": "The ID of the selected font, or null if none is selected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isOpen signal, emits via picked output",
+      "calls": [
+        "TextureRefs.uri"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.close",
+      "label": "Method",
+      "name": "FontSlot.close",
+      "parent": "FontSlot",
+      "signature": "close(): void",
+      "description": "Closes the font selection interface when a click event occurs outside the component boundary, by setting the isOpen signal to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isOpen signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.onDragOver",
+      "label": "Method",
+      "name": "FontSlot.onDragOver",
+      "parent": "FontSlot",
+      "signature": "onDragOver(event: DragEvent): void",
+      "description": "Handles the drag over event. It checks if the dragged item type matches OMEGA_ASSET_DRAG_TYPE; if so, it prevents default behavior and sets the isDragOver signal to true.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isDragOver signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/font-slot/font-slot.ts#FontSlot.onDrop",
+      "label": "Method",
+      "name": "FontSlot.onDrop",
+      "parent": "FontSlot",
+      "signature": "onDrop(event: DragEvent): void",
+      "description": "Handles the drop event. It first sets isDragOver to false, extracts the asset using AssetDrag.asset, and then checks if the asset is a font using FontSlot.isFont. If it is a font, it calls choose(asset.id); otherwise, it notifies the explorer of an error.",
+      "params": {
+        "event": "The drag event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the isDragOver signal, calls explorer.notify",
+      "calls": [
+        "AssetDrag.asset",
+        "FontSlot.isFont",
+        "FontSlot.explorer.notify"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "source_path": "/editor/inspectors/mesh-slot/mesh-choices.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/mesh-slot/mesh-choices.ts#MeshChoice",
+      "label": "Interface",
+      "name": "MeshChoice",
+      "parent": "",
+      "signature": "export interface MeshChoice { uri: string; name: string; }",
+      "description": "Represents a mesh that a renderer can draw, which is a mesh belonging to a model file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/mesh-slot/mesh-choices.ts#ModelChoice",
+      "label": "Interface",
+      "name": "ModelChoice",
+      "parent": "",
+      "signature": "export interface ModelChoice { uri: string; name: string; }",
+      "description": "Represents a model file of the project as it is listed in a slot.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/mesh-slot/mesh-choices.ts#MeshChoices",
+      "label": "Class",
+      "name": "MeshChoices",
+      "parent": "",
+      "signature": "export class MeshChoices { ... }",
+      "description": "Provides static utility methods for determining, generating, and displaying mesh and model asset references within the editor's inspection system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/mesh-slot/mesh-choices.ts#MeshChoices.isModel",
+      "label": "Method",
+      "name": "MeshChoices.isModel",
+      "parent": "MeshChoices",
+      "signature": "static isModel(asset: { name?: string; filename?: string }): boolean",
+      "description": "Checks if a given asset object represents a model file that the engine is configured to read by testing its name or filename against a predefined importable model criteria.",
+      "params": {
+        "asset": "An object containing optional name and filename properties."
+      },
+      "returns": "boolean indicating if the asset is a model file",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "IMPORTABLE_MODEL.test"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/mesh-slot/mesh-choices.ts#MeshChoices.modelUri",
+      "label": "Method",
+      "name": "MeshChoices.modelUri",
+      "parent": "MeshChoices",
+      "signature": "static modelUri(assetId: string): string",
+      "description": "Constructs a standardized URI string for an asset ID, prefixing it with 'asset://'.",
+      "params": {
+        "assetId": "The unique identifier of the asset."
+      },
+      "returns": "The fully qualified asset URI string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/mesh-slot/mesh-choices.ts#MeshChoices.of",
+      "label": "Method",
+      "name": "MeshChoices.of",
+      "parent": "MeshChoices",
+      "signature": "static of(modelUri: string, model: Pick<ModelData, 'nodes' | 'meshes'>): MeshChoice[]",
+      "description": "Generates an array of MeshChoice objects from the structure of a loaded model. It iterates through model nodes to map mesh indices to node names, ensuring each mesh index is recorded only once. It then maps over model meshes to create MeshChoice instances, using the node name if available or falling back to the mesh index.",
+      "params": {
+        "modelUri": "The URI identifying the model file.",
+        "model": "An object containing the model's 'nodes' and 'meshes' arrays from ModelData."
+      },
+      "returns": "An array of MeshChoice objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelPartUri.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/mesh-slot/mesh-choices.ts#MeshChoices.displayName",
+      "label": "Method",
+      "name": "MeshChoices.displayName",
+      "parent": "MeshChoices",
+      "signature": "static displayName(uri: string, modelNames: ReadonlyMap<string, string>, meshNames: ReadonlyMap<string, string>): string",
+      "description": "Formats a human-readable display name for a mesh URI by parsing the URI to extract model and index information. It looks up the model name using provided maps, falling back to stripping the 'asset://' prefix from the model URI if the map lookup fails. If parsing fails, it returns the original URI.",
+      "params": {
+        "uri": "The mesh URI to format.",
+        "modelNames": "A read-only map associating model URIs with model names.",
+        "meshNames": "A read-only map associating mesh URIs with mesh names."
+      },
+      "returns": "The formatted display string, or the original URI if parsing fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelPartUri.parse"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

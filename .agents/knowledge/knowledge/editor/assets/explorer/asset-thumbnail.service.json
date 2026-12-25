@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing the generation, caching, and retrieval of small preview thumbnails for image assets within the Asset Explorer. It queues thumbnail requests, processes them up to a defined concurrency limit, and uses browser APIs like Canvas to scale raw asset Blobs into thumbnail URLs. It maintains state regarding known and failed requests, allowing for efficient retrieval and state clearing."
+    "semantic_summary": "This service is responsible for asynchronously generating and caching small preview thumbnails for assets within the Asset Explorer. It manages a queue of thumbnail requests, processing them up to a defined concurrency limit. The core logic involves fetching raw asset content or saved pictures, scaling the resulting Blob using canvas operations, and storing the resulting URL for quick retrieval."
   },
   "graph_edges": [
     {
@@ -22,9 +22,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "rxjs"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

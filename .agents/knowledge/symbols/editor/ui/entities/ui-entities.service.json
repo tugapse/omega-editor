@@ -1,0 +1,152 @@
+{
+  "source_path": "/editor/ui/entities/ui-entities.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/ui/entities/ui-entities.service.ts#UiEntitiesService",
+      "label": "Class",
+      "name": "UiEntitiesService",
+      "parent": "",
+      "signature": "class UiEntitiesService {",
+      "description": "Service that manages the creation and placement of user interface elements and canvases within the open scene, interacting with the editor state and entity operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-entities.service.ts#UiEntitiesService.text",
+      "label": "Method",
+      "name": "UiEntitiesService.text",
+      "parent": "UiEntitiesService",
+      "signature": "static text(gl: WebGL2RenderingContext, name: string): SceneEntity",
+      "description": "Creates a SceneEntity that represents text in the world by instantiating a SceneEntity and attaching a TextBehaviour to it.",
+      "params": {
+        "gl": "WebGL2RenderingContext",
+        "name": "The name of the text entity"
+      },
+      "returns": "the newly created SceneEntity",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-entities.service.ts#UiEntitiesService.addCanvas",
+      "label": "Method",
+      "name": "UiEntitiesService.addCanvas",
+      "parent": "UiEntitiesService",
+      "signature": "async addCanvas(mode: UiCanvas['mode']): Promise<void>",
+      "description": "Adds a canvas entity to the scene based on the specified mode. If the mode is 'world', it positions the canvas relative to the editor camera; if 'screen', it sets the editor view mode to 'ui'.",
+      "params": {
+        "mode": "The mode of the canvas ('world' or 'screen')"
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "modifies the scene by adding an entity; changes the editor view mode if mode is 'screen'",
+      "calls": [
+        "this.canvas",
+        "FrontPlacement.place",
+        "this.editor.setViewMode",
+        "this.added"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-entities.service.ts#UiEntitiesService.add",
+      "label": "Method",
+      "name": "UiEntitiesService.add",
+      "parent": "UiEntitiesService",
+      "signature": "async add(kind: UiKind, parent: SceneEntity | null = null): Promise<void>",
+      "description": "Adds a UI element to the scene by first determining a suitable parent entity. It prioritizes a provided parent, then the primary selected entity's holder, and finally the first screen canvas in the scene objects. If no parent is found, a new screen canvas is created. It then creates the element and sets the editor view mode if necessary.",
+      "params": {
+        "kind": "The type of UI element to add",
+        "parent": "The entity where the element should be placed, or null"
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "modifies the scene by adding an entity; changes the editor view mode if the element is screen-based or view is 'game'; selects the newly created element if a new canvas was made",
+      "calls": [
+        "UiEntitiesService.holder",
+        "this.canvas",
+        "this.editor.scene.objects.find",
+        "UiFactory.addTo",
+        "this.editor.setViewMode",
+        "this.added",
+        "this.ops.select"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-entities.service.ts#UiEntitiesService.holder",
+      "label": "Method",
+      "name": "UiEntitiesService.holder",
+      "parent": "UiEntitiesService",
+      "signature": "static holder(entity: SceneEntity | null | undefined): SceneEntity | null",
+      "description": "Traverses up the entity hierarchy starting from the given entity to find the first ancestor that does not possess UiControl, UiText, or UiProgress behaviours. It returns null if the input entity is invalid or lacks a UiCanvas behaviour.",
+      "params": {
+        "entity": "The entity to start the search from"
+      },
+      "returns": "the first suitable ancestor entity, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-entities.service.ts#UiEntitiesService.canvas",
+      "label": "Method",
+      "name": "UiEntitiesService.canvas",
+      "parent": "UiEntitiesService",
+      "signature": "private canvas(mode: UiCanvas['mode']): SceneEntity",
+      "description": "Creates a new canvas entity using UiFactory.canvas, deriving the name from the provided mode using the translation service.",
+      "params": {
+        "mode": "The mode of the canvas ('world' or 'screen')"
+      },
+      "returns": "the newly created SceneEntity",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiFactory.canvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-entities.service.ts#UiEntitiesService.added",
+      "label": "Method",
+      "name": "UiEntitiesService.added",
+      "parent": "UiEntitiesService",
+      "signature": "private added(root: SceneEntity): Promise<void>",
+      "description": "Registers the creation of a root entity in the history using EntityOpsService.added, providing a descriptive name based on the entity's name.",
+      "params": {
+        "root": "The entity that was added to the scene"
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.ops.added"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/entities/ui-entities.service.ts#UiEntitiesService.freeName",
+      "label": "Method",
+      "name": "UiEntitiesService.freeName",
+      "parent": "UiEntitiesService",
+      "signature": "private freeName(base: string): string",
+      "description": "Generates a unique name for an entity by calling EntityTree.uniqueName, using the provided base string and a list of existing entity names from the scene objects.",
+      "params": {
+        "base": "The base string for the name"
+      },
+      "returns": "a unique string name",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityTree.uniqueName"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

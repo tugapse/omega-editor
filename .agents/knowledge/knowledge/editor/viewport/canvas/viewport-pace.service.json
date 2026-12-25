@@ -1,0 +1,41 @@
+{
+  "component": {
+    "name": "ViewportPace",
+    "source_path": "/editor/viewport/canvas/viewport-pace.service.ts",
+    "doc_path": "/editor/viewport/canvas/viewport-pace.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service governs the frame pacing logic for the canvas viewport, determining the required rendering action ('draw', 'update', or 'nothing') per frame. It checks various states, including whether the canvas is actively awake, covered by other elements, or if it is behind an active window. The pacing logic balances responsiveness with performance, defaulting to 'draw' if the canvas is awake or if a significant time threshold has passed since the last frame."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/canvas/viewport-pace.service.ts",
+      "target": "/editor/core/editor-host.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/canvas/viewport-pace.service.ts",
+      "target": "/editor/core/editor-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/canvas/viewport-pace.service.ts",
+      "target": "/editor/shell/docking/dock.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/canvas/viewport-pace.service.ts",
+      "target": "/editor/shell/window/window.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/core/rxjs-interop"
+    ],
+    "has_side_effects": true
+  }
+}

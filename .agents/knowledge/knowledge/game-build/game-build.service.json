@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service orchestrates the entire process of compiling a project into a deployable web game package (ZIP). It manages script compilation, asset collection, sound settings loading, and packaging using GameZip and GamePackager. Its primary role is to transform raw project files and scripts into a single, runnable artifact suitable for web serving, handling dependencies on asset retrieval and code compilation services."
+    "semantic_summary": "This service orchestrates the entire process of compiling a complete, playable game package (ZIP file) from project assets, scripts, and configuration files within a browser environment. It manages asset collection, script bundling via a compiler service, and packaging using a GamePackager. It handles loading project settings, quality profiles, and player assets from various internal services. The primary entry point is the 'build' method, which coordinates all sub-processes to generate the final deployable artifact."
   },
   "graph_edges": [
     {
@@ -31,17 +31,57 @@
     },
     {
       "source": "/game-build/game-build.service.ts",
+      "target": "/editor/quality/quality-document.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/editor/project/project-settings-document.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
       "target": "/i18n/i18n.ts",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/runtime/sound-settings-reader.ts",
+      "target": "/game-build/build-settings-file.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/game-build/game-assets.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/game-build/project-sound-file.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/game-build/game-format.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/game-build/game-packager.ts",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
       "target": "/app/app-url.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/runtime/project-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/game-build.service.ts",
+      "target": "/runtime/sound-settings-reader.ts",
       "relation": "imports"
     }
   ],

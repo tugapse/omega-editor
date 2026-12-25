@@ -6,7 +6,7 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This Angular component, TemplatePicker, is responsible for rendering a collection of project templates, organizing them into distinct groups such as 'starting points' and 'examples'. It consumes a required array of ProjectTemplate objects via an input and uses a computed property to structure these templates using TemplateGroups. It emits events ('picked' on single click, 'confirmed' on double click) containing the template ID upon user interaction."
+    "semantic_summary": "This component is responsible for rendering a selection interface for various project templates, categorizing them into 'examples' and 'starting_points'. It utilizes Angular's computed signals to structure the templates based on predefined grouping logic. User interaction is managed via click (picked) and double-click (confirmed) events, emitting the selected template ID. It relies on external models and internationalization services for data and presentation."
   },
   "graph_edges": [
     {
@@ -23,7 +23,8 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core"
+      "@angular/core",
+      "@angular/common"
     ],
     "has_side_effects": false
   }

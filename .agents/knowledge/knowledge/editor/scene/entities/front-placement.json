@@ -6,17 +6,17 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module provides static methods to calculate and apply a placement point directly in front of the editor camera. It determines the target location by raycasting against scene objects or calculating a distance along the camera's forward vector. It handles vertical adjustments to ensure entities rest correctly on terrain or maintain a specified height above the ground, differentiating behavior for orthographic and perspective camera modes."
+    "semantic_summary": "This utility module provides static methods to calculate and apply precise placement coordinates for new entities relative to the editor camera. Its core function, `place`, determines a target point on the scene geometry by utilizing raycasting and terrain height checks. It manages vertical offsets (lift) for different entity types like Cameras or Water, ensuring entities rest correctly on the scene surface."
   },
   "graph_edges": [
     {
       "source": "/editor/scene/entities/front-placement.ts",
-      "target": "/editor/assets/explorer/scene-raycast.json",
+      "target": "/editor/assets/explorer/scene-raycast.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/scene/entities/front-placement.ts",
-      "target": "/editor/viewport/camera/viewport-2d.json",
+      "target": "/editor/viewport/camera/viewport-2d.ts",
       "relation": "imports"
     }
   ],

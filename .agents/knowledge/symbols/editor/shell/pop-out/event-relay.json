@@ -1,0 +1,88 @@
+{
+  "source_path": "/editor/shell/pop-out/event-relay.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/pop-out/event-relay.ts#RELAYED",
+      "label": "Constant",
+      "name": "RELAYED",
+      "parent": "",
+      "signature": "const RELAYED = ['mousedown', 'mousemove', 'mouseup', 'click', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'keydown', 'keyup'] as const;",
+      "description": "Defines the specific set of DOM event types that the EventRelay mechanism monitors and relays between windows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/event-relay.ts#EventRelay",
+      "label": "Class",
+      "name": "EventRelay",
+      "parent": "",
+      "signature": "export class EventRelay {",
+      "description": "Service responsible for relaying specific DOM events from one browser window to another, ensuring events retain context across window boundaries.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/event-relay.ts#EventRelay.start",
+      "label": "Method",
+      "name": "EventRelay.start",
+      "parent": "EventRelay",
+      "signature": "static start(from: Window, to: Document = document): () => void",
+      "description": "Starts the event relay mechanism by attaching listeners for all events defined in RELAYED to the 'from' window's document. It returns a cleanup function that, when called, removes all these listeners, stopping the relay.",
+      "params": {
+        "from": "The source Window object from which events are relayed",
+        "to": "The target Document object to which events are relayed (defaults to the current document)"
+      },
+      "returns": "A function that, when executed, removes all event listeners attached by start()",
+      "raises": [],
+      "side_effects": "Attaches event listeners to the 'from' window's document",
+      "calls": [
+        "EventRelay.pass"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/event-relay.ts#EventRelay.pass",
+      "label": "Method",
+      "name": "EventRelay.pass",
+      "parent": "EventRelay",
+      "signature": "private static pass(event: Event, from: Window, to: Document): void",
+      "description": "Processes an incoming event by creating a copy, determining its appropriate target element, dispatching the copy on the target document, and preventing the original event's default action if the copy's defaultPrevented flag is true.",
+      "params": {
+        "event": "The original DOM Event received from the source window",
+        "from": "The source Window object",
+        "to": "The target Document object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Dispatches a copied event on the target document; prevents the default action of the original event if necessary",
+      "calls": [
+        "EventRelay.copy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/event-relay.ts#EventRelay.copy",
+      "label": "Method",
+      "name": "EventRelay.copy",
+      "parent": "EventRelay",
+      "signature": "private static copy(event: Event): Event",
+      "description": "Creates a new, specific DOM event instance (KeyboardEvent, MouseEvent, or PointerEvent) based on the type of the input event. It casts the generic Event to the specific type to correctly instantiate the new event.",
+      "params": {
+        "event": "The original DOM Event"
+      },
+      "returns": "A new, specific DOM Event instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

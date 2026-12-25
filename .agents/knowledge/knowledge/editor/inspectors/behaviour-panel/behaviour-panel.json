@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "BehaviourPanel",
+    "source_path": "/editor/inspectors/behaviour-panel/behaviour-panel.ts",
+    "doc_path": "/editor/inspectors/behaviour-panel/behaviour-panel.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the inspector panel for an EntityBehaviour, providing UI controls to manage the behaviour's state. Its primary responsibility is to facilitate the removal of a behaviour instance from its parent entity upon user confirmation. It coordinates state changes by notifying the editor scene via the EditorService after a successful removal operation."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/behaviour-panel/behaviour-panel.ts",
+      "target": "/editor/core/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-panel/behaviour-panel.ts",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-panel/behaviour-panel.ts",
+      "target": "/app/components/icon/icon.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-panel/behaviour-panel.ts",
+      "target": "/app/services/confirmation.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/behaviour-panel/behaviour-panel.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

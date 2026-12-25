@@ -1,0 +1,165 @@
+{
+  "source_path": "/editor/animation/preview/clip-recorder.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#RecordedChange",
+      "label": "Type",
+      "name": "RecordedChange",
+      "parent": "",
+      "signature": "export interface RecordedChange { target: TrackTarget; key: string; binding: TrackBinding; before: TrackValue; value: TrackValue; }",
+      "description": "Represents a specific property change that was manually recorded. It holds the target, key, binding, and the values before and after the change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#ClipRecorder",
+      "label": "Class",
+      "name": "ClipRecorder",
+      "parent": "",
+      "signature": "export class ClipRecorder { private known = new Map<string, { entity: SceneEntity; value: TrackValue }>(); constructor(private readonly root: SceneEntity) {}",
+      "description": "Service that tracks changes made to scene entity properties by comparing current property values against previously recorded states. It maintains a record of known states to detect manual user modifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#ClipRecorder.constructor",
+      "label": "Constructor",
+      "name": "ClipRecorder.constructor",
+      "parent": "ClipRecorder",
+      "signature": "constructor(private readonly root: SceneEntity)",
+      "description": "Initializes the ClipRecorder by setting the root entity against which all entity paths will be calculated.",
+      "params": {
+        "root": "The root SceneEntity used as the base for path resolution."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#ClipRecorder.changes",
+      "label": "Method",
+      "name": "ClipRecorder.changes",
+      "parent": "ClipRecorder",
+      "signature": "changes(entities: readonly SceneEntity[]): RecordedChange[]",
+      "description": "Iterates over provided entities to find properties that have changed manually since the last recording. It compares current values against stored values, pushing a RecordedChange for any detected difference.",
+      "params": {
+        "entities": "A read-only array of SceneEntity objects to check for changes."
+      },
+      "returns": "An array of RecordedChange objects detailing the differences found.",
+      "raises": [],
+      "side_effects": "Mutates the internal 'known' state map to reflect the current state.",
+      "calls": [
+        "ClipRecorder.read",
+        "ClipRecorder.same",
+        "ClipRecorder.tidy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#ClipRecorder.settle",
+      "label": "Method",
+      "name": "ClipRecorder.settle",
+      "parent": "ClipRecorder",
+      "signature": "settle(entities: readonly SceneEntity[]): void",
+      "description": "Overwrites the internal known state with the current property values of the provided entities. This is used when changes are expected to be automated (e.g., by a clip), discarding previous manual change history.",
+      "params": {
+        "entities": "A read-only array of SceneEntity objects whose current state should become the new known state."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Completely overwrites the internal 'known' state map.",
+      "calls": [
+        "ClipRecorder.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#ClipRecorder.read",
+      "label": "Method",
+      "name": "ClipRecorder.read",
+      "parent": "ClipRecorder",
+      "signature": "private read(entities: readonly SceneEntity[]): Array<{ target: TrackTarget; binding: TrackBinding; key: string; value: TrackValue }>",
+      "description": "Iterates over input entities to gather all current property values that can be tracked. It calculates the path from the root to each entity and resolves bindings to read defined values.",
+      "params": {
+        "entities": "A read-only array of SceneEntity objects to read properties from."
+      },
+      "returns": "An array of objects, each containing the target, binding, key, and value of a tracked property.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackBinding.pathTo",
+        "AnimatableFields.of",
+        "TrackBinding.resolve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#ClipRecorder.same",
+      "label": "Method",
+      "name": "ClipRecorder.same",
+      "parent": "ClipRecorder",
+      "signature": "private static same(target: TrackTarget, a: TrackValue, b: TrackValue): boolean",
+      "description": "Compares two track values to determine if they are equal. If both are arrays, it checks element-wise equality using ClipRecorder.near, or checks for rotation equality if the target is a rotation. Otherwise, it performs a standard equality check or a near comparison for numbers.",
+      "params": {
+        "target": "The target defining the context for comparison, especially for rotations.",
+        "a": "The first TrackValue to compare."
+      },
+      "returns": "True if the values are considered equal, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ClipRecorder.near",
+        "TrackSampler.isRotation",
+        "TrackSampler.sameRotation"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#ClipRecorder.near",
+      "label": "Method",
+      "name": "ClipRecorder.near",
+      "parent": "ClipRecorder",
+      "signature": "private static near(a: number, b: number): boolean",
+      "description": "Determines if two floating-point numbers are close enough to be considered equal, using a relative tolerance factor of 1e-5.",
+      "params": {
+        "a": "The first number."
+      },
+      "returns": "True if the absolute difference between a and b is less than or equal to the tolerance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/preview/clip-recorder.ts#ClipRecorder.tidy",
+      "label": "Method",
+      "name": "ClipRecorder.tidy",
+      "parent": "ClipRecorder",
+      "signature": "private static tidy(target: TrackTarget, before: TrackValue, value: TrackValue): TrackValue",
+      "description": "Normalizes rotation values when a change is recorded. It checks if the target is a rotation and if the new value is within +/- 180 degrees, suggesting direct inspector input. If so, it adjusts the value relative to the 'before' state using nearestAngles to maintain continuity before rounding.",
+      "params": {
+        "target": "The target defining the context for rotation checks.",
+        "before": "The previous TrackValue state.",
+        "value": "The current TrackValue being recorded."
+      },
+      "returns": "The normalized TrackValue.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackSampler.isRotation",
+        "TrackSampler.nearestAngles"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

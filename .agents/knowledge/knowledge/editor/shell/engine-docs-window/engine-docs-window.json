@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "EngineDocsWindow",
+    "source_path": "/editor/shell/engine-docs-window/engine-docs-window.ts",
+    "doc_path": "/editor/shell/engine-docs-window/engine-docs-window.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for displaying the engine's official documentation by embedding a page from a fixed external URL. It utilizes the WindowService to instantiate and manage the display of this documentation window. The component enforces OnPush change detection and relies on an EmbeddedPage component to render the content sourced from a hardcoded URL."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/engine-docs-window/engine-docs-window.ts",
+      "target": "/editor/shell/window/window.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/engine-docs-window/engine-docs-window.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/engine-docs-window/engine-docs-window.ts",
+      "target": "/editor/shell/engine-docs-window/embedded-page/embedded-page.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "ViewModeTabs",
+    "source_path": "/editor/viewport/toolbar/view-mode-tabs/view-mode-tabs.ts",
+    "doc_path": "/editor/viewport/toolbar/view-mode-tabs/view-mode-tabs.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for rendering the view mode tabs within the editor's toolbar, visually reflecting the current state of the editor. It relies on injecting the EditorService to access the current viewMode property. The component uses OnPush change detection and leverages localized strings for display, making it a presentation layer element dependent on core editor state management."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/toolbar/view-mode-tabs/view-mode-tabs.ts",
+      "target": "/editor/core/editor.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/toolbar/view-mode-tabs/view-mode-tabs.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

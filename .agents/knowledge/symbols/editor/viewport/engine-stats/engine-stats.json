@@ -2,17 +2,47 @@
   "source_path": "/editor/viewport/engine-stats/engine-stats.ts",
   "symbols": [
     {
-      "id": "/editor/viewport/engine-stats/engine-stats.ts#EngineStats",
-      "label": "Type",
-      "name": "EngineStats",
+      "id": "/editor/viewport/engine-stats/engine-stats.ts#DRAWN_LABELS",
+      "label": "Constant",
+      "name": "DRAWN_LABELS",
       "parent": "",
-      "signature": "export interface EngineStats { fps: number; frameTimeMs: number; updateTimeMs: number; renderTimeMs: number; editorTimeMs: number; gpuTimeMs: number | null; browserTimeMs: number; scene?: SceneStats; }",
-      "description": "Defines the structure for statistics related to the editor's engine performance. It encapsulates various timing metrics like FPS, frame time, and time spent in different engine subsystems.",
+      "signature": "const DRAWN_LABELS: Record<string, string> = { ... }",
+      "description": "A mapping object that associates engine draw kinds (keys) with their localized label keys (values).",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/engine-stats.ts#EngineStats",
+      "label": "Type",
+      "name": "EngineStats",
+      "parent": "",
+      "signature": "export interface EngineStats { ... }",
+      "description": "Defines the structure for statistics related to the editor's engine performance, including FPS, frame times, and time spent in various engine subsystems.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/engine-stats.ts#tr",
+      "label": "Constant",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.engine_stats');",
+      "description": "A translation function instance scoped specifically for engine statistics keys, used to localize labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
       "docstring_drift": ""
     },
     {
@@ -35,14 +65,12 @@
       "name": "EngineStatsComponent.tr",
       "parent": "EngineStatsComponent",
       "signature": "protected readonly tr = tr;",
-      "description": "Holds the translation object scoped specifically for engine statistics, allowing the component to display localized strings.",
+      "description": "The translation object scoped for engine statistics, used internally by the component for localization.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "scoped.scoped"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -51,10 +79,8 @@
       "name": "EngineStatsComponent.stats",
       "parent": "EngineStatsComponent",
       "signature": "@Input() stats: EngineStats | null = null;",
-      "description": "Receives the performance statistics object that the component is responsible for displaying. This object must conform to the EngineStats interface.",
-      "params": {
-        "stats": "The performance statistics object to display"
-      },
+      "description": "The performance statistics object provided to the component via input binding, which dictates the data displayed.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -67,7 +93,7 @@
       "name": "EngineStatsComponent.closeRequested",
       "parent": "EngineStatsComponent",
       "signature": "@Output() closeRequested = new EventEmitter<void>();",
-      "description": "Emits a void event when the user interaction within the component triggers a request to close the statistics panel.",
+      "description": "An output event emitter that signals when the user requests the statistics panel to be closed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -81,13 +107,31 @@
       "name": "EngineStatsComponent.compact",
       "parent": "EngineStatsComponent",
       "signature": "readonly compact = SceneStatistics.compact;",
-      "description": "Exposes a read-only reference to the function responsible for compacting the scene count, allowing the component to access this logic.",
+      "description": "A read-only reference to the scene compaction function provided by SceneStatistics, allowing external code to trigger scene count updates.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
         "SceneStatistics.compact"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/engine-stats/engine-stats.ts#drawnLabel",
+      "label": "Method",
+      "name": "EngineStatsComponent.drawnLabel",
+      "parent": "EngineStatsComponent",
+      "signature": "drawnLabel(kind: string): string",
+      "description": "Translates a given engine draw kind string into a localized label. It looks up the kind in the DRAWN_LABELS map; if found, it uses the scoped translation function; otherwise, it returns the raw kind string.",
+      "params": {
+        "kind": "The string representing the engine draw kind."
+      },
+      "returns": "the localized string label, or the original kind string if no translation exists",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
       ],
       "docstring_drift": ""
     }

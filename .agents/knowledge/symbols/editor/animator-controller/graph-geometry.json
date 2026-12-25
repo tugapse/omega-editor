@@ -1,0 +1,200 @@
+{
+  "source_path": "/editor/animator-controller/graph-geometry.ts",
+  "symbols": [
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphBox",
+      "label": "Interface",
+      "name": "GraphBox",
+      "parent": "",
+      "signature": "export interface GraphBox { name: string; x: number; y: number; }",
+      "description": "Represents a single box within the graph, which can be a state or the 'any state' node. It stores the name and its calculated screen coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphArrow",
+      "label": "Interface",
+      "name": "GraphArrow",
+      "parent": "",
+      "signature": "export interface GraphArrow { index: number; x1: number; y1: number; x2: number; y2: number; mx: number; my: number; angle: number; }",
+      "description": "Defines the geometric properties of an arrow connecting two graph boxes. It includes start/end points, the midpoint for the arrowhead, and the angle of the connection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry",
+      "label": "Class",
+      "name": "GraphGeometry",
+      "parent": "",
+      "signature": "export class GraphGeometry {",
+      "description": "Provides static methods and constants for calculating the geometric layout of a state graph. It determines the positions of all state boxes and the coordinates of all connecting arrows based on the controller data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.width",
+      "label": "Constant",
+      "name": "width",
+      "parent": "GraphGeometry",
+      "signature": "static readonly width = 150;",
+      "description": "Defines the fixed width used for rendering graph boxes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.height",
+      "label": "Constant",
+      "name": "height",
+      "parent": "GraphGeometry",
+      "signature": "static readonly height = 40;",
+      "description": "Defines the fixed height used for rendering graph boxes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.pairGap",
+      "label": "Constant",
+      "name": "pairGap",
+      "parent": "GraphGeometry",
+      "signature": "static readonly pairGap = 7;",
+      "description": "Specifies the separation distance between two arrows when a bidirectional transition exists between two states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.anyBox",
+      "label": "Method",
+      "name": "GraphGeometry.anyBox",
+      "parent": "GraphGeometry",
+      "signature": "static anyBox(c: AnimatorControllerData): GraphBox",
+      "description": "Calculates the position for the 'any state' box. If the controller has no states, it returns a default box. Otherwise, it finds the minimum X and Y coordinates among all states and positions the 'any state' box relative to these minimums.",
+      "params": {
+        "c": "The AnimatorControllerData object containing state information"
+      },
+      "returns": "The GraphBox object representing the 'any state' node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.boxes",
+      "label": "Method",
+      "name": "GraphGeometry.boxes",
+      "parent": "GraphGeometry",
+      "signature": "static boxes(c: AnimatorControllerData): GraphBox[]",
+      "description": "Generates an array containing the geometric representation of all boxes in the graph. It first calculates the 'any state' box position and then appends the positions of all individual states from the controller data.",
+      "params": {
+        "c": "The AnimatorControllerData object"
+      },
+      "returns": "An array of GraphBox objects, with the 'any state' box listed first",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphGeometry.anyBox"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.arrows",
+      "label": "Method",
+      "name": "GraphGeometry.arrows",
+      "parent": "GraphGeometry",
+      "signature": "static arrows(c: AnimatorControllerData): GraphArrow[]",
+      "description": "Calculates the geometric data for all transitions (arrows) in the controller. It iterates over all transitions, retrieves the corresponding boxes, checks for duplicates, and determines if a reverse transition exists to calculate the appropriate gap.",
+      "params": {
+        "c": "The AnimatorControllerData object"
+      },
+      "returns": "An array of GraphArrow objects representing all transitions",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphGeometry.boxes",
+        "GraphGeometry.arrow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.arrow",
+      "label": "Method",
+      "name": "GraphGeometry.arrow",
+      "parent": "GraphGeometry",
+      "signature": "static arrow(a: GraphBox, b: GraphBox, offset: number, index: number): GraphArrow",
+      "description": "Calculates the specific geometry for a single arrow connecting two boxes. It determines the vector between the centers, normalizes the direction, calculates an offset vector, and uses the edge calculation to find intersection points on the boxes' boundaries.",
+      "params": {
+        "a": "The starting GraphBox",
+        "b": "The ending GraphBox",
+        "offset": "The separation distance for bidirectional arrows",
+        "index": "The index of the transition"
+      },
+      "returns": "A GraphArrow object containing the calculated coordinates and angle",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphGeometry.edge"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.edge",
+      "label": "Method",
+      "name": "GraphGeometry.edge",
+      "parent": "GraphGeometry",
+      "signature": "private static edge(dx: number, dy: number, w: number, h: number): number",
+      "description": "Determines the fraction along the direction vector where an arrow intersects the edges of a box. It calculates the intersection points based on the box's half-dimensions (w, h) and the vector components (dx, dy).",
+      "params": {
+        "dx": "The difference in X coordinates between box centers",
+        "dy": "The difference in Y coordinates between box centers",
+        "w": "Half the width of the box",
+        "h": "Half the height of the box"
+      },
+      "returns": "The minimum fraction (t) where intersection occurs, or Infinity if no division by zero occurs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animator-controller/graph-geometry.ts#GraphGeometry.boxAt",
+      "label": "Method",
+      "name": "GraphGeometry.boxAt",
+      "parent": "GraphGeometry",
+      "signature": "static boxAt(boxes: readonly GraphBox[], x: number, y: number): GraphBox | null",
+      "description": "Checks which graph box contains a given screen coordinate (x, y). It iterates through the provided array of boxes in reverse order and returns the first box whose boundaries encompass the point, or null if no box contains the point.",
+      "params": {
+        "boxes": "The array of GraphBox objects to check against",
+        "x": "The screen X coordinate",
+        "y": "The screen Y coordinate"
+      },
+      "returns": "The GraphBox object containing the point, or null if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

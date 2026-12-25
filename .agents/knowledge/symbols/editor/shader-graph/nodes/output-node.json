@@ -1,0 +1,69 @@
+{
+  "source_path": "/editor/shader-graph/nodes/output-node.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/nodes/output-node.ts#OUTPUT_FIELDS",
+      "label": "Variable",
+      "name": "OUTPUT_FIELDS",
+      "parent": "",
+      "signature": "export const OUTPUT_FIELDS: readonly (PortDef & { field: string })[] =",
+      "description": "Defines the list of surface properties that the shader graph outputs can set on the engine's GraphOutput. Each entry specifies the corresponding engine field, its type, and associated metadata.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/output-node.ts#LIT",
+      "label": "Constant",
+      "name": "LIT",
+      "parent": "",
+      "signature": "const LIT = ['lit'] as const;",
+      "description": "A constant array containing the string literal 'lit', used to filter fields that are relevant only when the shader mode is 'lit'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/output-node.ts#OUTPUT_NODE",
+      "label": "Variable",
+      "name": "OUTPUT_NODE",
+      "parent": "",
+      "signature": "export const OUTPUT_NODE: NodeDef = { ... }",
+      "description": "A configuration object defining the surface output node type within the shader graph. It specifies its inputs, settings, and the logic for emitting shader code.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/output-node.ts#OUTPUT_NODE.emit",
+      "label": "Method",
+      "name": "OUTPUT_NODE.emit",
+      "parent": "OUTPUT_NODE",
+      "signature": "emit: (ctx) => { ... }",
+      "description": "Generates the shader code for the output node based on the current context settings. It conditionally declares preprocessor macros based on the 'mode' and 'fog' settings, and iterates over defined output fields to generate assignments.",
+      "params": {
+        "ctx": "The context object used to read settings and generate shader code."
+      },
+      "returns": "An empty object {} indicating successful emission.",
+      "raises": [],
+      "side_effects": "Declares preprocessor macros using ctx.declare, and generates shader code lines using ctx.line.",
+      "calls": [
+        "ctx.setting",
+        "ctx.declare",
+        "ctx.given",
+        "ctx.input",
+        "ctx.line"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

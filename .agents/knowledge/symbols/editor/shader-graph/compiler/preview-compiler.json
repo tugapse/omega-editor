@@ -1,0 +1,58 @@
+{
+  "source_path": "/editor/shader-graph/compiler/preview-compiler.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/compiler/preview-compiler.ts#PREVIEW_SURFACE",
+      "label": "Constant",
+      "name": "PREVIEW_SURFACE",
+      "parent": "",
+      "signature": "const PREVIEW_SURFACE = '\\u0000node-preview';",
+      "description": "A unique identifier string used for the synthetic surface node created during preview compilation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/preview-compiler.ts#upstreamOf",
+      "label": "Function",
+      "name": "upstreamOf",
+      "parent": "",
+      "signature": "export function upstreamOf(graph: ShaderGraph, nodeId: string): Set<string>",
+      "description": "Traverses a directed graph backward from a given node ID through all connected links to determine the set of all upstream node IDs that contribute data to it.",
+      "params": {
+        "graph": "The ShaderGraph structure containing nodes and links.",
+        "nodeId": "The ID of the node from which to start the backward traversal."
+      },
+      "returns": "A Set containing the IDs of all nodes upstream of the given nodeId.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/compiler/preview-compiler.ts#compilePreview",
+      "label": "Function",
+      "name": "compilePreview",
+      "parent": "",
+      "signature": "export function compilePreview(graph: ShaderGraph, nodeId: string, lookup: NodeLookup = (t) => NodeRegistry.get(t)): CompiledShaderGraph | null",
+      "description": "Compiles the subgraph feeding into a specified Preview node. It first identifies all necessary upstream nodes, determines if the subgraph requires lighting information, creates a synthetic surface node, and then compiles the resulting augmented graph.",
+      "params": {
+        "graph": "The ShaderGraph containing the subgraph to compile.",
+        "nodeId": "The ID of the Preview node.",
+        "lookup": "A function used to look up node types, defaulting to NodeRegistry.get."
+      },
+      "returns": "The CompiledShaderGraph object if compilation is successful, or null if no input link exists for the nodeId.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "upstreamOf",
+        "subgraphNeeds",
+        "compileShaderGraph"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

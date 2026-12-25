@@ -1,0 +1,414 @@
+{
+  "source_path": "/editor/shader-graph/properties/node-properties.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#TextureOption",
+      "label": "Type",
+      "name": "TextureOption",
+      "parent": "",
+      "signature": "export interface TextureOption { uri: string; name: string; }",
+      "description": "Defines a texture option that a property may default to, containing its URI and name.",
+      "params": {
+        "uri": "The URI of the texture.",
+        "name": "The name of the texture."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#BUILTINS",
+      "label": "Constant",
+      "name": "BUILTINS",
+      "parent": "",
+      "signature": "const BUILTINS: readonly { uri: string; key: string }[] = [ { uri: 'builtin://white', key: 'option.texture_white' }, { uri: 'builtin://black', key: 'option.texture_black' }, { uri: 'builtin://normal', key: 'option.texture_normal' } ];",
+      "description": "A read-only array containing definitions for built-in textures, mapping a URI to a specific key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#InputField",
+      "label": "Interface",
+      "name": "InputField",
+      "parent": "",
+      "signature": "interface InputField { port: PortDef; numbers: number[]; dynamic: boolean; }",
+      "description": "Represents an unlinked input field that the properties panel is responsible for editing, containing port definition, current number values, and dynamic status.",
+      "params": {
+        "port": "The PortDef associated with the input.",
+        "numbers": "The array of current numerical values for the input.",
+        "dynamic": "A boolean indicating if the input is dynamic."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties",
+      "label": "Class",
+      "name": "NodeProperties",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-node-properties', imports: [GradientField], templateUrl: './node-properties.html', styleUrl: './node-properties.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class NodeProperties { ... }",
+      "description": "Component that manages and displays the settings and unlinked input values for a selected node within the shader graph editor. It computes available settings, filters editable inputs, and provides methods to update node values in the state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ShaderGraphState when set() or setNumber() is called.",
+      "calls": [
+        "NodeRegistry.forNode",
+        "this.state.graph().links.filter",
+        "visibleInputs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.tr",
+      "label": "Property",
+      "name": "NodeProperties.tr",
+      "parent": "NodeProperties",
+      "signature": "protected readonly tr = tr;",
+      "description": "Provides access to the internationalization translation function for localized strings within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.label",
+      "label": "Property",
+      "name": "NodeProperties.label",
+      "parent": "NodeProperties",
+      "signature": "protected readonly label = nodeLabel;",
+      "description": "Provides access to the node label description.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.description",
+      "label": "Property",
+      "name": "NodeProperties.description",
+      "parent": "NodeProperties",
+      "signature": "protected readonly description = nodeDescription;",
+      "description": "Provides access to the node description.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.portName",
+      "label": "Property",
+      "name": "NodeProperties.portName",
+      "parent": "NodeProperties",
+      "signature": "protected readonly portName = portLabel;",
+      "description": "Provides access to the port label.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.state",
+      "label": "Property",
+      "name": "NodeProperties.state",
+      "parent": "NodeProperties",
+      "signature": "protected readonly state = inject(ShaderGraphState);",
+      "description": "Injects and provides access to the global ShaderGraphState instance, allowing interaction with the graph state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.images",
+      "label": "Property",
+      "name": "NodeProperties.images",
+      "parent": "NodeProperties",
+      "signature": "readonly images = input<readonly TextureOption[]>([]);",
+      "description": "Receives the project's images as an input, which is used specifically for texture settings.",
+      "params": {
+        "[]": "An array of TextureOption objects representing the project's images."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.node",
+      "label": "Property",
+      "name": "NodeProperties.node",
+      "parent": "NodeProperties",
+      "signature": "protected readonly node = this.state.selectedNode;",
+      "description": "Reads the currently selected node object from the injected ShaderGraphState.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.def",
+      "label": "Property",
+      "name": "NodeProperties.def",
+      "parent": "NodeProperties",
+      "signature": "protected readonly def = computed(() => { const node = this.node(); return node ? NodeRegistry.forNode(node) ?? null : null; });",
+      "description": "Computes the definition of the selected node by looking up the node ID in the NodeRegistry. It returns null if no node is selected or found.",
+      "params": {},
+      "returns": "The node's definition object, or null if the node cannot be found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NodeRegistry.forNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.settings",
+      "label": "Property",
+      "name": "NodeProperties.settings",
+      "parent": "NodeProperties",
+      "signature": "protected readonly settings = computed(() => this.def()?.settings ?? []);",
+      "description": "Computes the list of available settings for the selected node by accessing the settings property of the node's definition.",
+      "params": {},
+      "returns": "An array of settings definitions.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.inputs",
+      "label": "Property",
+      "name": "NodeProperties.inputs",
+      "parent": "NodeProperties",
+      "signature": "protected readonly inputs = computed<InputField[]>(() => { const node = this.node(), def = this.def(); if (!node || !def) return []; const linked = new Set(this.state.graph().links.filter((l) => l.to.node === node.id).map((l) => l.to.port)); return visibleInputs(node, def).filter((p) => !linked.has(p.id) && !p.implicit && p.type !== 'texture').map((port) => { const own = node.values[port.id]; const numbers = Array.isArray(own) ? own : [...(port.default ?? [0])]; return { port, numbers, dynamic: port.type === 'dynamic' }; }); });",
+      "description": "Computes the list of editable, unlinked inputs for the selected node. It filters visible inputs to exclude those that are already linked, implicit, or of type 'texture'.",
+      "params": {},
+      "returns": "An array of InputField objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "visibleInputs",
+        "this.state.graph().links.filter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.builtins",
+      "label": "Property",
+      "name": "NodeProperties.builtins",
+      "parent": "NodeProperties",
+      "signature": "protected readonly builtins = BUILTINS;",
+      "description": "Provides read-only access to the array of built-in texture definitions.",
+      "params": {},
+      "returns": "The BUILTINS constant array.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.problems",
+      "label": "Property",
+      "name": "NodeProperties.problems",
+      "parent": "NodeProperties",
+      "signature": "protected readonly problems = computed(() => this.state.result().problems.map((p) => ({ nodeId: p.nodeId, text: tr(`error.${p.code}`, p.args), })));",
+      "description": "Computes a list of graph problems associated with the selected node by mapping the state's problems, translating error codes using the i18n service.",
+      "params": {},
+      "returns": "An array of objects detailing node IDs and translated error texts.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.setting",
+      "label": "Method",
+      "name": "NodeProperties.setting",
+      "parent": "NodeProperties",
+      "signature": "protected setting(def: SettingDef): NodeValue",
+      "description": "Retrieves the current value for a specific node setting defined by SettingDef. It relies on the selected node and its definition being present.",
+      "params": {
+        "def": "The SettingDef object identifying the setting to retrieve."
+      },
+      "returns": "The NodeValue associated with the setting.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "settingOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.numbers",
+      "label": "Method",
+      "name": "NodeProperties.numbers",
+      "parent": "NodeProperties",
+      "signature": "protected numbers(def: SettingDef): number[]",
+      "description": "Retrieves the current value for a specific node setting, ensuring the result is always returned as a number array. If the retrieved value is not an array, it returns an empty array.",
+      "params": {
+        "def": "The SettingDef object identifying the setting to retrieve."
+      },
+      "returns": "An array of numbers.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.text",
+      "label": "Method",
+      "name": "NodeProperties.text",
+      "parent": "NodeProperties",
+      "signature": "protected text(def: SettingDef): string",
+      "description": "Retrieves the current value for a specific node setting and converts it to a string representation.",
+      "params": {
+        "def": "The SettingDef object identifying the setting to retrieve."
+      },
+      "returns": "The string representation of the setting's value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.hex",
+      "label": "Method",
+      "name": "NodeProperties.hex",
+      "parent": "NodeProperties",
+      "signature": "protected hex(numbers: readonly number[]): string",
+      "description": "Converts an array of numbers (representing color components) into a hexadecimal color string.",
+      "params": {
+        "numbers": "The array of color components (e.g., [r, g, b, a])."
+      },
+      "returns": "A hexadecimal color string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "colorToHex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.set",
+      "label": "Method",
+      "name": "NodeProperties.set",
+      "parent": "NodeProperties",
+      "signature": "protected set(key: string, value: NodeValue): void",
+      "description": "Updates a generic value for the selected node in the graph state. It checks if a node is selected before attempting to set the value.",
+      "params": {
+        "key": "The key identifying the setting to update.",
+        "value": "The NodeValue to assign to the setting."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ShaderGraphState.",
+      "calls": [
+        "this.state.setValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.setNumber",
+      "label": "Method",
+      "name": "NodeProperties.setNumber",
+      "parent": "NodeProperties",
+      "signature": "protected setNumber(key: string, numbers: readonly number[], index: number, raw: string): void",
+      "description": "Updates a specific element within a node's number array setting. It first attempts to parse the raw string input into a finite number; if parsing fails, no update occurs.",
+      "params": {
+        "key": "The key identifying the setting to update.",
+        "numbers": "The current array of numbers for the setting.",
+        "index": "The index of the number to change.",
+        "raw": "The raw string input for the new number value."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ShaderGraphState.",
+      "calls": [
+        "this.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.setHex",
+      "label": "Method",
+      "name": "NodeProperties.setHex",
+      "parent": "NodeProperties",
+      "signature": "protected setHex(key: string, numbers: readonly number[], hex: string): void",
+      "description": "Updates a node's setting by converting a provided hexadecimal color string into a color value and persisting it in the state.",
+      "params": {
+        "key": "The key identifying the setting to update.",
+        "numbers": "The array of color components used for conversion.",
+        "hex": "The hexadecimal color string input."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ShaderGraphState.",
+      "calls": [
+        "hexToColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.setSize",
+      "label": "Method",
+      "name": "NodeProperties.setSize",
+      "parent": "NodeProperties",
+      "signature": "protected setSize(field: InputField, raw: string): void",
+      "description": "Resizes a dynamic input port by parsing the raw string input into a size, and then updating the input port's value array in the state based on the new size.",
+      "params": {
+        "field": "The InputField object representing the dynamic input.",
+        "raw": "The raw string input specifying the desired size."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by ShaderGraphState.",
+      "calls": [
+        "this.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.selectNode",
+      "label": "Method",
+      "name": "NodeProperties.selectNode",
+      "parent": "NodeProperties",
+      "signature": "protected selectNode(id: string | null): void",
+      "description": "Selects a node in the graph state if a valid ID is provided. If the ID is null, no selection change occurs.",
+      "params": {
+        "id": "The ID of the node to select, or null to deselect."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the selection state within ShaderGraphState.",
+      "calls": [
+        "this.state.select"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

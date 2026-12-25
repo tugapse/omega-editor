@@ -2,26 +2,29 @@
   "source_path": "/editor/shell/window/window.service.ts",
   "symbols": [
     {
-      "id": "/editor/shell/window/window.service.ts#WindowService",
+      "id": "/src/editor/shell/window/window.service.ts#WindowService",
       "label": "Class",
       "name": "WindowService",
       "parent": "",
       "signature": "export class WindowService {",
-      "description": "Service that manages the state, lifecycle, and stacking order (z-index) of all editor windows and floating panels within the application shell. It tracks open windows and the currently focused element.",
+      "description": "Service that manages the state, lifecycle, and focus hierarchy (z-index) for all editor windows and floating panels within the application. It tracks open windows, manages focus, and controls stacking order.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "WorkspaceLayoutService.placeOf",
+        "RandomId.create"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#windowsSubject",
+      "id": "/src/editor/shell/window/window.service.ts#windowsSubject",
       "label": "Property",
       "name": "windowsSubject",
       "parent": "WindowService",
-      "signature": "private windowsSubject = new BehaviorSubject<WindowConfig[]>([]);",
-      "description": "Subject holding the current array of all open window configurations. This is an internal state tracker.",
+      "signature": "private windowsSubject = new BehaviorSubject<WindowConfig[]>([])",
+      "description": "Subject holding the current array of all open window configurations. This is the internal state store for all windows.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,7 +33,7 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#windows$",
+      "id": "/src/editor/shell/window/window.service.ts#windows$",
       "label": "Property",
       "name": "windows$",
       "parent": "WindowService",
@@ -44,12 +47,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#activeWindowIdSubject",
+      "id": "/src/editor/shell/window/window.service.ts#activeWindowIdSubject",
       "label": "Property",
       "name": "activeWindowIdSubject",
       "parent": "WindowService",
-      "signature": "private activeWindowIdSubject = new BehaviorSubject<string | null>(null);",
-      "description": "Subject tracking the ID of the currently active or focused window or layer. This is an internal state tracker.",
+      "signature": "private activeWindowIdSubject = new BehaviorSubject<string | null>(null)",
+      "description": "Subject tracking the ID of the currently active or focused window or layer. This dictates which element is visually on top.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +61,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#activeWindowId$",
+      "id": "/src/editor/shell/window/window.service.ts#activeWindowId$",
       "label": "Property",
       "name": "activeWindowId$",
       "parent": "WindowService",
       "signature": "public activeWindowId$ = this.activeWindowIdSubject.asObservable();",
-      "description": "Observable stream providing read-only access to the ID of the active element (window or layer).",
+      "description": "Observable stream providing read-only access to the ID of the active element.",
       "params": {},
       "returns": "Observable<string | null>",
       "raises": [],
@@ -72,12 +75,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#zIndexCounter",
+      "id": "/src/editor/shell/window/window.service.ts#zIndexCounter",
       "label": "Property",
       "name": "zIndexCounter",
       "parent": "WindowService",
       "signature": "private zIndexCounter = 100;",
-      "description": "Counter used to assign unique and increasing z-indices to new windows and layers. It dictates the stacking order.",
+      "description": "Counter used to assign unique and increasing z-indices to new windows and layers, ensuring proper stacking order.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +89,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#layerZ",
+      "id": "/src/editor/shell/window/window.service.ts#layerZ",
       "label": "Property",
       "name": "layerZ",
       "parent": "WindowService",
       "signature": "private layerZ = new Map<string, number>();",
-      "description": "Map tracking the z-index for floating panels (layers) that are not full windows. The key is the layer ID, and the value is its assigned z-index.",
+      "description": "Map tracking the z-index for floating panels (layers) that are not full windows. It stores the layer ID mapped to its assigned z-index.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,36 +103,37 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#open",
+      "id": "/src/editor/shell/window/window.service.ts#open",
       "label": "Method",
       "name": "WindowService.open",
       "parent": "WindowService",
-      "signature": "open(config: Omit<WindowConfig, 'id' | 'zIndex'>): void",
-      "description": "Opens a new window instance by creating a new WindowConfig, assigning it a unique ID via RandomId.create(), and assigning it the next available zIndex. The new window is added to the list, and its ID is set as the active window.",
+      "signature": "open(config: Omit<WindowConfig, 'id' | 'zIndex'>): string",
+      "description": "Opens a new window instance by creating a new WindowConfig, assigning it a unique ID and the next highest z-index. It then adds the window to the list and immediately focuses it.",
       "params": {
         "config": "Configuration object for the new window, excluding ID and zIndex."
       },
-      "returns": "",
+      "returns": "The unique ID string of the newly created window.",
       "raises": [],
-      "side_effects": "mutates windowsSubject by adding a new window; mutates activeWindowIdSubject by setting the new window's ID",
+      "side_effects": "Mutates the internal windowsSubject state by adding a new window; increments zIndexCounter.",
       "calls": [
-        "RandomId.create"
+        "RandomId.create",
+        "WorkspaceLayoutService.placeOf"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#openOnce",
+      "id": "/src/editor/shell/window/window.service.ts#openOnce",
       "label": "Method",
       "name": "WindowService.openOnce",
       "parent": "WindowService",
-      "signature": "openOnce(config: Omit<WindowConfig, 'id' | 'zIndex'>): void",
-      "description": "Checks if a window matching the provided configuration already exists in the service's state. If found, it calls focus() on that window; otherwise, it calls open() to create a new instance.",
+      "signature": "openOnce(config: Omit<WindowConfig, 'id' | 'zIndex'>)",
+      "description": "Attempts to open a window based on its component configuration. It first searches existing windows for a match; if found, it focuses that window, otherwise, it opens a new instance.",
       "params": {
         "config": "Configuration object for the window to open or focus, excluding ID and zIndex."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates windowsSubject or activeWindowIdSubject",
+      "side_effects": "Mutates the internal windowsSubject state by potentially adding a new window or updating focus state.",
       "calls": [
         "WindowService.focus",
         "WindowService.open"
@@ -137,19 +141,19 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#openOnceWhere",
+      "id": "/src/editor/shell/window/window.service.ts#openOnceWhere",
       "label": "Method",
       "name": "WindowService.openOnceWhere",
       "parent": "WindowService",
-      "signature": "openOnceWhere(config: Omit<WindowConfig, 'id' | 'zIndex'>, same: (open: WindowConfig) => boolean): void",
-      "description": "Opens a window if no existing window satisfies the provided predicate function (`same`). If a matching window is found, it calls focus() on that window; otherwise, it calls open() to create a new instance.",
+      "signature": "openOnceWhere(config: Omit<WindowConfig, 'id' | 'zIndex'>, same: (open: WindowConfig) => boolean)",
+      "description": "Opens a window if no existing window satisfies the provided matching predicate (`same`). If a matching window is found, it focuses that existing window instead of creating a new one.",
       "params": {
-        "config": "The window to open.",
-        "same": "A function that determines if an existing window matches the criteria."
+        "config": "The window configuration to open.",
+        "same": "A predicate function used to check if an existing window matches the criteria."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates windowsSubject or activeWindowIdSubject",
+      "side_effects": "Mutates the internal windowsSubject state by potentially adding a new window or updating focus state.",
       "calls": [
         "WindowService.focus",
         "WindowService.open"
@@ -157,130 +161,367 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#count",
+      "id": "/src/editor/shell/window/window.service.ts#count",
       "label": "Property",
       "name": "WindowService.count",
       "parent": "WindowService",
       "signature": "get count(): number",
-      "description": "Returns the total number of windows currently managed and open within the service.",
+      "description": "Returns the total number of windows currently managed by the service, regardless of whether they are minimized or visible.",
       "params": {},
-      "returns": "the number of open windows",
+      "returns": "The total number of open windows.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#closeAll",
+      "id": "/src/editor/shell/window/window.service.ts#hasMinimized",
+      "label": "Property",
+      "name": "WindowService.hasMinimized",
+      "parent": "WindowService",
+      "signature": "get hasMinimized(): boolean",
+      "description": "Checks if at least one window currently managed by the service has been marked as minimized.",
+      "params": {},
+      "returns": "True if any window is minimized, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#hasVisible",
+      "label": "Property",
+      "name": "WindowService.hasVisible",
+      "parent": "WindowService",
+      "signature": "get hasVisible(): boolean",
+      "description": "Checks if at least one window is currently visible, meaning it is neither minimized nor placed in a dock.",
+      "params": {},
+      "returns": "True if any window is visible, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#minimize",
+      "label": "Method",
+      "name": "WindowService.minimize",
+      "parent": "WindowService",
+      "signature": "minimize(id: string): void",
+      "description": "Sends a specified window to the dock by setting its `isMinimized` flag to true. If the minimized window was the currently active one, it automatically calls `activateTop()` to select a new active window.",
+      "params": {
+        "id": "The ID of the window to minimize."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal windowsSubject state by setting `isMinimized: true` for the given ID; may call `activateTop()`.",
+      "calls": [
+        "WindowService.activateTop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#closeAll",
       "label": "Method",
       "name": "WindowService.closeAll",
       "parent": "WindowService",
       "signature": "closeAll(): void",
-      "description": "Iterates over all currently open windows and calls the close method for each one, effectively closing every window managed by the service.",
+      "description": "Closes every single window currently managed by the service by iterating over all open windows and calling the `close` method for each one.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates windowsSubject by removing all windows",
+      "side_effects": "Mutates the internal windowsSubject state by removing all windows; may call `activateTop()`.",
       "calls": [
         "WindowService.close"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#closeByComponent",
+      "id": "/src/editor/shell/window/window.service.ts#closeByComponent",
       "label": "Method",
       "name": "WindowService.closeByComponent",
       "parent": "WindowService",
-      "signature": "closeByComponent(component: unknown): void",
-      "description": "Filters the list of open windows to find all windows matching the provided component identifier and then closes each one individually.",
+      "signature": "closeByComponent(component: unknown)",
+      "description": "Closes all windows that share the same component identifier as the provided argument. It filters the current list of windows based on component match and calls `close` for each identified window.",
       "params": {
-        "component": "The component identifier to match for closing windows."
+        "component": "The component identifier used to match windows for closure."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates windowsSubject by removing matching windows",
+      "side_effects": "Mutates the internal windowsSubject state by removing matching windows; may call `close`.",
       "calls": [
         "WindowService.close"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#focus",
+      "id": "/src/editor/shell/window/window.service.ts#focus",
       "label": "Method",
       "name": "WindowService.focus",
       "parent": "WindowService",
-      "signature": "focus(id: string): void",
-      "description": "Brings a specific window to the front by updating its zIndex to the next highest value from zIndexCounter. It first checks if the ID is already active to prevent redundant updates.",
+      "signature": "focus(id: string)",
+      "description": "Brings a specific window to the front by ensuring it is not minimized and assigning it the next highest z-index. It updates the active window ID subject to reflect the focus change.",
       "params": {
         "id": "The ID of the window to focus."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates windowsSubject by updating zIndex; mutates activeWindowIdSubject by setting the new active ID",
+      "side_effects": "Mutates the internal windowsSubject state by setting `isMinimized: false` and updating `zIndex`; updates `activeWindowIdSubject`.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#raiseLayer",
+      "id": "/src/editor/shell/window/window.service.ts#raiseLayer",
       "label": "Method",
       "name": "WindowService.raiseLayer",
       "parent": "WindowService",
-      "signature": "raiseLayer(layerId: string): void",
-      "description": "Raises a floating panel (layer) to the front by assigning it a new, high z-index using zIndexCounter. It only proceeds if the layerId is not already the active element.",
+      "signature": "raiseLayer(layerId: string)",
+      "description": "Raises a floating panel (layer) to the front by assigning it a new, high z-index stored in `layerZ`. It also sets this layer ID as the active window ID.",
       "params": {
-        "layerId": "The unique identifier of the floating layer."
+        "layerId": "The unique identifier of the floating layer to raise."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates layerZ by adding/updating the layer's z-index; mutates activeWindowIdSubject by setting the layerId as active",
+      "side_effects": "Mutates the internal layerZ map; updates `activeWindowIdSubject`.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#layerZIndex",
+      "id": "/src/editor/shell/window/window.service.ts#layerZIndex",
       "label": "Method",
       "name": "WindowService.layerZIndex",
       "parent": "WindowService",
       "signature": "layerZIndex(layerId: string): number | undefined",
-      "description": "Retrieves the current z-index assigned to a specific floating layer from the internal layerZ map. Returns undefined if the layer ID is not tracked.",
+      "description": "Retrieves the current z-index assigned to a specific floating layer from the internal tracking map.",
       "params": {
         "layerId": "The unique identifier of the floating layer."
       },
-      "returns": "the z-index number, or undefined if the layer has not been raised yet",
+      "returns": "The z-index number if the layer exists, or undefined otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#removeLayer",
+      "id": "/src/editor/shell/window/window.service.ts#removeLayer",
       "label": "Method",
       "name": "WindowService.removeLayer",
       "parent": "WindowService",
-      "signature": "removeLayer(layerId: string): void",
-      "description": "Removes a floating panel from the stacking order tracking by deleting it from the layerZ map. If the removed layer was the active element, it resets the activeWindowIdSubject to null.",
+      "signature": "removeLayer(layerId: string)",
+      "description": "Removes a floating panel from the stacking order tracking by deleting its entry from `layerZ`. If the removed layer was the active element, it resets the active window ID to null.",
       "params": {
         "layerId": "The unique identifier of the floating layer to remove."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates layerZ; potentially mutates activeWindowIdSubject",
+      "side_effects": "Mutates the internal layerZ map; may update `activeWindowIdSubject`.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/window/window.service.ts#close",
+      "id": "/src/editor/shell/window/window.service.ts#close",
       "label": "Method",
       "name": "WindowService.close",
       "parent": "WindowService",
-      "signature": "close(id: string): void",
-      "description": "Closes a window identified by its ID by filtering it out of the windowsSubject. If the closed window was active, it checks the remaining windows; if any exist, it focuses the window with the highest zIndex; otherwise, it sets the active ID to null.",
+      "signature": "close(id: string)",
+      "description": "Closes a window identified by its ID by filtering it out of the service's window list. If the closed window was active, or if no windows remain after closure, it triggers `activateTop()` to determine the next focus target.",
       "params": {
         "id": "The ID of the window to close."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates windowsSubject by removing the window; potentially mutates activeWindowIdSubject",
+      "side_effects": "Mutates the internal windowsSubject state by removing the window; may call `activateTop()`.",
+      "calls": [
+        "WindowService.activateTop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#activateTop",
+      "label": "Method",
+      "name": "WindowService.activateTop",
+      "parent": "WindowService",
+      "signature": "private activateTop(): void",
+      "description": "Determines the top-most visible window by filtering out minimized or docked windows. It then uses `reduce` to select the window with the highest zIndex and updates `activeWindowIdSubject` accordingly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates `activeWindowIdSubject` based on the highest zIndex among visible, non-docked windows.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#focusKind",
+      "label": "Method",
+      "name": "WindowService.focusKind",
+      "parent": "WindowService",
+      "signature": "focusKind(kind: string): boolean",
+      "description": "Checks if a window of a specific kind exists. If found, it calls `focus()` on that window's ID and returns true; otherwise, it returns false.",
+      "params": {
+        "kind": "The kind identifier of the window to search for."
+      },
+      "returns": "True if a window of that kind was found and focused, otherwise false.",
+      "raises": [],
+      "side_effects": "May call `focus()`.",
+      "calls": [
+        "WindowService.focus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#find",
+      "label": "Method",
+      "name": "WindowService.find",
+      "parent": "WindowService",
+      "signature": "find(id: string): WindowConfig | undefined",
+      "description": "Locates and returns the full configuration object for a window matching the provided ID from the service's internal window list.",
+      "params": {
+        "id": "The ID of the window to find."
+      },
+      "returns": "The matching WindowConfig object, or undefined if no window with that ID exists.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#dock",
+      "label": "Method",
+      "name": "WindowService.dock",
+      "parent": "WindowService",
+      "signature": "dock(id: string, zone: DockZone): void",
+      "description": "Docks a specific window into a designated workspace zone. This updates the window's placement and also updates the layout service to remember this zone for future windows of the same kind.",
+      "params": {
+        "id": "The ID of the window to dock."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state by setting the window's place; calls `remember` and `place`.",
+      "calls": [
+        "WindowService.remember",
+        "WindowService.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#float",
+      "label": "Method",
+      "name": "WindowService.float",
+      "parent": "WindowService",
+      "signature": "float(id: string, at?: WindowBounds): void",
+      "description": "Removes a window from its docked placement and allows it to float freely over the workspace. It updates the window's placement to undefined and optionally sets specific bounds.",
+      "params": {
+        "id": "The ID of the window to float."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state by setting the window's place to undefined; may call `setBounds`.",
+      "calls": [
+        "WindowService.remember",
+        "WindowService.setBounds"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#place",
+      "label": "Method",
+      "name": "WindowService.place",
+      "parent": "WindowService",
+      "signature": "place(id: string, place: WindowPlace | undefined): void",
+      "description": "Sets or updates the placement of a window, either docking it or floating it. It updates the window's state, unfocuses it, and then immediately calls `focus()` to bring it back to the front.",
+      "params": {
+        "id": "The ID of the window to place."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal windowsSubject state; calls `unfocus` and `focus`.",
+      "calls": [
+        "WindowService.unfocus",
+        "WindowService.focus"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#maximize",
+      "label": "Method",
+      "name": "WindowService.maximize",
+      "parent": "WindowService",
+      "signature": "maximize(id: string, isMaximized: boolean): void",
+      "description": "Toggles the maximized state of a specific window by updating its `isMaximized` property in the service state.",
+      "params": {
+        "id": "The ID of the window to maximize.",
+        "isMaximized": "The boolean state indicating if the window should be maximized."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal windowsSubject state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#setBounds",
+      "label": "Method",
+      "name": "WindowService.setBounds",
+      "parent": "WindowService",
+      "signature": "setBounds(id: string, bounds: WindowBounds): void",
+      "description": "Updates the specific boundary dimensions of a window, allowing it to be positioned precisely on the screen.",
+      "params": {
+        "id": "The ID of the window whose bounds are being set.",
+        "bounds": "The new WindowBounds object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal windowsSubject state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#unfocus",
+      "label": "Method",
+      "name": "WindowService.unfocus",
+      "parent": "WindowService",
+      "signature": "unfocus(ids: readonly string[])",
+      "description": "Removes focus from one or more specified windows. If any of the provided IDs match the currently active ID, it sets the active window ID to null.",
+      "params": {
+        "ids": "A readonly array of window IDs to remove focus from."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates `activeWindowIdSubject` if the unfocused ID was active.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#remember",
+      "label": "Method",
+      "name": "WindowService.remember",
+      "parent": "WindowService",
+      "signature": "private remember(id: string, zone: DockZone | null): void",
+      "description": "Records the current docking zone for a window's kind. It finds the window's kind and calls `layout.setPlace` on the workspace layout service to store this preference.",
+      "params": {
+        "id": "The ID of the window whose placement is being remembered."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `WorkspaceLayoutService.setPlace`.",
+      "calls": [
+        "WorkspaceLayoutService.setPlace"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shell/window/window.service.ts#update",
+      "label": "Method",
+      "name": "WindowService.update",
+      "parent": "WindowService",
+      "signature": "private update(id: string, change: Partial<WindowConfig>): void",
+      "description": "Applies a set of changes to a specific window configuration identified by its ID. It maps over the current window list, merging the provided changes into the target window's state.",
+      "params": {
+        "id": "The ID of the window to update."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal windowsSubject state by creating a new array with the updated window.",
       "calls": [],
       "docstring_drift": ""
     }

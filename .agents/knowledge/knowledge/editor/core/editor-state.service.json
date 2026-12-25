@@ -6,17 +6,12 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service acts as the central state manager for the entire editor application, tracking critical global data such as the active project, selected assets, and the list of currently open files. It controls the application's view mode via signals, allowing programmatic transitions between 'canvas', 'assets', 'code', and 'prop' views. It provides methods to manage file operations, including adding, removing, and replacing the workspace file list, and tracks the editor's 'isDirty' status."
+    "semantic_summary": "This service acts as the central state manager for the entire editor application, tracking critical data such as the active project, currently selected assets, and the collection of open files. It controls the primary view displayed in the UI, allowing transitions between 'canvas', 'assets', and 'code' modes. Methods exist to manage file lists, update selection, and signal the presence of unsaved changes within the application state."
   },
   "graph_edges": [
     {
       "source": "/editor/core/editor-state.service.ts",
       "target": "/editor/core/editor-state.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/core/editor-state.service.ts",
-      "target": "/editor/core/project.interface.md",
       "relation": "imports"
     },
     {
@@ -30,6 +25,6 @@
     "external_dependencies": [
       "@angular/core"
     ],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

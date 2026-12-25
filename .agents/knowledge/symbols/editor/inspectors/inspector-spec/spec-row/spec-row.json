@@ -1,0 +1,83 @@
+{
+  "source_path": "/editor/inspectors/inspector-spec/spec-row/spec-row.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/inspector-spec/spec-row/spec-row.ts#asWritten",
+      "label": "Constant",
+      "name": "asWritten",
+      "parent": "",
+      "signature": "const asWritten: Translate = (key) => key;",
+      "description": "Provides a translation function for spec row texts. Currently, it returns the provided key unchanged, suggesting it acts as a passthrough or default translation strategy.",
+      "params": {
+        "key": "The translation key"
+      },
+      "returns": "The provided key (string)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/spec-row/spec-row.ts#SpecRow",
+      "label": "Class",
+      "name": "SpecRow",
+      "parent": "",
+      "signature": "export class SpecRow {",
+      "description": "Component that renders a single field within a generic inspector. It adapts its rendering based on whether a SettingsTarget is provided, differentiating between content controls and ranged fields (sliders).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingRow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/spec-row/spec-row.ts#SpecRow.asWritten",
+      "label": "Property",
+      "name": "SpecRow.asWritten",
+      "parent": "SpecRow",
+      "signature": "protected readonly asWritten = asWritten;",
+      "description": "Holds a reference to the module-level translation function, used internally by the component for text handling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/spec-row/spec-row.ts#SpecRow.row",
+      "label": "Property",
+      "name": "SpecRow.row",
+      "parent": "SpecRow",
+      "signature": "@Input({ required: true }) row!: InspectorRow;",
+      "description": "Receives the required InspectorRow object, which defines the structure and attributes of the field being rendered in the inspector.",
+      "params": {
+        "row": "The InspectorRow object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/inspector-spec/spec-row/spec-row.ts#SpecRow.target",
+      "label": "Property",
+      "name": "SpecRow.target",
+      "parent": "SpecRow",
+      "signature": "@Input() target?: SettingsTarget;",
+      "description": "Optionally receives a SettingsTarget object. If present, it indicates that the field is a ranged field (like a slider); otherwise, it is treated as a standard content control.",
+      "params": {
+        "target": "The SettingsTarget object, if the field is ranged"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

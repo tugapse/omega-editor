@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "user-nodes.service.ts",
+    "source_path": "/editor/shader-graph/user-nodes/user-nodes.service.ts",
+    "doc_path": "/editor/shader-graph/user-nodes/user-nodes.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the lifecycle of project-specific shader graph nodes, which are stored in .shadernode files. It handles loading all nodes for a given project, creating new node files, and saving updates. Crucially, upon saving a node, it triggers a recompilation process for all dependent shader graphs to ensure the editor view reflects the changes."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/user-nodes/user-nodes.service.ts",
+      "target": "/editor/shader-graph/user-nodes/user-nodes.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/user-nodes/user-nodes.service.ts",
+      "target": "/app/api/services/asset.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/user-nodes/user-nodes.service.ts",
+      "target": "/editor/assets/explorer/asset-kinds.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/user-nodes/user-nodes.service.ts",
+      "target": "/editor/assets/explorer/asset-paths.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/user-nodes/user-nodes.service.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

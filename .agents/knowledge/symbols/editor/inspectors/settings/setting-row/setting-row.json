@@ -1,0 +1,173 @@
+{
+  "source_path": "/editor/inspectors/settings/setting-row/setting-row.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow",
+      "label": "Class",
+      "name": "SettingRow",
+      "parent": "",
+      "signature": "export class SettingRow {",
+      "description": "Component that renders a single setting row within an inspector panel. It handles the display and modification of a specific property value on a target entity or behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.animated",
+      "label": "Method",
+      "name": "SettingRow.animated",
+      "parent": "SettingRow",
+      "signature": "protected animated(): boolean",
+      "description": "Determines if the setting row should have the 'animated' class by checking the AnimationPreviewService. If the preview is active, it checks if the target's behaviour or entity is being animated based on the field's attribute.",
+      "params": {},
+      "returns": "boolean indicating if the row is currently animated",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationPreviewService.showing",
+        "AnimationPreviewService.animates"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.setNumber",
+      "label": "Method",
+      "name": "SettingRow.setNumber",
+      "parent": "SettingRow",
+      "signature": "setNumber(field: SettingNumber, event: Event): void",
+      "description": "Reads the input value from the event target, converts it to a finite number, and persists this value onto the target object using the field's attribute key.",
+      "params": {
+        "field": "The setting definition for numeric values",
+        "event": "The DOM event triggered by user interaction"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target object state",
+      "calls": [
+        "SettingsTarget.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.setAmount",
+      "label": "Method",
+      "name": "SettingRow.setAmount",
+      "parent": "SettingRow",
+      "signature": "setAmount(field: SettingAmount, event: Event): void",
+      "description": "Parses the input value using SettingFields.parse, respecting the field's minimum constraint. If parsing is successful, it sets the value on the target. It then updates the input element's displayed value to reflect the rounded current value retrieved from the target.",
+      "params": {
+        "field": "The setting definition for amount values",
+        "event": "The DOM event triggered by user interaction"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target object state and updates the input element's value",
+      "calls": [
+        "SettingFields.parse",
+        "SettingsTarget.set",
+        "SettingFields.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.setPart",
+      "label": "Method",
+      "name": "SettingRow.setPart",
+      "parent": "SettingRow",
+      "signature": "setPart(field: SettingVector, part: string, event: Event): void",
+      "description": "Parses the input value from the event target and, if successful, calls the target's setPart method to update a specific part of the target's value.",
+      "params": {
+        "field": "The setting definition for vector values",
+        "part": "The specific part key within the vector structure",
+        "event": "The DOM event triggered by user interaction"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target object state",
+      "calls": [
+        "SettingFields.parse",
+        "SettingsTarget.setPart"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.setChoice",
+      "label": "Method",
+      "name": "SettingRow.setChoice",
+      "parent": "SettingRow",
+      "signature": "setChoice(field: SettingChoice, event: Event): void",
+      "description": "Applies the selected value from the HTML select element to the target object by utilizing SettingFields.choose.",
+      "params": {
+        "field": "The setting definition for choice values",
+        "event": "The DOM event triggered by user interaction"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target object state",
+      "calls": [
+        "SettingFields.choose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.part",
+      "label": "Method",
+      "name": "SettingRow.part",
+      "parent": "SettingRow",
+      "signature": "protected part(field: SettingVector, part: string): number",
+      "description": "Retrieves a specific part value from the target object associated with the field's attribute, rounding the result before returning it.",
+      "params": {
+        "field": "The setting definition for vector values",
+        "part": "The specific part key to retrieve"
+      },
+      "returns": "the rounded numeric value of the specified part",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingsTarget.get",
+        "SettingFields.round"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.name",
+      "label": "Method",
+      "name": "SettingRow.name",
+      "parent": "SettingRow",
+      "signature": "protected name(option: SettingOption): string",
+      "description": "Determines the display name for a setting option. It returns the translated label if available, otherwise it uses the option's text or its string representation of its value.",
+      "params": {
+        "option": "The setting option object"
+      },
+      "returns": "the localized or default string name of the option",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Translate.tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.setColor",
+      "label": "Method",
+      "name": "SettingRow.setColor",
+      "parent": "SettingRow",
+      "signature": "setColor(field: SettingColor, event: Event): void",
+      "description": "Applies the hex value entered in the input element to the target object using SettingFields.setHex.",
+      "params": {
+        "field": "The setting definition for color values",
+        "event": "The DOM event triggered by user interaction"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the target object state",
+      "calls": [
+        "SettingFields.setHex"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

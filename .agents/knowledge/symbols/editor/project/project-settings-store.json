@@ -1,0 +1,59 @@
+{
+  "source_path": "/editor/project/project-settings-store.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/project-settings-store.ts#ProjectSettingsStore",
+      "label": "Class",
+      "name": "ProjectSettingsStore",
+      "parent": "",
+      "signature": "export class ProjectSettingsStore {",
+      "description": "Service that manages the persistence layer for project settings, reading and writing ProjectSettings data to the underlying asset system based on a project ID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-store.ts#ProjectSettingsStore.read",
+      "label": "Method",
+      "name": "ProjectSettingsStore.read",
+      "parent": "ProjectSettingsStore",
+      "signature": "async read(projectId: string): Promise<{ settings: ProjectSettings; path: string | null }>",
+      "description": "Reads the project's settings by first listing assets for the given project ID. It then searches for the relevant settings file; if none is found, it returns default settings with a null path. If a file is found, it fetches the content, parses it into ProjectSettings, and returns the settings along with the file's path.",
+      "params": {
+        "projectId": "The unique identifier for the project"
+      },
+      "returns": "An object containing the ProjectSettings and the file path (string or null)",
+      "raises": [],
+      "side_effects": "Calls AssetService.listAssets and AssetService.getTextAssetContent, potentially reading from the asset system.",
+      "calls": [
+        "AssetService.listAssets",
+        "AssetService.getTextAssetContent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-store.ts#ProjectSettingsStore.write",
+      "label": "Method",
+      "name": "ProjectSettingsStore.write",
+      "parent": "ProjectSettingsStore",
+      "signature": "async write(projectId: string, settings: ProjectSettings, path: string = ProjectSettingsDocument.PATH): Promise<void>",
+      "description": "Saves the provided settings object to a specified path within the asset system. It serializes the settings into a JSON string, constructs a File object, and uploads it to the asset service under the given project ID.",
+      "params": {
+        "projectId": "The unique identifier for the project",
+        "settings": "The ProjectSettings object to be saved",
+        "path": "The target path for the settings file, defaulting to ProjectSettingsDocument.PATH"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Calls ProjectSettingsDocument.write to serialize data, constructs a File object, and calls AssetService.uploadAsset, mutating the asset system state.",
+      "calls": [
+        "ProjectSettingsDocument.write",
+        "AssetService.uploadAsset"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

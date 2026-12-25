@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/scene/entities/probe-entities.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/entities/probe-entities.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE = [10, 5, 10] as const;",
+      "description": "Defines the default local scale array for newly created reflection probe entities, representing a good sized room in meters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/probe-entities.ts#ProbeEntities",
+      "label": "Class",
+      "name": "ProbeEntities",
+      "parent": "",
+      "signature": "export class ProbeEntities {",
+      "description": "A static factory class responsible for constructing SceneEntity instances that are specifically configured to function as reflection probes within the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/probe-entities.ts#ProbeEntities.create",
+      "label": "Method",
+      "name": "ProbeEntities.create",
+      "parent": "ProbeEntities",
+      "signature": "static create(name: string): SceneEntity",
+      "description": "Creates and configures a new SceneEntity instance to act as a reflection probe. It instantiates the base entity, attaches the ReflectionProbe behavior, and sets the entity's local scale using the predefined SIZE constant.",
+      "params": {
+        "name": "The desired name for the new entity."
+      },
+      "returns": "A fully configured SceneEntity instance.",
+      "raises": [],
+      "side_effects": "Mutates the returned SceneEntity by adding a behavior and setting its transform scale.",
+      "calls": [
+        "SceneEntity.instanciate",
+        "entity.addBehaviour",
+        "entity.transform.setLocalScale"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

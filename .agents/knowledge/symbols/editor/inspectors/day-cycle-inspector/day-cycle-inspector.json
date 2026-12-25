@@ -1,0 +1,81 @@
+{
+  "source_path": "/editor/inspectors/day-cycle-inspector/day-cycle-inspector.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/day-cycle-inspector/day-cycle-inspector.ts#DayCycleInspector",
+      "label": "Class",
+      "name": "DayCycleInspector",
+      "parent": "",
+      "signature": "export class DayCycleInspector {",
+      "description": "Inspector component responsible for visualizing and configuring the day cycle, including sun and moon behaviors and associated sky settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/day-cycle-inspector/day-cycle-inspector.ts#DayCycleInspector.sun",
+      "label": "Method",
+      "name": "DayCycleInspector.sun",
+      "parent": "DayCycleInspector",
+      "signature": "set sun(sun: SunBehaviour): void",
+      "description": "Sets the SunBehaviour input, which initializes the internal DayTarget instance using the provided SunBehaviour.",
+      "params": {
+        "sun": "The SunBehaviour object to be used for day cycle calculations"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "initializes this.day as a new DayTarget instance",
+      "calls": [
+        "DayTarget"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/day-cycle-inspector/day-cycle-inspector.ts#DayCycleInspector.sun",
+      "label": "Method",
+      "name": "DayCycleInspector.sun",
+      "parent": "DayCycleInspector",
+      "signature": "get sun(): SunBehaviour",
+      "description": "Returns the SunBehaviour associated with the current day target state.",
+      "params": {},
+      "returns": "the SunBehaviour object encapsulated in the current DayTarget",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/day-cycle-inspector/day-cycle-inspector.ts#DayCycleInspector.sections",
+      "label": "Method",
+      "name": "DayCycleInspector.sections",
+      "parent": "DayCycleInspector",
+      "signature": "get sections(): readonly DaySection[]",
+      "description": "Filters the global DAY_SECTIONS array to return only those sections whose condition is not set or evaluates to true for the current day target.",
+      "params": {},
+      "returns": "an array of DaySection objects that are applicable to the current day",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/day-cycle-inspector/day-cycle-inspector.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.inspectors.day_cycle_inspector');",
+      "description": "Stores the translated string resource for the day cycle inspector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

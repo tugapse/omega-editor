@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "SharedFocus",
+    "source_path": "/editor/shell/pop-out/shared-focus.ts",
+    "doc_path": "/editor/shell/pop-out/shared-focus.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility class manages cross-window focus synchronization for editor instances, overriding the global document.activeElement property. It tracks multiple browser windows via a static Set and intercepts focus queries to return the active element from the first focused page, or falls back to the native implementation if no pages are tracked. The mechanism is activated globally upon the first page registration and deactivated when the last tracked page is removed, restoring native browser behavior."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/pop-out/shared-focus.ts",
+      "target": "/editor/shell/pop-out/shared-focus.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

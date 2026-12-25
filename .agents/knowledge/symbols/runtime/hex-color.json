@@ -1,0 +1,51 @@
+{
+  "source_path": "/runtime/hex-color.ts",
+  "symbols": [
+    {
+      "id": "/runtime/hex-color.ts#HexColor",
+      "label": "Class",
+      "name": "HexColor",
+      "parent": "",
+      "signature": "export class HexColor {",
+      "description": "Utility class providing static methods to convert between RGB color values represented as a normalized Triple (0-1 floats) and their hexadecimal string representation (#rrggbb).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/hex-color.ts#HexColor.from",
+      "label": "Method",
+      "name": "HexColor.from",
+      "parent": "HexColor",
+      "signature": "static from(color: Readonly<Triple>): string",
+      "description": "Converts a normalized RGB Triple into its hexadecimal string format. It maps each component by multiplying by 255, rounding to the nearest integer, converting to base 16, and padding to two characters, then joins them prefixed with '#'.",
+      "params": {
+        "color": "A read-only array of three floats between 0 and 1 (Triple)."
+      },
+      "returns": "The resulting hexadecimal color string, prefixed with '#'.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/hex-color.ts#HexColor.read",
+      "label": "Method",
+      "name": "HexColor.read",
+      "parent": "HexColor",
+      "signature": "static read(hex: string): Triple",
+      "description": "Parses a hexadecimal color string (expected format #rrggbb) into its normalized RGB Triple components. It extracts two characters at a time, parses them as base 16, and divides the resulting integer by 255 to get the float component.",
+      "params": {
+        "hex": "The hex color string, expected to start with '#rrggbb'."
+      },
+      "returns": "A Triple array containing the three normalized RGB float components.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

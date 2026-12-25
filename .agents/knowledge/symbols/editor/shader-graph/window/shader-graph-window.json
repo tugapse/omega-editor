@@ -1,0 +1,488 @@
+{
+  "source_path": "/editor/shader-graph/window/shader-graph-window.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#GraphWindowKind",
+      "label": "Type",
+      "name": "GraphWindowKind",
+      "parent": "",
+      "signature": "export type GraphWindowKind = 'graph' | 'subgraph';",
+      "description": "Defines the kind of shader graph window being managed, which can be a full graph or a subgraph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#Status",
+      "label": "Type",
+      "name": "Status",
+      "parent": "",
+      "signature": "type Status = 'loading' | 'ready' | 'saving' | 'failed';",
+      "description": "Defines the current operational status of the shader graph window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow",
+      "label": "Class",
+      "name": "ShaderGraphWindow",
+      "parent": "",
+      "signature": "export class ShaderGraphWindow implements AfterViewInit, OnDestroy {",
+      "description": "Manages the UI and state for displaying and editing either a full shader graph or a subgraph within an editor window. It handles loading, saving, and state management for the graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state, interacts with file system services, and triggers scene updates upon saving.",
+      "calls": [
+        "WindowService.openOnceWhere",
+        "ShaderGraphState.load",
+        "ShaderGraphFilesService.load",
+        "ShaderGraphFilesService.images",
+        "this.canvas()?.frame",
+        "this.userNodes.load",
+        "this.userNodes.read",
+        "this.state.load",
+        "this.files.save",
+        "refreshShaderGraph",
+        "this.thumbnails.take",
+        "this.state.markSaved",
+        "this.userNodes.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.projectId",
+      "label": "Property",
+      "name": "ShaderGraphWindow.projectId",
+      "parent": "ShaderGraphWindow",
+      "signature": "readonly projectId = input.required<string>()",
+      "description": "Provides the unique identifier for the project context in which the shader graph window operates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.file",
+      "label": "Property",
+      "name": "ShaderGraphWindow.file",
+      "parent": "ShaderGraphWindow",
+      "signature": "readonly file = input.required<ShaderGraphFile>()",
+      "description": "Provides the specific shader graph file object that this window instance is responsible for displaying or editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.kind",
+      "label": "Property",
+      "name": "ShaderGraphWindow.kind",
+      "parent": "ShaderGraphWindow",
+      "signature": "readonly kind = input<GraphWindowKind>('graph')",
+      "description": "Determines whether the window is displaying a full shader graph ('graph') or a subgraph ('subgraph'). Defaults to 'graph'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.subgraphName",
+      "label": "Property",
+      "name": "ShaderGraphWindow.subgraphName",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected readonly subgraphName = signal('');",
+      "description": "Holds the name of the subgraph, which is read from the associated user node file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.subgraphDescription",
+      "label": "Property",
+      "name": "ShaderGraphWindow.subgraphDescription",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected readonly subgraphDescription = signal('');",
+      "description": "Holds the description of the subgraph, which is read from the associated user node file.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.status",
+      "label": "Property",
+      "name": "ShaderGraphWindow.status",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected readonly status = signal<Status>('loading');",
+      "description": "Tracks the current operational status of the window, initialized to 'loading'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.notice",
+      "label": "Property",
+      "name": "ShaderGraphWindow.notice",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected readonly notice = signal<string | null>(null);",
+      "description": "Stores a temporary notification message to be displayed to the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.images",
+      "label": "Property",
+      "name": "ShaderGraphWindow.images",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected readonly images = signal<TextureOption[]>([]);",
+      "description": "Holds the list of texture options available for use in the graph previews.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.mode",
+      "label": "Property",
+      "name": "ShaderGraphWindow.mode",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected readonly mode = computed(() => {",
+      "description": "Computes the current rendering mode ('unlit' or 'lit') based on the 'mode' value of the output node within the graph state.",
+      "params": {},
+      "returns": "the calculated mode string ('unlit' or 'lit')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphState.graph().nodes.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.problemCount",
+      "label": "Property",
+      "name": "ShaderGraphWindow.problemCount",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected readonly problemCount = computed(() => this.state.result().problems.length);",
+      "description": "Computes the total number of problems reported in the current shader graph compilation result.",
+      "params": {},
+      "returns": "the count of compilation problems",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphState.result"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.loadImage",
+      "label": "Property",
+      "name": "ShaderGraphWindow.loadImage",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected readonly loadImage: PreviewImageLoader = (uri) => this.files.blob(this.projectId(), uri);",
+      "description": "Provides a function to load a blob representation of an image from a given URI using the project's context.",
+      "params": {
+        "uri": "The URI of the image to load"
+      },
+      "returns": "a Promise resolving to the image data",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphFilesService.blob"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow",
+      "label": "Constructor",
+      "name": "ShaderGraphWindow",
+      "parent": "ShaderGraphWindow",
+      "signature": "constructor() {",
+      "description": "Initializes the window component by injecting necessary services and setting up the image loading function for NodePreviews.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the loadImage property on the NodePreviews service.",
+      "calls": [
+        "NodePreviews.loadImage"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.open",
+      "label": "Method",
+      "name": "ShaderGraphWindow.open",
+      "parent": "ShaderGraphWindow",
+      "signature": "static open(windows: WindowService, projectId: string, file: ShaderGraphFile, kind: GraphWindowKind = 'graph'): void",
+      "description": "Initiates the process of opening a shader graph or subgraph window. It uses the WindowService to ensure the window is opened only once for the given file ID.",
+      "params": {
+        "windows": "The editor's window management service",
+        "projectId": "The ID of the current project",
+        "file": "The shader graph file object",
+        "kind": "The type of graph window ('graph' or 'subgraph'), defaults to 'graph'"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls the WindowService to manage window instantiation.",
+      "calls": [
+        "WindowService.openOnceWhere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.ngAfterViewInit",
+      "label": "Method",
+      "name": "ShaderGraphWindow.ngAfterViewInit",
+      "parent": "ShaderGraphWindow",
+      "signature": "ngAfterViewInit(): void",
+      "description": "Executes after the component's view has been initialized. It triggers the loading process for the shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphWindow.load"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.ngOnDestroy",
+      "label": "Method",
+      "name": "ShaderGraphWindow.ngOnDestroy",
+      "parent": "ShaderGraphWindow",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources when the component is destroyed, specifically clearing any pending notification timers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the internal notice timer.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.canClose",
+      "label": "Method",
+      "name": "ShaderGraphWindow.canClose",
+      "parent": "ShaderGraphWindow",
+      "signature": "canClose(): boolean",
+      "description": "Determines if the window can be closed. It returns false if the graph state is marked as dirty (unsaved changes exist), prompting a confirmation dialog.",
+      "params": {},
+      "returns": "true if the window can be closed, false otherwise",
+      "raises": [],
+      "side_effects": "Triggers a browser confirmation dialog if changes are unsaved.",
+      "calls": [
+        "ShaderGraphState.dirty",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.load",
+      "label": "Method",
+      "name": "ShaderGraphWindow.load",
+      "parent": "ShaderGraphWindow",
+      "signature": "private async load(): Promise<void>",
+      "description": "Loads the shader graph or subgraph data into the component's state. It first loads user nodes, then conditionally loads either the subgraph node data or the full graph file data, setting the status to 'ready' upon success.",
+      "params": {},
+      "returns": "a Promise that resolves when loading is complete",
+      "raises": [],
+      "side_effects": "Reads user nodes and graph files from storage; updates the internal status.",
+      "calls": [
+        "UserNodesService.load",
+        "this.userNodes.read",
+        "this.state.subgraphType.set",
+        "this.state.load",
+        "ShaderGraphFilesService.load",
+        "this.status.set",
+        "requestAnimationFrame",
+        "this.canvas()?.frame",
+        "this.files.images"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.save",
+      "label": "Method",
+      "name": "ShaderGraphWindow.save",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected async save(): Promise<void>",
+      "description": "Saves the current state of the shader graph. If the window is a subgraph, it calls saveSubgraph. Otherwise, it saves the graph and compiled result, triggering a scene refresh if compilation was successful.",
+      "params": {},
+      "returns": "a Promise that resolves when saving is complete",
+      "raises": [],
+      "side_effects": "Writes graph and compiled data to disk; potentially triggers a scene redraw.",
+      "calls": [
+        "this.saveSubgraph",
+        "ShaderGraphFilesService.save",
+        "this.state.markSaved",
+        "refreshShaderGraph",
+        "this.thumbnails.take",
+        "this.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.saveSubgraph",
+      "label": "Method",
+      "name": "ShaderGraphWindow.saveSubgraph",
+      "parent": "ShaderGraphWindow",
+      "signature": "private async saveSubgraph(): Promise<void>",
+      "description": "Persists the subgraph node by constructing a UserNode from the current graph state and saving it via the UserNodesService. It marks the state as saved upon successful persistence.",
+      "params": {},
+      "returns": "a Promise that resolves when saving is complete",
+      "raises": [],
+      "side_effects": "Writes the subgraph node definition to storage.",
+      "calls": [
+        "UserNodeFile.subgraph",
+        "UserNodesService.save",
+        "this.state.markSaved",
+        "this.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.fileName",
+      "label": "Method",
+      "name": "ShaderGraphWindow.fileName",
+      "parent": "ShaderGraphWindow",
+      "signature": "private fileName(): string",
+      "description": "Extracts the base filename from the full file path, removing the '.shadernode' extension if present.",
+      "params": {},
+      "returns": "the filename without extension",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.setSubgraphText",
+      "label": "Method",
+      "name": "ShaderGraphWindow.setSubgraphText",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected setSubgraphText(field: 'name' | 'description', value: string): void",
+      "description": "Updates either the subgraph's name or description signal, and subsequently marks the graph state as dirty to indicate unsaved changes.",
+      "params": {
+        "field": "The field to update ('name' or 'description')",
+        "value": "The new string value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the subgraph name/description signals and marks the state as dirty.",
+      "calls": [
+        "this.state.markDirty"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.setMode",
+      "label": "Method",
+      "name": "ShaderGraphWindow.setMode",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected setMode(mode: string): void",
+      "description": "Updates the 'mode' property of the output node within the graph state to the specified value.",
+      "params": {
+        "mode": "The new mode string ('unlit' or 'lit')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the graph state by setting a node value.",
+      "calls": [
+        "this.state.setValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.addNode",
+      "label": "Method",
+      "name": "ShaderGraphWindow.addNode",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected addNode(): void",
+      "description": "Instructs the canvas component to open the node palette centered on the screen, allowing the user to add a new node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the GraphCanvas to open the palette.",
+      "calls": [
+        "this.canvas()?.openPaletteAtCentre"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.frame",
+      "label": "Method",
+      "name": "ShaderGraphWindow.frame",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected frame(): void",
+      "description": "Triggers a frame render cycle on the canvas component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls the frame method on the canvas.",
+      "calls": [
+        "this.canvas()?.frame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.show",
+      "label": "Method",
+      "name": "ShaderGraphWindow.show",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected show(text: string): void",
+      "description": "Displays a temporary notification message to the user. It sets the notice and schedules its automatic clearing after 3.5 seconds.",
+      "params": {
+        "text": "The message content to display"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the notice signal and sets a timeout.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/window/shader-graph-window.ts#ShaderGraphWindow.onKey",
+      "label": "Method",
+      "name": "ShaderGraphWindow.onKey",
+      "parent": "ShaderGraphWindow",
+      "signature": "protected onKey(event: KeyboardEvent): void",
+      "description": "Handles keyboard events within the window. Specifically, it checks for Ctrl+S (or Cmd+S) to trigger a save operation.",
+      "params": {
+        "event": "The keyboard event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers the save method if the Ctrl/Cmd+S key combination is pressed.",
+      "calls": [
+        "ShaderGraphWindow.save"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "sound-mixer",
+    "name": "SoundMixerComponent",
     "source_path": "/editor/audio/sound-mixer/sound-mixer.ts",
     "doc_path": "/editor/audio/sound-mixer/sound-mixer.json",
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary controller for the sound mixing interface, orchestrating playback, preset management, and sound design workflows. It manages the interaction between the timeline, state services, and playback services to handle core audio editing features. It controls state transitions for opening the sound designer, saving projects as JSON or WAV assets, and responding to global keyboard shortcuts."
+    "semantic_summary": "This component serves as the primary controller for the entire sound mixing interface, orchestrating playback, preset management, and sound design workflows. It manages interactions between the timeline, state services, and playback services, handling lifecycle events like initialization and destruction. Key responsibilities include controlling sequence playback, managing BPM changes, and facilitating asset export via WAV rendering."
   },
   "graph_edges": [
     {
@@ -21,6 +21,11 @@
     },
     {
       "source": "/editor/audio/sound-mixer/sound-mixer.ts",
+      "target": "/app/random-id.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/audio/sound-mixer/sound-mixer.ts",
       "target": "/app/services/confirmation.service.json",
       "relation": "imports"
     },
@@ -31,7 +36,7 @@
     },
     {
       "source": "/editor/audio/sound-mixer/sound-mixer.ts",
-      "target": "/editor/shell/toast/toastr.service.json",
+      "target": "/editor/shell/toast/toast.service.json",
       "relation": "imports"
     },
     {
@@ -41,32 +46,7 @@
     },
     {
       "source": "/editor/audio/sound-mixer/sound-mixer.ts",
-      "target": "/editor/audio/sound-mixer/sound-mixer.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/audio/sound-mixer/sound-mixer.ts",
-      "target": "/editor/audio/sound-mixer/sound-mixer.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/audio/sound-mixer/sound-mixer.ts",
-      "target": "/editor/audio/sound-mixer/sound-mixer.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/audio/sound-mixer/sound-mixer.ts",
-      "target": "/editor/audio/sound-mixer/sound-mixer.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/audio/sound-mixer/sound-mixer.ts",
       "target": "/shared/file-download.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/audio/sound-mixer/sound-mixer.ts",
-      "target": "/app/random-id.json",
       "relation": "imports"
     }
   ],

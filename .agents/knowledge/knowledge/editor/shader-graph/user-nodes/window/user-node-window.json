@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "UserNodeWindow",
+    "source_path": "/editor/shader-graph/user-nodes/window/user-node-window.ts",
+    "doc_path": "/editor/shader-graph/user-nodes/window/user-node-window.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the UI window responsible for editing a user-defined shader node within a shader graph environment. It orchestrates the loading, live preview calculation, and persistence of the node's state. It handles user interactions like saving (Ctrl+S) and managing the GL context for real-time compilation error checking. The component relies on various services to manage file I/O and window presentation."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/user-nodes/window/user-node-window.ts",
+      "target": "/editor/shell/window/window.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

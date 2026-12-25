@@ -1,0 +1,121 @@
+{
+  "source_path": "/editor/inspectors/behaviour-panel/behaviour-panel.ts",
+  "symbols": [
+    {
+      "id": "editor/inspectors/behaviour-panel/behaviour-panel.ts#BehaviourPanel",
+      "label": "Class",
+      "name": "BehaviourPanel",
+      "parent": "",
+      "signature": "export class BehaviourPanel {",
+      "description": "Component that renders the inspector panel for a specific entity behaviour, providing controls to toggle or remove the behaviour from the entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-panel/behaviour-panel.ts#BehaviourPanel.tr",
+      "label": "Property",
+      "name": "BehaviourPanel.tr",
+      "parent": "BehaviourPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds a reference to the localized string function scoped for the behaviour panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-panel/behaviour-panel.ts#BehaviourPanel.editor",
+      "label": "Property",
+      "name": "BehaviourPanel.editor",
+      "parent": "BehaviourPanel",
+      "signature": "private readonly editor = inject(EditorService);",
+      "description": "Injects the EditorService instance, which manages the overall editor state and scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-panel/behaviour-panel.ts#BehaviourPanel.confirmation",
+      "label": "Property",
+      "name": "BehaviourPanel.confirmation",
+      "parent": "BehaviourPanel",
+      "signature": "private readonly confirmation = inject(ConfirmationService);",
+      "description": "Injects the ConfirmationService instance, used to prompt the user before performing destructive actions like removal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-panel/behaviour-panel.ts#BehaviourPanel.behaviour",
+      "label": "Property",
+      "name": "BehaviourPanel.behaviour",
+      "parent": "BehaviourPanel",
+      "signature": "@Input({ required: true }) behaviour!: EntityBehaviour;",
+      "description": "The EntityBehaviour instance being inspected by this panel. It must be provided upon component initialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-panel/behaviour-panel.ts#BehaviourPanel.heading",
+      "label": "Property",
+      "name": "BehaviourPanel.heading",
+      "parent": "BehaviourPanel",
+      "signature": "@Input({ required: true }) heading!: string;",
+      "description": "A string heading provided to customize the removal confirmation dialog, typically identifying the behaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-panel/behaviour-panel.ts#BehaviourPanel.collapsed",
+      "label": "Property",
+      "name": "BehaviourPanel.collapsed",
+      "parent": "BehaviourPanel",
+      "signature": "@Input() collapsed = false;",
+      "description": "A boolean flag indicating whether the panel should be displayed in a collapsed state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/inspectors/behaviour-panel/behaviour-panel.ts#BehaviourPanel.remove",
+      "label": "Method",
+      "name": "BehaviourPanel.remove",
+      "parent": "BehaviourPanel",
+      "signature": "remove(): void",
+      "description": "Initiates the process to remove the associated behaviour. It first prompts the user via a confirmation dialog; if confirmed, it calls the parent entity's removeBehaviour method and then notifies the editor scene of the update.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the entity by removing the behaviour from its parent; emits an event on the editor service.",
+      "calls": [
+        "ConfirmationService.confirm",
+        "EntityBehaviour.removeBehaviour",
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

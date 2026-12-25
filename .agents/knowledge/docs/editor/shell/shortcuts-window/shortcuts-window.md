@@ -1,39 +1,38 @@
 # ShortcutsWindow (`src/editor/shell/shortcuts-window/shortcuts-window.ts`)
 
-This component defines and holds the static configuration data for various keyboard shortcuts used within the editor shell interface.
+This component defines and holds the static structure of keyboard shortcuts, categorized into different functional groups for display in the shortcuts window.
 
 ## Look here to
-- Modify the default list of keyboard shortcuts for the editor.
-- Change the grouping or titles of the shortcut categories (e.g., "Selection", "Viewport").
-- Update the key combinations associated with a specific action (e.g., changing Ctrl+S to something else).
-- Find the source of the default shortcut mappings.
+- modify the list of available keyboard shortcuts for the editor
+- change the title or grouping of shortcut categories (e.g., "selection", "viewport")
+- update the key combinations associated with a specific action (e.g., changing 'Ctrl+S' to save)
+- find the source of the localized shortcut labels (e.g., `tr('label.save')`)
 
 ## Not here
-- The actual logic that executes a shortcut when pressed is not defined here; this file only holds the definitions.
-- Internationalization (i18n) lookups are handled by the scoped function from [i18n/i18n.md](/i18n/i18n.md).
+- The actual logic that executes a shortcut when pressed (this component only defines them).
+- The mechanism for internationalization lookup (handled by the scoped function from [i18n/i18n.md](/i18n/i18n.md)).
 
 ## How it works
-### Initializing Shortcut Groups
-1. The component initializes its `groups` property by defining an array of `ShortcutGroup` objects.
-2. Each `ShortcutGroup` is populated with a `title` derived from `tr('title.xxx')`, and an array of `Shortcut` objects.
-3. Each `Shortcut` object contains a `label` (derived from `tr('label.xxx')`) and an array of `keys` (representing one or more key combinations).
-4. The component uses `ChangeDetectionStrategy.OnPush` to manage rendering based on input changes.
+### Component Initialization
+1. The `ShortcutsWindow` class initializes its `groups` property, which is an array of `ShortcutGroup` objects.
+2. Each `ShortcutGroup` is populated with a `title` (retrieved via `tr()`) and an array of `Shortcut` objects.
+3. Each `Shortcut` object contains a `label` (retrieved via `tr()`) and an array of `keys` (representing the key combinations).
 
 ## Changing it
 ### Adding a new shortcut group
-1. Define a new `ShortcutGroup` object within the `protected readonly groups` array.
-2. Set the `title` using `tr('title.new_group_name')`.
-3. Populate the `shortcuts` array with new `Shortcut` objects, defining their `label` and `keys`.
+1. Define a new `ShortcutGroup` object, providing a `title` using `tr('title.new_group')`.
+2. Populate the `shortcuts` array within this new group with `Shortcut` objects, defining their `label` and `keys`.
+3. Insert the new group into the `protected readonly groups` array in `ShortcutsWindow`.
 
-### Modifying an existing shortcut key binding
-1. Locate the relevant `ShortcutGroup` within `protected readonly groups`.
-2. Find the target `Shortcut` object.
-3. Update the `keys` array for that shortcut to reflect the new key combination.
+### Modifying an existing shortcut key combination
+1. Locate the target `Shortcut` within the `groups` array.
+2. Change the value in the `keys` array for the desired shortcut.
+3. If the key combination relies on a localized string, update the corresponding call to `tr('key.xyz')`.
 
 ## Contracts & pitfalls
-- The structure of `Shortcut` (`label: string`, `keys: string[][]`) and `ShortcutGroup` (`title: string`, `shortcuts: Shortcut[]`) must be maintained for the template to render correctly.
-- All labels and titles rely on the `scoped` function from `i18n/i18n.ts` to resolve localized strings.
-- The `keys` array uses string literals for keys (e.g., 'Ctrl', 'F2') or calls to `tr()` for dynamic keys (e.g., `tr('key.space')`).
+- The `groups` array is `protected readonly`, meaning its structure must be initialized entirely within the class definition; runtime modification is not supported by the current structure.
+- Shortcut labels and titles rely entirely on the `scoped` function from `i18n/i18n.ts` to resolve strings; changes to localization keys will break the displayed text.
+- The `keys` array structure expects `string[][]`, where each inner array represents one valid sequence of keys for that shortcut.
 
 ## Configuration
 No configuration.

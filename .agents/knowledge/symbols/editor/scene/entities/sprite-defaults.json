@@ -1,0 +1,55 @@
+{
+  "source_path": "/editor/scene/entities/sprite-defaults.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/sprite-defaults.ts#SpriteDefaults",
+      "label": "Class",
+      "name": "SpriteDefaults",
+      "parent": "",
+      "signature": "export class SpriteDefaults {",
+      "description": "Utility class that provides static methods to initialize sprite, tilemap, and sprite shape behaviors on scene entities using values defined in the project settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-defaults.ts#SpriteDefaults.prepare",
+      "label": "Method",
+      "name": "SpriteDefaults.prepare",
+      "parent": "SpriteDefaults",
+      "signature": "static prepare(behaviour: unknown, settings: ProjectSettings): void",
+      "description": "Sets the pixelArt property on a behavior if it is an instance of SpriteRendererBehaviour, TilemapBehaviour, or SpriteShapeBehaviour. This allows the behavior to adopt default visual settings from the project configuration.",
+      "params": {
+        "behaviour": "The behavior instance to check and potentially modify",
+        "settings": "The project settings object containing pixelArt configuration"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'pixelArt' property of the provided behavior object",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-defaults.ts#SpriteDefaults.prepareEntity",
+      "label": "Method",
+      "name": "SpriteDefaults.prepareEntity",
+      "parent": "SpriteDefaults",
+      "signature": "static prepareEntity(entity: SceneEntity, settings: ProjectSettings): SceneEntity",
+      "description": "Iterates over all behaviors attached to a SceneEntity and applies the default pixel art settings to any relevant behaviors. It returns the entity after all behaviors have been prepared.",
+      "params": {
+        "entity": "The SceneEntity whose behaviors need preparation",
+        "settings": "The project settings object containing pixelArt configuration"
+      },
+      "returns": "The SceneEntity instance with its behaviors updated with default settings",
+      "raises": [],
+      "side_effects": "mutates the behaviors within the provided entity",
+      "calls": [
+        "SpriteDefaults.prepare"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

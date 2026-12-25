@@ -1,0 +1,54 @@
+{
+  "source_path": "/editor/animation/pose/bone-names.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animation/pose/bone-names.ts#BoneNames",
+      "label": "Class",
+      "name": "BoneNames",
+      "parent": "",
+      "signature": "export class BoneNames {",
+      "description": "Utility class that provides static methods for finding the corresponding bone name on the opposite side of a character model. It handles mirroring bone names based on side indicators like 'left'/'right' or 'l'/'r'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/pose/bone-names.ts#BoneNames.mirrored",
+      "label": "Method",
+      "name": "BoneNames.mirrored",
+      "parent": "BoneNames",
+      "signature": "static mirrored(name: string): string",
+      "description": "Finds the bone name of the opposite side given an input name. It first attempts to swap sides using 'left'/'right' indicators via BoneNames.like. If no change occurs, it attempts a secondary swap using a regex to change 'l' to 'r' or vice versa when surrounded by delimiters.",
+      "params": {
+        "name": "The bone name to mirror"
+      },
+      "returns": "The mirrored bone name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BoneNames.like"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/pose/bone-names.ts#BoneNames.like",
+      "label": "Method",
+      "name": "BoneNames.like",
+      "parent": "BoneNames",
+      "signature": "private static like(model: string, word: string): string",
+      "description": "Converts a word to match the casing style of a model string. If the model string is entirely uppercase, the word is returned in uppercase. Otherwise, it capitalizes the first letter of the word if the model string starts with an uppercase letter.",
+      "params": {
+        "model": "The reference string for casing style",
+        "word": "The word whose casing needs adjustment"
+      },
+      "returns": "The word with casing adjusted to match the model's style",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -3,12 +3,17 @@
     "name": "game-format",
     "source_path": "/game-build/game-format.ts",
     "doc_path": "/game-build/game-format.json",
-    "type": "module"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the core structure and constants for the 'omega-game' exported format, primarily through the GameManifest interface. It provides utility methods to validate incoming game manifests, ensuring they adhere to the expected format and versioning. It also includes logic to extract a specific 36-character asset ID from a URI string using a defined regular expression."
+    "semantic_summary": "This component defines the strict structural contract for the exported game format, specifically the `GameManifest` used by the player engine to read `game.json`. It provides utility methods to validate this manifest against expected format versions and to extract asset IDs from specific URI patterns. Its primary role is ensuring data integrity and compatibility between the build output and the runtime player environment."
   },
   "graph_edges": [
+    {
+      "source": "/game-build/game-format.ts",
+      "target": "/runtime/project-settings.json",
+      "relation": "imports"
+    },
     {
       "source": "/game-build/game-format.ts",
       "target": "/runtime/sound-settings-reader.json",
@@ -17,7 +22,9 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
     "has_side_effects": false
   }
 }

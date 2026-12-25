@@ -1,0 +1,232 @@
+{
+  "source_path": "/editor/animation/preview/animation-preview.service.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService",
+      "label": "Class",
+      "name": "AnimationPreviewService",
+      "parent": "",
+      "signature": "export class AnimationPreviewService {",
+      "description": "Service that manages the display and interaction of an animation clip overlaid onto a scene entity, allowing for playback, state saving, and restoration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.showing",
+      "label": "Property",
+      "name": "AnimationPreviewService.showing",
+      "parent": "AnimationPreviewService",
+      "signature": "readonly showing = signal(false);",
+      "description": "A signal indicating whether the entities are currently being displayed as dictated by the animation clip.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.pose",
+      "label": "Property",
+      "name": "AnimationPreviewService.pose",
+      "parent": "AnimationPreviewService",
+      "signature": "private pose: ClipPose | null = null;",
+      "description": "Holds the current pose state object used to apply and restore animation transformations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.recorder",
+      "label": "Property",
+      "name": "AnimationPreviewService.recorder",
+      "parent": "AnimationPreviewService",
+      "signature": "private recorder: ClipRecorder | null = null;",
+      "description": "Holds the clip recorder instance responsible for tracking user-made modifications to entities during preview.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.clip",
+      "label": "Property",
+      "name": "AnimationPreviewService.clip",
+      "parent": "AnimationPreviewService",
+      "signature": "private clip: AnimationClipData | null = null;",
+      "description": "Stores the currently active animation clip data being previewed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.time",
+      "label": "Property",
+      "name": "AnimationPreviewService.time",
+      "parent": "AnimationPreviewService",
+      "signature": "private time = 0;",
+      "description": "Tracks the current playback time of the active animation clip.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.suspended",
+      "label": "Property",
+      "name": "AnimationPreviewService.suspended",
+      "parent": "AnimationPreviewService",
+      "signature": "private suspended = 0;",
+      "description": "A counter tracking how many times the animation playback has been suspended.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.show",
+      "label": "Method",
+      "name": "AnimationPreviewService.show",
+      "parent": "AnimationPreviewService",
+      "signature": "show(root: SceneEntity, clip: AnimationClipData, time: number, watched: readonly SceneEntity[] = []): void",
+      "description": "Displays a specified animation clip on a root entity and associated entities. It first checks if the root entity matches the current pose's root; if not, it stops the current preview and initializes new ClipPose and ClipRecorder instances. It then sets the clip, time, and showing state, and applies the clip's state if not suspended.",
+      "params": {
+        "root": "The root SceneEntity upon which the animation will be displayed",
+        "clip": "The AnimationClipData to be shown",
+        "time": "The starting time for the animation",
+        "watched": "An array of SceneEntities whose changes should be recorded during playback (defaults to empty array)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (pose, recorder, clip, time, showing) and potentially calls stop() if the root entity changes.",
+      "calls": [
+        "AnimationPreviewService.stop",
+        "ClipPose.new",
+        "ClipRecorder.new",
+        "this.pose.apply",
+        "this.recorder!.settle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.changes",
+      "label": "Method",
+      "name": "AnimationPreviewService.changes",
+      "parent": "AnimationPreviewService",
+      "signature": "changes(entities: readonly SceneEntity[]): RecordedChange[]",
+      "description": "Retrieves all changes made by the user on specified entities since the last check. It returns an empty array if the service is suspended or if the pose or recorder are not initialized. If active, it retrieves changes from the recorder and updates the pose state for each change.",
+      "params": {
+        "entities": "An array of SceneEntities to check for recorded changes"
+      },
+      "returns": "An array of RecordedChange objects representing user modifications",
+      "raises": [],
+      "side_effects": "Mutates the internal pose state by calling pose.keep for each recorded change.",
+      "calls": [
+        "this.recorder.changes",
+        "this.pose.keep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.stop",
+      "label": "Method",
+      "name": "AnimationPreviewService.stop",
+      "parent": "AnimationPreviewService",
+      "signature": "stop(): void",
+      "description": "Stops the current animation preview. If the service is not suspended, it restores the entity's state using the pose object. It then resets the pose, recorder, clip, and sets the showing state to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Restores entity state if not suspended; resets internal state variables.",
+      "calls": [
+        "this.pose?.restore"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.forget",
+      "label": "Method",
+      "name": "AnimationPreviewService.forget",
+      "parent": "AnimationPreviewService",
+      "signature": "forget(): void",
+      "description": "Forgets the current animation preview without reverting the entity's state. It resets the pose, recorder, and clip to null and sets the showing state to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets internal state variables without affecting the underlying scene entity state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.suspend",
+      "label": "Method",
+      "name": "AnimationPreviewService.suspend",
+      "parent": "AnimationPreviewService",
+      "signature": "suspend(): () => void",
+      "description": "Suspends the animation playback, incrementing the suspension counter. If this is the first suspension, it restores the entity to its original scene values. It returns a cleanup function that, when called, decrements the suspension counter and resumes playback if the count reaches zero and the service is active.",
+      "params": {},
+      "returns": "A cleanup function that resumes playback when called",
+      "raises": [],
+      "side_effects": "Increments the internal suspended counter; potentially calls pose.restore() on first suspension.",
+      "calls": [
+        "this.pose?.restore"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.atRest",
+      "label": "Method",
+      "name": "AnimationPreviewService.atRest",
+      "parent": "AnimationPreviewService",
+      "signature": "atRest<T>(read: () => T): T",
+      "description": "Executes a provided function while the animation is suspended, ensuring the entity's scene values are read. It achieves this by first calling suspend() and wrapping the execution in a try...finally block to guarantee resume() is called.",
+      "params": {
+        "read": "A function that performs the read operation"
+      },
+      "returns": "The result returned by the read function",
+      "raises": [],
+      "side_effects": "Calls suspend() and ensures resume() is called via the finally block.",
+      "calls": [
+        "AnimationPreviewService.suspend"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/animation/preview/animation-preview.service.ts#AnimationPreviewService.animates",
+      "label": "Method",
+      "name": "AnimationPreviewService.animates",
+      "parent": "AnimationPreviewService",
+      "signature": "animates(entity: SceneEntity | null | undefined, component: string, at: string): boolean",
+      "description": "Determines if the currently displayed animation clip is animating a specific property on a given entity. It checks if the service is showing, if a clip and pose are active, and if the entity exists. It then checks if any track in the clip matches the component and property, and if the entity is correctly mapped by ClipEdits.",
+      "params": {
+        "entity": "The SceneEntity to check",
+        "component": "The component name to check against",
+        "at": "The specific property path to check for animation"
+      },
+      "returns": "True if the entity property is being animated by the clip, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.pose.root",
+        "ClipEdits.entityOf"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

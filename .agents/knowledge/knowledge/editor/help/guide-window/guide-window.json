@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "GuideWindow",
+    "source_path": "/editor/help/guide-window/guide-window.ts",
+    "doc_path": "/editor/help/guide-window/guide-window.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, GuideWindow, is responsible for rendering the Editor Guide content by embedding a specific page within the application shell. It initializes by injecting the EditorGuide service and utilizes a translation function scoped to 'help' to retrieve the window title. Its primary function is to render the <editor-embedded-page> component, passing the page content and translated title as inputs, while operating under OnPush change detection."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/help/guide-window/guide-window.ts",
+      "target": "/editor/shell/embedded-page/embedded-page.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/help/guide-window/guide-window.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/help/guide-window/guide-window.ts",
+      "target": "/editor/help/guide-window/guide-window.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

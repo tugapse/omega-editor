@@ -1,58 +1,57 @@
 # HomeComponent (`src/app/components/home/home.component.ts`)
 
-This component serves as the central hub for project navigation, displaying either a list of projects or the details of a single selected project based on the URL.
+This component serves as the main projects hub, managing the view state between the project list and a specific project detail view based on the URL.
 
 ## Look here to
-- How to change the component's behavior when the URL parameter for a project ID changes.
-- Where to handle the creation of a new project and decide whether to open the editor or the project page.
-- How to trigger navigation back to the project list after a project is deleted.
-- How to implement global keyboard shortcuts (like pressing '/') when a dialog is open.
-- Where to find the current project's data or determine if a project ID is present but not found in the list.
+- How to change the initial data loading behavior for the projects list?
+- Where should I modify the logic for handling a newly created project?
+- How is the component aware of changes when navigating to a specific project ID?
+- What controls the behavior when the '/' key is pressed while a dialog is open?
+- Where is the URL parameter 'project' read from?
 
 ## Not here
-- The definition of `ProjectResponse`: this is imported from `../../api/models/omega-api.models`.
-- The logic for loading or error handling of projects: this is managed by `HomeService` (in `src/app/components/home/home.service.ts`).
-- The implementation of the dialogs: `NewProjectDialog`, `DeleteProjectDialog`, and `BuildDialog` are imported but their internal logic is elsewhere.
+- The definition of a `ProjectResponse` object: found in `../../api/models/omega-api.models`.
+- The mechanism for internationalization lookups: handled by `[i18n/i18n.md]`.
+- The URL for the editor guide: provided by `[editor/help/editor-guide.service.md]`.
 
 ## How it works
-### Initialization and Route Watching
-1. `ngOnInit` subscribes to `this.route.paramMap` to monitor URL changes.
-2. When parameters change, `this.projectId` is updated with the 'project' parameter.
-3. `this.home.dialog.set(null)` is called, and the viewport scrolls to the top.
-4. `this.home.load()` is called to fetch initial project data.
+### Initializing Component State
+1. `ngOnInit` subscribes to `route.paramMap` changes using `takeUntilDestroyed(this.destroyRef)`.
+2. Upon parameter change, `projectId` signal is set from the 'project' parameter.
+3. `this.home.dialog.set(null)` is called, clearing any open dialog.
+4. `window.scrollTo?.({ top: 0 })` is executed to scroll to the top of the page.
+5. `this.home.load()` is called to initiate the initial data load.
 
 ### Handling Project Creation
-1. `onCreated` is called upon project creation.
-2. `this.home.dialog.set(null)` clears any active dialog.
-3. If `event.openEditor` is true, `this.home.openInEditor(event.project)` is called; otherwise, `this.home.openProjectPage(event.project)` is called.
+1. `onCreated` receives an event containing the `ProjectResponse` and an `openEditor` boolean.
+2. `this.home.dialog.set(null)` is called.
+3. If `event.openEditor` is true, `this.home.openInEditor(event.project)` is called.
+4. Otherwise, `this.home.openProjectPage(event.project)` is called.
 
 ### Handling Project Deletion
-1. `onDeleted` is called when a project is deleted.
-2. `this.home.dialog.set(null)` clears any active dialog.
-3. If `this.projectId()` is set, `this.router.navigate(['/home'])` is executed to return to the list view.
+1. `onDeleted` is called, which first calls `this.home.dialog.set(null)`.
+2. If `this.projectId()` is set, `this.router.navigate(['/home'])` is called to return to the list view.
 
-### Global Keyboard Shortcut Listener
-1. The `@HostListener('document:keydown')` intercepts key presses.
-2. It checks if the key is '/' and if `this.home.dialog()` is active.
-3. It verifies that the target element is not an input, textarea, select, or contenteditable element.
-4. If conditions are met, it prevents the default key event and focuses the element with the class '.search input'.
+### Keyboard Shortcut Listener
+1. `@HostListener('document:keydown', ['$event'])` captures keydown events.
+2. The event is processed only if the key is '/' and `this.home.dialog()` is active.
+3. It checks if the target element is inside an input, textarea, select, or contenteditable element; if so, it exits.
+4. It queries for `.search input` and, if found, prevents default behavior and calls `.focus()` on the search input.
 
 ## Changing it
-### Modifying the Project ID Source
-1. Change the logic within the `this.route.paramMap.pipe(...)` subscription in `ngOnInit` to read the project ID from a different route parameter or source.
-2. Ensure `this.projectId.set()` is called with the new value.
-3. Verify that `this.home.dialog.set(null)` is still called upon route change to reset the UI state.
+### Modifying Project Creation Flow
+1. Update the logic within `onCreated` to change how `event.openEditor` affects navigation or state.
+2. Ensure that any consuming component correctly passes the `openEditor` flag in the event payload.
 
-### Changing Post-Creation Behavior
-1. Modify the `onCreated` method signature or logic to change the default action after creation.
-2. Update the conditional check `if (event.openEditor)` to reflect the new decision logic.
-3. Ensure that if `event.openEditor` is false, the call to `this.home.openProjectPage(event.project)` is correct.
+### Changing Initial Data Loading
+1. Modify the call to `this.home.load()` in `ngOnInit` to pass new parameters or trigger different loading strategies.
+2. Verify that the `ActivatedRoute` subscription correctly handles subsequent parameter changes after the initial load.
 
 ## Contracts & pitfalls
-- The component relies on `HomeService` to provide the current list of projects via `this.home.find(this.projectId())`.
-- The `notFound` computed signal relies on `this.home.loading()` and `this.home.loadError()` being accurate indicators of data availability.
-- The `onKey` listener assumes the existence of an element matching `.search input` in the DOM when a dialog is open.
-- The `onDeleted` method assumes that navigating to `['/home']` is the correct fallback when a project is deleted.
+- The component relies on `this.home.find(this.projectId())` to return a valid `ProjectResponse` or `undefined` based on the current `projectId`.
+- The `notFound` computed signal relies on `this.home.loading()` and `this.home.loadError()` accurately reflecting the state of the `HomeService`.
+- The `onKey` listener assumes the existence of an element with the class `.search` containing an input field.
+- `this.home.dialog()` must correctly reflect the state of the dialogs managed by `HomeService`.
 
 ## Configuration
 No configuration.

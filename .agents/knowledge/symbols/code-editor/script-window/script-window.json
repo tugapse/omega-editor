@@ -7,7 +7,7 @@
       "name": "ScriptWindowStatus",
       "parent": "",
       "signature": "type ScriptWindowStatus = 'loading' | 'ready' | 'saving' | 'saved' | 'error'",
-      "description": "Defines the possible states for the script window during its lifecycle.",
+      "description": "Defines the possible states for a script window during its lifecycle, such as loading, readiness, saving, or error.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,26 +20,13 @@
       "label": "Class",
       "name": "ScriptWindow",
       "parent": "",
-      "signature": "export class ScriptWindow implements AfterViewInit, OnDestroy",
-      "description": "Manages the display, editing, saving, and compilation lifecycle of a single script file within a dedicated editor window. It handles loading scripts, managing user input, and triggering build/type checks upon saving.",
+      "signature": "@Component({ selector: 'app-script-window', templateUrl: './script-window.html', styleUrl: './script-window.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class ScriptWindow implements AfterViewInit, OnDestroy:",
+      "description": "Manages the UI and lifecycle for displaying a single script file within a dedicated editor window. It handles loading, editing, saving, and compilation checks for the script.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal state (status, dirty, message) and interacts with external services like MonacoService and AssetCodeService.",
-      "calls": [
-        "WindowService.openOnceWhere",
-        "MonacoService.loadDependencies",
-        "AssetCodeService.readScripts",
-        "AssetCodeService.engineTypings",
-        "MonacoService.updateIntelliSenseDefinitions",
-        "MonacoService.retainModel",
-        "MonacoService.createScriptEditor",
-        "MonacoService.createOrGetModel",
-        "MonacoService.typeErrors",
-        "ScriptBuildService.build",
-        "MonacoService.disposeScriptEditor",
-        "MonacoService.releaseModel"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -48,15 +35,15 @@
       "name": "ScriptWindow.open",
       "parent": "ScriptWindow",
       "signature": "static open(windows: WindowService, projectId: string, path: string): void",
-      "description": "Opens a script in a new window or brings an existing window to the front using the provided window service. It uses a predicate function to determine if the window already exists based on project ID and path.",
+      "description": "Opens a script in a window, or brings its existing window to the front. It uses the provided window service to manage window instances based on project and script path.",
       "params": {
-        "windows": "The editor's windows service instance",
-        "projectId": "The project identifier",
-        "path": "The script's path under Scripts/"
+        "windows": "The editor's window management service.",
+        "projectId": "The project identifier.",
+        "path": "The script's path under Scripts/."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Calls WindowService.openOnceWhere to manage window visibility.",
+      "side_effects": "",
       "calls": [
         "WindowService.openOnceWhere"
       ],
@@ -68,7 +55,7 @@
       "name": "ScriptWindow.ngAfterViewInit",
       "parent": "ScriptWindow",
       "signature": "ngAfterViewInit(): void",
-      "description": "Initializes the script window after its view has been initialized. It triggers the loading process by calling MonacoService.loadDependencies, which subsequently calls the load method.",
+      "description": "Executes after the component's view is initialized. It triggers the loading of necessary dependencies from the Monaco service, which subsequently calls the load method.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -84,11 +71,11 @@
       "name": "ScriptWindow.canClose",
       "parent": "ScriptWindow",
       "signature": "canClose(): boolean",
-      "description": "Determines if the window can be closed. It returns false if the script has unsaved changes (dirty), prompting the user to discard changes via a confirmation dialog.",
+      "description": "Determines if the window can be closed. It returns false if the script has unsaved changes, prompting the user to discard them via a confirmation dialog.",
       "params": {},
-      "returns": "true if the script is clean or the user confirms discarding changes, false otherwise.",
+      "returns": "true if the window can be closed, false otherwise",
       "raises": [],
-      "side_effects": "Interacts with the browser's confirmation dialog.",
+      "side_effects": "triggers a browser confirmation dialog",
       "calls": [],
       "docstring_drift": ""
     },
@@ -98,16 +85,15 @@
       "name": "ScriptWindow.save",
       "parent": "ScriptWindow",
       "signature": "async save(): Promise<void>",
-      "description": "Saves the script content, checks for type errors, and runs the project build. It first checks if the script is loaded and not currently saving. If saving fails, it shows an error; if type errors exist, it shows an error; if the build fails, it shows an error. Otherwise, it sets the status to 'saved'.",
+      "description": "Saves the script content to disk and validates it. It first checks if the script exists and if the window is not already saving. It updates the status to 'saving', saves the text via AssetCodeService, checks for type errors using MonacoService, and finally runs the build process via ScriptBuildService. If all steps succeed, it sets the status to 'saved' and dirty to false.",
       "params": {},
-      "returns": "Promise<void>",
+      "returns": "a Promise that resolves when the save and compilation process is complete",
       "raises": [],
-      "side_effects": "Mutates the internal status and dirty state. Calls AssetCodeService.saveScript, MonacoService.typeErrors, and ScriptBuildService.build.",
+      "side_effects": "mutates the status and dirty signals, calls console.error on save failure",
       "calls": [
         "AssetCodeService.saveScript",
         "MonacoService.typeErrors",
-        "ScriptBuildService.build",
-        "ScriptWindow.show"
+        "ScriptBuildService.build"
       ],
       "docstring_drift": ""
     },
@@ -117,19 +103,18 @@
       "name": "ScriptWindow.load",
       "parent": "ScriptWindow",
       "signature": "private async load(): Promise<void>",
-      "description": "Loads the necessary script files and typings for the window. It fetches scripts and typings concurrently, updates Monaco's IntelliSense definitions, finds the specific script instance, retains all script models, creates the editor instance, and subscribes to content changes to mark the script as dirty. It handles loading errors by showing an error status.",
+      "description": "Loads all necessary script files and typings for the current script window. It fetches scripts and typings concurrently, updates Monaco's IntelliSense definitions, finds the specific script instance, retains all scripts in Monaco's model system, creates the editor instance, sets up the content change listener to mark the window as dirty, and sets the status to 'ready'.",
       "params": {},
-      "returns": "Promise<void>",
+      "returns": "a Promise that resolves when loading is complete",
       "raises": [],
-      "side_effects": "Mutates internal state (script, editor, held, dirty). Reads script content from AssetCodeService.",
+      "side_effects": "mutates the status, message, script, held, and editor state; calls console.error on failure",
       "calls": [
         "AssetCodeService.readScripts",
         "AssetCodeService.engineTypings",
         "MonacoService.updateIntelliSenseDefinitions",
         "MonacoService.retainModel",
         "MonacoService.createScriptEditor",
-        "MonacoService.createOrGetModel",
-        "ScriptWindow.show"
+        "MonacoService.createOrGetModel"
       ],
       "docstring_drift": ""
     },
@@ -139,14 +124,14 @@
       "name": "ScriptWindow.show",
       "parent": "ScriptWindow",
       "signature": "private show(status: ScriptWindowStatus, message: string): void",
-      "description": "Updates the component's internal status and message signals to reflect the current operational state of the script window.",
+      "description": "Updates the component's status and message signals based on the provided status and message string. This is used internally to reflect the current state of the window to the UI.",
       "params": {
-        "status": "The new operational status (e.g., 'ready', 'error')",
-        "message": "The message to display corresponding to the status"
+        "status": "The new status of the script window.",
+        "message": "The message to display corresponding to the new status."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal status and message signals.",
+      "side_effects": "mutates the status and message signals",
       "calls": [],
       "docstring_drift": ""
     },
@@ -156,11 +141,11 @@
       "name": "ScriptWindow.ngOnDestroy",
       "parent": "ScriptWindow",
       "signature": "ngOnDestroy(): void",
-      "description": "Cleans up resources when the component is destroyed. It disposes of the content change listener, forcefully resets the editor model to the last known saved content if changes exist, and releases all retained Monaco models.",
+      "description": "Cleans up resources when the component is destroyed. It sets the closed flag, disposes of the content change listener, reverts any unsaved changes in the editor model to the last saved content if the window is dirty, disposes the editor instance, and releases all retained models.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Disposes of event listeners and releases memory/resources held by MonacoService.",
+      "side_effects": "disposes event listeners, modifies editor model, calls MonacoService.disposeScriptEditor and MonacoService.releaseModel",
       "calls": [
         "MonacoService.disposeScriptEditor",
         "MonacoService.releaseModel"

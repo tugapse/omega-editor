@@ -1,0 +1,197 @@
+{
+  "source_path": "/editor/scene/entities/sprite-entities.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SHAPE_PIXELS_PER_UNIT",
+      "label": "Constant",
+      "name": "SHAPE_PIXELS_PER_UNIT",
+      "parent": "",
+      "signature": "const SHAPE_PIXELS_PER_UNIT = 64;",
+      "description": "Defines the pixel dimensions assumed for built-in shape sprites, representing 64x64 pixels per unit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#LIGHT_2D_RANGE",
+      "label": "Constant",
+      "name": "LIGHT_2D_RANGE",
+      "parent": "",
+      "signature": "const LIGHT_2D_RANGE = 6;",
+      "description": "Specifies the maximum distance a 2D light source can illuminate in world units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities",
+      "label": "Class",
+      "name": "SpriteEntities",
+      "parent": "",
+      "signature": "export class SpriteEntities {",
+      "description": "Provides static factory methods for creating common 2D scene entities, including sprites, tilemaps, sprite shapes, and 2D light sources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities.shape",
+      "label": "Method",
+      "name": "SpriteEntities.shape",
+      "parent": "SpriteEntities",
+      "signature": "static shape(gl: WebGL2RenderingContext, name: string, uri: string = BuiltinTextures.spriteSquare): SceneEntity",
+      "description": "Creates a sprite entity based on a built-in white shape, using the default texture URI.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering.",
+        "name": "The name to assign to the entity.",
+        "uri": "The texture URI to use, defaults to BuiltinTextures.spriteSquare."
+      },
+      "returns": "A SceneEntity representing the shape sprite.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteEntities.image"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities.image",
+      "label": "Method",
+      "name": "SpriteEntities.image",
+      "parent": "SpriteEntities",
+      "signature": "static image(gl: WebGL2RenderingContext, name: string, uri: string, pixelsPerUnit: number): SceneEntity",
+      "description": "Constructs a scene entity that displays a specific image texture by instantiating a SpriteRendererBehaviour and setting its texture and size properties.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering.",
+        "name": "The name to assign to the entity.",
+        "uri": "The URI pointing to the texture asset.",
+        "pixelsPerUnit": "The size of the sprite in pixels per unit."
+      },
+      "returns": "A SceneEntity containing the image sprite.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.instanciate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities.tilemap",
+      "label": "Method",
+      "name": "SpriteEntities.tilemap",
+      "parent": "SpriteEntities",
+      "signature": "static tilemap(gl: WebGL2RenderingContext, name: string): SceneEntity",
+      "description": "Creates a scene entity configured as a tilemap by instantiating a TilemapBehaviour and adding it to the entity.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering.",
+        "name": "The name to assign to the entity."
+      },
+      "returns": "A SceneEntity representing the tilemap.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.instanciate",
+        "TilemapBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities.spriteShape",
+      "label": "Method",
+      "name": "SpriteEntities.spriteShape",
+      "parent": "SpriteEntities",
+      "signature": "static spriteShape(gl: WebGL2RenderingContext, name: string): SceneEntity",
+      "description": "Generates a scene entity configured as a sprite shape by instantiating a SpriteShapeBehaviour and attaching it to the entity.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering.",
+        "name": "The name to assign to the entity."
+      },
+      "returns": "A SceneEntity representing the shape sprite.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.instanciate",
+        "SpriteShapeBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities.pointLight2D",
+      "label": "Method",
+      "name": "SpriteEntities.pointLight2D",
+      "parent": "SpriteEntities",
+      "signature": "static pointLight2D(name: string): PointLight",
+      "description": "Creates a 2D point light source by wrapping a new PointLight instance using the private light2D helper method.",
+      "params": {
+        "name": "The name to assign to the light entity."
+      },
+      "returns": "A PointLight instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteEntities.light2D"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities.spotLight2D",
+      "label": "Method",
+      "name": "SpriteEntities.spotLight2D",
+      "parent": "SpriteEntities",
+      "signature": "static spotLight2D(name: string): SpotLight",
+      "description": "Generates a 2D spot light, setting its inner and outer cone angles to 20 and 35 respectively, and then rotates it to point down.",
+      "params": {
+        "name": "The name to assign to the light entity."
+      },
+      "returns": "A SpotLight instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SpriteEntities.light2D",
+        "SpriteEntities.pointDown"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities.pointDown",
+      "label": "Method",
+      "name": "SpriteEntities.pointDown",
+      "parent": "SpriteEntities",
+      "signature": "static pointDown(light: SpotLight): void",
+      "description": "Rotates a given SpotLight instance so that its forward direction aligns with the negative Y-axis.",
+      "params": {
+        "light": "The SpotLight instance to be rotated."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the light's transform to set local rotation and update matrices.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/sprite-entities.ts#SpriteEntities.light2D",
+      "label": "Method",
+      "name": "SpriteEntities.light2D",
+      "parent": "SpriteEntities",
+      "signature": "private static light2D<T extends PointLight | SpotLight>(light: T): T",
+      "description": "Applies fixed properties to a light instance, setting its color to a warm tone, fixing its range to LIGHT_2D_RANGE, and ensuring linear and quadratic attenuation components are zero while keeping constant attenuation at one.",
+      "params": {
+        "light": "The light instance (PointLight or SpotLight) to modify."
+      },
+      "returns": "The modified light instance.",
+      "raises": [],
+      "side_effects": "Mutates the light's color, range, and attenuation properties.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

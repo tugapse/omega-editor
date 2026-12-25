@@ -1,0 +1,51 @@
+{
+  "source_path": "/editor/inspectors/shader-inspector/shader-files.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/shader-inspector/shader-files.ts#IGNORED",
+      "label": "Variable",
+      "name": "IGNORED",
+      "parent": "",
+      "signature": "const IGNORED = ['handle', 'entity', 'entity_picker', 'retro'];",
+      "description": "A list containing keys for shaders that are considered internal to the editor or require more context than a simple object draw call, thus they are excluded from the public list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/shader-inspector/shader-files.ts#ShaderFiles",
+      "label": "Class",
+      "name": "ShaderFiles",
+      "parent": "",
+      "signature": "export class ShaderFiles {",
+      "description": "A utility class providing static methods to retrieve and filter the list of available shader files that an object can use in the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/shader-inspector/shader-files.ts#ShaderFiles.list",
+      "label": "Method",
+      "name": "ShaderFiles.list",
+      "parent": "ShaderFiles",
+      "signature": "static list(stage: 'frag' | 'vertex'): { key: string; value: string }[]",
+      "description": "Retrieves and filters the available shader files for a specified rendering stage. It iterates over all entries in ShaderSources[stage], keeping only those files ending in .frag or .vert, excluding paths containing /tools/ or /functions/, and excluding keys present in the IGNORED list.",
+      "params": {
+        "stage": "The rendering stage to check, which must be 'frag' or 'vertex'."
+      },
+      "returns": "An array of objects, each containing the shader's key and file path.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderSources.entries"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

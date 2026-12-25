@@ -3,10 +3,10 @@
     "name": "LoginComponent",
     "source_path": "/app/components/login/login.ts",
     "doc_path": "/app/components/login/login.json",
-    "type": "component"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary UI controller for user authentication, managing the login form state and submission process. It orchestrates the login flow by calling the AuthService to handle API communication. Upon successful authentication, it redirects the user, prioritizing a specified return URL query parameter; otherwise, it defaults to '/home'. Errors encountered during authentication are captured and displayed via a signal, while loading states are managed externally by the LoadingService."
+    "semantic_summary": "This component serves as the primary controller for the user login interface, managing the reactive form state for username and password input. Its core responsibility is initiating the authentication process by calling AuthService upon form validation. It handles the asynchronous subscription, managing loading states via LoadingService and directing the user to a specified return URL or default home page upon successful login."
   },
   "graph_edges": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "source": "/app/components/login/login.ts",
-      "target": "/app/api/services/auth.service.ts",
+      "target": "/app/services/auth.service.ts",
       "relation": "depends_on"
     },
     {

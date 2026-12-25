@@ -6,10 +6,10 @@
   <title>Shader graphs · Editor Guide</title>
   <meta name="description" content="A shader graph is a material you draw yourself, by linking boxes instead of writing code. Use one for effects that a normal material cannot give: a glowing edge, flowing lava, a dissolving wall.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=92bfcbf41d">
-  <script src="../../help.js?v=92bfcbf41d" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=4642030483">
+  <script src="../../help.js?v=4642030483" defer></script>
 </head>
-<body data-search="../search.json?v=92bfcbf41d" data-no-results="Nothing found.">
+<body data-search="../search.json?v=4642030483" data-no-results="Nothing found.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
@@ -46,6 +46,7 @@
       <h2>Content</h2>
       <ul>
         <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/packages.html">Packages: use your files in other projects</a></li>
         <li><a href="../content/materials.html">Materials and textures</a></li>
         <li><a href="../content/shader-graph.html" aria-current="page">Shader graphs</a></li>
         <li><a href="../content/terrain.html">Terrain</a></li>
@@ -86,7 +87,7 @@
 <p><a class="picture" href="../../images/shader-graph.webp" target="_blank"><img src="../../images/shader-graph.webp" alt="The graph of an energy shield, with its preview on a ball" loading="lazy"></a></p>
 <h2 id="make-one"><a class="anchor" href="#make-one">Make one</a></h2>
 <ol>
-<li>In the Asset Explorer, choose <b class="ui">New</b> ▸ <b class="ui">Shader graph</b>, and name it.</li>
+<li>In the Asset Explorer, choose <b class="ui">New</b> ▸ <b class="ui">Shader</b> ▸ <b class="ui">Shader graph</b>, and name it.</li>
 <li>Double-click it to open the graph.</li>
 <li>Press <kbd>Space</kbd>, or right-click in the empty space, to add a node. Type to search.</li>
 <li>Drag from the dot on the right of a node to a dot on the left of another, to link them.</li>
@@ -108,6 +109,20 @@
 <li>Link its result to <b class="ui">Emission</b> on <b class="ui">Surface output</b>.</li>
 <li>Save.</li>
 </ol>
+<h2 id="make-your-own-nodes"><a class="anchor" href="#make-your-own-nodes">Make your own nodes</a></h2>
+<p>A graph is a whole material. You can also make new nodes, to use in any graph of the project:</p>
+<ul>
+<li>A <strong><b class="ui">Shader subgraph</b></strong> is a node made of other nodes, with no code. Use one when you repeat the same nodes in several graphs.</li>
+<li>A <strong><b class="ui">Shader node</b></strong> is a node written in GLSL. Use one for what is hard to do with boxes, if you know GLSL.</li>
+</ul>
+<p>To make a subgraph:</p>
+<ol>
+<li>Choose <b class="ui">New</b> ▸ <b class="ui">Shader</b> ▸ <b class="ui">Shader subgraph</b>, and name it. It opens in the same window as the graphs.</li>
+<li>Add an <b class="ui">Subgraph input</b> for each value the node receives, and give it a name and a type.</li>
+<li>Add an <b class="ui">Subgraph output</b> for each value it gives. It needs at least one.</li>
+<li>Link your nodes between them, and press <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+</ol>
+<p>In a graph, press <kbd>Space</kbd> and find your nodes in <b class="ui">Project nodes</b>. When you change one and save it, the graphs that use it are compiled again.</p>
 <h2 id="useful-keys"><a class="anchor" href="#useful-keys">Useful keys</a></h2>
 <table>
 <thead>
@@ -138,14 +153,13 @@
 <li>The <b class="ui">Preview</b> node shows what goes through it at any point of the chain. It is the best way to find where something goes wrong.</li>
 <li><b class="ui">Group selection</b> puts a named frame around nodes, to keep a big graph readable.</li>
 <li>Nodes that read what is behind the surface work only on objects drawn as <b class="ui">Transparent</b>.</li>
-<li>You can make your own nodes: a <b class="ui">Shader subgraph</b> out of other nodes, or a <b class="ui">Shader node</b> written in GLSL.</li>
 </ul>
     </article>
     <nav class="around"><a class="previous" href="../content/materials.html"><small>Previous</small>Materials and textures</a><a class="next" href="../content/terrain.html"><small>Next</small>Terrain</a></nav>
   </main>
   <aside>
     <h2>On this page</h2>
-    <ul><li><a href="#make-one">Make one</a></li><li><a href="#use-it-on-an-object">Use it on an object</a></li><li><a href="#let-each-material-choose">Let each material choose</a></li><li><a href="#example-a-glowing-edge">Example: a glowing edge</a></li><li><a href="#useful-keys">Useful keys</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+    <ul><li><a href="#make-one">Make one</a></li><li><a href="#use-it-on-an-object">Use it on an object</a></li><li><a href="#let-each-material-choose">Let each material choose</a></li><li><a href="#example-a-glowing-edge">Example: a glowing edge</a></li><li><a href="#make-your-own-nodes">Make your own nodes</a></li><li><a href="#useful-keys">Useful keys</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
   </aside>
 </body>
 </html>

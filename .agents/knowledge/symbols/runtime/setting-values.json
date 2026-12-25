@@ -1,0 +1,119 @@
+{
+  "source_path": "/runtime/setting-values.ts",
+  "symbols": [
+    {
+      "id": "/runtime/setting-values.ts#SettingLimits",
+      "label": "Type",
+      "name": "SettingLimits",
+      "parent": "",
+      "signature": "export type SettingLimits = readonly [min: number, max: number];",
+      "description": "Defines a tuple representing the minimum and maximum allowable values for a numeric setting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/setting-values.ts#SettingValues",
+      "label": "Class",
+      "name": "SettingValues",
+      "parent": "",
+      "signature": "export class SettingValues {",
+      "description": "Utility class providing static methods to safely read and validate configuration values from arbitrary data structures, ensuring they adhere to defined limits or types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/setting-values.ts#SettingValues.record",
+      "label": "Method",
+      "name": "SettingValues.record",
+      "parent": "SettingValues",
+      "signature": "static record(data: unknown): Record<string, unknown>",
+      "description": "Converts the input data into a Record<string, unknown>; defaults to an empty object if the input data is null or not an object.",
+      "params": {
+        "data": "The input data to be converted"
+      },
+      "returns": "A Record<string, unknown> representation of the input data, or an empty object if input is invalid.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/setting-values.ts#SettingValues.number",
+      "label": "Method",
+      "name": "SettingValues.number",
+      "parent": "SettingValues",
+      "signature": "static number(value: unknown, fallback: number, [min, max]: SettingLimits): number",
+      "description": "Reads a numeric setting, clamping the value between min and max if it is a finite number; otherwise, it returns the provided fallback value.",
+      "params": {
+        "value": "The value to check",
+        "fallback": "The default number to return if the value is invalid",
+        "min": "The minimum allowed value (optional)",
+        "max": "The maximum allowed value (optional)"
+      },
+      "returns": "The validated and clamped number, or the fallback number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/setting-values.ts#SettingValues.flag",
+      "label": "Method",
+      "name": "SettingValues.flag",
+      "parent": "SettingValues",
+      "signature": "static flag(value: unknown, fallback: boolean): boolean",
+      "description": "Reads a boolean setting, returning the value if it is a boolean; otherwise, it returns the provided fallback boolean.",
+      "params": {
+        "value": "The value to check",
+        "fallback": "The default boolean to return if the value is not a boolean"
+      },
+      "returns": "The boolean value found, or the fallback value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/setting-values.ts#SettingValues.triple",
+      "label": "Method",
+      "name": "SettingValues.triple",
+      "parent": "SettingValues",
+      "signature": "static triple(value: unknown, fallback: Triple, limits: SettingLimits): Triple",
+      "description": "Reads three related numeric settings by iterating three times and calling SettingValues.number for each element using the provided limits and the corresponding element from the fallback Triple.",
+      "params": {
+        "value": "The input value, expected to be an array or null/undefined",
+        "fallback": "A Triple containing fallback values for the three elements",
+        "limits": "The limits defining the numeric constraints for all three elements"
+      },
+      "returns": "A Triple containing the three validated numeric settings.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SettingValues.number"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/setting-values.ts#Triple",
+      "label": "Type",
+      "name": "Triple",
+      "parent": "",
+      "signature": "export type Triple = [number, number, number];",
+      "description": "A tuple type representing three related numeric values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

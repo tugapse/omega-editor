@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "EngineGuideWindow",
+    "source_path": "/editor/shell/engine-guide-window/engine-guide-window.ts",
+    "doc_path": "/editor/shell/engine-guide-window/engine-guide-window.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, EngineGuideWindow, is responsible for rendering the engine's guide documentation within a dedicated window interface. It utilizes a hardcoded URL to fetch content and relies on the WindowService to manage the window's opening lifecycle. Its primary function is to display external documentation content while adhering to OnPush change detection strategy."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/engine-guide-window/engine-guide-window.ts",
+      "target": "/editor/shell/window/window.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/engine-guide-window/engine-guide-window.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/engine-guide-window/engine-guide-window.ts",
+      "target": "/editor/shell/engine-guide-window/engine-guide-window.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

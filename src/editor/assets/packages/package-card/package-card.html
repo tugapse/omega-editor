@@ -1,0 +1,47 @@
+<div class="picture">
+  @if (picture(); as url) {
+    <img [src]="url" alt="" draggable="false" />
+  } @else {
+    <i class="fa-solid" [class]="icon()"></i>
+  }
+</div>
+
+@if (editing()) {
+  <form class="text" (submit)="submit($event, name.value, description.value)" (keydown.escape)="editing.set(false)">
+    <input #name type="text" name="name" maxlength="100" [attr.aria-label]="tr('label.name')" [value]="item().name" />
+    <textarea #description name="description" rows="3" maxlength="500" [attr.aria-label]="tr('label.description')" [value]="item().description ?? ''"></textarea>
+    <div class="actions">
+      <button type="submit" class="main">{{ tr('button.save') }}</button>
+      <button type="button" (click)="editing.set(false)">{{ tr('button.cancel') }}</button>
+    </div>
+  </form>
+} @else {
+  <div class="text">
+    <h4 [title]="item().name">{{ item().name }}</h4>
+    @if (item().description; as description) {
+      <p>{{ description }}</p>
+    }
+    <p class="muted">{{ summary() }}</p>
+    <p class="muted">{{ tr('label.version_and_size', { version: item().version, size: size() }) }}</p>
+    <div class="actions">
+      @switch (state()) {
+        @case ('absent') {
+          <button type="button" class="main" [disabled]="busy() || disabled()" (click)="install.emit()">
+            <i class="fa-solid" [class]="busy() ? 'fa-spinner fa-spin' : 'fa-plus'"></i> {{ tr('button.add') }}
+          </button>
+        }
+        @case ('outdated') {
+          <button type="button" class="main" [disabled]="busy() || disabled()" (click)="install.emit()">
+            <i class="fa-solid" [class]="busy() ? 'fa-spinner fa-spin' : 'fa-arrow-up'"></i> {{ tr('button.update') }}
+          </button>
+        }
+        @case ('current') {
+          <button type="button" (click)="show.emit()" [title]="tr('button.show_title')"><i class="fa-solid fa-check"></i> {{ tr('button.in_project') }}</button>
+        }
+      }
+      <span class="spacer"></span>
+      <button type="button" class="icon" [disabled]="busy()" [title]="tr('button.edit')" [attr.aria-label]="tr('button.edit')" (click)="editing.set(true)"><i class="fa-solid fa-pen"></i></button>
+      <button type="button" class="icon" [disabled]="busy()" [title]="tr('button.delete')" [attr.aria-label]="tr('button.delete')" (click)="delete.emit()"><i class="fa-solid fa-trash"></i></button>
+    </div>
+  </div>
+}

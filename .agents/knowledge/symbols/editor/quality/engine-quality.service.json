@@ -2,46 +2,72 @@
   "source_path": "/editor/quality/engine-quality.service.ts",
   "symbols": [
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService",
+      "id": "src/editor/quality/engine-quality.service.ts#QualityMode",
+      "label": "Type",
+      "name": "QualityMode",
+      "parent": "",
+      "signature": "export type QualityMode = 'preview' | 'scene' | 'profile';",
+      "description": "Defines the current context for quality settings, indicating whether the displayed quality is derived from the editor's view, the active scene, or a predefined project profile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService",
       "label": "Class",
       "name": "EngineQualityService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class EngineQualityService {",
-      "description": "Service that manages the state and actions for the Engine Quality window, coordinating between preview settings (in the editor's browser state) and persistent scene quality data. It subscribes to scene load events to initialize quality snapshots.",
+      "description": "Manages and synchronizes rendering quality settings across the editor's preview environment, the currently active scene, and predefined quality profiles. It subscribes to scene load events to initialize quality snapshots.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Subscribes to editor.onSceneLoaded to react to scene loading events.",
-      "calls": [
-        "EditorService.onSceneLoaded.subscribe"
-      ],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.constructor",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.mode",
+      "label": "Property",
+      "name": "EngineQualityService.mode",
+      "parent": "EngineQualityService",
+      "signature": "readonly mode = signal<QualityMode>('preview');",
+      "description": "Holds the current quality mode of the window, initialized to 'preview'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.constructor",
       "label": "Constructor",
       "name": "EngineQualityService.constructor",
       "parent": "EngineQualityService",
       "signature": "constructor() {",
-      "description": "Constructs the service and immediately subscribes to the editor's scene loaded event to ensure a quality snapshot is taken for every scene when it is opened.",
+      "description": "Constructs the service by subscribing to the editor's scene loaded event. Upon receiving a scene, it calls snapshot() to initialize or extend the quality snapshot for that scene.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Subscribes to editor.onSceneLoaded.",
+      "side_effects": "subscribes to EditorService.onSceneLoaded",
       "calls": [
         "EditorService.onSceneLoaded.subscribe"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.scene",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.scene",
       "label": "Property",
       "name": "EngineQualityService.scene",
       "parent": "EngineQualityService",
       "signature": "get scene(): Scene | null {",
-      "description": "Retrieves the currently active scene instance managed by the editor service. Returns null if no scene is currently loaded.",
+      "description": "Retrieves the currently active scene from the editor service, returning null if no scene is loaded.",
       "params": {},
-      "returns": "The active Scene object, or null if none is loaded",
+      "returns": "the active Scene object, or null if none is loaded",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -50,14 +76,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.preview",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.preview",
       "label": "Property",
       "name": "EngineQualityService.preview",
       "parent": "EngineQualityService",
       "signature": "get preview(): QualityOverrides {",
-      "description": "Returns the current set of quality overrides that have been configured within the editor's preview settings.",
+      "description": "Returns the current quality overrides that have been set within the editor's preview settings.",
       "params": {},
-      "returns": "The current QualityOverrides object",
+      "returns": "the current QualityOverrides object",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -66,71 +92,74 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.setPreview",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.setPreview",
       "label": "Method",
       "name": "EngineQualityService.setPreview",
       "parent": "EngineQualityService",
-      "signature": "setPreview<K extends keyof QualityOverrides>(key: K, value: QualityOverrides[K] | undefined): void {",
-      "description": "Updates a specific quality override within the preview settings. It creates a new settings object, sanitizes it using PreviewQuality.clean, updates the internal settings state, and applies the change.",
+      "signature": "setPreview<K extends keyof QualityOverrides>(key: K, value: QualityOverrides[K] | undefined): void",
+      "description": "Sets a specific quality override within the preview settings by creating a new object that merges the existing preview with the provided key/value pair. It then cleans the resulting object and applies the changes to the settings.",
       "params": {
         "key": "The property key of QualityOverrides to modify",
         "value": "The new value for the specified key"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the editor's settings state by updating preview overrides.",
+      "side_effects": "mutates the editor's settings state",
       "calls": [
         "PreviewQuality.clean",
-        "EditorSettingsService.settings.apply"
+        "EditorSettingsService.settings.preview = ...",
+        "EditorSettingsService.apply"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.applyPreviewPreset",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.applyPreviewPreset",
       "label": "Method",
       "name": "EngineQualityService.applyPreviewPreset",
       "parent": "EngineQualityService",
-      "signature": "applyPreviewPreset(q: RenderQuality): void {",
-      "description": "Applies a predefined rendering quality preset to the preview settings. It merges the preset values with the existing tree density from the current preview settings, sanitizes the result, and propagates the change.",
+      "signature": "applyPreviewPreset(q: RenderQuality): void",
+      "description": "Applies a predefined rendering quality preset to the preview settings. It preserves the existing tree density while applying the preset values and then updates the settings.",
       "params": {
         "q": "The quality preset to apply"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the editor's settings state by updating preview overrides.",
+      "side_effects": "mutates the editor's settings state",
       "calls": [
         "PreviewQuality.clean",
-        "EditorSettingsService.settings.apply"
+        "EditorSettingsService.settings.preview = ...",
+        "EditorSettingsService.apply"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.resetPreview",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.resetPreview",
       "label": "Method",
       "name": "EngineQualityService.resetPreview",
       "parent": "EngineQualityService",
-      "signature": "resetPreview(): void {",
-      "description": "Resets all currently set preview quality overrides by setting the preview settings object to an empty object and applying the change.",
+      "signature": "resetPreview(): void",
+      "description": "Resets all current preview quality overrides by setting the preview settings object to an empty object and applying the change.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the editor's settings state by clearing preview overrides.",
+      "side_effects": "mutates the editor's settings state",
       "calls": [
-        "EditorSettingsService.settings.apply"
+        "EditorSettingsService.settings.preview = ...",
+        "EditorSettingsService.apply"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.copyPreviewToScene",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.copyPreviewToScene",
       "label": "Method",
       "name": "EngineQualityService.copyPreviewToScene",
       "parent": "EngineQualityService",
-      "signature": "copyPreviewToScene(): void {",
-      "description": "Transfers the current preview quality settings into the active scene's data. It first ensures a rollback snapshot exists for the scene, performs the data copy, and subsequently clears the preview settings.",
+      "signature": "copyPreviewToScene(): void",
+      "description": "Copies the current preview quality settings into the active scene's data. Before copying, it ensures a rollback point exists for the scene by calling snapshot(). After copying, it clears the editor's preview settings.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the scene's quality data and clears the preview settings.",
+      "side_effects": "mutates the active scene's data and clears preview settings",
       "calls": [
         "EngineQualityService.snapshot",
         "SceneQualityEditor.copyPreview",
@@ -139,14 +168,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.readScene",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.readScene",
       "label": "Method",
       "name": "EngineQualityService.readScene",
       "parent": "EngineQualityService",
-      "signature": "readScene(): SceneQuality | null {",
-      "description": "Reads the current quality settings that are persistently stored within the active scene instance. Returns null if no scene is currently active.",
+      "signature": "readScene(): SceneQuality | null",
+      "description": "Reads the current quality settings that are stored within the active scene. It returns null if no scene is currently active.",
       "params": {},
-      "returns": "The SceneQuality object, or null if no scene is active",
+      "returns": "the SceneQuality object, or null if no scene is active",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -155,19 +184,19 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.setScene",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.setScene",
       "label": "Method",
       "name": "EngineQualityService.setScene",
       "parent": "EngineQualityService",
-      "signature": "setScene(key: SceneQualityKey, value: number | boolean): void {",
-      "description": "Sets a specific quality value within the active scene, persisting the change. Before writing, it ensures a rollback snapshot is available for the scene.",
+      "signature": "setScene(key: SceneQualityKey, value: number | boolean): void",
+      "description": "Sets a specific quality value within the active scene, persisting the change. It first captures the scene's current state via snapshot() to ensure a rollback point exists before writing the new value.",
       "params": {
         "key": "The key identifying the quality setting to change",
         "value": "The new value for the setting"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the scene's quality data.",
+      "side_effects": "mutates the active scene's data",
       "calls": [
         "EngineQualityService.snapshot",
         "SceneQualityEditor.write"
@@ -175,18 +204,18 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.applyScenePreset",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.applyScenePreset",
       "label": "Method",
       "name": "EngineQualityService.applyScenePreset",
       "parent": "EngineQualityService",
-      "signature": "applyScenePreset(q: RenderQuality): void {",
-      "description": "Applies a predefined rendering quality preset directly to the active scene. It first creates a snapshot of the scene's current state before applying the preset.",
+      "signature": "applyScenePreset(q: RenderQuality): void",
+      "description": "Applies a predefined rendering quality preset directly to the active scene. It first captures the scene's current state via snapshot() before applying the preset.",
       "params": {
         "q": "The quality preset to apply to the scene"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the scene's quality data.",
+      "side_effects": "mutates the active scene's data",
       "calls": [
         "EngineQualityService.snapshot",
         "SceneQualityEditor.applyPreset"
@@ -194,14 +223,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.suggestedQuality",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.suggestedQuality",
       "label": "Method",
       "name": "EngineQualityService.suggestedQuality",
       "parent": "EngineQualityService",
-      "signature": "suggestedQuality(): RenderQuality {",
-      "description": "Suggests a rendering quality preset based on the graphics capabilities detected by the editor's GL context. It passes the GL context to the RenderPipelineSettings utility.",
+      "signature": "suggestedQuality(): RenderQuality",
+      "description": "Suggests a rendering quality preset by querying the editor's detected graphics capabilities (GL context).",
       "params": {},
-      "returns": "The suggested RenderQuality preset",
+      "returns": "the suggested RenderQuality preset",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -210,38 +239,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.resetScene",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.resetScene",
       "label": "Method",
       "name": "EngineQualityService.resetScene",
       "parent": "EngineQualityService",
-      "signature": "resetScene(): void {",
-      "description": "Reverts the active scene's quality settings to the state they were in when the scene was initially loaded by restoring the corresponding snapshot.",
+      "signature": "resetScene(): void",
+      "description": "Resets the active scene's quality settings back to the state they were in when the scene was initially loaded by retrieving and restoring the corresponding snapshot.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the scene's quality data by restoring a previous state.",
+      "side_effects": "mutates the active scene's data",
       "calls": [
+        "EngineQualityService.snapshots.get",
         "SceneQualitySnapshot.restore"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/quality/engine-quality.service.ts#EngineQualityService.snapshot",
+      "id": "src/editor/quality/engine-quality.service.ts#EngineQualityService.snapshot",
       "label": "Method",
       "name": "EngineQualityService.snapshot",
       "parent": "EngineQualityService",
-      "signature": "private snapshot(scene: Scene): void {",
-      "description": "Captures the scene's current quality values, creating a new SceneQualitySnapshot if one does not exist for the scene, or extending an existing one. This ensures a rollback point is available before any modification.",
+      "signature": "private snapshot(scene: Scene): void",
+      "description": "Creates or extends a quality snapshot for a given scene. If a snapshot already exists, it extends it; otherwise, it creates a new SceneQualitySnapshot instance for the scene.",
       "params": {
         "scene": "The scene instance to snapshot"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Creates or updates an entry in the internal snapshots WeakMap.",
+      "side_effects": "mutates the internal snapshots WeakMap",
       "calls": [
         "EngineQualityService.snapshots.get",
-        "SceneQualitySnapshot.new",
-        "SceneQualitySnapshot.extend"
+        "SceneQualitySnapshot.extend",
+        "EngineQualityService.snapshots.set",
+        "new SceneQualitySnapshot"
       ],
       "docstring_drift": ""
     }

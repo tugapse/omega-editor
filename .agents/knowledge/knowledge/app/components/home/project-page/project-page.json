@@ -6,18 +6,13 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary view for managing a single project entity, handling its lifecycle, metadata editing, and associated scenes. It manages state for project name/description editing and scene creation/renaming via context menus. It interacts heavily with HomeService to persist changes and loads scene data upon project ID changes. The component orchestrates UI interactions for project and scene-level actions."
+    "semantic_summary": "This component serves as the primary view for managing a single project within the application, handling its lifecycle, metadata editing, and associated scenes. It manages state for project name/description editing, scene loading, and various context menu actions like renaming, duplicating, and deleting scenes. It interacts heavily with HomeService to persist changes and manages scene fetching via a local cache to display assets."
   },
   "graph_edges": [
     {
       "source": "/app/components/home/project-page/project-page.ts",
       "target": "/app/components/home/project-page/project-page.json",
       "relation": "imports"
-    },
-    {
-      "source": "/app/components/home/project-page/project-page.ts",
-      "target": "/app/components/home/project-page/project-page.json",
-      "relation": "depends_on"
     },
     {
       "source": "/app/components/home/project-page/project-page.ts",

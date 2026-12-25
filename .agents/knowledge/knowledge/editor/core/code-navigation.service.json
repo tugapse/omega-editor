@@ -1,0 +1,36 @@
+{
+  "component": {
+    "name": "CodeNavigation",
+    "source_path": "/editor/core/code-navigation.service.ts",
+    "doc_path": "/editor/core/code-navigation.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is responsible for orchestrating navigation to the dedicated code editor view within the application. It checks if the code editor window is already focused before initiating navigation. It retrieves the active project state and constructs the appropriate URL, including scene parameters, using the router service."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/core/code-navigation.service.ts",
+      "target": "/editor/core/editor-state.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/code-navigation.service.ts",
+      "target": "/editor/shell/window/window.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/code-navigation.service.ts",
+      "target": "/code-editor/code-window.guard.ts",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router"
+    ],
+    "has_side_effects": true
+  }
+}

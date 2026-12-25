@@ -1,0 +1,241 @@
+{
+  "source_path": "/editor/shader-graph/user-nodes/user-node-file.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#FORMAT",
+      "label": "Constant",
+      "name": "FORMAT",
+      "parent": "",
+      "signature": "const FORMAT = AssetKinds.ofType('shadernode').document!;",
+      "description": "Holds the document format object specific to '.shadernode' files, derived from AssetKinds.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetKinds.ofType"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#TYPES",
+      "label": "Constant",
+      "name": "TYPES",
+      "parent": "",
+      "signature": "const TYPES: readonly UserPortType[] = ['float', 'vec2', 'vec3', 'vec4', 'texture'];",
+      "description": "A readonly array listing all recognized UserPortTypes supported by the node file serialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#USER_PORTS_MAX",
+      "label": "Constant",
+      "name": "USER_PORTS_MAX",
+      "parent": "",
+      "signature": "export const USER_PORTS_MAX = 16;",
+      "description": "Defines the maximum number of ports allowed on a user node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#TEXT_MAX",
+      "label": "Constant",
+      "name": "TEXT_MAX",
+      "parent": "",
+      "signature": "const TEXT_MAX = 400;",
+      "description": "Sets the maximum allowed length for node names and descriptions during serialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#GLSL_MAX",
+      "label": "Constant",
+      "name": "GLSL_MAX",
+      "parent": "",
+      "signature": "const GLSL_MAX = 20000;",
+      "description": "Sets the maximum allowed length for the GLSL body content of a user node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#UserNodeFile",
+      "label": "Class",
+      "name": "UserNodeFile",
+      "parent": "",
+      "signature": "export class UserNodeFile {",
+      "description": "Handles the serialization and deserialization of '.shadernode' documents, converting between the file format and the internal UserNode structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#UserNodeFile.write",
+      "label": "Method",
+      "name": "UserNodeFile.write",
+      "parent": "UserNodeFile",
+      "signature": "static write(node: UserNode): string",
+      "description": "Writes a UserNode object into its serialized string format using the defined document format.",
+      "params": {
+        "node": "The UserNode object to serialize"
+      },
+      "returns": "the serialized string representation of the node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#UserNodeFile.read",
+      "label": "Method",
+      "name": "UserNodeFile.read",
+      "parent": "UserNodeFile",
+      "signature": "static read(text: string): UserNode",
+      "description": "Reads raw file text and parses it into a UserNode object. It delegates parsing to UserNodeFile.from() after using EditorDocuments.read to parse the text using the 'shadernode' format.",
+      "params": {
+        "text": "The raw string content of the .shadernode file"
+      },
+      "returns": "the constructed UserNode object",
+      "raises": [
+        "DocumentError when it is not a shader node this editor reads"
+      ],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read",
+        "UserNodeFile.from"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#UserNodeFile.from",
+      "label": "Method",
+      "name": "UserNodeFile.from",
+      "parent": "UserNodeFile",
+      "signature": "static from(raw: any): UserNode",
+      "description": "Constructs a UserNode from arbitrary raw data. It truncates the name, description, and GLSL body based on predefined maximum lengths. It processes inputs and outputs using UserNodeFile.ports(), and optionally constructs a ShaderGraphDocumentFile if raw.graph exists.",
+      "params": {
+        "raw": "The raw data object parsed from the document"
+      },
+      "returns": "the constructed UserNode object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UserNodeFile.text",
+        "UserNodeFile.ports",
+        "ShaderGraphDocumentFile.from"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#UserNodeFile.subgraph",
+      "label": "Method",
+      "name": "UserNodeFile.subgraph",
+      "parent": "UserNodeFile",
+      "signature": "static subgraph(name: string, description: string, graph: ShaderGraph): UserNode",
+      "description": "Creates a UserNode representation for a subgraph. It extracts port information from the provided ShaderGraph using subgraphPorts and maps the input ports, converting 'dynamic' types to 'float' for the node's inputs.",
+      "params": {
+        "name": "The name of the subgraph",
+        "description": "The description of the subgraph",
+        "graph": "The ShaderGraph structure defining the subgraph's internal connections"
+      },
+      "returns": "the constructed UserNode object representing the subgraph",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "subgraphPorts"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#UserNodeFile.starterSubgraph",
+      "label": "Method",
+      "name": "UserNodeFile.starterSubgraph",
+      "parent": "UserNodeFile",
+      "signature": "static starterSubgraph(name: string): UserNode",
+      "description": "Generates a default subgraph structure for a new node file. It constructs a fixed ShaderGraph containing an input node, a multiplication node, and an output node, and then wraps this graph into a UserNode.",
+      "params": {
+        "name": "The name to assign to the starter subgraph"
+      },
+      "returns": "the UserNode object representing the starter subgraph",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UserNodeFile.subgraph"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#UserNodeFile.starter",
+      "label": "Method",
+      "name": "UserNodeFile.starter",
+      "parent": "UserNodeFile",
+      "signature": "static starter(name: string): UserNode",
+      "description": "Returns a hardcoded UserNode structure suitable for a starter example. This node includes predefined inputs ('uv', 'scale') and a sample GLSL body.",
+      "params": {
+        "name": "The name to assign to the starter node"
+      },
+      "returns": "the hardcoded UserNode object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#text",
+      "label": "Method",
+      "name": "UserNodeFile.text",
+      "parent": "UserNodeFile",
+      "signature": "private static text(raw: unknown, max: number): string",
+      "description": "Truncates the provided raw value to a specified maximum length if it is a string; otherwise, it returns an empty string.",
+      "params": {
+        "raw": "The raw value to check and potentially truncate",
+        "max": "The maximum allowed length"
+      },
+      "returns": "the truncated string or an empty string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/user-node-file.ts#ports",
+      "label": "Method",
+      "name": "UserNodeFile.ports",
+      "parent": "UserNodeFile",
+      "signature": "private static ports(raw: unknown, input: boolean): UserPort[]",
+      "description": "Processes raw port data into an array of UserPort objects. It iterates over the raw array (up to USER_PORTS_MAX), determines the port type (defaulting to 'float' if unrecognized), and applies truncation and implicit/default value logic if the port is an input.",
+      "params": {
+        "raw": "The raw array of port data",
+        "input": "A boolean indicating if the ports being processed are inputs (affects default/implicit handling)"
+      },
+      "returns": "an array of UserPort objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UserNodeFile.text",
+        "portSize"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

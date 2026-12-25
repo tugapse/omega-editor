@@ -7,7 +7,7 @@
       "name": "ELSEWHERE",
       "parent": "",
       "signature": "const ELSEWHERE = [ ... ].join(', ');",
-      "description": "A list of DOM selectors that indicate the current element is not the viewport or general editor area, thus shortcuts should be ignored.",
+      "description": "A comma-separated string containing CSS selectors for elements that should ignore global keyboard shortcuts, such as input fields or specific UI panels.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "EditorShortcutsService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class EditorShortcutsService { ... }",
-      "description": "Service that manages global keyboard shortcuts for editing actions when the focus is on the viewport or general editor areas, outside of specific panel contexts.",
+      "description": "Service that manages global keyboard shortcuts for editing operations when the focus is outside specific UI elements like the Scene Tree or panels. It attaches and detaches global keydown listeners.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,11 +35,11 @@
       "name": "EditorShortcutsService.start",
       "parent": "EditorShortcutsService",
       "signature": "start(): void",
-      "description": "Attaches the onKey handler to the global document element using the keydown event listener with the capture phase set to true, enabling global shortcut listening.",
+      "description": "Attaches the `onKey` handler to the global `document` event listener using the capturing phase (`true`) to ensure interception before other handlers.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Attaches a global 'keydown' event listener to the document.",
+      "side_effects": "attaches a global keydown event listener to the document",
       "calls": [],
       "docstring_drift": ""
     },
@@ -49,11 +49,11 @@
       "name": "EditorShortcutsService.stop",
       "parent": "EditorShortcutsService",
       "signature": "stop(): void",
-      "description": "Removes the onKey handler from the global document element, effectively disabling global keyboard shortcut listening.",
+      "description": "Removes the `onKey` handler from the global `document` event listener, disabling global shortcut listening.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Removes a global 'keydown' event listener from the document.",
+      "side_effects": "removes a global keydown event listener from the document",
       "calls": [],
       "docstring_drift": ""
     },
@@ -62,14 +62,14 @@
       "label": "Method",
       "name": "EditorShortcutsService.onKey",
       "parent": "EditorShortcutsService",
-      "signature": "private readonly onKey = (event: KeyboardEvent): void => { ... };",
-      "description": "Handles the global keydown event. It immediately returns if the event has been prevented, if the Alt key is pressed, or if the target does not satisfy the application conditions. If an action is found, it prevents the default and stops propagation, executing the action unless the event is a repeat.",
+      "signature": "private readonly onKey = (event: KeyboardEvent): void => { ... }",
+      "description": "Handles a global `keydown` event. It immediately returns if the event was prevented by default, if the Alt key is pressed, or if the event target does not satisfy the applicability checks. If applicable, it determines the action, prevents default/propagation, and executes the action if the event is not a repeat.",
       "params": {
-        "event": "The KeyboardEvent object triggered by the key press."
+        "event": "The KeyboardEvent object triggered by the keydown event"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Prevents default browser actions and stops event propagation when a shortcut is triggered.",
+      "side_effects": "prevents default and stops propagation of the event if an action is found",
       "calls": [
         "EditorShortcutsService.applies",
         "EditorShortcutsService.actionOf"
@@ -82,18 +82,20 @@
       "name": "EditorShortcutsService.applies",
       "parent": "EditorShortcutsService",
       "signature": "private applies(target: EventTarget | null): boolean { ... }",
-      "description": "Determines if the current keyboard event should trigger an editor shortcut based on several conditions. It checks if the central view is 'canvas', if the host is not playing, if the editor view mode is not 'game', if no 'editor-menu-stack' is present, if the terrain tool is inactive, and finally checks if the target element is within the defined ELSEWHERE selectors.",
+      "description": "Determines if a keyboard event should be processed by the service. It rejects the event if the central view is not 'canvas', if the host is playing, or if the editor view mode is 'game'. It also rejects the event if an element matching 'editor-menu-stack' is present, if the terrain tool has a value, or if the target is document.body and visible windows exist. Finally, it accepts the event only if the target is not within an element matching selectors in ELSEWHERE.",
       "params": {
-        "target": "The target element of the keyboard event."
+        "target": "The target element of the keyboard event"
       },
-      "returns": "true if the shortcut should apply, false otherwise.",
+      "returns": "boolean indicating whether the shortcut should be processed",
       "raises": [],
       "side_effects": "",
       "calls": [
         "EditorStateService.centralView",
-        "EditorHostService.host",
+        "EditorHostService.host.playing",
         "EditorService.viewMode",
-        "WindowService.count"
+        "document.querySelector",
+        "EditorService.terrainTool.value",
+        "WindowService.hasVisible"
       ],
       "docstring_drift": ""
     },
@@ -103,11 +105,11 @@
       "name": "EditorShortcutsService.actionOf",
       "parent": "EditorShortcutsService",
       "signature": "private actionOf(event: KeyboardEvent): (() => unknown) | null { ... }",
-      "description": "Calculates the corresponding action function based on the keyboard event key and modifiers. It checks for Ctrl/Meta combinations, handling specific keys like 'delete', 'f2', 'z', 'y', 'c', 'x', 'v', and 'd' to return the appropriate action or null if no shortcut is mapped.",
+      "description": "Maps a keyboard event to a corresponding action function. If no Ctrl/Meta keys are pressed, it checks for Shift key presence or lack of selected entities, mapping 'delete' and 'f2' to specific actions. If Ctrl/Meta keys are pressed, it checks for 'z' (Undo/Redo) or specific mapped keys ('y', 'c', 'x', 'v', 'd') to execute actions on selected or primary entities.",
       "params": {
-        "event": "The KeyboardEvent object."
+        "event": "The KeyboardEvent object"
       },
-      "returns": "A function that executes the action, or null if no action is mapped.",
+      "returns": "a function that executes the determined action, or null if no action is mapped",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -120,7 +122,8 @@
         "SceneTreeMenuService.copy",
         "SceneTreeMenuService.cut",
         "SceneTreeMenuService.paste",
-        "SceneTreeMenuService.duplicate"
+        "SceneTreeMenuService.duplicate",
+        "window.getSelection"
       ],
       "docstring_drift": ""
     }

@@ -1,51 +1,50 @@
 # EditorStateService (`src/editor/core/editor-state.service.ts`)
 
-This service manages the global state of the editor application, tracking the active project, selected assets, open files, and the current view mode.
+This service manages the entire global state of the editor application, tracking the active project, selected assets, open files, and the current view state within the editor interface.
 
 ## Look here to
-- How do I programmatically switch the central panel view to 'code' or 'prop'?
-- Where is the state updated when a relief recipe needs to be opened in the terrain inspector?
-- How can I update the list of files currently open in the workspace?
-- What controls the 'isDirty' status of the editor state?
-- How do I set the currently active project for the entire editor session?
+- How do I change the primary view shown in the central panel (e.g., from 'canvas' to 'code')?
+- Where do I update the list of files currently open in the workspace?
+- How is the selection of an asset managed when files are added or removed?
+- How can I signal that the editor state has unsaved changes?
+- How do I trigger the opening of a specific relief recipe in the terrain inspector?
+- How do I direct the UI to open the Prop Creator with a specific prop?
 
 ## Not here
-- The definition of an asset: found in [editor/assets/asset.interface.md](/editor/assets/asset.interface.md).
-- The definition of a project: found in [editor/core/project.interface.md](/editor/core/project.interface.md).
+- The definition of an asset structure: found in [editor/assets/asset.interface.md](/editor/assets/asset.interface.md).
+- The definition of a project structure: found in [editor/core/project.interface.md](/editor/core/project.interface.md).
 
 ## How it works
 ### Setting the Central View
 1. Call `setCentralView(view)` to update the `centralView` signal to one of 'canvas', 'assets', 'code', or 'prop'.
 
 ### Opening a Relief Recipe
-1. Call `openRelief(id, path)` which sets `requestedRelief` and forces `centralView` to 'canvas'.
+1. Call `openRelief(id, path)` which sets the `requestedRelief` signal to `{ id, path }`.
+2. This action simultaneously sets `centralView` to 'canvas'.
 
 ### Opening a Prop
-1. Call `openProp(id, path)` which sets `requestedProp` and forces `centralView` to 'prop'.
-
-### Opening a Script
-1. Call `openScript(scriptPath)` which sets `requestedScript` and forces `centralView` to 'code'.
+1. Call `openProp(id, path)` which sets the `requestedProp` signal to `{ id, path }`.
+2. This action simultaneously sets `centralView` to 'prop'.
 
 ### Managing Opened Files
-1. To replace all open files: Call `setOpenedFiles(files)` to overwrite the `openedFiles` signal.
-2. To add a file: Call `addOpenedFile(file)`, which only proceeds if `file.type` is not 'folder'.
-3. To remove a file: Call `removeOpenedFile(file)`, which updates the list and resets `selectedAsset` if the removed file was the active selection.
+1. To replace all open files, call `setOpenedFiles(files)` which overwrites the `openedFiles` signal.
+2. To add a single file, call `addOpenedFile(file)`, which appends the file to `openedFiles` unless the file type is 'folder'.
+3. To remove a file, call `removeOpenedFile(file)`, which filters the file out of `openedFiles`. If the removed file was the `selectedAsset`, the selection is updated to the first remaining opened file or null.
 
 ## Changing it
-### Changing the default view
-1. Modify the initial value passed to `centralView` signal in `EditorStateService`.
-2. Ensure any component relying on the default view is updated to reflect the change.
+### Changing the default view upon opening a relief recipe
+1. Modify `openRelief(id, path)` to change the hardcoded `this.centralView.set('canvas')` call to the desired view.
 
-### Implementing a new view type
-1. Update the `CentralView` type definition in `EditorStateService`.
-2. Update the logic in `setCentralView` to handle the new view type.
-3. Update all consuming components to handle the new view state.
+### Implementing a custom file addition logic
+1. Modify `addOpenedFile(file)` to change the condition `if (file.type === 'folder') return;` to allow folder addition or implement different logic.
+
+### Changing the initial state of the editor
+1. Modify the initial value of `centralView` in the class declaration from `'canvas'` to a different `CentralView` member.
 
 ## Contracts & pitfalls
-- `addOpenedFile` ignores any asset passed where `file.type` is 'folder'.
-- `removeOpenedFile` automatically updates `selectedAsset` to the first item in `openedFiles` if the removed item was selected.
-- The `requestedScript` is cleared implicitly by the consuming code when the script is opened, as per its description.
-- The `footerTab` starts as `null` and relies on external logic to set it.
+- `addOpenedFile` ignores any asset where `file.type` is 'folder'.
+- `removeOpenedFile` automatically updates `selectedAsset` if the removed file matches the current selection.
+- `openRelief` and `openProp` both force `centralView` to 'canvas' or 'prop' respectively, overriding any previous view setting.
 
 ## Configuration
 No configuration.

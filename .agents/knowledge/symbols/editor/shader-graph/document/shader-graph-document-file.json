@@ -1,0 +1,179 @@
+{
+  "source_path": "/editor/shader-graph/document/shader-graph-document-file.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#MAX_NUMBERS",
+      "label": "Constant",
+      "name": "MAX_NUMBERS",
+      "parent": "",
+      "signature": "const MAX_NUMBERS = GRADIENT_STRIDE * GRADIENT_MAX_STOPS;",
+      "description": "Calculates the maximum number of stops a value can hold, derived from gradient stride and maximum stops.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#FORMAT",
+      "label": "Constant",
+      "name": "FORMAT",
+      "parent": "",
+      "signature": "const FORMAT = AssetKinds.ofType('shadergraph').document!;",
+      "description": "Stores the specific document format identifier used for shadergraph documents.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetKinds.ofType"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#ShaderGraphDocumentFile",
+      "label": "Class",
+      "name": "ShaderGraphDocumentFile",
+      "parent": "",
+      "signature": "export class ShaderGraphDocumentFile {",
+      "description": "Handles the serialization and deserialization of .shadergraph documents, managing the conversion between the file format and the internal ShaderGraph model.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#ShaderGraphDocumentFile.write",
+      "label": "Method",
+      "name": "ShaderGraphDocumentFile.write",
+      "parent": "ShaderGraphDocumentFile",
+      "signature": "static write(graph: ShaderGraph): string",
+      "description": "Writes a given ShaderGraph object into its serialized string representation by delegating the operation to EditorDocuments.write.",
+      "params": {
+        "graph": "The ShaderGraph object to be serialized"
+      },
+      "returns": "the serialized string representation of the graph",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#ShaderGraphDocumentFile.read",
+      "label": "Method",
+      "name": "ShaderGraphDocumentFile.read",
+      "parent": "ShaderGraphDocumentFile",
+      "signature": "static read(text: string): ShaderGraph",
+      "description": "Reads a .shadergraph document from its text content by first using EditorDocuments.read to get raw data, and then converting that raw data into a ShaderGraph object via ShaderGraphDocumentFile.from.",
+      "params": {
+        "text": "The JSON text content of the shadergraph document"
+      },
+      "returns": "the resulting ShaderGraph object",
+      "raises": [
+        "DocumentError when it is not a shader graph this editor reads"
+      ],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read",
+        "ShaderGraphDocumentFile.from"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#ShaderGraphDocumentFile.from",
+      "label": "Method",
+      "name": "ShaderGraphDocumentFile.from",
+      "parent": "ShaderGraphDocumentFile",
+      "signature": "static from(raw: any): ShaderGraph",
+      "description": "Constructs a ShaderGraph object from raw parsed JSON data. It iterates over nodes, validates links against port definitions, and parses node groups. Links pointing to non-existent nodes or ports are dropped, and only the first group containing a specific node ID is kept.",
+      "params": {
+        "raw": "The raw parsed JSON object containing document data"
+      },
+      "returns": "the constructed ShaderGraph object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGraphDocumentFile.values",
+        "ShaderGraphDocumentFile.hasPort",
+        "ShaderGraphDocumentFile.groups"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#ShaderGraphDocumentFile.groups",
+      "label": "Method",
+      "name": "ShaderGraphDocumentFile.groups",
+      "parent": "ShaderGraphDocumentFile",
+      "signature": "private static groups(raw: unknown, byId: ReadonlyMap<string, GraphNode>): GraphGroup[]",
+      "description": "Parses node groups from raw document data. It iterates through groups, ensuring the group ID is unique, and filters nodes within the group to only include those that exist in the provided node map and have not already been grouped.",
+      "params": {
+        "raw": "The raw data containing potential groups",
+        "byId": "A map providing quick access to nodes by their ID"
+      },
+      "returns": "an array of GraphGroup objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cleanTitle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#ShaderGraphDocumentFile.hasPort",
+      "label": "Method",
+      "name": "ShaderGraphDocumentFile.hasPort",
+      "parent": "ShaderGraphDocumentFile",
+      "signature": "private static hasPort(node: GraphNode, side: 'inputs' | 'outputs', port: unknown): boolean",
+      "description": "Checks if a specific port ID exists on a given node. It queries the NodeRegistry using the node's type to retrieve the definition and checks if the specified port ID is present in the node's input or output definitions.",
+      "params": {
+        "node": "The GraphNode instance to check",
+        "side": "Indicates whether to check 'inputs' or 'outputs'",
+        "port": "The port ID string to verify"
+      },
+      "returns": "true if the port exists on the node definition, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NodeRegistry.get"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#ShaderGraphDocumentFile.values",
+      "label": "Method",
+      "name": "ShaderGraphDocumentFile.values",
+      "parent": "ShaderGraphDocumentFile",
+      "signature": "private static values(raw: unknown): Record<string, NodeValue>",
+      "description": "Parses raw data values into the NodeValue structure. It iterates over object entries, converting string values directly, or converting array values to number arrays if they contain only finite numbers and do not exceed the MAX_NUMBERS limit.",
+      "params": {
+        "raw": "The raw data object containing potential values"
+      },
+      "returns": "an object mapping keys to NodeValue structures",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/document/shader-graph-document-file.ts#ShaderGraphDocumentFile.compiledName",
+      "label": "Method",
+      "name": "ShaderGraphDocumentFile.compiledName",
+      "parent": "ShaderGraphDocumentFile",
+      "signature": "static compiledName(graphName: string): string",
+      "description": "Transforms a shadergraph file name into its corresponding compiled JSON file name by replacing the '.shadergraph' extension with '.shader.json'.",
+      "params": {
+        "graphName": "The original shadergraph file name"
+      },
+      "returns": "the name of the compiled JSON file",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

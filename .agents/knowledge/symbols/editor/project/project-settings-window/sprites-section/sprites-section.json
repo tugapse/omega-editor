@@ -1,0 +1,189 @@
+{
+  "source_path": "/editor/project/project-settings-window/sprites-section/sprites-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection",
+      "label": "Class",
+      "name": "ProjectSpritesSection",
+      "parent": "",
+      "signature": "export class ProjectSpritesSection {",
+      "description": "Component that manages settings related to sprites and sorting layers within a 2D project configuration window. It uses OnPush change detection and relies on ProjectSettingsService for state management.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.tr",
+      "label": "Property",
+      "name": "ProjectSpritesSection.tr",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the scoped translation function for the editor project settings window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.project",
+      "label": "Property",
+      "name": "ProjectSpritesSection.project",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected readonly project = inject(ProjectSettingsService);",
+      "description": "Injected instance of ProjectSettingsService used to access and modify project settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.defaultLayer",
+      "label": "Property",
+      "name": "ProjectSpritesSection.defaultLayer",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected readonly defaultLayer = SortingLayers.DEFAULT;",
+      "description": "Stores the default sorting layer constant provided by the omega-game-engine.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.setPixelsPerUnit",
+      "label": "Method",
+      "name": "ProjectSpritesSection.setPixelsPerUnit",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected setPixelsPerUnit(event: Event): void",
+      "description": "Reads the pixel per unit value from an input event target. If the parsed value is positive, it updates the project settings using ProjectSettingsService.change.",
+      "params": {
+        "event": "The DOM event triggered by the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the project state via ProjectSettingsService.change",
+      "calls": [
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.setPixelArt",
+      "label": "Method",
+      "name": "ProjectSpritesSection.setPixelArt",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected setPixelArt(event: Event): void",
+      "description": "Reads the checked state of a pixel art input event target and updates the project settings accordingly.",
+      "params": {
+        "event": "The DOM event triggered by the input change."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the project state via ProjectSettingsService.change",
+      "calls": [
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.layers",
+      "label": "Method",
+      "name": "ProjectSpritesSection.layers",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected layers(): string[]",
+      "description": "Retrieves the current list of sorting layers from the project settings.",
+      "params": {},
+      "returns": "an array of strings representing the current sorting layers",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.add",
+      "label": "Method",
+      "name": "ProjectSpritesSection.add",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected add(): void",
+      "description": "Adds a new sorting layer to the project. It first retrieves the current layers, then calls SortingLayerEdits.add with the translated label, and finally updates the project state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the project state via ProjectSettingsService.change",
+      "calls": [
+        "ProjectSettingsService.change",
+        "SortingLayerEdits.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.rename",
+      "label": "Method",
+      "name": "ProjectSpritesSection.rename",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected rename(from: string, event: Event): void",
+      "description": "Renames an existing sorting layer. It calls SortingLayerEdits.rename; if a new layer list is returned, it updates the project; otherwise, it reverts the input field value to the original name.",
+      "params": {
+        "from": "The original name of the sorting layer.",
+        "event": "The DOM event associated with the renaming input."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input element value if renaming fails",
+      "calls": [
+        "SortingLayerEdits.rename",
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.remove",
+      "label": "Method",
+      "name": "ProjectSpritesSection.remove",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected remove(name: string): void",
+      "description": "Removes a specified sorting layer from the project. It calls SortingLayerEdits.remove and updates the project settings with the resulting layer list.",
+      "params": {
+        "name": "The name of the sorting layer to remove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the project state via ProjectSettingsService.change",
+      "calls": [
+        "SortingLayerEdits.remove",
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/sprites-section/sprites-section.ts#ProjectSpritesSection.move",
+      "label": "Method",
+      "name": "ProjectSpritesSection.move",
+      "parent": "ProjectSpritesSection",
+      "signature": "protected move(name: string, by: -1 | 1): void",
+      "description": "Moves a specified sorting layer up or down. It calls SortingLayerEdits.move with the layer name and movement direction, then updates the project state.",
+      "params": {
+        "name": "The name of the sorting layer to move.",
+        "by": "The direction of movement (-1 for up, 1 for down)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the project state via ProjectSettingsService.change",
+      "calls": [
+        "SortingLayerEdits.move",
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

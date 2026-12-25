@@ -1,0 +1,81 @@
+{
+  "source_path": "/editor/shell/window-dock/window-dock.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/window-dock/window-dock.ts#WindowDock",
+      "label": "Class",
+      "name": "WindowDock",
+      "parent": "",
+      "signature": "export class WindowDock {",
+      "description": "Component that renders the minimized windows strip located under the workspace, allowing users to click to restore a window. It injects WindowService to access the current state of all windows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.windows$"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window-dock/window-dock.ts#WindowDock.tr",
+      "label": "Property",
+      "name": "WindowDock.tr",
+      "parent": "WindowDock",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string translation object for the window dock component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window-dock/window-dock.ts#WindowDock.windows",
+      "label": "Property",
+      "name": "WindowDock.windows",
+      "parent": "WindowDock",
+      "signature": "protected readonly windows = inject(WindowService);",
+      "description": "Provides access to the WindowService instance, which manages the state of all windows.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window-dock/window-dock.ts#WindowDock.open",
+      "label": "Property",
+      "name": "WindowDock.open",
+      "parent": "WindowDock",
+      "signature": "private readonly open = toSignal(this.windows.windows$, { requireSync: true });",
+      "description": "Creates a signal from the observable stream of all windows provided by WindowService, allowing synchronous access to the current window list.",
+      "params": {},
+      "returns": "the current list of windows",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowService.windows$"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/window-dock/window-dock.ts#WindowDock.minimized",
+      "label": "Property",
+      "name": "WindowDock.minimized",
+      "parent": "WindowDock",
+      "signature": "protected readonly minimized = computed(() => this.open().filter((w) => w.isMinimized));",
+      "description": "Computes and returns a signal containing only the windows from the current list that have the 'isMinimized' property set to true.",
+      "params": {},
+      "returns": "a filtered list of minimized windows",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "WindowDock.open"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/inspectors/entity-settings/light-fields.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/entity-settings/light-fields.ts#placed",
+      "label": "Function",
+      "name": "placed",
+      "parent": "",
+      "signature": "const placed = (target: SettingsTarget) => target instanceof EntityTarget && target.entity.constructor !== Light;",
+      "description": "Checks if the provided settings target belongs to an entity that is not a Light entity. It verifies that the target is an instance of EntityTarget and that the entity's constructor is not Light.",
+      "params": {
+        "target": "The settings target to evaluate"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/light-fields.ts#shadowed",
+      "label": "Function",
+      "name": "shadowed",
+      "parent": "",
+      "signature": "const shadowed = (light: SettingsTarget) => placed(light) && !!light.get('castShadows');",
+      "description": "Determines if a light entity is configured to cast shadows. It requires the target to first satisfy the 'placed' condition and then checks if the 'castShadows' property is explicitly true on the target.",
+      "params": {
+        "light": "The settings target representing the light entity"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "placed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/light-fields.ts#LIGHT_SECTIONS",
+      "label": "Constant",
+      "name": "LIGHT_SECTIONS",
+      "parent": "",
+      "signature": "export const LIGHT_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Holds an array of SettingSection objects that define the structured configuration fields available for a Light entity within the editor inspector. Each section groups related properties like color, range, and shadow settings.",
+      "params": {},
+      "returns": "readonly SettingSection[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

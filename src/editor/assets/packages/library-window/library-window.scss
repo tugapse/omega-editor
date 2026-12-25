@@ -1,0 +1,55 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 300px;
+  min-height: 0;
+  font-size: 12px;
+  color: var(--editor-panel-color);
+}
+
+.bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: var(--editor-panel-border);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 6px;
+    font: inherit;
+    color: var(--editor-panel-text-input-color, var(--editor-panel-color));
+    background: var(--editor-panel-text-input-background);
+    border: var(--editor-panel-text-input-border);
+  }
+
+  button {
+    cursor: pointer;
+    color: inherit;
+    background: none;
+    border: 0;
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 10px;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.empty {
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 28px 16px;
+  text-align: center;
+  line-height: 1.5;
+  opacity: 0.85;
+
+  i {
+    font-size: 30px;
+    opacity: 0.5;
+  }
+}

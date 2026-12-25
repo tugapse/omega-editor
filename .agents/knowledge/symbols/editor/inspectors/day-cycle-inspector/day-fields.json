@@ -1,0 +1,93 @@
+{
+  "source_path": "/editor/inspectors/day-cycle-inspector/day-fields.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-fields.ts#DaySection",
+      "label": "Interface",
+      "name": "DaySection",
+      "parent": "",
+      "signature": "export interface DaySection extends SettingSection { when?: (day: DayTarget) => boolean; }",
+      "description": "Represents a configurable section within the day cycle inspector UI. It extends SettingSection and optionally includes a 'when' predicate to control its visibility based on the current day state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-fields.ts#AIR",
+      "label": "Constant",
+      "name": "AIR",
+      "parent": "",
+      "signature": "const AIR = { modes: ['atmosphere'] }",
+      "description": "A constant object defining a preset mode configuration for toggles, specifically setting the 'atmosphere' mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-fields.ts#COLORS",
+      "label": "Constant",
+      "name": "COLORS",
+      "parent": "",
+      "signature": "const COLORS = { modes: ['colors'] }",
+      "description": "A constant object defining a preset mode configuration for toggles, specifically setting the 'colors' mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-fields.ts#NO_AIR",
+      "label": "Constant",
+      "name": "NO_AIR",
+      "parent": "",
+      "signature": "const NO_AIR = { modes: ['colors', 'picture'] }",
+      "description": "A constant object defining a preset mode configuration for toggles, combining 'colors' and 'picture' modes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-fields.ts#hour",
+      "label": "Function",
+      "name": "hour",
+      "parent": "",
+      "signature": "const hour = (name: string) => number(name, `hours.${name}`, 'h', 0, 24, 0.25);",
+      "description": "Generates a number field configuration for specific time points like sunrise, noon, or sunset. It constructs a number field using the provided name and maps it to the 'hours' configuration.",
+      "params": {
+        "name": "The name of the time point (e.g., 'sunrise')"
+      },
+      "returns": "A number field configuration object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "number"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/day-cycle-inspector/day-fields.ts#DAY_SECTIONS",
+      "label": "Constant",
+      "name": "DAY_SECTIONS",
+      "parent": "",
+      "signature": "export const DAY_SECTIONS: readonly DaySection[] = [...]",
+      "description": "An ordered, immutable array containing all the defined DaySection objects that structure the day cycle settings for the UI. The order dictates the presentation sequence to the user.",
+      "params": {},
+      "returns": "An array of DaySection objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

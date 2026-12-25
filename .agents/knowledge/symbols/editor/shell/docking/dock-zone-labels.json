@@ -1,0 +1,51 @@
+{
+  "source_path": "/editor/shell/docking/dock-zone-labels.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shell/docking/dock-zone-labels.ts#DOCK_ZONE_ICONS",
+      "label": "Constant",
+      "name": "DOCK_ZONE_ICONS",
+      "parent": "",
+      "signature": "export const DOCK_ZONE_ICONS: Record<DockZone, string> = { ... }",
+      "description": "Stores the SVG path strings corresponding to each defined DockZone. This map is used to visually represent the docking zones in the editor shell.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-zone-labels.ts#LABELS",
+      "label": "Constant",
+      "name": "LABELS",
+      "parent": "",
+      "signature": "const LABELS: Record<DockZone, () => string> = { ... }",
+      "description": "Maps each DockZone to a function that retrieves its localized display name. This ensures that the label shown in the UI can be translated based on the current locale.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/docking/dock-zone-labels.ts#dockMenu",
+      "label": "Function",
+      "name": "dockMenu",
+      "parent": "",
+      "signature": "export function dockMenu(dock: (zone: DockZone) => void): MenuNode[]",
+      "description": "Generates an array of MenuNode objects, one for every defined docking zone. Each node represents an option to dock a window into a specific zone, executing the provided dock callback upon selection.",
+      "params": {
+        "dock": "A callback function that accepts a DockZone and executes the docking action."
+      },
+      "returns": "An array of MenuNode objects representing the available docking options.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

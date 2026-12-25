@@ -1,0 +1,149 @@
+{
+  "source_path": "/editor/shader-graph/model/graph-groups.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/model/graph-groups.ts#GROUP_TITLE_MAX",
+      "label": "Constant",
+      "name": "GROUP_TITLE_MAX",
+      "parent": "",
+      "signature": "export const GROUP_TITLE_MAX = 80;",
+      "description": "Defines the maximum allowable length for a group title, which is used to truncate titles during cleaning.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-groups.ts#groupsWithout",
+      "label": "Function",
+      "name": "groupsWithout",
+      "parent": "",
+      "signature": "export function groupsWithout(groups: readonly GraphGroup[] | undefined, ids: ReadonlySet<string>): GraphGroup[]",
+      "description": "Filters a list of graph groups, removing any group that contains any of the specified node IDs. It also drops any resulting groups that end up with zero nodes.",
+      "params": {
+        "groups": "The array of graph groups, or undefined if none exist",
+        "ids": "A set of node IDs to check against"
+      },
+      "returns": "An array of GraphGroup objects that do not contain the specified IDs and are not empty",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-groups.ts#withGroups",
+      "label": "Function",
+      "name": "withGroups",
+      "parent": "",
+      "signature": "function withGroups(graph: ShaderGraph, groups: GraphGroup[]): ShaderGraph",
+      "description": "Constructs a new ShaderGraph object, replacing its existing groups with the provided array. If the provided array is empty, the 'groups' field is omitted from the resulting graph object.",
+      "params": {
+        "graph": "The original ShaderGraph object",
+        "groups": "The new array of GraphGroup objects"
+      },
+      "returns": "A new ShaderGraph object with updated or omitted groups",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-groups.ts#groupNodes",
+      "label": "Function",
+      "name": "groupNodes",
+      "parent": "",
+      "signature": "export function groupNodes(graph: ShaderGraph, ids: ReadonlySet<string>, title: string): { graph: ShaderGraph; id: string } | null",
+      "description": "Creates a new GraphGroup containing the specified nodes, simultaneously removing those nodes from any groups they previously belonged to. It returns null if none of the provided node IDs are found within the graph's nodes.",
+      "params": {
+        "graph": "The ShaderGraph instance to modify",
+        "ids": "A set of node IDs to be placed into the new group",
+        "title": "The title for the new group"
+      },
+      "returns": "An object containing the updated ShaderGraph and the new group's ID, or null if no nodes match the provided IDs",
+      "raises": [],
+      "side_effects": "Mutates the graph structure by adding a new group and updating existing groups",
+      "calls": [
+        "groupsWithout",
+        "freshId",
+        "withGroups",
+        "cleanTitle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-groups.ts#ungroup",
+      "label": "Function",
+      "name": "ungroup",
+      "parent": "",
+      "signature": "export function ungroup(graph: ShaderGraph, groupId: string): ShaderGraph",
+      "description": "Removes a specific GraphGroup from the ShaderGraph based on its ID. The nodes belonging to the removed group remain in their positions within the graph.",
+      "params": {
+        "graph": "The ShaderGraph instance",
+        "groupId": "The ID of the group to be removed"
+      },
+      "returns": "A new ShaderGraph object without the specified group",
+      "raises": [],
+      "side_effects": "Mutates the graph structure by removing a group",
+      "calls": [
+        "withGroups"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-groups.ts#renameGroup",
+      "label": "Function",
+      "name": "renameGroup",
+      "parent": "",
+      "signature": "export function renameGroup(graph: ShaderGraph, groupId: string, title: string): ShaderGraph",
+      "description": "Renames an existing GraphGroup within the ShaderGraph to a new title. It iterates over all groups, updating the title of the matching group after cleaning the new title.",
+      "params": {
+        "graph": "The ShaderGraph instance",
+        "groupId": "The ID of the group to be renamed",
+        "title": "The new title for the group"
+      },
+      "returns": "A new ShaderGraph object with the renamed group",
+      "raises": [],
+      "side_effects": "Mutates the graph structure by updating a group's title",
+      "calls": [
+        "withGroups",
+        "cleanTitle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-groups.ts#groupOf",
+      "label": "Function",
+      "name": "groupOf",
+      "parent": "",
+      "signature": "export function groupOf(graph: ShaderGraph, nodeId: string): GraphGroup | null",
+      "description": "Searches the graph's collection of groups to determine which group a specific node belongs to. It returns the matching GraphGroup object or null if the node is not found in any group.",
+      "params": {
+        "graph": "The ShaderGraph instance",
+        "nodeId": "The ID of the node to locate"
+      },
+      "returns": "The GraphGroup object containing the node, or null if the node is not grouped",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/model/graph-groups.ts#cleanTitle",
+      "label": "Function",
+      "name": "cleanTitle",
+      "parent": "",
+      "signature": "export function cleanTitle(title: string): string",
+      "description": "Standardizes and truncates a given title string. It replaces multiple whitespace characters with a single space, trims leading/trailing whitespace, and ensures the title does not exceed GROUP_TITLE_MAX characters.",
+      "params": {
+        "title": "The title string to be cleaned"
+      },
+      "returns": "The cleaned and truncated title string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -6,40 +6,38 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages global keyboard shortcut handling for editor actions, specifically when the focus is on the viewport or general editor areas. It listens for 'keydown' events on the global document, applying strict checks to ensure shortcuts only fire under specific conditions, such as when the central view is 'canvas' and no menus are open. It maps key combinations to actions like undo, redo, copy, and duplicate, relying on injected services for state and entity management."
+    "semantic_summary": "This service is responsible for managing and intercepting global keyboard shortcuts within the editor environment when the user focus is outside specific UI elements. It listens for 'keydown' events on the document, applying complex logic to determine if the event should trigger an action based on the current application state, view mode, and focused elements. It handles both non-modifier key bindings and Ctrl/Meta combinations for core editing functions like Undo, Redo, Copy, and Paste."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
       "target": "/editor/scene/tree/scene-tree-menu.service.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
       "target": "/editor/core/editor-host.service.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
       "target": "/editor/core/editor-state.service.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
       "target": "/editor/core/editor.service.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
       "target": "/editor/shell/shortcuts-window/window.service.json",
-      "relation": "depends_on"
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "KeyboardEvent"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

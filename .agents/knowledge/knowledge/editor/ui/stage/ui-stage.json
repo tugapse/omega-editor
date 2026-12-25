@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "UiStage",
+    "source_path": "/editor/ui/stage/ui-stage.ts",
+    "doc_path": "/editor/ui/stage/ui-stage.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary interactive surface for the UI stage, managing all user input such as selection, panning, zooming, and entity manipulation. It orchestrates pointer events (down, move, up) to initiate drag sessions or determine clicks, while also handling keyboard nudging for precise entity adjustments. It relies heavily on services for state management, entity interaction, and history tracking to provide a complete editing experience."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/ui/stage/ui-stage.ts",
+      "target": "/editor/scene/tree/scene-tree.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/ui/stage/ui-stage.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/ui/stage/ui-stage.ts",
+      "target": "/editor/ui/stage/ui-stage.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

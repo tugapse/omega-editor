@@ -1,0 +1,120 @@
+{
+  "source_path": "/editor/animation/animator-clip-list.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animation/animator-clip-list.ts#ClipFile",
+      "label": "Type",
+      "name": "ClipFile",
+      "parent": "",
+      "signature": "export interface ClipFile { uri: string; name: string; }",
+      "description": "Represents a clip file associated with an Animator, containing its unique URI and assigned name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/animator-clip-list.ts#AnimatorClipList",
+      "label": "Class",
+      "name": "AnimatorClipList",
+      "parent": "",
+      "signature": "export class AnimatorClipList {",
+      "description": "Utility class providing static methods for managing and querying animation clips associated with an Animator component on a SceneEntity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/animator-clip-list.ts#AnimatorClipList.isFile",
+      "label": "Method",
+      "name": "AnimatorClipList.isFile",
+      "parent": "AnimatorClipList",
+      "signature": "static isFile(uri: string): boolean",
+      "description": "Checks if a given URI points to a standalone clip file by determining if it does not contain the '#' character.",
+      "params": {
+        "uri": "The URI string to check"
+      },
+      "returns": "true if the URI is considered a standalone file, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/animator-clip-list.ts#AnimatorClipList.files",
+      "label": "Method",
+      "name": "AnimatorClipList.files",
+      "parent": "AnimatorClipList",
+      "signature": "static files(animator: Animator | null): ClipFile[]",
+      "description": "Retrieves all standalone clip files associated with a given Animator. It returns an empty array if the animator is null.",
+      "params": {
+        "animator": "The Animator component to query, or null"
+      },
+      "returns": "An array of ClipFile objects representing standalone clips, or an empty array if the animator is null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimatorClipList.isFile"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/animator-clip-list.ts#AnimatorClipList.ofModels",
+      "label": "Method",
+      "name": "AnimatorClipList.ofModels",
+      "parent": "AnimatorClipList",
+      "signature": "static ofModels(animator: Animator | null): AnimationClip[]",
+      "description": "Filters the Animator's internal clip list to return only those AnimationClip instances that have at least one channel defined.",
+      "params": {
+        "animator": "The Animator component to query, or null"
+      },
+      "returns": "An array of AnimationClip objects embedded within models, or an empty array if the animator is null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/animator-clip-list.ts#AnimatorClipList.add",
+      "label": "Method",
+      "name": "AnimatorClipList.add",
+      "parent": "AnimatorClipList",
+      "signature": "static add(animator: Animator, file: ClipFile): void",
+      "description": "Adds a new clip file to an Animator, provided its URI is not already present. It ensures the name is unique by consulting ClipNames.",
+      "params": {
+        "animator": "The Animator component to modify",
+        "file": "The ClipFile object to add"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates animator.clipUris and animator.clipNames by appending the new file's URI and unique name",
+      "calls": [
+        "ClipNames.unique"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/animator-clip-list.ts#AnimatorClipList.rootOf",
+      "label": "Method",
+      "name": "AnimatorClipList.rootOf",
+      "parent": "AnimatorClipList",
+      "signature": "static rootOf(entity: SceneEntity): SceneEntity | null",
+      "description": "Traverses up the entity hierarchy starting from the given entity to find the nearest ancestor that possesses an Animator component. It returns null if no such ancestor is found.",
+      "params": {
+        "entity": "The starting SceneEntity for the search"
+      },
+      "returns": "The nearest SceneEntity with an Animator, or null if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneEntity.getBehaviour"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

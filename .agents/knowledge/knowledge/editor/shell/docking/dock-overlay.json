@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "DockOverlay",
+    "source_path": "/editor/shell/docking/dock-overlay.ts",
+    "doc_path": "/editor/shell/docking/dock-overlay.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a visual overlay responsible for rendering docking guides and a preview box during a window drag operation within the editor workspace. It subscribes to the state provided by the injected DockDragService to display potential drop zones and the target preview area. Its primary role is presentation, using CSS and template logic to visually indicate where a window can be docked."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/docking/dock-overlay.ts",
+      "target": "/editor/shell/docking/dock-drag.service.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/docking/dock-overlay.ts",
+      "target": "/editor/shell/docking/dock-zone-labels.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
+  }
+}

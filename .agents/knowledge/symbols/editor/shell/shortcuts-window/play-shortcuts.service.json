@@ -1,0 +1,102 @@
+{
+  "source_path": "/editor/shell/shortcuts-window/play-shortcuts.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/shortcuts-window/play-shortcuts.service.ts#PlayShortcutsService",
+      "label": "Class",
+      "name": "PlayShortcutsService",
+      "parent": "",
+      "signature": "class PlayShortcutsService {",
+      "description": "Service that manages global keyboard shortcuts (Ctrl+P and Ctrl+O) for playing, pausing, and stopping the editor scene across the application. It attaches and detaches a global keydown listener to handle these specific shortcuts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches or removes a global 'keydown' event listener on the document object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/play-shortcuts.service.ts#PlayShortcutsService.start",
+      "label": "Method",
+      "name": "PlayShortcutsService.start",
+      "parent": "PlayShortcutsService",
+      "signature": "start(): void",
+      "description": "Attaches the internal 'onKey' listener to the global document object using the capturing phase, enabling the service to intercept keyboard events before other listeners.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Registers a global event listener on the document object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/play-shortcuts.service.ts#PlayShortcutsService.stop",
+      "label": "Method",
+      "name": "PlayShortcutsService.stop",
+      "parent": "PlayShortcutsService",
+      "signature": "stop(): void",
+      "description": "Removes the internal 'onKey' listener from the global document object, effectively disabling the shortcut monitoring functionality.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes a global event listener from the document object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/play-shortcuts.service.ts#PlayShortcutsService.onKey",
+      "label": "Method",
+      "name": "PlayShortcutsService.onKey",
+      "parent": "PlayShortcutsService",
+      "signature": "private readonly onKey = (event: KeyboardEvent): void => {",
+      "description": "Handles the global 'keydown' event. It returns immediately if the event was already prevented, if Ctrl/Meta keys are missing, or if Alt/Shift keys are pressed. If the key is 'p' or 'o' and the event target is within the editor context, it prevents and stops propagation, then calls 'playOrPause' for 'p' or requests scene stop for 'o' if the host is playing.",
+      "params": {
+        "event": "The keyboard event object"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Prevents and stops the propagation of the keydown event.",
+      "calls": [
+        "PlayShortcutsService.applies",
+        "PlayShortcutsService.playOrPause",
+        "EditorService.requestSceneStop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/play-shortcuts.service.ts#PlayShortcutsService.applies",
+      "label": "Method",
+      "name": "PlayShortcutsService.applies",
+      "parent": "PlayShortcutsService",
+      "signature": "private applies(target: EventTarget | null): boolean {",
+      "description": "Determines if the current event target is within the active editor context. It checks for the presence of the 'app-editor' element in the DOM, verifies that the central view state is 'canvas', and ensures the target is not inside an element with the role of 'dialog'.",
+      "params": {
+        "target": "The event target element"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "Reads the current state from EditorStateService.",
+      "calls": [
+        "EditorStateService.centralView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/shortcuts-window/play-shortcuts.service.ts#PlayShortcutsService.playOrPause",
+      "label": "Method",
+      "name": "PlayShortcutsService.playOrPause",
+      "parent": "PlayShortcutsService",
+      "signature": "private playOrPause(): void {",
+      "description": "Toggles the scene's playback state. It retrieves the scene object and checks the host's playing and paused status. If the host is playing and not paused, it requests a scene pause; otherwise, it requests a scene play.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorService.requestScenePause",
+        "EditorService.requestScenePlay"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -2,19 +2,33 @@
   "source_path": "/app/components/home/template-picker.ts",
   "symbols": [
     {
-      "id": "/app/components/home/template-picker.ts#TemplatePicker",
-      "label": "Class",
-      "name": "TemplatePicker",
+      "id": "/app/components/home/template-picker.ts#tr",
+      "label": "Variable",
+      "name": "tr",
       "parent": "",
-      "signature": "export class TemplatePicker {",
-      "description": "Component that renders a collection of project templates, organizing them into groups of starting points and examples. It emits events when a template is selected or confirmed.",
+      "signature": "const tr = scoped('app.home.template_picker');",
+      "description": "A localized translation function scoped to 'app.home.template_picker', used to retrieve localized strings for titles and hints.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "TemplateGroups.of"
+        "scoped"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/template-picker.ts#TemplatePicker",
+      "label": "Class",
+      "name": "TemplatePicker",
+      "parent": "",
+      "signature": "export class TemplatePicker { ... }",
+      "description": "Component that renders a collection of project templates, grouping them into starting points and examples, and handles user selection via clicks or double-clicks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -23,7 +37,7 @@
       "name": "TemplatePicker.tr",
       "parent": "TemplatePicker",
       "signature": "protected readonly tr = tr;",
-      "description": "Holds the localized string translation function imported from the i18n module, used to display category titles.",
+      "description": "A reference to the localized translation function used within the component to display localized text.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -37,9 +51,9 @@
       "name": "TemplatePicker.templates",
       "parent": "TemplatePicker",
       "signature": "readonly templates = input.required<readonly ProjectTemplate[]>();",
-      "description": "Receives the array of project templates that the component should display. This input is required.",
+      "description": "Input property that receives an array of ProjectTemplate objects, which are the templates available for the project to start from.",
       "params": {
-        "templates": "The array of ProjectTemplate objects to render"
+        "templates": "The array of ProjectTemplate objects."
       },
       "returns": "",
       "raises": [],
@@ -53,9 +67,9 @@
       "name": "TemplatePicker.selected",
       "parent": "TemplatePicker",
       "signature": "readonly selected = input<string | null>(null);",
-      "description": "Provides the ID of the template that is currently highlighted within the component.",
+      "description": "Input property that provides the ID of the template currently highlighted or selected.",
       "params": {
-        "selected": "The ID of the highlighted template, or null"
+        "null": "The default value for the selected template ID."
       },
       "returns": "",
       "raises": [],
@@ -69,9 +83,9 @@
       "name": "TemplatePicker.picked",
       "parent": "TemplatePicker",
       "signature": "readonly picked = output<string>();",
-      "description": "Emits the ID of a template when it is clicked once.",
+      "description": "Output event that emits the ID of a template when it is selected via a single click.",
       "params": {},
-      "returns": "",
+      "returns": "the template ID (string)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -83,9 +97,9 @@
       "name": "TemplatePicker.confirmed",
       "parent": "TemplatePicker",
       "signature": "readonly confirmed = output<string>();",
-      "description": "Emits the ID of a template when it is double-clicked.",
+      "description": "Output event that emits the ID of a template when it is selected via a double click.",
       "params": {},
-      "returns": "",
+      "returns": "the template ID (string)",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -97,9 +111,9 @@
       "name": "TemplatePicker.groups",
       "parent": "TemplatePicker",
       "signature": "protected readonly groups = computed(() => TemplateGroups.of(this.templates()));",
-      "description": "Computes the grouped structure of the templates by calling TemplateGroups.of with the component's templates input.",
+      "description": "Computes the structure of template groups by calling TemplateGroups.of() with the component's input templates. This structure is used for rendering.",
       "params": {},
-      "returns": "",
+      "returns": "the computed structure of template groups",
       "raises": [],
       "side_effects": "",
       "calls": [

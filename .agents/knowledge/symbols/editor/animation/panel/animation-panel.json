@@ -1,0 +1,142 @@
+{
+  "source_path": "/editor/animation/panel/animation-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/panel/animation-panel.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.animation.panel.animation_panel');",
+      "description": "A localized string translator instance used to fetch UI text specific to the animation panel context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-panel.ts#AnimationPanel",
+      "label": "Class",
+      "name": "AnimationPanel",
+      "parent": "",
+      "signature": "export class AnimationPanel implements OnInit, OnDestroy {",
+      "description": "Component that renders the Animation tab panel, providing the UI for making and editing clips for a selected entity, and handles keyboard shortcuts for animation control.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-panel.ts#AnimationPanel.tr",
+      "label": "Property",
+      "name": "tr",
+      "parent": "AnimationPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string translator instance for this component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-panel.ts#AnimationPanel.session",
+      "label": "Property",
+      "name": "session",
+      "parent": "AnimationPanel",
+      "signature": "protected readonly session = inject(AnimationSession);",
+      "description": "Injected instance of AnimationSession, which manages the state and lifecycle of the animation session.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-panel.ts#AnimationPanel.ngOnInit",
+      "label": "Method",
+      "name": "AnimationPanel.ngOnInit",
+      "parent": "AnimationPanel",
+      "signature": "ngOnInit(): void {",
+      "description": "Initializes the component by activating the animation session, beginning state tracking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "activates the animation session via this.session.activate()",
+      "calls": [
+        "AnimationSession.activate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-panel.ts#AnimationPanel.ngOnDestroy",
+      "label": "Method",
+      "name": "AnimationPanel.ngOnDestroy",
+      "parent": "AnimationPanel",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Cleans up the component by deactivating the animation session when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "deactivates the animation session via this.session.deactivate()",
+      "calls": [
+        "AnimationSession.deactivate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-panel.ts#AnimationPanel.onKey",
+      "label": "Method",
+      "name": "AnimationPanel.onKey",
+      "parent": "AnimationPanel",
+      "signature": "protected onKey(event: KeyboardEvent): void {",
+      "description": "Handles keyboard events captured by the host binding. It checks if the event originates from an input/select element or if modifier keys are held, and if an animation clip is active. If valid, it determines the action and executes it, preventing default browser behavior.",
+      "params": {
+        "event": "The keyboard event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "prevents default and stops propagation of the keyboard event",
+      "calls": [
+        "AnimationPanel.actionOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-panel.ts#AnimationPanel.actionOf",
+      "label": "Method",
+      "name": "AnimationPanel.actionOf",
+      "parent": "AnimationPanel",
+      "signature": "private actionOf(event: KeyboardEvent): (() => void) | null {",
+      "description": "Determines the executable action based on the keyboard event. It first checks for Ctrl/Meta combinations to map to standard editor actions (undo, redo, copy, paste). If no modifiers are present, it calculates the frame duration and uses a switch statement to map specific keys (like space, arrow keys) to session control methods.",
+      "params": {
+        "event": "The keyboard event object"
+      },
+      "returns": "A function that executes the determined action, or null if no action is mapped",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AnimationSession.undo",
+        "AnimationSession.redo",
+        "AnimationSession.copy",
+        "AnimationSession.paste",
+        "AnimationSession.togglePlay",
+        "AnimationSession.addKeys",
+        "AnimationSession.removeSelected",
+        "AnimationSession.seek",
+        "AnimationSession.seekKey",
+        "AnimationSession.time"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

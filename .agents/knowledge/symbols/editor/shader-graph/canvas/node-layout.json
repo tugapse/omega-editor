@@ -1,0 +1,304 @@
+{
+  "source_path": "/editor/shader-graph/canvas/node-layout.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#NODE_WIDTH",
+      "label": "Constant",
+      "name": "NODE_WIDTH",
+      "parent": "",
+      "signature": "export const NODE_WIDTH = 190;",
+      "description": "Defines the fixed width of a node in canvas units.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#HEADER_HEIGHT",
+      "label": "Constant",
+      "name": "HEADER_HEIGHT",
+      "parent": "",
+      "signature": "export const HEADER_HEIGHT = 30;",
+      "description": "Defines the fixed height of a node's header section.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#ROW_HEIGHT",
+      "label": "Constant",
+      "name": "ROW_HEIGHT",
+      "parent": "",
+      "signature": "export const ROW_HEIGHT = 22;",
+      "description": "Defines the fixed height allocated for a single input or output row within a node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#NODE_PADDING",
+      "label": "Constant",
+      "name": "NODE_PADDING",
+      "parent": "",
+      "signature": "export const NODE_PADDING = 8;",
+      "description": "Defines the padding applied around a node's content area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#PREVIEW_SIZE",
+      "label": "Constant",
+      "name": "PREVIEW_SIZE",
+      "parent": "",
+      "signature": "export const PREVIEW_SIZE = 150;",
+      "description": "Defines the fixed size component used for preview nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#visibleInputs",
+      "label": "Function",
+      "name": "visibleInputs",
+      "parent": "",
+      "signature": "export function visibleInputs(node: GraphNode, def: NodeDef): readonly PortDef[]",
+      "description": "Filters a node's inputs to return only those that are visible based on the node's current operational mode. It checks if the node's mode setting matches the port's allowed modes.",
+      "params": {
+        "node": "The node instance",
+        "def": "The node definition"
+      },
+      "returns": "a tuple of PortDef objects representing visible inputs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "settingOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#nodeHeight",
+      "label": "Function",
+      "name": "nodeHeight",
+      "parent": "",
+      "signature": "export function nodeHeight(node: GraphNode): number",
+      "description": "Calculates the total required height for a given node. It determines the necessary number of rows based on the maximum count of visible inputs or outputs, and adds padding and picture size if the node is a preview node and not collapsed.",
+      "params": {
+        "node": "The node instance"
+      },
+      "returns": "the calculated height of the node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NodeRegistry.forNode",
+        "visibleInputs",
+        "isPreviewNode",
+        "previewCollapsed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#portPosition",
+      "label": "Function",
+      "name": "portPosition",
+      "parent": "",
+      "signature": "export function portPosition(graph: ShaderGraph, ref: PortRef, side: 'in' | 'out'): { x: number; y: number } | null",
+      "description": "Determines the precise canvas coordinates ({x, y}) for a specific node port. It first locates the node, retrieves its definition, filters the relevant ports (inputs or outputs), finds the port's index within that list, and calculates the position based on the node's coordinates and the port's index.",
+      "params": {
+        "graph": "The ShaderGraph instance containing all nodes",
+        "ref": "The PortRef identifying the target port",
+        "side": "The side of the port ('in' or 'out')"
+      },
+      "returns": "the calculated position object {x, y}, or null if the node or definition cannot be found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "NodeRegistry.forNode",
+        "visibleInputs"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#linkPath",
+      "label": "Function",
+      "name": "linkPath",
+      "parent": "",
+      "signature": "export function linkPath(a: { x: number; y: number }, b: { x: number; y: number }): string",
+      "description": "Generates the SVG path string required to draw a connection between two points, 'a' (start) and 'b' (end). It calculates a bend factor based on the distance between the points and uses a cubic Bezier curve command (C) to define the path.",
+      "params": {
+        "a": "The starting coordinate point",
+        "b": "The ending coordinate point"
+      },
+      "returns": "the SVG path string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#graphBounds",
+      "label": "Function",
+      "name": "graphBounds",
+      "parent": "",
+      "signature": "export function graphBounds(graph: ShaderGraph): { x: number; y: number; width: number; height: number } | null",
+      "description": "Calculates the overall bounding box that encompasses all nodes within a given ShaderGraph. It iterates over all nodes, collects their minimum and maximum X and Y coordinates derived from their positions and calculated heights, and returns the resulting bounding box.",
+      "params": {
+        "graph": "The ShaderGraph instance"
+      },
+      "returns": "the bounding box object {x, y, width, height}, or null if the graph contains no nodes",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "nodeHeight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#Box",
+      "label": "Type",
+      "name": "Box",
+      "parent": "",
+      "signature": "export interface Box { x: number; y: number; width: number; height: number; }",
+      "description": "Represents a rectangular bounding box in canvas coordinates, defined by its top-left corner (x, y) and its dimensions (width, height).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#GROUP_PADDING",
+      "label": "Constant",
+      "name": "GROUP_PADDING",
+      "parent": "",
+      "signature": "export const GROUP_PADDING = 16;",
+      "description": "Defines the padding applied around a GraphGroup's bounding box.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#GROUP_HEADER",
+      "label": "Constant",
+      "name": "GROUP_HEADER",
+      "parent": "",
+      "signature": "export const GROUP_HEADER = 28;",
+      "description": "Defines the height reserved for the title bar of a GraphGroup.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#nodeBox",
+      "label": "Function",
+      "name": "nodeBox",
+      "parent": "",
+      "signature": "export function nodeBox(node: GraphNode): Box",
+      "description": "Generates the bounding box (Box) for a specific node. It uses the node's defined position and its calculated height.",
+      "params": {
+        "node": "The node instance"
+      },
+      "returns": "the Box object representing the node's bounds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "nodeHeight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#groupBox",
+      "label": "Function",
+      "name": "groupBox",
+      "parent": "",
+      "signature": "export function groupBox(graph: ShaderGraph, group: GraphGroup): Box | null",
+      "description": "Calculates the bounding box for a GraphGroup, encompassing all nodes belonging to it. It finds the minimum and maximum coordinates of the group's constituent nodes, adjusting the result by GROUP_PADDING and GROUP_HEADER.",
+      "params": {
+        "graph": "The ShaderGraph instance",
+        "group": "The GraphGroup instance"
+      },
+      "returns": "the bounding box object Box, or null if no nodes in the graph belong to the group",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "nodeBox"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#boxBetween",
+      "label": "Function",
+      "name": "boxBetween",
+      "parent": "",
+      "signature": "export function boxBetween(a: { x: number; y: number }, b: { x: number; y: number }): Box",
+      "description": "Creates a bounding box (Box) that spans between two given coordinate points, 'a' and 'b'. The resulting box uses the minimum of the coordinates for its top-left corner and the absolute difference for its width and height.",
+      "params": {
+        "a": "The first coordinate point",
+        "b": "The second coordinate point"
+      },
+      "returns": "the Box object representing the area between the two points",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#boxesTouch",
+      "label": "Function",
+      "name": "boxesTouch",
+      "parent": "",
+      "signature": "export function boxesTouch(a: Box, b: Box): boolean",
+      "description": "Determines if two bounding boxes, 'a' and 'b', overlap. It uses inclusive boundary checks to check for overlap on both the X and Y axes.",
+      "params": {
+        "a": "The first Box",
+        "b": "The second Box"
+      },
+      "returns": "true if the boxes overlap, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#nodesIn",
+      "label": "Function",
+      "name": "nodesIn",
+      "parent": "",
+      "signature": "export function nodesIn(graph: ShaderGraph, box: Box): string[]",
+      "description": "Retrieves an array of IDs for all nodes within a graph whose bounding box overlaps with the provided Box. It filters the graph's nodes by checking for overlap using boxesTouch.",
+      "params": {
+        "graph": "The ShaderGraph instance",
+        "box": "The Box to check against"
+      },
+      "returns": "an array of node IDs (strings) that fall within the box",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "boxesTouch",
+        "nodeBox"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

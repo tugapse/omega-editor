@@ -1,0 +1,121 @@
+{
+  "source_path": "/editor/animation/pose/pose-skeleton.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/pose/pose-skeleton.ts#PoseSkeleton",
+      "label": "Class",
+      "name": "PoseSkeleton",
+      "parent": "",
+      "signature": "export class PoseSkeleton {",
+      "description": "Manages the hierarchy of bones associated with skinned meshes under a root SceneEntity. It determines the structural parent for each bone and calculates the bind pose matrices based on associated skinned mesh data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-skeleton.ts#PoseSkeleton.constructor",
+      "label": "Constructor",
+      "name": "PoseSkeleton",
+      "parent": "PoseSkeleton",
+      "signature": "private constructor(readonly root: SceneEntity, bones: ReadonlySet<SceneEntity>, private readonly skins: readonly SkinnedMeshRendererBehaviour[])",
+      "description": "Constructs a PoseSkeleton instance using a root entity, a set of relevant bones, and associated skins. It filters the bones based on the provided set and then iterates over them to build the internal parent mapping.",
+      "params": {
+        "root": "The root SceneEntity from which the skeleton is derived",
+        "bones": "A set of SceneEntity objects that constitute the bones of the skeleton",
+        "skins": "An array of SkinnedMeshRendererBehaviour instances associated with the skeleton"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-skeleton.ts#PoseSkeleton.of",
+      "label": "Method",
+      "name": "PoseSkeleton.of",
+      "parent": "PoseSkeleton",
+      "signature": "static of(root: SceneEntity): PoseSkeleton | null",
+      "description": "Instantiates a PoseSkeleton from a root SceneEntity. It gathers all associated skins, collects all bone IDs from these skins, filters all entities under the root to find matching bones, and returns a new PoseSkeleton if bones are found.",
+      "params": {
+        "root": "The root SceneEntity to build the skeleton from"
+      },
+      "returns": "A PoseSkeleton instance, or null if no bones are found under the root",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PoseSkeleton.under"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-skeleton.ts#PoseSkeleton.has",
+      "label": "Method",
+      "name": "PoseSkeleton.has",
+      "parent": "PoseSkeleton",
+      "signature": "has(entity: SceneEntity | null | undefined): boolean",
+      "description": "Checks if a given entity is recognized as part of the skeleton structure managed by this instance by checking the internal parents map.",
+      "params": {
+        "entity": "The SceneEntity to check"
+      },
+      "returns": "True if the entity is in the skeleton, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-skeleton.ts#PoseSkeleton.parentOf",
+      "label": "Method",
+      "name": "PoseSkeleton.parentOf",
+      "parent": "PoseSkeleton",
+      "signature": "parentOf(bone: SceneEntity): SceneEntity | null",
+      "description": "Returns the direct structural parent of a specified bone within the skeleton hierarchy. Returns null if the bone has no structural parent.",
+      "params": {
+        "bone": "The bone entity whose parent is being queried"
+      },
+      "returns": "The SceneEntity that is the parent of the bone, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-skeleton.ts#PoseSkeleton.bindPose",
+      "label": "Method",
+      "name": "PoseSkeleton.bindPose",
+      "parent": "PoseSkeleton",
+      "signature": "bindPose(): Map<SceneEntity, mat4>",
+      "description": "Calculates the bind pose matrix for all bones managed by the skeleton. It iterates through all associated skins, calculates the bind matrix by inverting the inverse binds, and combines it with the parent's model matrix.",
+      "params": {},
+      "returns": "A Map where keys are bones and values are their calculated pose matrices",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "mat4.invert",
+        "mat4.create",
+        "mat4.multiply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/pose/pose-skeleton.ts#PoseSkeleton.under",
+      "label": "Method",
+      "name": "PoseSkeleton.under",
+      "parent": "PoseSkeleton",
+      "signature": "private static under(root: SceneEntity): SceneEntity[]",
+      "description": "Recursively traverses the entity hierarchy starting from the root entity to collect all descendant SceneEntity objects. It includes the root itself in the returned array.",
+      "params": {
+        "root": "The starting SceneEntity for the traversal"
+      },
+      "returns": "An array of all SceneEntity objects under the root, including the root",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

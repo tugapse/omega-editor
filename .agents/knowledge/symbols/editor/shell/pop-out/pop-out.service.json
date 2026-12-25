@@ -1,0 +1,191 @@
+{
+  "source_path": "/editor/shell/pop-out/pop-out.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#PopOut",
+      "label": "Interface",
+      "name": "PopOut",
+      "parent": "",
+      "signature": "interface PopOut { page: Window; from: WindowPlace | undefined; stop(): void; }",
+      "description": "Represents a window of the editor displayed in its own browser window. It holds the window's page object, its original placement, and a method to clean up its resources.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#tr",
+      "label": "Constant",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.window');",
+      "description": "A localized function used to retrieve translated strings for the 'editor.window' scope.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#DEFAULT_SIZE",
+      "label": "Constant",
+      "name": "DEFAULT_SIZE",
+      "parent": "",
+      "signature": "const DEFAULT_SIZE = { width: 900, height: 640 };",
+      "description": "Defines the default width and height used when opening a new pop-out window if specific bounds are not available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#PopOutService",
+      "label": "Class",
+      "name": "PopOutService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class PopOutService {",
+      "description": "Manages the lifecycle of editor windows displayed in separate browser windows (pop-outs). It handles opening, attaching content, and cleaning up these external windows while maintaining connection to the main editor state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to window state changes and listens for 'pagehide' events on the window object.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#any",
+      "label": "Property",
+      "name": "any",
+      "parent": "PopOutService",
+      "signature": "get any(): boolean {",
+      "description": "Checks if there are any active pop-out windows currently being tracked by the service.",
+      "params": {},
+      "returns": "true if there are active pop-outs, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#open",
+      "label": "Method",
+      "name": "PopOutService.open",
+      "parent": "PopOutService",
+      "signature": "async open(id: string): Promise<void>",
+      "description": "Initiates the process of opening a specific editor window in its own browser window. It first checks if the window is already tracked; if not, it determines the size, opens the browser window, and then attaches the necessary content.",
+      "params": {
+        "id": "The ID of the window to open as a pop-out"
+      },
+      "returns": "A Promise that resolves when the pop-out window is successfully opened and attached",
+      "raises": [],
+      "side_effects": "Calls BrowserWindow.open() to create an external window; updates the window's place in the editor to 'popout'.",
+      "calls": [
+        "BrowserWindow.open",
+        "PopOutService.attach",
+        "WindowService.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#maximize",
+      "label": "Method",
+      "name": "PopOutService.maximize",
+      "parent": "PopOutService",
+      "signature": "private maximize(id: string): void",
+      "description": "Transforms a pop-out window into a maximized view within the main editor context. It opens the existing pop-out page in a maximized browser window, removes the pop-out tracking, and re-attaches the content.",
+      "params": {
+        "id": "The ID of the window to maximize"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls BrowserWindow.openMaximized() to change the window state; updates the window's place in the editor.",
+      "calls": [
+        "BrowserWindow.openMaximized",
+        "PopOutService.attach"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#attach",
+      "label": "Method",
+      "name": "PopOutService.attach",
+      "parent": "PopOutService",
+      "signature": "private attach(win: WindowConfig, { page, bare }: OpenedWindow, from: WindowPlace | undefined): void",
+      "description": "Connects the editor's content to a newly opened browser window. It sets up the necessary DOM structure inside the pop-out page, renders the editor content, initializes necessary services like StyleMirror and EventRelay, and sets up event listeners for cleanup.",
+      "params": {
+        "win": "The configuration object for the window",
+        "page": "The Window object representing the pop-out page",
+        "bare": "A boolean indicating if the window should be bare (without standard buttons)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the DOM of the pop-out page; creates and starts StyleMirror, EventRelay, and SharedFocus; sets up a pagehide listener.",
+      "calls": [
+        "PopOutService.fill",
+        "WindowContents.show",
+        "BareWindow",
+        "StyleMirror",
+        "EventRelay.start",
+        "SharedFocus.with"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#fill",
+      "label": "Method",
+      "name": "PopOutService.fill",
+      "parent": "PopOutService",
+      "signature": "private fill(page: Window, title: string): { frame: HTMLElement; place: HTMLElement }",
+      "description": "Modifies the pop-out page's document to establish the necessary DOM structure for content rendering. It sets the document title and appends a main container ('frame') and a content area ('place') to the body.",
+      "params": {
+        "page": "The Window object of the pop-out",
+        "title": "The title of the window"
+      },
+      "returns": "An object containing the created 'frame' and 'place' HTMLElement elements",
+      "raises": [],
+      "side_effects": "Modifies the DOM of the provided page's document.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#bringBack",
+      "label": "Method",
+      "name": "PopOutService.bringBack",
+      "parent": "PopOutService",
+      "signature": "private bringBack(id: string): void",
+      "description": "Handles the transition of a window's content back into the main editor document when the pop-out page hides. It retrieves the content element, adopts it into the main document, cleans up the pop-out state, and updates the window's placement.",
+      "params": {
+        "id": "The ID of the window to bring back"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the main document by adopting a node; removes the entry from popOuts; closes the pop-out window.",
+      "calls": [
+        "WindowContents.element",
+        "WindowService.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/pop-out/pop-out.service.ts#dispose",
+      "label": "Method",
+      "name": "PopOutService.dispose",
+      "parent": "PopOutService",
+      "signature": "private dispose(id: string): void",
+      "description": "Cleans up all resources associated with a specific pop-out window. It removes the entry from tracking, stops all associated listeners and services, and closes the corresponding browser window.",
+      "params": {
+        "id": "The ID of the pop-out to dispose"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Closes the browser window; tears down listeners and services associated with the pop-out.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

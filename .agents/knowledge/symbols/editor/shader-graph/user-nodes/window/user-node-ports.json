@@ -1,0 +1,297 @@
+{
+  "source_path": "/editor/shader-graph/user-nodes/window/user-node-ports.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts",
+      "label": "Class",
+      "name": "UserNodePorts",
+      "parent": "",
+      "signature": "export class UserNodePorts {",
+      "description": "Component that manages the collection of inputs and outputs (ports) associated with a user node within the shader graph editor. It handles state changes and presentation logic for these ports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.tr",
+      "label": "Property",
+      "name": "UserNodePorts.tr",
+      "parent": "UserNodePorts",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the internationalization translation function imported from '../../shader-graph.i18n'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.ports",
+      "label": "Property",
+      "name": "UserNodePorts.ports",
+      "parent": "UserNodePorts",
+      "signature": "readonly ports = input.required<readonly UserPort[]>();",
+      "description": "The required input containing the current array of UserPort objects for the node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.inputs",
+      "label": "Property",
+      "name": "UserNodePorts.inputs",
+      "parent": "UserNodePorts",
+      "signature": "readonly inputs = input(false);",
+      "description": "A boolean input indicating whether the node is configured to display inputs (as opposed to outputs).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.changed",
+      "label": "Property",
+      "name": "UserNodePorts.changed",
+      "parent": "UserNodePorts",
+      "signature": "readonly changed = output<UserPort[]>();",
+      "description": "An output event that emits the updated array of UserPort objects whenever a state change occurs.",
+      "params": {},
+      "returns": "the updated array of UserPort[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.implicits",
+      "label": "Property",
+      "name": "UserNodePorts.implicits",
+      "parent": "UserNodePorts",
+      "signature": "protected readonly implicits = Object.keys(IMPLICIT_INPUTS) as UserImplicit[];",
+      "description": "A read-only array containing all possible implicit input types derived from the global IMPLICIT_INPUTS map.",
+      "params": {},
+      "returns": "UserImplicit[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.max",
+      "label": "Property",
+      "name": "UserNodePorts.max",
+      "parent": "UserNodePorts",
+      "signature": "protected readonly max = USER_PORTS_MAX;",
+      "description": "A constant representing the maximum allowed number of ports for a user node, sourced from USER_PORTS_MAX.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.types",
+      "label": "Method",
+      "name": "UserNodePorts.types",
+      "parent": "UserNodePorts",
+      "signature": "protected types(): readonly UserPortType[]",
+      "description": "Determines and returns the array of available port types. It returns ['float', 'vec2', 'vec3', 'vec4', 'texture'] if the node is configured for inputs, otherwise it returns ['float', 'vec2', 'vec3', 'vec4'].",
+      "params": {},
+      "returns": "readonly UserPortType[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.numbers",
+      "label": "Method",
+      "name": "UserNodePorts.numbers",
+      "parent": "UserNodePorts",
+      "signature": "protected numbers(port: UserPort): number[]",
+      "description": "Calculates the array of default numerical values for a given port. It iterates up to the size determined by the port's type using portSize and defaults to 0 if the port's default array is missing a value.",
+      "params": {
+        "port": "The UserPort object for which to calculate default numbers"
+      },
+      "returns": "number[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "portSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.add",
+      "label": "Method",
+      "name": "UserNodePorts.add",
+      "parent": "UserNodePorts",
+      "signature": "protected add(): void",
+      "description": "Creates and adds a new port to the node. It first checks existing port IDs to ensure the generated ID (prefixed with 'in' or 'out') is unique. A new port is created, defaulting to 'float' type, and the changed event emits the updated port array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting a new port array via changed",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.remove",
+      "label": "Method",
+      "name": "UserNodePorts.remove",
+      "parent": "UserNodePorts",
+      "signature": "protected remove(index: number): void",
+      "description": "Removes a port from the node at the specified index. It filters the current ports array to exclude the port at the given index and emits the resulting array via the changed output.",
+      "params": {
+        "index": "The zero-based index of the port to delete"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting a new port array via changed",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.move",
+      "label": "Method",
+      "name": "UserNodePorts.move",
+      "parent": "UserNodePorts",
+      "signature": "protected move(index: number, by: number): void",
+      "description": "Shifts a port within the list by swapping it with another port at a target index. If the target index is out of bounds, the method returns early. The modified array is then emitted via the changed output.",
+      "params": {
+        "index": "The index of the port to move",
+        "by": "The offset to move the port by"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting a new port array via changed",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.setText",
+      "label": "Method",
+      "name": "UserNodePorts.setText",
+      "parent": "UserNodePorts",
+      "signature": "protected setText(index: number, key: 'id' | 'name', value: string): void",
+      "description": "Updates either the 'id' or 'name' property of a specific port at the given index. It calls the internal update method with the trimmed value.",
+      "params": {
+        "index": "The index of the port to modify",
+        "key": "The property to change ('id' or 'name')",
+        "value": "The new string value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling update",
+      "calls": [
+        "UserNodePorts.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.setType",
+      "label": "Method",
+      "name": "UserNodePorts.setType",
+      "parent": "UserNodePorts",
+      "signature": "protected setType(index: number, type: UserPortType): void",
+      "description": "Replaces the type of a port at the given index. If the node is configured for inputs and the new type is not 'texture', it recalculates the default values based on the new type and preserves the implicit value if it existed.",
+      "params": {
+        "index": "The index of the port to change",
+        "type": "The new UserPortType"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling replace",
+      "calls": [
+        "portSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.setImplicit",
+      "label": "Method",
+      "name": "UserNodePorts.setImplicit",
+      "parent": "UserNodePorts",
+      "signature": "protected setImplicit(index: number, value: string): void",
+      "description": "Modifies the 'implicit' property of a port at the specified index. If a value string is provided, it sets the implicit property; otherwise, it removes it.",
+      "params": {
+        "index": "The index of the port to modify",
+        "value": "The string representation of the UserImplicit value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling replace",
+      "calls": [
+        "UserNodePorts.replace"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.setNumber",
+      "label": "Method",
+      "name": "UserNodePorts.setNumber",
+      "parent": "UserNodePorts",
+      "signature": "protected setNumber(index: number, k: number, value: string): void",
+      "description": "Updates a specific numerical element within a port's default value array. It parses the input string to a number, ensuring it is finite; otherwise, it defaults to 0, and then updates the port's default array via the internal update method.",
+      "params": {
+        "index": "The index of the port to modify",
+        "k": "The index within the port's default array",
+        "value": "The string representation of the new number"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling update",
+      "calls": [
+        "UserNodePorts.numbers",
+        "UserNodePorts.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.update",
+      "label": "Method",
+      "name": "UserNodePorts.update",
+      "parent": "UserNodePorts",
+      "signature": "private update(index: number, change: Partial<UserPort>): void",
+      "description": "Applies partial changes to a specific port at the given index by merging the changes onto the existing port object, and then calls replace to propagate the change.",
+      "params": {
+        "index": "The index of the port to modify",
+        "change": "A partial object containing properties to update"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling replace",
+      "calls": [
+        "UserNodePorts.replace"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/user-nodes/window/user-node-ports.ts#UserNodePorts.replace",
+      "label": "Method",
+      "name": "UserNodePorts.replace",
+      "parent": "UserNodePorts",
+      "signature": "private replace(index: number, port: UserPort): void",
+      "description": "Replaces the port at the specified index with a new port object and emits the resulting array of ports via the changed output.",
+      "params": {
+        "index": "The index of the port to replace",
+        "port": "The new UserPort object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting a new port array via changed",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

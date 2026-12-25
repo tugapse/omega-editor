@@ -3,36 +3,41 @@
     "name": "HelpMenu",
     "source_path": "/editor/shell/editor-main-menu/menus/help-menu.ts",
     "doc_path": "/editor/shell/editor-main-menu/menus/help-menu.json",
-    "type": "service"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the structure and behavior for the help menu within the editor's main navigation structure. It is responsible for generating a list of menu nodes that provide access to external documentation links and the shortcuts window. It utilizes dependency injection to access window management services and relies on an internationalization utility for localized labels."
+    "semantic_summary": "This component defines the structure and available items for the main help menu within the editor shell. It utilizes dependency injection to access the WindowService and EditorGuide services to construct the menu array. The primary responsibility is generating a list of MenuNode objects, each defining an action, label, and associated logic for user interaction within the application's help interface."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
-      "target": "/editor/shell/context-menu/context-menu.model.json",
+      "target": "/editor/shell/context-menu/context-menu.model.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
-      "target": "/editor/shell/window/window.service.json",
+      "target": "/editor/help/editor-guide.service.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
-      "target": "/i18n/i18n.json",
+      "target": "/editor/shell/window/window.service.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
-      "target": "/shortcuts-window/shortcuts-window.json",
+      "target": "/app/versions.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/editor-main-menu/menus/help-menu.ts",
+      "target": "/i18n/i18n.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

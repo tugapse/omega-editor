@@ -3,15 +3,20 @@
     "name": "quality-model",
     "source_path": "/editor/quality/quality-model.ts",
     "doc_path": "/editor/quality/quality-model.json",
-    "type": "model"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the structure and available presets for rendering quality within the application. It establishes the `SceneQuality` interface, which encapsulates all configurable parameters for a scene, such as shadow settings, LOD bias, and terrain detail. It also manages predefined quality presets via the `QUALITIES` array and defines type-safe keys (`MultiplierKey`) for scaling numerical scene settings."
+    "semantic_summary": "This module defines the static data structures and contracts governing scene quality settings within the editor. It exports constants like QUALITIES, which define rendering presets, and MULTIPLIER_KEYS, specifying which scene parameters can be scaled. It establishes the SceneQuality interface, which serves as the definitive blueprint for all configurable quality parameters, including rendering and terrain attributes."
   },
   "graph_edges": [
     {
       "source": "/editor/quality/quality-model.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/editor/quality/quality-model.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/quality/quality-model.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],

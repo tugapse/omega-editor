@@ -1,0 +1,494 @@
+{
+  "source_path": "/editor/ui/stage/ui-stage.ts",
+  "symbols": [
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#CLICK",
+      "label": "Constant",
+      "name": "CLICK",
+      "parent": "",
+      "signature": "const CLICK = 3;",
+      "description": "Defines the threshold in pixels below which a pointer movement is considered a click.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#ARROWS",
+      "label": "Constant",
+      "name": "ARROWS",
+      "parent": "",
+      "signature": "const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };",
+      "description": "Maps keyboard arrow key strings to corresponding [x, y] movement vectors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#Session",
+      "label": "Type",
+      "name": "Session",
+      "parent": "",
+      "signature": "interface Session { start: UiPoint; last: UiPoint; moved: boolean; drag: StageDrag | null; entity: SceneEntity | null; before: RectState | null; click: SceneEntity | null | undefined; }",
+      "description": "Holds the state information throughout a single pointer interaction session (down, move, up).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage",
+      "label": "Class",
+      "name": "UiStage",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-ui-stage', templateUrl: './ui-stage.html', styleUrl: './ui-stage.scss', changeDetection: ChangeDetectionStrategy.OnPush, host: { tabindex: '0', '[attr.aria-label]': \"tr('label.stage')\", '(pointerdown)': 'down($event)', '(pointermove)': 'move($event)', '(pointerup)': 'up($event)', '(pointercancel)': 'up($event)', '(pointerleave)': 'hovered.set(null)', '(wheel)': 'wheel($event)', '(dblclick)': 'deep($event)', '(contextmenu)': '$event.preventDefault()', '(keydown)': 'key($event)', '(keyup)': 'keyUp($event)' }}) export class UiStage {",
+      "description": "Manages all user interactions within the UI stage, handling selection, movement, resizing, panning, zooming, and keyboard manipulation of scene entities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (session, nudging, signals) and interacts with injected services.",
+      "calls": [
+        "UiStageService.frame",
+        "StageMarksBuilder.build",
+        "StagePicking.at",
+        "StagePicking.choose",
+        "this.select",
+        "this.hold",
+        "this.stage.view.pan",
+        "this.rects.moved",
+        "this.select",
+        "this.stage.view.fit",
+        "RectHistoryService.stateOf",
+        "this.rects.moved"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.tr",
+      "label": "Property",
+      "name": "UiStage.tr",
+      "parent": "UiStage",
+      "signature": "protected readonly tr = tr;",
+      "description": "Provides access to the internationalized string translation function for the stage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.stage",
+      "label": "Property",
+      "name": "UiStage.stage",
+      "parent": "UiStage",
+      "signature": "protected readonly stage = inject(UiStageService);",
+      "description": "Injects the UiStageService, which manages the overall state and rendering context of the stage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.tree",
+      "label": "Property",
+      "name": "UiStage.tree",
+      "parent": "UiStage",
+      "signature": "private readonly tree = inject(SceneTreeService);",
+      "description": "Injects the SceneTreeService to handle entity selection events across the application.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.rects",
+      "label": "Property",
+      "name": "UiStage.rects",
+      "parent": "UiStage",
+      "signature": "private readonly rects = inject(RectHistoryService);",
+      "description": "Injects the RectHistoryService to track and manage the history of entity rectangle movements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.entities",
+      "label": "Property",
+      "name": "UiStage.entities",
+      "parent": "UiStage",
+      "signature": "private readonly entities = inject(UiEntitiesService);",
+      "description": "Injects the UiEntitiesService to manage the creation and tracking of UI canvases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.host",
+      "label": "Property",
+      "name": "UiStage.host",
+      "parent": "UiStage",
+      "signature": "private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;",
+      "description": "References the native DOM element hosting the UI stage component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.hovered",
+      "label": "Property",
+      "name": "UiStage.hovered",
+      "parent": "UiStage",
+      "signature": "protected readonly hovered = signal<UiNode | null>(null);",
+      "description": "A signal tracking the currently hovered UiNode over the stage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.guides",
+      "label": "Property",
+      "name": "UiStage.guides",
+      "parent": "UiStage",
+      "signature": "private readonly guides = signal<SnapLines | null>(null);",
+      "description": "A signal holding the current set of snap lines displayed on the stage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.session",
+      "label": "Property",
+      "name": "UiStage.session",
+      "parent": "UiStage",
+      "signature": "private session: Session | null = null;",
+      "description": "Stores the active Session object during a pointer interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.nudging",
+      "label": "Property",
+      "name": "UiStage.nudging",
+      "parent": "UiStage",
+      "signature": "private nudging: { entity: SceneEntity; before: RectState } | null = null;",
+      "description": "Tracks the state required for keyboard nudging, storing the entity and its state before movement began.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.marks",
+      "label": "Property",
+      "name": "UiStage.marks",
+      "parent": "UiStage",
+      "signature": "protected readonly marks = computed(() => { this.stage.frame(); return StageMarksBuilder.build(this.stage.viewport, this.stage.canvases, this.stage.selected(), this.hovered(), this.guides()); }, { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) });",
+      "description": "Computes the visual marks (guides/handles) displayed on the stage based on the current stage state, selected entities, and hover information.",
+      "params": {},
+      "returns": "the computed marks structure",
+      "raises": [],
+      "side_effects": "Calls UiStageService.frame() and StageMarksBuilder.build().",
+      "calls": [
+        "UiStageService.frame",
+        "StageMarksBuilder.build"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.empty",
+      "label": "Property",
+      "name": "UiStage.empty",
+      "parent": "UiStage",
+      "signature": "protected readonly empty = computed(() => this.stage.frame() > 0 && !this.stage.canvases.length);",
+      "description": "Determines if the stage is empty, which occurs when the frame size is positive but no canvases are present.",
+      "params": {},
+      "returns": "a boolean indicating if the stage is empty",
+      "raises": [],
+      "side_effects": "Calls UiStageService.frame()",
+      "calls": [
+        "UiStageService.frame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.inLayout",
+      "label": "Property",
+      "name": "UiStage.inLayout",
+      "parent": "UiStage",
+      "signature": "protected readonly inLayout = computed(() => { this.stage.frame(); return !!this.selectedNode()?.inLayout; });",
+      "description": "Checks if the currently selected node is configured to be in a layout structure.",
+      "params": {},
+      "returns": "a boolean indicating if the selected node is in layout",
+      "raises": [],
+      "side_effects": "Calls UiStageService.frame()",
+      "calls": [
+        "UiStageService.frame",
+        "UiStage.selectedNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.addCanvas",
+      "label": "Method",
+      "name": "UiStage.addCanvas",
+      "parent": "UiStage",
+      "signature": "protected addCanvas(): void { void this.entities.addCanvas('screen'); }",
+      "description": "Adds a new canvas named 'screen' to the stage's collection of canvases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the list of canvases managed by UiEntitiesService.",
+      "calls": [
+        "UiEntitiesService.addCanvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.down",
+      "label": "Method",
+      "name": "UiStage.down",
+      "parent": "UiStage",
+      "signature": "protected down(event: PointerEvent): void {",
+      "description": "Handles the pointer down event. It captures the pointer, checks for button type, and initiates a drag session if a handle is present, or attempts to select/drag an entity if not.",
+      "params": {
+        "event": "The PointerEvent object triggered on pointerdown."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Captures the pointer; initializes or updates the session state; calls selection/drag initiation methods.",
+      "calls": [
+        "this.point",
+        "this.hold",
+        "StagePicking.at",
+        "StagePicking.choose",
+        "StagePicking.isIn",
+        "this.select"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.move",
+      "label": "Method",
+      "name": "UiStage.move",
+      "parent": "UiStage",
+      "signature": "protected move(event: PointerEvent): void {",
+      "description": "Processes the pointer move event. If a session exists, it checks if movement exceeds the click threshold to transition from a click to a drag. If dragging an entity, it updates the entity's bounding box and guides; otherwise, it pans the view if button 6 is held.",
+      "params": {
+        "event": "The PointerEvent object triggered on pointermove."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the session state (last position, moved flag); modifies entity geometry or stage view state.",
+      "calls": [
+        "this.point",
+        "this.stage.view.pan",
+        "this.guides.set",
+        "StageDrag.to"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.up",
+      "label": "Method",
+      "name": "UiStage.up",
+      "parent": "UiStage",
+      "signature": "protected up(event: PointerEvent): void {",
+      "description": "Finalizes the pointer interaction session. It releases pointer capture, and based on whether movement occurred, either records the entity movement history or performs a final selection.",
+      "params": {
+        "event": "The PointerEvent object triggered on pointerup or pointercancel."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the session state; releases pointer capture; calls rects.moved or select.",
+      "calls": [
+        "this.host.releasePointerCapture",
+        "this.rects.moved",
+        "this.select"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.deep",
+      "label": "Method",
+      "name": "UiStage.deep",
+      "parent": "UiStage",
+      "signature": "protected deep(event: MouseEvent): void {",
+      "description": "Handles the double-click event by stopping propagation and selecting the entity located directly under the click coordinates, even if no selection was previously active.",
+      "params": {
+        "event": "The MouseEvent object triggered on dblclick."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stops event propagation.",
+      "calls": [
+        "this.point",
+        "StagePicking.choose",
+        "this.select"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.wheel",
+      "label": "Method",
+      "name": "UiStage.wheel",
+      "parent": "UiStage",
+      "signature": "protected wheel(event: WheelEvent): void {",
+      "description": "Prevents default wheel behavior and zooms the stage view at the pointer's current location based on the deltaY value.",
+      "params": {
+        "event": "The WheelEvent object triggered on wheel."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser scrolling/zooming; modifies the stage view state.",
+      "calls": [
+        "this.point",
+        "this.stage.view.zoomAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.key",
+      "label": "Method",
+      "name": "UiStage.key",
+      "parent": "UiStage",
+      "signature": "protected key(event: KeyboardEvent): void {",
+      "description": "Handles keyboard input. If Ctrl/Meta/Alt keys are held, it does nothing. If 'f' is pressed, it fits the view. If an arrow key is pressed and the selected node is not in layout, it initiates nudging by setting up the history state and then adjusts the node's position based on the arrow direction and Shift key state.",
+      "params": {
+        "event": "The KeyboardEvent object triggered on keydown."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the selected node's rectangle position; sets up the nudging state.",
+      "calls": [
+        "this.stage.view.fit",
+        "this.selectedNode",
+        "RectHistoryService.stateOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.keyUp",
+      "label": "Method",
+      "name": "UiStage.keyUp",
+      "parent": "UiStage",
+      "signature": "protected keyUp(event: KeyboardEvent): void {",
+      "description": "Finalizes a keyboard nudge operation. If nudging is active and the key pressed corresponds to an arrow key, it records the movement in the history service and resets the nudging state.",
+      "params": {
+        "event": "The KeyboardEvent object triggered on keyup."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Records the final movement in the history service; resets the nudging state.",
+      "calls": [
+        "this.rects.moved"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.hold",
+      "label": "Method",
+      "name": "UiStage.hold",
+      "parent": "UiStage",
+      "signature": "private hold(session: Session, node: UiNode, handle: StageHandle): void {",
+      "description": "Initiates a drag session. It finds the canvas containing the node, checks if the node is in layout (and prevents dragging if it is), and then creates a new StageDrag instance, setting the session's entity and recording the node's initial rectangle state.",
+      "params": {
+        "session": "The active Session object.",
+        "node": "The UiNode being dragged.",
+        "handle": "The specific StageHandle identifier ('move' or resize handle)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the session object by setting drag, entity, and before state; calls RectHistoryService.stateOf().",
+      "calls": [
+        "this.stage.canvases.find",
+        "RectHistoryService.stateOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.selectedNode",
+      "label": "Method",
+      "name": "UiStage.selectedNode",
+      "parent": "UiStage",
+      "signature": "private selectedNode(): UiNode | null {",
+      "description": "Retrieves the UiNode associated with the currently selected SceneEntity by iterating through all stage canvases.",
+      "params": {},
+      "returns": "the UiNode corresponding to the selected entity, or null if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.stage.selected",
+        "canvas.nodeOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.select",
+      "label": "Method",
+      "name": "UiStage.select",
+      "parent": "UiStage",
+      "signature": "private select(entity: SceneEntity | null): void {",
+      "description": "Changes the selection state. It determines the next entity to select, which defaults to the parent of the entity if no entity is provided, and emits the selection change event via the SceneTreeService if the new selection differs from the current one.",
+      "params": {
+        "entity": "The SceneEntity to select, or null to select the parent."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits an event via SceneTreeService.onEntitySelected.",
+      "calls": [
+        "this.stage.canvas?.parent",
+        "this.tree.onEntitySelected.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/ui/stage/ui-stage.ts#UiStage.point",
+      "label": "Method",
+      "name": "UiStage.point",
+      "parent": "UiStage",
+      "signature": "private point(event: MouseEvent): UiPoint {",
+      "description": "Calculates the coordinates of a mouse event relative to the host element's bounding box.",
+      "params": {
+        "event": "The MouseEvent object."
+      },
+      "returns": "a UiPoint object containing client coordinates relative to the host element.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

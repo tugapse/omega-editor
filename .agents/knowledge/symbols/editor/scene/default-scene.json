@@ -2,28 +2,12 @@
   "source_path": "/editor/scene/default-scene.ts",
   "symbols": [
     {
-      "id": "src/editor/scene/default-scene.ts#tr",
-      "label": "Function",
-      "name": "tr",
-      "parent": "",
-      "signature": "tr: (key: string) => string",
-      "description": "Provides a scoped translation function for the 'editor.scene.default_scene' scope, allowing retrieval of localized strings.",
-      "params": {
-        "key": "The translation key to look up"
-      },
-      "returns": "the translated string",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/scene/default-scene.ts#DefaultScene",
+      "id": "/src/editor/scene/default-scene.ts#DefaultScene",
       "label": "Class",
       "name": "DefaultScene",
       "parent": "",
       "signature": "export class DefaultScene {",
-      "description": "Service that constructs and returns a standard, pre-configured Scene object for a new project, ensuring the scene is lit by default.",
+      "description": "A static utility class providing factory methods for creating default starting scenes, distinguishing between 2D and 3D configurations based on project settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -32,25 +16,126 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/scene/default-scene.ts#DefaultScene.create",
+      "id": "/src/editor/scene/default-scene.ts#DefaultScene.create",
       "label": "Method",
       "name": "DefaultScene.create",
       "parent": "DefaultScene",
       "signature": "static create(name: string): Scene",
-      "description": "Constructs a new Scene instance, sets its name, and populates it with default lighting elements: an ambient light and a directional light (sun).",
+      "description": "Creates a new default scene instance, setting its name and automatically adding a default sun entity and an ambient light entity to ensure lit meshes are not black.",
       "params": {
-        "name": "The name to assign to the newly created scene"
+        "name": "The name to assign to the newly created scene."
       },
-      "returns": "the fully configured Scene instance",
+      "returns": "The configured default scene instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/default-scene.ts#DefaultScene.file",
+      "label": "Method",
+      "name": "DefaultScene.file",
+      "parent": "DefaultScene",
+      "signature": "static file(name: string, settings: ProjectSettings = ProjectSettingsData.defaults()): JsonSerializedData",
+      "description": "Generates serialized JSON data for a new scene. It checks the dimension in settings; if '2d', it calls flat to build a 2D scene; otherwise, it calls world to build a 3D scene. If the 3D scene lacks a skybox, it returns the base 3D JSON, otherwise, it merges the base JSON with the DefaultSky entity.",
+      "params": {
+        "name": "The name to assign to the scene.",
+        "settings": "The project settings used to determine scene configuration, defaulting to ProjectSettingsData.defaults() if none is provided."
+      },
+      "returns": "The serialized scene data as JsonSerializedData.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "Scene.new",
-        "Light.new",
-        "DirectionalLight.new",
-        "scene.addEntity",
-        "scene.addEntity"
+        "DefaultScene.flat",
+        "DefaultScene.world"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/default-scene.ts#DefaultScene.camera2D",
+      "label": "Method",
+      "name": "DefaultScene.camera2D",
+      "parent": "DefaultScene",
+      "signature": "static camera2D(name: string, settings: Camera2DSettings = NewSceneSettings.camera2D()): Camera",
+      "description": "Constructs the default camera configuration for a 2D scene, setting it as the main camera with an orthographic type, and positioning it to look down the -Z axis onto the XY plane.",
+      "params": {
+        "name": "The name to assign to the camera.",
+        "settings": "The camera 2D settings, defaulting to NewSceneSettings.camera2D() if none is provided."
+      },
+      "returns": "The configured Camera instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/default-scene.ts#DefaultScene.camera3D",
+      "label": "Method",
+      "name": "DefaultScene.camera3D",
+      "parent": "DefaultScene",
+      "signature": "private static camera3D(name: string, settings: Scene3DSettings): Camera",
+      "description": "Constructs the default camera configuration for a 3D scene, setting it as the main camera and positioning it slightly above the ground looking towards the center of the scene.",
+      "params": {
+        "name": "The name to assign to the camera.",
+        "settings": "The scene 3D settings required for camera configuration."
+      },
+      "returns": "The configured Camera instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/default-scene.ts#DefaultScene.flat",
+      "label": "Method",
+      "name": "DefaultScene.flat",
+      "parent": "DefaultScene",
+      "signature": "private static flat(name: string, camera: Camera2DSettings): Scene",
+      "description": "Builds a 2D scene by creating a new Scene instance, setting its name, adding the 2D camera generated by DefaultScene.camera2D, and adding an ambient light.",
+      "params": {
+        "name": "The name to assign to the scene.",
+        "camera": "The camera 2D settings used to configure the camera."
+      },
+      "returns": "The constructed Scene instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DefaultScene.camera2D"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/default-scene.ts#DefaultScene.world",
+      "label": "Method",
+      "name": "DefaultScene.world",
+      "parent": "DefaultScene",
+      "signature": "private static world(name: string, settings: Scene3DSettings): Scene",
+      "description": "Builds a 3D scene by creating a new Scene instance, setting its name, and conditionally adding the 3D camera, the sun entity, and an ambient light based on flags within the provided scene3D settings.",
+      "params": {
+        "name": "The name to assign to the scene.",
+        "settings": "The scene 3D settings required for construction."
+      },
+      "returns": "The constructed Scene instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DefaultScene.camera3D",
+        "DefaultScene.sun"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/default-scene.ts#DefaultScene.sun",
+      "label": "Method",
+      "name": "DefaultScene.sun",
+      "parent": "DefaultScene",
+      "signature": "private static sun(): DirectionalLight",
+      "description": "Creates and configures a default directional light (sun) entity, setting its color to white and rotating it to specific angles.",
+      "params": {},
+      "returns": "The configured DirectionalLight instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

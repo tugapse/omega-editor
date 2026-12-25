@@ -1,0 +1,39 @@
+{
+  "source_path": "/editor/scene/entities/renderer-defaults.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/renderer-defaults.ts#RendererDefaults",
+      "label": "Class",
+      "name": "RendererDefaults",
+      "parent": "",
+      "signature": "export class RendererDefaults {",
+      "description": "Utility class that provides static methods to initialize default rendering properties for entities. It specifically ensures that mesh renderers receive a default white lit material and shader if none are present.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/renderer-defaults.ts#RendererDefaults.prepare",
+      "label": "Method",
+      "name": "RendererDefaults.prepare",
+      "parent": "RendererDefaults",
+      "signature": "static prepare(behaviour: EntityBehaviour, gl: WebGL2RenderingContext): void",
+      "description": "Prepares a renderer by applying default settings if the entity is a MeshRendererBehaviour. It checks if the behaviour is a MeshRendererBehaviour; if so, and if the renderer lacks a shader, it creates a new LitShader using the provided GL context and a new LitMaterial, assigning it to the renderer's shader property.",
+      "params": {
+        "behaviour": "The entity behaviour to check and potentially modify",
+        "gl": "The WebGL2RenderingContext used for shader and material creation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the renderer's shader property if it is falsy",
+      "calls": [
+        "LitShader",
+        "LitMaterial"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

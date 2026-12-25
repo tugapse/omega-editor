@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "RequestLimitInterceptor",
+    "source_path": "/app/api/request-limit.interceptor.ts",
+    "doc_path": "/app/api/request-limit.interceptor.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component functions as an Angular HTTP Interceptor responsible for throttling API requests based on predefined concurrency and rate limits. It specifically manages the flow for GET requests, applying exponential backoff retries for 503 (busy) responses. It ensures requests only matching a configured API URL are subjected to this gating and retry logic, while requests to other endpoints pass through immediately."
+  },
+  "graph_edges": [
+    {
+      "source": "/app/api/request-limit.interceptor.ts",
+      "target": "/app/api/request-limit.interceptor.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

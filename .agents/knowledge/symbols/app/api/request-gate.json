@@ -1,0 +1,159 @@
+{
+  "source_path": "/app/api/request-gate.ts",
+  "symbols": [
+    {
+      "id": "/src/app/api/request-gate.ts#GateClock",
+      "label": "Interface",
+      "name": "GateClock",
+      "parent": "",
+      "signature": "export interface GateClock { now(): number; later(fn: () => void, ms: number): void; }",
+      "description": "Defines an interface for a clock mechanism, allowing the system to query the current time or schedule future callbacks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#REAL_CLOCK",
+      "label": "Variable",
+      "name": "REAL_CLOCK",
+      "parent": "",
+      "signature": "const REAL_CLOCK: GateClock = { now: () => Date.now(), later: (fn, ms) => void setTimeout(fn, ms), };",
+      "description": "Provides a concrete implementation of the GateClock interface using the system's real time via Date.now() and setTimeout.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls setTimeout",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#RequestGate",
+      "label": "Class",
+      "name": "RequestGate",
+      "parent": "",
+      "signature": "export class RequestGate {",
+      "description": "Manages concurrency and rate limiting for tasks, ensuring that at most 'limit' tasks run concurrently and no more than 'perSecond' tasks start within any one-second window. Tasks wait in order if limits are reached.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#RequestGate.running",
+      "label": "Property",
+      "name": "RequestGate.running",
+      "parent": "RequestGate",
+      "signature": "get running(): number {",
+      "description": "Returns the current count of tasks that are actively running under the gate's control.",
+      "params": {},
+      "returns": "the number of active tasks",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#RequestGate.queued",
+      "label": "Property",
+      "name": "RequestGate.queued",
+      "parent": "RequestGate",
+      "signature": "get queued(): number {",
+      "description": "Returns the number of tasks that are currently waiting in the queue to be started.",
+      "params": {},
+      "returns": "the number of waiting tasks",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#RequestGate.enter",
+      "label": "Method",
+      "name": "RequestGate.enter",
+      "parent": "RequestGate",
+      "signature": "enter(start: () => void): void",
+      "description": "Adds a task's start callback to the waiting queue and immediately attempts to process the queue by calling pump().",
+      "params": {
+        "start": "The callback function that executes the task logic when allowed to run"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.waiting, calls this.pump()",
+      "calls": [
+        "RequestGate.pump"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#RequestGate.leave",
+      "label": "Method",
+      "name": "RequestGate.leave",
+      "parent": "RequestGate",
+      "signature": "leave(): void",
+      "description": "Decrements the active task count and attempts to pump the queue, potentially allowing the next waiting task to start.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.active, calls this.pump()",
+      "calls": [
+        "RequestGate.pump"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#RequestGate.drop",
+      "label": "Method",
+      "name": "RequestGate.drop",
+      "parent": "RequestGate",
+      "signature": "drop(start: () => void): void",
+      "description": "Removes a specified task callback from the waiting queue if it is present. If the task is not in the queue, no action is taken.",
+      "params": {
+        "start": "The task callback function to be removed from the waiting queue"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.waiting",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#RequestGate.pump",
+      "label": "Method",
+      "name": "RequestGate.pump",
+      "parent": "RequestGate",
+      "signature": "private pump(): void",
+      "description": "Iteratively checks if tasks can start based on current active count and rate limits. It filters old start times, checks the per-second rate, and starts tasks if both limits allow.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.starts, this.active, this.waiting, calls this.wakeAt()",
+      "calls": [
+        "RequestGate.wakeAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/app/api/request-gate.ts#RequestGate.wakeAt",
+      "label": "Method",
+      "name": "RequestGate.wakeAt",
+      "parent": "RequestGate",
+      "signature": "private wakeAt(ms: number): void",
+      "description": "Schedules a future execution of pump() after a specified delay 'ms' if the gate is currently waiting to wake up. It prevents redundant scheduling.",
+      "params": {
+        "ms": "The time in milliseconds until the rate limit window clears enough to potentially start a task"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.wakeUp, calls this.clock.later()",
+      "calls": [
+        "GateClock.later"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

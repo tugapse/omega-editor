@@ -7,7 +7,7 @@
       "name": "tr",
       "parent": "",
       "signature": "const tr = scoped('editor.inspectors.audio_inspector');",
-      "description": "A translation function initialized using the scoped i18n service to retrieve localized strings for the inspector.",
+      "description": "A translation function scoped to the 'editor.inspectors.audio_inspector' namespace, used to retrieve localized strings for UI elements.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -23,9 +23,9 @@
       "name": "Choices",
       "parent": "",
       "signature": "type Choices<T> = { id: T; label: string }[];",
-      "description": "A type definition representing a list of choices, where each choice has an ID and a display label.",
+      "description": "A generic type defining a list of choices, where each choice has an identifier (id) of type T and a display label (label).",
       "params": {
-        "T": "The type of the ID within the choices."
+        "T": "The type of the identifier for the choices."
       },
       "returns": "",
       "raises": [],
@@ -39,7 +39,7 @@
       "name": "EmitterNumber",
       "parent": "",
       "signature": "type EmitterNumber = 'volume' | 'pitch' | 'pitchVariation' | 'spatial' | 'minDistance' | 'maxDistance' | 'coneInner' | 'coneOuter' | 'coneVolume' | 'reverb';",
-      "description": "A union type enumerating all numeric properties that can be set on an AudioEmitterBehaviour.",
+      "description": "A union type specifying all possible numeric properties that can be set on an AudioEmitterBehaviour.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -53,7 +53,7 @@
       "name": "EmitterSwitch",
       "parent": "",
       "signature": "type EmitterSwitch = 'loop' | 'playOnStart' | 'cone';",
-      "description": "A union type enumerating boolean or state-based properties that can be toggled on an AudioEmitterBehaviour.",
+      "description": "A union type specifying all possible boolean/switchable properties on an AudioEmitterBehaviour.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -66,13 +66,16 @@
       "label": "Class",
       "name": "AudioInspector",
       "parent": "",
-      "signature": "export class AudioInspector implements OnDestroy {",
-      "description": "Component that provides a UI inspector for configuring either an AudioEmitterBehaviour or an AudioListenerBehaviour attached to an entity in the editor scene.",
+      "signature": "export class AudioInspector implements OnDestroy { ... }",
+      "description": "Component that provides the UI interface for inspecting and modifying properties of an AudioEmitterBehaviour or AudioListenerBehaviour within the editor. It initializes by injecting AudioPreviewService and determines if the input behaviour is an emitter or listener.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
-      "calls": [],
+      "side_effects": "Mutates the properties of the injected behaviour object (emitter or listener) based on user input.",
+      "calls": [
+        "AudioPreviewService.playing",
+        "AudioPreviewService.stop"
+      ],
       "docstring_drift": ""
     },
     {
@@ -81,35 +84,7 @@
       "name": "AudioInspector.tr",
       "parent": "AudioInspector",
       "signature": "protected readonly tr = tr;",
-      "description": "A reference to the translation function used throughout the component for localized UI text.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.editorService",
-      "label": "Property",
-      "name": "AudioInspector.editorService",
-      "parent": "AudioInspector",
-      "signature": "private readonly editorService = inject(EditorService);",
-      "description": "Injected service providing access to the core editor state and scene management functionalities.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.confirmation",
-      "label": "Property",
-      "name": "AudioInspector.confirmation",
-      "parent": "AudioInspector",
-      "signature": "private readonly confirmation = inject(ConfirmationService);",
-      "description": "Injected service used to display confirmation dialogs before performing destructive actions like removing a behaviour.",
+      "description": "A cached reference to the translation function used throughout the component to fetch localized strings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -123,7 +98,7 @@
       "name": "AudioInspector.preview",
       "parent": "AudioInspector",
       "signature": "private readonly preview = inject(AudioPreviewService);",
-      "description": "Injected service responsible for managing audio preview playback, used to stop playback upon component destruction.",
+      "description": "An injected instance of AudioPreviewService, used to control audio preview playback, particularly for cleanup upon destruction.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -137,9 +112,9 @@
       "name": "AudioInspector.behaviour",
       "parent": "AudioInspector",
       "signature": "@Input({ required: true }) behaviour!: AudioEmitterBehaviour | AudioListenerBehaviour;",
-      "description": "The required input property that holds either an AudioEmitterBehaviour or an AudioListenerBehaviour instance attached to an entity.",
+      "description": "The required input object representing the audio behaviour (either Emitter or Listener) that this inspector component is responsible for displaying and modifying.",
       "params": {
-        "behaviour": "The behaviour instance to be inspected."
+        "behaviour": "The audio behaviour instance."
       },
       "returns": "",
       "raises": [],
@@ -152,13 +127,15 @@
       "label": "Property",
       "name": "AudioInspector.buses",
       "parent": "AudioInspector",
-      "signature": "readonly buses: Choices<AudioBus> = [",
-      "description": "A read-only array containing predefined choices for the AudioBus property, mapping IDs to localized labels.",
+      "signature": "readonly buses: Choices<AudioBus> = [ ... ];",
+      "description": "A read-only array providing predefined choices for AudioBus types, used in UI elements to allow selection of the audio output bus.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -166,13 +143,15 @@
       "label": "Property",
       "name": "AudioInspector.rolloffs",
       "parent": "AudioInspector",
-      "signature": "readonly rolloffs: Choices<AudioRolloff> = [",
-      "description": "A read-only array containing predefined choices for the AudioRolloff property, mapping IDs to localized labels.",
+      "signature": "readonly rolloffs: Choices<AudioRolloff> = [ ... ];",
+      "description": "A read-only array providing predefined choices for AudioRolloff types, used in UI elements to allow selection of the rolloff model.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
@@ -180,22 +159,24 @@
       "label": "Property",
       "name": "AudioInspector.orientations",
       "parent": "AudioInspector",
-      "signature": "readonly orientations: Choices<ListenerOrientation> = [",
-      "description": "A read-only array containing predefined choices for the ListenerOrientation property, mapping IDs to localized labels.",
+      "signature": "readonly orientations: Choices<ListenerOrientation> = [ ... ];",
+      "description": "A read-only array providing predefined choices for ListenerOrientation types, used in UI elements to allow selection of the listener's orientation.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.emitter",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#emitter",
       "label": "Method",
       "name": "AudioInspector.emitter",
       "parent": "AudioInspector",
-      "signature": "get emitter(): AudioEmitterBehaviour | null {",
-      "description": "Returns the behaviour instance if it is an AudioEmitterBehaviour; otherwise, returns null.",
+      "signature": "get emitter(): AudioEmitterBehaviour | null { return this.behaviour instanceof AudioEmitterBehaviour ? this.behaviour : null; }",
+      "description": "Returns the underlying behaviour object if it is an AudioEmitterBehaviour; otherwise, it returns null. This getter is used to check if the inspector is currently viewing an emitter.",
       "params": {},
       "returns": "The AudioEmitterBehaviour instance, or null if the behaviour is not an emitter.",
       "raises": [],
@@ -204,12 +185,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.listener",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#listener",
       "label": "Method",
       "name": "AudioInspector.listener",
       "parent": "AudioInspector",
-      "signature": "get listener(): AudioListenerBehaviour | null {",
-      "description": "Returns the behaviour instance if it is an AudioListenerBehaviour; otherwise, returns null.",
+      "signature": "get listener(): AudioListenerBehaviour | null { return this.behaviour instanceof AudioListenerBehaviour ? this.behaviour : null; }",
+      "description": "Returns the underlying behaviour object if it is an AudioListenerBehaviour; otherwise, it returns null. This getter is used to check if the inspector is currently viewing a listener.",
       "params": {},
       "returns": "The AudioListenerBehaviour instance, or null if the behaviour is not a listener.",
       "raises": [],
@@ -218,139 +199,141 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.title",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#title",
       "label": "Method",
       "name": "AudioInspector.title",
       "parent": "AudioInspector",
-      "signature": "get title(): string {",
-      "description": "Determines and returns the appropriate title string for the inspector based on whether the current behaviour is an emitter or a listener.",
+      "signature": "get title(): string { return this.emitter ? tr('title.emitter') : tr('title.listener'); }",
+      "description": "Dynamically returns the appropriate title string for the inspector component based on whether the current behaviour is an emitter or a listener.",
       "params": {},
-      "returns": "A localized string indicating whether the inspector is for an emitter or a listener.",
+      "returns": "The localized title string.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "tr"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.otherListener",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#otherListener",
       "label": "Method",
       "name": "AudioInspector.otherListener",
       "parent": "AudioInspector",
-      "signature": "get otherListener(): string | null {",
-      "description": "Calculates the name of another active listener entity by iterating through all objects in the behaviour's parent scene. It returns the name of the first active listener found that is not the current behaviour, or null if none is found or if the current behaviour is the only active listener.",
+      "signature": "get otherListener(): string | null { ... }",
+      "description": "Iterates through all active entities in the behaviour's parent scene to find another active AudioListenerBehaviour. If found, it returns the name of that other listener; otherwise, it returns null.",
       "params": {},
-      "returns": "The name of another active listener entity, or null.",
+      "returns": "The name of another active listener, or null if none is found or if the behaviour itself is the only listener.",
       "raises": [],
-      "side_effects": "reads the scene objects from the behaviour's parent",
+      "side_effects": "Reads the scene object structure (`this.behaviour.parent?.scene?.objects`) to check for other entities.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.setNumber",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#setNumber",
       "label": "Method",
       "name": "AudioInspector.setNumber",
       "parent": "AudioInspector",
-      "signature": "setNumber(key: EmitterNumber, event: Event): void {",
-      "description": "Updates a specific numeric property (like volume or pitch) on the emitter if the behaviour is an emitter and the provided event yields a finite number. It ensures the value is never less than zero.",
+      "signature": "setNumber(key: EmitterNumber, event: Event): void",
+      "description": "Updates a specific numeric property on the emitter if the provided event originates from an input element whose value can be parsed as a finite number. The value is clamped to a minimum of 0 before assignment.",
       "params": {
-        "key": "The specific numeric property key to update (e.g., 'volume').",
-        "event": "The DOM event originating from the input element."
+        "key": "The specific numeric property key to update (e.g., 'volume', 'pitch').",
+        "event": "The DOM event triggered by the input change."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the emitter's property",
+      "side_effects": "Mutates the `this.emitter` object by setting its property corresponding to `key`.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.toggle",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#toggle",
       "label": "Method",
       "name": "AudioInspector.toggle",
       "parent": "AudioInspector",
-      "signature": "toggle(key: EmitterSwitch): void {",
-      "description": "Toggles the boolean state of a specified switch property on the emitter, such as 'loop' or 'playOnStart'.",
+      "signature": "toggle(key: EmitterSwitch): void",
+      "description": "Flips the boolean state of a specified switchable property on the emitter, such as 'loop' or 'playOnStart'.",
       "params": {
-        "key": "The switch property key to toggle."
+        "key": "The specific switchable property key to toggle."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the emitter's property",
+      "side_effects": "Mutates the `this.emitter` object by inverting the boolean value of the specified key.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.setBus",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#setBus",
       "label": "Method",
       "name": "AudioInspector.setBus",
       "parent": "AudioInspector",
-      "signature": "setBus(event: Event): void {",
-      "description": "Sets the audio bus for the emitter by reading the selected value from the event target, provided the behaviour is an emitter.",
+      "signature": "setBus(event: Event): void",
+      "description": "Updates the audio bus property of the emitter based on the value selected from an HTML select element provided in the event.",
       "params": {
-        "event": "The DOM event from the bus selection element."
+        "event": "The DOM event triggered by the selection change."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the emitter's bus property",
+      "side_effects": "Mutates the `this.emitter` object by setting its `bus` property.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.setRolloff",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#setRolloff",
       "label": "Method",
       "name": "AudioInspector.setRolloff",
       "parent": "AudioInspector",
-      "signature": "setRolloff(event: Event): void {",
-      "description": "Sets the rolloff type for the emitter by reading the selected value from the event target, provided the behaviour is an emitter.",
+      "signature": "setRolloff(event: Event): void",
+      "description": "Updates the rolloff model property of the emitter based on the value selected from an HTML select element provided in the event.",
       "params": {
-        "event": "The DOM event from the rolloff selection element."
+        "event": "The DOM event triggered by the selection change."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the emitter's rolloff property",
+      "side_effects": "Mutates the `this.emitter` object by setting its `rolloff` property.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.setListenerVolume",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#setListenerVolume",
       "label": "Method",
       "name": "AudioInspector.setListenerVolume",
       "parent": "AudioInspector",
-      "signature": "setListenerVolume(event: Event): void {",
-      "description": "Sets the volume property on the listener if the behaviour is a listener, by parsing the value from the event target.",
+      "signature": "setListenerVolume(event: Event): void",
+      "description": "Updates the volume property of the listener if the event originates from an input element containing a valid number.",
       "params": {
-        "event": "The DOM event from the volume input element."
+        "event": "The DOM event triggered by the input change."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the listener's volume property",
+      "side_effects": "Mutates the `this.listener` object by setting its `volume` property.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.setOrientation",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#setOrientation",
       "label": "Method",
       "name": "AudioInspector.setOrientation",
       "parent": "AudioInspector",
-      "signature": "setOrientation(event: Event): void {",
-      "description": "Sets the orientation property on the listener if the behaviour is a listener, by parsing the selected value from the event target.",
+      "signature": "setOrientation(event: Event): void",
+      "description": "Updates the orientation property of the listener based on the value selected from an HTML select element provided in the event.",
       "params": {
-        "event": "The DOM event from the orientation selection element."
+        "event": "The DOM event triggered by the selection change."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the listener's orientation property",
+      "side_effects": "Mutates the `this.listener` object by setting its `orientation` property.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.percent",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#percent",
       "label": "Method",
       "name": "AudioInspector.percent",
       "parent": "AudioInspector",
-      "signature": "percent(value: number): string {",
+      "signature": "percent(value: number): string",
       "description": "Converts a decimal value (0 to 1) into a percentage string, rounding the result to the nearest whole number.",
       "params": {
-        "value": "The numeric value to convert (expected between 0 and 1)."
+        "value": "The decimal value to convert."
       },
       "returns": "A string representing the percentage (e.g., '50%').",
       "raises": [],
@@ -359,33 +342,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.remove",
-      "label": "Method",
-      "name": "AudioInspector.remove",
-      "parent": "AudioInspector",
-      "signature": "remove(): void {",
-      "description": "Initiates the removal process for the associated behaviour. It first prompts the user via a confirmation dialog; if confirmed, it calls the parent's removeBehaviour method and then emits a scene update event on the EditorService.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates the scene state via EditorService, triggers confirmation dialog",
-      "calls": [
-        "ConfirmationService.confirm",
-        "EditorService.onSceneUpdated.emit"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#AudioInspector.ngOnDestroy",
+      "id": "/editor/inspectors/audio-inspector/audio-inspector.ts#ngOnDestroy",
       "label": "Method",
       "name": "AudioInspector.ngOnDestroy",
       "parent": "AudioInspector",
-      "signature": "ngOnDestroy(): void {",
-      "description": "Executes cleanup logic when the component is destroyed. It checks if the AudioPreviewService is currently playing and if the playback started with the behaviour's UUID; if so, it stops the playback.",
+      "signature": "ngOnDestroy(): void",
+      "description": "Executes cleanup logic when the component is destroyed. It checks if the currently playing audio preview matches the behaviour's UUID and stops playback if there is a match.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "stops audio playback via AudioPreviewService",
+      "side_effects": "Calls `this.preview.stop()` if the currently playing audio preview is associated with this behaviour's UUID.",
       "calls": [
         "AudioPreviewService.playing",
         "AudioPreviewService.stop"

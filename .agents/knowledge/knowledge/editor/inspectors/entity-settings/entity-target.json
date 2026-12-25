@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "EntityTarget",
+    "source_path": "/editor/inspectors/entity-settings/entity-target.ts",
+    "doc_path": "/editor/inspectors/entity-settings/entity-target.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "EntityTarget serves as a specialized settings target for managing properties of a specific SceneEntity within the editor interface. It enforces logical constraints between entity properties, such as ensuring cone angles remain consistent. It integrates with GameView to manage the primary camera status of a scene when the entity is marked as main."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/entity-settings/entity-target.ts",
+      "target": "/editor/inspectors/entity-settings/entity-target.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-settings/entity-target.ts",
+      "target": "/editor/viewport/camera/game-view.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/entity-settings/entity-target.ts",
+      "target": "/editor/inspectors/entity-settings/entity-target.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -6,33 +6,35 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements the GameMenu class, which is responsible for dynamically generating the list of interactive menu items presented in the editor's game control section. It constructs an array of MenuNode objects by inspecting the current editor state, including whether the scene is active, paused, or playing. Menu item enablement and the actions triggered upon clicking are determined by querying the EditorHostService and EditorService instances."
+    "semantic_summary": "This component defines the menu structure for game-related actions within the editor's main menu. It dynamically generates a list of menu nodes by inspecting the current host state (playing/paused) and the active scene. Its primary role is to expose controls for playing, pausing, stopping the game, muting, and initiating a game build. It relies heavily on injected services for state management and execution logic."
   },
   "graph_edges": [
     {
       "source": "/editor/shell/editor-main-menu/menus/game-menu.ts",
-      "target": "/editor/core/editor-host.service.ts",
+      "target": "/editor/core/editor-host.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/game-menu.ts",
-      "target": "/editor/core/editor.service.ts",
+      "target": "/editor/core/editor.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/game-menu.ts",
-      "target": "/editor/shell/context-menu/context-menu.model.ts",
+      "target": "/editor/shell/context-menu/context-menu.model.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shell/editor-main-menu/menus/game-menu.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
-    "has_side_effects": false
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
   }
 }

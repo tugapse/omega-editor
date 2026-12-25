@@ -1,38 +1,39 @@
 # ScenePhysics (`src/runtime/scene-physics.ts`)
 
-This file manages the initialization and lifecycle of the physics world for a given scene, specifically integrating the Rapier physics backend when required.
+This file manages the initialization and lifecycle of the physics world for a scene, specifically handling the loading of the Rapier backend based on the project's dimension.
 
 ## Look here to
-- determine if a scene requires physics simulation (checking for bodies, colliders, or terrain).
+- determine if a scene requires a physics world based on its components.
 - initiate the physics world for a scene before it starts playing.
-- handle the loading of the Rapier backend asynchronously.
-- understand the dependency on the `PhysicsWorld` and `RapierBackend` from `omega-game-engine`.
+- check which physics backend (2D or 3D) is being used for a given project.
+- find out why a scene might start without physics if it appears to need it.
 
 ## Not here
-- The definition of `Scene`, `RigidBodyBehaviour`, `ColliderBehaviour`, or `TerrainBehaviour` (these are imported from `omega-game-engine`).
-- The actual implementation of the physics simulation logic (handled by `RapierBackend`).
+- The definition of `Scene` or its objects, which are checked for physics components.
+- The specific implementation details of `RigidBodyBehaviour`, `ColliderBehaviour`, `TerrainBehaviour`, or `TilemapBehaviour`.
+- How the physics world is used after it has been started, which is managed by the `PhysicsWorld` instance.
 
 ## How it works
-### Initializing Physics World
-1. Call `ScenePhysics.needed(scene)` to check if the scene contains any objects with `RigidBodyBehaviour`, `ColliderBehaviour`, or `TerrainBehaviour`. If false, return `null`.
-2. If physics is needed, check the global `rapier` promise. If it is null, initiate the loading of the Rapier backend by importing `@dimforge/rapier3d-compat` and calling `RapierBackend.load()`, storing the resulting promise in `rapier`.
-3. Await the `rapier` promise to get the `RapierBackend`.
-4. Create a new `PhysicsWorld` instance using the loaded backend.
+### Starting the physics world
+1. Check if the scene requires physics using `ScenePhysics.needed(scene)`. If false, return `null`.
+2. Determine the required backend: if `ScenePhysics.dimension` is `'2d'`, use `rapier2d` (loading `Rapier2DBackend`); otherwise, use `rapier` (loading `RapierBackend`). The backend promise is loaded only once via the lazy initialization pattern (`rapier2d ??= ...`).
+3. Await the selected backend promise.
+4. Create a new `PhysicsWorld` instance, passing the loaded backend and the scene's physics configuration derived from `scene.physics.over(ScenePhysics.options)`.
 5. Set `PhysicsWorld.main` to this new world.
-6. Add the `world` as a behaviour to the input `scene`.
+6. Add the `world` as a behaviour to the `scene`.
 7. Return the `world`.
-8. If any step fails, catch the error, reset `rapier` to `null`, log an error, and return `null`, allowing the scene to play without physics.
+8. If any error occurs during loading or creation, reset `rapier` and `rapier2d` to `null`, log an error, and return `null`.
 
 ## Changing it
-### Forcing Physics World Initialization
-1. Modify the logic within `ScenePhysics.start(scene)` to bypass the check in `ScenePhysics.needed(scene)` if a specific configuration flag is set.
-2. Ensure that if the physics world is manually initialized, the resulting `PhysicsWorld` is correctly added to the scene via `scene.addBehaviour(world)`.
-3. Update any calling code (e.g., in `main.ts`) to handle the potential `null` return if physics initialization fails or is skipped.
+### Switching the physics backend implementation
+1. Modify the import paths within `ScenePhysics.start` to point to a different physics engine implementation instead of `../../build/rapier/rapier2d` or `../../build/rapier/rapier3d`.
+2. Update the corresponding backend loading logic within `ScenePhysics.start` to instantiate the new backend type.
+3. Ensure that the new backend adheres to the expected interface required by `PhysicsWorld`.
 
 ## Contracts & pitfalls
-- `ScenePhysics.start` must be called before the scene initializes its bodies and colliders.
-- The global `rapier` promise must be managed correctly; if initialization fails, `rapier` is explicitly set to `null` to allow retries.
-- The `PhysicsWorld.main` static property is set by this module and is relied upon by other parts of the engine.
+- `ScenePhysics.dimension` must accurately reflect the project's dimensionality (`'2d'` or `'3d'`) for the correct backend to be initialized.
+- `ScenePhysics.start` must be called *before* the scene initializes, as bodies and colliders join the world during initialization.
+- If `rapier` or `rapier2d` fail to load, the system falls back to running the scene without physics, and the global state variables (`rapier`, `rapier2d`) are reset to `null`.
 
 ## Configuration
 No configuration.

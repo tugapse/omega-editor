@@ -1,0 +1,114 @@
+{
+  "source_path": "/editor/ui/stage/stage-picking.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/ui/stage/stage-picking.ts#StageHit",
+      "label": "Type",
+      "name": "StageHit",
+      "parent": "",
+      "signature": "export interface StageHit { canvas: UiCanvas; node: UiNode; }",
+      "description": "Represents a successful hit detection result during UI picking, linking a specific canvas to the UI node that was hit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/ui/stage/stage-picking.ts#StagePicking",
+      "label": "Class",
+      "name": "StagePicking",
+      "parent": "",
+      "signature": "export class StagePicking {",
+      "description": "Provides static utility methods for determining which UI elements are located under a specific point (picking) within the UI canvas hierarchy, handling transformations and selection logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/ui/stage/stage-picking.ts#StagePicking.at",
+      "label": "Method",
+      "name": "StagePicking.at",
+      "parent": "StagePicking",
+      "signature": "static at(canvases: readonly UiCanvas[], x: number, y: number): StageHit[]",
+      "description": "Finds all UI elements under a given pixel coordinate by iterating through canvases in reverse draw order. For each canvas, it inverts the on-screen transformation, transforms the input coordinates to local canvas space, and checks if the coordinates fall within the node's clipping bounds and transformed space.",
+      "params": {
+        "canvases": "The canvases shown, where the first drawn canvas is considered the bottom-most layer.",
+        "x": "The x-coordinate of the point in view pixels.",
+        "y": "The y-coordinate of the point in view pixels."
+      },
+      "returns": "An array of StageHit objects representing all detected hits.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Affine.invert",
+        "Affine.apply",
+        "StagePicking.contains"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/ui/stage/stage-picking.ts#StagePicking.choose",
+      "label": "Method",
+      "name": "StagePicking.choose",
+      "parent": "StagePicking",
+      "signature": "static choose(hits: readonly StageHit[], selected: SceneEntity | null, deep = false): UiNode | null",
+      "description": "Determines the selectable UI node based on a list of hits and an existing selected entity. If 'deep' is true, it immediately returns the topmost hit node. Otherwise, it traverses up the parent chain, returning the first node that has a UiControl behaviour and satisfies specific selection criteria against the provided 'selected' entity.",
+      "params": {
+        "hits": "The array of StageHit objects returned by StagePicking.at.",
+        "selected": "The currently selected SceneEntity, which is used to determine if a node is being re-selected.",
+        "deep": "A boolean flag; if true, selection is based only on the topmost hit node."
+      },
+      "returns": "The UiNode that is selected, or null if no hits were provided.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "StagePicking.isIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/ui/stage/stage-picking.ts#StagePicking.isIn",
+      "label": "Method",
+      "name": "StagePicking.isIn",
+      "parent": "StagePicking",
+      "signature": "static isIn(entity: SceneEntity, ancestor: SceneEntity): boolean",
+      "description": "Checks if the first entity is contained within the hierarchy of the second entity by traversing up the parent chain of the first entity until the ancestor is found or the root is reached.",
+      "params": {
+        "entity": "The entity whose containment is being checked.",
+        "ancestor": "The entity against which containment is being checked."
+      },
+      "returns": "True if the entity is found in the ancestor's hierarchy, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/ui/stage/stage-picking.ts#StagePicking.contains",
+      "label": "Method",
+      "name": "StagePicking.contains",
+      "parent": "StagePicking",
+      "signature": "private static contains(matrix: AffineMatrix, node: UiNode, u: number, v: number): boolean",
+      "description": "Determines if a point (u, v) falls within a node's bounds after applying the inverse of the node's transformation matrix. It inverts the provided matrix, applies the inverse transformation to (u, v) to get local coordinates (x, y), and checks if these local coordinates are within the node's defined width and height, and are non-negative.",
+      "params": {
+        "matrix": "The affine matrix associated with the node's transformation.",
+        "node": "The UiNode whose bounds are being checked.",
+        "u": "The x-coordinate in the local space.",
+        "v": "The y-coordinate in the local space."
+      },
+      "returns": "True if the point is within the node's bounds, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Affine.invert",
+        "Affine.apply"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

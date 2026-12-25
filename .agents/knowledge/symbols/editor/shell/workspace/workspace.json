@@ -2,26 +2,29 @@
   "source_path": "/editor/shell/workspace/workspace.ts",
   "symbols": [
     {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent",
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent",
       "label": "Class",
       "name": "WorkspaceComponent",
       "parent": "",
-      "signature": "export class WorkspaceComponent {",
-      "description": "Component responsible for managing the layout and resizing behavior of the editor workspace. It controls the dimensions of the left panel, right panel, and footer area, allowing users to drag boundaries to resize these sections dynamically.",
+      "signature": "export class WorkspaceComponent implements AfterViewInit, OnDestroy {",
+      "description": "Manages the overall layout of the editor, controlling panel visibility, docking zones, and coordinating canvas resizing based on layout changes.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "EditorService.requestCanvasResize",
+        "WorkspaceLayoutService.sizes"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.showLeft",
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent.showLeft",
       "label": "Property",
       "name": "WorkspaceComponent.showLeft",
       "parent": "WorkspaceComponent",
-      "signature": "@Input() showLeft = true;",
-      "description": "Controls the visibility of the left panel.",
+      "signature": "readonly showLeft = input(true);",
+      "description": "Input binding determining the visibility of the left panel.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +33,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.showRight",
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent.showRight",
       "label": "Property",
       "name": "WorkspaceComponent.showRight",
       "parent": "WorkspaceComponent",
-      "signature": "@Input() showRight = true;",
-      "description": "Controls the visibility of the right panel.",
+      "signature": "readonly showRight = input(true);",
+      "description": "Input binding determining the visibility of the right panel.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +47,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.showFooter",
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent.showFooter",
       "label": "Property",
       "name": "WorkspaceComponent.showFooter",
       "parent": "WorkspaceComponent",
-      "signature": "@Input() showFooter = true;",
-      "description": "Controls the visibility of the footer area.",
+      "signature": "readonly showFooter = input(true);",
+      "description": "Input binding determining the visibility of the footer panel.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +61,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.leftWidth",
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent.sceneOnly",
       "label": "Property",
-      "name": "WorkspaceComponent.leftWidth",
+      "name": "WorkspaceComponent.sceneOnly",
       "parent": "WorkspaceComponent",
-      "signature": "leftWidth = 250;",
-      "description": "Holds the current width dimension for the left panel, initialized to 250.",
+      "signature": "readonly sceneOnly = input(false);",
+      "description": "Input binding indicating if the workspace should only show the scene without panels or docked windows.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,180 +75,87 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.rightWidth",
-      "label": "Property",
-      "name": "WorkspaceComponent.rightWidth",
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent.ngAfterViewInit",
+      "label": "Method",
+      "name": "WorkspaceComponent.ngAfterViewInit",
       "parent": "WorkspaceComponent",
-      "signature": "rightWidth = 340;",
-      "description": "Holds the current width dimension for the right panel, initialized to 340.",
+      "signature": "ngAfterViewInit(): void",
+      "description": "Initializes the drag measurement function to capture bounding boxes for the workspace and main editor area, and sets up a ResizeObserver to monitor the main editor element for size changes.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Attaches a ResizeObserver to the main editor element.",
+      "calls": [
+        "DockDragService.measure",
+        "WorkspaceLayoutService.sizes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "WorkspaceComponent.ngOnDestroy",
+      "parent": "WorkspaceComponent",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources by nullifying the drag measurement function and disconnecting the ResizeObserver to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disconnects the ResizeObserver.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.footerHeight",
-      "label": "Property",
-      "name": "WorkspaceComponent.footerHeight",
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent.has",
+      "label": "Method",
+      "name": "WorkspaceComponent.has",
       "parent": "WorkspaceComponent",
-      "signature": "footerHeight = 240;",
-      "description": "Holds the current height dimension for the footer area, initialized to 240.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.resizing",
-      "label": "Property",
-      "name": "WorkspaceComponent.resizing",
-      "parent": "WorkspaceComponent",
-      "signature": "private resizing: 'left' | 'right' | 'footer' | null = null;",
-      "description": "Tracks which panel ('left', 'right', or 'footer') is currently being resized, or null if no resizing is active.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.startX",
-      "label": "Property",
-      "name": "WorkspaceComponent.startX",
-      "parent": "WorkspaceComponent",
-      "signature": "private startX = 0;",
-      "description": "Stores the initial X coordinate of the mouse when a resize operation begins.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.startY",
-      "label": "Property",
-      "name": "WorkspaceComponent.startY",
-      "parent": "WorkspaceComponent",
-      "signature": "private startY = 0;",
-      "description": "Stores the initial Y coordinate of the mouse when a resize operation begins.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.startLeftWidth",
-      "label": "Property",
-      "name": "WorkspaceComponent.startLeftWidth",
-      "parent": "WorkspaceComponent",
-      "signature": "private startLeftWidth = 0;",
-      "description": "Stores the initial width of the left panel when a resize operation begins.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.startRightWidth",
-      "label": "Property",
-      "name": "WorkspaceComponent.startRightWidth",
-      "parent": "WorkspaceComponent",
-      "signature": "private startRightWidth = 0;",
-      "description": "Stores the initial width of the right panel when a resize operation begins.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.startFooterHeight",
-      "label": "Property",
-      "name": "WorkspaceComponent.startFooterHeight",
-      "parent": "WorkspaceComponent",
-      "signature": "private startFooterHeight = 0;",
-      "description": "Stores the initial height of the footer area when a resize operation begins.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.constructor",
-      "label": "Constructor",
-      "name": "WorkspaceComponent.constructor",
-      "parent": "WorkspaceComponent",
-      "signature": "constructor(private editorService: EditorService) {}",
-      "description": "Constructs the WorkspaceComponent by injecting the EditorService, which is necessary for requesting final canvas size adjustments after a resize operation completes.",
+      "signature": "protected has(zone: DockZone, panel: boolean): boolean",
+      "description": "Determines if a specific docking zone is considered 'on screen', which is true if the scene is not in scene-only mode and either the zone has a panel or contains docked windows.",
       "params": {
-        "editorService": "The service responsible for handling core editor operations, used to request canvas resizing."
+        "zone": "The docking zone to check",
+        "panel": "Boolean indicating if the zone has a panel"
+      },
+      "returns": "boolean indicating if the zone is on screen",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "DockService.windowsIn"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/workspace/workspace.ts#WorkspaceComponent.onResizing",
+      "label": "Method",
+      "name": "WorkspaceComponent.onResizing",
+      "parent": "WorkspaceComponent",
+      "signature": "protected onResizing(resizing: boolean): void",
+      "description": "Updates the internal resizing state flag and requests a canvas resize from the editor if resizing is complete (i.e., the flag becomes false).",
+      "params": {
+        "resizing": "Boolean indicating the current resizing state"
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.startResize",
-      "label": "Method",
-      "name": "WorkspaceComponent.startResize",
-      "parent": "WorkspaceComponent",
-      "signature": "startResize(panel: 'left' | 'right' | 'footer', event: MouseEvent)",
-      "description": "Initiates the resizing process when a handle is clicked. It prevents default browser behavior, sets the internal resizing state to the specified panel, and captures the initial mouse coordinates and current dimensions.",
-      "params": {
-        "panel": "The boundary ('left', 'right', or 'footer') being resized.",
-        "event": "The mouse event object from the click."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Modifies document body style to change cursor based on the panel being resized.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.onMouseMove",
-      "label": "Method",
-      "name": "WorkspaceComponent.onMouseMove",
-      "parent": "WorkspaceComponent",
-      "signature": "@HostListener('document:mousemove', ['$event']) onMouseMove(event: MouseEvent)",
-      "description": "Handles mouse movement while resizing is active. It calculates the delta movement from the start point and updates the corresponding dimension (leftWidth, rightWidth, or footerHeight), enforcing a minimum size of 50 for all dimensions.",
-      "params": {
-        "event": "The current mouse event object."
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Mutates the component's dimension properties (leftWidth, rightWidth, footerHeight) based on mouse movement.",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/workspace/workspace.ts#WorkspaceComponent.onMouseUp",
-      "label": "Method",
-      "name": "WorkspaceComponent.onMouseUp",
-      "parent": "WorkspaceComponent",
-      "signature": "@HostListener('document:mouseup') onMouseUp()",
-      "description": "Finalizes the resizing operation when the mouse button is released. It resets the resizing state, restores the cursor to 'default', and calls the EditorService to request a final canvas resize based on the new dimensions.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "Resets the internal resizing state and modifies document body style to 'default'.",
       "calls": [
         "EditorService.requestCanvasResize"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shell/workspace/workspace.ts#boxOf",
+      "label": "Method",
+      "name": "WorkspaceComponent.boxOf",
+      "parent": "WorkspaceComponent",
+      "signature": "private static boxOf(ref: ElementRef<HTMLElement>): Box",
+      "description": "Calculates and returns a Box object containing the bounding rectangle (x, y, width, height) of a given HTML element reference.",
+      "params": {
+        "ref": "The ElementRef of the HTML element"
+      },
+      "returns": "a Box object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

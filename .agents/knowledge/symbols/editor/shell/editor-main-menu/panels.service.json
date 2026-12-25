@@ -6,8 +6,22 @@
       "label": "Type",
       "name": "PanelKey",
       "parent": "",
-      "signature": "type PanelKey = 'showLeftpanel' | 'showRightpanel' | 'showFooter' | 'inspectorFloating';",
-      "description": "Defines a union type representing the possible keys used to identify various panels within the editor interface.",
+      "signature": "export type PanelKey = 'showLeftpanel' | 'showRightpanel' | 'showFooter' | 'inspectorFloating';",
+      "description": "Defines a set of string literals used as keys to identify specific editor panels that can be shown or hidden.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PANEL_ZONES",
+      "label": "Constant",
+      "name": "PANEL_ZONES",
+      "parent": "",
+      "signature": "const PANEL_ZONES: Partial<Record<PanelKey, DockZone>> = { showLeftpanel: 'left', showRightpanel: 'right', showFooter: 'bottom' };",
+      "description": "Maps panel keys to their corresponding docking zones, specifying where a panel should be placed when it is shown.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +35,7 @@
       "name": "PanelsService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class PanelsService {",
-      "description": "Service that manages the visibility and state of various panels surrounding the editor viewport, providing the logic for menu interactions related to panel toggling and display.",
+      "description": "Service that manages the visibility and docking state of various editor panels, allowing users to toggle sidebars, footers, and inspector views.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,13 +49,13 @@
       "name": "PanelsService.toggles",
       "parent": "PanelsService",
       "signature": "toggles(): MenuNode[]",
-      "description": "Constructs and returns an array of MenuNode objects, where each node represents a panel toggle action based on current workspace and viewport settings.",
+      "description": "Generates an array of MenuNode objects, one for each panel toggle option. It reads the current visibility state from EditorSettingsService to determine the initial checked status of each panel.",
       "params": {},
-      "returns": "an array of MenuNode objects",
+      "returns": "An array of MenuNode objects representing panel toggles.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "EditorSettingsService.settings"
+        "PanelsService.isShown"
       ],
       "docstring_drift": ""
     },
@@ -51,13 +65,14 @@
       "name": "PanelsService.showAssets",
       "parent": "PanelsService",
       "signature": "showAssets(): void",
-      "description": "Initiates the display of the Assets Explorer component by first ensuring the editor is not in a viewport-only state.",
+      "description": "Forces the Assets Explorer panel to be shown and docked to the bottom zone. It first ensures the editor is not in full-screen mode before docking.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Renders the AssetsExplorerComponent and modifies the docking state.",
       "calls": [
         "PanelsService.leaveViewportOnly",
+        "DockService.select",
         "AssetsExplorerComponent.showDocked"
       ],
       "docstring_drift": ""
@@ -68,18 +83,66 @@
       "name": "PanelsService.showConsole",
       "parent": "PanelsService",
       "signature": "showConsole(): void",
-      "description": "Displays the Console panel by setting the footer visibility to true and setting the footer tab to 'console' within the editor settings, then updates the state.",
+      "description": "Programmatically shows the console panel by calling the internal showTab method with 'console' as the argument.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
+        "PanelsService.showTab"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.showAnimation",
+      "label": "Method",
+      "name": "PanelsService.showAnimation",
+      "parent": "PanelsService",
+      "signature": "showAnimation(): void",
+      "description": "Programmatically shows the animation panel by calling the internal showTab method with 'animation' as the argument.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PanelsService.showTab"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.showTab",
+      "label": "Method",
+      "name": "PanelsService.showTab",
+      "parent": "PanelsService",
+      "signature": "private showTab(tab: 'console' | 'animation'): void",
+      "description": "Shows a specified tab (console or animation) by ensuring the viewport is not alone, docking to the bottom zone, setting the footer visibility to true, setting the specific tab, and persisting the change.",
+      "params": {
+        "tab": "The specific tab ('console' or 'animation') to display"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies settings to show the footer and sets the active tab, then requests a canvas resize.",
+      "calls": [
         "PanelsService.leaveViewportOnly",
-        "EditorSettingsService.settings.workspace.showFooter = true",
-        "EditorSettingsService.settings.workspace.footerTab = 'console'",
-        "EditorStateService.footerTab.set",
+        "DockService.select",
         "PanelsService.changed"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/editor-main-menu/panels.service.ts#PanelsService.isShown",
+      "label": "Method",
+      "name": "PanelsService.isShown",
+      "parent": "PanelsService",
+      "signature": "isShown(key: PanelKey): boolean",
+      "description": "Determines if a panel is currently visible. It returns false if the editor is in full-screen mode, or if the panel key is 'showRightpanel' and the inspector is floating.",
+      "params": {
+        "key": "The key identifying the panel to check"
+      },
+      "returns": "A boolean indicating if the panel is shown.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -87,16 +150,18 @@
       "label": "Method",
       "name": "PanelsService.toggle",
       "parent": "PanelsService",
-      "signature": "private toggle(key: PanelKey): void",
-      "description": "Toggles the visibility state of a specified panel key. It first ensures the editor is not in a viewport-only state, inverts the panel's boolean state, and enforces a dependency rule: if 'inspectorFloating' is turned off, 'showRightpanel' is automatically enabled.",
+      "signature": "toggle(key: PanelKey): void",
+      "description": "Toggles the visibility state of a panel. It first checks the current state, ensures it's not in full-screen mode, updates the workspace setting, and docks the panel if it is being shown and has a defined zone. It also handles mutual exclusivity between inspectorFloating and showRightpanel.",
       "params": {
-        "key": "the key identifying the panel to toggle"
+        "key": "The key identifying the panel to toggle"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the settings workspace state and potentially docks the panel.",
       "calls": [
+        "PanelsService.isShown",
         "PanelsService.leaveViewportOnly",
+        "DockService.select",
         "PanelsService.changed"
       ],
       "docstring_drift": ""
@@ -107,13 +172,13 @@
       "name": "PanelsService.leaveViewportOnly",
       "parent": "PanelsService",
       "signature": "private leaveViewportOnly(): void",
-      "description": "Ensures the editor is not in a viewport-only state by toggling fullscreen mode if the editor host is currently in full screen.",
+      "description": "Ensures that if the editor is in full-screen mode, it exits full-screen mode before attempting panel operations.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Calls toggleFullscreen on the host if it is currently in full-screen mode.",
       "calls": [
-        "EditorHostService.host.toggleFullscreen"
+        "EditorHostService.toggleFullscreen"
       ],
       "docstring_drift": ""
     },
@@ -123,11 +188,11 @@
       "name": "PanelsService.changed",
       "parent": "PanelsService",
       "signature": "private changed(): void",
-      "description": "Persists the current editor settings by calling saveSettings on the settings service, and then schedules a canvas resize request after a short delay.",
+      "description": "Persists the current editor settings by saving them and then requests a canvas resize after a short delay to ensure UI updates reflect the state change.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Saves settings and schedules a canvas resize.",
       "calls": [
         "EditorSettingsService.saveSettings",
         "EditorService.requestCanvasResize"

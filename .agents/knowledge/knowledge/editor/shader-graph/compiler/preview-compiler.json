@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "preview-compiler",
+    "source_path": "/editor/shader-graph/compiler/preview-compiler.ts",
+    "doc_path": "/editor/shader-graph/compiler/preview-compiler.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component is responsible for isolating and compiling a specific subgraph of a ShaderGraph that feeds into a Preview node for visualization. It traverses upstream from the target Preview node to determine all necessary contributing nodes and links. It then synthesizes a surface output node, adjusting its mode ('lit' or 'unlit') based on whether the subgraph requires lighting information before invoking the main graph compilation process."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/compiler/preview-compiler.ts",
+      "target": "/editor/shader-graph/compiler/preview-compiler.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

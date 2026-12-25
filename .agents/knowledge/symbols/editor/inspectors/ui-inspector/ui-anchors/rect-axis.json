@@ -1,0 +1,106 @@
+{
+  "source_path": "/editor/inspectors/ui-inspector/ui-anchors/rect-axis.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/rect-axis.ts#Axis",
+      "label": "Type",
+      "name": "Axis",
+      "parent": "",
+      "signature": "export type Axis = 'x' | 'y';",
+      "description": "A type alias defining the possible axes for a rectangle, which are 'x' or 'y'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/rect-axis.ts#RectAxis",
+      "label": "Class",
+      "name": "RectAxis",
+      "parent": "",
+      "signature": "export class RectAxis {",
+      "description": "Utility class providing static methods to calculate and set positional and size relationships (margins and anchors) of a UiRect along a specified axis.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/rect-axis.ts#RectAxis.margins",
+      "label": "Method",
+      "name": "RectAxis.margins",
+      "parent": "RectAxis",
+      "signature": "static margins(rect: UiRect, axis: Axis): { start: number; end: number }",
+      "description": "Calculates the start and end margins of a UiRect along a given axis. It derives the start margin from the rectangle's position, size, and pivot along the axis, and calculates the end margin based on the start margin and the rectangle's size.",
+      "params": {
+        "rect": "The UiRect object whose margins are being calculated",
+        "axis": "The axis ('x' or 'y') along which margins are calculated"
+      },
+      "returns": "An object containing the calculated 'start' and 'end' margins.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/rect-axis.ts#RectAxis.setMargins",
+      "label": "Method",
+      "name": "RectAxis.setMargins",
+      "parent": "RectAxis",
+      "signature": "static setMargins(rect: UiRect, axis: Axis, { start, end }: { start: number; end: number }): void",
+      "description": "Updates the size and position of a UiRect based on provided start and end margins along a specified axis. It sets the rectangle's size along the axis to the negative sum of start and end, and then updates its position based on this new size and pivot.",
+      "params": {
+        "rect": "The UiRect object to be modified",
+        "axis": "The axis ('x' or 'y') along which margins are being set",
+        "start": "The starting margin value",
+        "end": "The ending margin value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input UiRect by changing its size and position along the specified axis.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/rect-axis.ts#RectAxis.anchorOf",
+      "label": "Method",
+      "name": "RectAxis.anchorOf",
+      "parent": "RectAxis",
+      "signature": "static anchorOf(rect: UiRect, all: readonly UiAnchor[]): UiAnchor | null",
+      "description": "Determines if a UiRect matches a predefined UiAnchor from a list. It iterates through all provided anchors, calculates the corners for each, and checks if those corners exactly match the rectangle's anchorMin and anchorMax.",
+      "params": {
+        "rect": "The UiRect object to check against anchors",
+        "all": "A read-only array of UiAnchor objects to search through"
+      },
+      "returns": "The matching UiAnchor object, or null if no match is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "RectAxis.corners"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/ui-inspector/ui-anchors/rect-axis.ts#RectAxis.corners",
+      "label": "Method",
+      "name": "RectAxis.corners",
+      "parent": "RectAxis",
+      "signature": "static corners(anchor: UiAnchor): { min: UiPoint; max: UiPoint }",
+      "description": "Calculates the two corner points (min and max UiPoint) corresponding to a given UiAnchor. It achieves this by creating a temporary UiRect and calling its anchorTo method with the provided anchor.",
+      "params": {
+        "anchor": "The UiAnchor object for which corners are to be found"
+      },
+      "returns": "An object containing the 'min' and 'max' UiPoint derived from the anchor.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "UiRect.anchorTo"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -3,20 +3,15 @@
     "name": "BehaviourInspector",
     "source_path": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
     "doc_path": "/editor/inspectors/behaviour-inspector/behaviour-inspector.json",
-    "type": "controller"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as an inspector for EntityBehaviour instances, dynamically rendering UI controls based on the behaviour's properties. It manages property loading by iterating over predefined rendering enums and boolean flags, populating specialized inspector views. It handles property modifications by updating the underlying behaviour object and provides functionality to safely remove the behaviour from its parent entity via a confirmation dialog."
+    "semantic_summary": "This component serves as an inspector for EntityBehaviour instances, dynamically displaying their fields based on the class's inspector attributes. It intelligently filters out base fields and injects reference slots for properties like @entity or @prefab, even when they are empty. The logic handles material property lifting from shaders into the main view and manages reference picking events to update behaviour properties."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/controls/boolean-inspector/boolean-inspector.json",
+      "target": "/editor/inspectors/behaviour-panel/behaviour-panel.json",
       "relation": "imports"
     },
     {
@@ -26,27 +21,7 @@
     },
     {
       "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/app/components/dropdown/dropdown.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/app/components/icon/icon.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/app/services/confirmation.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/behaviour-inspector/behaviour-inspector.ts",
-      "target": "/editor/inspectors/behaviour-inspector/behaviour-inspector.json",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],

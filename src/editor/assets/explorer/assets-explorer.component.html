@@ -29,15 +29,23 @@
               <li (click)="onNew('rock')"><i class="fa-solid fa-mountain"></i> {{ tr('list.prop_rock') }}</li>
             </ul>
           </li>
-          <li (click)="onNew('shadergraph')"><i class="fa-solid fa-diagram-project"></i> {{ tr('list.new_shader_graph') }}</li>
-          <li (click)="onNew('shadernode')"><i class="fa-solid fa-puzzle-piece"></i> {{ tr('list.new_shader_node') }}</li>
-          <li (click)="onNew('shadersubgraph')"><i class="fa-solid fa-cubes"></i> {{ tr('list.new_shader_subgraph') }}</li>
+          <li class="has-sub" aria-haspopup="menu">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> {{ tr('list.shader') }} <i class="fa-solid fa-caret-right sub-caret"></i>
+            <ul class="dropdown sub up">
+              <li (click)="onNew('shadergraph')"><i class="fa-solid fa-diagram-project"></i> {{ tr('list.new_shader_graph') }}</li>
+              <li (click)="onNew('shadersubgraph')"><i class="fa-solid fa-cubes"></i> {{ tr('list.new_shader_subgraph') }}</li>
+              <li (click)="onNew('shadernode')"><i class="fa-solid fa-puzzle-piece"></i> {{ tr('list.new_shader_node') }}</li>
+            </ul>
+          </li>
           <li (click)="onNew('material')"><i class="fa-solid fa-palette"></i> {{ tr('list.new_material') }}</li>
           <li (click)="openQualityProfiles()"><i class="fa-solid fa-gauge-high"></i> {{ tr('menu.quality_profiles') }}</li>
         </ul>
       }
       <button class="tb" (click)="openUpload()" [title]="tr('button.upload_files_prompt')" [disabled]="!svc.projectId() || svc.showTrash()">
         <i class="fa-solid fa-upload"></i> {{ tr('button.upload_label') }}
+      </button>
+      <button class="tb" (click)="openLibrary()" [title]="tr('button.packages_title')">
+        <i class="fa-solid fa-box-open"></i> {{ tr('button.packages') }}
       </button>
     </div>
 
@@ -233,6 +241,10 @@
       (place)="placeImported($event)"
       (closed)="closeImport()"
     ></app-model-import-dialog>
+  }
+
+  @if (packaging(); as chosen) {
+    <app-package-dialog [chosen]="chosen" (saved)="packageSaved($event)" (closed)="closePackaging()"></app-package-dialog>
   }
 
   @if (scriptSettings(); as settings) {
