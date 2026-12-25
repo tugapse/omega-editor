@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.30.0 (2026-12-25)
 
 ### Changed
 
@@ -8,7 +8,7 @@
 
 ### Added
 
-- Packages: a folder (or some files) of the Asset Explorer becomes a package in your library, with what it needs from other folders (models, textures, scripts), and can be added to any of your projects. Making it again with the same name gives its next version, and each project is updated when you want. Needs API 1.11.
+- Packages: a folder (or some files) of the Asset Explorer becomes a package in your library, with what it needs from other folders (models, textures, scripts), and can be added to any of your projects. Making it again with the same name gives its next version, and each project is updated when you want. Needs API 1.11.1.
 
 ### Fixed
 
