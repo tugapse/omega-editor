@@ -33,6 +33,9 @@ import { AudioPreviewService } from '@editor/audio/audio-preview.service';
 import { DroppedFiles, DroppedFilesReader } from './dropped-files-reader';
 import { ModelImportReport, ModelImportService } from './model-import.service';
 import { ModelImportDialogComponent } from './components/import-dialog/model-import-dialog';
+import { PackageDialog } from '../packages/package-dialog/package-dialog';
+import { PackageLibraryWindow } from '../packages/library-window/library-window';
+import { PackageResponse } from 'src/app/api/models/package.models';
 import { ScriptSettingsDialog } from './components/script-settings/script-settings-dialog';
 import { ImagePreview } from './components/image-preview/image-preview';
 import { ScriptSettings, ScriptSettingsService } from './script-settings.service';
@@ -89,7 +92,7 @@ const PROP_MENU: Record<'newPropTree' | 'newPropGrass' | 'newPropStone' | 'newPr
 @Component({
   selector: 'app-assets-explorer',
   standalone: true,
-  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent, ScriptSettingsDialog, ImagePreview],
+  imports: [AssetTreeComponent, AssetGridComponent, AssetContextMenuComponent, ModelImportDialogComponent, ScriptSettingsDialog, PackageDialog, ImagePreview],
   templateUrl: './assets-explorer.component.html',
   styleUrls: ['./assets-explorer.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -131,6 +134,8 @@ export class AssetsExplorerComponent implements OnDestroy {
   /** Reports of the last model import (the import dialog is open while set). */
   readonly importReports = signal<ModelImportReport[] | null>(null);
   readonly importBusy = signal<string | null>(null);
+  /** What a package is being made from (its dialog is open while set). */
+  readonly packaging = signal<AssetEntry[] | null>(null);
   /** The script whose settings are open. */
   readonly scriptSettings = signal<ScriptSettings | null>(null);
   readonly scriptBusy = signal(false);
@@ -575,6 +580,24 @@ export class AssetsExplorerComponent implements OnDestroy {
     await this.svc.buildScripts();
   }
 
+  /** Opens the user's library of packages. */
+  openLibrary(): void {
+    PackageLibraryWindow.open(this.windows);
+  }
+
+  /** The package is in the library: shows it there. */
+  packageSaved(saved: PackageResponse): void {
+    this.packaging.set(null);
+    this.svc.notify(tr('status.package_saved', { name: saved.name, version: saved.version }));
+    this.openLibrary();
+  }
+
+  /** Closes the package dialog. */
+  closePackaging(): void {
+    this.packaging.set(null);
+    this.focus();
+  }
+
   /** Closes the script settings. */
   closeScriptSettings(): void {
     this.scriptSettings.set(null);
@@ -709,6 +732,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       actions.push({ id: 'copyRef', label: tr('menu.copy_reference'), icon: 'fa-link' });
       actions.push({ id: 'usages', label: tr('menu.where_is_it_used'), icon: 'fa-diagram-project' });
     }
+    actions.push({ id: 'createPackage', label: tr('menu.create_package'), icon: 'fa-box', disabled: anyLocked, separator: true });
     actions.push({ id: 'trash', label: tr('menu.move_to_trash'), icon: 'fa-trash', shortcut: 'Del', danger: true, disabled: anyLocked, separator: true });
     return actions;
   }
@@ -778,6 +802,9 @@ export class AssetsExplorerComponent implements OnDestroy {
         break;
       case 'usages':
         if (first?.kind === 'file') await this.showUsages(first);
+        break;
+      case 'createPackage':
+        this.packaging.set(state.targets);
         break;
       case 'trash':
         await this.svc.trashEntries(state.targets);

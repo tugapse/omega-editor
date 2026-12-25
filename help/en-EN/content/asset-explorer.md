@@ -35,6 +35,7 @@ After you import a model, the editor shows its scale and collider, and tells you
 | {{editor.asset_explorer.assets_explorer.menu.duplicate}} | Makes a copy |
 | {{editor.asset_explorer.assets_explorer.menu.download}} | Saves it to your computer |
 | {{editor.asset_explorer.assets_explorer.menu.where_is_it_used}} | Lists the scenes and files that need it |
+| {{editor.asset_explorer.assets_explorer.menu.create_package}} | Saves it in your library, to use in [other projects](packages.md) |
 | {{editor.asset_explorer.assets_explorer.menu.move_to_trash}} | Takes it out of the project, but keeps it in the trash |
 
 ## Get a file back

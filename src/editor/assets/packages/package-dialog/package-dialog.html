@@ -1,0 +1,70 @@
+<div class="backdrop" (mousedown)="$event.target === $event.currentTarget && !busy() && closed.emit()">
+  <form class="dialog" role="dialog" aria-labelledby="package-title" (submit)="submit($event)">
+    <header>
+      <h3 id="package-title"><i class="fa-solid fa-box"></i> {{ tr('title.create_package') }}</h3>
+    </header>
+
+    <div class="body">
+      <p class="info">{{ tr('info.about') }}</p>
+      <label>
+        <span>{{ tr('label.name') }}</span>
+        <input type="text" name="name" maxlength="100" autofocus spellcheck="false" [value]="name()" (input)="name.set($any($event.target).value)" [disabled]="busy()" />
+      </label>
+      @if (existing(); as item) {
+        <p class="note">{{ tr('info.next_version', { name: item.name, version: item.version, next: item.version + 1 }) }}</p>
+      }
+      <label>
+        <span>{{ tr('label.description') }}</span>
+        <textarea name="description" rows="2" maxlength="500" [value]="description()" (input)="description.set($any($event.target).value)" [disabled]="busy()"></textarea>
+      </label>
+
+      @if (contents(); as found) {
+        @if (found.files.length) {
+          <details>
+            <summary>{{ tr('label.files', { count: going().length, size: size() }) }}</summary>
+            <ul class="files">
+              @for (file of going(); track file.id) {
+                <li><i class="fa-solid" [class]="icon(file.type)"></i> {{ file.path }}</li>
+              }
+            </ul>
+          </details>
+          <p class="muted">{{ summary() }}</p>
+          @if (found.needed.length) {
+            <label class="check">
+              <input type="checkbox" name="needed" [checked]="withNeeded()" (change)="withNeeded.set($any($event.target).checked)" [disabled]="busy()" />
+              <span>{{ tr('label.with_needed', { count: found.needed.length }) }}</span>
+            </label>
+            <ul class="files">
+              @for (file of found.needed; track file.id) {
+                <li [class.off]="!withNeeded()"><i class="fa-solid" [class]="icon(file.type)"></i> {{ file.path }}</li>
+              }
+            </ul>
+          }
+        } @else {
+          <p class="warn">{{ tr('warn.nothing') }}</p>
+        }
+        @for (file of found.leftOut; track file.id) {
+          <p class="muted">{{ tr('info.left_out', { path: file.path }) }}</p>
+        }
+        @for (file of found.broken; track file.id) {
+          <p class="warn">{{ tr('warn.broken', { path: file.path }) }}</p>
+        }
+      } @else if (!error()) {
+        <p class="muted" role="status"><i class="fa-solid fa-spinner fa-spin"></i> {{ tr('status.looking') }}</p>
+      }
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+    </div>
+
+    <footer>
+      <button type="button" class="btn" (click)="closed.emit()" [disabled]="busy()">{{ tr('button.cancel') }}</button>
+      <button type="submit" class="btn primary" [disabled]="!ready()">
+        @if (busy()) {
+          <i class="fa-solid fa-spinner fa-spin"></i>
+        }
+        {{ existing() ? tr('button.save_version') : tr('button.create') }}
+      </button>
+    </footer>
+  </form>
+</div>

@@ -1,0 +1,34 @@
+<div class="bar">
+  <input type="search" [placeholder]="tr('placeholder.search')" [value]="query()" (input)="query.set($any($event.target).value)" spellcheck="false" />
+  <button type="button" [title]="tr('button.refresh')" [attr.aria-label]="tr('button.refresh')" [disabled]="library.loading()" (click)="library.refresh()">
+    <i class="fa-solid fa-rotate" [class.fa-spin]="library.loading()"></i>
+  </button>
+</div>
+
+@if (library.failed()) {
+  <p class="empty" role="alert">{{ tr('error.not_read') }}</p>
+} @else if (shown().length) {
+  <div class="cards">
+    @for (item of shown(); track item.id) {
+      <app-package-card
+        [item]="item"
+        [state]="library.state(item)"
+        [picture]="library.pictures().get(item.id)"
+        [busy]="installing() === item.id"
+        [disabled]="!!installing() || !library.projectId()"
+        (install)="install(item)"
+        (show)="library.show(item)"
+        (delete)="delete(item)"
+        (describe)="describe(item, $event)"
+      />
+    }
+  </div>
+} @else if (library.packages().length) {
+  <p class="empty">{{ tr('status.no_results', { query: query() }) }}</p>
+} @else if (!library.loading()) {
+  <div class="empty">
+    <i class="fa-solid fa-box-open"></i>
+    <p>{{ tr('status.empty') }}</p>
+    <p>{{ tr('info.how_to') }}</p>
+  </div>
+}
