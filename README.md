@@ -209,6 +209,8 @@ All routes are on the API, under `/api` on the editor's origin. All except auth 
 
 ## 🛠 Development commands (editor)
 
+What each script does, how to use it and when: [`scripts/README.md`](scripts/README.md).
+
 | Command | What it does |
 | :--- | :--- |
 | `npm run dev` | Editor + API locally (see Getting Started) |
