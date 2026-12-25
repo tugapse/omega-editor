@@ -6,6 +6,7 @@ import { WindowContents } from '@editor/shell/window/window-contents.service';
 import { PopOutService } from '@editor/shell/pop-out/pop-out.service';
 import { CodeWorkspaceComponent } from 'src/code-editor/editor/code-editor.component';
 import { scoped } from '../../../../i18n/i18n';
+import { PackageLibraryWindow } from '@editor/assets/packages/library-window/library-window';
 import { SoundMixerComponent } from '@editor/audio/sound-mixer/sound-mixer';
 import { PanelsService } from '../panels.service';
 import { SettingsNavigation } from '@editor/shell/settings-window/settings-navigation.service';
@@ -25,6 +26,7 @@ export class WindowMenu {
   items(): MenuNode[] {
     return [
       { id: 'assets', label: tr('menu.asset_explorer'), icon: 'fa-folder', run: () => this.panels.showAssets() },
+      { id: 'packages', label: tr('menu.package_library'), icon: 'fa-box-open', run: () => PackageLibraryWindow.open(this.windows) },
       { id: 'console', label: tr('menu.console'), icon: 'fa-terminal', run: () => this.panels.showConsole() },
       { id: 'animation', label: tr('menu.animation'), icon: 'fa-person-running', run: () => this.panels.showAnimation() },
       { id: 'code', label: tr('menu.code_editor'), icon: 'fa-code', run: () => this.code.open() },

@@ -35,6 +35,7 @@ Depois de importares um modelo, o editor mostra a sua escala e colisor, e avisa 
 | {{editor.asset_explorer.assets_explorer.menu.duplicate}} | Faz uma cópia |
 | {{editor.asset_explorer.assets_explorer.menu.download}} | Guarda-o no teu computador |
 | {{editor.asset_explorer.assets_explorer.menu.where_is_it_used}} | Lista as cenas e os ficheiros que precisam dele |
+| {{editor.asset_explorer.assets_explorer.menu.create_package}} | Guarda-o na tua biblioteca, para usar [noutros projetos](packages.md) |
 | {{editor.asset_explorer.assets_explorer.menu.move_to_trash}} | Tira-o do projeto, mas guarda-o no caixote do lixo |
 
 ## Recuperar um ficheiro

@@ -39,6 +39,9 @@
       <button class="tb" (click)="openUpload()" [title]="tr('button.upload_files_prompt')" [disabled]="!svc.projectId() || svc.showTrash()">
         <i class="fa-solid fa-upload"></i> {{ tr('button.upload_label') }}
       </button>
+      <button class="tb" (click)="openLibrary()" [title]="tr('button.packages_title')">
+        <i class="fa-solid fa-box-open"></i> {{ tr('button.packages') }}
+      </button>
     </div>
 
     <button
@@ -233,6 +236,10 @@
       (place)="placeImported($event)"
       (closed)="closeImport()"
     ></app-model-import-dialog>
+  }
+
+  @if (packaging(); as chosen) {
+    <app-package-dialog [chosen]="chosen" (saved)="packageSaved($event)" (closed)="closePackaging()"></app-package-dialog>
   }
 
   @if (scriptSettings(); as settings) {

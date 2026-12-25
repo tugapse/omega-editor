@@ -49,6 +49,7 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 * **Animation:** clips made of keys for anything on an entity, poses for characters with bones, and controllers with states and transitions.
 * **Game interfaces:** screens, menus and panels in the world, laid out in a view of their own.
 * **Shader graphs, prefabs and materials** as files of the project, shared by every scene.
+* **Packages**: a folder of assets, with all it needs, kept in your library and added to any of your projects.
 * **Sound:** audio files on entities, with distance and filters, and a mixer to make sounds and music (see [Sound](#-sound)).
 * **Build game:** exports a project as a web game that plays without the editor (see [Building a game](#-building-a-game)).
 * **The editor itself:**

@@ -124,10 +124,13 @@ export class ProjectSyncService {
    */
   async own<T>(write: () => Promise<T>): Promise<T> {
     await this.poll();
+    // No poll in the middle of a long write: it would take the write for someone else's.
+    this.busy = true;
     try {
       return await write();
     } finally {
       if (this.projectId) await this.captureRevision(this.projectId);
+      this.busy = false;
     }
   }
 
