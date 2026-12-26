@@ -12,6 +12,7 @@ import { ClipReload } from './clip-reload';
 import { AnimatableField } from './model/animatable-fields';
 import { ClipEdits, CopiedKeys, KeyRef, TrackTarget } from './model/clip-edits';
 import { ClipHistory } from './model/clip-history';
+import { Playhead } from './playback/playhead';
 import { PoseSkeleton } from './pose/pose-skeleton';
 import { AnimationPreviewService } from './preview/animation-preview.service';
 
@@ -51,7 +52,9 @@ export class AnimationSession {
   readonly clip = this.history.clip.asReadonly();
   readonly canUndo = this.history.canUndo;
   readonly canRedo = this.history.canRedo;
-  readonly time = signal(0);
+  readonly playhead = new Playhead();
+  /** The time under the cursor; while playing it follows a few times a second (see Playhead). */
+  readonly time = this.playhead.time;
   readonly playing = signal(false);
   readonly recording = signal(false);
   readonly previewing = this.preview.showing.asReadonly();
@@ -174,13 +177,13 @@ export class AnimationSession {
     const clip = this.clip();
     if (!clip) return;
     this.record();
-    this.time.set(snap ? ClipEdits.snap(clip, time) : Math.max(0, time));
+    this.playhead.jump(snap ? ClipEdits.snap(clip, time) : Math.max(0, time));
     this.show();
   }
 
   /** Goes to the key before or after. */
   seekKey(direction: 1 | -1): void {
-    const clip = this.clip(), now = this.time();
+    const clip = this.clip(), now = this.playhead.at;
     if (!clip) return;
     const times = ClipEdits.keyTimes(clip);
     const to = direction > 0 ? times.find((t) => t > now + 1e-4) : times.filter((t) => t < now - 1e-4).at(-1);
@@ -192,16 +195,17 @@ export class AnimationSession {
     const clip = this.clip();
     if (!clip) return;
     this.record();
-    if (this.time() >= clip.duration - 1e-4) this.time.set(0);
+    if (this.playhead.at >= clip.duration - 1e-4) this.playhead.jump(0);
     this.playing.set(true);
     let last = performance.now();
     const step = (now: number) => {
       const playing = this.clip();
       if (!this.playing() || !playing) return;
-      const time = this.time() + Math.max(0, now - last) / 1000;
+      const time = this.playhead.at + Math.max(0, now - last) / 1000;
       last = now;
       const ended = time >= playing.duration;
-      this.time.set(ended ? (playing.loop ? time % playing.duration : playing.duration) : time);
+      if (ended && !playing.loop) this.playhead.jump(playing.duration);
+      else this.playhead.advance(ended ? time % playing.duration : time, now);
       this.show();
       if (ended && !playing.loop) this.zone.run(() => this.playing.set(false));
       else this.animationFrame = requestAnimationFrame(step);
@@ -213,7 +217,7 @@ export class AnimationSession {
     cancelAnimationFrame(this.animationFrame);
     if (!this.playing()) return;
     this.playing.set(false);
-    this.seek(this.time());
+    this.seek(this.playhead.at);
   }
 
   /** Puts the scene back as it is without the clip. */
@@ -264,7 +268,7 @@ export class AnimationSession {
     if (!root || !skeleton || !this.posing()) return;
     this.pause();
     this.record();
-    const clip = this.clip()!, at = ClipEdits.snap(clip, this.time());
+    const clip = this.clip()!, at = ClipEdits.snap(clip, this.playhead.at);
     apply(skeleton);
     let next = this.withChanges(clip);
     for (const bone of skeleton.bones) {
@@ -286,7 +290,7 @@ export class AnimationSession {
   }
 
   /** Puts a key with the value a property has now. */
-  addKey(target: TrackTarget, time = this.time()): void {
+  addKey(target: TrackTarget, time = this.playhead.at): void {
     const clip = this.clip(), root = this.root();
     if (!clip || !root) return;
     const track = ClipEdits.track(clip, ClipEdits.keyOf(target)), at = ClipEdits.snap(clip, time);
@@ -300,7 +304,7 @@ export class AnimationSession {
   addKeys(): void {
     let clip = this.clip();
     if (!clip) return;
-    const at = ClipEdits.snap(clip, this.time());
+    const at = ClipEdits.snap(clip, this.playhead.at);
     for (const track of clip.tracks) clip = ClipEdits.setKey(clip, track, at, TrackSampler.sample(track, at)!);
     this.change(clip);
   }
@@ -340,7 +344,7 @@ export class AnimationSession {
   paste(): void {
     const clip = this.clip();
     if (!clip || !this.copied.length) return;
-    const pasted = ClipEdits.paste(clip, this.copied, this.time());
+    const pasted = ClipEdits.paste(clip, this.copied, this.playhead.at);
     this.change(pasted.clip);
     this.selection.set(pasted.refs);
   }
@@ -421,7 +425,7 @@ export class AnimationSession {
 
   private show(): void {
     const root = this.root(), clip = this.clip();
-    if (root && clip) this.preview.show(root, clip, this.time(), this.recording() ? this.watched() : []);
+    if (root && clip) this.preview.show(root, clip, this.playhead.at, this.recording() ? this.watched() : []);
   }
 
   /** Makes keys of what was changed by hand since the last time. */
@@ -435,7 +439,7 @@ export class AnimationSession {
   /** The clip with keys for what was changed by hand; the same one when nothing was. */
   private withChanges(clip: AnimationClipData): AnimationClipData {
     const root = this.root()!, changes = this.preview.changes(this.watched());
-    const at = ClipEdits.snap(clip, this.time());
+    const at = ClipEdits.snap(clip, this.playhead.at);
     for (const { target: changed, key, before, value } of changes) {
       const target = this.targetOf(root, changed);
       // The first key of a property away from the start: it leaves from the value it had.
@@ -501,7 +505,7 @@ export class AnimationSession {
     this.uri.set(null);
     this.history.open(null);
     this.selection.set([]);
-    this.time.set(0);
+    this.playhead.jump(0);
     this.dragged = null;
   }
 }

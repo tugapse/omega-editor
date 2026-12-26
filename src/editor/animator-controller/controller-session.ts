@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, OnDestroy, signal } from '@angular/core';
+import { computed, inject, Injectable, NgZone, OnDestroy, signal } from '@angular/core';
 import { Animator, AnimatorControllerData, AnimatorControllers, Scene } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
 
@@ -20,12 +20,13 @@ export interface ControllerLive {
 @Injectable()
 export class ControllerSession implements OnDestroy {
   private editor = inject(EditorService);
+  private zone = inject(NgZone);
 
   /** The controller as the panels show it. */
   readonly controller = signal<AnimatorControllerData>(AnimatorControllers.empty());
   readonly selection = signal<ControllerSelection>(null);
   /** The live state while the game runs, else null. */
-  readonly live = signal<ControllerLive | null>(null);
+  readonly live = signal<ControllerLive | null>(null, { equal: ControllerSession.sameLive });
   /** The Animator's clips, for the states to play. */
   readonly clips = signal<string[]>([]);
   /** False when the Animator is no longer in the scene (or has no controller). */
@@ -51,7 +52,8 @@ export class ControllerSession implements OnDestroy {
   open(animatorId: string): void {
     this.animatorId = animatorId;
     this.find(this.editor.scene);
-    this.timer = setInterval(() => this.watch(), 150);
+    // Outside Angular: only what changes is shown, not the whole editor checked each time.
+    this.zone.runOutsideAngular(() => (this.timer = setInterval(() => this.watch(), 150)));
   }
 
   ngOnDestroy(): void {
@@ -97,6 +99,12 @@ export class ControllerSession implements OnDestroy {
       for (const b of entity.behaviours) if (b instanceof Animator && b.uuid === id) return b;
     }
     return null;
+  }
+
+  private static sameLive(a: ControllerLive | null, b: ControllerLive | null): boolean {
+    if (!a || !b) return a === b;
+    const names = Object.keys(a.values);
+    return a.state === b.state && names.length === Object.keys(b.values).length && names.every((n) => a.values[n] === b.values[n]);
   }
 
   private find(scene: Scene | undefined): void {

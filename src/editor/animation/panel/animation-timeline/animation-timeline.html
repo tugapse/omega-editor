@@ -30,7 +30,7 @@
             }
             <span class="label">{{ row.label }}</span>
           </span>
-          <span class="value">{{ value(row) }}</span>
+          <editor-track-value class="value" [track]="row.track"></editor-track-value>
           <button type="button" (click)="session.addKey(row.track)" [title]="tr('title.add_key')" [attr.aria-label]="tr('title.add_key')"><i class="fa-solid fa-diamond"></i></button>
           <button type="button" (click)="session.removeTrack(row.key)" [title]="tr('title.remove_property')" [attr.aria-label]="tr('title.remove_property')">✕</button>
         </div>
@@ -45,7 +45,7 @@
     }
     <div class="over">
       <div class="after" [style.left.px]="x(session.clip()?.duration ?? 0)"></div>
-      <div class="cursor" [class.recording]="session.recording()" [style.left.px]="cursor()"></div>
+      <editor-playhead-line [zoom]="zoom()"></editor-playhead-line>
       @if (marquee(); as m) {
         <div class="marquee" [style.left.px]="m.x0" [style.top.px]="m.y0" [style.width.px]="m.x1 - m.x0" [style.height.px]="m.y1 - m.y0"></div>
       }

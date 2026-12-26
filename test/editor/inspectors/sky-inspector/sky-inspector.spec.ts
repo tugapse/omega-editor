@@ -90,6 +90,20 @@ describe('SkyInspector', () => {
     expect(shader().moon.moonEnableRotation).toBe(0); // a number, or it would not be read back
   });
 
+  it('softens the edges of flat clouds only', () => {
+    shader().clouds.useClouds = shader().clouds.volumetric = true;
+    open();
+    const shown = () => el.textContent!.includes('Edge softness');
+    expect(shown()).toBeFalse();
+    pick('colors'); // no volume there
+    expect(shown()).toBeTrue();
+    pick('atmosphere');
+    shader().clouds.volumetric = false;
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(shown()).toBeTrue();
+  });
+
   it('a picture is chosen, left for another kind and found again', () => {
     open();
     pick('picture');

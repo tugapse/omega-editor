@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.32.0 (2026-12-26)
+
+### Added
+
+- Sky inspector: **Edge softness** of flat clouds, from crisp to dissolved into the sky. With engine 9.9.0, which also removes the straight seams across cloudy skies in some browsers.
+
+### Changed
+
+- Animation panel: playing a clip leaves the time to the scene, also with many bones and keys. The browser moves the cursor apart from the page; the values and the frame's number follow ten times a second.
+- Animator controller window: it no longer has the whole editor checked several times a second while it is open.
+
 ## 0.31.0 (2026-12-26)
 
 ### Added
