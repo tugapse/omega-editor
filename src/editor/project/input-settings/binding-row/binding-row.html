@@ -1,0 +1,45 @@
+<i class="fa-solid device" [class]="icon()" [title]="tr('device.' + binding().device)"></i>
+<div class="what">
+  @if (values()['key'] !== undefined) {
+    <editor-input-capture of="key" (captured)="press('key', $event)">{{ names.key($any(values()['key'])) }}</editor-input-capture>
+  }
+  @for (part of keys(); track part.name) {
+    <label class="part" [title]="tr('direction.' + part.name)"><i class="fa-solid" [class]="part.icon"></i>
+      <editor-input-capture of="key" (captured)="press(part.name, $event)">{{ names.key($any(values()[part.name])) }}</editor-input-capture>
+    </label>
+  }
+  @if (binding().device === 'mouse' && values()['button'] !== undefined) {
+    <select [attr.aria-label]="tr('device.mouse')" (change)="set('button', +$any($event.target).value)">
+      @for (b of mouseButtons; track b) { <option [value]="b" [selected]="b === values()['button']">{{ names.mouseButton(b) }}</option> }
+    </select>
+  }
+  @if (binding().device === 'controller') {
+    @for (name of values()['button'] !== undefined ? ['button'] : axisButtons(); track name) {
+      <span class="part">
+        @if (name !== 'button') { <i class="fa-solid" [class]="name === 'negativeButton' ? 'fa-minus' : 'fa-plus'" [title]="tr('direction.' + (name === 'negativeButton' ? 'negative' : 'positive'))"></i> }
+        <select [attr.aria-label]="tr('device.controller')" (change)="set(name, $any($event.target).value)">
+          @for (b of buttons; track b) { <option [value]="b" [selected]="b === values()[name]">{{ names.controllerButton(b) }}</option> }
+        </select>
+        <editor-input-capture of="controller" (captured)="press(name, $event)"><i class="fa-solid fa-hand-pointer"></i></editor-input-capture>
+      </span>
+    }
+    @if (values()['dpad']) { <span>{{ tr('source.dpad') }}</span> }
+  }
+  @if (values()['delta']) { <span>{{ tr('source.mouse_move') }}</span> }
+  @if (source(); as s) {
+    <select [attr.aria-label]="tr('label.source')" (change)="set(s.name, $any($event.target).value)">
+      @for (c of s.choices; track c) { <option [value]="c" [selected]="c === values()[s.name]">{{ tr('source.' + snake(c)) }}</option> }
+    </select>
+  }
+  @for (name of inverts(); track name) {
+    <label class="part" [title]="tr('info.invert')"><input type="checkbox" [checked]="!!values()[name]" (change)="set(name, $any($event.target).checked || undefined)" /> {{ tr('label.' + snake(name)) }}</label>
+  }
+  @if (amount() !== null) {
+    <label class="part" [title]="tr('info.sensitivity')">{{ tr('label.sensitivity') }} <input type="number" min="0" step="0.001" [value]="amount()" (change)="setAmount($event)" /></label>
+  }
+</div>
+<select class="player" [title]="tr('info.player')" [attr.aria-label]="tr('label.player')" (change)="setPlayer($any($event.target).value)">
+  <option value="" [selected]="values()['slot'] === undefined">{{ tr('option.any_player') }}</option>
+  @for (p of players; track p) { <option [value]="p" [selected]="p === values()['slot']">{{ tr('option.player', { n: p + 1 }) }}</option> }
+</select>
+<button type="button" class="action" [title]="tr('button.remove_binding')" [attr.aria-label]="tr('button.remove_binding')" (click)="removed.emit()"><i class="fa-solid fa-xmark"></i></button>

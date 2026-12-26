@@ -1,0 +1,20 @@
+<header>
+  <i class="fa-solid kind" [class]="icon()" [class.active]="active()" [title]="tr('type.' + action().type)"></i>
+  <input type="text" class="name" [value]="action().name" [attr.aria-label]="tr('label.action_name')" (change)="rename($event)" />
+  <button type="button" class="code" [title]="tr('title.copy_code')" (click)="copy()"><code>{{ code() }}</code> <i class="fa-regular fa-copy"></i></button>
+  <button type="button" class="action" [title]="tr('button.remove_action')" [attr.aria-label]="tr('button.remove_action')" (click)="remove()"><i class="fa-solid fa-trash"></i></button>
+</header>
+@for (binding of bindings(); track $index) {
+  <editor-input-binding [binding]="binding" (changed)="setBinding($index, $event)" (removed)="removeBinding($index)" />
+} @empty {
+  <p class="hint warn">{{ tr('info.no_bindings') }}</p>
+}
+<div class="add">
+  @if (action().type === 'button') {
+    <editor-input-capture of="any" (captured)="add($event)"><i class="fa-solid fa-plus"></i> {{ tr('button.press_to_add') }}</editor-input-capture>
+  }
+  <select [attr.aria-label]="tr('option.add_binding')" (change)="choose($event)">
+    <option value="" selected>{{ tr('option.add_binding') }}</option>
+    @for (c of choices(); track c) { <option [value]="c">{{ tr('option.' + action().type + '_' + c) }}</option> }
+  </select>
+</div>

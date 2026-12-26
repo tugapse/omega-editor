@@ -1,4 +1,6 @@
-import { SortingLayers } from 'omega-game-engine';
+import { InputMapConfig, SortingLayers } from 'omega-game-engine';
+import { GameInput } from './game-input';
+import { InputSettingsData } from './input-settings';
 import { Camera2DSettings, NewSceneSettings, Scene3DSettings } from './new-scene-settings';
 import { PhysicsSettings, PhysicsSettingsData } from './physics-settings';
 import { ScenePhysics } from './scene-physics';
@@ -19,6 +21,8 @@ export interface ProjectSettings {
   camera2D: Camera2DSettings;
   scene3D: Scene3DSettings;
   physics: PhysicsSettings;
+  /** The game's actions and what does them. */
+  input: InputMapConfig;
 }
 
 /** Reading, defaults and applying of project settings (pure but for `apply`). */
@@ -33,6 +37,7 @@ export class ProjectSettingsData {
       camera2D: NewSceneSettings.camera2D(),
       scene3D: NewSceneSettings.scene3D(),
       physics: PhysicsSettingsData.defaults(),
+      input: InputSettingsData.defaults(),
     };
   }
 
@@ -64,13 +69,15 @@ export class ProjectSettingsData {
       camera2D: NewSceneSettings.readCamera2D(d['camera2D']),
       scene3D: NewSceneSettings.readScene3D(d['scene3D']),
       physics: PhysicsSettingsData.read(d['physics']),
+      input: InputSettingsData.read(d['input']),
     };
   }
 
-  /** Gives the engine what the settings decide for a running game: the sorting layers and the physics. */
+  /** Gives the engine what the settings decide for a running game: the sorting layers, the physics and the input. */
   static apply(settings: ProjectSettings): void {
     SortingLayers.set(settings.sortingLayers);
     ScenePhysics.dimension = settings.dimension;
     ScenePhysics.options = PhysicsSettingsData.worldOptions(settings.physics);
+    GameInput.apply(settings.input);
   }
 }

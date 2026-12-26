@@ -1,0 +1,40 @@
+<div class="body">
+@if (project.ready()) {
+  <p class="hint">{{ tr('info.input') }}</p>
+  <editor-input-general />
+  <editor-input-controllers />
+
+  <h5>{{ tr('title.maps') }}</h5>
+  <p class="hint">{{ tr('info.maps') }}</p>
+  <div class="maps" role="tablist">
+    @for (name of maps(); track name) {
+      <button type="button" role="tab" class="action" [class.on]="name === shown()" [attr.aria-selected]="name === shown()" (click)="shown.set(name)">{{ name }}</button>
+    }
+    <button type="button" class="action" (click)="addMap()"><i class="fa-solid fa-plus"></i> {{ tr('button.add_map') }}</button>
+  </div>
+  @if (map(); as m) {
+    <div class="map">
+      <input type="text" [value]="shown()" [attr.aria-label]="tr('label.map_name')" (change)="renameMap($event)" />
+      <label [title]="tr('info.starts_on')"><input type="checkbox" [checked]="m.enabled !== false" (change)="setEnabled($event)" /> {{ tr('label.starts_on') }}</label>
+      <button type="button" class="action" [title]="tr('button.remove_map')" [attr.aria-label]="tr('button.remove_map')" (click)="removeMap()"><i class="fa-solid fa-trash"></i></button>
+    </div>
+    @for (action of m.actions; track $index) {
+      <editor-input-action [map]="shown()" [index]="$index" [action]="action" />
+    } @empty {
+      <p class="hint">{{ tr('info.no_actions') }}</p>
+    }
+    <div class="maps">
+      @for (type of types; track type) {
+        <button type="button" class="action" [title]="tr('info.type_' + type)" (click)="addAction(type)"><i class="fa-solid fa-plus"></i> {{ tr('type.' + type) }}</button>
+      }
+    </div>
+  } @else {
+    <button type="button" class="action" (click)="useDefaults()">{{ tr('button.use_defaults') }}</button>
+  }
+} @else if (project.failed()) {
+  <p class="hint warn" role="alert">{{ tr('error.not_read') }}</p>
+  <button type="button" class="action" (click)="project.reload()">{{ tr('button.try_again') }}</button>
+} @else {
+  <p class="hint" role="status">{{ tr('status.reading') }}</p>
+}
+</div>

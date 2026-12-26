@@ -18,6 +18,7 @@ import { EditorSettingsService } from "@editor/core/editor.settings";
 import { Camera, CanvasViewport, Colors, Engine, Scene, InputFrame } from "omega-game-engine";
 import { fromEvent, Subject } from "rxjs";
 import { debounceTime, filter, takeUntil } from "rxjs/operators";
+import { EngineInput } from "./engine-input";
 import { ViewportPace } from "./viewport-pace.service";
 import { GpuTimer } from "./gpu-timer";
 import { FrameStatsService } from "@editor/viewport/engine-stats/frame-stats.service";
@@ -92,6 +93,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
   public gl!: WebGL2RenderingContext | null;
 
   private canvasElement!: HTMLCanvasElement;
+  private engineInput: EngineInput | null = null;
   private lastTime = 0;
   private lastDrawTime = 0;
   private lastFpsUpdateTime = 0;
@@ -168,7 +170,9 @@ export class Canvas implements OnDestroy, AfterViewInit {
     // send hundreds a second). tickAngularAfterInput does it at a gentler pace.
     this.ngZone.runOutsideAngular(() => {
       try {
-        this.editorService.gameEngine?.initialize(this.canvasElement);
+        const engine = this.editorService.gameEngine;
+        this.engineInput = new EngineInput(this.canvasElement);
+        if (engine) this.engineInput.listen(engine);
       } catch (error) {
         console.error("Error initializing engine:", error);
       }
@@ -251,7 +255,8 @@ export class Canvas implements OnDestroy, AfterViewInit {
     this.editorService.prepareFrame();
     const updateStart = performance.now();
     try {
-      this.editorService.gameEngine?.update(delta);
+      const engine = this.editorService.gameEngine;
+      if (engine) this.engineInput?.update(engine, delta, !!this.editorService.scene?.isRunning);
     } catch (error) {
       console.error("Error on User code", error);
     }
