@@ -75,6 +75,16 @@ export class ViewportToolbar {
     return this.settings.settings.viewport.isSkeletonVisible;
   }
 
+  /** Whether the Scene view is drawn with the scene's effects. */
+  protected get effectsVisible(): boolean {
+    return this.settings.settings.viewport.isPostEffectsVisible;
+  }
+
+  protected toggleEffects(): void {
+    this.settings.settings.viewport.isPostEffectsVisible = !this.effectsVisible;
+    this.settings.saveSettings();
+  }
+
   protected toggleSkeleton(): void {
     this.settings.settings.viewport.isSkeletonVisible = !this.skeletonVisible;
     this.settings.saveSettings();

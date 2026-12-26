@@ -1,5 +1,5 @@
 import { vec3 } from 'gl-matrix';
-import { Camera, CameraType, Light, ReflectionProbe, RendererBehaviour, Scene, SceneEntity, TerrainBehaviour, TextBehaviour, UiCanvas, WaterBehaviour } from 'omega-game-engine';
+import { Camera, CameraType, Light, PostProcessVolume, ReflectionProbe, RendererBehaviour, Scene, SceneEntity, TerrainBehaviour, TextBehaviour, UiCanvas, WaterBehaviour } from 'omega-game-engine';
 import { SceneRaycast } from '@editor/assets/explorer/scene-raycast';
 import { Viewport2D } from '@editor/viewport/camera/viewport-2d';
 
@@ -81,10 +81,10 @@ export class FrontPlacement {
 
   /** How far above the ground the entity's origin goes, so it stands on it. */
   private static lift(entity: SceneEntity): number {
-    if (entity instanceof Camera || entity instanceof Light || FrontPlacement.isRead(entity)) return STAND_HEIGHT;
+    if (entity instanceof Camera || entity instanceof Light || entity.getBehaviour(PostProcessVolume)?.isGlobal || FrontPlacement.isRead(entity)) return STAND_HEIGHT;
     if (entity.getBehaviour(WaterBehaviour)) return WATER_DEPTH;
-    // A probe's box stands on the ground, as the room it is for.
-    if (entity.getBehaviour(ReflectionProbe)) return entity.transform.localScale[1] / 2;
+    // The box of a probe or a volume stands on the ground, as the room it is for.
+    if (entity.getBehaviour(ReflectionProbe) || entity.getBehaviour(PostProcessVolume)?.isGlobal === false) return entity.transform.localScale[1] / 2;
     const vertices = entity.getBehaviour(RendererBehaviour)?.mesh?.meshData?.vertices;
     if (!vertices?.length) return 0;
     const m = entity.transform.modelMatrix;

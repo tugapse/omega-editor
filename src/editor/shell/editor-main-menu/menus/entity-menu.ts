@@ -40,6 +40,7 @@ export class EntityMenu {
       ...group('add-primitive', tr('menu.primitives'), 'fa-cube', add('primitive', 'fa-cube')),
       ...(is2D ? [] : twoD),
       ...group('add-light', tr('menu.lights'), 'fa-lightbulb', [...add('light', 'fa-lightbulb'), ...add('probe', 'fa-globe')]),
+      ...group('add-effect', tr('menu.effects'), 'fa-wand-magic-sparkles', add('effect', 'fa-wand-magic-sparkles')),
       ...add('camera', 'fa-camera'),
       ...add('sound', 'fa-volume-high'),
       ...group('add-terrain', tr('menu.terrain'), 'fa-mountain', add('terrain', 'fa-mountain')),

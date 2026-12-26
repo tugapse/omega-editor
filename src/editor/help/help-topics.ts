@@ -22,6 +22,7 @@ export const HELP_TOPICS: Readonly<Record<string, string>> = {
   'app-scene-tree': 'scene/scene-tree',
   'editor-inpector': 'scene/inspector',
   'editor-reflection-probe-inspector': 'scene/cameras-and-lights',
+  'editor-post-process-inspector': 'scene/cameras-and-lights',
   'editor-sky-inspector': 'scene/sky-and-water',
   'editor-day-cycle-inspector': 'scene/sky-and-water',
   'editor-water-inspector': 'scene/sky-and-water',

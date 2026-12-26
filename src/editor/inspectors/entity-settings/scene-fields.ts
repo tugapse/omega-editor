@@ -1,4 +1,4 @@
-import { FogType, ScenePhysicsSettings, SpatialIndexMode } from 'omega-game-engine';
+import { AntiAliasing, FogType, ScenePhysicsSettings, SpatialIndexMode, ToneMapping } from 'omega-game-engine';
 import { ScenePhysics } from 'src/runtime/scene-physics';
 import { amount, choice, color, number, SettingSection, toggle, vector } from '../settings/setting-fields';
 import { SettingsTarget } from '../settings/settings-target';
@@ -14,6 +14,16 @@ const flat = () => ScenePhysics.dimension === '2d';
 /** What the scene sets. Labels are catalog keys. */
 export const SCENE_SECTIONS: readonly SettingSection[] = [
   { title: 'title.background', fields: [color('background', 'clearColor', { hint: 'info.background' })] },
+  {
+    title: 'title.picture',
+    fields: [
+      choice('anti_aliasing', 'renderPipeline.settings.antiAliasing', [[AntiAliasing.None, 'aa_none'], [AntiAliasing.Fxaa, 'aa_fxaa']], { hint: 'info.anti_aliasing' }),
+      choice('tone_mapping', 'renderPipeline.settings.toneMapping', [[ToneMapping.None, 'tone_none'], [ToneMapping.Reinhard, 'tone_soft'], [ToneMapping.ACES, 'tone_film']], { hint: 'info.tone_mapping' }),
+      number('exposure', 'renderPipeline.settings.exposure', '×', 0, 8, 0.05, { hint: 'info.exposure' }),
+      number('saturation', 'renderPipeline.settings.saturation', '%', 0, 2, 0.01),
+      number('contrast', 'renderPipeline.settings.contrast', '%', 0.5, 2, 0.01),
+    ],
+  },
   {
     title: 'title.fog',
     fields: [

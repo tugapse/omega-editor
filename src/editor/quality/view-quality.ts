@@ -1,4 +1,4 @@
-import { EngineQuality, QualityOverrides, QualityProfiles } from 'omega-game-engine';
+import { EngineQuality, PostQuality, QualityOverrides, QualityProfiles } from 'omega-game-engine';
 
 /**
  * What the viewport is drawn with, in order: the profile being edited, the one
@@ -7,6 +7,7 @@ import { EngineQuality, QualityOverrides, QualityProfiles } from 'omega-game-eng
 export class ViewQuality {
   private static preview: QualityOverrides = {};
   private static edited: QualityOverrides | null = null;
+  private static plain = false;
 
   /** Sets the editor's preview. */
   static setPreview(preview: QualityOverrides): void {
@@ -17,6 +18,13 @@ export class ViewQuality {
   /** Shows a profile while it is edited; null: no longer. */
   static edit(overrides: QualityOverrides | null): void {
     ViewQuality.edited = overrides;
+    ViewQuality.apply();
+  }
+
+  /** Draws the view without the scene's post-process volumes (the Scene view's switch), or with them again. */
+  static hideEffects(hide: boolean): void {
+    if (ViewQuality.plain === hide) return;
+    ViewQuality.plain = hide;
     ViewQuality.apply();
   }
 
@@ -35,5 +43,6 @@ export class ViewQuality {
     if (ViewQuality.edited) EngineQuality.host = { ...ViewQuality.edited };
     else if (QualityProfiles.current !== null) QualityProfiles.use(QualityProfiles.current);
     else EngineQuality.host = { ...ViewQuality.preview };
+    if (ViewQuality.plain) EngineQuality.host.postEffects = PostQuality.Off;
   }
 }

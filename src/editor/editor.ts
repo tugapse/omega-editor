@@ -1286,6 +1286,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param {number} ellapsed - The time elapsed since the last frame in milliseconds.
    */
   private onUpdateFrame(ellapsed: number): void {
+    ViewQuality.hideEffects(!this.outOfSceneView && !this.editorSettings.settings.viewport.isPostEffectsVisible);
     if (this.outOfSceneView !== this.wasOutOfSceneView)
       this.onViewModeChanged(this.outOfSceneView);
     if (this.outOfSceneView) return;
