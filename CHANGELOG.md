@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Scene view: a selected character shows its bones, without the Pose mode, and a bone (selected or under the mouse) is painted on the mesh: from blue (a little) to red (all of it) for what follows it, and purple for what it carries through the bones below it. The bone button in the viewport's toolbar turns it off.
+
 ### Fixed
 
 - Animation panel: a bone turned by hand no longer goes back to the character's first pose half a second later, when the clip is saved. That pose was also recorded over the key.

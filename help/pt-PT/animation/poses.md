@@ -12,6 +12,15 @@ Uma personagem com esqueleto pode animar-se aqui mesmo, no editor. Rodas os osso
 
 As poses ficam gravadas à medida que as fazes.
 
+## Ver o que cada osso mexe
+
+Seleciona uma personagem na cena, e os ossos aparecem por cima dela. Pára o rato numa articulação, ou clica nela, para veres o nome e pintares a parte da personagem que ela mexe:
+
+- **De vermelho a azul:** segue este osso, desde por completo até só um pouco.
+- **Roxo:** vai atrás porque segue outro osso que depende deste, como a mão quando rodas o braço.
+
+O botão do osso, na barra de ferramentas da vista, desliga isto.
+
 ## Puxar mãos e pés
 
 Rodar osso a osso até a mão chegar a um puxador demora. Ativa {{editor.animation.panel.pose_bar.button.ik}} e arrasta a própria mão: o cotovelo e o ombro acompanham-na. Com os pés é igual.
