@@ -37,6 +37,7 @@ export class WindowMenu {
         run: () => this.windows.openOnce({ component: SoundMixerComponent, kind: 'mixer', title: tr('window.sounds_mixer'), iconName: 'fa-sliders', footer: '' }),
       },
       { id: 'project-settings', label: tr('menu.project_settings'), icon: 'fa-sliders', run: () => this.settings.open('project') },
+      { id: 'project-input', label: tr('menu.project_input'), icon: 'fa-gamepad', run: () => this.settings.open('projectInput') },
       { id: 'quality', label: tr('menu.engine_quality'), icon: 'fa-gauge-high', run: () => this.settings.open('engineQuality') },
       { id: 'close-all', label: tr('menu.close_windows'), icon: 'fa-xmark', separatorBefore: true, disabled: !this.windows.count, run: () => this.contents.closeAll() },
     ];

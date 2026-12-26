@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ProjectSoundWindow } from '@editor/audio/project-sound-window/project-sound-window';
 import { ProjectSettingsWindow } from '@editor/project/project-settings-window/project-settings-window';
+import { InputSettingsPage } from '@editor/project/input-settings/input-settings-page';
 import { EngineQualityWindow } from '@editor/quality/engine-quality-window/engine-quality-window';
 import { scoped } from '../../../i18n/i18n';
 import { McpTokensSection } from './mcp-tokens-section/mcp-tokens-section';
@@ -17,7 +18,7 @@ interface SectionGroup {
 /** All the settings in one window: the editor's, the project's and the engine's, a page each. */
 @Component({
   selector: 'editor-settings-window',
-  imports: [EngineQualityWindow, McpTokensSection, ProjectSettingsWindow, ProjectSoundWindow, ViewportCameraSection],
+  imports: [EngineQualityWindow, InputSettingsPage, McpTokensSection, ProjectSettingsWindow, ProjectSoundWindow, ViewportCameraSection],
   templateUrl: './settings-window.html',
   styleUrl: './settings-window.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,6 +39,7 @@ export class SettingsWindow {
       sections: [
         { id: 'project', label: tr('section.project'), icon: 'fa-sliders' },
         { id: 'projectSound', label: tr('section.project_sound'), icon: 'fa-volume-high' },
+        { id: 'projectInput', label: tr('section.project_input'), icon: 'fa-gamepad' },
       ],
     },
     {

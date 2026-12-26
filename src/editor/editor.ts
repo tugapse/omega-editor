@@ -75,6 +75,7 @@ import { EngineLogger } from "src/engine/engine-logger";
 import { EditorFooterPanelComponent } from "@editor/shell/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
 import { GameQuality } from "src/runtime/game-quality";
+import { ProjectSettingsService } from "@editor/project/project-settings.service";
 import { ProjectQualityService } from "./quality/project-quality.service";
 import { ViewQuality } from "./quality/view-quality";
 import { PlaySceneHost } from "./scene/play-scene-host";
@@ -110,6 +111,7 @@ import { EditorViews } from "@editor/viewport/camera/editor-views";
 import { ViewportPace } from "@editor/viewport/canvas/viewport-pace.service";
 import { ThumbnailCapture } from "@editor/viewport/camera/thumbnail-capture";
 import { GameAssets } from "src/game-build/game-assets";
+import { GameInput } from "src/runtime/game-input";
 import { GameSound } from "src/runtime/game-sound";
 import { ScenePhysics } from "src/runtime/scene-physics";
 
@@ -169,6 +171,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   );
   private projectSound = inject(ProjectSoundService);
   private projectQuality = inject(ProjectQualityService);
+  private projectSettings = inject(ProjectSettingsService);
   private audioPreview = inject(AudioPreviewService);
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
@@ -1070,6 +1073,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     GameSound.apply(this.projectSound.settings());
     GameSound.start(scene, this.projectSound.settings());
     GameSound.hear(scene);
+    GameInput.start(this.projectSettings.settings().input);
     // The editor's own preview, when there is one, is what the user wants to see.
     if (ViewQuality.previewing) QualityProfiles.load(this.projectQuality.set());
     else GameQuality.start(this.projectQuality.set(), this.gl);
@@ -1123,6 +1127,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   /** The game no longer runs: scripts cannot change scene, and one still loading is dropped. */
   private endPlay(): void {
     this.playing = false;
+    GameInput.stop();
     Scenes.setHost(null);
     ViewQuality.endPlay();
   }

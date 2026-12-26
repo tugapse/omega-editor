@@ -1,0 +1,20 @@
+<h5>{{ tr('title.controllers') }}</h5>
+@for (c of monitor.controllers(); track c.player) {
+  <div class="controller">
+    <strong>{{ tr('option.player', { n: c.player + 1 }) }}</strong>
+    <span>{{ c.transport === 'gamepad' && c.grip === 'pro' ? tr('grip.gamepad') : grip(c.grip) }}</span>
+    @for (stick of [c.left, c.right]; track $index) {
+      <span class="stick" [title]="tr($index ? 'source.right_stick' : 'source.left_stick')"><i [style.left.%]="50 + stick[0] * 38" [style.top.%]="50 + stick[1] * 38"></i></span>
+    }
+    <span class="pressed">@for (b of c.pressed; track b) { <kbd>{{ names.controllerButton(b) }}</kbd> }</span>
+  </div>
+} @empty {
+  <p class="hint" role="status">{{ tr('info.no_controllers') }}</p>
+}
+@if (canPair) {
+  <button type="button" class="action" (click)="pair()"><i class="fa-solid fa-link"></i> {{ tr('button.pair') }}</button>
+  <p class="hint">{{ tr('info.pairing') }}</p>
+} @else {
+  <p class="hint">{{ tr('info.cannot_pair') }}</p>
+}
+@if (failed()) { <p class="hint warn" role="alert">{{ tr('error.not_paired') }}</p> }
