@@ -1,4 +1,5 @@
 import { color, number, SettingField, toggle } from '../settings/setting-fields';
+import { SettingsTarget } from '../settings/settings-target';
 import { SkyMode } from './sky-target';
 
 export interface SkySection {
@@ -10,6 +11,8 @@ export interface SkySection {
 
 const modes = (...modes: SkyMode[]) => ({ modes });
 const AIR = modes('atmosphere'), COLORS = modes('colors'), PICTURE = modes('picture'), NO_AIR = modes('colors', 'picture');
+/** Only the sky of an atmosphere has clouds with volume. */
+const FLAT_CLOUDS = (sky: SettingsTarget) => !(sky.get('material.atmosphere') && sky.get('clouds.volumetric'));
 
 /** The settings of the sky itself, under its kind. */
 export const SKY_FIELDS: readonly SettingField[] = [
@@ -65,6 +68,7 @@ export const SKY_SECTIONS: readonly SkySection[] = [
       number('tiling', 'clouds.cloudTiling', '', 0.01, 2, 0.01, { hint: 'info.tiling' }),
       number('layers', 'clouds.cloudRepetition', '', 0, 5, 1, { hint: 'info.layers' }),
       number('sparsity', 'clouds.cloudSparsity', '%', 0, 1, 0.01, { hint: 'info.sparsity' }),
+      number('edge_softness', 'clouds.edgeSoftness', '%', 0, 1, 0.01, { hint: 'info.edge_softness', when: FLAT_CLOUDS }),
       number('wind', 'clouds.cloudSpeed', '', 0, 0.5, 0.001),
       number('wind_direction', 'clouds.windDirection', '°', 0, 360, 1),
       number('seed', 'clouds.cloudSeed', '', 0, 100, 1, { hint: 'info.seed' }),
