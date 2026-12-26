@@ -1,7 +1,7 @@
 import {
   effect, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnDestroy, untracked, ViewChild,
 } from '@angular/core';
-import { AntiAliasing, CloudQuality, PostQuality, QualityOverrides, RenderQuality, ReflectionQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
+import { AntiAliasing, CloudQuality, PostQuality, QualityOverrides, RenderQuality, ReflectionQuality, SHADOW_BUDGET, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
 import { FrameStatsService } from '@editor/viewport/engine-stats/frame-stats.service';
 import { EngineQualityService, QualityMode } from '@editor/quality/engine-quality.service';
 import { ProjectQualityService } from '@editor/quality/project-quality.service';
@@ -139,12 +139,12 @@ export const QUALITY_GROUPS: QualityGroup[] = [
       {
         get label() { return tr('group.spot_shadows'); }, cost: 'GPU', kind: 'range',
         get hint() { return tr('group.spot_shadows_hint'); },
-        scene: { key: 'maxSpotShadows', min: 0, max: 4, step: 1 }, preview: { key: 'maxSpotShadows', min: 0, max: 4, step: 1 },
+        scene: { key: 'maxSpotShadows', min: 0, max: SHADOW_BUDGET.spot, step: 1 }, preview: { key: 'maxSpotShadows', min: 0, max: SHADOW_BUDGET.spot, step: 1 },
       },
       {
         get label() { return tr('group.point_shadows'); }, cost: 'GPU', kind: 'range',
         get hint() { return tr('group.point_shadows_hint'); },
-        scene: { key: 'maxPointShadows', min: 0, max: 2, step: 1 }, preview: { key: 'maxPointShadows', min: 0, max: 2, step: 1 },
+        scene: { key: 'maxPointShadows', min: 0, max: SHADOW_BUDGET.point, step: 1 }, preview: { key: 'maxPointShadows', min: 0, max: SHADOW_BUDGET.point, step: 1 },
       },
     ],
   },

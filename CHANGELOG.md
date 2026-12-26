@@ -10,6 +10,10 @@
 - Scene view: a button shows the scene with or without its effects.
 - Engine Quality: smooth edges, and how much of the post-processing is drawn.
 
+### Changed
+
+- Engine Quality: up to 10 spot lights with a shadow, in place of 4.
+
 ## 0.32.0 (2026-12-26)
 
 ### Added
