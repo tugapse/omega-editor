@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Animation panel: a bone turned by hand no longer goes back to the character's first pose half a second later, when the clip is saved. That pose was also recorded over the key.
+
 ## 0.30.0 (2026-12-25)
 
 ### Changed
