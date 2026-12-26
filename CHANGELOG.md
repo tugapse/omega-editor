@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.32.0 (2026-12-26)
 
 ### Added
 
-- Sky inspector: **Edge softness** of flat clouds, from crisp to dissolved into the sky. Needs the next engine version.
+- Sky inspector: **Edge softness** of flat clouds, from crisp to dissolved into the sky. With engine 9.9.0, which also removes the straight seams across cloudy skies in some browsers.
 
 ### Changed
 
