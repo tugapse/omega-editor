@@ -12,6 +12,7 @@
 
 ### Changed
 
+- The menus that add entities and behaviours find names without their accents: "agua" finds "Água".
 - Engine Quality: up to 10 spot lights with a shadow, in place of 4.
 
 ## 0.32.0 (2026-12-26)

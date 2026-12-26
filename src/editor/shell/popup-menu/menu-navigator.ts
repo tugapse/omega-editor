@@ -1,3 +1,4 @@
+import { SearchText } from '@editor/shared/search-text';
 import { computed, signal } from '@angular/core';
 import { MenuNode } from '@editor/shell/context-menu/context-menu.model';
 
@@ -174,10 +175,9 @@ export class MenuNavigator {
 
   /** The next usable row whose name starts with a letter, accents aside. */
   private startingWith(nodes: MenuNode[], letter: string, from: number): number {
-    const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     for (let i = 1; i <= nodes.length; i++) {
       const index = (from + i + nodes.length) % nodes.length;
-      if (MenuNavigator.usable(nodes[index]) && plain(nodes[index].label).startsWith(plain(letter))) return index;
+      if (MenuNavigator.usable(nodes[index]) && SearchText.plain(nodes[index].label).startsWith(SearchText.plain(letter))) return index;
     }
     return -1;
   }

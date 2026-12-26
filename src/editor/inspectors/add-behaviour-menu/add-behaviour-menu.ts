@@ -10,6 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 
+import { SearchText } from '@editor/shared/search-text';
 import { ClassMetadata } from 'omega-game-engine';
 import { scoped } from '../../../i18n/i18n';
 
@@ -150,13 +151,7 @@ export class AddBehaviourMenuComponent implements OnDestroy {
    */
   get filteredBehaviours(): ClassMetadata[] {
     if (!this.searchQuery) return this.behaviours;
-    const lowerQuery = this.searchQuery.toLowerCase();
-    return this.behaviours.filter(
-      (b) =>
-        b.name.toLowerCase().includes(lowerQuery) ||
-        (b.description! || '').toLowerCase().includes(lowerQuery) ||
-        b.type.toLowerCase().includes(lowerQuery),
-    );
+    return this.behaviours.filter((b) => SearchText.matches(this.searchQuery, b.name, b.description, b.type));
   }
 
   /**
