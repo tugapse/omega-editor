@@ -103,6 +103,36 @@ describe('AnimationPanel', () => {
     expect(session.time()).toBe(0.5);
   });
 
+  it('has the browser move the line while it plays, and leaves it where it stopped', () => {
+    const line = el.querySelector<HTMLElement>('editor-playhead-line')!;
+    const x = () => new DOMMatrix(getComputedStyle(line).transform).m41;
+    session.seek(0);
+    fixture.detectChanges();
+    const start = x();
+    session.togglePlay();
+    fixture.detectChanges();
+    const [run] = line.getAnimations();
+    expect(run.effect!.getTiming().duration).toBe(session.clip()!.duration * 1000);
+    // Too far from the clip, it is put right.
+    session.playhead.advance(0.4, performance.now() + 1000);
+    fixture.detectChanges();
+    expect(Number(run.currentTime)).toBeCloseTo(400, -2);
+    session.pause();
+    fixture.detectChanges();
+    expect(line.getAnimations().length).toBe(0);
+    session.seek(0.5);
+    fixture.detectChanges();
+    expect(x()).toBeGreaterThan(start);
+  });
+
+  it('puts a key where the clip is, not where the texts still are', () => {
+    session.playhead.advance(0.1, 1000);
+    session.playhead.advance(0.2, 1016);
+    expect(session.time()).toBe(0.1);
+    session.addKeys();
+    expect(session.clip()!.tracks[0].keys.at(-1)!.time).toBeCloseTo(0.2, 3);
+  });
+
   it('drags the selected keys along the ruler as one step', () => {
     const key = el.querySelector<HTMLElement>('.key')!, x = 100;
     key.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, bubbles: true, pointerId: 1 }));
