@@ -21,10 +21,17 @@ Clica no código ao lado do nome da ação para o copiar.
 | {{editor.project.input_settings.type.vector2}} | `Input.getVector2('move')` | `x` para a direita, e `y` para baixo |
 
 ```ts
-override update(elapsed: number): void {
-    const move = Input.getVector2('move');
-    this.transform.translate(move.x * 5 * elapsed, 0, -move.y * 5 * elapsed);
-    if (Input.isActionPressed('jump')) this.jump();
+import { Input, ScriptBehaviour } from "omega-game-engine";
+
+export class Player extends ScriptBehaviour {
+
+    speed = 5;
+
+    override update(elapsed: number): void {
+        const move = Input.getVector2("move");
+        this.transform.translate(move.x * this.speed * elapsed, 0, -move.y * this.speed * elapsed);
+        if (Input.isActionPressed("jump")) console.log("Jump!");
+    }
 }
 ```
 
