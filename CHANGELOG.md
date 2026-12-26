@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Sky inspector: **Edge softness** of flat clouds, from crisp to dissolved into the sky. Needs the next engine version.
+
 ### Changed
 
 - Animation panel: playing a clip leaves the time to the scene, also with many bones and keys. The browser moves the cursor apart from the page; the values and the frame's number follow ten times a second.
