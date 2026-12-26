@@ -53,8 +53,8 @@ export class AnimationPanel implements OnInit, OnDestroy {
       case 'delete': return () => s.removeSelected();
       case 'home': return () => s.seek(0);
       case 'end': return () => s.seek(s.clip()!.duration);
-      case 'arrowleft': return () => (event.shiftKey ? s.seekKey(-1) : s.seek(s.time() - frame));
-      case 'arrowright': return () => (event.shiftKey ? s.seekKey(1) : s.seek(s.time() + frame));
+      case 'arrowleft': return () => (event.shiftKey ? s.seekKey(-1) : s.seek(s.playhead.at - frame));
+      case 'arrowright': return () => (event.shiftKey ? s.seekKey(1) : s.seek(s.playhead.at + frame));
     }
     return null;
   }

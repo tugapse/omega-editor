@@ -1,11 +1,12 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, OnDestroy, signal, untracked, viewChild } from '@angular/core';
-import { TrackSampler } from 'omega-game-engine';
 import { scoped } from '../../../../i18n/i18n';
 import { AnimationSession } from '../../animation-session.service';
 import { ClipEdits, KeyRef } from '../../model/clip-edits';
 import { TimelineGeometry } from '../../model/timeline-geometry';
 import { PropertyPicker } from '../property-picker/property-picker';
+import { PlayheadLine } from './playhead-line/playhead-line';
 import { TrackRow, TrackRows } from './track-row';
+import { TrackValueText } from './track-value/track-value';
 
 const tr = scoped('editor.animation.panel.animation_timeline');
 
@@ -25,7 +26,7 @@ interface Marquee {
 /** The dope sheet: a ruler to go through time, and a lane of keys for each property. */
 @Component({
   selector: 'editor-animation-timeline',
-  imports: [PropertyPicker],
+  imports: [PlayheadLine, PropertyPicker, TrackValueText],
   templateUrl: './animation-timeline.html',
   styleUrl: './animation-timeline.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +54,6 @@ export class AnimationTimeline implements AfterViewInit, OnDestroy {
   private readonly until = computed(() => Math.max((this.session.clip()?.duration ?? 1) * 1.2, TimelineGeometry.toTime(this.width() - NAMES, this.zoom())));
   protected readonly lane = computed(() => TimelineGeometry.toX(this.until(), this.zoom()));
   protected readonly marks = computed(() => TimelineGeometry.marks(this.until(), this.session.clip()?.fps ?? 60, this.zoom()));
-  protected readonly cursor = computed(() => this.x(this.session.time()));
 
   private observer: ResizeObserver | null = null;
   private shownUri: string | null = null;
@@ -81,10 +81,6 @@ export class AnimationTimeline implements AfterViewInit, OnDestroy {
 
   protected x(time: number): number {
     return TimelineGeometry.toX(time, this.zoom());
-  }
-
-  protected value(row: TrackRow): string {
-    return TrackRows.text(TrackSampler.sample(row.track, this.session.time()));
   }
 
   protected selected(row: TrackRow, time: number): boolean {
