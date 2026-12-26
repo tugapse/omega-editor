@@ -70,6 +70,16 @@ export class ViewportToolbar {
     return !!this.settings.settings.viewport.isEngineStatsVisible;
   }
 
+  /** Whether a selected character shows its bones and what they move. */
+  protected get skeletonVisible(): boolean {
+    return this.settings.settings.viewport.isSkeletonVisible;
+  }
+
+  protected toggleSkeleton(): void {
+    this.settings.settings.viewport.isSkeletonVisible = !this.skeletonVisible;
+    this.settings.saveSettings();
+  }
+
   /**
    * Sets the active gizmo mode for transformations.
    * @param {GizmoMode} mode The desired gizmo mode.

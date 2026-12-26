@@ -7,7 +7,7 @@ export class PoseSkeleton {
   readonly bones: readonly SceneEntity[];
   private readonly parents = new Map<SceneEntity, SceneEntity | null>();
 
-  private constructor(readonly root: SceneEntity, bones: ReadonlySet<SceneEntity>, private readonly skins: readonly SkinnedMeshRendererBehaviour[]) {
+  private constructor(readonly root: SceneEntity, bones: ReadonlySet<SceneEntity>, readonly skins: readonly SkinnedMeshRendererBehaviour[]) {
     this.bones = PoseSkeleton.under(root).filter((e) => bones.has(e));
     for (const bone of this.bones) {
       let above = bone.transform.parent;

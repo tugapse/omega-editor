@@ -12,6 +12,15 @@ A character with a skeleton can be animated right in the editor. You turn its bo
 
 The poses are recorded as you make them.
 
+## See what each bone moves
+
+Select a character in the scene, and its bones show over it. Rest the mouse on a joint, or click it, to see its name and paint the part of the character that it moves:
+
+- **Red to blue:** follows this bone, from completely to only a little.
+- **Purple:** goes along because it follows another bone that hangs from this one, like the hand when you turn the arm.
+
+The bone button in the toolbar of the viewport turns this off.
+
 ## Pull hands and feet
 
 Turning each bone to reach a door handle takes time. Turn on {{editor.animation.panel.pose_bar.button.ik}}, and drag the hand itself: the elbow and the shoulder follow. It works in the same way for feet.

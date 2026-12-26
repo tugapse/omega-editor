@@ -13,6 +13,7 @@
   </div>
   <div class="group">
     <button type="button" class="mode-2d" [class.on]="is2D()" [attr.aria-pressed]="is2D()" (click)="toggle2D()" [title]="is2D() ? tr('title.view_3d') : tr('title.view_2d')">2D</button>
+    <button type="button" class="skeleton" [class.on]="skeletonVisible" [attr.aria-pressed]="skeletonVisible" (click)="toggleSkeleton()" [title]="tr('title.skeleton')" [attr.aria-label]="tr('title.skeleton')"><i class="fa-solid fa-bone"></i></button>
   </div>
 } @else if (viewMode() === "ui") {
   <div class="group">
