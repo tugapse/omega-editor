@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teclas e comandos · Guia do editor</title>
+  <meta name="description" content="Um script não deve perguntar se o Espaço está carregado. Pergunta se o jogador quer saltar, e tu escolhes o que faz isso. Assim, o mesmo jogo funciona com o teclado, o rato e qualquer comando, e podes mudar as teclas sem mexer no código.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=80cd2481a6">
+  <script src="../../help.js?v=80cd2481a6" defer></script>
+</head>
+<body data-search="../search.json?v=80cd2481a6" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/code/input.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/packages.html">Pacotes: usar os teus ficheiros noutros projetos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/input.html" aria-current="page">Teclas e comandos</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Teclas e comandos</h1>
+<p>Um script não deve perguntar se o <kbd>Espaço</kbd> está carregado. Pergunta se o jogador quer saltar, e tu escolhes o que faz isso. Assim, o mesmo jogo funciona com o teclado, o rato e qualquer comando, e podes mudar as teclas sem mexer no código.</p>
+<h2 id="choose-what-does-an-action"><a class="anchor" href="#choose-what-does-an-action">Escolher o que faz uma ação</a></h2>
+<ol>
+<li>Escolhe <b class="ui">Janela</b> ▸ <b class="ui">Input</b>. Os projetos novos já têm as ações habituais, como <code>move</code>, <code>look</code> e <code>jump</code>.</li>
+<li>Procura a ação, e escolhe <b class="ui">Carregar para acrescentar</b>.</li>
+<li>Carrega na tecla, ou no botão do comando. Para um botão do rato, clica no próprio botão.</li>
+</ol>
+<p>Para mudar uma tecla, clica nela e carrega na nova. Em <b class="ui">Acrescentar da lista</b> está o resto: os analógicos, a cruz e o movimento do rato.</p>
+<h2 id="read-it-in-a-script"><a class="anchor" href="#read-it-in-a-script">Ler a ação num script</a></h2>
+<p>Clica no código ao lado do nome da ação para o copiar.</p>
+<table>
+<thead>
+<tr>
+<th>Tipo de ação</th>
+<th>No script</th>
+<th>Dá</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Botão</b></td>
+<td><code>Input.isActionPressed(&#39;jump&#39;)</code></td>
+<td><code>true</code> na frame em que se carrega. <code>isActionDown</code> enquanto está carregado</td>
+</tr>
+<tr>
+<td><b class="ui">Eixo</b></td>
+<td><code>Input.getAxis(&#39;zoom&#39;)</code></td>
+<td>Um número de -1 a 1</td>
+</tr>
+<tr>
+<td><b class="ui">Direção</b></td>
+<td><code>Input.getVector2(&#39;move&#39;)</code></td>
+<td><code>x</code> para a direita, e <code>y</code> para baixo</td>
+</tr>
+</tbody></table>
+<pre><code class="language-ts">import { Input, ScriptBehaviour } from &quot;omega-game-engine&quot;;
+
+export class Player extends ScriptBehaviour {
+
+    speed = 5;
+
+    override update(elapsed: number): void {
+        const move = Input.getVector2(&quot;move&quot;);
+        this.transform.translate(move.x * this.speed * elapsed, 0, -move.y * this.speed * elapsed);
+        if (Input.isActionPressed(&quot;jump&quot;)) console.log(&quot;Jump!&quot;);
+    }
+}
+</code></pre>
+<h2 id="a-map-for-each-moment"><a class="anchor" href="#a-map-for-each-moment">Um mapa para cada momento</a></h2>
+<p>Num menu, o mesmo botão confirma em vez de saltar. Põe essas ações noutro mapa, e muda de mapa num script com <code>Input.setActiveMap(&#39;ui&#39;)</code>. <b class="ui">Ativo quando o jogo começa</b> diz quais estão ativos no início.</p>
+<h2 id="controllers"><a class="anchor" href="#controllers">Comandos</a></h2>
+<p>Liga o comando e carrega num botão: aparece em <b class="ui">Comandos</b>, com o que está a fazer. O ícone de uma ação fica verde enquanto o comando a faz.</p>
+<p>Os Joy-Cons e os Pro Controllers também se podem ligar diretamente, no Chrome e no Edge. Liga-os por Bluetooth, e escolhe <b class="ui">Emparelhar Joy-Con ou Pro Controller</b>.</p>
+<h2 id="two-players"><a class="anchor" href="#two-players">Dois jogadores</a></h2>
+<p>Cada comando é um jogador. Num script, diz qual: <code>Input.isActionPressed(&#39;jump&#39;, 1)</code> é o segundo jogador. Para partilhar o teclado, acrescenta as teclas do outro jogador e escolhe-o ao lado delas.</p>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Se a personagem andar sozinha, aumenta <b class="ui">Zona morta dos analógicos</b>.</li>
+<li>Num jogo exportado, o navegador do jogador pergunta antes de usar um Joy-Con diretamente. Chama <code>Input.pairControllers()</code> quando se clica num botão do teu menu.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../code/scripts.html"><small>Anterior</small>Scripts</a><a class="next" href="../code/code-editor.html"><small>Seguinte</small>O editor de código</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#choose-what-does-an-action">Escolher o que faz uma ação</a></li><li><a href="#read-it-in-a-script">Ler a ação num script</a></li><li><a href="#a-map-for-each-moment">Um mapa para cada momento</a></li><li><a href="#controllers">Comandos</a></li><li><a href="#two-players">Dois jogadores</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

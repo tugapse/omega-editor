@@ -1,0 +1,14 @@
+<label class="row" [title]="tr('info.keyboard_player')">{{ tr('label.keyboard_player') }}
+  <select (change)="setKeyboardPlayer($any($event.target).value)">
+    @for (p of players; track p) { <option [value]="p" [selected]="p === config().keyboardSlot">{{ tr('option.player', { n: p + 1 }) }}</option> }
+  </select>
+</label>
+<label class="row" [title]="tr('info.joycon_mode')">{{ tr('label.joycon_mode') }}
+  <select (change)="setMode($any($event.target).value)">
+    @for (m of modes; track m) { <option [value]="m" [selected]="m === config().defaultJoyConMode">{{ tr('option.joycon_' + m) }}</option> }
+  </select>
+</label>
+<label class="row" [title]="tr('info.deadzone')">{{ tr('label.deadzone') }}
+  <input type="range" min="0" max="50" step="1" [value]="deadzone()" (change)="setDeadzone($event)" />
+  <span>{{ deadzone() }}%</span>
+</label>

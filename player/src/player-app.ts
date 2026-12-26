@@ -5,6 +5,7 @@ import { PlayerSceneHost } from './player-scene-host';
 import { PlayerScreen } from './player-screen';
 import { PlayerViewport } from './player-viewport';
 import { PlayerEngine } from './player-engine';
+import { GameInput } from '../../src/runtime/game-input';
 import { GameSound } from '../../src/runtime/game-sound';
 import { GameQuality } from '../../src/runtime/game-quality';
 import { ProjectSettingsData } from '../../src/runtime/project-settings';
@@ -29,12 +30,15 @@ export class PlayerApp {
     loader.onProgress = (done, total) => this.screen.progress(done, total);
     loader.register();
 
+    // Before the project's scripts, which may add actions of their own.
+    const project = ProjectSettingsData.read(manifest.project);
+    ProjectSettingsData.apply(project);
+    GameInput.start(project.input);
     const engine = await PlayerEngine.create(loader.scriptsUrl);
     engine.initialize(canvas);
     const viewport = new PlayerViewport(canvas, gl, engine);
     viewport.update();
     GameQuality.start(manifest.quality ?? null, gl);
-    ProjectSettingsData.apply(ProjectSettingsData.read(manifest.project));
     GameSound.silenceWhenHidden();
     const sound = SoundSettingsReader.read(manifest.sound);
     GameSound.apply(sound);

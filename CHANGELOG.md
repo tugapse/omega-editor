@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.31.0 (2026-12-26)
+
+### Added
+
+- **Input** page in Settings (Window ▸ Input): the game's actions (jump, move, look), in maps for each moment of the game, and the keys, mouse, buttons and sticks that do them. A key or a button is chosen by pressing it. It shows the connected controllers and what they are doing, pairs Joy-Cons and Pro Controllers, and sets the keyboard's player, how Joy-Cons are held and the sticks' dead zone. Scripts read the actions with `Input`; exported games have them too.
+- Scene view: a selected character shows its bones, without the Pose mode, and a bone (selected or under the mouse) is painted on the mesh: from blue (a little) to red (all of it) for what follows it, and purple for what it carries through the bones below it. The bone button in the viewport's toolbar turns it off.
+
+### Changed
+
+- Engine 9.8.0, with the `Input` actions and controllers (Joy-Con and Pro Controller too).
+
+### Fixed
+
+- Scene view: the engine that a project's scripts bring is the one that hears the keys and the mouse, and the one before it lets them go.
+- Animation panel: a bone turned by hand no longer goes back to the character's first pose half a second later, when the clip is saved. That pose was also recorded over the key.
+
 ## 0.30.0 (2026-12-25)
 
 ### Changed

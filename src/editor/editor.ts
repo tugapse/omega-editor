@@ -22,7 +22,7 @@ import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
 import { EntityPicker as EditorEntityPicker } from "@editor/viewport/scene-editor/entity-picker";
 import { SceneIcons } from "@editor/viewport/scene-editor/scene-icons";
-import { SkeletonGizmo } from "./viewport/scene-editor/skeleton-gizmo";
+import { SkeletonView } from "./viewport/skeleton/skeleton-view";
 import { PoseTools } from "@editor/animation/pose/pose-tools.service";
 import { TerrainOverlay } from "@editor/terrain/tools/terrain-overlay";
 import { EditorGridBehaviour } from "@editor/viewport/scene-editor/grid-behaviour";
@@ -75,6 +75,7 @@ import { EngineLogger } from "src/engine/engine-logger";
 import { EditorFooterPanelComponent } from "@editor/shell/footer-panel/footer-panel";
 import { vec2, vec3 } from "gl-matrix";
 import { GameQuality } from "src/runtime/game-quality";
+import { ProjectSettingsService } from "@editor/project/project-settings.service";
 import { ProjectQualityService } from "./quality/project-quality.service";
 import { ViewQuality } from "./quality/view-quality";
 import { PlaySceneHost } from "./scene/play-scene-host";
@@ -110,6 +111,7 @@ import { EditorViews } from "@editor/viewport/camera/editor-views";
 import { ViewportPace } from "@editor/viewport/canvas/viewport-pace.service";
 import { ThumbnailCapture } from "@editor/viewport/camera/thumbnail-capture";
 import { GameAssets } from "src/game-build/game-assets";
+import { GameInput } from "src/runtime/game-input";
 import { GameSound } from "src/runtime/game-sound";
 import { ScenePhysics } from "src/runtime/scene-physics";
 
@@ -169,6 +171,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   );
   private projectSound = inject(ProjectSoundService);
   private projectQuality = inject(ProjectQualityService);
+  private projectSettings = inject(ProjectSettingsService);
   private audioPreview = inject(AudioPreviewService);
   private placement = inject(AssetPlacementService);
   private explorer = inject(AssetsExplorerService);
@@ -202,7 +205,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   }
   protected colliderGizmo?: ColliderGizmo;
   protected sceneIcons?: SceneIcons;
-  protected skeletonGizmo?: SkeletonGizmo;
+  protected skeletonView?: SkeletonView;
   protected cameraPreview?: CameraPreview;
   /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
   private physics: PhysicsWorld | null = null;
@@ -913,7 +916,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.shapeEditTool?.destroy();
     this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
-    this.skeletonGizmo?.destroy();
+    this.skeletonView?.destroy();
     this.sceneIcons?.destroy();
     this.cameraPreview?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
@@ -1070,6 +1073,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     GameSound.apply(this.projectSound.settings());
     GameSound.start(scene, this.projectSound.settings());
     GameSound.hear(scene);
+    GameInput.start(this.projectSettings.settings().input);
     // The editor's own preview, when there is one, is what the user wants to see.
     if (ViewQuality.previewing) QualityProfiles.load(this.projectQuality.set());
     else GameQuality.start(this.projectQuality.set(), this.gl);
@@ -1123,6 +1127,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   /** The game no longer runs: scripts cannot change scene, and one still loading is dropped. */
   private endPlay(): void {
     this.playing = false;
+    GameInput.stop();
     Scenes.setHost(null);
     ViewQuality.endPlay();
   }
@@ -1266,6 +1271,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.cameraPreview?.end();
     // The Game view shows the game alone.
     if (this.outOfSceneView) return;
+    // Before the gizmo, which clears the depth.
+    this.skeletonView?.paint();
     if (!this.toolHasMouse) {
       this.gizmosBehaviour?.draw();
       this.editorPickerBehaviour?.draw();
@@ -1291,7 +1298,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.editorGridBehaviour?.update(ellapsed);
     this.colliderGizmo?.update();
     this.sceneIcons?.update(this.scene);
-    this.skeletonGizmo?.update(this.poseTools.skeleton(), this.inspectorSelectedEntity ?? null);
+    this.skeletonView?.update(this.poseTools.skeleton(), this.inspectorSelectedEntity ?? null, this.editorSettings.settings.viewport.isSkeletonVisible);
   }
 
   /**
@@ -1357,18 +1364,18 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
     this.sceneIcons = new SceneIcons(this.gl);
-    this.skeletonGizmo?.destroy();
-    this.skeletonGizmo = new SkeletonGizmo(this.gl);
+    this.skeletonView?.destroy();
+    this.skeletonView = new SkeletonView(this.gl);
     this.gizmosBehaviour.place = (bone, position) => this.poseTools.pull(bone, position);
     this.gizmosBehaviour.clicked = ({ x, y }) => {
-      const bone = this.skeletonGizmo?.boneAt(x, y);
+      const bone = this.skeletonView?.boneAt(x, y);
       if (bone && bone !== this.inspectorSelectedEntity) this.sceneTreeService.onEntitySelected.emit(bone);
     };
     this.cameraPreview?.destroy();
     this.cameraPreview = new CameraPreview(this.gl);
     this.editorPickerBehaviour.skip = (e) => this.visibility.isLockedEntity(e);
     this.editorPickerBehaviour.iconAt = (x, y) => {
-      const bone = this.skeletonGizmo?.boneAt(x, y);
+      const bone = this.skeletonView?.boneAt(x, y);
       if (bone) return bone;
       const entity = this.sceneIcons?.entityAt(x, y) ?? null;
       return entity && entity.show && !this.visibility.isLockedEntity(entity)
@@ -1677,7 +1684,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.colliderGizmo?.setTarget(null);
       this.colliderGizmo?.update();
       this.sceneIcons?.clear();
-      this.skeletonGizmo?.clear();
+      this.skeletonView?.clear();
     } else {
       this.colliderGizmo?.setTarget(this.inspectorSelectedEntity ?? null);
     }

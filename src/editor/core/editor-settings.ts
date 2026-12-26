@@ -79,6 +79,8 @@ export class EditorSettings extends JsonSerializable {
     isEngineStatsVisible: false,
     /** The Scene view's 2D mode (the editor camera only). */
     is2D: false,
+    /** A selected character shows its bones, and what the selected one moves. */
+    isSkeletonVisible: true,
   };
   /** Camera settings for the editor's viewport. */
   public viewportCamera: ViewportCameraSettings = { ...DEFAULT_VIEWPORT_CAMERA };
@@ -119,6 +121,8 @@ export class EditorSettings extends JsonSerializable {
     super.fromJson(jsonObject);
     const { preview, viewportQuality, ...rest } = jsonObject as JsonSerializedData;
     this.deserializeAutomatically(rest);
+    // Settings saved before it was there.
+    this.viewport.isSkeletonVisible ??= true;
     this.snap = GizmoSnap.clean(jsonObject["snap"]);
     // The automatic loading fills only the keys an object already has: the preview starts empty.
     this.preview = preview && typeof preview === "object" ? PreviewQuality.clean(preview) : PreviewQuality.migrate(viewportQuality);
