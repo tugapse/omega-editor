@@ -6,6 +6,7 @@ import { EditorStateService } from '@editor/core/editor-state.service';
 import { DraggedAsset, OMEGA_ASSET_DRAG_TYPE } from '@editor/assets/texture-refs';
 import { IMPORTABLE_MODEL } from '@editor/assets/explorer/model-import.service';
 import { AnimatorClipList } from '@editor/animation/animator-clip-list';
+import { ClipReload } from '@editor/animation/clip-reload';
 import { AnimationSession } from '@editor/animation/animation-session.service';
 import { scoped } from '../../../i18n/i18n';
 import { ClipNames } from './clip-names';
@@ -171,8 +172,12 @@ export class AnimatorClips {
   /** Loads the clips again, and shows the list as the animator now has it. */
   private async apply(): Promise<void> {
     this.refresh();
-    await this.animator.reloadClips();
-    AnimatorPreview.keepPlaying(this.animator);
+    // The Animation panel shows a clip on it: that pose stays.
+    if (this.animation.previewing()) await ClipReload.of(this.animator);
+    else {
+      await this.animator.reloadClips();
+      AnimatorPreview.keepPlaying(this.animator);
+    }
     this.refresh();
     this.editor.onSceneUpdated.emit(this.editor.scene);
   }

@@ -8,6 +8,7 @@ import { ToastService } from '@editor/shell/toast/toast.service';
 import { scoped } from '../../i18n/i18n';
 import { AnimationFilesService } from './animation-files.service';
 import { AnimatorClipList, ClipFile } from './animator-clip-list';
+import { ClipReload } from './clip-reload';
 import { AnimatableField } from './model/animatable-fields';
 import { ClipEdits, CopiedKeys, KeyRef, TrackTarget } from './model/clip-edits';
 import { ClipHistory } from './model/clip-history';
@@ -154,7 +155,7 @@ export class AnimationSession {
       const animator = root.getBehaviour(Animator);
       if (!animator) return;
       AnimatorClipList.add(animator, file);
-      await animator.reloadClips();
+      await ClipReload.of(animator);
       this.editor.onSceneUpdated.emit(this.editor.scene);
       this.editor.inspectAgain.emit();
       if (this.root() === root) await this.open(file.uri);
@@ -389,7 +390,7 @@ export class AnimationSession {
       await this.files.write(uri, clip, project);
       // The scene may be another by now: only Animators that are still there.
       for (const entity of this.editor.scene?.objects ?? [])
-        for (const animator of entity.getBehaviours(Animator)) if (animator.clipUris.includes(uri)) await animator.reloadClips();
+        for (const animator of entity.getBehaviours(Animator)) if (animator.clipUris.includes(uri)) await ClipReload.of(animator);
     } catch (error) {
       console.error(`[Animation] Cannot write ${uri}`, error);
       this.toast.error(tr('error.clip_not_saved'));
