@@ -1,4 +1,4 @@
-import { Camera, CameraType, Colors, DirectionalLight, JsonSerializedData, Light, Scene } from 'omega-game-engine';
+import { AntiAliasing, Camera, CameraType, Colors, DirectionalLight, JsonSerializedData, Light, Scene } from 'omega-game-engine';
 import { Camera2DSettings, NewSceneSettings, Scene3DSettings } from 'src/runtime/new-scene-settings';
 import { ProjectSettings, ProjectSettingsData } from 'src/runtime/project-settings';
 import { scoped } from '../../i18n/i18n';
@@ -74,6 +74,8 @@ export class DefaultScene {
   private static world(name: string, settings: Scene3DSettings): Scene {
     const scene = new Scene();
     scene.name = name;
+    // Not in 2D scenes: it would soften pixel art.
+    scene.renderPipeline.settings.antiAliasing = AntiAliasing.Fxaa;
     if (settings.camera) scene.addEntity(DefaultScene.camera3D(tr('label.main_camera'), settings));
     if (settings.sun) scene.addEntity(DefaultScene.sun());
     if (settings.ambientLight) scene.addEntity(new Light(tr('label.ambient_light')));

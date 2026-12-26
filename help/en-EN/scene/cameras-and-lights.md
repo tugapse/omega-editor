@@ -40,6 +40,31 @@ Turn on {{editor.inspectors.entity_settings.label.cast_shadows}} in the light. T
 
 Shiny materials reflect the sky. Indoors, that looks wrong. Add a {{editor.scene_tree.label.reflection_probe}} from the {{editor.editor_main_menu.menu.lights}} menu, scale it to fit the room, and choose {{editor.inspectors.reflection_probe_inspector.button.capture}}. Materials with reflection inside its box then mirror the room.
 
+## Effects over the picture
+
+Glow around lights, colours like a film's, dark corners: these are effects over the finished picture. Choose {{editor.editor_main_menu.menu.entity}} ▸ {{editor.editor_main_menu.menu.effects}}, and one of these:
+
+| Entity | Where it counts |
+| --- | --- |
+| {{editor.scene_tree.label.volume_global}} | The whole scene |
+| {{editor.scene_tree.label.volume_box}} | Only while the camera is inside its box. Scale the entity to fit the place |
+
+In the inspector, start with one of the ready-made looks, such as {{editor.inspectors.post_process_inspector.button.look_film}} or {{editor.inspectors.post_process_inspector.button.look_night}}. Then turn on the effects you want and change them:
+
+| Effect | What it does |
+| --- | --- |
+| {{editor.inspectors.post_process_inspector.title.bloom}} | Light spills around what is brighter than {{editor.inspectors.post_process_inspector.label.threshold}} |
+| {{editor.inspectors.post_process_inspector.title.grading}} | Exposure, contrast, saturation and warmth, and a hue for dark, middle and bright parts |
+| {{editor.inspectors.post_process_inspector.title.vignette}} | Darkens the picture towards the corners |
+| {{editor.inspectors.post_process_inspector.title.aberration}} | Colours come apart towards the edges |
+| {{editor.inspectors.post_process_inspector.title.grain}} | A little moving noise |
+
+Where two overlap, the one with more {{editor.inspectors.post_process_inspector.label.priority}} goes over the other. An area fades in over the distance in {{editor.inspectors.post_process_inspector.label.blend}}, so nothing jumps when the camera walks in.
+
+The effects button in the toolbar of the Scene view shows the scene with or without them. A camera with {{editor.inspectors.entity_settings.label.post_processing}} off never has them, which suits maps and mirrors.
+
+{{editor.inspectors.entity_settings.label.anti_aliasing}}, {{editor.inspectors.entity_settings.label.tone_mapping}} and {{editor.inspectors.entity_settings.label.exposure}} are in the inspector of the scene itself, under {{editor.inspectors.entity_settings.title.picture}}. New 3D scenes start with smooth edges. Leave them off with pixel art.
+
 ## Good to know
 
 - Every light with shadows takes work. In a big scene, keep them for the ones that matter.

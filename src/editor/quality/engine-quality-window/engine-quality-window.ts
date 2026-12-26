@@ -1,7 +1,7 @@
 import {
   effect, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnDestroy, untracked, ViewChild,
 } from '@angular/core';
-import { CloudQuality, QualityOverrides, RenderQuality, ReflectionQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
+import { AntiAliasing, CloudQuality, PostQuality, QualityOverrides, RenderQuality, ReflectionQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
 import { FrameStatsService } from '@editor/viewport/engine-stats/frame-stats.service';
 import { EngineQualityService, QualityMode } from '@editor/quality/engine-quality.service';
 import { ProjectQualityService } from '@editor/quality/project-quality.service';
@@ -74,6 +74,18 @@ const CLOUDS: Option[] = [
   { value: CloudQuality.Flat, get label() { return tr('group.clouds_flat'); } },
   { value: CloudQuality.Volume, get label() { return tr('group.clouds_volume'); } },
   { value: CloudQuality.Fine, get label() { return tr('group.clouds_fine'); } },
+];
+
+const EFFECTS: Option[] = [
+  { value: PostQuality.Off, get label() { return tr('group.effects_off'); } },
+  { value: PostQuality.Essential, get label() { return tr('group.effects_essential'); } },
+  { value: PostQuality.Light, get label() { return tr('group.effects_light'); } },
+  { value: PostQuality.Full, get label() { return tr('group.effects_full'); } },
+];
+
+const ANTI_ALIASING: Option[] = [
+  { value: AntiAliasing.None, get label() { return tr('group.anti_aliasing_none'); } },
+  { value: AntiAliasing.Fxaa, get label() { return tr('group.anti_aliasing_fxaa'); } },
 ];
 
 /**
@@ -151,6 +163,20 @@ export const QUALITY_GROUPS: QualityGroup[] = [
         get label() { return tr('group.clouds'); }, cost: 'GPU', kind: 'select', options: CLOUDS,
         get hint() { return tr('group.clouds_hint'); },
         scene: { key: 'clouds' }, preview: { key: 'clouds' },
+      },
+    ],
+  },
+  {
+    id: 'effects', get label() { return tr('group.effects'); }, fields: [
+      {
+        get label() { return tr('group.anti_aliasing'); }, cost: 'GPU', kind: 'select', options: ANTI_ALIASING,
+        get hint() { return tr('group.anti_aliasing_hint'); },
+        scene: { key: 'antiAliasing' }, preview: { key: 'antiAliasing' },
+      },
+      {
+        get label() { return tr('group.post_effects'); }, cost: 'GPU', kind: 'select', options: EFFECTS,
+        get hint() { return tr('group.post_effects_hint'); },
+        scene: { key: 'postEffects' }, preview: { key: 'postEffects' },
       },
     ],
   },

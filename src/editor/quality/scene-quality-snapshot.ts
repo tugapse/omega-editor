@@ -13,7 +13,7 @@ export class SceneQualitySnapshot {
   constructor(private readonly scene: Scene) {
     const { terrains, grass, trees } = SceneQualityEditor.terrainParts(scene);
     const { settings } = scene.renderPipeline;
-    this.pipeline = { ...settings.pipelineQuality(), targetFrameRate: settings.targetFrameRate.value };
+    this.pipeline = { ...settings.pipelineQuality(), targetFrameRate: settings.targetFrameRate.value, antiAliasing: settings.antiAliasing };
     this.terrains = terrains.map((t) => [t, t.lodBias, t.material.triplanar]);
     this.grass = grass.map((g) => [g, g.radius, g.density]);
     this.trees = trees.map((t) => [t, t.density, t.castShadows]);

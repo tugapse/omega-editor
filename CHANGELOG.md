@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Post-processing**: glow, colours, dark corners, colour fringes and film grain over the picture, in Entity ▸ Effects. One volume for the whole scene, or one for a place, that counts while the camera is inside its box. Its inspector has a switch for each effect and six ready-made looks.
+- Scene inspector: **Picture**, with smooth edges (FXAA), how bright colours are kept, exposure, saturation and contrast. New 3D scenes start with smooth edges.
+- Camera inspector: **Post-processing**, to leave a camera without the effects.
+- Scene view: a button shows the scene with or without its effects.
+- Engine Quality: smooth edges, and how much of the post-processing is drawn.
+
 ## 0.32.0 (2026-12-26)
 
 ### Added

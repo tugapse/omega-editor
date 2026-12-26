@@ -14,6 +14,7 @@ import {
 import { TerrainOverlay } from "@editor/terrain/tools/terrain-overlay";
 import { AudioIcons } from "./audio-icons";
 import { ProbeIcons } from "./probe-icons";
+import { VolumeIcons } from "./volume-icons";
 
 /** An icon on screen this frame (renderer pixels). */
 export interface PlacedIcon {
@@ -34,7 +35,7 @@ const REACH_FAINT = "rgba(143, 211, 255, 0.4)";
 const FRUSTUM = "rgba(230, 230, 230, 0.85)";
 
 /**
- * Icons for the scene's lights, cameras, reflection probes and sounds, drawn over the Scene view
+ * Icons for the scene's lights, cameras, reflection probes, post-process volumes and sounds, drawn over the Scene view
  * (they have no mesh to see or click). The selected one also shows its reach: a
  * camera's frustum, a light's direction, cone or range, a sound's distances. `entityAt` tells the
  * picker which icon a click landed on.
@@ -168,7 +169,8 @@ export class SceneIcons {
     if (entity instanceof Camera) SceneIcons.cameraGlyph(ctx, 0, 0, entity.isMain);
     else if (entity instanceof Light) SceneIcons.lightGlyph(ctx, 0, 0, entity);
     else if (AudioIcons.has(entity)) AudioIcons.drawGlyph(ctx, entity);
-    else ProbeIcons.drawGlyph(ctx);
+    else if (ProbeIcons.has(entity)) ProbeIcons.drawGlyph(ctx);
+    else VolumeIcons.drawGlyph(ctx);
     ctx.restore();
   }
 
@@ -272,7 +274,7 @@ export class SceneIcons {
         this.polyline(ctx, ring);
       }
     }
-    for (const { points, faint } of [...AudioIcons.reach(entity), ...ProbeIcons.reach(entity)]) {
+    for (const { points, faint } of [...AudioIcons.reach(entity), ...ProbeIcons.reach(entity), ...VolumeIcons.reach(entity)]) {
       ctx.strokeStyle = faint ? REACH_FAINT : REACH;
       this.polyline(ctx, points);
     }
@@ -346,12 +348,12 @@ export class SceneIcons {
   }
 
   /**
-   * Whether an entity gets an icon in the Scene view: lights, cameras, reflection probes, and what makes or hears sound.
+   * Whether an entity gets an icon in the Scene view: lights, cameras, reflection probes, post-process volumes, and what makes or hears sound.
    * @param entity The SceneEntity to check.
    * @returns True if the entity has an icon, false otherwise.
    */
   static has(entity: SceneEntity): boolean {
-    return entity instanceof Light || entity instanceof Camera || AudioIcons.has(entity) || ProbeIcons.has(entity);
+    return entity instanceof Light || entity instanceof Camera || AudioIcons.has(entity) || ProbeIcons.has(entity) || VolumeIcons.has(entity);
   }
 
   /**

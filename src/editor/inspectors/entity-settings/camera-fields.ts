@@ -11,6 +11,7 @@ export const CAMERA_SECTIONS: readonly SettingSection[] = [
   {
     fields: [
       toggle('main_camera', 'isMain', { hint: 'info.main_camera' }),
+      toggle('post_processing', 'postProcessing', { hint: 'info.post_processing' }),
       choice('projection', 'cameraType', [[CameraType.PERSPECTIVE, 'perspective'], [CameraType.ORTHOGRAPHIC, 'orthographic']]),
       number('field_of_view', 'fieldOfView', '°', 10, 150, 1, { when: perspective }),
       amount('view_height', 'orthoSize', 'm', 0.5, 0.01, { hint: 'info.view_height', when: orthographic }),
