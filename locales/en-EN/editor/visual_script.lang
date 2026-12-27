@@ -525,3 +525,168 @@ Axis
 
 @[port.message]
 Message
+
+@[info.event_start]
+Runs once when the game starts (onStart). Use it to initialize state or find entities.
+
+@[info.event_update]
+Runs every frame during Play mode after On Start (update). Outputs Elapsed time in seconds since the previous frame.
+
+@[info.event_stop]
+Runs when the game stops or the entity is removed (onStop). Use it to clean up state.
+
+@[info.flow_branch]
+Executes True when Condition is true, otherwise executes False.
+
+@[info.flow_sequence]
+Runs Then 0 and then Then 1 in order.
+
+@[info.flow_for]
+Repeats Body while Index goes from Start (inclusive) to End (exclusive), then runs Completed.
+
+@[info.flow_once]
+Passes execution through only the first time it is triggered on this entity.
+
+@[info.var_get]
+Reads the current value of the selected script variable.
+
+@[info.var_set]
+Updates the selected script variable and continues execution.
+
+@[info.math_add]
+Adds A and B (A + B).
+
+@[info.math_sub]
+Subtracts B from A (A - B).
+
+@[info.math_mul]
+Multiplies A by B (A * B).
+
+@[info.math_div]
+Divides A by B (A / B).
+
+@[info.math_mod]
+Remainder of A divided by B (A % B).
+
+@[info.math_min]
+Returns the smaller of A and B.
+
+@[info.math_max]
+Returns the larger of A and B.
+
+@[info.math_clamp]
+Clamps Value between Min and Max.
+
+@[info.math_lerp]
+Linearly interpolates between A and B using T (0..1).
+
+@[info.math_abs]
+Returns the absolute (non-negative) value.
+
+@[info.math_sin]
+Returns the sine of Value (in radians).
+
+@[info.math_cos]
+Returns the cosine of Value (in radians).
+
+@[info.math_random]
+Returns a random number between Min and Max.
+
+@[info.logic_compare]
+Compares A and B using the selected operator and outputs a boolean.
+
+@[info.logic_and]
+True only when both A and B are true.
+
+@[info.logic_or]
+True when either A or B is true.
+
+@[info.logic_not]
+Inverts a boolean value.
+
+@[info.logic_select]
+Returns If True when Condition is true, otherwise If False.
+
+@[info.vec3_make]
+Builds a 3D vector [X, Y, Z] from three numbers.
+
+@[info.vec3_break]
+Splits a 3D vector into its X, Y and Z components.
+
+@[info.vec3_add]
+Adds two 3D vectors component-wise.
+
+@[info.vec3_scale]
+Multiplies every component of a 3D vector by Scale.
+
+@[info.vec3_length]
+Returns the magnitude (length) of a 3D vector.
+
+@[info.vec3_distance]
+Returns the Euclidean distance between points A and B.
+
+@[info.string_concat]
+Joins text A and text B together.
+
+@[info.string_to_string]
+Converts any value to text.
+
+@[info.transform_get_position]
+Reads the local position [x, y, z] of the target entity (defaults to this entity).
+
+@[info.transform_set_position]
+Sets the local position [x, y, z] of the target entity (defaults to this entity).
+
+@[info.transform_translate]
+Moves the target entity by Delta [x, y, z] (defaults to this entity).
+
+@[info.transform_get_rotation]
+Reads the local Euler rotation in degrees of the target entity (defaults to this entity).
+
+@[info.transform_set_rotation]
+Sets the local Euler rotation in degrees of the target entity (defaults to this entity).
+
+@[info.transform_rotate]
+Rotates the target entity by Degrees [x, y, z] (defaults to this entity).
+
+@[info.transform_set_scale]
+Sets the local scale [x, y, z] of the target entity (defaults to this entity).
+
+@[info.transform_look_at]
+Orients the target entity to face the world Target point [x, y, z].
+
+@[info.entity_self]
+Outputs the entity that owns this script (this.parent).
+
+@[info.entity_find_by_name]
+Finds the first entity in the scene matching Name.
+
+@[info.entity_set_shown]
+Shows or hides the target entity (defaults to this entity).
+
+@[info.entity_destroy]
+Removes the target entity and its children from the scene (defaults to this entity).
+
+@[info.input_key_down]
+True while the given keyboard key is held down (e.g. "w", "shift").
+
+@[info.input_key_pressed]
+True only on the frame the given keyboard key was pressed.
+
+@[info.input_key_released]
+True only on the frame the given keyboard key was released.
+
+@[info.input_mouse_button]
+True while the given mouse button is held down (0 left, 1 middle, 2 right).
+
+@[info.input_action_down]
+True while the named InputSystem action is active.
+
+@[info.input_axis]
+Reads the current value (-1..1) of the named InputSystem axis.
+
+@[info.debug_log]
+Prints Message to the browser and editor console (console.log).
+
+@[info.debug_warn]
+Prints a warning Message to the console (console.warn).

@@ -17,6 +17,7 @@ import {
   PortRef, ScriptVariable, VS_CATEGORY_COLORS, VS_PORT_COLORS, VisualScriptGraph, VsClip, VsDataType,
   VsNode, VsValue, formatVsValue, isExecType,
 } from '../model/vs-types';
+import { vsNodeDescription, vsNodeLabel } from '../nodes/vs-node-description';
 import { VsNodeDef } from '../nodes/vs-node-definition';
 import { VS_NODE_CATEGORIES, VsNodeRegistry } from '../nodes/vs-node-registry';
 import { tr } from '../visual-script.i18n';
@@ -131,8 +132,8 @@ export class VisualScriptState implements GraphCanvasHost {
           type: def.type,
           category,
           categoryLabel,
-          label: def.label ?? tr(def.labelKey),
-          hint: def.type,
+          label: vsNodeLabel(def),
+          hint: vsNodeDescription(def),
         });
       }
     }

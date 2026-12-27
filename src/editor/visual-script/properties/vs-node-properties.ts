@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { VsPortType, VsValue, defaultValueFor, isExecType } from '../model/vs-types';
+import { vsNodeDescription, vsNodeLabel } from '../nodes/vs-node-description';
 import { VsPortDef } from '../nodes/vs-node-definition';
 import { VsNodeRegistry } from '../nodes/vs-node-registry';
 import { VisualScriptState } from '../state/visual-script.state';
@@ -19,6 +20,8 @@ interface InputField {
 })
 export class VsNodeProperties {
   protected readonly tr = tr;
+  protected readonly label = vsNodeLabel;
+  protected readonly description = vsNodeDescription;
   protected readonly state = inject(VisualScriptState);
 
   protected readonly node = this.state.selectedNode;

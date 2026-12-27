@@ -1,7 +1,10 @@
 <div class="section">
   @if (node(); as n) {
     @if (def(); as d) {
-      <div class="node-title">{{ d.label ?? tr(d.labelKey) }}</div>
+      <div class="node-title">{{ label(d) }}</div>
+      @if (description(d); as info) {
+        <p class="node-description">{{ info }}</p>
+      }
       @for (s of settings(); track s.id) {
         <div class="field">
           <label>{{ tr(s.labelKey) }}</label>
