@@ -17,7 +17,7 @@ export const SCENE_SECTIONS: readonly SettingSection[] = [
   {
     title: 'title.picture',
     fields: [
-      choice('anti_aliasing', 'renderPipeline.settings.antiAliasing', [[AntiAliasing.None, 'aa_none'], [AntiAliasing.Fxaa, 'aa_fxaa']], { hint: 'info.anti_aliasing' }),
+      choice('anti_aliasing', 'renderPipeline.settings.antiAliasing', [[AntiAliasing.None, 'aa_none'], [AntiAliasing.Fxaa, 'aa_fxaa'], [AntiAliasing.Msaa, 'aa_msaa']], { hint: 'info.anti_aliasing' }),
       choice('tone_mapping', 'renderPipeline.settings.toneMapping', [[ToneMapping.None, 'tone_none'], [ToneMapping.Reinhard, 'tone_soft'], [ToneMapping.ACES, 'tone_film']], { hint: 'info.tone_mapping' }),
       number('exposure', 'renderPipeline.settings.exposure', '×', 0, 8, 0.05, { hint: 'info.exposure' }),
       number('saturation', 'renderPipeline.settings.saturation', '%', 0, 2, 0.01),

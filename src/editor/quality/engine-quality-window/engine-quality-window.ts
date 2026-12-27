@@ -87,6 +87,7 @@ const EFFECTS: Option[] = [
 const ANTI_ALIASING: Option[] = [
   { value: AntiAliasing.None, get label() { return tr('group.anti_aliasing_none'); } },
   { value: AntiAliasing.Fxaa, get label() { return tr('group.anti_aliasing_fxaa'); } },
+  { value: AntiAliasing.Msaa, get label() { return tr('group.anti_aliasing_msaa'); } },
 ];
 
 /**

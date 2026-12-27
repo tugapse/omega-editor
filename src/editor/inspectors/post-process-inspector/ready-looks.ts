@@ -1,12 +1,16 @@
-import { POST_EFFECTS, PostEffectName, PostLooks, PostProcessVolume } from 'omega-game-engine';
+import { PostEffectName, PostLooks, PostProcessVolume } from 'omega-game-engine';
 
 const rgb = (r: number, g: number, b: number) => ({ r, g, b, a: 1 });
+
+/** The effects that make a mood. The others (contact shadows, focus, exposure) are as the scene needs them. */
+export const MOOD_EFFECTS = ['bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'] as const satisfies readonly PostEffectName[];
+export type MoodEffect = (typeof MOOD_EFFECTS)[number];
 
 /** A look to start from: the effects it turns on, with what differs from doing nothing. */
 export interface ReadyLook {
   /** Catalog key. */
   label: string;
-  effects: Partial<Record<PostEffectName, object>>;
+  effects: Partial<Record<MoodEffect, object>>;
 }
 
 export const READY_LOOKS: readonly ReadyLook[] = [
@@ -38,10 +42,10 @@ export const READY_LOOKS: readonly ReadyLook[] = [
 
 /** Gives volumes a look to start from. */
 export class ReadyLooks {
-  /** Turns on the look's effects and off the others. Where the volume counts stays. */
+  /** Turns on the look's effects and off the other ones that make a mood. Where the volume counts stays. */
   static apply(volume: PostProcessVolume, look: ReadyLook): void {
-    const neutral = PostLooks.neutral();
-    for (const name of POST_EFFECTS) {
+    const neutral = PostLooks.effects();
+    for (const name of MOOD_EFFECTS) {
       const values = look.effects[name];
       if (values) volume.setEffect(name, { ...neutral[name], ...values });
       else volume[name].enabled = false;

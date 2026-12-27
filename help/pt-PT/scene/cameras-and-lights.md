@@ -53,11 +53,17 @@ No inspetor, começa por um dos aspetos já feitos, como {{editor.inspectors.pos
 
 | Efeito | O que faz |
 | --- | --- |
+| {{editor.inspectors.post_process_inspector.title.occlusion}} | Sombra nos cantos e onde as coisas se tocam, para nada parecer a flutuar |
+| {{editor.inspectors.post_process_inspector.title.depth_of_field}} | Nítido a uma distância, desfocado antes e depois dela. O vidro e as partículas desfocam com o que está atrás |
+| {{editor.inspectors.post_process_inspector.title.auto_exposure}} | A imagem habitua-se à luz, como os olhos ao sair de uma gruta |
 | {{editor.inspectors.post_process_inspector.title.bloom}} | A luz espalha-se à volta do que passa de {{editor.inspectors.post_process_inspector.label.threshold}} |
 | {{editor.inspectors.post_process_inspector.title.grading}} | Exposição, contraste, saturação e temperatura, e uma cor para as partes escuras, médias e claras |
+| {{editor.inspectors.post_process_inspector.title.color_table}} | Cores feitas num editor de fotografia, a partir de uma imagem |
 | {{editor.inspectors.post_process_inspector.title.vignette}} | Escurece a imagem para os cantos |
 | {{editor.inspectors.post_process_inspector.title.aberration}} | As cores separam-se para as margens |
 | {{editor.inspectors.post_process_inspector.title.grain}} | Um pouco de ruído a mexer |
+
+Para usares {{editor.inspectors.post_process_inspector.title.color_table}}, carrega em {{editor.inspectors.post_process_inspector.button.save_table}}. Num editor de fotografia, muda as cores de uma captura de ecrã até gostares, faz as mesmas mudanças na tabela e guarda-a em PNG. Depois junta-a ao projeto e escolhe-a.
 
 Onde duas se sobrepõem, a que tem mais {{editor.inspectors.post_process_inspector.label.priority}} fica por cima da outra. Uma área aparece aos poucos ao longo da distância em {{editor.inspectors.post_process_inspector.label.blend}}, para nada saltar quando a câmara entra.
 

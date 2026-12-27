@@ -11,4 +11,12 @@
     }
   </div>
   <editor-setting-sections [sections]="sections" [target]="target" [tr]="tr"></editor-setting-sections>
+  @if (volume.colorTable.enabled) {
+    <editor-texture-slot [label]="tr('label.table_image')" [textureUri]="volume.colorTable.texture" [showCameraTextures]="false" [projectOnly]="true" [noneLabel]="tr('option.no_table')" (textureSelected)="setTable($event)"></editor-texture-slot>
+    @if (notTable) {
+      <p class="hint warn">{{ tr('info.not_table') }}</p>
+    }
+    <button type="button" class="action table" [title]="tr('info.save_table')" (click)="saveTable()">{{ tr('button.save_table') }}</button>
+  }
+  <editor-setting-sections [sections]="lens" [target]="target" [tr]="tr"></editor-setting-sections>
 </editor-behaviour-panel>
