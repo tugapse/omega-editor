@@ -43,6 +43,14 @@ Muitos dos números têm uma lista ao lado:
 - **{{editor.inspectors.particle_inspector.label.columns}} e {{editor.inspectors.particle_inspector.label.rows}}:** para uma imagem com várias dentro dela, como uma explosão desenhada fotograma a fotograma. Aparecem depois de escolheres uma imagem.
 - **{{editor.inspectors.particle_inspector.variant_list.title.variants}}:** com modelos 3D, para as pedras ou as folhas não serem todas iguais.
 
+## Partículas que ressaltam, deixam rasto ou criam outras
+
+- **{{editor.inspectors.particle_inspector.title.collision}}:** liga {{editor.inspectors.particle_inspector.label.collision}}. {{editor.inspectors.particle_inspector.option.ground_floor}} chega para a maioria dos efeitos. {{editor.inspectors.particle_inspector.option.ground_colliders}} é para chão que não é plano, e funciona com o jogo a correr, não na vista Cena.
+- **{{editor.inspectors.particle_inspector.title.trails}}:** uma fita atrás de cada partícula, para faíscas, magia ou estrelas cadentes.
+- **{{editor.inspectors.particle_inspector.title.others}}:** um foguete que rebenta, ou gotas que salpicam. {{editor.inspectors.particle_inspector.sub_emitter_list.button.add}} cria um sistema novo dentro desta entidade e seleciona-o, para lhe mudares as partículas. Depois seleciona outra vez o primeiro para escolheres quando são criadas, e quantas.
+
+Para veres um exemplo, adiciona {{editor.scene_tree.label.particles_fireworks}}. Se mudares o nome a uma entidade que cria partículas para outra, escolhe-a de novo na lista.
+
 ## Um efeito que acontece uma vez
 
 Desliga {{editor.inspectors.particle_inspector.label.loop}} e adiciona uma rajada. {{editor.inspectors.particle_inspector.label.destroy}} tira a entidade da cena quando a última partícula desaparece. Guarda-a como prefab, e um script pode adicioná-la onde alguma coisa se parte.

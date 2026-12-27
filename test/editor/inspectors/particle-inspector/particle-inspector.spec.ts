@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { LitMaterial, ParticleKind, ParticleSystemBehaviour, ParticleValueMode, ParticleValues, SceneEntity } from 'omega-game-engine';
+import { LitMaterial, ParticleDefaults, ParticleGround, ParticleKind, ParticleMoment, Scene, ParticleSystemBehaviour, ParticleValueMode, ParticleValues, SceneEntity } from 'omega-game-engine';
 import { AnimatableFields } from '@editor/animation/model/animatable-fields';
 import { EditorService } from '@editor/core/editor.service';
 import { ParticleInspector } from '@editor/inspectors/particle-inspector/particle-inspector';
 import { ParticleEntities } from '@editor/scene/entities/particle-entities';
 import { ParticleMeshes } from '@editor/scene/entities/particle-meshes';
 import { PARTICLE_PRESETS } from '@editor/scene/entities/particle-presets';
+import { SceneHistoryService } from '@editor/scene/history/scene-history.service';
 import { testProviders } from '../../../testing/test-providers';
 
 const gl = document.createElement('canvas').getContext('webgl2')!;
@@ -41,6 +42,12 @@ describe('ParticleInspector', () => {
       system.frames.columns = 4;
       system.noise.enabled = true;
       system.variants = [{ mesh: '', weight: 1 }];
+      system.collision.enabled = false;
+      system.subEmitters = [ParticleMoment.Life, ParticleMoment.Bounce].map((when) => ({ ...ParticleDefaults.subEmitter(when ? 'Gone' : ''), when }));
+      refresh();
+      expect(missing()).toEqual([]);
+      system.collision.enabled = system.trails.enabled = true;
+      system.collision.ground = kind === ParticleKind.Image ? ParticleGround.Floor : ParticleGround.Colliders;
       for (const play of [0, 1, 2]) {
         Object.assign(system, { facing: play });
         system.frames.play = play;
@@ -97,6 +104,29 @@ describe('ParticleInspector', () => {
     expect(system.variants).toEqual([]);
   });
 
+  it('a new row makes the system it asks, under this one, and a later one finds it', async () => {
+    const editor = TestBed.inject(EditorService), scene = new Scene();
+    spyOnProperty(editor, 'scene').and.returnValue(scene);
+    spyOnProperty(editor, 'gl').and.returnValue(gl);
+    scene.addEntity(entity);
+    const add = el.querySelector<HTMLButtonElement>('editor-sub-emitter-list .head button')!;
+    add.click();
+    await new Promise((done) => setTimeout(done, 50));
+    refresh();
+    const [under] = entity.descendants(), burst = under.getBehaviour(ParticleSystemBehaviour)!;
+    expect(system.subEmitters.map((r) => r.entity)).toEqual([under.name]);
+    expect(scene.objects).toContain(under);
+    expect([burst.isSubEmitter, system.isSubEmitter]).toEqual([true, false]);
+    expect(TestBed.inject(SceneHistoryService).last).not.toBeNull();
+    system.subEmitters = [];
+    add.click();
+    refresh();
+    expect(system.subEmitters[0].entity).toBe(under.name);
+    expect(entity.descendants().length).toBe(1);
+    el.querySelector<HTMLButtonElement>('.sub-emitter button.action')!.click();
+    expect(system.subEmitters).toEqual([]);
+  });
+
   it('its numbers can be animated', () => {
     const names = AnimatableFields.of(entity).filter((f) => f.component === 'ParticleSystemBehaviour').map((f) => f.property);
     expect(names).toContain('emission.rate.value');
@@ -112,7 +142,7 @@ describe('ParticlePresets', () => {
     for (const preset of PARTICLE_PRESETS) {
       const system = ParticleEntities.create(gl, preset.key, preset, false).getBehaviour(ParticleSystemBehaviour)!;
       system.seek(0.5);
-      expect(system.count).withContext(preset.key).toBeGreaterThan(3);
+      expect(system.count).withContext(preset.key).toBeGreaterThan(preset.others ? 0 : 3);
       expect(system.count).withContext(preset.key).toBeLessThan(system.maxParticles);
       const json = JSON.parse(JSON.stringify(system.toJsonObject())), again = new ParticleSystemBehaviour(gl);
       again.fromJson(json);
