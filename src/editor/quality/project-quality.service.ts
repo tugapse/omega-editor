@@ -110,9 +110,10 @@ export class ProjectQualityService {
     if (name) this.edit(QualityProfileEdits.change(this.set(), name, overrides));
   }
 
-  /** Gives the selected profile an engine preset's values. Tree density is not in presets: kept as it was. */
+  /** Gives the selected profile an engine preset's values. Trees and particles are not in presets: kept as they were. */
   applyPreset(q: RenderQuality): void {
-    this.change({ ...PreviewQuality.preset(q), treeDensity: this.selected()?.overrides.treeDensity });
+    const { treeDensity, particleDensity, softParticles } = this.selected()?.overrides ?? {};
+    this.change({ ...PreviewQuality.preset(q), treeDensity, particleDensity, softParticles });
   }
 
   /** Chooses the profile the game starts with (null: the scenes as they are). */

@@ -113,6 +113,11 @@ export class EntityPicker extends RendererBehaviour {
     super.destroy();
   }
 
+  /** Something else took the press. */
+  dropPress(): void {
+    this.press = null;
+  }
+
   /**
    * The main draw loop execution method.
    * Reads the pixel data if available and handles click detection logic.

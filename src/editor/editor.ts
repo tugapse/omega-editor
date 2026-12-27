@@ -31,6 +31,7 @@ import { EditorGridBehaviour } from "@editor/viewport/scene-editor/grid-behaviou
 import { ToastService } from "@editor/shell/toast/toast.service";
 import { TerrainEditBehaviour } from "@editor/terrain/tools/terrain-edit.behaviour";
 import { TilePaintTool } from "@editor/sprites/tile-paint-tool";
+import { ParticleShapeTool } from '@editor/viewport/particles/particle-shape-tool';
 import { ShapeEditTool } from "@editor/sprites/shape-edit-tool";
 import { ColliderGizmo } from "@editor/viewport/scene-editor/collider-gizmo";
 import { EngineQualityService } from "@editor/quality/engine-quality.service";
@@ -204,6 +205,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   protected terrainEditBehaviour?: TerrainEditBehaviour;
   protected tilePaintTool?: TilePaintTool;
   protected shapeEditTool?: ShapeEditTool;
+  /** The handles of the selected particle system's shape. */
+  protected particleShapeTool?: ParticleShapeTool;
 
   /** A tool (terrain brush, tile brush, shape points) has the mouse: no gizmo or picking. */
   private get toolHasMouse(): boolean {
@@ -928,6 +931,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.tilePaintTool?.destroy();
     this.editorService.tilePaint.next(null);
     this.shapeEditTool?.destroy();
+    this.particleShapeTool?.destroy();
     this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
     this.skeletonView?.destroy();
@@ -1207,6 +1211,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (!this.playing) this.particlePreview.select(entity);
     this.gizmosBehaviour.setTargetEntity(entity);
     this.colliderGizmo?.setTarget(entity);
+    this.particleShapeTool?.setTarget(entity);
     if (this.sceneIcons) this.sceneIcons.selected = entity ?? null;
   }
 
@@ -1293,7 +1298,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.skeletonView?.paint();
     if (!this.toolHasMouse) {
       this.gizmosBehaviour?.draw();
-      this.editorPickerBehaviour?.draw();
+      if (this.particleShapeTool?.mouseClaimed) this.editorPickerBehaviour?.dropPress();
+      else this.editorPickerBehaviour?.draw();
     }
     this.editorGridBehaviour?.draw();
   }
@@ -1312,7 +1318,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.terrainEditBehaviour?.updateEditor(ellapsed);
     this.tilePaintTool?.updateEditor();
     this.shapeEditTool?.updateEditor();
-    if (!this.toolHasMouse)
+    if (this.toolHasMouse || this.gizmosBehaviour?.mouseClaimed) this.particleShapeTool?.rest();
+    else this.particleShapeTool?.updateEditor();
+    if (!this.toolHasMouse && !this.particleShapeTool?.mouseClaimed)
       this.gizmosBehaviour?.updateEditor(ellapsed);
     this.editorPickerBehaviour?.update(ellapsed);
     this.editorGridBehaviour?.update(ellapsed);
@@ -1374,6 +1382,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.terrainEditBehaviour?.destroy();
     this.tilePaintTool?.destroy();
     this.shapeEditTool?.destroy();
+    this.particleShapeTool?.destroy();
     this.colliderGizmo?.destroy();
     this.terrainEditBehaviour = new TerrainEditBehaviour(
       this.gl,
@@ -1381,6 +1390,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     );
     this.tilePaintTool = new TilePaintTool(this.gl, this.editorService);
     this.shapeEditTool = new ShapeEditTool(this.gl, this.editorService);
+    this.particleShapeTool = new ParticleShapeTool(this.gl, this.editorService);
+    this.particleShapeTool.setTarget(this.inspectorSelectedEntity);
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
     this.sceneIcons = new SceneIcons(this.gl);
@@ -1702,6 +1713,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.shapeEditTool?.updateEditor();
       this.terrainEditBehaviour?.updateEditor(0);
       this.colliderGizmo?.setTarget(null);
+      this.particleShapeTool?.rest();
       this.colliderGizmo?.update();
       this.sceneIcons?.clear();
       this.skeletonView?.clear();

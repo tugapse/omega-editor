@@ -9,8 +9,12 @@
         @for (m of meshes; track $index) { <option [value]="$index">{{ m.name }}</option> }
       </select>
     </label>
+    <editor-variant-list [variants]="system.variants"></editor-variant-list>
   } @else {
     <editor-texture-slot [label]="tr('label.image')" [textureUri]="system.textureUri" [showCameraTextures]="false" [projectOnly]="true" [noneLabel]="tr('option.soft_dot')" (textureSelected)="setImage($event)"></editor-texture-slot>
+    @if (system.textureUri) {
+      <editor-setting-sections [sections]="sheet" [target]="target" [tr]="tr"></editor-setting-sections>
+    }
   }
   <editor-setting-sections [sections]="look" [target]="target" [tr]="tr"></editor-setting-sections>
   @if (isModel) {

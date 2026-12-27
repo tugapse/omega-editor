@@ -37,6 +37,17 @@ describe('ParticleInspector', () => {
         refresh();
         expect(missing()).toEqual([]);
       }
+      system.textureUri = 'asset://sheet';
+      system.frames.columns = 4;
+      system.noise.enabled = true;
+      system.variants = [{ mesh: '', weight: 1 }];
+      for (const play of [0, 1, 2]) {
+        Object.assign(system, { facing: play });
+        system.frames.play = play;
+        refresh();
+        expect(missing()).toEqual([]);
+      }
+      system.textureUri = '';
     }
     expect(el.querySelector('editor-mesh-slot')).not.toBeNull();
     expect(el.querySelector('editor-material-settings')).not.toBeNull();
@@ -71,6 +82,21 @@ describe('ParticleInspector', () => {
     expect(system.emission.bursts.length).toBe(0);
   });
 
+  it('models can be several, each so often', () => {
+    system.kind = ParticleKind.Model;
+    refresh();
+    const button = (at: string) => el.querySelector<HTMLButtonElement>(`editor-variant-list ${at}`)!;
+    button('.head button').click();
+    refresh();
+    expect(system.variants).toEqual([{ mesh: '', weight: 1 }]);
+    const weight = el.querySelector<HTMLInputElement>('editor-variant-list input[type=number]')!;
+    weight.value = '-2';
+    weight.dispatchEvent(new Event('change'));
+    expect(system.variants[0].weight).toBe(0);
+    button('.variant button.action').click();
+    expect(system.variants).toEqual([]);
+  });
+
   it('its numbers can be animated', () => {
     const names = AnimatableFields.of(entity).filter((f) => f.component === 'ParticleSystemBehaviour').map((f) => f.property);
     expect(names).toContain('emission.rate.value');
@@ -96,6 +122,12 @@ describe('ParticlePresets', () => {
       expect(plain(again)).withContext(preset.key).toEqual(plain(system));
       expect(again.mesh.meshData.vertices.length).toBe(system.mesh.meshData.vertices.length);
     }
+  });
+
+  it('need no light nor depth in a 2D project', () => {
+    const smoke = PARTICLE_PRESETS.find((p) => p.key === 'particles_smoke')!;
+    const [deep, flat] = [false, true].map((f) => ParticleEntities.create(gl, 'x', smoke, f).getBehaviour(ParticleSystemBehaviour)!);
+    expect([deep.lit, flat.lit, flat.softness]).toEqual([true, false, 0]);
   });
 
   it('are flat in a 2D project', () => {

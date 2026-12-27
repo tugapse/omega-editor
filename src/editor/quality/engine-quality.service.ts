@@ -69,9 +69,9 @@ export class EngineQualityService {
    * @param {RenderQuality} q The quality preset to apply.
    */
   applyPreviewPreset(q: RenderQuality): void {
-    // Tree density is not in presets: kept as it was.
-    const treeDensity = this.preview.treeDensity;
-    this.settings.settings.preview = PreviewQuality.clean({ ...PreviewQuality.preset(q), treeDensity });
+    // Not in presets: kept as they were.
+    const { treeDensity, particleDensity, softParticles } = this.preview;
+    this.settings.settings.preview = PreviewQuality.clean({ ...PreviewQuality.preset(q), treeDensity, particleDensity, softParticles });
     this.settings.apply();
   }
 
