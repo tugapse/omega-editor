@@ -53,11 +53,17 @@ In the inspector, start with one of the ready-made looks, such as {{editor.inspe
 
 | Effect | What it does |
 | --- | --- |
+| {{editor.inspectors.post_process_inspector.title.occlusion}} | Shade in corners and where things touch, so nothing looks afloat |
+| {{editor.inspectors.post_process_inspector.title.depth_of_field}} | Sharp at one distance, blurred before and beyond it. Glass and particles are blurred as what is behind them |
+| {{editor.inspectors.post_process_inspector.title.auto_exposure}} | The picture gets used to the light, as eyes do when leaving a cave |
 | {{editor.inspectors.post_process_inspector.title.bloom}} | Light spills around what is brighter than {{editor.inspectors.post_process_inspector.label.threshold}} |
 | {{editor.inspectors.post_process_inspector.title.grading}} | Exposure, contrast, saturation and warmth, and a hue for dark, middle and bright parts |
+| {{editor.inspectors.post_process_inspector.title.color_table}} | Colours made in a photo editor, from an image |
 | {{editor.inspectors.post_process_inspector.title.vignette}} | Darkens the picture towards the corners |
 | {{editor.inspectors.post_process_inspector.title.aberration}} | Colours come apart towards the edges |
 | {{editor.inspectors.post_process_inspector.title.grain}} | A little moving noise |
+
+To use {{editor.inspectors.post_process_inspector.title.color_table}}, press {{editor.inspectors.post_process_inspector.button.save_table}}. In a photo editor, change the colours of a screenshot until you like it, make the same changes to the table, and save it as PNG. Then add it to the project and choose it.
 
 Where two overlap, the one with more {{editor.inspectors.post_process_inspector.label.priority}} goes over the other. An area fades in over the distance in {{editor.inspectors.post_process_inspector.label.blend}}, so nothing jumps when the camera walks in.
 
