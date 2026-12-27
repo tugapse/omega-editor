@@ -7,7 +7,7 @@ These are the keys that save you the most time. The same list is in the editor, 
 | Keys | What they do |
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd> | Save the scene, prefab or script |
-| <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Undo |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Undo the last change to the scene: a move, a value in the Inspector, a new or deleted entity |
 | <kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Redo |
 | <kbd>Shift</kbd>+<kbd>Space</kbd> | Show only the viewport |
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Play or pause the scene |

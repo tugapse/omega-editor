@@ -91,6 +91,7 @@ import { PrefabLinkService } from "@editor/assets/explorer/prefab-link.service";
 import { ProjectSoundService } from "@editor/audio/project-sound.service";
 import { AudioPreviewService } from "@editor/audio/audio-preview.service";
 import { EditorVisibilityService } from "@editor/core/editor-visibility.service";
+import { EntityEditsService } from "@editor/scene/history/entity-edits.service";
 import { SceneHistoryService } from "@editor/scene/history/scene-history.service";
 import { SceneDirtyService } from "@editor/scene/history/scene-dirty.service";
 import { EditorHost, EditorHostService } from "@editor/core/editor-host.service";
@@ -181,6 +182,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private prefabLinks = inject(PrefabLinkService);
   private visibility = inject(EditorVisibilityService);
   private sceneHistory = inject(SceneHistoryService);
+  private entityEdits = inject(EntityEditsService);
   private shaderGraphFiles = inject(ShaderGraphFilesService);
   private materialFiles = inject(MaterialFilesService);
   private sceneDirty = inject(SceneDirtyService);
@@ -340,6 +342,13 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   ngOnInit(): void {
     this.loadingservice.show();
     this.menuHost.host = this;
+    this.entityEdits.start();
+    this.entityEdits.restored.pipe(takeUntil(this.destroy$)).subscribe((entity) => {
+      if (this.inspectorSelectedEntity !== entity) return;
+      // The previews and gizmos of the selection hold the behaviours it had.
+      this.sceneTreeService.onEntitySelected.emit(entity);
+      this.inspectAgain(entity);
+    });
     window.addEventListener("keydown", this.onSaveKey, true);
   }
 
@@ -904,6 +913,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.projectSync.stop();
     window.removeEventListener("keydown", this.onSaveKey, true);
     if (this.menuHost.host === this) this.menuHost.host = null;
+    this.entityEdits.stop();
     this.menuHost.building.set(null);
     this.loadWatchdog.disarm();
     this.rememberView();
