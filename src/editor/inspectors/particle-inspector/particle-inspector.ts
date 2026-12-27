@@ -13,8 +13,10 @@ import { BehaviourTarget } from '../settings/behaviour-target';
 import { SettingSections } from '../settings/setting-sections/setting-sections';
 import { TextureSlot } from '../texture-slot/texture-slot';
 import { BurstList } from './burst-list/burst-list';
+import { COLLISION_SECTIONS, TRAIL_SECTIONS } from './particle-event-fields';
 import { EMISSION_SECTIONS, LIFE_SECTIONS, MOTION_SECTIONS, SHAPE_SECTIONS, START_SECTIONS, TIME_SECTIONS } from './particle-fields';
 import { KIND_SECTIONS, LOOK_SECTIONS, SHEET_SECTIONS } from './particle-look-fields';
+import { SubEmitterList } from './sub-emitter-list/sub-emitter-list';
 import { VariantList } from './variant-list/variant-list';
 
 const tr = scoped('editor.inspectors.particle_inspector');
@@ -22,7 +24,7 @@ const tr = scoped('editor.inspectors.particle_inspector');
 /** A particle system's inspector: what each particle is, how they are born, move and change. */
 @Component({
   selector: 'editor-particle-inspector',
-  imports: [BehaviourPanel, InpectorTogglePanel, SettingSections, TextureSlot, MeshSlot, RendererMaterial, BurstList, VariantList],
+  imports: [BehaviourPanel, InpectorTogglePanel, SettingSections, TextureSlot, MeshSlot, RendererMaterial, BurstList, VariantList, SubEmitterList],
   // The material's file bar makes an instance for this renderer.
   providers: [{ provide: INSPECTED_BEHAVIOUR, useExisting: forwardRef(() => ParticleInspector) }],
   templateUrl: './particle-inspector.html',
@@ -44,6 +46,8 @@ export class ParticleInspector {
     { title: 'title.shape', sections: SHAPE_SECTIONS },
     { title: 'title.motion', sections: MOTION_SECTIONS },
     { title: 'title.over_life', sections: LIFE_SECTIONS },
+    { title: 'title.collision', sections: COLLISION_SECTIONS },
+    { title: 'title.trails', sections: TRAIL_SECTIONS, trails: true },
   ];
   protected target!: BehaviourTarget<ParticleSystemBehaviour>;
 
@@ -65,6 +69,11 @@ export class ParticleInspector {
 
   protected setImage(choice: TextureChoice | null): void {
     this.target.set('textureUri', choice?.uri ?? '');
+    this.editor.sceneEdited.emit();
+  }
+
+  protected setTrailImage(choice: TextureChoice | null): void {
+    this.target.set('trails.textureUri', choice?.uri ?? '');
     this.editor.sceneEdited.emit();
   }
 

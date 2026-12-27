@@ -1,5 +1,5 @@
 import {
-  Color, LitMaterial, ParticleBlending, ParticleDefaults, ParticleFacing, ParticleKind, ParticleSettings, ParticleShapeType, ParticleSorting, ParticleSpace, ParticleSystemBehaviour, ParticleValues,
+  Color, LitMaterial, ParticleBlending, ParticleDefaults, ParticleFacing, ParticleKind, ParticleMoment, ParticleSettings, ParticleShapeType, ParticleSorting, ParticleSpace, ParticleSystemBehaviour, ParticleValues,
 } from 'omega-game-engine';
 import { ParticleMeshes } from './particle-meshes';
 
@@ -13,7 +13,12 @@ export interface ParticlePreset {
   key: string;
   icon: string;
   set(p: ParticleSystemBehaviour): void;
+  /** What its particles make, each in an entity under it. */
+  others?: readonly { preset: SubPreset; when: ParticleMoment; count: number; speed?: number; color?: boolean }[];
 }
+
+/** A part of an effect. Its name is label.<key> too. */
+export type SubPreset = Pick<ParticlePreset, 'key' | 'set'>;
 
 const shape = (p: ParticleSystemBehaviour, set: Partial<Shape>) => void Object.assign(p.shape, set);
 const forces = (p: ParticleSystemBehaviour, set: Partial<Forces>) => void Object.assign(p.forces, set);
@@ -51,6 +56,39 @@ const model = (p: ParticleSystemBehaviour, primitive: number, material: Partial<
   }
 };
 const CUBE = 0, CYLINDER = 4;
+/** A ribbon of light behind each. */
+const streaks = (p: ParticleSystemBehaviour, life: number) => void Object.assign(p.trails, { enabled: true, life, additive: true, brightness: 2 });
+
+/** Parts that only make what another system asks for. */
+export const SUB_PRESETS = {
+  burst: {
+    key: 'particles_burst',
+    set: (p) => {
+      p.start.life = range(0.4, 0.8);
+      p.start.speed = range(1, 2.5);
+      p.start.size = range(0.04, 0.08);
+      shape(p, { type: ParticleShapeType.Sphere, radius: 0.02 });
+      forces(p, { gravity: 1 });
+      colors(p, [0, 1, 1, 1, 1], [0.6, 1, 1, 1, 1], [1, 1, 1, 1, 0]);
+    },
+  },
+  stars: {
+    key: 'particles_burst',
+    set: (p) => {
+      p.blending = ParticleBlending.Additive;
+      p.brightness = 3;
+      p.space = ParticleSpace.World;
+      p.maxParticles = 2000;
+      p.start.life = range(0.9, 1.5);
+      p.start.speed = range(4, 5);
+      p.start.size = constant(0.1);
+      shape(p, { type: ParticleShapeType.Sphere, radius: 0.05 });
+      forces(p, { gravity: 0.4, drag: 1 });
+      colors(p, [0, 1, 1, 1, 1], [0.5, 1, 1, 1, 1], [1, 1, 1, 1, 0]);
+      streaks(p, 0.35);
+    },
+  },
+} satisfies Record<string, SubPreset>;
 
 export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
   { key: 'particles', icon: 'fa-braille', set: () => {} },
@@ -120,6 +158,27 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
     },
   },
   {
+    key: 'particles_fireworks', icon: 'fa-explosion',
+    set: (p) => {
+      p.blending = ParticleBlending.Additive;
+      p.brightness = 3;
+      p.space = ParticleSpace.World;
+      p.emission.rate = constant(0.8);
+      // One goes up at once.
+      p.emission.bursts = [{ time: 0, count: constant(1), cycles: 1, interval: 0.5 }];
+      p.start.life = range(1.1, 1.5);
+      p.start.speed = range(8, 10);
+      p.start.size = constant(0.2);
+      p.start.color = new Color(1, 0.45, 0.2, 1);
+      p.start.color2 = new Color(0.3, 0.6, 1, 1);
+      p.start.twoColors = true;
+      shape(p, { angle: 10 });
+      forces(p, { gravity: 0.3 });
+      streaks(p, 0.5);
+    },
+    others: [{ preset: SUB_PRESETS.stars, when: ParticleMoment.Death, count: 90, speed: 0.2, color: true }],
+  },
+  {
     key: 'particles_dust', icon: 'fa-wind',
     set: (p) => {
       p.prewarm = true;
@@ -187,6 +246,8 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
       p.start.twoColors = true;
       shape(p, { type: ParticleShapeType.Hemisphere, radius: 0.3 });
       forces(p, { gravity: 1 });
+      // On the ground it is put on.
+      Object.assign(p.collision, { enabled: true, bounce: 0.35, friction: 0.3 });
       p.sizeOverLife = { enabled: true, size: curve([[0, 1], [0.7, 1], [1, 0]]) };
     },
   },
@@ -209,7 +270,7 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
 /** Gives systems an effect to start from. */
 export class ParticlePresets {
   /** @param flat For a 2D project: all of it in the XY plane. */
-  static apply(system: ParticleSystemBehaviour, preset: ParticlePreset, flat = false): void {
+  static apply(system: ParticleSystemBehaviour, preset: SubPreset, flat = false): void {
     Object.assign(system, ParticleDefaults.settings());
     preset.set(system);
     system.shape.flat = flat;

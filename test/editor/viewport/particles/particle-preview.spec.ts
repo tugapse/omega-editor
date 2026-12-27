@@ -54,6 +54,24 @@ describe('ParticlePreviewService', () => {
     expect(fire.system.previewing).toBeFalse();
   });
 
+  it('shows a moment of the particles that others make', () => {
+    const { entity, system } = make('particles_fireworks'), [stars] = entity.descendants().map((e) => e.getBehaviour(ParticleSystemBehaviour)!);
+    system.seed = stars.seed = 4;
+    preview.select(entity);
+    preview.seek(3);
+    const { count } = stars;
+    expect(count).toBeGreaterThan(50);
+    preview.seek(0.5);
+    expect(stars.count).toBe(0);
+    preview.seek(3);
+    expect(stars.count).toBe(count);
+    preview.setPlaying(true);
+    go(preview, [system, stars], 3);
+    expect(stars.count).toBeGreaterThan(50);
+    preview.stop();
+    expect([system.count, stars.count]).toEqual([0, 0]);
+  });
+
   it('starts an effect again after it ends', () => {
     const { entity, system } = make('particles_explosion');
     preview.select(entity);

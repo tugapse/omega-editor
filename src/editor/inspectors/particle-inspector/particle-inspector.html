@@ -24,10 +24,19 @@
   }
   @for (part of parts; track part.title) {
     <editor-inpector-toggle-panel [title]="tr(part.title)" [isChild]="true">
+      @if (part.bursts && system.isSubEmitter) {
+        <p class="hint">{{ tr('info.asked') }}</p>
+      }
       <editor-setting-sections [sections]="part.sections" [target]="target" [tr]="tr"></editor-setting-sections>
+      @if (part.trails && system.trails.enabled) {
+        <editor-texture-slot [label]="tr('label.trail_image')" [textureUri]="system.trails.textureUri" [showCameraTextures]="false" [projectOnly]="true" [noneLabel]="tr('option.plain_ribbon')" (textureSelected)="setTrailImage($event)"></editor-texture-slot>
+      }
       @if (part.bursts) {
         <editor-burst-list [bursts]="system.emission.bursts"></editor-burst-list>
       }
     </editor-inpector-toggle-panel>
   }
+  <editor-inpector-toggle-panel [title]="tr('title.others')" [isChild]="true">
+    <editor-sub-emitter-list [system]="system"></editor-sub-emitter-list>
+  </editor-inpector-toggle-panel>
 </editor-behaviour-panel>

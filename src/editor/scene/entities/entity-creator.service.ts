@@ -114,7 +114,7 @@ export class EntityCreatorService {
     if (!under && kind.group !== 'terrain') FrontPlacement.place(entity, scene, this.editor.camera);
     // 2D things go on the XY plane, wherever the view looked from.
     if (!under && (kind.group === '2d' || (kind.group === 'particles' && this.projectSettings.is2D()))) EntityCreatorService.ontoPlane(entity);
-    scene.addEntity(entity);
+    for (const e of entity.tree()) scene.addEntity(e);
     if (under) entity.transform.setParent(under.transform);
     await this.ops.added(entity, tr('label.history_create', { name: entity.name }));
   }

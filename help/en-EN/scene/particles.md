@@ -43,6 +43,14 @@ Many of the numbers have a list beside them:
 - **{{editor.inspectors.particle_inspector.label.columns}} and {{editor.inspectors.particle_inspector.label.rows}}:** for an image with many pictures in it, such as an explosion drawn frame by frame. They show once you choose an image.
 - **{{editor.inspectors.particle_inspector.variant_list.title.variants}}:** with 3D models, so stones or leaves are not all alike.
 
+## Particles that bounce, leave trails or make others
+
+- **{{editor.inspectors.particle_inspector.title.collision}}:** turn on {{editor.inspectors.particle_inspector.label.collision}}. {{editor.inspectors.particle_inspector.option.ground_floor}} is enough for most effects. {{editor.inspectors.particle_inspector.option.ground_colliders}} is for ground that is not level, and works while the game runs, not in the Scene view.
+- **{{editor.inspectors.particle_inspector.title.trails}}:** a ribbon behind each particle, for sparks, magic or falling stars.
+- **{{editor.inspectors.particle_inspector.title.others}}:** a rocket that bursts, or drops that splash. {{editor.inspectors.particle_inspector.sub_emitter_list.button.add}} makes a new system inside this entity and selects it, so you can change its particles. Then select the first one again to choose when they are made, and how many.
+
+For an example, add {{editor.scene_tree.label.particles_fireworks}}. If you rename an entity that makes particles for another, choose it again in the list.
+
 ## An effect that happens once
 
 Turn off {{editor.inspectors.particle_inspector.label.loop}} and add a burst. {{editor.inspectors.particle_inspector.label.destroy}} takes the entity out of the scene when the last particle is gone. Save it as a prefab, and a script can add it wherever something breaks.
