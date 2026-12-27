@@ -7,7 +7,7 @@ import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs'
 import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { ShaderGraphWindow } from '../window/shader-graph-window';
 import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
-import { colorToHex, hexToColor } from '../properties/value-format';
+import { colorToHex, hexToColor } from '@editor/shared/color-hex';
 import { tr } from '../shader-graph.i18n';
 
 /**

@@ -10,6 +10,7 @@ export interface AnimatableField {
 const NOT_ANIMATED = new Set([
   'renderLayer', 'drawPrimitiveType', 'cullFace', 'dephMode', 'faceWinding', 'blendMode', 'statsGroup', 'entityType',
   'playInEditor', 'updateInEditor', 'transient', 'destroyed', 'isMain', 'cameraType', 'show', 'columns', 'rows',
+  'space', 'type', 'seed', 'maxParticles',
 ]);
 /** Behaviours whose own work is moving things or holds a world of data. */
 const LEFT_OUT = new Set(['Animator', 'SpriteAnimatorBehaviour']);
@@ -44,6 +45,8 @@ export class AnimatableFields {
       const value = (holder as Record<string, unknown>)[name];
       if (TrackBinding.valueOf(value) !== undefined) return typeof value === 'string' ? [] : [name];
       const plain = !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+      // A number that may be a curve (particles): the number itself.
+      if (plain && 'mode' in (value as object) && 'curve' in (value as object)) return [`${name}.value`];
       return plain && depth > 1 ? AnimatableFields.within(value, Object.keys(value), depth - 1).map((inner) => `${name}.${inner}`) : [];
     });
   }

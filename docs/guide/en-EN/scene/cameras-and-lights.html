@@ -6,10 +6,10 @@
   <title>Cameras and lights · Editor Guide</title>
   <meta name="description" content="A camera decides what the player sees, and lights decide how it looks. Both are entities: you place them and turn them like anything else.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=5909e7bc59">
-  <script src="../../help.js?v=5909e7bc59" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=04d717cd5c">
+  <script src="../../help.js?v=04d717cd5c" defer></script>
 </head>
-<body data-search="../search.json?v=5909e7bc59" data-no-results="Nothing found.">
+<body data-search="../search.json?v=04d717cd5c" data-no-results="Nothing found.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
@@ -39,6 +39,7 @@
         <li><a href="../scene/viewport.html">The viewport</a></li>
         <li><a href="../scene/inspector.html">The inspector</a></li>
         <li><a href="../scene/cameras-and-lights.html" aria-current="page">Cameras and lights</a></li>
+        <li><a href="../scene/particles.html">Particles</a></li>
         <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
         <li><a href="../scene/physics.html">Physics</a></li>
         <li><a href="../scene/prefabs.html">Prefabs</a></li>
@@ -151,17 +152,84 @@
 </ul>
 <h2 id="reflections-of-a-room"><a class="anchor" href="#reflections-of-a-room">Reflections of a room</a></h2>
 <p>Shiny materials reflect the sky. Indoors, that looks wrong. Add a <b class="ui">Reflection probe</b> from the <b class="ui">Lights</b> menu, scale it to fit the room, and choose <b class="ui">Photograph now</b>. Materials with reflection inside its box then mirror the room.</p>
+<h2 id="effects-over-the-picture"><a class="anchor" href="#effects-over-the-picture">Effects over the picture</a></h2>
+<p>Glow around lights, colours like a film&#39;s, dark corners: these are effects over the finished picture. Choose <b class="ui">Entity</b> ▸ <b class="ui">Effects</b>, and one of these:</p>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Where it counts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Post-processing</b></td>
+<td>The whole scene</td>
+</tr>
+<tr>
+<td><b class="ui">Post-processing area</b></td>
+<td>Only while the camera is inside its box. Scale the entity to fit the place</td>
+</tr>
+</tbody></table>
+<p>In the inspector, start with one of the ready-made looks, such as <b class="ui">Film</b> or <b class="ui">Night</b>. Then turn on the effects you want and change them:</p>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Contact shadows</b></td>
+<td>Shade in corners and where things touch, so nothing looks afloat</td>
+</tr>
+<tr>
+<td><b class="ui">Depth of field</b></td>
+<td>Sharp at one distance, blurred before and beyond it. Glass and particles are blurred as what is behind them</td>
+</tr>
+<tr>
+<td><b class="ui">Automatic exposure</b></td>
+<td>The picture gets used to the light, as eyes do when leaving a cave</td>
+</tr>
+<tr>
+<td><b class="ui">Glow</b></td>
+<td>Light spills around what is brighter than <b class="ui">Brighter than</b></td>
+</tr>
+<tr>
+<td><b class="ui">Colours</b></td>
+<td>Exposure, contrast, saturation and warmth, and a hue for dark, middle and bright parts</td>
+</tr>
+<tr>
+<td><b class="ui">Colour table</b></td>
+<td>Colours made in a photo editor, from an image</td>
+</tr>
+<tr>
+<td><b class="ui">Dark corners</b></td>
+<td>Darkens the picture towards the corners</td>
+</tr>
+<tr>
+<td><b class="ui">Colour fringes</b></td>
+<td>Colours come apart towards the edges</td>
+</tr>
+<tr>
+<td><b class="ui">Film grain</b></td>
+<td>A little moving noise</td>
+</tr>
+</tbody></table>
+<p>To use <b class="ui">Colour table</b>, press <b class="ui">Save a neutral table</b>. In a photo editor, change the colours of a screenshot until you like it, make the same changes to the table, and save it as PNG. Then add it to the project and choose it.</p>
+<p>Where two overlap, the one with more <b class="ui">Priority</b> goes over the other. An area fades in over the distance in <b class="ui">Fades over</b>, so nothing jumps when the camera walks in.</p>
+<p>The effects button in the toolbar of the Scene view shows the scene with or without them. A camera with <b class="ui">Post-processing</b> off never has them, which suits maps and mirrors.</p>
+<p><b class="ui">Smooth edges</b>, <b class="ui">Bright colours</b> and <b class="ui">Exposure</b> are in the inspector of the scene itself, under <b class="ui">Picture</b>. New 3D scenes start with smooth edges. Leave them off with pixel art.</p>
 <h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
 <ul>
 <li>Every light with shadows takes work. In a big scene, keep them for the ones that matter.</li>
 <li>A camera with too small a <b class="ui">Near</b> makes distant surfaces flicker.</li>
 </ul>
     </article>
-    <nav class="around"><a class="previous" href="../scene/inspector.html"><small>Previous</small>The inspector</a><a class="next" href="../scene/sky-and-water.html"><small>Next</small>Sky, time of day and water</a></nav>
+    <nav class="around"><a class="previous" href="../scene/inspector.html"><small>Previous</small>The inspector</a><a class="next" href="../scene/particles.html"><small>Next</small>Particles</a></nav>
   </main>
   <aside>
     <h2>On this page</h2>
-    <ul><li><a href="#add-a-camera">Add a camera</a></li><li><a href="#add-a-light">Add a light</a></li><li><a href="#shadows">Shadows</a></li><li><a href="#reflections-of-a-room">Reflections of a room</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+    <ul><li><a href="#add-a-camera">Add a camera</a></li><li><a href="#add-a-light">Add a light</a></li><li><a href="#shadows">Shadows</a></li><li><a href="#reflections-of-a-room">Reflections of a room</a></li><li><a href="#effects-over-the-picture">Effects over the picture</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
   </aside>
 </body>
 </html>

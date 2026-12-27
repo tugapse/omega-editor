@@ -1,0 +1,42 @@
+<editor-behaviour-panel [behaviour]="system" [heading]="tr('title.particles')">
+  <editor-setting-sections [sections]="time" [target]="target" [tr]="tr"></editor-setting-sections>
+  <editor-setting-sections [sections]="kind" [target]="target" [tr]="tr"></editor-setting-sections>
+  @if (isModel) {
+    <editor-mesh-slot [meshUri]="system.meshUri" [hasOwnMesh]="!system.meshUri" (meshSelected)="useMesh($event)"></editor-mesh-slot>
+    <label class="row" [title]="tr('info.simple_shape')">{{ tr('label.simple_shape') }}
+      <select (change)="useShape($any($event.target))">
+        <option value="">{{ tr('option.choose') }}</option>
+        @for (m of meshes; track $index) { <option [value]="$index">{{ m.name }}</option> }
+      </select>
+    </label>
+    <editor-variant-list [variants]="system.variants"></editor-variant-list>
+  } @else {
+    <editor-texture-slot [label]="tr('label.image')" [textureUri]="system.textureUri" [showCameraTextures]="false" [projectOnly]="true" [noneLabel]="tr('option.soft_dot')" (textureSelected)="setImage($event)"></editor-texture-slot>
+    @if (system.textureUri) {
+      <editor-setting-sections [sections]="sheet" [target]="target" [tr]="tr"></editor-setting-sections>
+    }
+  }
+  <editor-setting-sections [sections]="look" [target]="target" [tr]="tr"></editor-setting-sections>
+  @if (isModel) {
+    <editor-inpector-toggle-panel [title]="tr('title.material')" [isChild]="true" [collapsed]="true">
+      <editor-renderer-material [renderer]="system"></editor-renderer-material>
+    </editor-inpector-toggle-panel>
+  }
+  @for (part of parts; track part.title) {
+    <editor-inpector-toggle-panel [title]="tr(part.title)" [isChild]="true">
+      @if (part.bursts && system.isSubEmitter) {
+        <p class="hint">{{ tr('info.asked') }}</p>
+      }
+      <editor-setting-sections [sections]="part.sections" [target]="target" [tr]="tr"></editor-setting-sections>
+      @if (part.trails && system.trails.enabled) {
+        <editor-texture-slot [label]="tr('label.trail_image')" [textureUri]="system.trails.textureUri" [showCameraTextures]="false" [projectOnly]="true" [noneLabel]="tr('option.plain_ribbon')" (textureSelected)="setTrailImage($event)"></editor-texture-slot>
+      }
+      @if (part.bursts) {
+        <editor-burst-list [bursts]="system.emission.bursts"></editor-burst-list>
+      }
+    </editor-inpector-toggle-panel>
+  }
+  <editor-inpector-toggle-panel [title]="tr('title.others')" [isChild]="true">
+    <editor-sub-emitter-list [system]="system"></editor-sub-emitter-list>
+  </editor-inpector-toggle-panel>
+</editor-behaviour-panel>

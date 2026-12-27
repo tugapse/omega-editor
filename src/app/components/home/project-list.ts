@@ -137,5 +137,19 @@ export class ProjectList {
       null
     );
   }
-}
 
+  /**
+   * The scene a game starts with, as Build picks it: the project's start scene, or the first one by name.
+   * @template T The type of scene object, which must have an 'id' and a 'filename'.
+   * @param {ProjectResponse} project The project containing scene metadata.
+   * @param {T[]} scenes An array of all scenes belonging to the project.
+   * @returns {T | null} The main scene, or null in a project without scenes.
+   */
+  static mainScene<T extends { id: string; filename: string }>(project: ProjectResponse, scenes: T[]): T | null {
+    return (
+      scenes.find((s) => s.id === project.settings?.startScene) ??
+      [...scenes].sort((a, b) => a.filename.localeCompare(b.filename))[0] ??
+      null
+    );
+  }
+}

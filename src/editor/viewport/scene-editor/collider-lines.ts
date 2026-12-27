@@ -103,7 +103,7 @@ export class ColliderLines {
    * @param {number} [n=32] The number of segments to approximate the circle.
    * @returns {Line} An array of points defining the circle.
    */
-  private static circle(
+  static circle(
     c: [number, number, number],
     a: number,
     b: number,

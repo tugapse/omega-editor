@@ -1,0 +1,10 @@
+<button type="button" [title]="tr(preview.playing() ? 'button.pause' : 'button.play')" [attr.aria-label]="tr(preview.playing() ? 'button.pause' : 'button.play')" (click)="toggle()">
+  <i class="fa-solid" [class.fa-pause]="preview.playing()" [class.fa-play]="!preview.playing()"></i>
+</button>
+<button type="button" [title]="tr('button.restart')" [attr.aria-label]="tr('button.restart')" (click)="preview.restart()"><i class="fa-solid fa-rotate-left"></i></button>
+<input #slider type="range" min="0" max="5" step="0.05" value="0" [title]="tr('info.time')" [attr.aria-label]="tr('label.time')" (input)="seek(slider)" (change)="release()">
+<span #time class="time"></span>
+<select [title]="tr('label.speed')" [attr.aria-label]="tr('label.speed')" (change)="setSpeed($any($event.target).value)">
+  @for (s of speeds; track s) { <option [value]="s" [selected]="s === preview.speed()">{{ s }}×</option> }
+</select>
+<span #count class="count"></span>

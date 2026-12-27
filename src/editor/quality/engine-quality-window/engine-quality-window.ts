@@ -1,7 +1,7 @@
 import {
   effect, AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, inject, NgZone, OnDestroy, untracked, ViewChild,
 } from '@angular/core';
-import { CloudQuality, QualityOverrides, RenderQuality, ReflectionQuality, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
+import { AntiAliasing, CloudQuality, PostQuality, QualityOverrides, RenderQuality, ReflectionQuality, SHADOW_BUDGET, ShadowFilter, ShadowMapSize } from 'omega-game-engine';
 import { FrameStatsService } from '@editor/viewport/engine-stats/frame-stats.service';
 import { EngineQualityService, QualityMode } from '@editor/quality/engine-quality.service';
 import { ProjectQualityService } from '@editor/quality/project-quality.service';
@@ -39,7 +39,8 @@ export interface QualityField {
   cost: string;
   kind: 'range' | 'toggle' | 'select';
   options?: Option[];
-  scene: { key: SceneQualityKey; min?: number; max?: number; step?: number; unit?: string; /** Shown × this (100 for %). */ factor?: number };
+  /** Absent: scenes have none, only the overrides. */
+  scene?: { key: SceneQualityKey; min?: number; max?: number; step?: number; unit?: string; /** Shown × this (100 for %). */ factor?: number };
   preview?: { key: keyof QualityOverrides; min?: number; max?: number; step?: number; unit?: string; factor?: number };
 }
 
@@ -74,6 +75,19 @@ const CLOUDS: Option[] = [
   { value: CloudQuality.Flat, get label() { return tr('group.clouds_flat'); } },
   { value: CloudQuality.Volume, get label() { return tr('group.clouds_volume'); } },
   { value: CloudQuality.Fine, get label() { return tr('group.clouds_fine'); } },
+];
+
+const EFFECTS: Option[] = [
+  { value: PostQuality.Off, get label() { return tr('group.effects_off'); } },
+  { value: PostQuality.Essential, get label() { return tr('group.effects_essential'); } },
+  { value: PostQuality.Light, get label() { return tr('group.effects_light'); } },
+  { value: PostQuality.Full, get label() { return tr('group.effects_full'); } },
+];
+
+const ANTI_ALIASING: Option[] = [
+  { value: AntiAliasing.None, get label() { return tr('group.anti_aliasing_none'); } },
+  { value: AntiAliasing.Fxaa, get label() { return tr('group.anti_aliasing_fxaa'); } },
+  { value: AntiAliasing.Msaa, get label() { return tr('group.anti_aliasing_msaa'); } },
 ];
 
 /**
@@ -127,12 +141,12 @@ export const QUALITY_GROUPS: QualityGroup[] = [
       {
         get label() { return tr('group.spot_shadows'); }, cost: 'GPU', kind: 'range',
         get hint() { return tr('group.spot_shadows_hint'); },
-        scene: { key: 'maxSpotShadows', min: 0, max: 4, step: 1 }, preview: { key: 'maxSpotShadows', min: 0, max: 4, step: 1 },
+        scene: { key: 'maxSpotShadows', min: 0, max: SHADOW_BUDGET.spot, step: 1 }, preview: { key: 'maxSpotShadows', min: 0, max: SHADOW_BUDGET.spot, step: 1 },
       },
       {
         get label() { return tr('group.point_shadows'); }, cost: 'GPU', kind: 'range',
         get hint() { return tr('group.point_shadows_hint'); },
-        scene: { key: 'maxPointShadows', min: 0, max: 2, step: 1 }, preview: { key: 'maxPointShadows', min: 0, max: 2, step: 1 },
+        scene: { key: 'maxPointShadows', min: 0, max: SHADOW_BUDGET.point, step: 1 }, preview: { key: 'maxPointShadows', min: 0, max: SHADOW_BUDGET.point, step: 1 },
       },
     ],
   },
@@ -151,6 +165,20 @@ export const QUALITY_GROUPS: QualityGroup[] = [
         get label() { return tr('group.clouds'); }, cost: 'GPU', kind: 'select', options: CLOUDS,
         get hint() { return tr('group.clouds_hint'); },
         scene: { key: 'clouds' }, preview: { key: 'clouds' },
+      },
+    ],
+  },
+  {
+    id: 'effects', get label() { return tr('group.effects'); }, fields: [
+      {
+        get label() { return tr('group.anti_aliasing'); }, cost: 'GPU', kind: 'select', options: ANTI_ALIASING,
+        get hint() { return tr('group.anti_aliasing_hint'); },
+        scene: { key: 'antiAliasing' }, preview: { key: 'antiAliasing' },
+      },
+      {
+        get label() { return tr('group.post_effects'); }, cost: 'GPU', kind: 'select', options: EFFECTS,
+        get hint() { return tr('group.post_effects_hint'); },
+        scene: { key: 'postEffects' }, preview: { key: 'postEffects' },
       },
     ],
   },
@@ -199,6 +227,20 @@ export const QUALITY_GROUPS: QualityGroup[] = [
         get label() { return tr('group.tree_shadows'); }, cost: 'GPU', kind: 'toggle',
         get hint() { return tr('group.tree_shadows_hint'); },
         scene: { key: 'treeShadows' }, preview: { key: 'treeShadows' },
+      },
+    ],
+  },
+  {
+    id: 'particles', get label() { return tr('group.particles'); }, fields: [
+      {
+        get label() { return tr('group.particle_density'); }, cost: 'GPU, CPU', kind: 'range',
+        get hint() { return tr('group.particle_density_hint'); },
+        preview: { key: 'particleDensity', min: 0, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
+      },
+      {
+        get label() { return tr('group.soft_particles'); }, cost: 'GPU', kind: 'toggle',
+        get hint() { return tr('group.soft_particles_hint'); },
+        preview: { key: 'softParticles' },
       },
     ],
   },
@@ -301,12 +343,12 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
 
   /**
    * Filters the fields of a group based on the current mode.
-   * In 'scene' mode, all fields are shown. In 'preview' mode, only fields with a preview definition are shown.
+   * In 'scene' mode, only fields scenes have are shown. In 'preview' mode, only fields with a preview definition are shown.
    * @param group The QualityGroup to filter.
    * @returns An array of QualityField objects relevant to the current mode.
    */
   fieldsFor(group: QualityGroup): QualityField[] {
-    return this.mode === 'scene' ? group.fields : group.fields.filter((f) => f.preview);
+    return group.fields.filter((f) => (this.mode === 'scene' ? f.scene : f.preview));
   }
 
   // ---- Values ----
@@ -319,7 +361,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    * @returns The raw value (number, boolean, 'mixed', or undefined).
    */
   raw(f: QualityField): number | boolean | 'mixed' | undefined {
-    if (this.mode === 'scene') return this.sceneValues?.[f.scene.key];
+    if (this.mode === 'scene') return this.sceneValues?.[f.scene!.key];
     return this.overrides[f.preview!.key] as number | boolean | undefined;
   }
 
@@ -346,7 +388,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     const spec = this.spec(f);
     if (this.mode !== 'scene') {
       if (spec.factor) return 100;
-      const own = this.sceneValues?.[f.scene.key];
+      const own = f.scene && this.sceneValues?.[f.scene.key];
       if (typeof own === 'number') return own;
     }
     return spec.min ?? 0;
@@ -358,7 +400,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    * @returns The relevant specification object.
    */
   spec(f: QualityField) {
-    return this.mode === 'scene' ? f.scene : f.preview!;
+    return this.mode === 'scene' ? f.scene! : f.preview!;
   }
 
   /**
@@ -388,7 +430,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     const v = this.raw(f), q = this.matching ?? this.reference[this.mode];
     if (q === null) return v !== undefined;
     if (this.mode === 'scene') {
-      const want = SceneQualityEditor.presetValue(q, f.scene.key);
+      const want = SceneQualityEditor.presetValue(q, f.scene!.key);
       if (want === undefined || v === undefined || v === 'mixed') return false;
       return typeof v === 'number' ? Math.abs(v - Number(want)) > 1e-6 : v !== want;
     }
@@ -450,7 +492,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
   private set(f: QualityField, value: number | boolean | undefined): void {
     if (this.mode === 'scene') {
       if (value === undefined) return;
-      this.quality.setScene(f.scene.key, value);
+      this.quality.setScene(f.scene!.key, value);
       this.refreshScene();
     } else if (this.mode === 'profile') {
       this.profiles.change({ ...this.overrides, [f.preview!.key]: value });

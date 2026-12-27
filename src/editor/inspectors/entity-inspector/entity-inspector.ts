@@ -24,6 +24,8 @@ import {
   RigidBodyBehaviour,
   AudioEmitterBehaviour,
   AudioListenerBehaviour,
+  ParticleSystemBehaviour,
+  PostProcessVolume,
   ReflectionProbe,
   SkyboxRenderer,
   SunBehaviour,
@@ -48,6 +50,8 @@ import { TextInputInspector } from '@editor/inspectors/controls/text-input-inspe
 import { TerrainInspector } from '@editor/terrain/inspector/terrain-inspector';
 import { PhysicsInspector } from '../physics-inspector/physics-inspector';
 import { AudioInspector } from '../audio-inspector/audio-inspector';
+import { ParticleInspector } from '@editor/inspectors/particle-inspector/particle-inspector';
+import { PostProcessInspector } from '@editor/inspectors/post-process-inspector/post-process-inspector';
 import { ReflectionProbeInspector } from '@editor/inspectors/reflection-probe-inspector/reflection-probe-inspector';
 import { DayCycleInspector } from '@editor/inspectors/day-cycle-inspector/day-cycle-inspector';
 import { SkyInspector } from '@editor/inspectors/sky-inspector/sky-inspector';
@@ -89,7 +93,7 @@ const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, Terrai
     TextInputInspector,
     TerrainInspector,
     PhysicsInspector,
-    AudioInspector, WaterInspector, SpriteInspector, SpriteAnimatorInspector, TilemapInspector, SpriteShapeInspector, WaterVolumeInspector, SkyInspector, DayCycleInspector, ReflectionProbeInspector, UiInspector,
+    AudioInspector, WaterInspector, SpriteInspector, SpriteAnimatorInspector, TilemapInspector, SpriteShapeInspector, WaterVolumeInspector, SkyInspector, DayCycleInspector, ReflectionProbeInspector, PostProcessInspector, ParticleInspector, UiInspector,
     EntitySettings, RendererInspector, EngineBehaviourInspector,
   ],
   templateUrl: './entity-inspector.html',
@@ -442,6 +446,16 @@ export class EntityInspector extends ObjectInspector {
   /** Whether a behaviour is a reflection probe, which has its own inspector. */
   isProbe(behaviour: EntityBehaviour): boolean {
     return behaviour instanceof ReflectionProbe;
+  }
+
+  /** Whether a behaviour is a post-process volume, which has its own inspector. */
+  isVolume(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof PostProcessVolume;
+  }
+
+  /** Whether a behaviour is a particle system, which has its own inspector. */
+  isParticles(behaviour: EntityBehaviour): boolean {
+    return behaviour instanceof ParticleSystemBehaviour;
   }
 
   /** Whether a behaviour is of the interface, or text, and has the interface's inspector. */

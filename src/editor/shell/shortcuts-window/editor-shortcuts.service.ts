@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { SceneTreeMenuService } from '@editor/scene/tree/scene-tree-menu.service';
 import { EditorHostService } from '@editor/core/editor-host.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
+import { FieldTyping } from '@editor/scene/history/field-typing';
 import { EditorService } from '@editor/core/editor.service';
 import { WindowService } from '../window/window.service';
 
@@ -33,26 +34,34 @@ export class EditorShortcutsService {
   }
 
   private readonly onKey = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.altKey || !this.applies(event.target)) return;
-    const action = this.actionOf(event);
+    if (event.defaultPrevented || event.altKey) return;
+    const action = this.applies(event.target) ? this.actionOf(event) : this.stepIn(event);
     if (!action) return;
     event.preventDefault();
     event.stopPropagation();
     if (!event.repeat) action();
   };
 
+  /** Undo and redo in the Inspector: what was just set there has the focus still. A text being written has its own. */
+  private stepIn(event: KeyboardEvent): (() => unknown) | null {
+    const key = event.key.toLowerCase(), { target } = event;
+    if (!(event.ctrlKey || event.metaKey) || (key !== 'z' && key !== 'y') || FieldTyping.active) return null;
+    if (!(target instanceof Element) || !target.closest('editor-inpector') || !this.applies(document.body)) return null;
+    return key === 'y' || event.shiftKey ? () => this.actions.redo() : () => this.actions.undo();
+  }
+
   private applies(target: EventTarget | null): boolean {
     if (this.state.centralView() !== 'canvas' || this.host.host?.playing || this.editor.viewMode() === 'game') return false;
     // An open menu has the keys.
     if (document.querySelector('editor-menu-stack')) return false;
-    // A terrain tool has strokes of its own to undo.
-    if (this.editor.terrainTool.value) return false;
     // With nothing focused, the keys may be meant for a window (the mixer has its own undo).
     if (target === document.body && this.windows.hasVisible) return false;
     return !(target instanceof Element && target.closest(ELSEWHERE));
   }
 
   private actionOf(event: KeyboardEvent): (() => unknown) | null {
+    // With a terrain tool in hand, only its strokes are meant.
+    if (this.editor.terrainTool.value && !['z', 'y'].includes(event.key.toLowerCase())) return null;
     const selected = this.actions.selectedEntities();
     const primary = this.actions.primaryEntity();
     const key = event.key.toLowerCase();

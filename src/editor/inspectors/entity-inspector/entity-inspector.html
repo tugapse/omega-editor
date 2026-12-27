@@ -139,6 +139,10 @@
           <editor-day-cycle-inspector [sun]="$any(behaviour)"></editor-day-cycle-inspector>
         } @else if (isProbe(behaviour)) {
           <editor-reflection-probe-inspector [probe]="$any(behaviour)"></editor-reflection-probe-inspector>
+        } @else if (isVolume(behaviour)) {
+          <editor-post-process-inspector [volume]="$any(behaviour)"></editor-post-process-inspector>
+        } @else if (isParticles(behaviour)) {
+          <editor-particle-inspector [system]="$any(behaviour)"></editor-particle-inspector>
         } @else if (isUi(behaviour)) {
           <editor-ui-inspector [behaviour]="behaviour"></editor-ui-inspector>
         } @else if (isRenderer(behaviour)) {

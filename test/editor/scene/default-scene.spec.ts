@@ -32,6 +32,12 @@ describe('DefaultScene', () => {
     expect([camera.orthoSize, camera.background]).toEqual([9, [1, 0, 0, 1]]);
   });
 
+  it('smooths the edges of new 3D scenes, and leaves 2D ones sharp', () => {
+    const edges = (dimension: '2d' | '3d') =>
+      JSON.parse(JSON.stringify(DefaultScene.file('S', ProjectSettingsData.defaults(dimension)))).renderPipeline.settings.antiAliasing;
+    expect([edges('3d'), edges('2d')]).toEqual([1, 0]);
+  });
+
   it('the 2D camera looks down -Z at the XY plane from 10 units away', () => {
     const camera = DefaultScene.camera2D('C');
     camera.transform.updateMatrices();

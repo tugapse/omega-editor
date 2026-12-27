@@ -85,6 +85,7 @@ export class SceneQualityEditor {
     return {
       ...s.pipelineQuality(),
       targetFrameRate: s.targetFrameRate.value,
+      antiAliasing: s.antiAliasing,
       lodBias: SceneQualityEditor.common(terrains.map((t) => t.lodBias)),
       triplanar: SceneQualityEditor.common(terrains.map((t) => t.material.triplanar)),
       grassRadius: SceneQualityEditor.common(grass.map((g) => g.radius)),
@@ -117,6 +118,8 @@ export class SceneQualityEditor {
       case 'maxPointShadows': s.maxPointShadows.value = n; break;
       case 'reflections': s.reflections = n; break;
       case 'clouds': s.clouds = n; break;
+      case 'postEffects': s.postEffects = n; break;
+      case 'antiAliasing': s.antiAliasing = n; break;
       case 'terrainDetailDistance': s.terrainDetailDistance.value = n; break;
       case 'lodBias': for (const t of terrains) { t.lodBias = n; t.applyLod(); } break;
       case 'triplanar': for (const t of terrains) t.material.triplanar = b; break;
@@ -158,6 +161,8 @@ export class SceneQualityEditor {
     if (o.maxPointShadows !== undefined) s.maxPointShadows.value = o.maxPointShadows;
     if (o.reflections !== undefined) s.reflections = o.reflections;
     if (o.clouds !== undefined) s.clouds = o.clouds;
+    if (o.postEffects !== undefined) s.postEffects = o.postEffects;
+    if (o.antiAliasing !== undefined) s.antiAliasing = o.antiAliasing;
     if (o.terrainDetailDistance !== undefined) s.terrainDetailDistance.value = o.terrainDetailDistance;
     for (const t of terrains) {
       if (o.terrainLodBias !== undefined) { t.lodBias = QualityValue.round(t.lodBias * o.terrainLodBias); t.applyLod(); }

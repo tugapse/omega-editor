@@ -1,6 +1,6 @@
 /** Ready-made effects: rims, noise, moving and tiled uvs. */
 import { NodeDef } from './node-definition';
-import { DEFAULT_GRADIENT, gradientStops } from '../model/gradient';
+import { DEFAULT_GRADIENT, gradientStops } from '@editor/shared/gradient-field/gradient';
 import { floatLiteral, literal } from '../model/port-types';
 
 const NOISE_GLSL = `float sgHash(vec2 p) {

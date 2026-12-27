@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { NodeRegistry } from '../nodes/node-registry';
-import { GradientField } from './gradient-field';
+import { GradientField } from '@editor/shared/gradient-field/gradient-field';
 import { PortDef, SettingDef } from '../nodes/node-definition';
 import { nodeDescription, nodeLabel, portLabel } from '../nodes/node-description';
 import { NodeValue } from '../model/graph-types';
@@ -8,7 +8,7 @@ import { settingOf } from '../compiler/graph-compiler';
 import { visibleInputs } from '../canvas/node-layout';
 import { ShaderGraphState } from '../state/shader-graph.state';
 import { tr } from '../shader-graph.i18n';
-import { colorToHex, hexToColor } from './value-format';
+import { colorToHex, hexToColor } from '@editor/shared/color-hex';
 
 /** A texture a property may default to. */
 export interface TextureOption {

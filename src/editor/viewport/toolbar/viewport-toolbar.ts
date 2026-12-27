@@ -52,6 +52,8 @@ export class ViewportToolbar {
   });
   /** The Scene view's 2D mode: only the editor camera changes. */
   readonly is2D = this.editorService.viewport2D;
+  /** The Scene view's orbit camera mode: orbits around the view centre instead of flying freely. */
+  readonly isOrbit = this.editorService.viewportOrbit;
   readonly transformSpace = toSignal(this.editorService.transformSpace, {
     initialValue: TransformSpace.Local,
   });
@@ -73,6 +75,16 @@ export class ViewportToolbar {
   /** Whether a selected character shows its bones and what they move. */
   protected get skeletonVisible(): boolean {
     return this.settings.settings.viewport.isSkeletonVisible;
+  }
+
+  /** Whether the Scene view is drawn with the scene's effects. */
+  protected get effectsVisible(): boolean {
+    return this.settings.settings.viewport.isPostEffectsVisible;
+  }
+
+  protected toggleEffects(): void {
+    this.settings.settings.viewport.isPostEffectsVisible = !this.effectsVisible;
+    this.settings.saveSettings();
   }
 
   protected toggleSkeleton(): void {
@@ -102,6 +114,13 @@ export class ViewportToolbar {
    */
   toggle2D(): void {
     this.editorService.setViewport2D(!this.is2D());
+  }
+
+  /**
+   * Toggles the 3D viewport camera between fly and orbit modes.
+   */
+  toggleOrbit(): void {
+    this.editorService.setViewportOrbit(!this.isOrbit());
   }
 
   /**

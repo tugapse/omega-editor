@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Injectable, Injector } from "@angular/core";
 import {
   CaveToolState,
   ChunkToolState,
@@ -12,6 +12,8 @@ import { TerrainLock } from "@editor/terrain/jobs/terrain-lock";
 import { ReliefSettings, ReliefOptions } from "@editor/terrain/relief/relief-options";
 import { EditorResourceLoader } from "@editor/assets/editor-resource-loader.service";
 import { EditorService } from "@editor/core/editor.service";
+import { SceneHistoryService } from "@editor/scene/history/scene-history.service";
+import { SceneTreeMenuService } from "@editor/scene/tree/scene-tree-menu.service";
 import {
   BiomeOptions,
   BrushSettings,
@@ -155,6 +157,8 @@ export class TerrainInspectorStateService {
   readonly previewChanged$ = new Subject<void>();
 
   private swatches = new Map<string, string>();
+  private readonly history = inject(SceneHistoryService);
+  private readonly injector = inject(Injector);
   private historySub?: Subscription;
   private onChanged: () => void = () => {};
   private readonly resourceLoader = inject(EditorResourceLoader, {
@@ -223,9 +227,11 @@ export class TerrainInspectorStateService {
         : null;
     }
 
-    this.historySub = this.editorService.terrainHistoryChanged.subscribe(() =>
-      this.onChanged(),
-    );
+    this.historySub = this.editorService.terrainHistoryChanged.subscribe(() => {
+      // An undo may have taken the picked layer away.
+      this.layer = Math.min(this.layer, Math.max(this.layers.length - 1, 0));
+      this.onChanged();
+    });
     if (this.tab === "chunks") {
       this.tool = "chunks";
       this.publish();
@@ -282,16 +288,16 @@ export class TerrainInspectorStateService {
     return this.terrain.settings;
   }
   /**
-   * @returns True if the terrain history allows undo.
+   * @returns True if there is a step to undo, of the terrain or of anything else in the scene.
    */
   get canUndo(): boolean {
-    return this.terrain.history.canUndo;
+    return !this.busy && this.history.canUndo();
   }
   /**
-   * @returns True if the terrain history allows redo.
+   * @returns True if there is a step to redo.
    */
   get canRedo(): boolean {
-    return this.terrain.history.canRedo;
+    return !this.busy && this.history.canRedo();
   }
 
   /**
@@ -574,16 +580,16 @@ export class TerrainInspectorStateService {
   // ---- History & Scene notifications ----
 
   /**
-   * Triggers an undo operation on the terrain.
+   * Undoes the last step of the scene, as Ctrl+Z does.
    */
   undo(): void {
-    if (!this.busy) this.terrain.undo();
+    void this.injector.get(SceneTreeMenuService).undo();
   }
   /**
-   * Triggers a redo operation on the terrain.
+   * Redoes the last undone step of the scene.
    */
   redo(): void {
-    if (!this.busy) this.terrain.redo();
+    void this.injector.get(SceneTreeMenuService).redo();
   }
 
   /**
@@ -659,6 +665,7 @@ export class TerrainInspectorStateService {
     if (this.biomeBrush === null || !this.terrain.grid.get(cx, cz)) return;
     this.terrain.setChunkBiome(cx, cz, this.biomeBrush);
     this.terrain.refreshBiomes();
+    this.notifySceneEdited();
     this.onChanged();
   }
 
@@ -684,6 +691,7 @@ export class TerrainInspectorStateService {
     } else {
       this.terrain.addChunk(cx, cz);
     }
+    this.notifySceneEdited();
   }
 
   // ---- Swatches ----

@@ -65,6 +65,13 @@ describe('ProjectList', () => {
     expect(ProjectList.summary({ ...a, stats: { sceneCount: 0, assetCount: 0, sizeBytes: 0, missingFiles: false } }, fmt)).toBe('0 scenes');
   });
 
+  it('plays the start scene, or the first by name', () => {
+    const scenes = [{ id: 's1', filename: 'Hole 1.scene' }, { id: 's2', filename: 'Clubhouse.scene' }];
+    expect(ProjectList.mainScene({ ...a, lastSceneId: 's1' }, scenes)?.id).toBe('s2');
+    expect(ProjectList.mainScene({ ...a, settings: { ...a.settings, startScene: 's1' } }, scenes)?.id).toBe('s1');
+    expect(ProjectList.mainScene(a, [])).toBeNull();
+  });
+
   /**
    * @description Tests validation for project names, ensuring they are not empty and do not conflict with existing names.
    */

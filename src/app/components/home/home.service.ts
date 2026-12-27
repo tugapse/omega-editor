@@ -1,3 +1,4 @@
+import { PlayOnOpen } from 'src/app/routing/play-on-open';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -390,6 +391,22 @@ export class HomeService {
       const scenes = await this.listScenes(project);
       const scene = ProjectList.sceneToOpen(project, scenes) ?? (await this.createScene(project, tr('status.default_scene_name'), []));
       this.openScene(project, scene.id);
+    } catch (err) {
+      this.fail(err, tr('error.open_failed', { name: project.name }));
+    }
+  }
+
+  /**
+   * Plays a project: opens its main scene in the editor, with the game running and only the viewport on the screen.
+   * @param {ProjectResponse} project The project to play.
+   * @returns {Promise<void>} A promise that resolves when the navigation is asked for.
+   */
+  async play(project: ProjectResponse): Promise<void> {
+    try {
+      const scene = ProjectList.mainScene(project, await this.listScenes(project));
+      // Nothing to play yet: the editor, with a first scene.
+      if (!scene) return await this.openInEditor(project);
+      this.router.navigate(['/editor', project.id, scene.id], { state: PlayOnOpen.STATE });
     } catch (err) {
       this.fail(err, tr('error.open_failed', { name: project.name }));
     }

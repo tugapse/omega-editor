@@ -1,0 +1,17 @@
+<div class="row head" [title]="tr('info.bursts')">{{ tr('title.bursts') }}
+  <button type="button" class="action" (click)="add()"><i class="fa-solid fa-plus"></i> {{ tr('button.add') }}</button>
+</div>
+@for (b of bursts(); track b; let i = $index) {
+  <div class="burst">
+    <div class="row">{{ tr('label.time') }}
+      <div class="amount"><input type="number" min="0" step="0.1" [value]="b.time" [attr.aria-label]="tr('label.time')" (change)="set(b, 'time', $any($event.target))"><small>s</small>
+        <button type="button" class="action" [title]="tr('button.remove')" [attr.aria-label]="tr('button.remove')" (click)="remove(i)"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <editor-value-field [label]="tr('label.count')" [value]="b.count" [step]="1" [min]="0" (changed)="setCount(b, $event)"></editor-value-field>
+    <label class="row">{{ tr('label.cycles') }}<input type="number" min="1" step="1" [value]="b.cycles" (change)="set(b, 'cycles', $any($event.target))"></label>
+    @if (b.cycles > 1) {
+      <label class="row">{{ tr('label.interval') }}<div class="amount"><input type="number" min="0" step="0.1" [value]="b.interval" (change)="set(b, 'interval', $any($event.target))"><small>s</small></div></label>
+    }
+  </div>
+}

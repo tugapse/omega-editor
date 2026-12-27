@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.33.0 (2026-12-27)
+
+### Added
+
+- **Post-processing**: contact shadows, depth of field, automatic exposure, glow, colours, colour tables (from an image; the inspector saves a neutral one to start from), dark corners, colour fringes and film grain over the picture, in Entity ▸ Effects. One volume for the whole scene, or one for a place, that counts while the camera is inside its box. Its inspector has a switch for each effect and six ready-made looks.
+- **Particles**, in Entity ▸ Particles: smoke, fire, sparks, an explosion, dust, rain, snow, sparkles, and in 3D debris and coins. Each particle is an image or a **3D model** with its own material, light and shadow. The inspector sets how they are born, move and change; numbers can be fixed, by chance or along a curve. The selected effect plays in the Scene view, with a bar to pause it, start it again or look at a moment, and changes nothing in the scene.
+- Particles can be lit by the scene, fade softly into what they touch, face where they go, show the pictures of a sheet, curl with a turning wind and be several 3D models by chance. Drag the squares of a shape's outline in the Scene view to change it.
+- Particles can bounce, on a level floor or on the scene's colliders, leave a **trail**, and make **other particles** when they are born, end or hit something. New effect: **Fireworks**. Debris now bounces on the ground.
+- Engine Quality: how many particles are made, and whether they are soft.
+- Scene inspector: **Picture**, with smooth edges (FXAA or MSAA), how bright colours are kept, exposure, saturation and contrast. New 3D scenes start with smooth edges.
+- Camera inspector: **Post-processing**, to leave a camera without the effects.
+- Scene view: a button shows the scene with or without its effects.
+- Engine Quality: smooth edges, and how much of the post-processing is drawn.
+- **Undo and redo for everything done to an entity**: moving, turning and scaling with the gizmos, and any value changed in the Inspector (components, materials, lights, cameras, the scene's own settings), adding to creating, deleting and renaming. Also taking a behaviour out. A drag or a number typed is one step, and Ctrl+Z works with the focus still in the Inspector.
+- The project page has a **Play** button: it opens the main scene and plays it, with only the game on the screen. Stop brings the editor's panels back.
+- Terrains are part of the same undo: strokes, layers, plants, caves, chunks added or deleted, a heightmap in place of the ground, and generated relief, in the order they were made and also with a terrain tool in hand.
+
+### Fixed
+
+- Choosing a ready-made look of a post-process volume counts as a change of the scene.
+
+### Changed
+
+- The project page's Build is in its "…" menu only.
+- The menus that add entities and behaviours find names without their accents: "agua" finds "Água".
+- Engine Quality: up to 10 spot lights with a shadow, in place of 4.
+
 ## 0.32.0 (2026-12-26)
 
 ### Added

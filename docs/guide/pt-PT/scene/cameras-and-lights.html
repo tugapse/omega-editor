@@ -6,10 +6,10 @@
   <title>Câmaras e luzes · Guia do editor</title>
   <meta name="description" content="Uma câmara decide o que o jogador vê, e as luzes dão-lhe o ambiente. Ambas são entidades: coloca-as e muda-as como qualquer outra coisa.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=80cd2481a6">
-  <script src="../../help.js?v=80cd2481a6" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=46945bb209">
+  <script src="../../help.js?v=46945bb209" defer></script>
 </head>
-<body data-search="../search.json?v=80cd2481a6" data-no-results="Nada encontrado.">
+<body data-search="../search.json?v=46945bb209" data-no-results="Nada encontrado.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
@@ -39,6 +39,7 @@
         <li><a href="../scene/viewport.html">O viewport</a></li>
         <li><a href="../scene/inspector.html">O inspetor</a></li>
         <li><a href="../scene/cameras-and-lights.html" aria-current="page">Câmaras e luzes</a></li>
+        <li><a href="../scene/particles.html">Partículas</a></li>
         <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
         <li><a href="../scene/physics.html">Física</a></li>
         <li><a href="../scene/prefabs.html">Prefabs</a></li>
@@ -151,17 +152,84 @@
 </ul>
 <h2 id="reflections-of-a-room"><a class="anchor" href="#reflections-of-a-room">Reflexos de uma sala</a></h2>
 <p>Os materiais brilhantes refletem o céu, o que dentro de casa fica estranho. Adiciona <b class="ui">Sonda de reflexos</b> do menu <b class="ui">Luzes</b>, ajusta-lhe o tamanho à sala e escolhe <b class="ui">Fotografar agora</b>. Os materiais com reflexo que estejam dentro da caixa passam a espelhar a sala.</p>
+<h2 id="effects-over-the-picture"><a class="anchor" href="#effects-over-the-picture">Efeitos sobre a imagem</a></h2>
+<p>Brilho à volta das luzes, cores de cinema, cantos escuros: são efeitos sobre a imagem já pronta. Escolhe <b class="ui">Entidade</b> ▸ <b class="ui">Efeitos</b> e uma destas:</p>
+<table>
+<thead>
+<tr>
+<th>Entidade</th>
+<th>Onde conta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Pós-processamento</b></td>
+<td>Na cena inteira</td>
+</tr>
+<tr>
+<td><b class="ui">Área de pós-processamento</b></td>
+<td>Só enquanto a câmara está dentro da sua caixa. Ajusta a escala da entidade ao lugar</td>
+</tr>
+</tbody></table>
+<p>No inspetor, começa por um dos aspetos já feitos, como <b class="ui">Cinema</b> ou <b class="ui">Noite</b>. Depois liga os efeitos que quiseres e muda-os:</p>
+<table>
+<thead>
+<tr>
+<th>Efeito</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Sombras de contacto</b></td>
+<td>Sombra nos cantos e onde as coisas se tocam, para nada parecer a flutuar</td>
+</tr>
+<tr>
+<td><b class="ui">Profundidade de campo</b></td>
+<td>Nítido a uma distância, desfocado antes e depois dela. O vidro e as partículas desfocam com o que está atrás</td>
+</tr>
+<tr>
+<td><b class="ui">Exposição automática</b></td>
+<td>A imagem habitua-se à luz, como os olhos ao sair de uma gruta</td>
+</tr>
+<tr>
+<td><b class="ui">Brilho</b></td>
+<td>A luz espalha-se à volta do que passa de <b class="ui">Mais claro que</b></td>
+</tr>
+<tr>
+<td><b class="ui">Cores</b></td>
+<td>Exposição, contraste, saturação e temperatura, e uma cor para as partes escuras, médias e claras</td>
+</tr>
+<tr>
+<td><b class="ui">Tabela de cores</b></td>
+<td>Cores feitas num editor de fotografia, a partir de uma imagem</td>
+</tr>
+<tr>
+<td><b class="ui">Cantos escuros</b></td>
+<td>Escurece a imagem para os cantos</td>
+</tr>
+<tr>
+<td><b class="ui">Franjas de cor</b></td>
+<td>As cores separam-se para as margens</td>
+</tr>
+<tr>
+<td><b class="ui">Grão de filme</b></td>
+<td>Um pouco de ruído a mexer</td>
+</tr>
+</tbody></table>
+<p>Para usares <b class="ui">Tabela de cores</b>, carrega em <b class="ui">Guardar uma tabela neutra</b>. Num editor de fotografia, muda as cores de uma captura de ecrã até gostares, faz as mesmas mudanças na tabela e guarda-a em PNG. Depois junta-a ao projeto e escolhe-a.</p>
+<p>Onde duas se sobrepõem, a que tem mais <b class="ui">Prioridade</b> fica por cima da outra. Uma área aparece aos poucos ao longo da distância em <b class="ui">Desvanece em</b>, para nada saltar quando a câmara entra.</p>
+<p>O botão dos efeitos, na barra de ferramentas da vista Scene, mostra a cena com ou sem eles. Uma câmara com <b class="ui">Pós-processamento</b> desligado nunca os tem, o que serve para mapas e espelhos.</p>
+<p><b class="ui">Arestas suaves</b>, <b class="ui">Cores claras</b> e <b class="ui">Exposição</b> estão no inspetor da própria cena, em <b class="ui">Imagem</b>. As cenas 3D novas começam com as arestas suaves. Deixa-as desligadas com pixel art.</p>
 <h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
 <ul>
 <li>Cada luz com sombras dá trabalho. Numa cena grande, deixa-as só nas luzes que importam.</li>
 <li>Com <b class="ui">Perto</b> demasiado pequeno, as superfícies distantes tremem.</li>
 </ul>
     </article>
-    <nav class="around"><a class="previous" href="../scene/inspector.html"><small>Anterior</small>O inspetor</a><a class="next" href="../scene/sky-and-water.html"><small>Seguinte</small>Céu, hora do dia e água</a></nav>
+    <nav class="around"><a class="previous" href="../scene/inspector.html"><small>Anterior</small>O inspetor</a><a class="next" href="../scene/particles.html"><small>Seguinte</small>Partículas</a></nav>
   </main>
   <aside>
     <h2>Nesta página</h2>
-    <ul><li><a href="#add-a-camera">Adicionar uma câmara</a></li><li><a href="#add-a-light">Adicionar uma luz</a></li><li><a href="#shadows">Sombras</a></li><li><a href="#reflections-of-a-room">Reflexos de uma sala</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+    <ul><li><a href="#add-a-camera">Adicionar uma câmara</a></li><li><a href="#add-a-light">Adicionar uma luz</a></li><li><a href="#shadows">Sombras</a></li><li><a href="#reflections-of-a-room">Reflexos de uma sala</a></li><li><a href="#effects-over-the-picture">Efeitos sobre a imagem</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
   </aside>
 </body>
 </html>

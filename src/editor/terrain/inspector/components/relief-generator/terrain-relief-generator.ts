@@ -154,6 +154,7 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
     const er = this.state.erosion;
     const rules = er?.afterGenerate ? structuredClone(er.rules) : null;
     terrain.beginStroke('heights');
+    terrain.keepRelief();
     for (const c of terrain.grid.all()) terrain.history.save(c);
     let ok = false;
     try {
@@ -162,10 +163,11 @@ export class TerrainReliefGenerator implements OnInit, OnDestroy {
         ...(rules ? [{ weight: 2, steps: () => new ErosionJob(terrain, rules, mask).steps() }] : []),
       ]));
     } finally {
-      terrain.endStroke();
-      if (!ok) terrain.undo();
+      if (ok) {
+        terrain.relief = options;
+        terrain.endStroke();
+      } else terrain.cancelStroke();
     }
-    if (ok) terrain.relief = options;
     this.state.notifyHistoryChanged();
     this.state.notifySceneEdited();
   }

@@ -12,7 +12,10 @@ import { TerrainPlacement } from '@editor/terrain/creation/terrain-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
 import { UiEntitiesService } from '@editor/ui/entities/ui-entities.service';
 import { UI_KINDS } from '@editor/ui/entities/ui-kinds';
+import { ParticleEntities } from '@editor/scene/entities/particle-entities';
+import { PARTICLE_PRESETS } from '@editor/scene/entities/particle-presets';
 import { ProbeEntities } from '@editor/scene/entities/probe-entities';
+import { VolumeEntities } from '@editor/scene/entities/volume-entities';
 import { WaterEntities } from '@editor/scene/entities/water-entities';
 import { FrontPlacement } from '@editor/scene/entities/front-placement';
 import { EntityTree } from '@editor/scene/entities/entity-tree';
@@ -25,7 +28,7 @@ const tr = scoped('editor.scene_tree');
 const uiTr = scoped('editor.ui_kinds');
 
 /** What kind of thing an entity is, for grouping them in menus. */
-export type EntityGroup = 'empty' | '2d' | 'primitive' | 'sound' | 'terrain' | 'water' | 'text' | 'ui' | 'light' | 'probe' | 'camera' | 'other';
+export type EntityGroup = 'empty' | '2d' | 'primitive' | 'sound' | 'terrain' | 'water' | 'text' | 'ui' | 'light' | 'probe' | 'effect' | 'particles' | 'camera' | 'other';
 
 /** Something that can be added to a scene. */
 export interface EntityKind {
@@ -70,6 +73,12 @@ export class EntityCreatorService {
     this.kind('terrain', tr('label.terrain_heightmap'), tr('label.terrain'), tr('label.terrain_heightmap_description'), () => this.heightmapTerrain()),
     this.kind('water', tr('label.water'), tr('label.terrain'), tr('label.water_description'), (name) => WaterEntities.create(this.editor.gl, name)),
     this.kind('probe', tr('label.reflection_probe'), tr('label.light'), tr('label.reflection_probe_description'), (name) => ProbeEntities.create(name)),
+    this.kind('effect', tr('label.volume_global'), tr('label.effects'), tr('label.volume_global_description'), (name) => VolumeEntities.create(name, true)),
+    this.kind('effect', tr('label.volume_box'), tr('label.effects'), tr('label.volume_box_description'), (name) => VolumeEntities.create(name, false)),
+    ...PARTICLE_PRESETS.map((p): EntityKind => ({
+      ...this.kind('particles', tr(`label.${p.key}`), tr('label.group_particles'), tr(`label.${p.key}_description`), (name) => ParticleEntities.create(this.editor.gl, name, p, this.projectSettings.is2D())),
+      icon: p.icon,
+    })),
     this.kind('text', uiTr('label.text_world'), uiTr('label.group'), uiTr('info.text_world'), (name) => UiEntitiesService.text(this.editor.gl, name)),
     this.uiKind('canvas', 'fa-table-columns', () => this.ui.addCanvas('screen')),
     this.uiKind('canvas_world', 'fa-panorama', () => this.ui.addCanvas('world')),
@@ -104,8 +113,8 @@ export class EntityCreatorService {
     // A child starts at its parent; a new terrain has its place beside the others.
     if (!under && kind.group !== 'terrain') FrontPlacement.place(entity, scene, this.editor.camera);
     // 2D things go on the XY plane, wherever the view looked from.
-    if (!under && kind.group === '2d') EntityCreatorService.ontoPlane(entity);
-    scene.addEntity(entity);
+    if (!under && (kind.group === '2d' || (kind.group === 'particles' && this.projectSettings.is2D()))) EntityCreatorService.ontoPlane(entity);
+    for (const e of entity.tree()) scene.addEntity(e);
     if (under) entity.transform.setParent(under.transform);
     await this.ops.added(entity, tr('label.history_create', { name: entity.name }));
   }

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-EN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Particles · Editor Guide</title>
+  <meta name="description" content="Smoke, fire, sparks, rain, coins that jump out of a chest: many small things that are born, move and die. A particle system makes them, and each one can be an image or a 3D model.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=04d717cd5c">
+  <script src="../../help.js?v=04d717cd5c" defer></script>
+</head>
+<body data-search="../search.json?v=04d717cd5c" data-no-results="Nothing found.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Editor Guide</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../pt-PT/scene/particles.html" hreflang="pt-PT" data-language="pt-PT">PT</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Getting started</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Create a project</a></li>
+        <li><a href="../start/first-scene.html">Build your first scene</a></li>
+        <li><a href="../start/play-and-build.html">Play and export your game</a></li>
+      </ul>
+      <h2>The workspace</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Windows and panels</a></li>
+        <li><a href="../workspace/shortcuts.html">Keyboard shortcuts</a></li>
+        <li><a href="../workspace/settings.html">Settings</a></li>
+      </ul>
+      <h2>Building a scene</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">The scene tree</a></li>
+        <li><a href="../scene/viewport.html">The viewport</a></li>
+        <li><a href="../scene/inspector.html">The inspector</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Cameras and lights</a></li>
+        <li><a href="../scene/particles.html" aria-current="page">Particles</a></li>
+        <li><a href="../scene/sky-and-water.html">Sky, time of day and water</a></li>
+        <li><a href="../scene/physics.html">Physics</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Content</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Files and the Asset Explorer</a></li>
+        <li><a href="../content/packages.html">Packages: use your files in other projects</a></li>
+        <li><a href="../content/materials.html">Materials and textures</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terrain</a></li>
+        <li><a href="../content/terrain-details.html">Grass, trees and rocks of your own</a></li>
+      </ul>
+      <h2>Animation and sound</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animate with keys</a></li>
+        <li><a href="../animation/poses.html">Pose a character</a></li>
+        <li><a href="../animation/animator-controller.html">Switch between animations</a></li>
+        <li><a href="../animation/sound.html">Sound and music</a></li>
+      </ul>
+      <h2>2D and interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Tilemaps</a></li>
+        <li><a href="../two-d/interface.html">Menus and on-screen text</a></li>
+      </ul>
+      <h2>Code</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/input.html">Keys and controllers</a></li>
+        <li><a href="../code/code-editor.html">The code editor</a></li>
+        <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
+      </ul>
+      <h2>Examples</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Coins and a score</a></li>
+        <li><a href="../examples/door.html">A door that opens</a></li>
+        <li><a href="../examples/moving-platform.html">A platform that goes up and down</a></li>
+        <li><a href="../examples/start-menu.html">A start menu</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Particles</h1>
+<p>Smoke, fire, sparks, rain, coins that jump out of a chest: many small things that are born, move and die. A particle system makes them, and each one can be an image or a 3D model.</p>
+<h2 id="add-an-effect"><a class="anchor" href="#add-an-effect">Add an effect</a></h2>
+<p>Choose one in the <b class="ui">Particles</b> group of the Entity menu, such as <b class="ui">Smoke</b>, <b class="ui">Fire</b> or <b class="ui">Coins</b>. To make your own from the beginning, choose <b class="ui">Particles</b>.</p>
+<p>The effect plays in the Scene view while its entity is selected. A bar at the bottom plays it, pauses it or starts it again, and shows how many particles there are. Drag its slider to look at one moment. Playing an effect there changes nothing in the scene.</p>
+<p>An effect with more than one part is made of entities inside one another, with a particle system in each. Select any of them and they all play.</p>
+<h2 id="what-each-particle-is"><a class="anchor" href="#what-each-particle-is">What each particle is</a></h2>
+<p>Under <b class="ui">Each particle</b>, choose what it is:</p>
+<ul>
+<li><strong><b class="ui">An image</b>:</strong> it always faces the camera. Without an image, it is a soft dot. <b class="ui">Blending</b> says whether it covers what is behind it, as smoke does, or adds light to it, as sparks do. With <b class="ui">Brightness</b> above 1× it glows, if the scene has the glow effect.</li>
+<li><strong><b class="ui">A 3D model</b>:</strong> pick a mesh from one of your model files, or a <b class="ui">Simple shape</b>. It has a material as any other object, takes the light and casts shadows.</li>
+</ul>
+<h2 id="how-they-are-born-move-and-end"><a class="anchor" href="#how-they-are-born-move-and-end">How they are born, move and end</a></h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">When born</b></td>
+<td>How long each one lasts, its speed, size, colour and turn</td>
+</tr>
+<tr>
+<td><b class="ui">Births</b></td>
+<td>How many are born, by time or by distance, and bursts of many at once</td>
+</tr>
+<tr>
+<td><b class="ui">Where they are born</b></td>
+<td>The shape they come out of. Its outline shows in the Scene view: drag its squares to change it</td>
+</tr>
+<tr>
+<td><b class="ui">Movement</b></td>
+<td>Gravity, a steady push such as wind, and air drag</td>
+</tr>
+<tr>
+<td><b class="ui">Along their life</b></td>
+<td>How size and colour change from birth to the end</td>
+</tr>
+</tbody></table>
+<p>Many of the numbers have a list beside them:</p>
+<ul>
+<li><strong><b class="ui">Fixed</b>:</strong> the same for all.</li>
+<li><strong><b class="ui">By chance</b>:</strong> each particle gets a number between two.</li>
+<li><strong><b class="ui">Curve</b>:</strong> it changes with time. Double-click the curve to add a point.</li>
+<li><strong><b class="ui">Two curves</b>:</strong> by chance, between two curves.</li>
+</ul>
+<h2 id="make-it-look-better"><a class="anchor" href="#make-it-look-better">Make it look better</a></h2>
+<ul>
+<li><strong><b class="ui">Soft edges</b>:</strong> without it, smoke has a hard line where it meets the ground. This is the distance over which it fades.</li>
+<li><strong><b class="ui">Lit by the scene</b>:</strong> the lights and shadows of the scene fall on it. Good for smoke and dust, not for fire. Without any light in the scene, it is black.</li>
+<li><strong><b class="ui">They face</b>:</strong> choose <b class="ui">Where they go</b> for rain and sparks, and <b class="ui">Up, flat on the ground</b> for rings on the ground.</li>
+<li><strong><b class="ui">Turning wind</b>:</strong> in <b class="ui">Movement</b>. Smoke curls and dust wanders.</li>
+<li><strong><b class="ui">Columns</b> and <b class="ui">Rows</b>:</strong> for an image with many pictures in it, such as an explosion drawn frame by frame. They show once you choose an image.</li>
+<li><strong><b class="ui">Other models</b>:</strong> with 3D models, so stones or leaves are not all alike.</li>
+</ul>
+<h2 id="particles-that-bounce-leave-trails-or-make-others"><a class="anchor" href="#particles-that-bounce-leave-trails-or-make-others">Particles that bounce, leave trails or make others</a></h2>
+<ul>
+<li><strong><b class="ui">What they hit</b>:</strong> turn on <b class="ui">Bounce on things</b>. <b class="ui">A level floor</b> is enough for most effects. <b class="ui">The scene&#39;s colliders</b> is for ground that is not level, and works while the game runs, not in the Scene view.</li>
+<li><strong><b class="ui">Trails</b>:</strong> a ribbon behind each particle, for sparks, magic or falling stars.</li>
+<li><strong><b class="ui">Particles they make</b>:</strong> a rocket that bursts, or drops that splash. <b class="ui">Add</b> makes a new system inside this entity and selects it, so you can change its particles. Then select the first one again to choose when they are made, and how many.</li>
+</ul>
+<p>For an example, add <b class="ui">Fireworks</b>. If you rename an entity that makes particles for another, choose it again in the list.</p>
+<h2 id="an-effect-that-happens-once"><a class="anchor" href="#an-effect-that-happens-once">An effect that happens once</a></h2>
+<p>Turn off <b class="ui">Repeat</b> and add a burst. <b class="ui">Remove when it ends</b> takes the entity out of the scene when the last particle is gone. Save it as a prefab, and a script can add it wherever something breaks.</p>
+<p>To start it from a script instead, turn off <b class="ui">Play on start</b>.</p>
+<h2 id="when-something-is-off"><a class="anchor" href="#when-something-is-off">When something is off</a></h2>
+<ul>
+<li><strong>Fewer particles than expected:</strong> they reached <b class="ui">At most</b>. Raise it, or make each one last less.</li>
+<li><strong>The smoke of something that moves goes along with it:</strong> set <b class="ui">They move</b> to <b class="ui">On their own</b>.</li>
+<li><strong>The game is slower:</strong> large images that cover one another cost the most. Use fewer, or smaller ones. <b class="ui">Particles</b>, in the engine&#39;s quality, makes fewer on weaker devices.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/cameras-and-lights.html"><small>Previous</small>Cameras and lights</a><a class="next" href="../scene/sky-and-water.html"><small>Next</small>Sky, time of day and water</a></nav>
+  </main>
+  <aside>
+    <h2>On this page</h2>
+    <ul><li><a href="#add-an-effect">Add an effect</a></li><li><a href="#what-each-particle-is">What each particle is</a></li><li><a href="#how-they-are-born-move-and-end">How they are born, move and end</a></li><li><a href="#make-it-look-better">Make it look better</a></li><li><a href="#particles-that-bounce-leave-trails-or-make-others">Particles that bounce, leave trails or make others</a></li><li><a href="#an-effect-that-happens-once">An effect that happens once</a></li><li><a href="#when-something-is-off">When something is off</a></li></ul>
+  </aside>
+</body>
+</html>

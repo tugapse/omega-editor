@@ -15,12 +15,15 @@ import {
   untracked,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
+import { PlayOnOpen } from "src/app/routing/play-on-open";
 
 import { firstValueFrom, Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
 import { EntityPicker as EditorEntityPicker } from "@editor/viewport/scene-editor/entity-picker";
+import { ParticleBar } from "@editor/viewport/particles/particle-bar/particle-bar";
+import { ParticlePreviewService } from "@editor/viewport/particles/particle-preview.service";
 import { SceneIcons } from "@editor/viewport/scene-editor/scene-icons";
 import { SkeletonView } from "./viewport/skeleton/skeleton-view";
 import { PoseTools } from "@editor/animation/pose/pose-tools.service";
@@ -29,6 +32,7 @@ import { EditorGridBehaviour } from "@editor/viewport/scene-editor/grid-behaviou
 import { ToastService } from "@editor/shell/toast/toast.service";
 import { TerrainEditBehaviour } from "@editor/terrain/tools/terrain-edit.behaviour";
 import { TilePaintTool } from "@editor/sprites/tile-paint-tool";
+import { ParticleShapeTool } from '@editor/viewport/particles/particle-shape-tool';
 import { ShapeEditTool } from "@editor/sprites/shape-edit-tool";
 import { ColliderGizmo } from "@editor/viewport/scene-editor/collider-gizmo";
 import { EngineQualityService } from "@editor/quality/engine-quality.service";
@@ -89,6 +93,8 @@ import { PrefabLinkService } from "@editor/assets/explorer/prefab-link.service";
 import { ProjectSoundService } from "@editor/audio/project-sound.service";
 import { AudioPreviewService } from "@editor/audio/audio-preview.service";
 import { EditorVisibilityService } from "@editor/core/editor-visibility.service";
+import { TerrainStrokesService } from "@editor/terrain/history/terrain-strokes.service";
+import { EntityEditsService } from "@editor/scene/history/entity-edits.service";
 import { SceneHistoryService } from "@editor/scene/history/scene-history.service";
 import { SceneDirtyService } from "@editor/scene/history/scene-dirty.service";
 import { EditorHost, EditorHostService } from "@editor/core/editor-host.service";
@@ -143,6 +149,7 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     EditorMainMenu,
     PropCreatorComponent,
     Canvas,
+    ParticleBar,
     EditorFooterPanelComponent,
   ],
   templateUrl: "./editor.html",
@@ -178,16 +185,21 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private prefabLinks = inject(PrefabLinkService);
   private visibility = inject(EditorVisibilityService);
   private sceneHistory = inject(SceneHistoryService);
+  private entityEdits = inject(EntityEditsService);
+  private terrainStrokes = inject(TerrainStrokesService);
   private shaderGraphFiles = inject(ShaderGraphFilesService);
   private materialFiles = inject(MaterialFilesService);
   private sceneDirty = inject(SceneDirtyService);
   private animation = inject(AnimationSession);
   private animationPreview = inject(AnimationPreviewService);
   private poseTools = inject(PoseTools);
+  protected particlePreview = inject(ParticlePreviewService);
   private confirmation = inject(ConfirmationService);
   /** Set while a prefab is open on its own (prefab mode) instead of a scene. */
   editingPrefab: { id: string; name: string; data: PrefabData } | null = null;
   isFullScreen: boolean = false;
+  /** Opened with Play: the scene plays as soon as it is there, and Stop brings the panels back. */
+  private playOnOpen = false;
   stats!: EngineStats;
 
   protected gl!: WebGL2RenderingContext;
@@ -198,6 +210,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   protected terrainEditBehaviour?: TerrainEditBehaviour;
   protected tilePaintTool?: TilePaintTool;
   protected shapeEditTool?: ShapeEditTool;
+  /** The handles of the selected particle system's shape. */
+  protected particleShapeTool?: ParticleShapeTool;
 
   /** A tool (terrain brush, tile brush, shape points) has the mouse: no gizmo or picking. */
   private get toolHasMouse(): boolean {
@@ -306,6 +320,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     protected engineQuality: EngineQualityService,
   ) {
     this.subscribeEvents();
+    this.playOnOpen = this.isFullScreen = PlayOnOpen.isAsked(router);
     (window as any)["omegaEditor"] = this;
     // What was drawn over the viewport goes with it. Scripts compiled anywhere
     // (a script window, the code editor) are loaded again, with the scene.
@@ -336,6 +351,15 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   ngOnInit(): void {
     this.loadingservice.show();
     this.menuHost.host = this;
+    // First: a terrain made anew has its ground before it is read.
+    this.terrainStrokes.start();
+    this.entityEdits.start();
+    this.entityEdits.restored.pipe(takeUntil(this.destroy$)).subscribe((entity) => {
+      if (this.inspectorSelectedEntity !== entity) return;
+      // The previews and gizmos of the selection hold the behaviours it had.
+      this.sceneTreeService.onEntitySelected.emit(entity);
+      this.inspectAgain(entity);
+    });
     window.addEventListener("keydown", this.onSaveKey, true);
   }
 
@@ -483,6 +507,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       EngineLogger.error(tr("error.prefab_refresh_failed"), error);
       this.showToast(tr("error.prefab_refresh_failed"));
     }
+    if (this.playOnOpen && this.scene === scene) this.editorService.requestScenePlay(scene);
   }
 
   /**
@@ -900,6 +925,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.projectSync.stop();
     window.removeEventListener("keydown", this.onSaveKey, true);
     if (this.menuHost.host === this) this.menuHost.host = null;
+    this.entityEdits.stop();
+    this.terrainStrokes.stop();
     this.menuHost.building.set(null);
     this.loadWatchdog.disarm();
     this.rememberView();
@@ -914,9 +941,11 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.tilePaintTool?.destroy();
     this.editorService.tilePaint.next(null);
     this.shapeEditTool?.destroy();
+    this.particleShapeTool?.destroy();
     this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
     this.skeletonView?.destroy();
+    this.particlePreview.stop();
     this.sceneIcons?.destroy();
     this.cameraPreview?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
@@ -1022,6 +1051,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param {Scene} scene - The loaded scene object.
    */
   protected onSceneLoaded(scene: Scene): void {
+    this.particlePreview.stop();
     if (this.scene) {
       this.scene.destroy();
     }
@@ -1059,6 +1089,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     const animationSaved = this.animation.beforePlay();
     this.viewBeforePlay = this.editorService.viewMode();
     this.editorService.setViewMode("game");
+    this.particlePreview.stop();
     this.sceneState = SceneManager.creatSceneSnapshot(scene);
     this.playing = true;
     // The world first: bodies and colliders join it when the scene initialises.
@@ -1160,6 +1191,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (this.viewBeforePlay)
       this.editorService.setViewMode(this.viewBeforePlay);
     this.viewBeforePlay = null;
+    if (this.playOnOpen && this.isFullScreen) this.toggleFullscreen();
+    this.playOnOpen = false;
     scene.destroy();
     // The world went with the scene's behaviours.
     this.physics = null;
@@ -1187,8 +1220,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    */
   protected onSceneTreeEntitySelected(entity: SceneEntity): void {
     this.inspectorSelectedEntity = entity;
+    if (!this.playing) this.particlePreview.select(entity);
     this.gizmosBehaviour.setTargetEntity(entity);
     this.colliderGizmo?.setTarget(entity);
+    this.particleShapeTool?.setTarget(entity);
     if (this.sceneIcons) this.sceneIcons.selected = entity ?? null;
   }
 
@@ -1275,7 +1310,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.skeletonView?.paint();
     if (!this.toolHasMouse) {
       this.gizmosBehaviour?.draw();
-      this.editorPickerBehaviour?.draw();
+      if (this.particleShapeTool?.mouseClaimed) this.editorPickerBehaviour?.dropPress();
+      else this.editorPickerBehaviour?.draw();
     }
     this.editorGridBehaviour?.draw();
   }
@@ -1286,13 +1322,17 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param {number} ellapsed - The time elapsed since the last frame in milliseconds.
    */
   private onUpdateFrame(ellapsed: number): void {
+    ViewQuality.hideEffects(!this.outOfSceneView && !this.editorSettings.settings.viewport.isPostEffectsVisible);
     if (this.outOfSceneView !== this.wasOutOfSceneView)
       this.onViewModeChanged(this.outOfSceneView);
     if (this.outOfSceneView) return;
+    this.particlePreview.update(ellapsed);
     this.terrainEditBehaviour?.updateEditor(ellapsed);
     this.tilePaintTool?.updateEditor();
     this.shapeEditTool?.updateEditor();
-    if (!this.toolHasMouse)
+    if (this.toolHasMouse || this.gizmosBehaviour?.mouseClaimed) this.particleShapeTool?.rest();
+    else this.particleShapeTool?.updateEditor();
+    if (!this.toolHasMouse && !this.particleShapeTool?.mouseClaimed)
       this.gizmosBehaviour?.updateEditor(ellapsed);
     this.editorPickerBehaviour?.update(ellapsed);
     this.editorGridBehaviour?.update(ellapsed);
@@ -1354,6 +1394,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.terrainEditBehaviour?.destroy();
     this.tilePaintTool?.destroy();
     this.shapeEditTool?.destroy();
+    this.particleShapeTool?.destroy();
     this.colliderGizmo?.destroy();
     this.terrainEditBehaviour = new TerrainEditBehaviour(
       this.gl,
@@ -1361,6 +1402,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     );
     this.tilePaintTool = new TilePaintTool(this.gl, this.editorService);
     this.shapeEditTool = new ShapeEditTool(this.gl, this.editorService);
+    this.particleShapeTool = new ParticleShapeTool(this.gl, this.editorService);
+    this.particleShapeTool.setTarget(this.inspectorSelectedEntity);
     this.colliderGizmo = new ColliderGizmo(this.gl);
     this.sceneIcons?.destroy();
     this.sceneIcons = new SceneIcons(this.gl);
@@ -1682,6 +1725,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.shapeEditTool?.updateEditor();
       this.terrainEditBehaviour?.updateEditor(0);
       this.colliderGizmo?.setTarget(null);
+      this.particleShapeTool?.rest();
       this.colliderGizmo?.update();
       this.sceneIcons?.clear();
       this.skeletonView?.clear();

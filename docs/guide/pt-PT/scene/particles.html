@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Partículas · Guia do editor</title>
+  <meta name="description" content="Fumo, fogo, faíscas, chuva, moedas que saltam de um baú: muitas coisas pequenas que nascem, se movem e morrem. Um sistema de partículas faz tudo isto, e cada partícula pode ser uma imagem ou um modelo 3D.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=46945bb209">
+  <script src="../../help.js?v=46945bb209" defer></script>
+</head>
+<body data-search="../search.json?v=46945bb209" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/scene/particles.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/particles.html" aria-current="page">Partículas</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/packages.html">Pacotes: usar os teus ficheiros noutros projetos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/input.html">Teclas e comandos</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Partículas</h1>
+<p>Fumo, fogo, faíscas, chuva, moedas que saltam de um baú: muitas coisas pequenas que nascem, se movem e morrem. Um sistema de partículas faz tudo isto, e cada partícula pode ser uma imagem ou um modelo 3D.</p>
+<h2 id="add-an-effect"><a class="anchor" href="#add-an-effect">Adicionar um efeito</a></h2>
+<p>Escolhe um no grupo <b class="ui">Partículas</b> do menu Entidade, como <b class="ui">Fumo</b>, <b class="ui">Fogo</b> ou <b class="ui">Moedas</b>. Para fazeres o teu desde o início, escolhe <b class="ui">Partículas</b>.</p>
+<p>O efeito é reproduzido na vista Cena enquanto a entidade está selecionada. Uma barra em baixo reproduz, pausa ou recomeça o efeito, e mostra quantas partículas há. Arrasta o cursor para veres um momento. Reproduzir ali um efeito não muda nada na cena.</p>
+<p>Um efeito com mais de uma parte é feito de entidades dentro umas das outras, com um sistema de partículas em cada. Seleciona qualquer uma e são todas reproduzidas.</p>
+<h2 id="what-each-particle-is"><a class="anchor" href="#what-each-particle-is">O que é cada partícula</a></h2>
+<p>Em <b class="ui">Cada partícula</b>, escolhe o que é:</p>
+<ul>
+<li><strong><b class="ui">Uma imagem</b>:</strong> está sempre virada para a câmara. Sem imagem, é um ponto suave. <b class="ui">Mistura</b> diz se cobre o que está atrás dela, como o fumo, ou se lhe soma luz, como as faíscas. Com <b class="ui">Brilho</b> acima de 1×, brilha à volta, se a cena tiver o efeito de brilho.</li>
+<li><strong><b class="ui">Um modelo 3D</b>:</strong> escolhe uma malha de um dos teus ficheiros de modelo, ou uma <b class="ui">Forma simples</b>. Tem material como qualquer outro objeto, recebe a luz e projeta sombras.</li>
+</ul>
+<h2 id="how-they-are-born-move-and-end"><a class="anchor" href="#how-they-are-born-move-and-end">Como nascem, se movem e acabam</a></h2>
+<table>
+<thead>
+<tr>
+<th>Secção</th>
+<th>O que define</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><b class="ui">Ao nascer</b></td>
+<td>Quanto dura cada uma, a velocidade, o tamanho, a cor e a rotação</td>
+</tr>
+<tr>
+<td><b class="ui">Nascimentos</b></td>
+<td>Quantas nascem, por tempo ou por distância, e rajadas de muitas de uma vez</td>
+</tr>
+<tr>
+<td><b class="ui">Onde nascem</b></td>
+<td>A forma de onde saem. O contorno aparece na vista Cena: arrasta os quadrados para o mudar</td>
+</tr>
+<tr>
+<td><b class="ui">Movimento</b></td>
+<td>A gravidade, um impulso constante como o vento, e a resistência do ar</td>
+</tr>
+<tr>
+<td><b class="ui">Ao longo da vida</b></td>
+<td>Como o tamanho e a cor mudam do nascimento ao fim</td>
+</tr>
+</tbody></table>
+<p>Muitos dos números têm uma lista ao lado:</p>
+<ul>
+<li><strong><b class="ui">Fixo</b>:</strong> igual para todas.</li>
+<li><strong><b class="ui">Ao acaso</b>:</strong> cada partícula recebe um número entre dois.</li>
+<li><strong><b class="ui">Curva</b>:</strong> muda com o tempo. Faz duplo clique na curva para adicionar um ponto.</li>
+<li><strong><b class="ui">Duas curvas</b>:</strong> ao acaso, entre duas curvas.</li>
+</ul>
+<h2 id="make-it-look-better"><a class="anchor" href="#make-it-look-better">Melhorar o aspeto</a></h2>
+<ul>
+<li><strong><b class="ui">Contacto suave</b>:</strong> sem isto, o fumo tem uma linha dura onde toca no chão. É a distância ao longo da qual se desvanece.</li>
+<li><strong><b class="ui">Iluminadas pela cena</b>:</strong> as luzes e as sombras da cena caem sobre ele. Bom para fumo e pó, não para fogo. Sem nenhuma luz na cena, fica preto.</li>
+<li><strong><b class="ui">Viradas para</b>:</strong> escolhe <b class="ui">Onde vão</b> para chuva e faíscas, e <b class="ui">Cima, deitadas no chão</b> para anéis no chão.</li>
+<li><strong><b class="ui">Vento às voltas</b>:</strong> em <b class="ui">Movimento</b>. O fumo enrola-se e o pó vagueia.</li>
+<li><strong><b class="ui">Colunas</b> e <b class="ui">Linhas</b>:</strong> para uma imagem com várias dentro dela, como uma explosão desenhada fotograma a fotograma. Aparecem depois de escolheres uma imagem.</li>
+<li><strong><b class="ui">Outros modelos</b>:</strong> com modelos 3D, para as pedras ou as folhas não serem todas iguais.</li>
+</ul>
+<h2 id="particles-that-bounce-leave-trails-or-make-others"><a class="anchor" href="#particles-that-bounce-leave-trails-or-make-others">Partículas que ressaltam, deixam rasto ou criam outras</a></h2>
+<ul>
+<li><strong><b class="ui">Onde batem</b>:</strong> liga <b class="ui">Ressaltar</b>. <b class="ui">Um chão plano</b> chega para a maioria dos efeitos. <b class="ui">Os colliders da cena</b> é para chão que não é plano, e funciona com o jogo a correr, não na vista Cena.</li>
+<li><strong><b class="ui">Rastos</b>:</strong> uma fita atrás de cada partícula, para faíscas, magia ou estrelas cadentes.</li>
+<li><strong><b class="ui">Partículas que criam</b>:</strong> um foguete que rebenta, ou gotas que salpicam. <b class="ui">Adicionar</b> cria um sistema novo dentro desta entidade e seleciona-o, para lhe mudares as partículas. Depois seleciona outra vez o primeiro para escolheres quando são criadas, e quantas.</li>
+</ul>
+<p>Para veres um exemplo, adiciona <b class="ui">Fogo de artifício</b>. Se mudares o nome a uma entidade que cria partículas para outra, escolhe-a de novo na lista.</p>
+<h2 id="an-effect-that-happens-once"><a class="anchor" href="#an-effect-that-happens-once">Um efeito que acontece uma vez</a></h2>
+<p>Desliga <b class="ui">Repetir</b> e adiciona uma rajada. <b class="ui">Remover ao terminar</b> tira a entidade da cena quando a última partícula desaparece. Guarda-a como prefab, e um script pode adicioná-la onde alguma coisa se parte.</p>
+<p>Para o começar antes a partir de um script, desliga <b class="ui">Reproduzir ao iniciar</b>.</p>
+<h2 id="when-something-is-off"><a class="anchor" href="#when-something-is-off">Quando algo não está bem</a></h2>
+<ul>
+<li><strong>Menos partículas do que esperavas:</strong> chegaram a <b class="ui">No máximo</b>. Aumenta esse número, ou faz cada uma durar menos.</li>
+<li><strong>O fumo de uma coisa que se move vai com ela:</strong> põe <b class="ui">Movem-se</b> em <b class="ui">Por si</b>.</li>
+<li><strong>O jogo está mais lento:</strong> o que mais custa são imagens grandes que se cobrem umas às outras. Usa menos, ou mais pequenas. <b class="ui">Partículas</b>, na qualidade do motor, faz menos em dispositivos mais fracos.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../scene/cameras-and-lights.html"><small>Anterior</small>Câmaras e luzes</a><a class="next" href="../scene/sky-and-water.html"><small>Seguinte</small>Céu, hora do dia e água</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#add-an-effect">Adicionar um efeito</a></li><li><a href="#what-each-particle-is">O que é cada partícula</a></li><li><a href="#how-they-are-born-move-and-end">Como nascem, se movem e acabam</a></li><li><a href="#make-it-look-better">Melhorar o aspeto</a></li><li><a href="#particles-that-bounce-leave-trails-or-make-others">Partículas que ressaltam, deixam rasto ou criam outras</a></li><li><a href="#an-effect-that-happens-once">Um efeito que acontece uma vez</a></li><li><a href="#when-something-is-off">Quando algo não está bem</a></li></ul>
+  </aside>
+</body>
+</html>

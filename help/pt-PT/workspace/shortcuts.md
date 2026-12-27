@@ -7,7 +7,7 @@ Estas são as teclas que te poupam mais tempo. A mesma lista encontra-se no edit
 | Teclas | O que fazem |
 | --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd> | Guardar a cena, prefab ou script |
-| <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Anular |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd> | Anular a última alteração à cena: um movimento, um valor no Inspetor, uma entidade criada ou eliminada |
 | <kbd>Ctrl</kbd>+<kbd>Y</kbd> ou <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> | Refazer |
 | <kbd>Shift</kbd>+<kbd>Space</kbd> | Mostrar apenas o viewport |
 | <kbd>Ctrl</kbd>+<kbd>P</kbd> | Jogar ou pausar a cena |

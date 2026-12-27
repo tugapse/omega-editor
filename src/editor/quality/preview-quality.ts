@@ -23,6 +23,7 @@ export class PreviewQuality {
       maxPointShadows: p.pipeline.maxPointShadows,
       reflections: p.pipeline.reflections,
       clouds: p.pipeline.clouds,
+      postEffects: p.pipeline.postEffects,
       terrainDetailDistance: p.pipeline.terrainDetailDistance,
       terrainLodBias: ratio(p.terrain.lodBias, h.terrain.lodBias),
       triplanar: p.terrain.triplanar,
