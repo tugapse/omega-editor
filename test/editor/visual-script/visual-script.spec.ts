@@ -206,6 +206,39 @@ describe('Visual Scripting', () => {
       expect(compiled.code!).toContain('PhysicsWorld.main?.raycast(');
     });
 
+    it('compiles Wave 3 delay, cooldown, audio, particles, animation and UI text', () => {
+      let g: VisualScriptGraph = defaultVisualScript('EffectsDemo');
+      const delay = addVsNode(g, 'flow.delay', 240, 80, { seconds: [1.5] })!;
+      g = delay.graph;
+      const playAudio = addVsNode(g, 'audio.play', 460, 80, { clip: 'boom' })!;
+      g = playAudio.graph;
+      const emit = addVsNode(g, 'particles.emit', 680, 80, { count: [25] })!;
+      g = emit.graph;
+      const anim = addVsNode(g, 'animation.trigger', 900, 80, { name: 'Jump' })!;
+      g = anim.graph;
+      const setText = addVsNode(g, 'ui.set_text', 1120, 80, { text: 'Go!' })!;
+      g = setText.graph;
+
+      g = (connectVsPorts(g, { node: 'n1', port: 'exec' }, { node: delay.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: delay.id, port: 'after' }, { node: playAudio.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: playAudio.id, port: 'exec' }, { node: emit.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: emit.id, port: 'exec' }, { node: anim.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: anim.id, port: 'exec' }, { node: setText.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+
+      const compiled = compileVisualScript(g, 'EffectsDemo');
+      expect(compiled.problems).toEqual([]);
+      expect(compiled.code!).toContain('AudioEmitterBehaviour');
+      expect(compiled.code!).toContain('ParticleSystemBehaviour');
+      expect(compiled.code!).toContain('Animator');
+      expect(compiled.code!).toContain('TextBehaviour');
+      expect(compiled.code!).toContain('override update(elapsed: number): void');
+      expect(compiled.code!).toContain('this._delay_');
+      expect(compiled.code!).toContain('.play("boom" || undefined)');
+      expect(compiled.code!).toContain('.emit(25)');
+      expect(compiled.code!).toContain('.trigger("Jump")');
+      expect(compiled.code!).toContain('.text = "Go!"');
+    });
+
     it('reports invalid class names, duplicate variables, and missing variables', () => {
       let g = defaultVisualScript('123Bad');
       const v1 = addVsVariable(g, 'number', true);

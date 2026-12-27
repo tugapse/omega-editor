@@ -81,6 +81,10 @@ export const VS_CATEGORY_COLORS: Record<string, string> = {
   scene: '#3d7a5a',
   behaviour: '#c4743f',
   physics: '#3b6ea5',
+  audio: '#9a59b5',
+  particles: '#d97b38',
+  animation: '#c45c82',
+  ui: '#4a8db7',
   input: '#b89a1f',
   debug: '#5f7f6a',
 };

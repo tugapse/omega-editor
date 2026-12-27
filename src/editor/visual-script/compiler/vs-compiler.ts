@@ -71,6 +71,7 @@ export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName 
 
   const imports = new Set<string>(['ClassMetadata', 'ClassType', 'ScriptBehaviour']);
   const extraFields: string[] = [];
+  const updatePrelude: string[] = [];
   let varCounter = 0;
   const freshVar = (prefix = 'v') => `${prefix}${varCounter++}`;
 
@@ -152,6 +153,9 @@ export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName 
       addField: (decl) => {
         if (!extraFields.includes(decl)) extraFields.push(decl);
       },
+      addUpdateLine: (stmt) => {
+        if (!updatePrelude.includes(stmt)) updatePrelude.push(stmt);
+      },
       freshVar,
       line: pushLine,
       emitExec: (port) => emitExecFrom(node.id, port),
@@ -206,8 +210,9 @@ export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName 
   }
   const updateNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === 'update');
   const updateBody = updateNode ? emitEventBody(updateNode, defs.get(updateNode.id)!) : [];
-  if (updateBody.length) {
-    methods.push(`  override update(elapsed: number): void {\n${updateBody.join('\n')}\n  }`);
+  if (updatePrelude.length || updateBody.length) {
+    const prelude = updatePrelude.map((s) => `    ${s}`);
+    methods.push(`  override update(elapsed: number): void {\n${[...prelude, ...updateBody].join('\n')}\n  }`);
   }
   const stopNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === 'onStop');
   const stopBody = stopNode ? emitEventBody(stopNode, defs.get(stopNode.id)!) : [];

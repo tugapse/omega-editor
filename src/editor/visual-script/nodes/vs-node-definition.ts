@@ -18,6 +18,10 @@ export type VsNodeCategory =
   | 'scene'
   | 'behaviour'
   | 'physics'
+  | 'audio'
+  | 'particles'
+  | 'animation'
+  | 'ui'
   | 'input'
   | 'debug';
 
@@ -65,6 +69,8 @@ export interface VsEmitContext {
   useImport(symbol: string): void;
   /** Requests a private helper field on the generated class (e.g. `_once_n1 = false;`). */
   addField(declaration: string): void;
+  /** Registers a statement run at the start of `update(elapsed)` (used by timers/cooldowns/delays). */
+  addUpdateLine(statement: string): void;
   /** Allocates a unique local variable name (e.g. `v0`). */
   freshVar(prefix?: string): string;
   /** Emits a single indented TypeScript statement line. */
