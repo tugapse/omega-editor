@@ -80,7 +80,7 @@ export class EditorSettings extends JsonSerializable {
     /** The Scene view's 2D mode (the editor camera only). */
     is2D: false,
     /** The Scene view's orbit camera mode (around the view's centre instead of free fly). */
-    isOrbit: false,
+    isOrbit: true,
     /** A selected character shows its bones, and what the selected one moves. */
     isSkeletonVisible: true,
     /** The Scene view shows bloom, colours and the other effects of the scene's volumes. */
@@ -126,7 +126,7 @@ export class EditorSettings extends JsonSerializable {
     const { preview, viewportQuality, ...rest } = jsonObject as JsonSerializedData;
     this.deserializeAutomatically(rest);
     // Settings saved before it was there.
-    this.viewport.isOrbit ??= false;
+    this.viewport.isOrbit ??= true;
     this.viewport.isSkeletonVisible ??= true;
     this.viewport.isPostEffectsVisible ??= true;
     this.snap = GizmoSnap.clean(jsonObject["snap"]);

@@ -170,7 +170,7 @@ export class EditorService {
       this.applyViewportCamera(settings.viewportCamera);
       this.applyPreviewQuality(settings.preview);
       this.setViewport2D(!!settings.viewport.is2D || this.projectSettings.is2D(), false);
-      this.setViewportOrbit(!!settings.viewport.isOrbit, false);
+      this.setViewportOrbit(settings.viewport.isOrbit ?? true, false);
     });
     // A 2D project opens in the 2D view (the toggle still peeks at it in 3D).
     effect(() => {

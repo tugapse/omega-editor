@@ -1,5 +1,6 @@
 import { vec3 } from 'gl-matrix';
 import { Camera, CanvasViewport, Keybord, Mouse } from 'omega-game-engine';
+import { EditorSettings } from 'src/editor/core/editor-settings';
 import { ViewDepth } from 'src/editor/viewport/camera/view-depth';
 import { ViewportOrbit } from 'src/editor/viewport/camera/viewport-orbit';
 import { EditorCameraBehaviour } from 'src/editor/viewport/scene-editor/editor-camera-behaviour';
@@ -14,6 +15,15 @@ describe('ViewportOrbit', () => {
 
   afterAll(() => {
     [CanvasViewport.rendererWidth, CanvasViewport.rendererHeight] = size;
+  });
+
+  it('defaults EditorSettings.viewport.isOrbit to true', () => {
+    const fresh = new EditorSettings();
+    expect(fresh.viewport.isOrbit).toBeTrue();
+
+    const migrated = new EditorSettings();
+    migrated.fromJson({ viewport: { is2D: false } } as never);
+    expect(migrated.viewport.isOrbit).toBeTrue();
   });
 
   /** A perspective camera looking down at the origin from (0, y, z). */
