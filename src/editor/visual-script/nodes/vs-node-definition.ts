@@ -12,8 +12,11 @@ export type VsNodeCategory =
   | 'logic'
   | 'vector'
   | 'string'
+  | 'list'
   | 'transform'
   | 'entity'
+  | 'scene'
+  | 'behaviour'
   | 'input'
   | 'debug';
 

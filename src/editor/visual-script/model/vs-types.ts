@@ -7,7 +7,7 @@ import { GraphClip, GraphGroup, GraphLink, GraphNode, NodeGraph, PortRef } from 
 export type { GraphClip, GraphGroup, GraphLink, GraphNode, PortRef };
 
 /** Data types that can flow along data wires and be stored in script variables. */
-export type VsDataType = 'boolean' | 'number' | 'string' | 'vec2' | 'vec3' | 'color' | 'entity' | 'any';
+export type VsDataType = 'boolean' | 'number' | 'string' | 'vec2' | 'vec3' | 'color' | 'entity' | 'behaviour' | 'list' | 'any';
 
 /** Every port type, including execution flow (`exec`). */
 export type VsPortType = 'exec' | VsDataType;
@@ -26,7 +26,7 @@ export interface VariableRange {
 export interface ScriptVariable {
   id: string;
   name: string;
-  type: Exclude<VsDataType, 'any'>;
+  type: Exclude<VsDataType, 'any' | 'behaviour' | 'list'>;
   /** True: public field shown in the Inspector and saved with the scene. False: private `_` field. */
   exposed: boolean;
   defaultValue: VsValue;
@@ -42,6 +42,8 @@ export interface ScriptVariable {
 export interface VisualScriptGraph extends NodeGraph<VsValue> {
   /** Optional explicit class name; falls back to the file name in PascalCase. */
   className?: string;
+  /** Menu category path in Add Behaviour (defaults to "Scripts"). */
+  menuPath?: string;
   description?: string;
   variables: ScriptVariable[];
 }
@@ -59,6 +61,8 @@ export const VS_PORT_COLORS: Record<VsPortType, string> = {
   vec3: '#e8c547',
   color: '#d77ee8',
   entity: '#5ea8ff',
+  behaviour: '#f0945d',
+  list: '#6dd5ed',
   any: '#9aa5b1',
 };
 
@@ -71,8 +75,11 @@ export const VS_CATEGORY_COLORS: Record<string, string> = {
   logic: '#9e4f73',
   vector: '#7a5ca8',
   string: '#a84f8e',
+  list: '#3b8ea5',
   transform: '#3f8e98',
   entity: '#4e8f6c',
+  scene: '#3d7a5a',
+  behaviour: '#c4743f',
   input: '#b89a1f',
   debug: '#5f7f6a',
 };
@@ -100,6 +107,8 @@ export function defaultValueFor(type: VsDataType): VsValue {
     case 'vec3': return [0, 0, 0];
     case 'color': return [1, 1, 1, 1];
     case 'entity':
+    case 'behaviour':
+    case 'list':
     case 'any': return '';
   }
 }
@@ -139,7 +148,10 @@ export function tsLiteral(type: VsPortType, value: VsValue | undefined): string 
       const arr = Array.isArray(value) ? value : [1, 1, 1, 1];
       return `[${num(arr[0], 1)}, ${num(arr[1], 1)}, ${num(arr[2], 1)}, ${num(arr[3], 1)}]`;
     }
+    case 'list':
+      return '[]';
     case 'entity':
+    case 'behaviour':
     case 'any':
     case 'exec':
       return 'undefined';
@@ -160,7 +172,7 @@ export function castTsExpr(expr: string, from: VsPortType, to: VsPortType): stri
 
 /** Formats an unlinked input's inline value as a short hint on the node card. */
 export function formatVsValue(type: VsPortType, value: VsValue | undefined): string {
-  if (type === 'exec' || type === 'entity' || type === 'any') return '';
+  if (type === 'exec' || type === 'entity' || type === 'behaviour' || type === 'list' || type === 'any') return '';
   if (type === 'boolean') return value === true ? 'true' : 'false';
   if (type === 'string') {
     const s = typeof value === 'string' ? value : '';

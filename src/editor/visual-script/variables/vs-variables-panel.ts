@@ -8,7 +8,7 @@ export interface SpawnVariableNode {
   variableId: string;
 }
 
-const VARIABLE_TYPES: readonly Exclude<VsDataType, 'any'>[] = ['number', 'boolean', 'string', 'vec2', 'vec3', 'color', 'entity'];
+const VARIABLE_TYPES: readonly ScriptVariable['type'][] = ['number', 'boolean', 'string', 'vec2', 'vec3', 'color', 'entity'];
 
 /** Left panel of VisualScriptWindow: declare script variables, Inspector attributes, and spawn Get/Set nodes. */
 @Component({
@@ -43,8 +43,8 @@ export class VsVariablesPanel {
   }
 
   protected setType(id: string, raw: string): void {
-    if (VARIABLE_TYPES.includes(raw as Exclude<VsDataType, 'any'>)) {
-      this.state.updateVariable(id, { type: raw as Exclude<VsDataType, 'any'> });
+    if (VARIABLE_TYPES.includes(raw as ScriptVariable['type'])) {
+      this.state.updateVariable(id, { type: raw as ScriptVariable['type'] });
     }
   }
 

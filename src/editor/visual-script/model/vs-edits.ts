@@ -114,7 +114,7 @@ export function setVsNodeValue(graph: VisualScriptGraph, nodeId: string, key: st
 /** Adds a new variable to the script. */
 export function addVsVariable(
   graph: VisualScriptGraph,
-  type: Exclude<VsDataType, 'any'> = 'number',
+  type: ScriptVariable['type'] = 'number',
   exposed = true,
 ): { graph: VisualScriptGraph; id: string } {
   const id = freshId('v', graph.variables.map((v) => v.id));

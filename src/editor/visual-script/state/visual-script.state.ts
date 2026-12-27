@@ -239,7 +239,7 @@ export class VisualScriptState implements GraphCanvasHost {
     this.apply(setVsNodeValue(this.graph(), nodeId, key, value), `value:${nodeId}:${key}`);
   }
 
-  addVariable(type: Exclude<VsDataType, 'any'> = 'number', exposed = true): string {
+  addVariable(type: ScriptVariable['type'] = 'number', exposed = true): string {
     const added = addVsVariable(this.graph(), type, exposed);
     this.apply(added.graph);
     return added.id;
@@ -253,7 +253,7 @@ export class VisualScriptState implements GraphCanvasHost {
     this.apply(removeVsVariable(this.graph(), id));
   }
 
-  setScriptMeta(patch: { className?: string; description?: string }): void {
+  setScriptMeta(patch: { className?: string; menuPath?: string; description?: string }): void {
     this.apply({ ...this.graph(), ...patch }, 'meta');
   }
 

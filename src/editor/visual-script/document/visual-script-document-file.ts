@@ -9,7 +9,7 @@ import {
   defaultValueFor,
 } from '../model/vs-types';
 
-const VALID_VAR_TYPES = new Set<Exclude<VsDataType, 'any'>>(['boolean', 'number', 'string', 'vec2', 'vec3', 'color', 'entity']);
+const VALID_VAR_TYPES = new Set<ScriptVariable['type']>(['boolean', 'number', 'string', 'vec2', 'vec3', 'color', 'entity']);
 
 export class VisualScriptDocumentFile {
   private static format() {
@@ -51,9 +51,11 @@ export class VisualScriptDocumentFile {
     }
     const groups = VisualScriptDocumentFile.groups(raw?.groups, byId);
     const className = typeof raw?.className === 'string' && raw.className.trim() ? raw.className.trim() : undefined;
+    const menuPath = typeof raw?.menuPath === 'string' && raw.menuPath.trim() ? raw.menuPath.trim() : undefined;
     const description = typeof raw?.description === 'string' ? raw.description : undefined;
     return {
       ...(className ? { className } : {}),
+      ...(menuPath ? { menuPath } : {}),
       ...(description !== undefined ? { description } : {}),
       variables,
       nodes,
@@ -67,7 +69,7 @@ export class VisualScriptDocumentFile {
     const ids = new Set<string>();
     for (const v of Array.isArray(raw) ? raw : []) {
       if (typeof v?.id !== 'string' || !v.id || ids.has(v.id)) continue;
-      const type = VALID_VAR_TYPES.has(v.type) ? (v.type as Exclude<VsDataType, 'any'>) : 'number';
+      const type = VALID_VAR_TYPES.has(v.type) ? (v.type as ScriptVariable['type']) : 'number';
       ids.add(v.id);
       const range = v.range && typeof v.range === 'object' && Number.isFinite(v.range.min) && Number.isFinite(v.range.max)
         ? {

@@ -232,7 +232,7 @@ export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName 
     `  static metadata: ClassMetadata = {`,
     `    name: ${JSON.stringify(className)},`,
     `    type: ClassType.EntityBehaviour,`,
-    `    path: "Scripts",`,
+    `    path: ${JSON.stringify(graph.menuPath?.trim() || 'Scripts')},`,
     `    description: ${JSON.stringify(graph.description ?? '')},`,
     `  };`,
   ];

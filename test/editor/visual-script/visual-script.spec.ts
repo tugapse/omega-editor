@@ -142,6 +142,39 @@ describe('Visual Scripting', () => {
       expect(reloaded.variables[1].hidden).toBeTrue();
     });
 
+    it('compiles Wave 1 hierarchy, ForEach, scene, behaviour property and custom menuPath', () => {
+      let g: VisualScriptGraph = { ...defaultVisualScript('WaveOneDemo'), menuPath: 'Scripts/Gameplay' };
+      const children = addVsNode(g, 'entity.get_children', 100, 120)!;
+      g = children.graph;
+      const each = addVsNode(g, 'flow.for_each', 320, 80)!;
+      g = each.graph;
+      const getBeh = addVsNode(g, 'behaviour.get', 540, 140, { name: 'Spinner' })!;
+      g = getBeh.graph;
+      const setProp = addVsNode(g, 'behaviour.set_property', 760, 80, { property: 'speed' })!;
+      g = setProp.graph;
+      const fwd = addVsNode(g, 'transform.get_forward', 540, 260)!;
+      g = fwd.graph;
+      const log = addVsNode(g, 'debug.log', 760, 220)!;
+      g = log.graph;
+
+      g = (connectVsPorts(g, { node: 'n1', port: 'exec' }, { node: each.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: children.id, port: 'children' }, { node: each.id, port: 'list' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: each.id, port: 'body' }, { node: setProp.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: each.id, port: 'item' }, { node: getBeh.id, port: 'entity' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: getBeh.id, port: 'behaviour' }, { node: setProp.id, port: 'behaviour' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: each.id, port: 'done' }, { node: log.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: fwd.id, port: 'dir' }, { node: log.id, port: 'message' }) as { graph: VisualScriptGraph }).graph;
+
+      const compiled = compileVisualScript(g, 'WaveOneDemo');
+      expect(compiled.problems).toEqual([]);
+      expect(compiled.code!).toContain('path: "Scripts/Gameplay"');
+      expect(compiled.code!).toContain('this.parent?.transform.children.map');
+      expect(compiled.code!).toContain('for (let i');
+      expect(compiled.code!).toContain('behaviours.find(');
+      expect(compiled.code!).toContain('["speed"] =');
+      expect(compiled.code!).toContain('Array.from(this.parent.transform.forward)');
+    });
+
     it('reports invalid class names, duplicate variables, and missing variables', () => {
       let g = defaultVisualScript('123Bad');
       const v1 = addVsVariable(g, 'number', true);

@@ -62,6 +62,36 @@ export const FLOW_NODES: readonly VsNodeDef[] = [
     },
   },
   {
+    type: 'flow.for_each',
+    category: 'flow',
+    labelKey: 'node.flow_for_each',
+    inputs: [
+      { id: 'exec', labelKey: 'port.exec', type: 'exec' },
+      { id: 'list', labelKey: 'port.list', type: 'list' },
+    ],
+    outputs: [
+      { id: 'body', labelKey: 'port.body', type: 'exec' },
+      { id: 'item', labelKey: 'port.item', type: 'any' },
+      { id: 'index', labelKey: 'port.index', type: 'number' },
+      { id: 'done', labelKey: 'port.completed', type: 'exec' },
+    ],
+    exec(ctx) {
+      const listVar = ctx.freshVar('list');
+      const idxVar = ctx.freshVar('i');
+      const itemVar = ctx.freshVar('item');
+      ctx.line(`const ${listVar} = ${ctx.input('list')};`);
+      ctx.line(`if (Array.isArray(${listVar})) {`);
+      ctx.line(`for (let ${idxVar} = 0; ${idxVar} < ${listVar}.length; ${idxVar}++) {`);
+      ctx.line(`const ${itemVar} = ${listVar}[${idxVar}];`);
+      ctx.setOutput('item', itemVar);
+      ctx.setOutput('index', idxVar);
+      ctx.emitExec('body');
+      ctx.line('}');
+      ctx.line('}');
+      ctx.emitExec('done');
+    },
+  },
+  {
     type: 'flow.once',
     category: 'flow',
     labelKey: 'node.flow_once',

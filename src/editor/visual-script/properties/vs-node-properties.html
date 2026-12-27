@@ -52,6 +52,11 @@
         (change)="state.setScriptMeta({ className: $any($event.target).value.trim() || undefined })" />
     </div>
     <div class="field">
+      <label>{{ tr('label.menu_path') }}</label>
+      <input type="text" [value]="state.graph().menuPath ?? 'Scripts'" [placeholder]="tr('placeholder.menu_path')"
+        (change)="state.setScriptMeta({ menuPath: $any($event.target).value.trim() || undefined })" />
+    </div>
+    <div class="field">
       <label>{{ tr('label.script_description') }}</label>
       <input type="text" [value]="state.graph().description ?? ''" [placeholder]="tr('placeholder.script_description')"
         (change)="state.setScriptMeta({ description: $any($event.target).value })" />

@@ -37,7 +37,7 @@ export class VsNodeProperties {
     if (!node || !def) return [];
     const linked = new Set(this.state.graph().links.filter((l) => l.to.node === node.id).map((l) => l.to.port));
     return def.inputs
-      .filter((p) => !linked.has(p.id) && !isExecType(p.type) && p.type !== 'entity' && p.type !== 'any')
+      .filter((p) => !linked.has(p.id) && !isExecType(p.type) && p.type !== 'entity' && p.type !== 'behaviour' && p.type !== 'list' && p.type !== 'any')
       .map((port) => {
         const own = node.values[port.id];
         return { port, value: own !== undefined ? own : (port.default ?? defaultValueFor(port.type as any)) };
