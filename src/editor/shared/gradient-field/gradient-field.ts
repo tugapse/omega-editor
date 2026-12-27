@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { GRADIENT_MAX_STOPS, GradientStop, gradientAt, gradientCss, gradientStops, gradientValues } from '../model/gradient';
-import { colorToHex, hexToColor } from './value-format';
-import { tr } from '../shader-graph.i18n';
+import { GRADIENT_MAX_STOPS, GradientStop, gradientAt, gradientCss, gradientStops, gradientValues } from './gradient';
+import { colorToHex, hexToColor } from '../color-hex';
+import { scoped } from '../../../i18n/i18n';
+
+const tr = scoped('editor.shared.gradient_field');
 
 /** Edits a gradient: its stops' places and colours, with the ramp shown above. */
 @Component({

@@ -51,6 +51,9 @@
         (dblclick)="onViewportDoubleClick($event)"
         (addCamera)="addGameCamera()"
       ></editor-canvas>
+      @if (particlePreview.selected() && !playing && !outOfSceneView) {
+        <editor-particle-bar></editor-particle-bar>
+      }
     </div>
 
     <div rightSidebar class="inspector-dock">

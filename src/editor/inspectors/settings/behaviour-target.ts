@@ -8,7 +8,7 @@ export class BehaviourTarget<T extends EntityBehaviour = EntityBehaviour> extend
     super(() => behaviour);
   }
 
-  override set(at: string, value: number | boolean | string): void {
+  override set(at: string, value: number | boolean | string | object): void {
     super.set(at, value);
     // It moves while the scene is edited only if its entity is updated then.
     // (An animator moves in the editor on its own, without the entity's other behaviours.)

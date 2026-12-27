@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
 import { BehaviourPanel } from '@editor/inspectors/behaviour-panel/behaviour-panel';
 import { EngineQuality, PostProcessVolume, PostQuality } from 'omega-game-engine';
+import { EditorService } from '@editor/core/editor.service';
 import { scoped } from '../../../i18n/i18n';
 import { BehaviourTarget } from '../settings/behaviour-target';
 import { SettingSections } from '../settings/setting-sections/setting-sections';
@@ -19,6 +20,7 @@ const tr = scoped('editor.inspectors.post_process_inspector');
 })
 export class PostProcessInspector {
   protected readonly tr = tr;
+  private readonly editor = inject(EditorService);
   protected readonly sections = POST_SECTIONS;
   protected readonly looks = READY_LOOKS;
   protected target!: BehaviourTarget<PostProcessVolume>;
@@ -37,5 +39,6 @@ export class PostProcessInspector {
 
   protected use(look: ReadyLook): void {
     ReadyLooks.apply(this.volume, look);
+    this.editor.sceneEdited.emit();
   }
 }

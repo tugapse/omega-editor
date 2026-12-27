@@ -15,7 +15,7 @@ export class SettingsTarget {
     return value instanceof NumberRange ? value.value : value;
   }
 
-  set(at: string, value: number | boolean | string): void {
+  set(at: string, value: number | boolean | string | object): void {
     const found = this.find(at);
     if (!found) return;
     const now = found.group[found.key];

@@ -8,7 +8,7 @@ import { EditorDocuments } from '@editor/assets/documents/editor-document';
 import { AssetKinds } from '@editor/assets/explorer/asset-kinds';
 import { GraphGroup, GraphLink, GraphNode, NodeValue, ShaderGraph } from '../model/graph-types';
 import { cleanTitle } from '../model/graph-groups';
-import { GRADIENT_MAX_STOPS, GRADIENT_STRIDE } from '../model/gradient';
+import { GRADIENT_MAX_STOPS, GRADIENT_STRIDE } from '@editor/shared/gradient-field/gradient';
 import { NodeRegistry } from '../nodes/node-registry';
 import { currentNodeType } from '../user-nodes/user-node';
 
