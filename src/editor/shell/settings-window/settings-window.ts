@@ -7,6 +7,7 @@ import { scoped } from '../../../i18n/i18n';
 import { McpTokensSection } from './mcp-tokens-section/mcp-tokens-section';
 import { SettingsSection, SettingsSectionId } from './settings-section.service';
 import { ViewportCameraSection } from './viewport-camera-section/viewport-camera-section';
+import { VisualScriptingSection } from './visual-scripting-section/visual-scripting-section';
 
 const tr = scoped('editor.settings_window');
 
@@ -18,7 +19,7 @@ interface SectionGroup {
 /** All the settings in one window: the editor's, the project's and the engine's, a page each. */
 @Component({
   selector: 'editor-settings-window',
-  imports: [EngineQualityWindow, InputSettingsPage, McpTokensSection, ProjectSettingsWindow, ProjectSoundWindow, ViewportCameraSection],
+  imports: [EngineQualityWindow, InputSettingsPage, McpTokensSection, ProjectSettingsWindow, ProjectSoundWindow, ViewportCameraSection, VisualScriptingSection],
   templateUrl: './settings-window.html',
   styleUrl: './settings-window.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +32,7 @@ export class SettingsWindow {
       label: tr('title.editor'),
       sections: [
         { id: 'viewportCamera', label: tr('section.viewport_camera'), icon: 'fa-video' },
+        { id: 'visualScripting', label: tr('section.visual_scripting'), icon: 'fa-code-branch' },
         { id: 'mcpTokens', label: tr('section.mcp_tokens'), icon: 'fa-key' },
       ],
     },

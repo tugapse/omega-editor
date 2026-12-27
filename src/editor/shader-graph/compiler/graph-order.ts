@@ -1,4 +1,5 @@
 import { GraphLink, GraphNode, ShaderGraph } from '../model/graph-types';
+import { wouldCycleInLinks } from '../../node-graph/model/graph-order';
 
 /** The link into each input, by "node:port". */
 export function linksByInput(graph: ShaderGraph): Map<string, GraphLink> {
@@ -56,17 +57,5 @@ export function orderFrom(graph: ShaderGraph, rootId: string): NodeOrder {
  * @param to The node whose input would take it.
  */
 export function wouldCycle(graph: ShaderGraph, from: string, to: string): boolean {
-  if (from === to) return true;
-  const sources = new Map<string, string[]>();
-  for (const l of graph.links) sources.set(l.to.node, [...(sources.get(l.to.node) ?? []), l.from.node]);
-  const seen = new Set<string>();
-  const stack = [from];
-  while (stack.length) {
-    const id = stack.pop()!;
-    if (id === to) return true;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    stack.push(...(sources.get(id) ?? []));
-  }
-  return false;
+  return wouldCycleInLinks(graph.links, from, to);
 }
