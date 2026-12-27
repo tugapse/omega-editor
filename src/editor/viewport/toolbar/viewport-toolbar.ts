@@ -52,6 +52,8 @@ export class ViewportToolbar {
   });
   /** The Scene view's 2D mode: only the editor camera changes. */
   readonly is2D = this.editorService.viewport2D;
+  /** The Scene view's orbit camera mode: orbits around the view centre instead of flying freely. */
+  readonly isOrbit = this.editorService.viewportOrbit;
   readonly transformSpace = toSignal(this.editorService.transformSpace, {
     initialValue: TransformSpace.Local,
   });
@@ -112,6 +114,13 @@ export class ViewportToolbar {
    */
   toggle2D(): void {
     this.editorService.setViewport2D(!this.is2D());
+  }
+
+  /**
+   * Toggles the 3D viewport camera between fly and orbit modes.
+   */
+  toggleOrbit(): void {
+    this.editorService.setViewportOrbit(!this.isOrbit());
   }
 
   /**
