@@ -1,0 +1,13 @@
+<div class="row head" [title]="tr('info.variants')">{{ tr('title.variants') }}
+  <button type="button" class="action" (click)="add()"><i class="fa-solid fa-plus"></i> {{ tr('button.add') }}</button>
+</div>
+@for (v of variants(); track v; let i = $index) {
+  <div class="variant">
+    <editor-mesh-slot [meshUri]="v.mesh" (meshSelected)="setMesh(v, $event)"></editor-mesh-slot>
+    <div class="row" [title]="tr('info.weight')">{{ tr('label.weight') }}
+      <div class="amount"><input type="number" min="0" step="0.5" [value]="v.weight" [attr.aria-label]="tr('label.weight')" (change)="setWeight(v, $any($event.target))"><small>×</small>
+        <button type="button" class="action" [title]="tr('button.remove')" [attr.aria-label]="tr('button.remove')" (click)="remove(i)"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+  </div>
+}

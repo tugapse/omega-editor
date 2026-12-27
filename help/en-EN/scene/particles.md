@@ -23,7 +23,7 @@ Under {{editor.inspectors.particle_inspector.title.look}}, choose what it is:
 | --- | --- |
 | {{editor.inspectors.particle_inspector.title.start}} | How long each one lasts, its speed, size, colour and turn |
 | {{editor.inspectors.particle_inspector.title.emission}} | How many are born, by time or by distance, and bursts of many at once |
-| {{editor.inspectors.particle_inspector.title.shape}} | The shape they come out of. Its outline shows in the Scene view |
+| {{editor.inspectors.particle_inspector.title.shape}} | The shape they come out of. Its outline shows in the Scene view: drag its squares to change it |
 | {{editor.inspectors.particle_inspector.title.motion}} | Gravity, a steady push such as wind, and air drag |
 | {{editor.inspectors.particle_inspector.title.over_life}} | How size and colour change from birth to the end |
 
@@ -33,6 +33,15 @@ Many of the numbers have a list beside them:
 - **{{editor.shared.value_field.option.range}}:** each particle gets a number between two.
 - **{{editor.shared.value_field.option.curve}}:** it changes with time. Double-click the curve to add a point.
 - **{{editor.shared.value_field.option.curve_range}}:** by chance, between two curves.
+
+## Make it look better
+
+- **{{editor.inspectors.particle_inspector.label.softness}}:** without it, smoke has a hard line where it meets the ground. This is the distance over which it fades.
+- **{{editor.inspectors.particle_inspector.label.lit}}:** the lights and shadows of the scene fall on it. Good for smoke and dust, not for fire. Without any light in the scene, it is black.
+- **{{editor.inspectors.particle_inspector.label.facing}}:** choose {{editor.inspectors.particle_inspector.option.facing_motion}} for rain and sparks, and {{editor.inspectors.particle_inspector.option.facing_ground}} for rings on the ground.
+- **{{editor.inspectors.particle_inspector.label.noise}}:** in {{editor.inspectors.particle_inspector.title.motion}}. Smoke curls and dust wanders.
+- **{{editor.inspectors.particle_inspector.label.columns}} and {{editor.inspectors.particle_inspector.label.rows}}:** for an image with many pictures in it, such as an explosion drawn frame by frame. They show once you choose an image.
+- **{{editor.inspectors.particle_inspector.variant_list.title.variants}}:** with 3D models, so stones or leaves are not all alike.
 
 ## An effect that happens once
 
@@ -44,4 +53,4 @@ To start it from a script instead, turn off {{editor.inspectors.particle_inspect
 
 - **Fewer particles than expected:** they reached {{editor.inspectors.particle_inspector.label.max}}. Raise it, or make each one last less.
 - **The smoke of something that moves goes along with it:** set {{editor.inspectors.particle_inspector.label.space}} to {{editor.inspectors.particle_inspector.option.space_world}}.
-- **The game is slower:** large images that cover one another cost the most. Use fewer, or smaller ones.
+- **The game is slower:** large images that cover one another cost the most. Use fewer, or smaller ones. {{editor.engine_quality_window.group.particles}}, in the engine's quality, makes fewer on weaker devices.

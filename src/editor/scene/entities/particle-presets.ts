@@ -1,5 +1,5 @@
 import {
-  Color, LitMaterial, ParticleBlending, ParticleDefaults, ParticleKind, ParticleSettings, ParticleShapeType, ParticleSpace, ParticleSystemBehaviour, ParticleValues,
+  Color, LitMaterial, ParticleBlending, ParticleDefaults, ParticleFacing, ParticleKind, ParticleSettings, ParticleShapeType, ParticleSorting, ParticleSpace, ParticleSystemBehaviour, ParticleValues,
 } from 'omega-game-engine';
 import { ParticleMeshes } from './particle-meshes';
 
@@ -20,6 +20,10 @@ const forces = (p: ParticleSystemBehaviour, set: Partial<Forces>) => void Object
 /** The colours of a life: [when, red, green, blue, opacity] each. */
 const colors = (p: ParticleSystemBehaviour, ...stops: [number, number, number, number, number][]) => {
   p.colorOverLife = { enabled: true, gradient: stops.flat() };
+};
+/** A wind that turns from place to place. */
+const wind = (p: ParticleSystemBehaviour, strength: number, size: number) => {
+  p.noise = { ...p.noise, enabled: true, strength, size };
 };
 /** All at once, one time. */
 const burst = (p: ParticleSystemBehaviour, count: number) => {
@@ -57,7 +61,10 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
       p.start.life = range(3, 5);
       p.start.speed = range(0.6, 1);
       p.start.size = range(0.8, 1.4);
-      p.start.color = new Color(0.55, 0.55, 0.58, 0.45);
+      p.start.color = new Color(0.8, 0.8, 0.83, 0.45);
+      p.lit = true;
+      p.softness = 0.6;
+      wind(p, 0.5, 1.5);
       p.sizeOverLife = { enabled: true, size: curve([[0, 0.2], [1, 1]], 2) };
       colors(p, [0, 1, 1, 1, 0], [0.2, 1, 1, 1, 1], [1, 1, 1, 1, 0]);
     },
@@ -73,6 +80,8 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
       p.start.speed = range(1, 2);
       p.start.size = range(0.4, 0.8);
       shape(p, { radius: 0.4 });
+      p.softness = 0.3;
+      wind(p, 0.6, 0.6);
       p.sizeOverLife = { enabled: true, size: curve([[0, 1], [1, 0.1]]) };
       colors(p, [0, 1, 0.75, 0.25, 0], [0.15, 1, 0.55, 0.12, 0.7], [0.6, 0.9, 0.2, 0.04, 0.5], [1, 0.4, 0.04, 0, 0]);
     },
@@ -85,7 +94,9 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
       p.emission.rate = constant(150);
       p.start.life = range(0.8, 1.6);
       p.start.speed = range(4, 7);
-      p.start.size = range(0.05, 0.12);
+      p.facing = ParticleFacing.Motion;
+      p.stretch = 0.03;
+      p.start.size = range(0.04, 0.09);
       p.start.color = new Color(1, 0.7, 0.3, 1);
       p.start.color2 = new Color(1, 0.35, 0.15, 1);
       p.start.twoColors = true;
@@ -103,6 +114,7 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
       p.start.size = range(0.4, 1.1);
       shape(p, { type: ParticleShapeType.Sphere, radius: 0.3 });
       forces(p, { drag: 4 });
+      p.softness = 0.5;
       p.sizeOverLife = { enabled: true, size: curve([[0, 0.5], [0.2, 1], [1, 0]]) };
       colors(p, [0, 1, 0.8, 0.4, 1], [0.3, 1, 0.45, 0.08, 0.8], [1, 0.3, 0.06, 0.02, 0]);
     },
@@ -118,6 +130,7 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
       p.start.size = range(0.02, 0.06);
       p.start.color = new Color(1, 0.95, 0.85, 0.6);
       shape(p, { type: ParticleShapeType.Box, width: 6, height: 3, depth: 6, randomness: 1 });
+      wind(p, 0.25, 1.5);
       colors(p, [0, 1, 1, 1, 0], [0.3, 1, 1, 1, 1], [0.7, 1, 1, 1, 1], [1, 1, 1, 1, 0]);
     },
   },
@@ -127,9 +140,10 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
       weather(p, 900, 0.8);
       p.forces.push.y = -4;
       p.start.speed = constant(-9);
-      p.start.size = constant(0.35);
+      p.facing = ParticleFacing.Motion;
+      p.stretch = 0.035;
+      p.start.size = constant(0.02);
       p.start.color = new Color(0.75, 0.85, 1, 0.45);
-      p.scale = { x: 0.06, y: 1, z: 1 };
     },
   },
   {
@@ -139,6 +153,7 @@ export const PARTICLE_PRESETS: readonly ParticlePreset[] = [
       p.start.speed = range(-1.6, -0.9);
       p.start.size = range(0.06, 0.14);
       shape(p, { randomness: 0.25 });
+      wind(p, 0.6, 3);
       colors(p, [0, 1, 1, 1, 0], [0.1, 1, 1, 1, 1], [0.9, 1, 1, 1, 1], [1, 1, 1, 1, 0]);
     },
   },
@@ -198,5 +213,10 @@ export class ParticlePresets {
     Object.assign(system, ParticleDefaults.settings());
     preset.set(system);
     system.shape.flat = flat;
+    if (!flat) return;
+    // Everything is as far there, and 2D scenes may have no light.
+    system.lit = false;
+    system.softness = 0;
+    system.sorting = ParticleSorting.NewestOnTop;
   }
 }

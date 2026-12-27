@@ -13,14 +13,16 @@ import { BehaviourTarget } from '../settings/behaviour-target';
 import { SettingSections } from '../settings/setting-sections/setting-sections';
 import { TextureSlot } from '../texture-slot/texture-slot';
 import { BurstList } from './burst-list/burst-list';
-import { EMISSION_SECTIONS, KIND_SECTIONS, LIFE_SECTIONS, LOOK_SECTIONS, MOTION_SECTIONS, SHAPE_SECTIONS, START_SECTIONS, TIME_SECTIONS } from './particle-fields';
+import { EMISSION_SECTIONS, LIFE_SECTIONS, MOTION_SECTIONS, SHAPE_SECTIONS, START_SECTIONS, TIME_SECTIONS } from './particle-fields';
+import { KIND_SECTIONS, LOOK_SECTIONS, SHEET_SECTIONS } from './particle-look-fields';
+import { VariantList } from './variant-list/variant-list';
 
 const tr = scoped('editor.inspectors.particle_inspector');
 
 /** A particle system's inspector: what each particle is, how they are born, move and change. */
 @Component({
   selector: 'editor-particle-inspector',
-  imports: [BehaviourPanel, InpectorTogglePanel, SettingSections, TextureSlot, MeshSlot, RendererMaterial, BurstList],
+  imports: [BehaviourPanel, InpectorTogglePanel, SettingSections, TextureSlot, MeshSlot, RendererMaterial, BurstList, VariantList],
   // The material's file bar makes an instance for this renderer.
   providers: [{ provide: INSPECTED_BEHAVIOUR, useExisting: forwardRef(() => ParticleInspector) }],
   templateUrl: './particle-inspector.html',
@@ -33,6 +35,7 @@ export class ParticleInspector {
   protected readonly time = TIME_SECTIONS;
   protected readonly kind = KIND_SECTIONS;
   protected readonly look = LOOK_SECTIONS;
+  protected readonly sheet = SHEET_SECTIONS;
   protected readonly meshes = ParticleMeshes.all;
   /** Each under a title that folds. */
   protected readonly parts = [

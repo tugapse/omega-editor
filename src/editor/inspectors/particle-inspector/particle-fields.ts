@@ -1,12 +1,11 @@
-import { ParticleBlending, ParticleKind, ParticleShapeType, ParticleSpace } from 'omega-game-engine';
+import { ParticleShapeType, ParticleSpace } from 'omega-game-engine';
 import { SettingsTarget } from '../settings/settings-target';
 import { amount, choice, color, gradient, number, SettingSection, toggle, value, vector } from '../settings/setting-fields';
-import { SORTING_FIELDS } from '../sprite-inspector/sorting-fields';
+import { isImage, isModel } from './particle-look-fields';
 
-const isModel = (p: SettingsTarget) => p.get('kind') === ParticleKind.Model;
-const isImage = (p: SettingsTarget) => !isModel(p);
 const loops = (p: SettingsTarget) => !!p.get('loop');
 const shaped = (...types: ParticleShapeType[]) => (p: SettingsTarget) => types.includes(p.get('shape.type') as ParticleShapeType);
+const windy = (p: SettingsTarget) => !!p.get('noise.enabled');
 const { Point, Sphere, Hemisphere, Cone, Box, Circle, Edge } = ParticleShapeType;
 
 /** How the system goes in time. Labels are catalog keys. */
@@ -23,24 +22,6 @@ export const TIME_SECTIONS: readonly SettingSection[] = [
       amount('max', 'maxParticles', '', 100, 1, { hint: 'info.max' }),
       choice('space', 'space', [[ParticleSpace.Local, 'space_local'], [ParticleSpace.World, 'space_world']], { hint: 'info.space' }),
       amount('seed', 'seed', '', 1, 0, { hint: 'info.seed' }),
-    ],
-  },
-];
-
-/** What each particle is. The image, or the model and its material, are shown between the two. */
-export const KIND_SECTIONS: readonly SettingSection[] = [
-  { title: 'title.look', fields: [choice('kind', 'kind', [[ParticleKind.Image, 'kind_image'], [ParticleKind.Model, 'kind_model']], { hint: 'info.kind' })] },
-];
-
-export const LOOK_SECTIONS: readonly SettingSection[] = [
-  {
-    fields: [
-      choice('blending', 'blending', [[ParticleBlending.Alpha, 'blend_alpha'], [ParticleBlending.Additive, 'blend_additive']], { hint: 'info.blending', when: isImage }),
-      number('brightness', 'brightness', '×', 0, 8, 0.1, { hint: 'info.brightness', when: isImage }),
-      vector('scale', 'scale', ['x', 'y', 'z'], 0.1, { hint: 'info.scale' }),
-      toggle('cast_shadows', 'castShadows', { when: isModel }),
-      toggle('receive_shadows', 'receiveShadows', { when: isModel }),
-      ...SORTING_FIELDS.map((f) => ({ ...f, when: isImage })),
     ],
   },
 ];
@@ -98,6 +79,10 @@ export const MOTION_SECTIONS: readonly SettingSection[] = [
       number('gravity', 'forces.gravity', '×', -2, 2, 0.05, { hint: 'info.gravity' }),
       vector('push', 'forces.push', ['x', 'y', 'z'], 0.1, { hint: 'info.push' }),
       number('drag', 'forces.drag', '', 0, 10, 0.1, { hint: 'info.drag' }),
+      toggle('noise', 'noise.enabled', { hint: 'info.noise' }),
+      amount('noise_strength', 'noise.strength', 'm/s', 0.1, 0, { hint: 'info.noise_strength', when: windy }),
+      amount('noise_size', 'noise.size', 'm', 0.1, 0.05, { hint: 'info.noise_size', when: windy }),
+      number('noise_speed', 'noise.speed', '×', 0, 4, 0.05, { hint: 'info.noise_speed', when: windy }),
     ],
   },
 ];

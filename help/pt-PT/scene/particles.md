@@ -23,7 +23,7 @@ Em {{editor.inspectors.particle_inspector.title.look}}, escolhe o que é:
 | --- | --- |
 | {{editor.inspectors.particle_inspector.title.start}} | Quanto dura cada uma, a velocidade, o tamanho, a cor e a rotação |
 | {{editor.inspectors.particle_inspector.title.emission}} | Quantas nascem, por tempo ou por distância, e rajadas de muitas de uma vez |
-| {{editor.inspectors.particle_inspector.title.shape}} | A forma de onde saem. O contorno aparece na vista Cena |
+| {{editor.inspectors.particle_inspector.title.shape}} | A forma de onde saem. O contorno aparece na vista Cena: arrasta os quadrados para o mudar |
 | {{editor.inspectors.particle_inspector.title.motion}} | A gravidade, um impulso constante como o vento, e a resistência do ar |
 | {{editor.inspectors.particle_inspector.title.over_life}} | Como o tamanho e a cor mudam do nascimento ao fim |
 
@@ -33,6 +33,15 @@ Muitos dos números têm uma lista ao lado:
 - **{{editor.shared.value_field.option.range}}:** cada partícula recebe um número entre dois.
 - **{{editor.shared.value_field.option.curve}}:** muda com o tempo. Faz duplo clique na curva para adicionar um ponto.
 - **{{editor.shared.value_field.option.curve_range}}:** ao acaso, entre duas curvas.
+
+## Melhorar o aspeto
+
+- **{{editor.inspectors.particle_inspector.label.softness}}:** sem isto, o fumo tem uma linha dura onde toca no chão. É a distância ao longo da qual se desvanece.
+- **{{editor.inspectors.particle_inspector.label.lit}}:** as luzes e as sombras da cena caem sobre ele. Bom para fumo e pó, não para fogo. Sem nenhuma luz na cena, fica preto.
+- **{{editor.inspectors.particle_inspector.label.facing}}:** escolhe {{editor.inspectors.particle_inspector.option.facing_motion}} para chuva e faíscas, e {{editor.inspectors.particle_inspector.option.facing_ground}} para anéis no chão.
+- **{{editor.inspectors.particle_inspector.label.noise}}:** em {{editor.inspectors.particle_inspector.title.motion}}. O fumo enrola-se e o pó vagueia.
+- **{{editor.inspectors.particle_inspector.label.columns}} e {{editor.inspectors.particle_inspector.label.rows}}:** para uma imagem com várias dentro dela, como uma explosão desenhada fotograma a fotograma. Aparecem depois de escolheres uma imagem.
+- **{{editor.inspectors.particle_inspector.variant_list.title.variants}}:** com modelos 3D, para as pedras ou as folhas não serem todas iguais.
 
 ## Um efeito que acontece uma vez
 
@@ -44,4 +53,4 @@ Para o começar antes a partir de um script, desliga {{editor.inspectors.particl
 
 - **Menos partículas do que esperavas:** chegaram a {{editor.inspectors.particle_inspector.label.max}}. Aumenta esse número, ou faz cada uma durar menos.
 - **O fumo de uma coisa que se move vai com ela:** põe {{editor.inspectors.particle_inspector.label.space}} em {{editor.inspectors.particle_inspector.option.space_world}}.
-- **O jogo está mais lento:** o que mais custa são imagens grandes que se cobrem umas às outras. Usa menos, ou mais pequenas.
+- **O jogo está mais lento:** o que mais custa são imagens grandes que se cobrem umas às outras. Usa menos, ou mais pequenas. {{editor.engine_quality_window.group.particles}}, na qualidade do motor, faz menos em dispositivos mais fracos.

@@ -39,7 +39,8 @@ export interface QualityField {
   cost: string;
   kind: 'range' | 'toggle' | 'select';
   options?: Option[];
-  scene: { key: SceneQualityKey; min?: number; max?: number; step?: number; unit?: string; /** Shown × this (100 for %). */ factor?: number };
+  /** Absent: scenes have none, only the overrides. */
+  scene?: { key: SceneQualityKey; min?: number; max?: number; step?: number; unit?: string; /** Shown × this (100 for %). */ factor?: number };
   preview?: { key: keyof QualityOverrides; min?: number; max?: number; step?: number; unit?: string; factor?: number };
 }
 
@@ -228,6 +229,20 @@ export const QUALITY_GROUPS: QualityGroup[] = [
       },
     ],
   },
+  {
+    id: 'particles', get label() { return tr('group.particles'); }, fields: [
+      {
+        get label() { return tr('group.particle_density'); }, cost: 'GPU, CPU', kind: 'range',
+        get hint() { return tr('group.particle_density_hint'); },
+        preview: { key: 'particleDensity', min: 0, max: 200, step: 5, get unit() { return tr('group.render_scale_unit'); }, factor: 100 },
+      },
+      {
+        get label() { return tr('group.soft_particles'); }, cost: 'GPU', kind: 'toggle',
+        get hint() { return tr('group.soft_particles_hint'); },
+        preview: { key: 'softParticles' },
+      },
+    ],
+  },
 ];
 
 /**
@@ -327,12 +342,12 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
 
   /**
    * Filters the fields of a group based on the current mode.
-   * In 'scene' mode, all fields are shown. In 'preview' mode, only fields with a preview definition are shown.
+   * In 'scene' mode, only fields scenes have are shown. In 'preview' mode, only fields with a preview definition are shown.
    * @param group The QualityGroup to filter.
    * @returns An array of QualityField objects relevant to the current mode.
    */
   fieldsFor(group: QualityGroup): QualityField[] {
-    return this.mode === 'scene' ? group.fields : group.fields.filter((f) => f.preview);
+    return group.fields.filter((f) => (this.mode === 'scene' ? f.scene : f.preview));
   }
 
   // ---- Values ----
@@ -345,7 +360,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    * @returns The raw value (number, boolean, 'mixed', or undefined).
    */
   raw(f: QualityField): number | boolean | 'mixed' | undefined {
-    if (this.mode === 'scene') return this.sceneValues?.[f.scene.key];
+    if (this.mode === 'scene') return this.sceneValues?.[f.scene!.key];
     return this.overrides[f.preview!.key] as number | boolean | undefined;
   }
 
@@ -372,7 +387,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     const spec = this.spec(f);
     if (this.mode !== 'scene') {
       if (spec.factor) return 100;
-      const own = this.sceneValues?.[f.scene.key];
+      const own = f.scene && this.sceneValues?.[f.scene.key];
       if (typeof own === 'number') return own;
     }
     return spec.min ?? 0;
@@ -384,7 +399,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
    * @returns The relevant specification object.
    */
   spec(f: QualityField) {
-    return this.mode === 'scene' ? f.scene : f.preview!;
+    return this.mode === 'scene' ? f.scene! : f.preview!;
   }
 
   /**
@@ -414,7 +429,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
     const v = this.raw(f), q = this.matching ?? this.reference[this.mode];
     if (q === null) return v !== undefined;
     if (this.mode === 'scene') {
-      const want = SceneQualityEditor.presetValue(q, f.scene.key);
+      const want = SceneQualityEditor.presetValue(q, f.scene!.key);
       if (want === undefined || v === undefined || v === 'mixed') return false;
       return typeof v === 'number' ? Math.abs(v - Number(want)) > 1e-6 : v !== want;
     }
@@ -476,7 +491,7 @@ export class EngineQualityWindow implements AfterViewInit, OnDestroy {
   private set(f: QualityField, value: number | boolean | undefined): void {
     if (this.mode === 'scene') {
       if (value === undefined) return;
-      this.quality.setScene(f.scene.key, value);
+      this.quality.setScene(f.scene!.key, value);
       this.refreshScene();
     } else if (this.mode === 'profile') {
       this.profiles.change({ ...this.overrides, [f.preview!.key]: value });

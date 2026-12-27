@@ -20,7 +20,7 @@ export const QUALITIES: { id: RenderQuality; label: string }[] = [
  * @type {Array<string>}
  * @description Keys that represent multipliers applied to a scene's numerical settings.
  */
-export const MULTIPLIER_KEYS = ['renderScale', 'shadowDistance', 'terrainLodBias', 'grassRadius', 'grassDensity', 'treeDensity'] as const;
+export const MULTIPLIER_KEYS = ['renderScale', 'shadowDistance', 'terrainLodBias', 'grassRadius', 'grassDensity', 'treeDensity', 'particleDensity'] as const;
 /**
  * @typedef {typeof MULTIPLIER_KEYS[number]} MultiplierKey
  * @description A type alias for keys that can be used as multipliers.
