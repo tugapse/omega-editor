@@ -50,5 +50,5 @@ In the {{editor.inspectors.terrain_inspector.button.plants}} tab, tick what shou
 
 ## Good to know
 
-- Deleting a chunk cannot be undone.
+- <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes everything done to a terrain, in order: strokes, layers, plants, caves, chunks and generated ground. The sliders of the generator are not part of the scene until you generate, and are not undone.
 - Large terrains take longer to edit and to save. Start small. You can add chunks at any time.

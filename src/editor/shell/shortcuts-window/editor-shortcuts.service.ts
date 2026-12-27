@@ -54,14 +54,14 @@ export class EditorShortcutsService {
     if (this.state.centralView() !== 'canvas' || this.host.host?.playing || this.editor.viewMode() === 'game') return false;
     // An open menu has the keys.
     if (document.querySelector('editor-menu-stack')) return false;
-    // A terrain tool has strokes of its own to undo.
-    if (this.editor.terrainTool.value) return false;
     // With nothing focused, the keys may be meant for a window (the mixer has its own undo).
     if (target === document.body && this.windows.hasVisible) return false;
     return !(target instanceof Element && target.closest(ELSEWHERE));
   }
 
   private actionOf(event: KeyboardEvent): (() => unknown) | null {
+    // With a terrain tool in hand, only its strokes are meant.
+    if (this.editor.terrainTool.value && !['z', 'y'].includes(event.key.toLowerCase())) return null;
     const selected = this.actions.selectedEntities();
     const primary = this.actions.primaryEntity();
     const key = event.key.toLowerCase();

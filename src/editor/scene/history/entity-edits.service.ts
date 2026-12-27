@@ -28,8 +28,8 @@ interface Step {
  * Makes what is done to the selected entities undoable, wherever it is done:
  * a gizmo, or any field of any inspector. It keeps how they are when a
  * gesture starts (a press, a key), and records a step if they are not the
- * same when it ends. What has steps of its own (tiles, terrains, the tree) is
- * left to them.
+ * same when it ends. What has steps of its own (tiles, a terrain's strokes, the
+ * tree) is left to them.
  */
 @Injectable({ providedIn: 'root' })
 export class EntityEditsService {
@@ -114,6 +114,18 @@ export class EntityEditsService {
     this.rest();
   }
 
+  /** Records now what the gesture has done so far. @returns The step, if there was anything. */
+  flush(): HistoryEntry | null {
+    const { last } = this.history;
+    this.edited = true;
+    this.settle();
+    return this.history.last === last ? null : this.history.last;
+  }
+
+  isSelected(entity: SceneEntity): boolean {
+    return this.selected().includes(entity);
+  }
+
   private rest(): void {
     clearTimeout(this.timer);
     this.timer = 0;
@@ -196,8 +208,9 @@ export class EntityEditsService {
     if (found.some((e) => !e)) throw new Error('[scene history] An entity is gone.');
     const anew = this.animation.atRest(() => found.filter((e, i) => restorer.restore(e!, states[i])));
     // What was changed back is what is looked at.
-    if (!this.selected().some((e) => found.includes(e))) this.tree.onEntitySelected.emit(found[0]!);
+    if (!found.some((e) => this.isSelected(e!))) this.tree.onEntitySelected.emit(found[0]!);
     for (const entity of anew) this.restored.emit(entity!);
+    if (states.some((s) => s.behaviours.some((b) => b.ground))) this.editor.terrainHistoryChanged.emit();
     this.editor.requestCanvasResize();
     this.editor.onSceneUpdated.emit(scene);
     this.rest();

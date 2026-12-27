@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  Camera, ClassType, Color, DirectionalLight, EntityBehaviour, ObjectInstanciator, ParticleBlending, ParticleSystemBehaviour, PointLight, RendererBehaviour, Scene, SceneEntity, SpatialIndexMode,
+  BuiltinTextures, Camera, ClassType, Color, DirectionalLight, EntityBehaviour, LitMaterial, LitShader, MeshRendererBehaviour, ObjectInstanciator, ParticleBlending, ParticleSystemBehaviour, PointLight, RendererBehaviour, Scene, SceneEntity, ScriptBehaviour, SpatialIndexMode, Texture,
 } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
 import { ParticleEntities } from '@editor/scene/entities/particle-entities';
@@ -20,7 +20,7 @@ const press = () => window.dispatchEvent(new Event('pointerdown')), release = ()
 
 describe('EntityStates and EntityRestorer', () => {
   it('every behaviour reads the same twice, and is made anew as it was', () => {
-    const kinds = ObjectInstanciator.getMetadata([ClassType.EntityBehaviour, ClassType.RenderBehaviour]).filter((k) => !k.name.startsWith('Terrain'));
+    const kinds = ObjectInstanciator.getMetadata([ClassType.EntityBehaviour, ClassType.RenderBehaviour]).filter((k) => k.name !== 'TerrainChunkRenderer');
     const wrong: string[] = [];
     let tried = 0;
     for (const { name } of kinds) {
@@ -72,6 +72,32 @@ describe('EntityStates and EntityRestorer', () => {
     entity.removeBehaviour(system);
     expect(restorer.restore(entity, before)).toBeTrue();
     expect(EntityStates.same(EntityStates.of(entity), before)).toBeTrue();
+  });
+
+  it('a material that was drawn for the first time has not changed', () => {
+    const entity = new SceneEntity('Box'), renderer = new MeshRendererBehaviour(gl), material = new LitMaterial();
+    renderer.shader = new LitShader(gl, material);
+    entity.addBehaviour(renderer);
+    const before = EntityStates.of(entity), given = (url: string) => ({ toJsonObject: () => ({ url }) }) as unknown as Texture;
+    material.normalTex = given(BuiltinTextures.normal);
+    material.aoTex = given(BuiltinTextures.white);
+    expect(EntityStates.same(EntityStates.of(entity), before)).toBeTrue();
+    material.aoTex = given(BuiltinTextures.black);
+    expect(EntityStates.same(EntityStates.of(entity), before)).toBeFalse();
+  });
+
+  it('a script gets every kind of field back, and stays the same one', () => {
+    class Patrol extends ScriptBehaviour {
+      speed = 1; title = 'a'; loud = false; tint = new Color(1, 0, 0, 1); stops = [1, 2]; rows = [{ n: 1 }];
+    }
+    const entity = new SceneEntity('Guard'), script = new Patrol(), scene = new Scene();
+    entity.addBehaviour(script);
+    scene.objects.push(entity);
+    const before = EntityStates.of(entity);
+    script.speed = 5; script.title = 'b'; script.loud = true; script.tint.g = 0.5; script.stops.push(3); script.rows[0].n = 7; script.active = false;
+    new EntityRestorer(gl, scene).restore(entity, before);
+    expect(entity.behaviours).toEqual([script]);
+    expect([script.speed, script.title, script.loud, script.tint.g, script.stops, script.rows, script.active] as unknown[]).toEqual([1, 'a', false, 0, [1, 2], [{ n: 1 }], true]);
   });
 
   it('a camera seen in another view has not changed', () => {

@@ -116,8 +116,8 @@ export class TerrainChunksTab {
       cancelText: tr('dialog.delete_cancel'),
     }).subscribe((ok) => {
       if (ok) {
-        this.state.terrain.history.clear();
         this.state.terrain.removeChunk(cell.cx, cell.cz);
+        this.state.notifySceneEdited();
       }
     });
   }
