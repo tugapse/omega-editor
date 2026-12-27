@@ -15,6 +15,7 @@ import {
   untracked,
 } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
+import { PlayOnOpen } from "src/app/routing/play-on-open";
 
 import { firstValueFrom, Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
@@ -197,6 +198,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   /** Set while a prefab is open on its own (prefab mode) instead of a scene. */
   editingPrefab: { id: string; name: string; data: PrefabData } | null = null;
   isFullScreen: boolean = false;
+  /** Opened with Play: the scene plays as soon as it is there, and Stop brings the panels back. */
+  private playOnOpen = false;
   stats!: EngineStats;
 
   protected gl!: WebGL2RenderingContext;
@@ -317,6 +320,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     protected engineQuality: EngineQualityService,
   ) {
     this.subscribeEvents();
+    this.playOnOpen = this.isFullScreen = PlayOnOpen.isAsked(router);
     (window as any)["omegaEditor"] = this;
     // What was drawn over the viewport goes with it. Scripts compiled anywhere
     // (a script window, the code editor) are loaded again, with the scene.
@@ -503,6 +507,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       EngineLogger.error(tr("error.prefab_refresh_failed"), error);
       this.showToast(tr("error.prefab_refresh_failed"));
     }
+    if (this.playOnOpen && this.scene === scene) this.editorService.requestScenePlay(scene);
   }
 
   /**
@@ -1186,6 +1191,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (this.viewBeforePlay)
       this.editorService.setViewMode(this.viewBeforePlay);
     this.viewBeforePlay = null;
+    if (this.playOnOpen && this.isFullScreen) this.toggleFullscreen();
+    this.playOnOpen = false;
     scene.destroy();
     // The world went with the scene's behaviours.
     this.physics = null;

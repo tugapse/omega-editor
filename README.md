@@ -169,7 +169,7 @@ Browsers play nothing before the first click: sounds that repeat wait for it, an
 
 ## 📦 Building a game
 
-**Build game**, on the project page, makes a zip with the game and its player. Extract it on any static web server (a subfolder works) or upload it to itch.io as an HTML game. It does not open by double-clicking `index.html`: browsers block modules and data on `file://`. To try it locally, run `npx serve` in the extracted folder.
+**Build game**, in the Game menu or in the "…" menu of the project page, makes a zip with the game and its player. Extract it on any static web server (a subfolder works) or upload it to itch.io as an HTML game. It does not open by double-clicking `index.html`: browsers block modules and data on `file://`. To try it locally, run `npx serve` in the extracted folder.
 
 ```
 index.html
