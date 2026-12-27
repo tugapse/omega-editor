@@ -14,8 +14,8 @@ export interface HistoryEntry {
 }
 
 /**
- * Undo / redo for the scene's structure (entities added, deleted, moved,
- * renamed). The terrain keeps its own history. Cleared when a scene opens.
+ * Undo / redo for the scene: its structure (entities added, deleted, moved,
+ * renamed) and what is changed in them (`EntityEditsService`). The terrain keeps its own history. Cleared when a scene opens.
  * @injectable { providedIn: 'root' }
  */
 @Injectable({ providedIn: 'root' })
@@ -30,12 +30,29 @@ export class SceneHistoryService {
   /** Flag indicating if an undo or redo operation is currently in progress. */
   private busy = false;
 
+  /** Those who may still have a change to record when a step is asked for. */
+  private readonly settlers = new Set<() => void>();
+
   /** Computed property indicating if an undo operation is possible. */
   readonly canUndo = computed(() => this.done().length > 0);
   /** Computed property indicating if a redo operation is possible. */
   readonly canRedo = computed(() => this.undone().length > 0);
   /** Bumped on every change, so the editor can tell the scene has unsaved changes. */
   readonly version = signal(0);
+
+  /** The last change, the one undo would take back. */
+  get last(): HistoryEntry | null {
+    return this.done().at(-1) ?? null;
+  }
+
+  /**
+   * Runs `settle` right before each undo and redo, to record what is not recorded yet.
+   * @returns Stops it.
+   */
+  beforeStep(settle: () => void): () => void {
+    this.settlers.add(settle);
+    return () => this.settlers.delete(settle);
+  }
 
   /**
    * Records a new change into the history stack.
@@ -53,6 +70,7 @@ export class SceneHistoryService {
    * @returns A promise that resolves to the HistoryEntry that was undone, or null if no entry exists or an operation is busy.
    */
   async undo(): Promise<HistoryEntry | null> {
+    if (!this.busy) this.settlers.forEach((settle) => settle());
     const entry = this.done().at(-1);
     if (!entry || this.busy) return null;
     return this.run(entry, () => entry.undo(), () => {
@@ -66,6 +84,7 @@ export class SceneHistoryService {
    * @returns A promise that resolves to the HistoryEntry that was redone, or null if no entry exists or an operation is busy.
    */
   async redo(): Promise<HistoryEntry | null> {
+    if (!this.busy) this.settlers.forEach((settle) => settle());
     const entry = this.undone().at(-1);
     if (!entry || this.busy) return null;
     return this.run(entry, () => entry.redo(), () => {
