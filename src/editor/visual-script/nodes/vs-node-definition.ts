@@ -22,6 +22,7 @@ export type VsNodeCategory =
   | 'particles'
   | 'animation'
   | 'ui'
+  | 'material'
   | 'input'
   | 'debug';
 
@@ -97,7 +98,7 @@ export interface VsNodeDef {
   single?: boolean;
   /** Event entry point: emits a lifecycle method on the generated class. */
   event?: {
-    method: 'onStart' | 'update' | 'onStop' | 'collisionEnter' | 'collisionExit' | 'triggerEnter' | 'triggerExit';
+    method: 'onStart' | 'update' | 'onStop' | 'collisionEnter' | 'collisionExit' | 'triggerEnter' | 'triggerExit' | 'custom';
     /** Fixed data output expressions provided by the event (e.g. `{ elapsed: 'elapsed' }`). */
     outputs?: Record<string, string>;
   };

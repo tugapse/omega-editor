@@ -85,6 +85,7 @@ export const VS_CATEGORY_COLORS: Record<string, string> = {
   particles: '#d97b38',
   animation: '#c45c82',
   ui: '#4a8db7',
+  material: '#b5598a',
   input: '#b89a1f',
   debug: '#5f7f6a',
 };

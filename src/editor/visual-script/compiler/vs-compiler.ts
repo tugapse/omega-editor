@@ -201,12 +201,47 @@ export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName 
     );
   }
 
+  // Collect custom scene-level event listeners (registered in onStart, unsubscribed in onStop).
+  const customStart: string[] = [];
+  const customStop: string[] = [];
+  const customNodes = graph.nodes.filter((n) => defs.get(n.id)?.event?.method === 'custom');
+  if (customNodes.length) {
+    const entries: { eventName: string; body: string[]; fnName: string }[] = [];
+    for (const node of customNodes) {
+      const def = defs.get(node.id)!;
+      const eventName = String(node.values['name'] ?? 'CustomEvent').trim();
+      const body = emitEventBody(node, def);
+      if (!eventName || !body.length) continue;
+      entries.push({ eventName, body, fnName: `_evt_${node.id}` });
+    }
+    if (entries.length) {
+      extraFields.push('private _vsUnsubs: (() => void)[] = [];');
+      customStart.push(
+        '    const _vsBus: Map<string, Set<(p: any) => void>> = ((this.scene as any).__vsEvents ??= new Map());',
+      );
+      for (const e of entries) {
+        const indented = e.body.map((l) => `  ${l}`).join('\n');
+        customStart.push(
+          `    const ${e.fnName} = (payload: any) => {\n${indented}\n    };`,
+          `    let _set_${e.fnName} = _vsBus.get(${JSON.stringify(e.eventName)});`,
+          `    if (!_set_${e.fnName}) { _set_${e.fnName} = new Set(); _vsBus.set(${JSON.stringify(e.eventName)}, _set_${e.fnName}); }`,
+          `    _set_${e.fnName}.add(${e.fnName});`,
+          `    this._vsUnsubs.push(() => _set_${e.fnName}?.delete(${e.fnName}));`,
+        );
+      }
+      customStop.push(
+        '    for (const _unsub of this._vsUnsubs) _unsub();',
+        '    this._vsUnsubs.length = 0;',
+      );
+    }
+  }
+
   // Emit lifecycle methods in deterministic order.
   const methods: string[] = [];
   const startNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === 'onStart');
   const startBody = startNode ? emitEventBody(startNode, defs.get(startNode.id)!) : [];
-  if (startBody.length || contactSetup.length) {
-    methods.push(`  protected override onStart(): void {\n${[...contactSetup, ...startBody].join('\n')}\n  }`);
+  if (startBody.length || contactSetup.length || customStart.length) {
+    methods.push(`  protected override onStart(): void {\n${[...contactSetup, ...customStart, ...startBody].join('\n')}\n  }`);
   }
   const updateNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === 'update');
   const updateBody = updateNode ? emitEventBody(updateNode, defs.get(updateNode.id)!) : [];
@@ -216,8 +251,8 @@ export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName 
   }
   const stopNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === 'onStop');
   const stopBody = stopNode ? emitEventBody(stopNode, defs.get(stopNode.id)!) : [];
-  if (stopBody.length) {
-    methods.push(`  protected override onStop(): void {\n${stopBody.join('\n')}\n  }`);
+  if (stopBody.length || customStop.length) {
+    methods.push(`  protected override onStop(): void {\n${[...customStop, ...stopBody].join('\n')}\n  }`);
   }
 
   // Emit variable fields and their Inspector decorators.

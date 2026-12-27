@@ -239,6 +239,33 @@ describe('Visual Scripting', () => {
       expect(compiled.code!).toContain('.text = "Go!"');
     });
 
+    it('compiles Wave 4 custom events, material color, shader property and shader globals', () => {
+      let g: VisualScriptGraph = defaultVisualScript('ShaderEvents');
+      const onEvt = addVsNode(g, 'event.on_custom', 60, 360, { name: 'HitFlash' })!;
+      g = onEvt.graph;
+      const setCol = addVsNode(g, 'material.set_color', 320, 360, { color: [1, 0, 0, 1] })!;
+      g = setCol.graph;
+      const setGlobal = addVsNode(g, 'material.set_shader_global', 560, 360, { name: 'flash' })!;
+      g = setGlobal.graph;
+      const emit = addVsNode(g, 'event.emit_custom', 320, 80, { name: 'HitFlash' })!;
+      g = emit.graph;
+
+      g = (connectVsPorts(g, { node: 'n1', port: 'exec' }, { node: emit.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: onEvt.id, port: 'exec' }, { node: setCol.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: setCol.id, port: 'exec' }, { node: setGlobal.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: onEvt.id, port: 'payload' }, { node: setGlobal.id, port: 'value' }) as { graph: VisualScriptGraph }).graph;
+
+      const compiled = compileVisualScript(g, 'ShaderEvents');
+      expect(compiled.problems).toEqual([]);
+      expect(compiled.code!).toContain('MeshRendererBehaviour');
+      expect(compiled.code!).toContain('ShaderGlobals');
+      expect(compiled.code!).toContain('__vsEvents');
+      expect(compiled.code!).toContain('"HitFlash"');
+      expect(compiled.code!).toContain('protected override onStop(): void');
+      expect(compiled.code!).toContain('this._vsUnsubs');
+      expect(compiled.code!).toContain('ShaderGlobals.set("flash", payload as any);');
+    });
+
     it('reports invalid class names, duplicate variables, and missing variables', () => {
       let g = defaultVisualScript('123Bad');
       const v1 = addVsVariable(g, 'number', true);

@@ -10,6 +10,7 @@ import { INPUT_NODES } from './input-nodes';
 import { LIST_NODES } from './list-nodes';
 import { LOGIC_NODES } from './logic-nodes';
 import { MATH_NODES } from './math-nodes';
+import { MATERIAL_NODES } from './material-nodes';
 import { PARTICLE_NODES } from './particle-nodes';
 import { PHYSICS_NODES } from './physics-nodes';
 import { SCENE_NODES } from './scene-nodes';
@@ -23,7 +24,7 @@ import { VECTOR_NODES } from './vector-nodes';
 /** Palette ordering of Visual Scripting categories. */
 export const VS_NODE_CATEGORIES: readonly VsNodeCategory[] = [
   'event', 'flow', 'variable', 'math', 'logic', 'vector', 'string', 'list',
-  'transform', 'entity', 'scene', 'behaviour', 'physics', 'audio', 'particles', 'animation', 'ui',
+  'transform', 'entity', 'scene', 'behaviour', 'physics', 'audio', 'particles', 'animation', 'ui', 'material',
   'input', 'debug',
 ];
 
@@ -45,6 +46,7 @@ const ALL: readonly VsNodeDef[] = [
   ...PARTICLE_NODES,
   ...ANIMATION_NODES,
   ...UI_NODES,
+  ...MATERIAL_NODES,
   ...INPUT_NODES,
   ...DEBUG_NODES,
 ];
