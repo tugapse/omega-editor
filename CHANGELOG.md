@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.34.0 (2026-12-27)
+
+### Added
+
+- **Visual scripts**: behaviours made of nodes, in a window of their own (Asset Explorer ▸ New visual script). More than a hundred nodes: events, flow, variables, maths, text, lists, entities, the scene, physics, sound, particles, animation, materials, input and the interface. A visual script is a component like any other, and its public variables show in the Inspector, with headers, tips, ranges and the rest.
+- The TypeScript of a visual script can be read beside its nodes, or kept as an ordinary script (**Convert to TS**). Other scripts can use its class.
+- Settings ▸ Visual Scripting: writes the TypeScript of the visual scripts in `Build/vscript-debug/`, to follow it in the browser's tools.
+
+### Changed
+
+- Project templates may have up to 20 MB (`check-templates`).
+- README: what is new since the last review, the other Omega repositories, and JarvisAI, which makes the knowledge map and helps with the guide.
+
 ## 0.33.0 (2026-12-27)
 
 ### Added

@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { ProjectService } from 'src/app/api/services/project.service';
 import { AssetService } from 'src/app/api/services/asset.service';
+import { VisualScriptFilesService } from '@editor/visual-script/files/visual-script-files.service';
 import { AssetCodeService } from 'src/code-editor/asset-code.service';
 import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service';
 import { BUNDLE_PATH, ENTRY_SCRIPT, ScriptPaths } from 'src/code-editor/script-paths';
@@ -29,6 +30,7 @@ export class ProjectSyncService {
   private readonly projects = inject(ProjectService);
   private readonly assets = inject(AssetService);
   private readonly code = inject(AssetCodeService);
+  private readonly visualScripts = inject(VisualScriptFilesService);
   private readonly compiler = inject(BrowserCompilerService);
   private readonly toast = inject(ToastService);
 
@@ -90,7 +92,7 @@ export class ProjectSyncService {
    */
   async compileScriptsIfStale(projectId: string): Promise<boolean> {
     const index = await firstValueFrom(this.assets.listAssets(projectId));
-    const scriptAssets = index.assets.filter(ScriptPaths.isScript);
+    const scriptAssets = index.assets.filter((a) => ScriptPaths.isScript(a) || VisualScriptFilesService.isVisualScript(a));
     if (scriptAssets.length === 0) return false;
 
     const bundle = index.assets.find((a) => a.virtualPath === BUNDLE_PATH);
@@ -101,11 +103,17 @@ export class ProjectSyncService {
     const stale = !bundle || latestScript > bundle.updatedAt;
     if (!stale) return false;
 
-    const files = await this.code.readScripts(projectId);
+    const [files, vscripts] = await Promise.all([
+      this.code.readScripts(projectId),
+      this.visualScripts.readCompiledScripts(projectId),
+    ]);
     const entryExists = files.some((f) => f.path === ENTRY_SCRIPT);
-    if (!entryExists) return false;
+    if (!entryExists && vscripts.length === 0) return false;
 
     const map = new Map(files.map((f) => [f.path, f.content]));
+    for (const vs of vscripts) {
+      if (vs.code !== null) map.set(vs.path, vs.code);
+    }
     const result = await this.compiler.bundle(map, ENTRY_SCRIPT);
     if (result.code === null || result.errors.length > 0) {
       this.toast.show(tr('error.auto_compile_failed'), 6000);

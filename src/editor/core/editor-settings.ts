@@ -90,6 +90,11 @@ export class EditorSettings extends JsonSerializable {
   public viewportCamera: ViewportCameraSettings = { ...DEFAULT_VIEWPORT_CAMERA };
   /** The steps of the gizmos while Ctrl is held. */
   public snap: SnapSettings = { ...DEFAULT_SNAP };
+  /** Visual Scripting build preferences (local to this editor). */
+  public visualScripting = {
+    /** When true, ScriptBuildService also writes generated `.ts` files under `Build/vscript-debug/` and enables inline sourcemaps. */
+    emitDebugScripts: false,
+  };
   /**
    * The Engine Quality window's preview: overrides on top of the scene's own
    * quality, for the editor's view only (never saved with a scene).
@@ -129,6 +134,7 @@ export class EditorSettings extends JsonSerializable {
     this.viewport.isOrbit ??= true;
     this.viewport.isSkeletonVisible ??= true;
     this.viewport.isPostEffectsVisible ??= true;
+    this.visualScripting = { emitDebugScripts: Boolean((jsonObject['visualScripting'] as any)?.emitDebugScripts) };
     this.snap = GizmoSnap.clean(jsonObject["snap"]);
     // The automatic loading fills only the keys an object already has: the preview starts empty.
     this.preview = preview && typeof preview === "object" ? PreviewQuality.clean(preview) : PreviewQuality.migrate(viewportQuality);

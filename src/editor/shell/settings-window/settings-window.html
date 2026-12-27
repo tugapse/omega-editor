@@ -10,9 +10,10 @@
     }
   </nav>
 
-  <section class="page" [class.whole]="section() !== 'viewportCamera' && section() !== 'mcpTokens'">
+  <section class="page" [class.whole]="section() !== 'viewportCamera' && section() !== 'visualScripting' && section() !== 'mcpTokens'">
     @switch (section()) {
       @case ('viewportCamera') { <editor-viewport-camera-section /> }
+      @case ('visualScripting') { <editor-visual-scripting-section /> }
       @case ('mcpTokens') { <editor-mcp-tokens-section /> }
       @case ('project') { <editor-project-settings-window /> }
       @case ('projectSound') { <editor-project-sound-window /> }

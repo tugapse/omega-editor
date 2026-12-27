@@ -1,0 +1,119 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--editor-panel-background, #1e2026);
+  color: var(--editor-text-color, #d8dce2);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  flex: none;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    &:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+    &:disabled { opacity: 0.4; cursor: default; }
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #6ea8fe;
+  }
+  .sep { width: 1px; height: 18px; background: rgba(255, 255, 255, 0.12); margin: 0 2px; }
+  .grow { flex: 1; }
+  .debug-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    opacity: 0.85;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .ok { color: #7bc96f; font-size: 11px; }
+  .problems { color: #e87a70; font-size: 11px; }
+  .notice { color: #e8c547; font-size: 11px; }
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.variables { width: 220px; flex: none; }
+.canvas { flex: 1 1 auto; min-width: 0; }
+
+.side {
+  width: 280px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--editor-panel-background, #22242a);
+}
+
+.properties { flex: 1 1 auto; min-height: 0; }
+
+.code-preview {
+  display: flex;
+  flex-direction: column;
+  max-height: 45%;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  &:hover { background: rgba(255, 255, 255, 0.08); }
+}
+
+.code-body {
+  margin: 0;
+  padding: 8px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  background: #15171c;
+  color: #cdd6f4;
+  user-select: text;
+}
+
+.message {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  opacity: 0.7;
+  &.error { color: #e87a70; opacity: 1; }
+}

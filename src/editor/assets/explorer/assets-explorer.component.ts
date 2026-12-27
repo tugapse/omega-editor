@@ -18,6 +18,7 @@ import { EditorService } from '@editor/core/editor.service';
 import { SettingsNavigation } from '@editor/shell/settings-window/settings-navigation.service';
 import { WindowService } from '@editor/shell/window/window.service';
 import { ShaderGraphWindow } from '@editor/shader-graph/window/shader-graph-window';
+import { VisualScriptWindow } from '@editor/visual-script/window/visual-script-window';
 import { UserNodeWindow } from '@editor/shader-graph/user-nodes/window/user-node-window';
 import { UserNodesService } from '@editor/shader-graph/user-nodes/user-nodes.service';
 import { EditorStateService } from '@editor/core/editor-state.service';
@@ -306,6 +307,9 @@ export class AssetsExplorerComponent implements OnDestroy {
         return;
       case 'shadergraph':
         this.openShaderGraph({ id: entry.id, path: entry.path });
+        return;
+      case 'vscript':
+        this.openVisualScript({ id: entry.id, path: entry.path });
         return;
       case 'animation':
         this.openAnimation(entry);
@@ -683,6 +687,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       { id: 'newFolder', label: tr('menu.new_folder'), icon: 'fa-folder-plus' },
       { id: 'newScene', label: tr('menu.new_scene'), icon: 'fa-film' },
       { id: 'newScript', label: tr('menu.new_script'), icon: 'fa-file-code' },
+      { id: 'newVisualScript', label: tr('menu.new_visual_script'), icon: 'fa-code-branch' },
       {
         id: 'newProp',
         label: tr('menu.new_prop'),
@@ -774,6 +779,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'quality': return tr('menu.open_quality_profiles');
       case 'project': return tr('menu.open_project_settings');
       case 'shadergraph': return tr('menu.open_shader_graph');
+      case 'vscript': return tr('menu.open_visual_script');
       case 'animation': return tr('menu.open_animation');
       case 'shadernode': return tr('menu.open_shader_node');
     }
@@ -849,6 +855,10 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.goTo(state.folder);
         await this.svc.newScript();
         break;
+      case 'newVisualScript':
+        this.goTo(state.folder);
+        await this.newVisualScript();
+        break;
       case 'newPropTree':
       case 'newPropGrass':
       case 'newPropStone':
@@ -917,15 +927,28 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | ShaderKind | 'material' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | 'vscript' | ShaderKind | 'material' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
     if (kind === 'scene') await this.svc.newScene();
     if (kind === 'script') await this.svc.newScript();
+    if (kind === 'vscript') await this.newVisualScript();
     if (kind === 'tree' || kind === 'grass' || kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
     if (kind === 'shadergraph' || kind === 'shadernode' || kind === 'shadersubgraph') await this.newShader(kind);
     if (kind === 'material') await this.newMaterial();
+  }
+
+  /** Makes a visual script in the current folder (or Scripts/), and opens it. */
+  private async newVisualScript(): Promise<void> {
+    const created = await this.svc.newVisualScript();
+    if (created) this.openVisualScript(created);
+  }
+
+  /** Opens a visual script in its window. */
+  private openVisualScript(file: { id: string; path: string }): void {
+    const project = this.svc.projectId();
+    if (project) VisualScriptWindow.open(this.windows, project, file);
   }
 
   /** Makes a shader graph, or a node for them, in the current folder, and opens it. */

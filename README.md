@@ -11,17 +11,19 @@
 
 **Omega Editor** is a web-based 2D/3D game engine and editor built with Angular and WebGL. Try it at https://editor.omegagameengine.com.
 
-This is an ongoing personal project rather than a commercial product. I built it as a practical sandbox to apply and consolidate years of learning in Angular architecture, game systems design, and low-level engine development. While it is very much a work in progress, it already features a robust rendering pipeline supporting custom shaders, complex materials, dynamic lighting, and shadows. Beyond rendering, the editor provides deep visibility into the engine's state, allowing for live inspection of entities, components, and underlying engine code directly through the UI.
+This is an ongoing personal project rather than a commercial product. I built it as a practical sandbox to apply and consolidate years of learning in Angular architecture, game systems design, and low-level engine development. It is a work in progress, but it already makes whole games: build scenes in the browser, script them in TypeScript or with nodes, play them in the editor and export them as web games. [Omega Games](https://tugapse.github.io/omega-games/) has some to play, and the same games are example projects in the editor, to take apart.
 
 ## 🌌 The Omega Ecosystem
 
-The editor is one of three pieces. Locally it needs two processes, the editor and the API (`npm run dev` starts both).
+The editor, the API and the engine work together. Locally that is two processes, the editor and the API (`npm run dev` starts both); the engine comes from npm.
 
 | Piece | Repository | Stack | Local port | Role |
 | :--- | :--- | :--- | :--- | :--- |
 | **Omega Editor** (this repo) | [`tugapse/omega-editor`](https://github.com/tugapse/omega-editor) | Angular 22, Monaco, esbuild-wasm | `4200` | UI, inspectors, scene management, code editor; compiles user scripts in the browser |
 | **Omega API** | [`tugapse/omega-api`](https://github.com/tugapse/omega-api) (MIT) | Symfony 7.4, Doctrine (SQLite/MariaDB), JWT | `8080` | Auth, users, projects, assets |
 | **Omega Engine** | npm [`omega-game-engine`](https://www.npmjs.com/package/omega-game-engine) | TypeScript, WebGL, Rapier | – | Rendering, ECS and physics core |
+| **Omega MCP** (optional) | [`tugapse/omega-mcp`](https://github.com/tugapse/omega-mcp) | PHP 8.5, Symfony 7.4 | `8081` | Lets AI assistants that speak MCP read and change projects |
+| **Omega Games** | [`tugapse/omega-games`](https://github.com/tugapse/omega-games) | Built with the editor | – | The example games, exported and [ready to play](https://tugapse.github.io/omega-games/) |
 
 ### How the pieces talk
 
@@ -38,18 +40,22 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 ```
 
 * The editor **only ever talks to the API**, on its own origin under `/api` (or `<base>/api` when it is served under a sub-path, see Self-hosting below).
-* Scripts are ordinary project assets. The editor type-checks them with Monaco, bundles them with esbuild-wasm and saves the result as the asset `Build/scripts.js`.
+* Scripts are ordinary project assets. The editor type-checks them with Monaco, turns visual scripts into TypeScript, bundles it all with esbuild-wasm and saves the result as the asset `Build/scripts.js`.
 
 ## ✨ Key Features
 
 * **Entity-Component-System (ECS) and live inspection:** granular control over entities through a modular behaviour system. The editor lets you inspect and change entities, their components and raw engine code in real time.
-* **WebGL2 rendering:** a forward pipeline with HDR and tone mapping, post effects, lit and unlit materials, ambient/directional/point/spot lights with real-time shadows, skies with clouds and a day cycle, water, and reflections of the sky, of rooms and of the screen.
+* **WebGL2 rendering:** a forward pipeline with HDR and tone mapping, lit and unlit materials, ambient/directional/point/spot lights with real-time shadows, skies with clouds and a day cycle, water, and reflections of the sky, of rooms and of the screen.
 * **3D and 2D:** terrains with biomes, caves, grass and trees; FBX and COLLADA models; sprites, sprite animation, tile maps and filled shapes; Rapier physics for both.
 * **Scripts:** TypeScript edited in Monaco, with completion and errors as you type, compiled in the browser and run live in the engine. A script's public fields show in the inspector.
+* **Visual scripts:** the same behaviours made of nodes instead of code: events, flow, variables, physics, sound, animation and more. They become TypeScript, which you can read as you go or keep as a script.
+* **Input actions:** the keyboard, the mouse and controllers behind names such as "jump", set for each project.
+* **Particles and post-processing:** fire, smoke, sparks, rain, coins and debris; bloom, colours, contact shadows and depth of field, for the whole scene or for one place in it.
 * **Animation:** clips made of keys for anything on an entity, poses for characters with bones, and controllers with states and transitions.
 * **Game interfaces:** screens, menus and panels in the world, laid out in a view of their own.
 * **Shader graphs, prefabs and materials** as files of the project, shared by every scene.
-* **Packages**: a folder of assets, with all it needs, kept in your library and added to any of your projects.
+* **Templates and examples:** new projects start empty, from a 2D starter or from a finished game.
+* **Packages:** a folder of assets, with all it needs, kept in your library and added to any of your projects.
 * **Sound:** audio files on entities, with distance and filters, and a mixer to make sounds and music (see [Sound](#-sound)).
 * **Build game:** exports a project as a web game that plays without the editor (see [Building a game](#-building-a-game)).
 * **The editor itself:**
@@ -202,8 +208,9 @@ All routes are on the API, under `/api` on the editor's origin. All except auth 
 | Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout` |
 | Health | `GET /api/health` |
 | User | `GET`/`PATCH /api/users/me`, `GET`/`PUT /api/users/me/preferences` |
-| Projects | `GET`/`POST /api/projects` (optional `template`), `GET`/`PATCH`/`DELETE /api/projects/{id}`, `GET /api/project-templates` |
-| Assets | `GET`/`POST /api/projects/{id}/assets`, `GET`/`PATCH`/`DELETE …/assets/{assetId}`, `GET`/`PUT …/assets/{assetId}/text` |
+| Projects | `GET`/`POST /api/projects` (optional `template`), `GET`/`PATCH`/`DELETE /api/projects/{id}`, `POST …/{id}/duplicate`, `GET …/{id}/export`, `POST /api/projects/import`, `GET /api/project-templates` |
+| Assets | `GET`/`POST /api/projects/{id}/assets`, `GET`/`PATCH`/`DELETE …/assets/{assetId}`, `GET`/`PUT …/assets/{assetId}/text`, folders and trash under `…/assets` |
+| Packages | `GET`/`POST /api/packages`, `PATCH`/`DELETE /api/packages/{id}`, `POST /api/projects/{id}/packages/{packageId}` |
 
 ---
 
@@ -228,4 +235,6 @@ What each script does, how to use it and when: [`scripts/README.md`](scripts/REA
 | `node scripts/help-images.mjs` | Takes the guide's pictures in the running editor |
 | `npm run build-docs` | The API docs (TypeDoc) and the editor guide into `docs/` (published at [tugapse.github.io/omega-editor](https://tugapse.github.io/omega-editor/), with the Knowledge viewer at [/knowledge/](https://tugapse.github.io/omega-editor/knowledge/)) |
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) 20.1.3. Run `ng generate component <name>` to scaffold (also `directive`, `pipe`, `service`, `class`, `guard`, `interface`, `enum`, `module`). See the [Angular CLI reference](https://angular.dev/tools/cli).
+### Made with JarvisAI
+
+The commands above that ask the AI server use [**JarvisAI**](https://github.com/tugapse/jarvisai), my own open source assistant, which runs on local models. It reads the code to make the [Knowledge Viewer](https://tugapse.github.io/omega-editor/knowledge/)'s map and the documentation of each file (`ai knowledge build`), and it drafts, checks and translates the pages of the editor guide. You only need it to make those again: the editor builds and runs without it.

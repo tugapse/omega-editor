@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { WindowService } from '@editor/shell/window/window.service';
 import { scoped } from '../../i18n/i18n';
+import { VisualScriptFilesService } from '@editor/visual-script/files/visual-script-files.service';
 import { AssetCodeService, ScriptFile } from '../asset-code.service';
 import { MonacoService } from '../monaco.service';
 import { ScriptBuildService } from '../script-build.service';
@@ -44,6 +45,7 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
 
   private readonly monaco = inject(MonacoService);
   private readonly code = inject(AssetCodeService);
+  private readonly visualScripts = inject(VisualScriptFilesService);
   private readonly builds = inject(ScriptBuildService);
 
   protected readonly status = signal<ScriptWindowStatus>('loading');
@@ -103,7 +105,11 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
 
   private async load(): Promise<void> {
     try {
-      const [scripts, typings] = await Promise.all([this.code.readScripts(this.projectId), this.code.engineTypings()]);
+      const [scripts, vscripts, typings] = await Promise.all([
+        this.code.readScripts(this.projectId),
+        this.visualScripts.readCompiledScripts(this.projectId).catch(() => []),
+        this.code.engineTypings(),
+      ]);
       if (this.closed) return;
       this.monaco.updateIntelliSenseDefinitions(
         'file:///node_modules/@types/omega-game-engine/index.d.ts',
@@ -114,6 +120,11 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
       for (const s of scripts) {
         this.monaco.retainModel(SCRIPTS_DIR + s.path, s.content);
         this.held.push(SCRIPTS_DIR + s.path);
+      }
+      for (const vs of vscripts) {
+        if (!vs.code || scripts.some((s) => s.path === vs.path)) continue;
+        this.monaco.retainModel(SCRIPTS_DIR + vs.path, vs.code);
+        this.held.push(SCRIPTS_DIR + vs.path);
       }
       this.editor = this.monaco.createScriptEditor(
         this.host.nativeElement,
