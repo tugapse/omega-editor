@@ -1,4 +1,5 @@
-import { EntityBehaviour, EntityRefs, ObjectInstanciator, RendererBehaviour, Scene, SceneEntity, SkyboxRenderer, SunBehaviour } from 'omega-game-engine';
+import { EntityBehaviour, EntityRefs, JsonSerializedData, ObjectInstanciator, RendererBehaviour, Scene, SceneEntity, SkyboxRenderer, SunBehaviour, TerrainBehaviour } from 'omega-game-engine';
+import { TerrainStates } from '@editor/terrain/history/terrain-state';
 import { BehaviourState, EntityState, EntityStates } from './entity-state';
 import { LivePatch } from './live-patch';
 
@@ -47,7 +48,7 @@ export class EntityRestorer {
       const was = now.behaviours.find((b) => b.uuid === wanted.uuid), behaviour = live(wanted.uuid);
       if (EntityStates.sameBehaviour(wanted, was)) return;
       if (behaviour && was && this.patch(behaviour, was, wanted)) return;
-      const at = behaviour ? entity.behaviours.indexOf(behaviour) : this.placeFor(entity, place);
+      const at = behaviour ? entity.behaviours.indexOf(behaviour) : Math.min(place, entity.behaviours.length);
       const made = this.make(wanted);
       if (behaviour) entity.removeBehaviour(behaviour);
       entity.addBehaviour(made);
@@ -58,14 +59,11 @@ export class EntityRestorer {
     return anew;
   }
 
-  /** Where the behaviour at a place of the state goes, among those that are not in it. */
-  private placeFor(entity: SceneEntity, place: number): number {
-    let seen = 0, at = 0;
-    for (; at < entity.behaviours.length && seen < place; at++) if (!EntityStates.keepsOwnHistory(entity.behaviours[at])) seen++;
-    return at;
-  }
-
   private patch(behaviour: EntityBehaviour, was: BehaviourState, wanted: BehaviourState): boolean {
+    if (behaviour instanceof TerrainBehaviour && wanted.ground) {
+      TerrainStates.restore(behaviour, JSON.parse(wanted.text), wanted.ground);
+      return true;
+    }
     if (was.mesh !== wanted.mesh || MADE_ONCE.has(wanted.className)) return false;
     return LivePatch.apply(behaviour, JSON.parse(was.text), JSON.parse(wanted.text)) && EntityStates.behaviour(behaviour).look === wanted.look;
   }
@@ -73,7 +71,8 @@ export class EntityRestorer {
   private make(state: BehaviourState): EntityBehaviour {
     const made = ObjectInstanciator.instanciateObjectFromJsonData<EntityBehaviour>(state.className, [this._gl]);
     if (!made) throw new Error(`[scene history] There is no ${state.className} any more.`);
-    made.fromJson(JSON.parse(state.text));
+    made.fromJson(state.ground ? { uuid: state.uuid } as JsonSerializedData : JSON.parse(state.text));
+    if (made instanceof TerrainBehaviour && state.ground) TerrainStates.restore(made, JSON.parse(state.text), state.ground);
     if (state.mesh && made instanceof RendererBehaviour && made.mesh) made.mesh.meshData = state.mesh;
     EntityRefs.resolve([made], (id) => this._scene.getEntitieByUuid(id) ?? undefined);
     return made;

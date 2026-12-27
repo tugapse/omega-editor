@@ -50,5 +50,5 @@ Na aba {{editor.inspectors.terrain_inspector.button.plants}}, marca o que deve c
 
 ## Bom saber
 
-- Apagar um bloco não se pode anular.
+- <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz tudo o que é feito a um terreno, por ordem: pinceladas, camadas, plantas, grutas, blocos e chão gerado. Os controlos do gerador só fazem parte da cena depois de gerares, e não são desfeitos.
 - Terrenos grandes demoram mais a editar e a guardar. Começa pequeno. Podes adicionar blocos a qualquer momento.

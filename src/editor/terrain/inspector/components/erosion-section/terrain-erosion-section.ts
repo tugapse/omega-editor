@@ -155,8 +155,8 @@ export class TerrainErosionSection {
     try {
       ok = await this.state.runJob('erode', new ErosionJob(terrain, rules, mask).steps());
     } finally {
-      terrain.endStroke();
-      if (!ok) terrain.undo();
+      if (ok) terrain.endStroke();
+      else terrain.cancelStroke();
     }
     this.state.notifyHistoryChanged();
     this.state.notifySceneEdited();

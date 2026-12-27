@@ -80,19 +80,15 @@ export class TerrainFactory {
   }
 
   /**
-   * Replaces a terrain's blocks with a heightmap's. The caves and the undo
-   * history go with the old ground; the layers, painting rules and plants stay.
+   * Replaces a terrain's blocks with a heightmap's. The caves go
+   * with the old ground; the layers, painting rules and plants stay.
    *
    * @param terrain The TerrainBehaviour instance whose terrain is to be replaced.
    * @param grid The new TerrainGrid derived from the heightmap.
    */
   static rebuild(terrain: TerrainBehaviour, grid: TerrainGrid): void {
-    for (const c of terrain.grid.all()) terrain.grid.remove(c.cx, c.cz);
-    terrain.sync();
     terrain.caves = [];
-    terrain.history.clear();
-    terrain.grid = grid;
-    terrain.sync();
+    terrain.replaceGrid(grid);
     terrain.applyLod();
   }
 }
