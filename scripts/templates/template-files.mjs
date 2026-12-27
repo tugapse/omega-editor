@@ -7,7 +7,7 @@ const TEXT = /\.(scene|mat|prefab|relief|prop|json|ts|js|txt|md|glsl|vert|frag|o
 const PROJECT_URI = /project:\/\/([^"'`\\\s)#?]+)/g;
 const ASSET_URI = /asset:(?:\/\/|\\\/\\\/)[0-9a-f]{8}-[0-9a-f-]{27}/i;
 /** Every project made from a template copies it. */
-const MAX_MB = 12;
+const MAX_MB = 20;
 
 /** Every file under a folder, as paths relative to it; none when it does not exist. */
 export async function filesUnder(dir) {
