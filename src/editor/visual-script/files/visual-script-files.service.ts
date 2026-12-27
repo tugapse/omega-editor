@@ -37,16 +37,21 @@ export interface CompiledVisualScript {
 export class VisualScriptFilesService {
   private readonly api = inject(AssetService, { optional: true });
 
+  /** Whether an asset is a `.vscript` file under `Scripts/` (or anywhere in the project). */
+  static isVisualScript(asset: { virtualPath: string }): boolean {
+    return /\.vscript$/i.test(asset.virtualPath);
+  }
+
   /** Derives the default PascalCase class name from a `.vscript` virtual path. */
   static defaultClassName(virtualPath: string): string {
     const tsPath = virtualPath.replace(/\.vscript$/i, '.ts');
     return ScriptPaths.className(ScriptPaths.fromVirtual(tsPath));
   }
 
-  /** Virtual `.ts` path relative to Scripts/ for bundling. */
+  /** Virtual `.ts` path relative to Scripts/ for bundling (never collides with manual `.ts` files). */
   static virtualScriptPath(virtualPath: string): string {
     const rel = ScriptPaths.fromVirtual(virtualPath);
-    return rel.replace(/\.vscript$/i, '.ts');
+    return rel.replace(/\.vscript$/i, '.vscript.ts');
   }
 
   async load(projectId: string, file: VisualScriptFile): Promise<VisualScriptGraph> {
