@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
 import { ScriptVariable, VsDataType, VsValue } from '../model/vs-types';
 import { VisualScriptState } from '../state/visual-script.state';
 import { tr } from '../visual-script.i18n';
@@ -10,7 +10,7 @@ export interface SpawnVariableNode {
 
 const VARIABLE_TYPES: readonly Exclude<VsDataType, 'any'>[] = ['number', 'boolean', 'string', 'vec2', 'vec3', 'color', 'entity'];
 
-/** Left panel of VisualScriptWindow: declare script variables and spawn Get/Set nodes. */
+/** Left panel of VisualScriptWindow: declare script variables, Inspector attributes, and spawn Get/Set nodes. */
 @Component({
   selector: 'editor-vs-variables-panel',
   templateUrl: './vs-variables-panel.html',
@@ -21,11 +21,20 @@ export class VsVariablesPanel {
   protected readonly tr = tr;
   protected readonly state = inject(VisualScriptState);
   protected readonly types = VARIABLE_TYPES;
+  protected readonly expanded = signal<string | null>(null);
 
   readonly spawn = output<SpawnVariableNode>();
 
   protected add(): void {
     this.state.addVariable('number', true);
+  }
+
+  protected toggleAttrs(id: string): void {
+    this.expanded.update((cur) => (cur === id ? null : id));
+  }
+
+  protected hasAttrs(v: ScriptVariable): boolean {
+    return Boolean(v.header || v.tooltip || v.range || v.space || v.readOnly || v.hidden);
   }
 
   protected rename(id: string, raw: string): void {
@@ -58,5 +67,31 @@ export class VsVariablesPanel {
     const next = this.asNumbers(v.defaultValue, this.sizeOf(v.type));
     next[index] = n;
     this.state.updateVariable(v.id, { defaultValue: next });
+  }
+
+  protected setOptionalText(id: string, key: 'header' | 'tooltip', raw: string): void {
+    const val = raw.trim();
+    this.state.updateVariable(id, { [key]: val || undefined });
+  }
+
+  protected setSpace(id: string, raw: string): void {
+    const n = Number(raw);
+    this.state.updateVariable(id, { space: Number.isFinite(n) && n > 0 ? n : undefined });
+  }
+
+  protected toggleRange(v: ScriptVariable, enabled: boolean): void {
+    this.state.updateVariable(v.id, { range: enabled ? { min: 0, max: 100, step: 1 } : undefined });
+  }
+
+  protected setRangeField(v: ScriptVariable, field: 'min' | 'max' | 'step', raw: string): void {
+    if (!v.range) return;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return;
+    if (field === 'step' && n <= 0) {
+      const { step: _s, ...rest } = v.range;
+      this.state.updateVariable(v.id, { range: rest });
+      return;
+    }
+    this.state.updateVariable(v.id, { range: { ...v.range, [field]: n } });
   }
 }

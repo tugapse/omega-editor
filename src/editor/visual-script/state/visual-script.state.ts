@@ -253,6 +253,10 @@ export class VisualScriptState implements GraphCanvasHost {
     this.apply(removeVsVariable(this.graph(), id));
   }
 
+  setScriptMeta(patch: { className?: string; description?: string }): void {
+    this.apply({ ...this.graph(), ...patch }, 'meta');
+  }
+
   select(id: string, add: boolean): void {
     const next = new Set(add ? this.selection() : []);
     if (add && next.has(id)) next.delete(id);

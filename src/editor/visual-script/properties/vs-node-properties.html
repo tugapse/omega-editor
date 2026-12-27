@@ -45,6 +45,17 @@
       }
     }
   } @else {
+    <div class="node-title">{{ tr('title.script_metadata') }}</div>
+    <div class="field">
+      <label>{{ tr('label.class_name') }}</label>
+      <input type="text" [value]="state.graph().className ?? state.fallbackClassName()"
+        (change)="state.setScriptMeta({ className: $any($event.target).value.trim() || undefined })" />
+    </div>
+    <div class="field">
+      <label>{{ tr('label.script_description') }}</label>
+      <input type="text" [value]="state.graph().description ?? ''" [placeholder]="tr('placeholder.script_description')"
+        (change)="state.setScriptMeta({ description: $any($event.target).value })" />
+    </div>
     <p class="empty">{{ tr('status.no_selection') }}</p>
   }
 </div>

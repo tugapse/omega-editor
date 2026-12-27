@@ -69,6 +69,14 @@ export class VisualScriptDocumentFile {
       if (typeof v?.id !== 'string' || !v.id || ids.has(v.id)) continue;
       const type = VALID_VAR_TYPES.has(v.type) ? (v.type as Exclude<VsDataType, 'any'>) : 'number';
       ids.add(v.id);
+      const range = v.range && typeof v.range === 'object' && Number.isFinite(v.range.min) && Number.isFinite(v.range.max)
+        ? {
+            min: Number(v.range.min),
+            max: Number(v.range.max),
+            ...(Number.isFinite(v.range.step) && Number(v.range.step) > 0 ? { step: Number(v.range.step) } : {}),
+          }
+        : undefined;
+      const space = Number.isFinite(v.space) && Number(v.space) > 0 ? Number(v.space) : undefined;
       list.push({
         id: v.id,
         name: typeof v.name === 'string' && v.name.trim() ? v.name.trim() : 'value',
@@ -77,6 +85,10 @@ export class VisualScriptDocumentFile {
         defaultValue: VisualScriptDocumentFile.cleanValue(v.defaultValue) ?? defaultValueFor(type),
         ...(typeof v.header === 'string' && v.header ? { header: v.header } : {}),
         ...(typeof v.tooltip === 'string' && v.tooltip ? { tooltip: v.tooltip } : {}),
+        ...(range ? { range } : {}),
+        ...(space ? { space } : {}),
+        ...(v.readOnly === true ? { readOnly: true } : {}),
+        ...(v.hidden === true ? { hidden: true } : {}),
       });
     }
     return list;

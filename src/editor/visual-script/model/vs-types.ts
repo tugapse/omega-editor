@@ -15,6 +15,13 @@ export type VsPortType = 'exec' | VsDataType;
 /** Value stored inline on a node port, setting, or variable default. */
 export type VsValue = number[] | string | boolean;
 
+/** Slider range constraint for an exposed numeric variable (`@range`). */
+export interface VariableRange {
+  min: number;
+  max: number;
+  step?: number;
+}
+
 /** A variable declared on a visual script. */
 export interface ScriptVariable {
   id: string;
@@ -25,6 +32,10 @@ export interface ScriptVariable {
   defaultValue: VsValue;
   header?: string;
   tooltip?: string;
+  range?: VariableRange;
+  space?: number;
+  readOnly?: boolean;
+  hidden?: boolean;
 }
 
 /** A visual script document. */

@@ -87,5 +87,64 @@
   &:hover { background: rgba(255, 255, 255, 0.16); }
 }
 .icon.danger:hover { background: rgba(224, 90, 79, 0.35); }
+.icon.active { background: rgba(110, 168, 254, 0.22); color: #8ec0ff; }
+
+.attrs {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 3px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.attr-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  label { font-size: 10px; opacity: 0.7; }
+  input {
+    min-width: 0;
+    font: inherit;
+    font-size: 11px;
+    padding: 2px 5px;
+    color: inherit;
+    background: var(--editor-panel-text-input-background, #181a1f);
+    border: var(--editor-panel-text-input-border, 1px solid #3a3d44);
+    border-radius: 3px;
+  }
+}
+
+.range-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  input {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 11px;
+    padding: 2px 4px;
+    color: inherit;
+    background: var(--editor-panel-text-input-background, #181a1f);
+    border: var(--editor-panel-text-input-border, 1px solid #3a3d44);
+    border-radius: 3px;
+  }
+}
+
+.attr-flags {
+  display: flex;
+  gap: 10px;
+}
+
+.attr-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  opacity: 0.85;
+  cursor: pointer;
+}
 
 .empty { margin: 8px 4px; opacity: 0.55; font-size: 11px; }

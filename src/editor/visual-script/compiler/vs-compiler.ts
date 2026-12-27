@@ -181,17 +181,40 @@ export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName 
     }
   }
 
-  // Emit variable fields.
+  // Emit variable fields and their Inspector decorators.
   const fieldLines: string[] = [];
   for (const v of graph.variables) {
     if (!isValidIdentifier(v.name)) continue;
-    if (v.exposed && v.header?.trim()) {
-      imports.add('header');
-      fieldLines.push(`  @header(${JSON.stringify(v.header.trim())})`);
-    }
-    if (v.exposed && v.tooltip?.trim()) {
-      imports.add('tooltip');
-      fieldLines.push(`  @tooltip(${JSON.stringify(v.tooltip.trim())})`);
+    if (v.exposed) {
+      if (v.space && v.space > 0) {
+        imports.add('space');
+        fieldLines.push(`  @space(${v.space})`);
+      }
+      if (v.header?.trim()) {
+        imports.add('header');
+        fieldLines.push(`  @header(${JSON.stringify(v.header.trim())})`);
+      }
+      if (v.tooltip?.trim()) {
+        imports.add('tooltip');
+        fieldLines.push(`  @tooltip(${JSON.stringify(v.tooltip.trim())})`);
+      }
+      if (v.type === 'number' && v.range && Number.isFinite(v.range.min) && Number.isFinite(v.range.max)) {
+        imports.add('range');
+        const step = v.range.step && v.range.step > 0 ? `, ${v.range.step}` : '';
+        fieldLines.push(`  @range(${v.range.min}, ${v.range.max}${step})`);
+      }
+      if (v.type === 'entity') {
+        imports.add('entity');
+        fieldLines.push('  @entity');
+      }
+      if (v.readOnly) {
+        imports.add('readOnly');
+        fieldLines.push('  @readOnly');
+      }
+      if (v.hidden) {
+        imports.add('hidden');
+        fieldLines.push('  @hidden');
+      }
     }
     fieldLines.push(emitVariableField(v));
   }

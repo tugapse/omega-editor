@@ -110,6 +110,38 @@ describe('Visual Scripting', () => {
       expect(compiled.code!).toContain('console.log("Moving!");');
     });
 
+    it('emits @header, @tooltip, @range, @space, @readOnly, @hidden and @entity decorators', () => {
+      let g = defaultVisualScript('Decorated');
+      const v1 = addVsVariable(g, 'number', true);
+      g = updateVsVariable(v1.graph, v1.id, {
+        name: 'speed',
+        defaultValue: [5],
+        header: 'Movement',
+        tooltip: 'Units per second',
+        range: { min: 0, max: 20, step: 0.5 },
+        space: 8,
+        readOnly: true,
+      });
+      const v2 = addVsVariable(g, 'entity', true);
+      g = updateVsVariable(v2.graph, v2.id, { name: 'target', hidden: true });
+
+      const compiled = compileVisualScript(g, 'Decorated');
+      expect(compiled.problems).toEqual([]);
+      expect(compiled.code!).toContain('@space(8)');
+      expect(compiled.code!).toContain('@header("Movement")');
+      expect(compiled.code!).toContain('@tooltip("Units per second")');
+      expect(compiled.code!).toContain('@range(0, 20, 0.5)');
+      expect(compiled.code!).toContain('@readOnly');
+      expect(compiled.code!).toContain('@entity');
+      expect(compiled.code!).toContain('@hidden');
+
+      const reloaded = VisualScriptDocumentFile.read(VisualScriptDocumentFile.write(g));
+      expect(reloaded.variables[0].range).toEqual({ min: 0, max: 20, step: 0.5 });
+      expect(reloaded.variables[0].space).toBe(8);
+      expect(reloaded.variables[0].readOnly).toBeTrue();
+      expect(reloaded.variables[1].hidden).toBeTrue();
+    });
+
     it('reports invalid class names, duplicate variables, and missing variables', () => {
       let g = defaultVisualScript('123Bad');
       const v1 = addVsVariable(g, 'number', true);
