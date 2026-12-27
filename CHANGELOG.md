@@ -14,6 +14,7 @@
 - Scene view: a button shows the scene with or without its effects.
 - Engine Quality: smooth edges, and how much of the post-processing is drawn.
 - **Undo and redo for everything done to an entity**: moving, turning and scaling with the gizmos, and any value changed in the Inspector (components, materials, lights, cameras, the scene's own settings), adding to creating, deleting and renaming. Also taking a behaviour out. A drag or a number typed is one step, and Ctrl+Z works with the focus still in the Inspector.
+- The project page has a **Play** button: it opens the main scene and plays it, with only the game on the screen. Stop brings the editor's panels back.
 - Terrains are part of the same undo: strokes, layers, plants, caves, chunks added or deleted, a heightmap in place of the ground, and generated relief, in the order they were made and also with a terrain tool in hand.
 
 ### Fixed
@@ -22,6 +23,7 @@
 
 ### Changed
 
+- The project page's Build is in its "…" menu only.
 - The menus that add entities and behaviours find names without their accents: "agua" finds "Água".
 - Engine Quality: up to 10 spot lights with a shadow, in place of 4.
 

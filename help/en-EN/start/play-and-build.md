@@ -10,6 +10,8 @@ You can play a scene inside the editor at any moment, to try what you just made.
 2. The scene runs with its scripts, physics and sound.
 3. The two buttons beside it pause the game and stop it. <kbd>Ctrl</kbd>+<kbd>P</kbd> also pauses, and <kbd>Ctrl</kbd>+<kbd>O</kbd> stops.
 
+To play the whole game from the project's page, choose {{app.home.project_page.button.play}}. The main scene opens and plays, with only the game on the screen. When you stop, the editor's panels are back.
+
 When you stop, the scene goes back to how it was before. What you change while it plays is not kept, and you cannot save until you stop.
 
 To play without sound, turn on {{editor.editor_main_menu.menu.game}} ▸ {{editor.editor_main_menu.menu.mute}}.
@@ -19,7 +21,7 @@ To see the game on another kind of screen, such as a phone, choose a shape in {{
 ## Build the game
 
 1. Save your scenes. The game is made from the project as it is saved.
-2. Choose {{editor.editor_main_menu.menu.game}} ▸ {{editor.editor_main_menu.menu.build_game}}. The project's page has the same action.
+2. Choose {{editor.editor_main_menu.menu.game}} ▸ {{editor.editor_main_menu.menu.build_game}}. The project's page has the same action, in its **…** menu.
 3. Tick the scenes that go in the game, and mark the one where it {{app.home.project_dialogs.build_dialog.build_options.label.starts_here}}.
 4. Check the {{app.home.project_dialogs.build_dialog.build_options.label.version}}, which has three numbers, like 1.0.0.
 5. Choose {{app.home.project_dialogs.build_dialog.button.build}}. Your browser downloads a `.zip` file with the game.
