@@ -7,6 +7,12 @@
       }
     </div>
   </div>
+} @else if (f.kind === 'value') {
+  <editor-value-field [label]="tr(f.label)" [title]="f.hint ? tr(f.hint) : ''" [value]="$any(target.get(f.at))" [unit]="f.unit" [step]="f.step" [min]="f.min" (changed)="setWhole($event)"></editor-value-field>
+} @else if (f.kind === 'gradient') {
+  <div class="wide" [title]="f.hint ? tr(f.hint) : ''">{{ tr(f.label) }}
+    <editor-gradient-field [values]="$any(target.get(f.at))" (changed)="setWhole($event)"></editor-gradient-field>
+  </div>
 } @else {
   <label class="row" [title]="f.hint ? tr(f.hint) : ''">{{ tr(f.label) }}
     @switch (f.kind) {

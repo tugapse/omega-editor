@@ -11,7 +11,7 @@ import { GraphHistory } from 'src/editor/shader-graph/state/graph-history';
 import { placeInside } from 'src/editor/shader-graph/palette/palette-place';
 import { groupNodes, renameGroup, ungroup } from 'src/editor/shader-graph/model/graph-groups';
 import { boxBetween, groupBox, nodesIn } from 'src/editor/shader-graph/canvas/node-layout';
-import { gradientAt, gradientStops, gradientValues } from 'src/editor/shader-graph/model/gradient';
+import { gradientAt, gradientStops, gradientValues } from 'src/editor/shared/gradient-field/gradient';
 import { NodeRegistry } from 'src/editor/shader-graph/nodes/node-registry';
 import { PREVIEW_VERTEX, previewFragment } from 'src/editor/shader-graph/preview/graph-preview-source';
 

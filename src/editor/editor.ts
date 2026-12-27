@@ -21,6 +21,8 @@ import { takeUntil } from "rxjs/operators";
 import { AssetService } from "src/app/api/services/asset.service";
 import { ProjectService } from "src/app/api/services/project.service";
 import { EntityPicker as EditorEntityPicker } from "@editor/viewport/scene-editor/entity-picker";
+import { ParticleBar } from "@editor/viewport/particles/particle-bar/particle-bar";
+import { ParticlePreviewService } from "@editor/viewport/particles/particle-preview.service";
 import { SceneIcons } from "@editor/viewport/scene-editor/scene-icons";
 import { SkeletonView } from "./viewport/skeleton/skeleton-view";
 import { PoseTools } from "@editor/animation/pose/pose-tools.service";
@@ -143,6 +145,7 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     EditorMainMenu,
     PropCreatorComponent,
     Canvas,
+    ParticleBar,
     EditorFooterPanelComponent,
   ],
   templateUrl: "./editor.html",
@@ -184,6 +187,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   private animation = inject(AnimationSession);
   private animationPreview = inject(AnimationPreviewService);
   private poseTools = inject(PoseTools);
+  protected particlePreview = inject(ParticlePreviewService);
   private confirmation = inject(ConfirmationService);
   /** Set while a prefab is open on its own (prefab mode) instead of a scene. */
   editingPrefab: { id: string; name: string; data: PrefabData } | null = null;
@@ -917,6 +921,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
     this.skeletonView?.destroy();
+    this.particlePreview.stop();
     this.sceneIcons?.destroy();
     this.cameraPreview?.destroy();
     // Free the textures/meshes loaded for this view's WebGL context.
@@ -1022,6 +1027,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param {Scene} scene - The loaded scene object.
    */
   protected onSceneLoaded(scene: Scene): void {
+    this.particlePreview.stop();
     if (this.scene) {
       this.scene.destroy();
     }
@@ -1059,6 +1065,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     const animationSaved = this.animation.beforePlay();
     this.viewBeforePlay = this.editorService.viewMode();
     this.editorService.setViewMode("game");
+    this.particlePreview.stop();
     this.sceneState = SceneManager.creatSceneSnapshot(scene);
     this.playing = true;
     // The world first: bodies and colliders join it when the scene initialises.
@@ -1187,6 +1194,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    */
   protected onSceneTreeEntitySelected(entity: SceneEntity): void {
     this.inspectorSelectedEntity = entity;
+    if (!this.playing) this.particlePreview.select(entity);
     this.gizmosBehaviour.setTargetEntity(entity);
     this.colliderGizmo?.setTarget(entity);
     if (this.sceneIcons) this.sceneIcons.selected = entity ?? null;
@@ -1290,6 +1298,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (this.outOfSceneView !== this.wasOutOfSceneView)
       this.onViewModeChanged(this.outOfSceneView);
     if (this.outOfSceneView) return;
+    this.particlePreview.update(ellapsed);
     this.terrainEditBehaviour?.updateEditor(ellapsed);
     this.tilePaintTool?.updateEditor();
     this.shapeEditTool?.updateEditor();

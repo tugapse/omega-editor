@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
-import { EntityBehaviour, SceneEntity } from 'omega-game-engine';
+import { EntityBehaviour, ParticleValue, SceneEntity } from 'omega-game-engine';
 import { AnimationPreviewService } from '@editor/animation/preview/animation-preview.service';
+import { EditorService } from '@editor/core/editor.service';
+import { GradientField } from '@editor/shared/gradient-field/gradient-field';
+import { ValueField } from '@editor/shared/value-field/value-field';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { Translate } from '../../../../i18n/i18n';
@@ -10,7 +13,7 @@ import { SettingsTarget } from '../settings-target';
 /** One setting of an inspector: its name and the control that sets it. */
 @Component({
   selector: 'editor-setting-row',
-  imports: [RangeFillDirective, ColorFieldDirective],
+  imports: [RangeFillDirective, ColorFieldDirective, ValueField, GradientField],
   templateUrl: './setting-row.html',
   styleUrl: '../settings.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -19,6 +22,7 @@ import { SettingsTarget } from '../settings-target';
 export class SettingRow {
   protected readonly fields = SettingFields;
   private readonly animation = inject(AnimationPreviewService);
+  private readonly editor = inject(EditorService);
 
   @Input({ required: true }) field!: SettingField;
   @Input({ required: true }) target!: SettingsTarget;
@@ -50,6 +54,12 @@ export class SettingRow {
 
   setChoice(field: SettingChoice, event: Event): void {
     SettingFields.choose(this.target, field, (event.target as HTMLSelectElement).value);
+  }
+
+  /** A whole value at once. A curve that is dragged, or a stop added, is no change of an input. */
+  protected setWhole(value: ParticleValue | number[]): void {
+    this.target.set(this.field.at, value);
+    this.editor.sceneEdited.emit();
   }
 
   protected part(field: SettingVector, part: string): number {

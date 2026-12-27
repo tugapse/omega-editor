@@ -51,10 +51,20 @@ export interface SettingVector extends SettingFieldBase {
   step: number;
 }
 
+/** A number that may be by chance or along a curve (`ParticleValue`). */
+export interface SettingValue extends SettingFieldBase {
+  kind: 'value';
+  min?: number;
+  step: number;
+  unit: SettingUnit;
+}
+
+/** Colours along a time, as flat numbers. */
+export interface SettingGradient extends SettingFieldBase { kind: 'gradient' }
 export interface SettingColor extends SettingFieldBase { kind: 'color' }
 export interface SettingSwitch extends SettingFieldBase { kind: 'switch' }
 export interface SettingText extends SettingFieldBase { kind: 'text' }
-export type SettingField = SettingNumber | SettingAmount | SettingChoice | SettingVector | SettingColor | SettingSwitch | SettingText;
+export type SettingField = SettingNumber | SettingAmount | SettingChoice | SettingVector | SettingColor | SettingSwitch | SettingText | SettingValue | SettingGradient;
 
 /** Settings under a title; without one, at the top. */
 export interface SettingSection {
@@ -72,6 +82,9 @@ export const toggle = (label: string, at: string, extra: Extra = {}): SettingSwi
 export const text = (label: string, at: string, extra: Extra = {}): SettingText => ({ kind: 'text', label: `label.${label}`, at, ...extra });
 export const vector = (label: string, at: string, parts: SettingVector['parts'], step: number, extra: Extra = {}): SettingVector =>
   ({ kind: 'vector', label: `label.${label}`, at, parts, step, ...extra });
+export const value = (label: string, at: string, unit: SettingUnit, step: number, min?: number, extra: Extra = {}): SettingValue =>
+  ({ kind: 'value', label: `label.${label}`, at, unit, step, min, ...extra });
+export const gradient = (label: string, at: string, extra: Extra = {}): SettingGradient => ({ kind: 'gradient', label: `label.${label}`, at, ...extra });
 /** Options are [value, name], the name being a key of 'option'; or what makes them of the target. */
 export const choice = (
   label: string, at: string, options: readonly (readonly [string | number, string])[] | SettingChoice['options'], extra: Extra = {},

@@ -1,6 +1,7 @@
 import { SceneTreeService } from "@editor/scene/tree/scene-tree.service";
 import {
   InstancedMeshRendererBehaviour,
+  ParticleSystemBehaviour,
   RendererBehaviour,
   Texture,
   Shader,
@@ -230,6 +231,8 @@ export class EntityPicker extends RendererBehaviour {
       // them, it would be a stray one at the terrain's origin. The click goes to
       // the terrain they stand on.
       if (ob.transient && renderer instanceof InstancedMeshRendererBehaviour) return undefined;
+      // Particles are picked by their icon.
+      if (renderer instanceof ParticleSystemBehaviour) return undefined;
       return renderer?.shader?._shaderProgram && renderer.shader.buffers.position ? renderer : undefined;
     });
 

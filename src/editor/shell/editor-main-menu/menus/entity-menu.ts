@@ -41,6 +41,7 @@ export class EntityMenu {
       ...(is2D ? [] : twoD),
       ...group('add-light', tr('menu.lights'), 'fa-lightbulb', [...add('light', 'fa-lightbulb'), ...add('probe', 'fa-globe')]),
       ...group('add-effect', tr('menu.effects'), 'fa-wand-magic-sparkles', add('effect', 'fa-wand-magic-sparkles')),
+      ...group('add-particles', tr('menu.particles'), 'fa-fire', kinds.filter((k) => k.group === 'particles').map((k) => this.row(k, k.icon ?? 'fa-fire'))),
       ...add('camera', 'fa-camera'),
       ...add('sound', 'fa-volume-high'),
       ...group('add-terrain', tr('menu.terrain'), 'fa-mountain', add('terrain', 'fa-mountain')),

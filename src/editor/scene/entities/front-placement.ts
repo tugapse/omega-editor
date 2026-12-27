@@ -1,6 +1,7 @@
 import { vec3 } from 'gl-matrix';
-import { Camera, CameraType, Light, PostProcessVolume, ReflectionProbe, RendererBehaviour, Scene, SceneEntity, TerrainBehaviour, TextBehaviour, UiCanvas, WaterBehaviour } from 'omega-game-engine';
+import { Camera, CameraType, Light, ParticleSystemBehaviour, PostProcessVolume, ReflectionProbe, RendererBehaviour, Scene, SceneEntity, TerrainBehaviour, TextBehaviour, UiCanvas, WaterBehaviour } from 'omega-game-engine';
 import { SceneRaycast } from '@editor/assets/explorer/scene-raycast';
+import { ParticleEntities } from './particle-entities';
 import { Viewport2D } from '@editor/viewport/camera/viewport-2d';
 
 /** Things go on what the view's centre meets up to this far, or this many times the camera's height. */
@@ -85,6 +86,8 @@ export class FrontPlacement {
     if (entity.getBehaviour(WaterBehaviour)) return WATER_DEPTH;
     // The box of a probe or a volume stands on the ground, as the room it is for.
     if (entity.getBehaviour(ReflectionProbe) || entity.getBehaviour(PostProcessVolume)?.isGlobal === false) return entity.transform.localScale[1] / 2;
+    const particles = entity.getBehaviour(ParticleSystemBehaviour);
+    if (particles) return ParticleEntities.lift(particles);
     const vertices = entity.getBehaviour(RendererBehaviour)?.mesh?.meshData?.vertices;
     if (!vertices?.length) return 0;
     const m = entity.transform.modelMatrix;

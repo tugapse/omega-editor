@@ -23,6 +23,8 @@ export const HELP_TOPICS: Readonly<Record<string, string>> = {
   'editor-inpector': 'scene/inspector',
   'editor-reflection-probe-inspector': 'scene/cameras-and-lights',
   'editor-post-process-inspector': 'scene/cameras-and-lights',
+  'editor-particle-inspector': 'scene/particles',
+  'editor-particle-bar': 'scene/particles',
   'editor-sky-inspector': 'scene/sky-and-water',
   'editor-day-cycle-inspector': 'scene/sky-and-water',
   'editor-water-inspector': 'scene/sky-and-water',

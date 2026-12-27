@@ -1,5 +1,5 @@
 /**
- * Colour gradients as a node stores them: flat numbers, five a stop
+ * Colour gradients as shader graphs and particle systems store them: flat numbers, five a stop
  * (position 0 to 1, then red, green, blue, alpha, in sRGB like the other colours).
  */
 

@@ -1,5 +1,8 @@
 import { vec3 } from 'gl-matrix';
-import { CubePrimitive, RendererBehaviour, SceneEntity, UiCanvas, UiRect } from 'omega-game-engine';
+import { CubePrimitive, ParticleSystemBehaviour, RendererBehaviour, SceneEntity, UiCanvas, UiRect } from 'omega-game-engine';
+
+/** Half the side of the box of what has no size of its own (m). */
+const SMALL = 0.15;
 
 /** What the Scene view's gizmos go by. */
 export class GizmoTarget {
@@ -16,6 +19,8 @@ export class GizmoTarget {
       return [vec3.fromValues(-x, -y, 0), vec3.fromValues(x, y, 0)];
     }
     const renderer = entity.getBehaviour(RendererBehaviour);
+    // Its mesh is that of one particle, and a large box would hide the effect: a small one, at its place.
+    if (renderer instanceof ParticleSystemBehaviour) return [vec3.fromValues(-SMALL, -SMALL, -SMALL), vec3.fromValues(SMALL, SMALL, SMALL)];
     return renderer ? (renderer.mesh?.meshData?.vertices ?? []) : new CubePrimitive().vertices;
   }
 }

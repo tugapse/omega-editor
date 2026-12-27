@@ -1,0 +1,20 @@
+<div class="line">
+  <span class="name">{{ label() }}</span>
+  <div class="numbers">
+    @if (isRange()) {
+      <input type="number" class="least" [min]="min() ?? ''" [step]="step()" [value]="shown('min')" [attr.aria-label]="label() + ': ' + tr('label.least')" [title]="tr('label.least')" (change)="setNumber('min', $any($event.target))">
+      <span aria-hidden="true">–</span>
+    }
+    <input type="number" class="value" [min]="min() ?? ''" [step]="step()" [value]="shown('value')" [attr.aria-label]="label() + ': ' + (isCurve() ? tr('label.top') : isRange() ? tr('label.most') : tr('label.value'))" [title]="isCurve() ? tr('label.top') : isRange() ? tr('label.most') : ''" (change)="setNumber('value', $any($event.target))">
+    @if (unit()) { <small>{{ unit() }}</small> }
+  </div>
+  <select [attr.aria-label]="label() + ': ' + tr('label.mode')" [title]="tr('info.mode')" (change)="setMode($any($event.target).value)">
+    @for (m of modes; track m.value) { <option [value]="m.value" [selected]="m.value === value().mode">{{ tr(m.label) }}</option> }
+  </select>
+</div>
+@if (isCurve()) {
+  <editor-curve-editor [points]="value().curve" [label]="hasTwoCurves() ? tr('label.most') : ''" [title]="tr('info.curve')" (changed)="setCurve('curve', $event)"></editor-curve-editor>
+}
+@if (hasTwoCurves()) {
+  <editor-curve-editor [points]="value().curveMin" [label]="tr('label.least')" [title]="tr('info.curve')" (changed)="setCurve('curveMin', $event)"></editor-curve-editor>
+}
