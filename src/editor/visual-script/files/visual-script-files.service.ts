@@ -60,7 +60,7 @@ export class VisualScriptFilesService {
     const cleanName = name.replace(/\.vscript$/i, '');
     const className = ScriptPaths.className(`${cleanName}.ts`);
     const file = new File([VisualScriptDocumentFile.write(defaultVisualScript(className))], `${cleanName}.vscript`, { type: 'application/json' });
-    const created = await firstValueFrom(this.api.uploadAsset(projectId, file, where ? `${where}/` : '', 'vscript', 'rename'));
+    const created = await firstValueFrom(this.api.uploadAsset(projectId, file, where ? `${where}/` : '', 'text', 'rename'));
     return { id: created.id, path: created.virtualPath };
   }
 

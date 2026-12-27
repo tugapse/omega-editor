@@ -805,7 +805,8 @@ export class AssetsExplorerService {
     const className = ScriptPaths.className(name.replace(/\.vscript$/i, '.ts'));
     const file = new File([VisualScriptDocumentFile.write(defaultVisualScript(className))], name, { type: 'application/json' });
     try {
-      const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'vscript', 'rename'));
+      // Stored as 'text' so uploads work before omega-api adds 'vscript' to AssetTypes; AssetTree recognizes '.vscript' by extension.
+      const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'text', 'rename'));
       if (this.currentFolder() !== folder) this.navigate(folder);
       await this.refresh();
       this.select(created.id);

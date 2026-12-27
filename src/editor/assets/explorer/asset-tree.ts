@@ -14,13 +14,18 @@ export class AssetTree {
    * @returns A structured FileEntry object.
    */
   static toFile(asset: AssetLike): FileEntry {
+    const name = asset.filename || AssetPaths.baseName(asset.virtualPath);
+    const byExt = AssetTypes.ofName(name);
+    const type = (!asset.assetType || asset.assetType === 'raw' || asset.assetType === 'text') && byExt !== 'raw'
+      ? byExt
+      : (asset.assetType || byExt);
     return {
       kind: 'file',
       id: asset.id,
-      name: asset.filename || AssetPaths.baseName(asset.virtualPath),
+      name,
       path: asset.virtualPath,
       folder: AssetPaths.parent(asset.originalPath ?? asset.virtualPath),
-      type: asset.assetType || AssetTypes.ofName(asset.filename),
+      type,
       size: asset.sizeBytes ?? 0,
       mimeType: asset.mimeType ?? '',
       sha256: asset.sha256 ?? '',
