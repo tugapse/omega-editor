@@ -170,6 +170,7 @@ export class EditorService {
       this.applyViewportCamera(settings.viewportCamera);
       this.applyPreviewQuality(settings.preview);
       this.setViewport2D(!!settings.viewport.is2D || this.projectSettings.is2D(), false);
+      this.setViewportOrbit(!!settings.viewport.isOrbit, false);
     });
     // A 2D project opens in the 2D view (the toggle still peeks at it in 3D).
     effect(() => {
@@ -284,8 +285,29 @@ export class EditorService {
    */
   public readonly viewport2D = signal(false);
 
+  /**
+   * Signal indicating whether the editor camera is in orbit mode (around its view centre)
+   * instead of free fly mode.
+   */
+  public readonly viewportOrbit = signal(false);
+
   /** What the Scene view's 2D mode clears to (sRGB): a neutral grey, not the game's colour. */
   static readonly BACKGROUND_2D: readonly [number, number, number, number] = [0.19, 0.19, 0.2, 1];
+
+  /**
+   * Switches the editor camera between fly and orbit modes, remembering the
+   * choice in the editor settings unless `persist` is false.
+   * @param on True for orbit mode, false for fly mode.
+   * @param persist If true, updates and saves the setting; otherwise, the change is local.
+   */
+  public setViewportOrbit(on: boolean, persist = true): void {
+    if (this.viewportOrbit() === on) return;
+    this._camera.getBehaviour(EditorCameraBehaviour)?.setOrbitMode(on);
+    this.viewportOrbit.set(on);
+    if (!persist) return;
+    this.editorSettings.settings.viewport.isOrbit = on;
+    this.editorSettings.saveSettings();
+  }
 
   /**
    * Switches the editor camera (never a scene's) between the 3D and the 2D
@@ -357,7 +379,7 @@ export class EditorService {
     if (this.viewMode() !== "scene") return;
     this._camera
       .getBehaviour(EditorCameraBehaviour)
-      ?.zoom.wheel(event, { x: event.offsetX, y: event.offsetY });
+      ?.wheel(event, { x: event.offsetX, y: event.offsetY });
   }
 
   /**
@@ -438,14 +460,16 @@ export class EditorService {
       this.slideCamera(this.view2D.framePoint(target, radius));
       return;
     }
-    this.slideCamera(
-      CameraFocus.position(
-        target,
-        camera.transform.forward,
-        radius,
-        camera.fieldOfView,
-      ),
+    const to = CameraFocus.position(
+      target,
+      camera.transform.forward,
+      radius,
+      camera.fieldOfView,
     );
+    if (this.viewportOrbit()) {
+      camera.getBehaviour(EditorCameraBehaviour)?.orbit.setPivot(camera, target, vec3.distance(to, target));
+    }
+    this.slideCamera(to);
   }
 
   /**
@@ -464,6 +488,9 @@ export class EditorService {
       vec3.distance(camera.transform.worldPosition, point),
     );
     const forward = vec3.normalize(vec3.create(), camera.transform.forward);
+    if (this.viewportOrbit()) {
+      camera.getBehaviour(EditorCameraBehaviour)?.orbit.setPivot(camera, point, distance);
+    }
     this.slideCamera(
       vec3.scaleAndAdd(vec3.create(), point, forward, -distance),
     );
