@@ -1,0 +1,56 @@
+<div class="head">
+  <span class="title">{{ tr('title.variables') }}</span>
+  <button type="button" class="add" (click)="add()" [attr.title]="tr('title.add_variable')">
+    <i class="fa-solid fa-plus"></i>
+  </button>
+</div>
+<div class="list">
+  @for (v of state.graph().variables; track v.id) {
+    <div class="var-card">
+      <div class="row top">
+        <input class="name" type="text" [value]="v.name" [attr.aria-label]="tr('label.variable_name')"
+          (change)="rename(v.id, $any($event.target).value)" />
+        <select class="type" [value]="v.type" [attr.aria-label]="tr('label.variable_type')"
+          (change)="setType(v.id, $any($event.target).value)">
+          @for (t of types; track t) {
+            <option [value]="t" [selected]="v.type === t">{{ tr('type.' + t) }}</option>
+          }
+        </select>
+        <button type="button" class="icon danger" (click)="state.removeVariable(v.id)" [attr.title]="tr('title.delete_variable')">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </div>
+      <div class="row meta">
+        <label class="exposed" [attr.title]="tr('title.exposed_variable')">
+          <input type="checkbox" [checked]="v.exposed" (change)="state.updateVariable(v.id, { exposed: $any($event.target).checked })" />
+          <span>{{ tr('label.public') }}</span>
+        </label>
+        <span class="grow"></span>
+        <button type="button" class="chip" (click)="spawn.emit({ kind: 'get', variableId: v.id })">{{ tr('button.get') }}</button>
+        <button type="button" class="chip" (click)="spawn.emit({ kind: 'set', variableId: v.id })">{{ tr('button.set') }}</button>
+      </div>
+      @if (v.type === 'boolean') {
+        <label class="row val">
+          <span>{{ tr('label.default') }}</span>
+          <input type="checkbox" [checked]="v.defaultValue === true"
+            (change)="state.updateVariable(v.id, { defaultValue: $any($event.target).checked })" />
+        </label>
+      } @else if (v.type === 'string') {
+        <div class="row val">
+          <span>{{ tr('label.default') }}</span>
+          <input type="text" [value]="asString(v.defaultValue)"
+            (change)="state.updateVariable(v.id, { defaultValue: $any($event.target).value })" />
+        </div>
+      } @else if (v.type === 'number' || v.type === 'vec2' || v.type === 'vec3') {
+        <div class="row val nums">
+          @for (n of asNumbers(v.defaultValue, sizeOf(v.type)); track $index) {
+            <input type="number" step="any" [value]="n"
+              (change)="setNumber(v, $index, $any($event.target).value)" />
+          }
+        </div>
+      }
+    </div>
+  } @empty {
+    <p class="empty">{{ tr('status.no_variables') }}</p>
+  }
+</div>

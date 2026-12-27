@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { EditorStateService } from '@editor/core/editor-state.service';
+import { EditorSettingsService } from '@editor/core/editor.settings';
+import { CompiledVisualScript, VisualScriptFilesService } from '@editor/visual-script/files/visual-script-files.service';
 import { AssetCodeService, ScriptFile } from './asset-code.service';
 import { BrowserCompilerService, BundleProblem } from './browser-compiler.service';
 import { ENTRY_SCRIPT, SCRIPTS_DIR } from './script-paths';
@@ -10,6 +12,8 @@ export class ScriptBuildService {
   private readonly code = inject(AssetCodeService);
   private readonly compiler = inject(BrowserCompilerService);
   private readonly editorState = inject(EditorStateService);
+  private readonly editorSettings = inject(EditorSettingsService);
+  private readonly visualScripts = inject(VisualScriptFilesService);
 
   /** The last build asked for: builds run one at a time, so an older one never replaces a newer one. */
   private last: Promise<unknown> = Promise.resolve();
@@ -32,24 +36,38 @@ export class ScriptBuildService {
    * @returns Whether there were scripts and they compiled. Their first problem goes to the console.
    */
   async buildMissing(projectId: string): Promise<boolean> {
-    const scripts = await this.code.readScripts(projectId);
-    if (!scripts.length) return false;
-    const problem = await this.compile(projectId, scripts);
+    const [scripts, vscripts] = await Promise.all([this.code.readScripts(projectId), this.visualScripts.readCompiledScripts(projectId)]);
+    if (!scripts.length && !vscripts.length) return false;
+    const problem = await this.compile(projectId, scripts, vscripts);
     if (problem) console.error(`The scripts do not compile: ${SCRIPTS_DIR}${problem.path ?? ''}, line ${problem.line}: ${problem.text}`);
     return !problem;
   }
 
   private async run(projectId: string): Promise<BundleProblem | null> {
-    const problem = await this.compile(projectId, await this.code.readScripts(projectId));
+    const [scripts, vscripts] = await Promise.all([this.code.readScripts(projectId), this.visualScripts.readCompiledScripts(projectId)]);
+    const problem = await this.compile(projectId, scripts, vscripts);
     if (!problem && this.editorState.activeProject()?.id === projectId) this.editorState.scriptBuilds.update((n) => n + 1);
     return problem;
   }
 
-  private async compile(projectId: string, scripts: readonly ScriptFile[]): Promise<BundleProblem | null> {
+  private async compile(projectId: string, scripts: readonly ScriptFile[], vscripts: readonly CompiledVisualScript[]): Promise<BundleProblem | null> {
     const files = new Map(scripts.map((s) => [s.path, s.content] as [string, string]));
-    const { code, errors } = await this.compiler.bundle(files, ENTRY_SCRIPT);
+    for (const vs of vscripts) {
+      if (vs.code === null) {
+        return { path: vs.path, line: 1, column: 1, text: `Visual script "${vs.sourcePath}" has compilation problems.` };
+      }
+      if (files.has(vs.path)) {
+        return { path: vs.path, line: 1, column: 1, text: `Visual script "${vs.sourcePath}" conflicts with existing script "${vs.path}".` };
+      }
+      files.set(vs.path, vs.code);
+    }
+    const debug = Boolean(this.editorSettings.settings.visualScripting?.emitDebugScripts);
+    const { code, errors } = await this.compiler.bundle(files, ENTRY_SCRIPT, debug ? { sourcemap: 'inline' } : {});
     if (code === null || errors.length) return errors[0] ?? { path: null, line: 1, column: 1, text: '' };
     await this.code.publishBundle(projectId, code);
+    if (debug) {
+      await this.visualScripts.syncDebugScripts(projectId, vscripts, true);
+    }
     return null;
   }
 }

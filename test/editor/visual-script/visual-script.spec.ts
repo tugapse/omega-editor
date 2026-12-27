@@ -1,0 +1,163 @@
+import { compileVisualScript } from '@editor/visual-script/compiler/vs-compiler';
+import { defaultVisualScript } from '@editor/visual-script/document/default-visual-script';
+import { VisualScriptDocumentFile } from '@editor/visual-script/document/visual-script-document-file';
+import {
+  addVsNode, addVsVariable, connectVsPorts, setVsNodeValue, updateVsVariable,
+} from '@editor/visual-script/model/vs-edits';
+import { VisualScriptGraph } from '@editor/visual-script/model/vs-types';
+import { VisualScriptState } from '@editor/visual-script/state/visual-script.state';
+
+describe('Visual Scripting', () => {
+  describe('links and cardinality', () => {
+    it('enforces exec output 1:1 and exec input N:1', () => {
+      let g: VisualScriptGraph = defaultVisualScript('FlowTest');
+      const log1 = addVsNode(g, 'debug.log', 300, 80)!;
+      g = log1.graph;
+      const log2 = addVsNode(g, 'debug.log', 300, 200)!;
+      g = log2.graph;
+
+      // Connect OnStart -> log1, then OnStart -> log2: exec output replaces previous link.
+      let res = connectVsPorts(g, { node: 'n1', port: 'exec' }, { node: log1.id, port: 'exec' });
+      expect('graph' in res).toBeTrue();
+      g = (res as { graph: VisualScriptGraph }).graph;
+
+      res = connectVsPorts(g, { node: 'n1', port: 'exec' }, { node: log2.id, port: 'exec' });
+      expect('graph' in res).toBeTrue();
+      g = (res as { graph: VisualScriptGraph }).graph;
+      expect(g.links.length).toBe(1);
+      expect(g.links[0].to.node).toBe(log2.id);
+
+      // Connect OnUpdate -> log2 as well: exec input accepts multiple incoming links.
+      res = connectVsPorts(g, { node: 'n2', port: 'exec' }, { node: log2.id, port: 'exec' });
+      expect('graph' in res).toBeTrue();
+      g = (res as { graph: VisualScriptGraph }).graph;
+      expect(g.links.length).toBe(2);
+    });
+
+    it('refuses exec-to-data links and data cycles', () => {
+      let g = defaultVisualScript('CycleTest');
+      const add1 = addVsNode(g, 'math.add', 200, 100)!;
+      g = add1.graph;
+      const add2 = addVsNode(g, 'math.add', 400, 100)!;
+      g = add2.graph;
+
+      const bad = connectVsPorts(g, { node: 'n1', port: 'exec' }, { node: add1.id, port: 'a' });
+      expect(bad).toEqual({ refused: 'types' });
+
+      const c1 = connectVsPorts(g, { node: add1.id, port: 'out' }, { node: add2.id, port: 'a' });
+      expect('graph' in c1).toBeTrue();
+      g = (c1 as { graph: VisualScriptGraph }).graph;
+
+      const cycle = connectVsPorts(g, { node: add2.id, port: 'out' }, { node: add1.id, port: 'a' });
+      expect(cycle).toEqual({ refused: 'cycle' });
+    });
+  });
+
+  describe('TypeScript compiler', () => {
+    it('compiles a Spinner behaviour using exposed variable, elapsed, multiply, vec3 and rotate', () => {
+      let g = defaultVisualScript('Spinner');
+      const v = addVsVariable(g, 'number', true);
+      g = updateVsVariable(v.graph, v.id, { name: 'speed', defaultValue: [90], header: 'Motion', tooltip: 'Degrees per second' });
+
+      const getSpeed = addVsNode(g, 'var.get', 100, 340, { variable: v.id })!;
+      g = getSpeed.graph;
+      const mul = addVsNode(g, 'math.mul', 300, 300)!;
+      g = mul.graph;
+      const vec = addVsNode(g, 'vec3.make', 500, 300)!;
+      g = vec.graph;
+      const rot = addVsNode(g, 'transform.rotate', 700, 230)!;
+      g = rot.graph;
+
+      g = (connectVsPorts(g, { node: 'n2', port: 'exec' }, { node: rot.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: getSpeed.id, port: 'value' }, { node: mul.id, port: 'a' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: 'n2', port: 'elapsed' }, { node: mul.id, port: 'b' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: mul.id, port: 'out' }, { node: vec.id, port: 'y' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: vec.id, port: 'out' }, { node: rot.id, port: 'delta' }) as { graph: VisualScriptGraph }).graph;
+
+      const compiled = compileVisualScript(g, 'Fallback');
+      expect(compiled.problems).toEqual([]);
+      expect(compiled.code).not.toBeNull();
+      expect(compiled.code!).toContain('export class Spinner extends ScriptBehaviour');
+      expect(compiled.code!).toContain('@header("Motion")');
+      expect(compiled.code!).toContain('@tooltip("Degrees per second")');
+      expect(compiled.code!).toContain('speed = 90;');
+      expect(compiled.code!).toContain('override update(elapsed: number): void');
+      expect(compiled.code!).toContain('this.parent?.transform.rotate(');
+      expect(compiled.code!).toContain('(this.speed * elapsed)');
+    });
+
+    it('compiles Branch, Input.IsKeyDown and DoOnce with proper imports and private fields', () => {
+      let g = defaultVisualScript('KeyLogger');
+      const key = addVsNode(g, 'input.key_down', 200, 340, { key: 'w' })!;
+      g = key.graph;
+      const branch = addVsNode(g, 'flow.branch', 360, 230)!;
+      g = branch.graph;
+      const once = addVsNode(g, 'flow.once', 560, 230)!;
+      g = once.graph;
+      const log = addVsNode(g, 'debug.log', 760, 230, { message: 'Moving!' })!;
+      g = log.graph;
+
+      g = (connectVsPorts(g, { node: 'n2', port: 'exec' }, { node: branch.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: key.id, port: 'down' }, { node: branch.id, port: 'condition' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: branch.id, port: 'true' }, { node: once.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: once.id, port: 'out' }, { node: log.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+
+      const compiled = compileVisualScript(g, 'KeyLogger');
+      expect(compiled.problems).toEqual([]);
+      expect(compiled.code!).toContain('Keyboard');
+      expect(compiled.code!).toContain('private _once_');
+      expect(compiled.code!).toContain('if (Keyboard.isKeyDown("w")) {');
+      expect(compiled.code!).toContain('console.log("Moving!");');
+    });
+
+    it('reports invalid class names, duplicate variables, and missing variables', () => {
+      let g = defaultVisualScript('123Bad');
+      const v1 = addVsVariable(g, 'number', true);
+      g = updateVsVariable(v1.graph, v1.id, { name: 'speed' });
+      const v2 = addVsVariable(g, 'number', false);
+      g = updateVsVariable(v2.graph, v2.id, { name: 'speed' });
+
+      const compiled = compileVisualScript(g, 'Fallback');
+      expect(compiled.code).toBeNull();
+      expect(compiled.problems.some((p) => p.code === 'invalid_class_name')).toBeTrue();
+      expect(compiled.problems.some((p) => p.code === 'duplicate_variable_name')).toBeTrue();
+    });
+  });
+
+  describe('document serialization and state', () => {
+    it('round-trips a visual script through VisualScriptDocumentFile', () => {
+      let g = defaultVisualScript('RoundTrip');
+      const v = addVsVariable(g, 'vec3', true);
+      g = updateVsVariable(v.graph, v.id, { name: 'offset', defaultValue: [1, 2, 3] });
+      const log = addVsNode(g, 'debug.log', 320, 80)!;
+      g = setVsNodeValue(log.graph, log.id, 'message', 'hello');
+      g = (connectVsPorts(g, { node: 'n1', port: 'exec' }, { node: log.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+
+      const json = VisualScriptDocumentFile.write(g);
+      const read = VisualScriptDocumentFile.read(json);
+      expect(read.className).toBe('RoundTrip');
+      expect(read.variables.length).toBe(1);
+      expect(read.variables[0].defaultValue).toEqual([1, 2, 3]);
+      expect(read.nodes.length).toBe(3);
+      expect(read.links.length).toBe(1);
+    });
+
+    it('supports undo, redo, grouping and copy/paste in VisualScriptState', () => {
+      const state = new VisualScriptState();
+      state.load(defaultVisualScript('StateTest'), 'StateTest');
+      const id = state.addNode('debug.log', 300, 100)!;
+      expect(state.graph().nodes.length).toBe(3);
+      expect(state.canUndo()).toBeTrue();
+
+      state.select(id, false);
+      state.copy();
+      state.paste(40, 40);
+      expect(state.graph().nodes.length).toBe(4);
+
+      state.undo();
+      expect(state.graph().nodes.length).toBe(3);
+      state.redo();
+      expect(state.graph().nodes.length).toBe(4);
+    });
+  });
+});

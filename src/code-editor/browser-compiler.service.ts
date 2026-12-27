@@ -51,7 +51,7 @@ export class BrowserCompilerService {
    * @param options `production` makes the code smaller, for an exported game (class names are kept: scenes save them).
    * @returns A Promise resolving to the BundleResult containing the compiled code and any reported issues.
    */
-  async bundle(files: Map<string, string>, entry: string, options: { production?: boolean } = {}): Promise<BundleResult> {
+  async bundle(files: Map<string, string>, entry: string, options: { production?: boolean; sourcemap?: 'inline' } = {}): Promise<BundleResult> {
     const esbuild = await this.load();
     try {
       const result = await esbuild.build({
@@ -61,7 +61,8 @@ export class BrowserCompilerService {
         format: 'esm',
         target: 'es2022',
         logLevel: 'silent',
-        minifyWhitespace: true,
+        ...(options.sourcemap ? { sourcemap: options.sourcemap } : {}),
+        minifyWhitespace: !options.sourcemap,
         minifySyntax: options.production,
         minifyIdentifiers: options.production,
         keepNames: options.production,

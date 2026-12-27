@@ -1,0 +1,41 @@
+<div class="world" [style.transform]="transform()">
+  @for (g of host.groups(); track g.group.id) {
+    <editor-graph-group-view
+      [group]="g.group"
+      [box]="g.box"
+      [selected]="g.selected"
+      [editing]="renaming() === g.group.id"
+      (grab)="onGroupGrab(g.group.id, $event)"
+      (startRename)="renaming.set(g.group.id)"
+      (renamed)="onRenamed(g.group.id, $event)"
+    ></editor-graph-group-view>
+  }
+  <svg class="links">
+    @for (link of host.links(); track link.id) {
+      <path [class.exec]="link.exec" [attr.d]="link.path" [attr.stroke]="link.color"></path>
+    }
+    @if (loose(); as l) {
+      <path class="loose" [class.exec]="l.exec" [attr.d]="l.path" [attr.stroke]="l.color"></path>
+    }
+  </svg>
+  @for (node of host.nodes(); track node.id) {
+    <editor-ng-node-view
+      [view]="node"
+      [selected]="host.selection().has(node.id)"
+      (grab)="onGrab(node.id, $event)"
+      (portPress)="onPortPress($event)"
+    ></editor-ng-node-view>
+  }
+</div>
+@if (marquee(); as m) {
+  <div class="marquee" [style.left.px]="m.x" [style.top.px]="m.y" [style.width.px]="m.width" [style.height.px]="m.height"></div>
+}
+@if (menu(); as m) {
+  <editor-canvas-menu [x]="m.x" [y]="m.y" [items]="menuItems()" (pick)="onMenuPick($event)" (close)="closeMenu()"></editor-canvas-menu>
+}
+@if (palette(); as p) {
+  <editor-ng-node-palette [x]="p.x" [y]="p.y" [entries]="host.paletteEntries()" (pick)="addFromPalette($event)" (close)="closePalette()"></editor-ng-node-palette>
+}
+@if (!host.nodes().length) {
+  <p class="empty">{{ tr('status.empty_graph') }}</p>
+}

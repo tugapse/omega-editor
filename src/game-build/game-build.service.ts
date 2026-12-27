@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
+import { VisualScriptFilesService } from '@editor/visual-script/files/visual-script-files.service';
 import { AssetCodeService } from 'src/code-editor/asset-code.service';
 import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service';
 import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
@@ -73,6 +74,7 @@ export class GameBuildService {
   private readonly http = inject(HttpClient);
   private readonly api = inject(AssetService);
   private readonly code = inject(AssetCodeService);
+  private readonly visualScripts = inject(VisualScriptFilesService);
   private readonly compiler = inject(BrowserCompilerService);
 
   /** The project's files. */
@@ -166,9 +168,18 @@ export class GameBuildService {
 
   /** The project's scripts compiled for a game, or null when it has none. */
   private async compile(projectId: string): Promise<string | null> {
-    const scripts = await this.code.readScripts(projectId);
-    if (!scripts.length) return null;
+    const [scripts, vscripts] = await Promise.all([this.code.readScripts(projectId), this.visualScripts.readCompiledScripts(projectId)]);
+    if (!scripts.length && !vscripts.length) return null;
     const files = new Map(scripts.map((s) => [s.path, s.content] as [string, string]));
+    for (const vs of vscripts) {
+      if (vs.code === null) {
+        throw new BuildError(tr('error.scripts_do_not_compile', { path: vs.sourcePath, line: 1, text: 'Visual script has compilation problems.' }));
+      }
+      if (files.has(vs.path)) {
+        throw new BuildError(tr('error.scripts_do_not_compile', { path: vs.sourcePath, line: 1, text: `Conflicts with ${vs.path}.` }));
+      }
+      files.set(vs.path, vs.code);
+    }
     const { code, errors } = await this.compiler.bundle(files, ENTRY_SCRIPT, { production: true });
     if (code !== null && !errors.length) return code;
     const first = errors[0];

@@ -1,0 +1,59 @@
+<div class="section">
+  @if (node(); as n) {
+    @if (def(); as d) {
+      <div class="node-title">{{ d.label ?? tr(d.labelKey) }}</div>
+      @for (s of settings(); track s.id) {
+        <div class="field">
+          <label>{{ tr(s.labelKey) }}</label>
+          @if (s.kind === 'select') {
+            <select (change)="set(s.id, $any($event.target).value)">
+              @for (opt of s.options ?? []; track opt.value) {
+                <option [value]="opt.value" [selected]="text(s.id, s.default) === opt.value">{{ tr(opt.labelKey) }}</option>
+              }
+            </select>
+          } @else if (s.kind === 'variable') {
+            <select (change)="set(s.id, $any($event.target).value)">
+              @for (v of state.graph().variables; track v.id) {
+                <option [value]="v.id" [selected]="text(s.id, s.default) === v.id">{{ v.name }}</option>
+              }
+            </select>
+          } @else if (s.kind === 'boolean') {
+            <input type="checkbox" [checked]="bool(s.id, s.default)" (change)="set(s.id, $any($event.target).checked)" />
+          } @else {
+            <input type="text" [value]="text(s.id, s.default)" (change)="set(s.id, $any($event.target).value)" />
+          }
+        </div>
+      }
+      @for (f of inputs(); track f.port.id) {
+        <div class="field">
+          <label>{{ f.port.label ?? tr(f.port.labelKey) }}</label>
+          @if (f.port.type === 'boolean') {
+            <input type="checkbox" [checked]="f.value === true" (change)="set(f.port.id, $any($event.target).checked)" />
+          } @else if (f.port.type === 'string') {
+            <input type="text" [value]="asString(f.value)" (change)="set(f.port.id, $any($event.target).value)" />
+          } @else if (f.port.type === 'number' || f.port.type === 'vec2' || f.port.type === 'vec3') {
+            <div class="nums">
+              @for (num of asNumbers(f.value, sizeOf(f.port.type)); track $index) {
+                <input type="number" step="any" [value]="num" (change)="setNumber(f.port.id, f.value, sizeOf(f.port.type), $index, $any($event.target).value)" />
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  } @else {
+    <p class="empty">{{ tr('status.no_selection') }}</p>
+  }
+</div>
+
+@if (problems().length) {
+  <div class="section problems">
+    <div class="section-title">{{ tr('title.problems') }}</div>
+    @for (p of problems(); track $index) {
+      <button type="button" class="problem-row" [disabled]="!p.nodeId" (click)="selectNode(p.nodeId)">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ p.text }}</span>
+      </button>
+    }
+  </div>
+}

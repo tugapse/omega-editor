@@ -15,6 +15,8 @@ import { PropDocumentFile } from '@editor/props/prop-document-file';
 import { ShaderGraphDocumentFile } from '@editor/shader-graph/document/shader-graph-document-file';
 import { UserNodeFile } from '@editor/shader-graph/user-nodes/user-node-file';
 import { defaultShaderGraph } from '@editor/shader-graph/document/default-graph';
+import { VisualScriptDocumentFile } from '@editor/visual-script/document/visual-script-document-file';
+import { defaultVisualScript } from '@editor/visual-script/document/default-visual-script';
 import { AppUrl } from 'src/app/app-url';
 import { ScriptTemplates } from 'src/code-editor/script-templates';
 import { ScriptBuildService } from 'src/code-editor/script-build.service';
@@ -781,6 +783,29 @@ export class AssetsExplorerService {
     const file = new File([ShaderGraphDocumentFile.write(defaultShaderGraph())], name, { type: 'application/json' });
     try {
       const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'shadergraph', 'rename'));
+      if (this.currentFolder() !== folder) this.navigate(folder);
+      await this.refresh();
+      this.select(created.id);
+      return { id: created.id, path: created.virtualPath };
+    } catch (err) {
+      this.fail(err, tr('error.create_asset_failed', { name: file.name }));
+      return null;
+    }
+  }
+
+  /**
+   * Creates a visual script (in the current folder, or Scripts/ at the root).
+   * @returns The file made, for the caller to open; null when it failed.
+   */
+  async newVisualScript(): Promise<{ id: string; path: string } | null> {
+    const id = this.projectId();
+    if (!id) return null;
+    const folder = this.currentFolder() || AssetKinds.ofType('vscript').folder || '';
+    const name = AssetPaths.free(`${tr('list.new_visual_script')}.vscript`, this.namesIn(folder));
+    const className = ScriptPaths.className(name.replace(/\.vscript$/i, '.ts'));
+    const file = new File([VisualScriptDocumentFile.write(defaultVisualScript(className))], name, { type: 'application/json' });
+    try {
+      const created = await firstValueFrom(this.api.uploadAsset(id, file, folder ? `${folder}/` : '', 'vscript', 'rename'));
       if (this.currentFolder() !== folder) this.navigate(folder);
       await this.refresh();
       this.select(created.id);

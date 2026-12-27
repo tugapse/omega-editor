@@ -9,7 +9,7 @@
  */
 
 /** What opening a file of a kind does. */
-export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'quality' | 'project' | 'shadergraph' | 'shadernode' | 'animation' | 'place' | 'listen' | 'download';
+export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'quality' | 'project' | 'shadergraph' | 'shadernode' | 'vscript' | 'animation' | 'place' | 'listen' | 'download';
 
 /** An editor document: a JSON envelope with a format id and version (see editor-document.ts). */
 export interface AssetDocumentFormat {
@@ -78,6 +78,11 @@ export const ASSET_KINDS: readonly AssetKind[] = [
     // A node the user wrote for shader graphs: its ports and GLSL. Graphs compile it in; the game never reads it.
     type: 'shadernode', extensions: ['shadernode'], icon: 'fa-puzzle-piece', labelKey: 'type_label.shadernode', folder: 'Shaders',
     text: true, editorOnly: true, open: 'shadernode', document: { id: 'omega.shadernode', version: 1 },
+  },
+  {
+    // A visual script graph; compiled in memory into Build/scripts.js.
+    type: 'vscript', extensions: ['vscript'], icon: 'fa-code-branch', labelKey: 'type_label.vscript', folder: 'Scripts',
+    text: true, editorOnly: true, open: 'vscript', document: { id: 'omega.vscript', version: 1 },
   },
   {
     // A clip made in the Animation panel; Animators in the game read it as it is.
