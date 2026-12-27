@@ -175,6 +175,37 @@ describe('Visual Scripting', () => {
       expect(compiled.code!).toContain('Array.from(this.parent.transform.forward)');
     });
 
+    it('compiles Wave 2 collision/trigger events, impulse and raycast', () => {
+      let g: VisualScriptGraph = defaultVisualScript('PhysicsDemo');
+      const colEnter = addVsNode(g, 'event.collision_enter', 60, 360)!;
+      g = colEnter.graph;
+      const trigEnter = addVsNode(g, 'event.trigger_enter', 60, 500)!;
+      g = trigEnter.graph;
+      const impulse = addVsNode(g, 'physics.apply_impulse', 320, 360, { impulse: [0, 10, 0] })!;
+      g = impulse.graph;
+      const ray = addVsNode(g, 'physics.raycast', 320, 500, { maxDistance: [50] })!;
+      g = ray.graph;
+      const log = addVsNode(g, 'debug.log', 600, 500)!;
+      g = log.graph;
+
+      g = (connectVsPorts(g, { node: colEnter.id, port: 'exec' }, { node: impulse.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: colEnter.id, port: 'other' }, { node: impulse.id, port: 'entity' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: trigEnter.id, port: 'exec' }, { node: ray.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: ray.id, port: 'hit' }, { node: log.id, port: 'exec' }) as { graph: VisualScriptGraph }).graph;
+      g = (connectVsPorts(g, { node: ray.id, port: 'distance' }, { node: log.id, port: 'message' }) as { graph: VisualScriptGraph }).graph;
+
+      const compiled = compileVisualScript(g, 'PhysicsDemo');
+      expect(compiled.problems).toEqual([]);
+      expect(compiled.code!).toContain('ColliderBehaviour');
+      expect(compiled.code!).toContain('PhysicsWorld');
+      expect(compiled.code!).toContain('RigidBodyBehaviour');
+      expect(compiled.code!).toContain('_col.contactEvents = true;');
+      expect(compiled.code!).toContain('if (!_isTrigger && _event.started)');
+      expect(compiled.code!).toContain('if (_isTrigger && _event.started)');
+      expect(compiled.code!).toContain('other?.getBehaviour(RigidBodyBehaviour)?.applyImpulse([0, 10, 0] as any);');
+      expect(compiled.code!).toContain('PhysicsWorld.main?.raycast(');
+    });
+
     it('reports invalid class names, duplicate variables, and missing variables', () => {
       let g = defaultVisualScript('123Bad');
       const v1 = addVsVariable(g, 'number', true);

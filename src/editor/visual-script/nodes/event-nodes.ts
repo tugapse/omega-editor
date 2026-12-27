@@ -31,4 +31,52 @@ export const EVENT_NODES: readonly VsNodeDef[] = [
     outputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }],
     event: { method: 'onStop' },
   },
+  {
+    type: 'event.collision_enter',
+    category: 'event',
+    labelKey: 'node.event_collision_enter',
+    single: true,
+    inputs: [],
+    outputs: [
+      { id: 'exec', labelKey: 'port.exec', type: 'exec' },
+      { id: 'other', labelKey: 'port.other', type: 'entity' },
+    ],
+    event: { method: 'collisionEnter', outputs: { other: 'other' } },
+  },
+  {
+    type: 'event.collision_exit',
+    category: 'event',
+    labelKey: 'node.event_collision_exit',
+    single: true,
+    inputs: [],
+    outputs: [
+      { id: 'exec', labelKey: 'port.exec', type: 'exec' },
+      { id: 'other', labelKey: 'port.other', type: 'entity' },
+    ],
+    event: { method: 'collisionExit', outputs: { other: 'other' } },
+  },
+  {
+    type: 'event.trigger_enter',
+    category: 'event',
+    labelKey: 'node.event_trigger_enter',
+    single: true,
+    inputs: [],
+    outputs: [
+      { id: 'exec', labelKey: 'port.exec', type: 'exec' },
+      { id: 'other', labelKey: 'port.other', type: 'entity' },
+    ],
+    event: { method: 'triggerEnter', outputs: { other: 'other' } },
+  },
+  {
+    type: 'event.trigger_exit',
+    category: 'event',
+    labelKey: 'node.event_trigger_exit',
+    single: true,
+    inputs: [],
+    outputs: [
+      { id: 'exec', labelKey: 'port.exec', type: 'exec' },
+      { id: 'other', labelKey: 'port.other', type: 'entity' },
+    ],
+    event: { method: 'triggerExit', outputs: { other: 'other' } },
+  },
 ];

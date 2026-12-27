@@ -8,6 +8,7 @@ import { INPUT_NODES } from './input-nodes';
 import { LIST_NODES } from './list-nodes';
 import { LOGIC_NODES } from './logic-nodes';
 import { MATH_NODES } from './math-nodes';
+import { PHYSICS_NODES } from './physics-nodes';
 import { SCENE_NODES } from './scene-nodes';
 import { STRING_NODES } from './string-nodes';
 import { TRANSFORM_NODES } from './transform-nodes';
@@ -18,7 +19,7 @@ import { VECTOR_NODES } from './vector-nodes';
 /** Palette ordering of Visual Scripting categories. */
 export const VS_NODE_CATEGORIES: readonly VsNodeCategory[] = [
   'event', 'flow', 'variable', 'math', 'logic', 'vector', 'string', 'list',
-  'transform', 'entity', 'scene', 'behaviour', 'input', 'debug',
+  'transform', 'entity', 'scene', 'behaviour', 'physics', 'input', 'debug',
 ];
 
 const ALL: readonly VsNodeDef[] = [
@@ -34,6 +35,7 @@ const ALL: readonly VsNodeDef[] = [
   ...ENTITY_NODES,
   ...SCENE_NODES,
   ...BEHAVIOUR_NODES,
+  ...PHYSICS_NODES,
   ...INPUT_NODES,
   ...DEBUG_NODES,
 ];

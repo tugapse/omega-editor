@@ -17,6 +17,7 @@ export type VsNodeCategory =
   | 'entity'
   | 'scene'
   | 'behaviour'
+  | 'physics'
   | 'input'
   | 'debug';
 
@@ -90,8 +91,8 @@ export interface VsNodeDef {
   single?: boolean;
   /** Event entry point: emits a lifecycle method on the generated class. */
   event?: {
-    method: 'onStart' | 'update' | 'onStop';
-    /** Fixed data output expressions provided by the lifecycle method (e.g. `{ elapsed: 'elapsed' }`). */
+    method: 'onStart' | 'update' | 'onStop' | 'collisionEnter' | 'collisionExit' | 'triggerEnter' | 'triggerExit';
+    /** Fixed data output expressions provided by the event (e.g. `{ elapsed: 'elapsed' }`). */
     outputs?: Record<string, string>;
   };
   /** Specializes ports/title for a specific node instance (e.g. variable nodes). */

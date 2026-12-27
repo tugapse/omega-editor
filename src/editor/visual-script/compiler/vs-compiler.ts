@@ -163,22 +163,56 @@ export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName 
     return lines;
   };
 
+  // Collect physics contact event bodies (wired into onStart via ColliderBehaviour.onContact).
+  const contactSpecs: readonly { method: 'collisionEnter' | 'collisionExit' | 'triggerEnter' | 'triggerExit'; cond: string }[] = [
+    { method: 'collisionEnter', cond: '!_isTrigger && _event.started' },
+    { method: 'collisionExit', cond: '!_isTrigger && !_event.started' },
+    { method: 'triggerEnter', cond: '_isTrigger && _event.started' },
+    { method: 'triggerExit', cond: '_isTrigger && !_event.started' },
+  ];
+  const contactBlocks: string[] = [];
+  for (const spec of contactSpecs) {
+    const node = graph.nodes.find((n) => defs.get(n.id)?.event?.method === spec.method);
+    if (!node) continue;
+    const body = emitEventBody(node, defs.get(node.id)!);
+    if (!body.length) continue;
+    const indented = body.map((l) => `      ${l}`).join('\n');
+    contactBlocks.push(`        if (${spec.cond}) {\n${indented}\n        }`);
+  }
+  const contactSetup: string[] = [];
+  if (contactBlocks.length) {
+    imports.add('ColliderBehaviour');
+    contactSetup.push(
+      '    const _col = this.parent.getBehaviour(ColliderBehaviour);',
+      '    if (_col) {',
+      '      _col.contactEvents = true;',
+      '      const _prevContact = _col.onContact;',
+      '      _col.onContact = (_event, _otherCollider) => {',
+      '        _prevContact?.(_event, _otherCollider);',
+      '        const other = _otherCollider.parent;',
+      '        const _isTrigger = _col.sensor || _otherCollider.sensor;',
+      ...contactBlocks,
+      '      };',
+      '    }',
+    );
+  }
+
   // Emit lifecycle methods in deterministic order.
   const methods: string[] = [];
-  const methodOrder: readonly ('onStart' | 'update' | 'onStop')[] = ['onStart', 'update', 'onStop'];
-  for (const method of methodOrder) {
-    const eventNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === method);
-    if (!eventNode) continue;
-    const def = defs.get(eventNode.id)!;
-    const body = emitEventBody(eventNode, def);
-    if (!body.length) continue;
-    if (method === 'onStart') {
-      methods.push(`  protected override onStart(): void {\n${body.join('\n')}\n  }`);
-    } else if (method === 'update') {
-      methods.push(`  override update(elapsed: number): void {\n${body.join('\n')}\n  }`);
-    } else {
-      methods.push(`  protected override onStop(): void {\n${body.join('\n')}\n  }`);
-    }
+  const startNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === 'onStart');
+  const startBody = startNode ? emitEventBody(startNode, defs.get(startNode.id)!) : [];
+  if (startBody.length || contactSetup.length) {
+    methods.push(`  protected override onStart(): void {\n${[...contactSetup, ...startBody].join('\n')}\n  }`);
+  }
+  const updateNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === 'update');
+  const updateBody = updateNode ? emitEventBody(updateNode, defs.get(updateNode.id)!) : [];
+  if (updateBody.length) {
+    methods.push(`  override update(elapsed: number): void {\n${updateBody.join('\n')}\n  }`);
+  }
+  const stopNode = graph.nodes.find((n) => defs.get(n.id)?.event?.method === 'onStop');
+  const stopBody = stopNode ? emitEventBody(stopNode, defs.get(stopNode.id)!) : [];
+  if (stopBody.length) {
+    methods.push(`  protected override onStop(): void {\n${stopBody.join('\n')}\n  }`);
   }
 
   // Emit variable fields and their Inspector decorators.
