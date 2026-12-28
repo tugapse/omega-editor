@@ -54,8 +54,9 @@ export class BuildDialog implements OnInit, OnDestroy {
     try {
       const files = await this.builder.listFiles(this.project().id);
       const settings = await this.builder.loadSettings(this.project().id, files);
+      const loadingScene = await this.builder.loadingScene(this.project().id, files);
       const background = this.editorSettings.settings.viewportClearColor;
-      this.form.set(new BuildForm(this.project(), files, settings, HexColor.from([background.r, background.g, background.b])));
+      this.form.set(new BuildForm(this.project(), files, settings, HexColor.from([background.r, background.g, background.b]), loadingScene));
     } catch (err) {
       console.error(err);
       this.error.set(ErrorText.of(err, tr('error.files_not_loaded')));

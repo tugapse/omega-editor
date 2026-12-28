@@ -1,0 +1,23 @@
+<h5>{{ tr('title.loading') }}</h5>
+<p class="hint">{{ tr('info.loading') }}</p>
+<label class="row">{{ tr('label.loading_scene') }}
+  <select (change)="pick($event)">
+    <option value="" [selected]="!loading.scene">{{ tr('option.no_loading_scene') }}</option>
+    @if (gone()) {
+      <option value="" disabled selected>{{ tr('option.loading_scene_gone') }}</option>
+    }
+    @for (scene of scenes(); track scene.id) {
+      <option [value]="scene.id" [selected]="isScreen(scene)">{{ scene.name }}</option>
+    }
+  </select>
+</label>
+@if (!loading.scene || gone()) {
+  <button type="button" class="action" [disabled]="making()" (click)="make()">{{ tr('button.make_loading_scene') }}</button>
+} @else {
+  <p class="hint">{{ tr('info.shown_for') }}</p>
+  @for (scene of others(); track scene.id) {
+    <label class="row">{{ scene.name }}
+      <input type="checkbox" [checked]="shows(scene)" (change)="setShows(scene, $event)" />
+    </label>
+  }
+}

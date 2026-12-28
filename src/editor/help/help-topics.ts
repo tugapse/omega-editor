@@ -31,6 +31,7 @@ export const HELP_TOPICS: Readonly<Record<string, string>> = {
   'editor-water-volume-inspector': 'scene/sky-and-water',
   'editor-physics-inspector': 'scene/physics',
   'editor-project-physics-section': 'scene/physics',
+  'editor-project-loading-section': 'workspace/settings',
   // Content
   'app-assets-explorer': 'content/asset-explorer',
   'editor-material-inspector': 'content/materials',

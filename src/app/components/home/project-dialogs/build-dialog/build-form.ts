@@ -27,10 +27,11 @@ export class BuildForm {
 
   /** The scenes in the game. */
   readonly inGame = computed(() => this.scenes.filter((s) => !this.excluded().has(s.id)));
-  /** The scene the game starts with: the one picked while it is in the game, else the first. */
+  /** The scene the game starts with: the one picked while it is in the game, else the first that is not the loading screen. */
   readonly start = computed(() => {
     const scenes = this.inGame();
-    return (scenes.find((s) => s.id === this.pickedStart()) ?? scenes[0])?.id ?? null;
+    const first = scenes.find((s) => s.id.toLowerCase() !== this.loadingScene) ?? scenes[0];
+    return (scenes.find((s) => s.id === this.pickedStart()) ?? first)?.id ?? null;
   });
   readonly versionValid = computed(() => VERSION.test(this.version()));
   readonly valid = computed(() => this.versionValid() && !!this.start());
@@ -40,6 +41,7 @@ export class BuildForm {
     files: readonly BuildAsset[],
     settings: BuildSettings,
     defaultBackground: string,
+    private readonly loadingScene: string | null = null,
   ) {
     this.scenes = GameAssets.scenes(files.filter(GameAssets.isScene)).sort((a, b) => a.name.localeCompare(b.name));
     this.files = files

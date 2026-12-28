@@ -6,12 +6,12 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component orchestrates the entire project build workflow within a dialog interface. It manages the lifecycle from loading initial project files and settings to executing the build process via GameBuildService. It handles state management for progress, errors, and results, ensuring settings are persisted back to the project upon successful completion."
+    "semantic_summary": "The BuildDialog component acts as a controller for the game project build lifecycle, managing user configuration, build progress tracking, and result artifact downloads. It orchestrates interactions between the GameBuildService, editor settings, and file download utilities to facilitate exporting projects into browser-playable formats. The component enforces safety constraints, such as preventing dialog closure during active builds and managing AbortController instances to prevent asynchronous memory leaks."
   },
   "graph_edges": [
     {
       "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
-      "target": "/app/components/home/project-dialogs/build-dialog/build-dialog.json",
+      "target": "/editor/core/editor.settings.json",
       "relation": "imports"
     },
     {
@@ -21,7 +21,12 @@
     },
     {
       "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
-      "target": "/editor/core/editor.settings.json",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
+      "target": "/shared/hex-color.json",
       "relation": "imports"
     },
     {
@@ -33,16 +38,13 @@
       "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
       "target": "/shared/error-text.json",
       "relation": "imports"
-    },
-    {
-      "source": "/app/components/home/project-dialogs/build-dialog/build-dialog.ts",
-      "target": "/i18n/i18n.json",
-      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
     "has_side_effects": true
   }
 }

@@ -1,823 +1,384 @@
 {
   "component": {
-    "name": "editor",
-    "source_path": "/editor/editor.ts",
+    "name": "Editor",
+    "source_path": "/src/editor/editor.ts",
     "doc_path": "/editor/editor.json",
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary orchestrator for the entire editor application, managing the lifecycle from initial load to scene saving and game mode execution. It handles routing parameters to load scenes or prefabs, manages rendering contexts, and coordinates numerous specialized editor behaviors like grid drawing, gizmo interaction, and asset placement. It maintains state persistence by saving scene data to the API and restoring camera views upon reload, ensuring a cohesive editing experience across different operational modes."
+    "semantic_summary": "The Editor component acts as the central orchestration hub for the Omega editor, managing the end-to-end lifecycle of scenes and prefabs. It coordinates complex engine runtime reloads, asset loading, state transitions between edit-time and run-time simulation, and provides the primary interface for tool integration such as gizmos, terrain brushes, and particle system editors. The component handles multi-layered responsibilities including WebGL rendering context management, scene history state tracking, and UI layout configuration via Angular-driven view components."
   },
   "graph_edges": [
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/animation/animation-session.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/animation/preview/animation-preview.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/core/scene-load-watchdog.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-state.service.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/app/api/services/asset.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor.service.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/app/api/services/project.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor.settings.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/scene-editor/entity-picker.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/particles/particle-bar/particle-bar.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/particles/particle-preview.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/scene-editor/scene-icons.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/skeleton/skeleton-view.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/animation/pose/pose-tools.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/terrain/tools/terrain-overlay.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/scene-editor/grid-behaviour.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/shell/toast/toast.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/src/editor/editor.ts",
       "target": "/editor/terrain/tools/terrain-edit.behaviour.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/sprites/tile-paint-tool.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/particles/particle-shape-tool.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/sprites/shape-edit-tool.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/scene-editor/collider-gizmo.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/quality/engine-quality.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/assets/explorer/assets-explorer.component.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/canvas/canvas.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/engine-stats/engine-stats.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/scene/tree/scene-tree.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/shell/top-bar/top-bar.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/toolbar/viewport-toolbar.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/shell/window-dock/window-dock.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/shell/window/window.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/shell/workspace/workspace.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/inspectors/inpector-window/inpector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/core/editor-state.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/core/editor.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/core/editor.settings.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/scene/tree/scene-tree.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/shell/window/window.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/shell/editor-main-menu/editor-main-menu.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/terrain/creation/new-terrain-dialog/new-terrain-dialog.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/props/creator/prop-creator.component.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/asset-placement.service.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/app/services/loading.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/assets-explorer.service.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/engine/engine-logger.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/prefab-link.service.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/shell/footer-panel/footer-panel.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/scene-raycast.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/project/project-settings.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/audio/project-sound.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/audio/audio-preview.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-visibility.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/terrain/history/terrain-strokes.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/scene/history/entity-edits.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/scene/history/scene-history.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/scene/history/scene-dirty.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-host.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/project-sync.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-settings.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/camera/editor-views.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/camera/game-view.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/camera/thumbnail-capture.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/viewport/scene-editor/camera-preview.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/asset-drag.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shader-graph/files/shader-graph-files.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/materials/material-files.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/materials/material-scene.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/canvas/viewport-pace.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/engine-stats/engine-stats.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/gizmos/gizmos-behaviour.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/particles/particle-shape-tool.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/grid-behaviour.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/collider-gizmo.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/entity-picker.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/toast/toast.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/top-bar/top-bar.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/window-dock/window-dock.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/window/window.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/workspace/workspace.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/inspectors/inpector-window/inpector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-host.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-state.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-settings.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/scene/tree/scene-tree.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/window/window.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/editor-main-menu/editor-main-menu.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/terrain/creation/new-terrain-dialog/new-terrain-dialog.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/props/creator/prop-creator.component.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/assets/explorer/asset-placement.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/assets/explorer/assets-explorer.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/assets/texture-refs.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/src/editor/editor.ts",
       "target": "/editor/assets/explorer/prefab-link.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/scene-raycast.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/audio/project-sound.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/audio/audio-preview.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/core/editor-visibility.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/terrain/history/terrain-strokes.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/scene/history/entity-edits.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/scene/history/scene-history.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/scene/history/scene-dirty.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/core/editor-host.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/core/project-sync.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
+      "target": "/app/components/home/project-dialogs/build-dialog/build-dialog.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/src/editor/editor.ts",
+      "target": "/app/services/confirmation.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/src/editor/editor.ts",
       "target": "/editor/core/editor-settings.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/camera/editor-views.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/camera/game-view.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/camera/thumbnail-capture.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/asset-drag.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shader-graph/files/shader-graph-files.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/materials/material-files.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/materials/material-scene.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/canvas/viewport-pace.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/engine-stats/engine-stats.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/gizmos/gizmos-behaviour.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/particles/particle-shape-tool.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/app/app-url.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/grid-behaviour.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/assets/explorer/asset-drag.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/collider-gizmo.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/shader-graph/files/shader-graph-files.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/entity-picker.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/assets/explorer/asset-paths.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/toast/toast.service.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/shader-graph/scene/shader-graph-scene.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/top-bar/top-bar.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/materials/material-files.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/window-dock/window-dock.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/materials/material-scene.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/window/window.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/workspace/workspace.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/inspectors/inpector-window/inpector.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-host.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-state.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-settings.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/scene/tree/scene-tree.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/window/window.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/editor-main-menu/editor-main-menu.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/terrain/creation/new-terrain-dialog/new-terrain-dialog.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/props/creator/prop-creator.component.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/asset-placement.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/assets-explorer.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/prefab-link.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/assets/explorer/scene-raycast.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/audio/project-sound.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/audio/audio-preview.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-visibility.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/terrain/history/terrain-strokes.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/scene/history/entity-edits.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/scene/history/scene-history.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/scene/history/scene-dirty.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-host.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/project-sync.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/core/editor-settings.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/camera/editor-views.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/camera/game-view.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/camera/thumbnail-capture.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/assets/explorer/asset-drag.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shader-graph/files/shader-graph-files.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/materials/material-files.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/materials/material-scene.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
+      "source": "/src/editor/editor.ts",
       "target": "/editor/viewport/canvas/viewport-pace.service.json",
       "relation": "imports"
     },
     {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/engine-stats/engine-stats.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/gizmos/gizmos-behaviour.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/particles/particle-shape-tool.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/grid-behaviour.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/collider-gizmo.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/viewport/scene-editor/entity-picker.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/toast/toast.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/top-bar/top-bar.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/window-dock/window-dock.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/window/window.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/shell/workspace/workspace.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/editor.ts",
-      "target": "/editor/inspectors/inpector-window/inpector.json",
+      "source": "/src/editor/editor.ts",
+      "target": "/editor/viewport/camera/thumbnail-capture.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "@angular/common",
+      "@angular/core",
+      "@angular/router",
+      "rxjs",
+      "rxjs/operators",
+      "omega-game-engine",
       "gl-matrix"
     ],
     "has_side_effects": true

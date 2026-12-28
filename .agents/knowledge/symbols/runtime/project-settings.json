@@ -6,8 +6,8 @@
       "label": "Type",
       "name": "ProjectDimension",
       "parent": "",
-      "signature": "export type ProjectDimension = '2d' | '3d';",
-      "description": "Defines whether a project is configured for a 2D or a 3D game environment.",
+      "signature": "type ProjectDimension = '2d' | '3d';",
+      "description": "Defines the supported spatial dimensions for a game project.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Interface",
       "name": "ProjectSettings",
       "parent": "",
-      "signature": "export interface ProjectSettings { dimension: ProjectDimension; sortingLayers: string[]; pixelsPerUnit: number; pixelArt: boolean; camera2D: Camera2DSettings; scene3D: Scene3DSettings; physics: PhysicsSettings; input: InputMapConfig; }",
-      "description": "Represents the complete configuration state for a project, encompassing dimension, rendering, physics, and input mappings.",
+      "signature": "interface ProjectSettings",
+      "description": "Core configuration schema defining global project-wide settings including physics, input, rendering, and scene defaults.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -34,8 +34,8 @@
       "label": "Class",
       "name": "ProjectSettingsData",
       "parent": "",
-      "signature": "export class ProjectSettingsData {",
-      "description": "Provides static methods for generating default, reading from, and applying project configuration settings to the running engine state.",
+      "signature": "class ProjectSettingsData",
+      "description": "Utility class for managing the lifecycle of project configuration, including generating defaults, sanitizing external data, and applying settings to the runtime environment.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,18 +49,19 @@
       "name": "ProjectSettingsData.defaults",
       "parent": "ProjectSettingsData",
       "signature": "static defaults(dimension: ProjectDimension = '3d'): ProjectSettings",
-      "description": "Generates a baseline ProjectSettings object based on the specified dimension. It defaults to '3d' if no dimension is provided.",
+      "description": "Generates a complete default ProjectSettings object for a given dimension, defaulting to 3D if not specified.",
       "params": {
-        "dimension": "The dimension of the project ('2d' or '3d'), defaults to '3d'."
+        "dimension": "The spatial mode ('2d' or '3d') to initialize defaults for."
       },
-      "returns": "A fully initialized ProjectSettings object.",
+      "returns": "A new ProjectSettings object with system-wide default values.",
       "raises": [],
       "side_effects": "",
       "calls": [
         "NewSceneSettings.camera2D",
         "NewSceneSettings.scene3D",
         "PhysicsSettingsData.defaults",
-        "InputSettingsData.defaults"
+        "InputSettingsData.defaults",
+        "LoadingSettingsData.defaults"
       ],
       "docstring_drift": ""
     },
@@ -70,15 +71,17 @@
       "name": "ProjectSettingsData.forNewProject",
       "parent": "ProjectSettingsData",
       "signature": "static forNewProject(existing: ProjectSettings | null, dimension: ProjectDimension): ProjectSettings | null",
-      "description": "Determines the settings for a new project based on an existing configuration. It returns null if the existing settings already match the target dimension, otherwise, it returns a new settings object with the dimension updated.",
+      "description": "Determines initial settings for a new project by either returning defaults or adjusting an existing configuration to match the requested dimension.",
       "params": {
-        "existing": "The current ProjectSettings object, or null if none exists.",
-        "dimension": "The target dimension ('2d' or '3d')."
+        "existing": "The existing settings or null if starting from scratch.",
+        "dimension": "The target dimension for the new project."
       },
-      "returns": "The new ProjectSettings object, or null if no change is needed.",
+      "returns": "The adjusted settings, defaults if existing is null, or null if existing already matches the requested dimension.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "ProjectSettingsData.defaults"
+      ],
       "docstring_drift": ""
     },
     {
@@ -87,19 +90,22 @@
       "name": "ProjectSettingsData.read",
       "parent": "ProjectSettingsData",
       "signature": "static read(data: unknown): ProjectSettings",
-      "description": "Parses raw input data into a structured ProjectSettings object. It determines the dimension, initializes base settings, and overrides values from the input data, falling back to defaults if data is missing or invalid.",
+      "description": "Parses and sanitizes input data into a valid ProjectSettings object, applying defaults for missing or invalid values and ensuring mandatory constraints like the presence of the Default sorting layer.",
       "params": {
-        "data": "The raw input data structure."
+        "data": "Arbitrary input data (usually from JSON)."
       },
-      "returns": "A ProjectSettings object populated with data from the input.",
+      "returns": "A fully sanitized ProjectSettings configuration.",
       "raises": [],
       "side_effects": "",
       "calls": [
         "SettingValues.record",
+        "ProjectSettingsData.defaults",
         "NewSceneSettings.readCamera2D",
         "NewSceneSettings.readScene3D",
         "PhysicsSettingsData.read",
-        "InputSettingsData.read"
+        "InputSettingsData.read",
+        "LoadingSettingsData.read",
+        "SettingValues.flag"
       ],
       "docstring_drift": ""
     },
@@ -109,16 +115,14 @@
       "name": "ProjectSettingsData.apply",
       "parent": "ProjectSettingsData",
       "signature": "static apply(settings: ProjectSettings): void",
-      "description": "Applies the configuration defined in the ProjectSettings object to the live engine state. This updates global configurations such as sorting layers, physics dimensions, and input mappings.",
+      "description": "Registers current project settings into the global engine state for rendering layers, physics, and input systems.",
       "params": {
-        "settings": "The ProjectSettings object containing the configuration to apply."
+        "settings": "The ProjectSettings object to apply."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates global engine state via SortingLayers.set, ScenePhysics.dimension, ScenePhysics.options, and GameInput.apply.",
+      "side_effects": "Updates global engine state including SortingLayers, ScenePhysics, and GameInput.",
       "calls": [
-        "SortingLayers.set",
-        "ScenePhysics.options",
         "PhysicsSettingsData.worldOptions",
         "GameInput.apply"
       ],

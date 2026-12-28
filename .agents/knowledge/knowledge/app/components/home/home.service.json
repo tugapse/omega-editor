@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service acts as the central state and business logic manager for the application's project hub. It handles CRUD operations for user projects, managing listing, creation, updating, and deletion via API interactions. It orchestrates complex workflows such as project loading, scene management, and file export/import, while also managing UI state like sorting, filtering, and user notifications."
+    "semantic_summary": "This service acts as the central state and business logic manager for the projects hub, orchestrating all CRUD operations for user projects. It handles listing, filtering, sorting, creation, updating, and scene management via API interactions. It manages UI state through Angular signals, including loading status, errors, and user notifications, while persisting preferences locally."
   },
   "graph_edges": [
     {
@@ -16,7 +16,17 @@
     },
     {
       "source": "/app/components/home/home.service.ts",
+      "target": "/app/components/home/home.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
       "target": "/editor/assets/asset-type.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/editor/project/loading-screen/loading-screen.service.ts",
       "relation": "imports"
     },
     {
@@ -36,7 +46,7 @@
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/runtime/project-settings.ts",
+      "target": "/shared/file-download.service.ts",
       "relation": "imports"
     },
     {
@@ -46,16 +56,21 @@
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/shared/file-download.service.ts",
+      "target": "/runtime/loading-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/components/home/home.service.ts",
+      "target": "/runtime/project-settings.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "rxjs",
       "@angular/core",
-      "@angular/router"
+      "@angular/router",
+      "rxjs"
     ],
     "has_side_effects": true
   }
