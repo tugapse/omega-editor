@@ -31,6 +31,8 @@ type ScriptWindowStatus = 'loading' | 'ready' | 'saving' | 'saved' | 'error';
   selector: 'app-script-window',
   templateUrl: './script-window.html',
   styleUrl: './script-window.scss',
+  // Ctrl+S here saves the script, not the scene behind it.
+  host: { '(keydown)': 'onKey($event)', 'data-saves-itself': '' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScriptWindow implements AfterViewInit, OnDestroy {
@@ -101,6 +103,14 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
     const problem = await this.builds.build(this.projectId);
     if (problem) return this.show('error', tr('error.build_failed', { path: problem.path ?? '', line: problem.line, text: problem.text }));
     this.show('saved', tr('status.saved_and_compiled'));
+  }
+
+  /** Ctrl+S outside the text (the text has its own, from Monaco, which marks the event as handled). */
+  protected onKey(event: KeyboardEvent): void {
+    if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) void this.save();
   }
 
   private async load(): Promise<void> {

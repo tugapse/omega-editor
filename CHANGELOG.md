@@ -19,6 +19,7 @@
 ### Fixed
 
 - The outputs of six shader graph nodes (object position and normal, bitangent, second uv, vertex and instance index) showed a key instead of their name.
+- <kbd>Ctrl</kbd>+<kbd>S</kbd> in a script's window saves the script only, not the scene behind it too.
 - The code editor's quick fix menu no longer cuts its longest line.
 - Choosing a decorator in a script whose engine import takes several lines no longer writes in the middle of it.
 - The inspector shows a material's new properties as soon as its shader graph is saved, without choosing the material again.
