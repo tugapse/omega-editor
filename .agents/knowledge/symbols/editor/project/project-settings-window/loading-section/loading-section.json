@@ -1,0 +1,185 @@
+{
+  "source_path": "/editor/project/project-settings-window/loading-section/loading-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection",
+      "label": "Class",
+      "name": "ProjectLoadingSection",
+      "parent": "",
+      "signature": "class ProjectLoadingSection",
+      "description": "Component that manages the configuration of a project's loading screen, including scene selection and determining which scenes bypass the loading screen.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Triggers updates to project settings via ProjectSettingsService and performs network requests via AssetService.",
+      "calls": [
+        "ProjectSettingsService.change",
+        "LoadingScreenService.create",
+        "AssetService.listAssets",
+        "ProjectLoadingSection.list",
+        "ProjectLoadingSection.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.loading",
+      "label": "Method",
+      "name": "ProjectLoadingSection.loading",
+      "parent": "ProjectLoadingSection",
+      "signature": "protected get loading(): LoadingSettings",
+      "description": "Retrieves the current loading settings from the project configuration.",
+      "params": {},
+      "returns": "The current LoadingSettings object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.isScreen",
+      "label": "Method",
+      "name": "ProjectLoadingSection.isScreen",
+      "parent": "ProjectLoadingSection",
+      "signature": "protected isScreen(scene: GameScene): boolean",
+      "description": "Checks if the provided scene matches the currently configured loading scene URI.",
+      "params": {
+        "scene": "The game scene to check."
+      },
+      "returns": "True if the scene is the active loading screen, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.others",
+      "label": "Method",
+      "name": "ProjectLoadingSection.others",
+      "parent": "ProjectLoadingSection",
+      "signature": "protected others(): GameScene[]",
+      "description": "Returns a list of all project scenes excluding the currently selected loading scene.",
+      "params": {},
+      "returns": "An array of GameScene objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.gone",
+      "label": "Method",
+      "name": "ProjectLoadingSection.gone",
+      "parent": "ProjectLoadingSection",
+      "signature": "protected gone(): boolean",
+      "description": "Determines if the currently configured loading scene is invalid, meaning it is set but not found in the current project assets.",
+      "params": {},
+      "returns": "True if the loading scene setting exists but does not match any scene in the project, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.shows",
+      "label": "Method",
+      "name": "ProjectLoadingSection.shows",
+      "parent": "ProjectLoadingSection",
+      "signature": "protected shows(scene: GameScene): boolean",
+      "description": "Determines if the loading screen should be shown for a specific scene.",
+      "params": {
+        "scene": "The scene to evaluate."
+      },
+      "returns": "True if the scene is not in the 'without' list of the loading settings.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.pick",
+      "label": "Method",
+      "name": "ProjectLoadingSection.pick",
+      "parent": "ProjectLoadingSection",
+      "signature": "protected pick(event: Event): void",
+      "description": "Handles the selection of a loading scene from a UI element.",
+      "params": {
+        "event": "The DOM change event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates project settings via change().",
+      "calls": [
+        "ProjectLoadingSection.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.setShows",
+      "label": "Method",
+      "name": "ProjectLoadingSection.setShows",
+      "parent": "ProjectLoadingSection",
+      "signature": "protected setShows(scene: GameScene, event: Event): void",
+      "description": "Toggles whether a specific scene should show the loading screen based on a checkbox input.",
+      "params": {
+        "scene": "The target scene.",
+        "event": "The checkbox change event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates project settings via change().",
+      "calls": [
+        "ProjectLoadingSection.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.make",
+      "label": "Method",
+      "name": "ProjectLoadingSection.make",
+      "parent": "ProjectLoadingSection",
+      "signature": "protected async make(): Promise<void>",
+      "description": "Creates a new loading screen asset, refreshes the scene list, and automatically selects the newly created scene as the project's loading screen.",
+      "params": {},
+      "returns": "A promise that resolves when the creation and update process is complete.",
+      "raises": [],
+      "side_effects": "Mutates local 'making' state, invokes LoadingScreenService.create, and calls change() to update settings.",
+      "calls": [
+        "ProjectLoadingSection.list",
+        "ProjectLoadingSection.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.change",
+      "label": "Method",
+      "name": "ProjectLoadingSection.change",
+      "parent": "ProjectLoadingSection",
+      "signature": "private change(changes: Partial<LoadingSettings>): void",
+      "description": "Applies a partial update to the project's loading settings.",
+      "params": {
+        "changes": "The property updates to merge into the existing loading settings."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates project state via ProjectSettingsService.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/project-settings-window/loading-section/loading-section.ts#ProjectLoadingSection.list",
+      "label": "Method",
+      "name": "ProjectLoadingSection.list",
+      "parent": "ProjectLoadingSection",
+      "signature": "private async list(id: string | null): Promise<void>",
+      "description": "Fetches, filters, and sorts the list of available game scenes for the given project ID.",
+      "params": {
+        "id": "The project ID to fetch scenes for."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the 'scenes' signal.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

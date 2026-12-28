@@ -1,0 +1,151 @@
+{
+  "source_path": "/editor/project/loading-screen/loading-scene.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#NO_GL",
+      "label": "Constant",
+      "name": "NO_GL",
+      "parent": "",
+      "signature": "const NO_GL = null as unknown as WebGL2RenderingContext",
+      "description": "Dummy reference for the WebGL context, required because UI canvas initialization requires an object of this type despite no actual rendering occurring here.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#LoadingScene",
+      "label": "Class",
+      "name": "LoadingScene",
+      "parent": "",
+      "signature": "class LoadingScene",
+      "description": "Provider class that assembles the JSON serialized scene for the project loading screen using engine UI primitives.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#LoadingScene.file",
+      "label": "Method",
+      "name": "LoadingScene.file",
+      "parent": "LoadingScene",
+      "signature": "static file(name: string, picture: string): JsonSerializedData",
+      "description": "Builds the full loading scene by initializing a camera, UI canvas, and composing the background, progress bar, and text entities.",
+      "params": {
+        "name": "The identifier for the created scene.",
+        "picture": "The URI string for the branding image, or empty to exclude."
+      },
+      "returns": "A serialized JSON object ready for engine consumption.",
+      "raises": [],
+      "side_effects": "Creates a new Scene and adds entities to it via UiFactory.",
+      "calls": [
+        "LoadingScene.camera",
+        "LoadingScene.background",
+        "LoadingScene.picture",
+        "LoadingScene.bar",
+        "LoadingScene.text"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#LoadingScene.camera",
+      "label": "Method",
+      "name": "LoadingScene.camera",
+      "parent": "LoadingScene",
+      "signature": "private static camera(): Camera",
+      "description": "Constructs the main camera used for the loading screen with a specific dark-blue background color.",
+      "params": {},
+      "returns": "A configured Camera instance.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#LoadingScene.background",
+      "label": "Method",
+      "name": "LoadingScene.background",
+      "parent": "LoadingScene",
+      "signature": "private static background(): SceneEntity",
+      "description": "Creates a stretched UI panel covering the screen with a vertical gradient from dark blue to teal.",
+      "params": {},
+      "returns": "The background SceneEntity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#LoadingScene.picture",
+      "label": "Method",
+      "name": "LoadingScene.picture",
+      "parent": "LoadingScene",
+      "signature": "private static picture(texture: string): SceneEntity",
+      "description": "Generates a UI image entity for the branding picture, positioned vertically offset from center.",
+      "params": {
+        "texture": "The asset URI for the image."
+      },
+      "returns": "The positioned image SceneEntity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingScene.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#LoadingScene.bar",
+      "label": "Method",
+      "name": "LoadingScene.bar",
+      "parent": "LoadingScene",
+      "signature": "private static bar(): SceneEntity",
+      "description": "Creates a progress bar entity with a cyan fill, attached to a LoadingProgressBehaviour for real-time updates.",
+      "params": {},
+      "returns": "The positioned progress bar SceneEntity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingScene.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#LoadingScene.text",
+      "label": "Method",
+      "name": "LoadingScene.text",
+      "parent": "LoadingScene",
+      "signature": "private static text(): SceneEntity",
+      "description": "Creates a text entity for status messages, configured to receive progress updates via LoadingProgressBehaviour.",
+      "params": {},
+      "returns": "The positioned text SceneEntity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingScene.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-scene.ts#LoadingScene.at",
+      "label": "Method",
+      "name": "LoadingScene.at",
+      "parent": "LoadingScene",
+      "signature": "private static at(y: number, entity: SceneEntity): SceneEntity",
+      "description": "Helper to set the vertical position of an entity relative to the screen center.",
+      "params": {
+        "y": "Vertical coordinate offset.",
+        "entity": "The target entity to reposition."
+      },
+      "returns": "The modified SceneEntity.",
+      "raises": [],
+      "side_effects": "Mutates the UiRect behaviour of the provided entity.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

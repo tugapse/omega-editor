@@ -1,0 +1,51 @@
+{
+  "component": {
+    "name": "ProjectLoadingSection",
+    "source_path": "/editor/project/project-settings-window/loading-section/loading-section.ts",
+    "doc_path": "/editor/project/project-settings-window/loading-section/loading-section.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "The ProjectLoadingSection component provides a UI controller within the project settings window for configuring loading screens. It enables users to select specific scenes as loading screens, toggle individual scene transitions, and generate new loading screen assets via integration with the loading screen service. It manages state reactivity using Angular signals, tracking scene availability and project settings, and ensures data integrity by synchronizing updates with the global project settings persistence layer."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/project-settings-window/loading-section/loading-section.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/loading-section/loading-section.ts",
+      "target": "/editor/shell/toast/toast.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/loading-section/loading-section.ts",
+      "target": "/game-build/game-assets.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/loading-section/loading-section.ts",
+      "target": "/game-build/game-format.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/loading-section/loading-section.ts",
+      "target": "/runtime/loading-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/project-settings-window/loading-section/loading-section.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

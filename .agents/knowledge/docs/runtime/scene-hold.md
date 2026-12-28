@@ -1,47 +1,39 @@
 # SceneHold (`src/runtime/scene-hold.ts`)
 
-This class manages the state transition between two scenes, allowing the currently running scene to pause and remain visible while a subsequent scene is loading.
+Manages the temporary suspension of a `Scene` and its `PhysicsWorld` to prevent interference with new scene initialization and loading processes.
 
 ## Look here to
-- How to pause the current scene and hold its state while loading a new scene.
-- How to resume the held scene after a load failure.
-- How to signal that the current scene should be completely replaced by a new scene.
-- What happens to `PhysicsWorld.main` when a scene is frozen.
+- debug why the game world pauses unexpectedly during scene transitions
+- fix issues where physics bodies from an old scene are still being processed during load
+- trace when `PhysicsWorld.main` becomes null
+- ensure a scene resumes correctly after a failed loading attempt
 
 ## Not here
-- The definition of `Scene` or `PhysicsWorld` objects; these come from `omega-game-engine`.
-- The primary application entry point logic; this is handled in `[main.md](/main.md)`.
+- Loading the actual scene assets or textures: handled in the main orchestration logic ([main.ts](/main.ts)).
+- Physics body cleanup or re-parenting: handled by the `omega-game-engine` framework.
 
 ## How it works
-### Freezing the scene
-1. Call `freeze(scene: Scene | null)`: Checks if `this.held` is null and if `scene` is provided.
-2. If conditions pass, it sets `this.held` to store the current `scene` and `PhysicsWorld.main`.
-3. It sets `scene.isRunning = false`.
-4. It sets `world.paused = true` if `world` exists.
-5. It sets `PhysicsWorld.main = null`.
 
-### Thawing the scene
-1. Call `thaw()`: Checks if `this.held` is not null.
-2. If held, it retrieves `scene` and `world` from `this.held`.
-3. It sets `this.held = null`.
-4. It sets `world.paused = false` if `world` exists.
-5. It sets `PhysicsWorld.main = world`.
-6. It sets `scene.isRunning = true`.
+### Freezing a scene
+1. `freeze` checks if a scene is already held; if so, it exits early.
+2. The active `PhysicsWorld` is cached in `this.held` and its `paused` state set to `true`.
+3. `scene.isRunning` is set to `false` and `PhysicsWorld.main` is set to `null` to decouple the scene.
 
-### Releasing the scene hold
-1. Call `release()`: Sets `this.held = null`, discarding the held scene state.
+### Recovering a scene
+1. `thaw` checks for an existing `held` object.
+2. If present, it restores the original `PhysicsWorld` to `PhysicsWorld.main`, unpauses the world, and sets `scene.isRunning` back to `true`.
+3. The reference to `held` is cleared.
+
+### Releasing a scene
+1. `release` clears the `held` reference, effectively discarding the reference to the old scene so it can be garbage collected after the new scene takes over.
 
 ## Changing it
-### Modifying the physics world handling during hold
-1. Modify the logic inside `freeze()` to handle `PhysicsWorld.main` differently when setting `this.held`.
-2. Update `thaw()` to correctly re-establish the physics world state based on the new logic.
-3. Ensure `release()` correctly clears `this.held` regardless of physics world state.
+No extension points: change the code directly.
 
 ## Contracts & pitfalls
-- `freeze()` will silently ignore calls if `this.held` is already set or if `scene` is null.
-- `thaw()` relies on the stored `world` object being valid and correctly associated with the paused state.
-- `release()` discards the held scene state completely; it does not return control to the previous scene.
-- The system assumes that when `freeze()` is called, `PhysicsWorld.main` points to the correct world instance to be paused.
+- `PhysicsWorld.main = null` is a hard requirement for this class to prevent new game objects from attaching to the frozen world.
+- `freeze` is idempotent regarding subsequent calls; it will not override the first scene currently held until `release` or `thaw` is called.
+- Does not automatically dispose of the `Scene` object; it only manages the execution state and global physics pointer.
 
 ## Configuration
 No configuration.

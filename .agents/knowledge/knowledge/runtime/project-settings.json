@@ -1,17 +1,47 @@
 {
   "component": {
-    "name": "project-settings",
+    "name": "ProjectSettingsData",
     "source_path": "/runtime/project-settings.ts",
     "doc_path": "/runtime/project-settings.json",
-    "type": "module"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the core structure for all project-wide configuration settings, encompassing dimension, rendering, physics, and input mappings. It provides static methods to generate default settings, read configurations from raw data, and apply the resulting settings to the live engine state. It acts as the central configuration manager for the running engine instance."
+    "semantic_summary": "ProjectSettingsData acts as the central configuration manager for game project settings, responsible for defining default schemas, sanitizing external configuration input, and applying these settings to the engine's runtime state. It orchestrates the initialization and validation of global properties such as sorting layers, pixel-per-unit ratios, physics configurations, and input mappings. The component ensures structural integrity of configuration data, bridging the gap between raw data storage and operational engine systems like rendering, physics, and input handling."
   },
   "graph_edges": [
     {
       "source": "/runtime/project-settings.ts",
-      "target": "/runtime/project-settings.json",
+      "target": "/runtime/game-input.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/runtime/project-settings.ts",
+      "target": "/runtime/input-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/runtime/project-settings.ts",
+      "target": "/runtime/loading-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/runtime/project-settings.ts",
+      "target": "/runtime/new-scene-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/runtime/project-settings.ts",
+      "target": "/runtime/physics-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/runtime/project-settings.ts",
+      "target": "/runtime/scene-physics.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/runtime/project-settings.ts",
+      "target": "/runtime/setting-values.ts",
       "relation": "imports"
     }
   ],

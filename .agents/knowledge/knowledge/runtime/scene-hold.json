@@ -3,18 +3,12 @@
     "name": "SceneHold",
     "source_path": "/runtime/scene-hold.ts",
     "doc_path": "/runtime/scene-hold.json",
-    "type": "class"
+    "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the state transition between two scenes, allowing the currently running scene to pause and remain visible while a subsequent scene is loading. It implements methods to freeze the current scene, pausing its execution and detaching its physics world from the main system. It provides mechanisms to either resume the held scene upon load failure or completely discard the held state if a new scene successfully takes over."
+    "semantic_summary": "SceneHold manages the temporary suspension of scene execution and physics processing during engine transitions. It acts as a gatekeeper for the global PhysicsWorld instance, ensuring that physics bodies from an outgoing scene are decoupled and paused while new assets are initialized. The utility provides idempotent state management through freeze, thaw, and release methods, preventing illegal interference between overlapping scene lifecycles."
   },
-  "graph_edges": [
-    {
-      "source": "/runtime/scene-hold.ts",
-      "target": "/runtime/scene-hold.json",
-      "relation": "imports"
-    }
-  ],
+  "graph_edges": [],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [

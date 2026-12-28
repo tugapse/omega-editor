@@ -1,0 +1,164 @@
+{
+  "source_path": "/runtime/loading-settings.ts",
+  "symbols": [
+    {
+      "id": "/runtime/loading-settings.ts#ASSET",
+      "label": "Constant",
+      "name": "ASSET",
+      "parent": "",
+      "signature": "const ASSET = /^asset:\\/\\/([0-9a-f-]{36})$/i",
+      "description": "Regular expression enforcing a case-insensitive match for asset URIs containing a 36-character UUID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#LoadingSettings",
+      "label": "Interface",
+      "name": "LoadingSettings",
+      "parent": "",
+      "signature": "interface LoadingSettings",
+      "description": "Defines the structure for loading screen configuration, identifying the primary loading scene and a list of scenes that bypass it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#NamedScene",
+      "label": "Interface",
+      "name": "NamedScene",
+      "parent": "",
+      "signature": "interface NamedScene",
+      "description": "Represents a scene mapping between an internal UUID-based ID and a human-readable name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#LoadingSettingsData",
+      "label": "Class",
+      "name": "LoadingSettingsData",
+      "parent": "",
+      "signature": "class LoadingSettingsData",
+      "description": "Utility service that provides static methods for parsing, validating, and resolving loading screen settings relative to a provided scene collection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#LoadingSettingsData.defaults",
+      "label": "Method",
+      "name": "LoadingSettingsData.defaults",
+      "parent": "LoadingSettingsData",
+      "signature": "static defaults(): LoadingSettings",
+      "description": "Returns the default configuration values, featuring no loading scene and an empty exclusion list.",
+      "params": {},
+      "returns": "a LoadingSettings object with scene null and empty array for without",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#LoadingSettingsData.read",
+      "name": "LoadingSettingsData.read",
+      "label": "Method",
+      "parent": "LoadingSettingsData",
+      "signature": "static read(data: unknown): LoadingSettings",
+      "description": "Parses raw input into a LoadingSettings object, filtering out malformed URIs and sanitizing the exclusion list for uniqueness.",
+      "params": {
+        "data": "raw configuration input"
+      },
+      "returns": "a validated LoadingSettings object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingSettingsData.id"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#LoadingSettingsData.uri",
+      "label": "Method",
+      "name": "LoadingSettingsData.uri",
+      "parent": "LoadingSettingsData",
+      "signature": "static uri(id: string): string",
+      "description": "Formats a raw UUID string into a standard asset URI string.",
+      "params": {
+        "id": "the raw UUID string"
+      },
+      "returns": "a string prefixed with 'asset://' containing the lowercase UUID",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#LoadingSettingsData.id",
+      "label": "Method",
+      "name": "LoadingSettingsData.id",
+      "parent": "LoadingSettingsData",
+      "signature": "static id(uri: unknown): string | null",
+      "description": "Extracts the UUID from an asset URI string if it matches the ASSET pattern.",
+      "params": {
+        "uri": "the potential asset URI"
+      },
+      "returns": "the lowercase UUID string if valid, otherwise null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#LoadingSettingsData.screenName",
+      "label": "Method",
+      "name": "LoadingSettingsData.screenName",
+      "parent": "LoadingSettingsData",
+      "signature": "static screenName(settings: LoadingSettings, scenes: readonly NamedScene[]): string | null",
+      "description": "Resolves the human-readable name of the configured loading screen scene by cross-referencing against the scene list.",
+      "params": {
+        "settings": "the loading settings to query",
+        "scenes": "a list of available scenes to search for names"
+      },
+      "returns": "the name of the matching scene, or null if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingSettingsData.id"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/runtime/loading-settings.ts#LoadingSettingsData.goesWithout",
+      "label": "Method",
+      "name": "LoadingSettingsData.goesWithout",
+      "parent": "LoadingSettingsData",
+      "signature": "static goesWithout(settings: LoadingSettings, scenes: readonly NamedScene[], name: string): boolean",
+      "description": "Determines if a specified scene name is marked to load without the loading screen by checking if the scene's URI is in the settings' exclusion list.",
+      "params": {
+        "settings": "the loading settings containing the exclusion list",
+        "scenes": "the list of scenes to look up the provided name",
+        "name": "the name of the scene to check"
+      },
+      "returns": "true if the scene exists and is included in the without list, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingSettingsData.uri"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

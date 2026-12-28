@@ -6,8 +6,8 @@
       "label": "Interface",
       "name": "PlaySceneSource",
       "parent": "",
-      "signature": "export interface PlaySceneSource { gl: WebGL2RenderingContext; scenes: readonly GameScene[]; loadScene(id: string): Promise<JsonSerializedData>; loadPrefab(uri: string): Promise<PrefabData | null>; sound(): SoundSettings; current(): Scene; show(scene: Scene, physics: PhysicsWorld | null): void; }",
-      "description": "Defines the interface provided by the editor environment to the PlaySceneHost, containing necessary resources like the rendering context, scene data, and loading methods.",
+      "signature": "export interface PlaySceneSource",
+      "description": "Interface defining the contract between the editor environment and the host, providing access to project files, scene rendering context, and viewport state.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,24 @@
       "label": "Class",
       "name": "PlaySceneHost",
       "parent": "",
-      "signature": "export class PlaySceneHost implements SceneHost {",
-      "description": "Manages the lifecycle of scenes when playing a project within the editor environment, handling loading, physics initialization, and sound setup.",
+      "signature": "export class PlaySceneHost implements SceneHost",
+      "description": "Manager that orchestrates the lifecycle and state transitions for previewing scenes within the editor. It handles the freezing of existing editor state and the initialization of game-specific subsystems like physics and audio.",
+      "params": {
+        "source": "The PlaySceneSource instance providing access to project assets and viewport operations."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.hold",
+      "label": "Property",
+      "name": "PlaySceneHost.hold",
+      "parent": "PlaySceneHost",
+      "signature": "private readonly hold = new SceneHold()",
+      "description": "Instance of SceneHold used to capture and restore the state of the editor viewport during scene transitions.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,17 +46,81 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.names",
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.physics",
       "label": "Property",
-      "name": "PlaySceneHost.names",
+      "name": "PlaySceneHost.physics",
       "parent": "PlaySceneHost",
-      "signature": "get names(): readonly string[] {",
-      "description": "Returns an array containing the names of all scenes available in the project source.",
+      "signature": "private physics: PhysicsWorld | null = null",
+      "description": "Holds the active physics simulation state for the currently prepared scene.",
       "params": {},
-      "returns": "an array of scene names",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.constructor",
+      "label": "Constructor",
+      "name": "PlaySceneHost.constructor",
+      "parent": "PlaySceneHost",
+      "signature": "constructor(private readonly source: PlaySceneSource)",
+      "description": "Initializes the host with the project source interface.",
+      "params": {
+        "source": "The source controller for project data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.names",
+      "label": "Method",
+      "name": "PlaySceneHost.names",
+      "parent": "PlaySceneHost",
+      "signature": "get names(): readonly string[]",
+      "description": "Retrieves the list of names for all available project scenes.",
+      "params": {},
+      "returns": "An array of scene names.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.loadingScreen",
+      "label": "Method",
+      "name": "PlaySceneHost.loadingScreen",
+      "parent": "PlaySceneHost",
+      "signature": "get loadingScreen(): string | null",
+      "description": "Determines the appropriate loading screen name based on current loading settings and project scenes.",
+      "params": {},
+      "returns": "The name of the loading screen or null if none is configured.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingSettingsData.screenName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/play-scene-host.ts#PlaySceneHost.loadsPlainly",
+      "label": "Method",
+      "name": "PlaySceneHost.loadsPlainly",
+      "parent": "PlaySceneHost",
+      "signature": "loadsPlainly(name: string): boolean",
+      "description": "Checks if a specific scene can be loaded without an intermediate loading screen.",
+      "params": {
+        "name": "The name of the scene to check."
+      },
+      "returns": "True if no loading screen is required.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LoadingSettingsData.goesWithout"
+      ],
       "docstring_drift": ""
     },
     {
@@ -48,15 +128,19 @@
       "label": "Method",
       "name": "PlaySceneHost.prepare",
       "parent": "PlaySceneHost",
-      "signature": "async prepare(name: string): Promise<Scene>",
-      "description": "Prepares a specific scene for playback by freezing the current state, loading the serialized scene data, refreshing prefab instances, and initializing physics and sound systems.",
+      "signature": "async prepare(name: string, { behindScreen }: PrepareOptions = {}): Promise<Scene>",
+      "description": "Prepares a scene for playback by preserving existing viewport state, loading the scene data, refreshing prefab dependencies, and initializing physics and audio.",
       "params": {
-        "name": "The name of the scene to prepare"
+        "name": "The identifier of the scene to prepare.",
+        "behindScreen": "Optional flag to determine whether to step aside or freeze the existing viewport."
       },
-      "returns": "the fully prepared Scene object",
-      "raises": [],
-      "side_effects": "mutates this.physics, calls SceneHold.freeze",
+      "returns": "The initialized Scene instance.",
+      "raises": [
+        "Throws a null pointer exception if the scene name is not found in source.scenes."
+      ],
+      "side_effects": "Modifies internal physics state; triggers scene loading and sound initialization.",
       "calls": [
+        "SceneHold.stepAside",
         "SceneHold.freeze",
         "SceneManager.loadScene",
         "PrefabInstances.refreshAll",
@@ -71,17 +155,16 @@
       "name": "PlaySceneHost.activate",
       "parent": "PlaySceneHost",
       "signature": "activate(_name: string, scene: Scene): void",
-      "description": "Activates the prepared scene by releasing the scene hold and displaying the scene in the viewport using the provided physics world.",
+      "description": "Finalizes the scene transition by releasing the viewport hold and injecting the prepared scene and physics into the editor view.",
       "params": {
-        "_name": "The name of the scene (unused)",
-        "scene": "The Scene object to activate"
+        "_name": "The name of the scene (unused).",
+        "scene": "The scene instance to activate."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "calls SceneHold.release, calls PlaySceneSource.show",
+      "side_effects": "Releases the viewport hold and updates the editor viewport via source.show.",
       "calls": [
-        "SceneHold.release",
-        "PlaySceneSource.show"
+        "SceneHold.release"
       ],
       "docstring_drift": ""
     },
@@ -91,14 +174,14 @@
       "name": "PlaySceneHost.failed",
       "parent": "PlaySceneHost",
       "signature": "failed(name: string, error: unknown): void",
-      "description": "Handles scene loading failures by logging the error to the console and releasing the scene hold.",
+      "description": "Handles scene loading failures by logging the error and restoring the previously frozen viewport state.",
       "params": {
-        "name": "The name of the scene that failed to load",
-        "error": "The error object associated with the failure"
+        "name": "The name of the scene that failed.",
+        "error": "The error caught during the process."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "logs to console, calls SceneHold.thaw",
+      "side_effects": "Logs to console; thaws the viewport.",
       "calls": [
         "SceneHold.thaw"
       ],
