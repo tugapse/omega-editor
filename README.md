@@ -46,7 +46,7 @@ Browser ──► Omega Editor   (one origin: <base>/ = editor build, <base>/api
 
 * **Entity-Component-System (ECS) and live inspection:** granular control over entities through a modular behaviour system. The editor lets you inspect and change entities, their components and raw engine code in real time.
 * **WebGL2 rendering:** a forward pipeline with HDR and tone mapping, lit and unlit materials, ambient/directional/point/spot lights with real-time shadows, skies with clouds and a day cycle, water, and reflections of the sky, of rooms and of the screen.
-* **3D and 2D:** terrains with biomes, caves, grass and trees; FBX and COLLADA models; sprites, sprite animation, tile maps and filled shapes; Rapier physics for both.
+* **3D and 2D:** terrains with biomes, caves, grass and trees; FBX, GLB, COLLADA and OBJ models; sprites, sprite animation, tile maps and filled shapes; Rapier physics for both.
 * **Scripts:** TypeScript edited in Monaco, with completion and errors as you type, compiled in the browser and run live in the engine. A script's public fields show in the inspector.
 * **Visual scripts:** the same behaviours made of nodes instead of code: events, flow, variables, physics, sound, animation and more. They become TypeScript, which you can read as you go or keep as a script.
 * **Input actions:** the keyboard, the mouse and controllers behind names such as "jump", set for each project.

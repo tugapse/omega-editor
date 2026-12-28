@@ -120,7 +120,7 @@ export interface GrassRecipe {
 
 /** The model generator's recipe: model files of the project, one per variant. */
 export interface ModelRecipe {
-  /** "asset://<id>" of FBX or COLLADA files. */
+  /** "asset://<id>" of FBX, GLB or COLLADA files. */
   models: string[];
   /** Triangles each level of detail keeps from the one before, 0.1 to 0.8. */
   reduction: number;

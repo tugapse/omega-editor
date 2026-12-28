@@ -10,7 +10,7 @@ import { MeshChoice, MeshChoices, ModelChoice } from './mesh-choices';
 const tr = scoped('editor.inspectors.mesh_slot');
 
 /**
- * Picks the mesh a renderer draws: a mesh of one of the project's model files (OBJ, FBX,
+ * Picks the mesh a renderer draws: a mesh of one of the project's model files (OBJ, FBX, GLB,
  * COLLADA), from a list or by dropping the model from the Asset Explorer. A model with more
  * than one mesh opens its list of meshes.
  */
