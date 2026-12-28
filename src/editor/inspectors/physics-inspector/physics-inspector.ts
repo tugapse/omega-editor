@@ -1,10 +1,8 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
+import { BehaviourPanel } from '@editor/inspectors/behaviour-panel/behaviour-panel';
 import { EditorService } from '@editor/core/editor.service';
 import { ColliderBehaviour, ColliderShape, MeshData, MeshRendererBehaviour, RigidBodyBehaviour, RigidBodyType } from 'omega-game-engine';
 import { AxisChecks } from './axis-checks/axis-checks';
-import { Icon } from 'src/app/components/icon/icon';
-import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.physics_inspector');
@@ -20,7 +18,7 @@ type EditableShape = 'box' | 'sphere' | 'capsule' | 'cylinder';
  */
 @Component({
   selector: 'editor-physics-inspector',
-  imports: [InpectorTogglePanel, Icon, AxisChecks],
+  imports: [BehaviourPanel, AxisChecks],
   templateUrl: './physics-inspector.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './physics-inspector.scss',
@@ -50,9 +48,8 @@ export class PhysicsInspector {
 
   /**
    * @param editorService Service providing access to the editor state and scene.
-   * @param confirmation Service for displaying confirmation dialogs.
    */
-  constructor(private editorService: EditorService, private confirmation: ConfirmationService) {}
+  constructor(private editorService: EditorService) {}
 
   /**
    * @returns The ColliderBehaviour instance if the current behaviour is a collider, otherwise null.
@@ -285,26 +282,4 @@ export class PhysicsInspector {
   }
 
   // ---- Both ----
-
-  /**
-   * Toggles the active state of the physics behaviour.
-   */
-  toggleActive(): void {
-    this.behaviour.active = !this.behaviour.active;
-  }
-
-  /**
-   * Removes the physics behaviour from its parent entity after user confirmation.
-   */
-  remove(): void {
-    this.confirmation.confirm({
-      title: tr('button.remove'),
-      message: tr('question.remove_entity', { toLowerCase: this.title.toLowerCase() }),
-      confirmText: tr('button.remove'), cancelText: tr('button.cancel'),
-    }).subscribe((ok) => {
-      if (!ok) return;
-      this.behaviour.parent?.removeBehaviour(this.behaviour);
-      this.editorService.onSceneUpdated.emit(this.editorService.scene);
-    });
-  }
 }

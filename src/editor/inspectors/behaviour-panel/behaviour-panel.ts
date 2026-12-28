@@ -4,11 +4,16 @@ import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/in
 import { EntityBehaviour } from 'omega-game-engine';
 import { Icon } from 'src/app/components/icon/icon';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
+import { BehaviourOrderService } from '@editor/scene/entities/behaviour-order.service';
 import { scoped } from '../../../i18n/i18n';
+import { PanelFoldsService } from './panel-folds.service';
 
 const tr = scoped('editor.inspectors.behaviour_panel');
 
-/** The panel of a behaviour's inspector: its name, the switch that turns it on and the button that removes it. */
+/**
+ * The panel of a behaviour's inspector: its name, the arrows that move it, the switch that turns it
+ * on and the button that removes it. It is found again as it was left, open or closed.
+ */
 @Component({
   selector: 'editor-behaviour-panel',
   imports: [InpectorTogglePanel, Icon],
@@ -20,9 +25,12 @@ export class BehaviourPanel {
   protected readonly tr = tr;
   private readonly editor = inject(EditorService);
   private readonly confirmation = inject(ConfirmationService);
+  protected readonly folds = inject(PanelFoldsService);
+  protected readonly order = inject(BehaviourOrderService);
 
   @Input({ required: true }) behaviour!: EntityBehaviour;
   @Input({ required: true }) heading!: string;
+  /** Whether it is closed until someone opens or closes it. */
   @Input() collapsed = false;
 
   remove(): void {

@@ -1,6 +1,7 @@
 import { Component, inject, Input, ChangeDetectionStrategy } from "@angular/core";
 import { DragEventData, DragHandleDirective } from "@editor/shared/directives/mouse-drag.directive";
 import { AnimationPreviewService } from "@editor/animation/preview/animation-preview.service";
+import { PanelFoldsService } from "@editor/inspectors/behaviour-panel/panel-folds.service";
 import { InpectorTogglePanel } from "../inpector-toggle-panel/inpector-toggle-panel";
 import { SceneEntity, Transform } from "omega-game-engine";
 import { EngineLogger } from "src/engine/engine-logger";
@@ -28,6 +29,7 @@ export class TransformInspector {
   protected readonly tr = tr;
   protected readonly rows = TRANSFORM_ROWS;
   protected readonly axes = AXES;
+  protected readonly folds = inject(PanelFoldsService);
 
   private valueScale = 0.1;
   private confirmService = inject(ConfirmationService);

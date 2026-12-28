@@ -20,7 +20,9 @@ Uma entidade não faz nada por si só. Os comportamentos dão-lhe algo para ser 
 2. Em {{editor.inspectors.entity_inspector.title.behaviours}}, escolhe o botão para adicionar um.
 3. Procura-o pelo nome e escolhe-o.
 
-Cada comportamento tem a sua própria secção. Desliga {{editor.inspectors.behaviour_panel.label.active}} para experimentares a cena sem ele, ou remove-o com {{editor.inspectors.behaviour_panel.button.remove}}.
+Cada comportamento tem a sua própria secção. Desliga {{editor.inspectors.behaviour_panel.label.active}} para experimentares a cena sem ele, ou remove-o com {{editor.inspectors.behaviour_panel.button.remove}}. A seta no fim do título abre e fecha a secção, e cada entidade mantém as suas secções como as deixaste.
+
+As duas setas antes do interruptor movem um comportamento para cima ou para baixo. Eles também correm por essa ordem, a partir de cima.
 
 ## Ligar a outra entidade
 
