@@ -1,49 +1,38 @@
-# UiFields (`src/editor/inspectors/ui-inspector/ui-fields.ts`)
+# UI Fields (`editor/inspectors/ui-inspector/ui-fields.ts`)
 
-This file defines the structure and factory functions for various UI inspector fields and provides utility methods for handling color and number parsing within the inspector context.
+This file defines the schema for UI inspector input fields and provides utility methods for serializing and parsing these values between the UI and the underlying game engine properties.
 
 ## Look here to
-- determine the correct field type (e.g., `UiNumberField`, `UiChoiceField`) for a specific inspector setting.
-- find the pre-configured sets of fields for standard UI components like `UiCanvas` or `UiText`.
-- understand how to construct a custom `UiSection` containing various field types.
-- implement logic to parse user text input into a numeric value, respecting minimum bounds.
-- convert an `omega-game-engine` `Color` object into a hexadecimal string representation.
-
-## Not here
-- The definition or logic for the `omega-game-engine` `Color` type itself.
-- The actual rendering or display logic of the UI elements based on these field definitions.
-- The logic for how settings keys like `info.interactable` are resolved or used by the engine.
+- add a new input field (e.g., a custom property) to an existing UI component inspector
+- change the field layout or order for a specific component like `UiButton` or `UiText`
+- adjust the precision or rounding logic for numerical inputs displayed in the inspector
+- modify how colors are converted between the UI hex representation and the `Color` engine object
+- debug why a UI property value is not updating or being parsed correctly
 
 ## How it works
-### Defining Field Structures
-1. The file defines several interfaces (`UiNumberField`, `UiSliderField`, etc.) extending `FieldBase` to structure different types of inspector controls.
-2. Factory functions (`num`, `slide`, `choice`, etc.) are used to instantiate these field structures using specific keys and configurations.
-3. `UiSection` structures are built by grouping `UiField` arrays under a `title` (which can be null).
-4. Predefined sections like `CONTROL`, `textLook`, and `TEXT_EFFECTS` are constructed using these factories to provide reusable UI configurations.
-5. The `UI_SECTIONS` export maps component names (e.g., `UiCanvas`) to an array of `UiSection` definitions.
 
-### Utility Operations
-1. The `UiFields.round` static method takes an unknown value and returns a number, rounding it to two decimal places if it is a finite number.
-2. The `UiFields.hex` static method takes a `Color` object and returns its hexadecimal string representation.
-3. The `UiFields.setHex` static method parses a hex string and updates the color components (R, G, B) of a given `Color` object while preserving its alpha channel.
-4. The `UiFields.parse` static method attempts to convert a trimmed string to a number; if successful and finite, it returns the value clamped by the provided minimum; otherwise, it returns `null`.
+### Defining the Inspector Layout
+1. The `UiField` union type defines the structure for different input types (number, slider, choice, etc.).
+2. The `UI_SECTIONS` constant map acts as the source of truth, organizing `UiField` arrays into `UiSection` groups for every supported component class.
+3. Builder functions (like `num`, `slide`, `choice`) automate the creation of these field objects, ensuring labels are auto-generated via a `snake` case transformation.
+
+### Processing Inspector Values
+1. The `UiFields` class provides static helper methods to bridge input types.
+2. `parse` converts string input from UI fields into numbers, applying minimum value constraints.
+3. `round` reduces floating-point noise for UI display (capping at 4 decimal places).
+4. `hex` and `setHex` handle translation between the engine's `Color` object and CSS-style hex strings, preserving the original alpha channel during updates.
 
 ## Changing it
-### Modifying a specific component's inspector fields
-1. Locate the component name in `UI_SECTIONS` (e.g., `UiImage`).
-2. Identify the specific `UiSection` array within that component's definition that needs modification.
-3. Replace or modify the field definitions within that section using the factory functions (e.g., change `choice('fit', [...])` to use a different set of options).
-
-### Adding a new field type to the inspector
-1. Define a new interface extending `FieldBase` to describe the new field's properties.
-2. Create a corresponding factory function (similar to `num` or `slide`) that constructs this new field type.
-3. Register this new field type within the relevant `UiSection` definitions in `UI_SECTIONS`.
+### Adding a new UI property
+1. Define the property in the relevant class in the game engine (not in this file).
+2. Locate the corresponding key in `UI_SECTIONS` for the component type (e.g., `UiPanel`).
+3. Add a new builder call (e.g., `num('propertyKey', 1)`) to the `fields` array of the appropriate `UiSection`.
+4. Ensure the label key `label.property_key` exists in your localization catalog; the code automatically derives this key from the property name.
 
 ## Contracts & pitfalls
-- Field definitions rely on keys (e.g., 'info.mode') which are assumed to be resolvable by the engine context.
-- `UiFields.parse` assumes that if `text.trim()` is empty, the result should be `NaN` before clamping, leading to a `null` return if no minimum is specified or if the input is non-numeric.
-- `UiFields.setHex` assumes the input hex string starts with `#` and is a valid 6-digit hex code for the RGB components.
-- The `parts` array in `UiGroupField` dictates which internal values (like 'x', 'y') are exposed for that group.
+- **Label derivation**: `label(key)` uses `snake()` transformation; properties named like `myValue` automatically produce `label.my_value`.
+- **UI sections**: Adding a section title `null` renders the fields without a header; strictly formatted strings must match catalog keys.
+- **Color state**: `setHex` explicitly preserves the current `color.a` (alpha) channel; ensure that the input source does not expect an alpha-included hex string (like #RRGGBBAA).
+- **Rounding**: `round` is lossy; use it only for UI-facing display values, not for high-precision logic storage.
 
-## Configuration
-No configuration.
+## No configuration.

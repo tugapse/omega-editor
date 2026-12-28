@@ -1,0 +1,103 @@
+{
+  "source_path": "/editor/project/loading-screen/loading-screen.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/loading-screen/loading-screen.service.ts#SCENES",
+      "label": "Constant",
+      "name": "SCENES",
+      "parent": "",
+      "signature": "const SCENES = 'Scenes'",
+      "description": "Folder name constant used for storing scene files in the project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-screen.service.ts#PICTURES",
+      "label": "Constant",
+      "name": "PICTURES",
+      "parent": "",
+      "signature": "const PICTURES = 'Textures'",
+      "description": "Folder name constant used for storing texture files in the project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-screen.service.ts#LoadingScreenService",
+      "label": "Class",
+      "name": "LoadingScreenService",
+      "parent": "",
+      "signature": "class LoadingScreenService",
+      "description": "Service that handles the creation and registration of default loading scenes and associated textures within a project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-screen.service.ts#LoadingScreenService.create",
+      "label": "Method",
+      "name": "LoadingScreenService.create",
+      "parent": "LoadingScreenService",
+      "signature": "async create(projectId: string): Promise<string>",
+      "description": "Creates a loading scene JSON file and uploads it to the project's scene directory. Uses a retrieved loading image asset URI if available.",
+      "params": {
+        "projectId": "The identifier of the project to which the scene is added."
+      },
+      "returns": "The asset URI of the newly created loading scene.",
+      "raises": [],
+      "side_effects": "Uploads a new scene file to the project, potentially creating a versioned file via 'rename' strategy.",
+      "calls": [
+        "LoadingScreenService.picture",
+        "LoadingScreenService.upload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-screen.service.ts#LoadingScreenService.picture",
+      "label": "Method",
+      "name": "LoadingScreenService.picture",
+      "parent": "LoadingScreenService",
+      "signature": "private async picture(projectId: string): Promise<AssetResponse | null>",
+      "description": "Attempts to fetch the default loading bitmap from static assets and upload it to the project as a texture.",
+      "params": {
+        "projectId": "The identifier of the project."
+      },
+      "returns": "The uploaded asset response or null if the upload fails.",
+      "raises": [],
+      "side_effects": "Fetches a blob via HTTP and uploads it to the project storage.",
+      "calls": [
+        "LoadingScreenService.upload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/loading-screen/loading-screen.service.ts#LoadingScreenService.upload",
+      "label": "Method",
+      "name": "LoadingScreenService.upload",
+      "parent": "LoadingScreenService",
+      "signature": "private upload(projectId: string, file: File, path: string, type: string): Promise<AssetResponse>",
+      "description": "Helper that wraps the asset service upload operation using a rename strategy to prevent overwriting existing files.",
+      "params": {
+        "projectId": "The project ID.",
+        "file": "The file object to upload.",
+        "path": "The destination path within the project.",
+        "type": "The category type of the asset."
+      },
+      "returns": "The response from the asset service.",
+      "raises": [],
+      "side_effects": "Communicates with the AssetService to persist files.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

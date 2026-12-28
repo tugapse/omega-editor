@@ -1,35 +1,31 @@
-# ProjectSettingsWindow (`editor/project/project-settings-window/project-settings-window.ts`)
+# ProjectSettingsWindow (`src/editor/project/project-settings-window/project-settings-window.ts`)
 
-This component renders the main window for configuring project settings, allowing users to select the project dimension (2D or 3D) and configure specific settings sections based on that choice.
+This component provides the top-level UI container for managing project-wide configurations, serving as the orchestrator for specific setting categories like physics, sprites, and camera settings.
 
 ## Look here to
-- change the available sections displayed in the project settings window
-- modify how the project dimension is updated when a user selects a new type
-- update the localization keys used within the project settings window
-- adjust the change detection strategy for the settings window component
+- Add a new category of project settings to the UI
+- Modify the layout or styling of the global project settings window
+- Change how the project's dimensional type (2D vs 3D) is toggled
+- Debug why a specific project setting isn't updating via the `ProjectSettingsService`
 
 ## Not here
-- the definition of `ProjectDimension`: found in [runtime/project-settings.md](/runtime/project-settings.md).
-- the implementation of the `ProjectSettingsService`: found in the service file referenced by `ProjectSettingsService`.
-- the structure of the individual settings sections (e.g., camera 2D): found in components like [./camera-2d-section/camera-2d-section.md](/editor/project/project-settings-window/camera-2d-section/camera-2d-section.md).
+- Business logic for project settings persistence: handled by [runtime/project-settings.ts](/runtime/project-settings.md).
+- Translation string definitions: managed via the `scoped` utility in [i18n/i18n.ts](/i18n/i18n.md).
 
 ## How it works
 ### Rendering the Settings Window
-1. The `ProjectSettingsWindow` component initializes, injecting the `ProjectSettingsService`.
-2. It renders its template, which incorporates several sub-components (`ProjectCamera2DSection`, `ProjectNewScene3DSection`, etc.).
-3. When a user interacts with the component to change the dimension, the `setDimension` method is called.
-4. `setDimension` calls `this.project.change({ dimension })` on the injected service to update the project state.
+1. The component injects `ProjectSettingsService` to access the current `ProjectDimension` and state.
+2. The template delegates rendering to sub-components (`ProjectCamera2DSection`, `ProjectLoadingSection`, etc.) based on the current project state.
+3. User interactions in the UI trigger `setDimension()`, which updates the global project state via `ProjectSettingsService.change()`.
 
 ## Changing it
-### Adding a new setting section
-1. Import the new section component into `ProjectSettingsWindow`.
-2. Add the new section component to the `imports` array in the `@Component` decorator.
-3. Update the template (`./project-settings-window.html`) to render the new section conditionally based on the project dimension.
+### Adding a new settings section
+1. Create a new component for the settings group.
+2. Register the new component in the `imports` array of `ProjectSettingsWindow`.
+3. Add the component selector to the `project-settings-window.html` template.
 
 ## Contracts & pitfalls
-- The component relies on `ProjectSettingsService` to manage the authoritative state of the project, specifically the `dimension`.
-- The component uses `ChangeDetectionStrategy.OnPush`, meaning state changes must be propagated via input bindings or service calls to trigger updates.
-- The `setDimension` method must correctly pass a valid `ProjectDimension` enum value to `this.project.change()`.
+- Uses `ChangeDetectionStrategy.OnPush`: ensure that any complex state updates rely on immutable changes to the project object within `ProjectSettingsService`.
+- The layout is strictly coupled to `settings.scss` for consistent styling across the editor.
 
-## Configuration
-No configuration.
+## No configuration.

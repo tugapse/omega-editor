@@ -1,0 +1,47 @@
+{
+  "component": {
+    "name": "LoadingScreenService",
+    "source_path": "/editor/project/loading-screen/loading-screen.service.ts",
+    "doc_path": "/editor/project/loading-screen/loading-screen.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "The LoadingScreenService is an Angular injectable service responsible for initializing and registering default loading screen assets and scene configurations within a project. It orchestrates the retrieval of a static loading image, its subsequent upload as a texture asset, and the generation of a JSON-based scene file that maps to the uploaded resource. The service is designed for resiliency, allowing scene creation to proceed gracefully even if the texture asset upload fails."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/loading-screen/loading-screen.service.ts",
+      "target": "/app/api/models/omega-api.models.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/loading-screen/loading-screen.service.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/loading-screen/loading-screen.service.ts",
+      "target": "/app/app-url.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/loading-screen/loading-screen.service.ts",
+      "target": "/runtime/loading-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/loading-screen/loading-screen.service.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/common/http",
+      "@angular/core",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

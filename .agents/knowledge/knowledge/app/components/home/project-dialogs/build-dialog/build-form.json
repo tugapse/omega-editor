@@ -6,32 +6,27 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the state and validation logic for a project build dialog, orchestrating the selection of scenes and assets. It initializes its state by filtering project assets into scenes and buildable files based on provided settings. It calculates derived states like the valid starting scene and the final build options object required to initiate the build process."
+    "semantic_summary": "The BuildForm class serves as a state-management controller for game build configuration within the UI dialog layer. It utilizes Angular signals to manage scene exclusions, asset inclusions, and version validation, providing a reactive interface for users to define build options. The component processes project metadata and asset files to compute an effective game state, including determining the starting scene and enforcing semantic versioning constraints for subsequent build execution."
   },
   "graph_edges": [
     {
       "source": "/app/components/home/project-dialogs/build-dialog/build-form.ts",
-      "target": "/app/components/home/project-dialogs/build-dialog/build-form.json",
+      "target": "/game-build/build-settings-file.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/project-dialogs/build-dialog/build-form.ts",
-      "target": "/game-build/build-settings-file.json",
+      "target": "/game-build/game-assets.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/project-dialogs/build-dialog/build-form.ts",
-      "target": "/game-build/game-assets.json",
+      "target": "/game-build/game-format.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/project-dialogs/build-dialog/build-form.ts",
-      "target": "/game-build/game-format.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/app/components/home/project-dialogs/build-dialog/build-form.ts",
-      "target": "/game-build/game-build.service.json",
+      "target": "/game-build/game-build.service.ts",
       "relation": "imports"
     }
   ],

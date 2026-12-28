@@ -3,17 +3,12 @@
     "name": "ProjectSettingsWindow",
     "source_path": "/editor/project/project-settings-window/project-settings-window.ts",
     "doc_path": "/editor/project/project-settings-window/project-settings-window.json",
-    "type": "component"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary UI container for configuring project-level settings within the editor. It is responsible for rendering the settings window and dynamically displaying relevant configuration sections based on the selected project dimension (2D or 3D). It interacts with ProjectSettingsService to manage and update the authoritative project state, adhering to OnPush change detection for performance."
+    "semantic_summary": "The ProjectSettingsWindow component serves as the primary UI orchestrator for managing global project-wide configurations within the editor. It facilitates the selection and display of category-specific settings—such as physics, sprites, and camera properties—by delegating to sub-components while maintaining a strict OnPush change detection strategy. The component interfaces with the ProjectSettingsService to synchronize user-driven updates to project dimensions and state."
   },
   "graph_edges": [
-    {
-      "source": "/editor/project/project-settings-window/project-settings-window.ts",
-      "target": "/editor/project/project-settings-window/project-settings-window.json",
-      "relation": "imports"
-    },
     {
       "source": "/editor/project/project-settings-window/project-settings-window.ts",
       "target": "/runtime/project-settings.json",
