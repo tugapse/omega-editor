@@ -1,0 +1,38 @@
+{
+  "source_path": "/editor/shared/color-hex.ts",
+  "symbols": [
+    {
+      "id": "/editor/shared/color-hex.ts#colorToHex",
+      "label": "Function",
+      "name": "colorToHex",
+      "parent": "",
+      "signature": "export function colorToHex(numbers: readonly number[]): string",
+      "description": "Converts an array of RGB numbers (assumed to be in the 0-1 range) into a standard CSS hexadecimal color string. It clamps each component between 0 and 1, rounds the value, scales it to 0-255, and formats it as a two-digit hex string.",
+      "params": {
+        "numbers": "A readonly array containing the RGB components (expected to have at least three elements)."
+      },
+      "returns": "A string representing the color in '#rrggbb' format.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/color-hex.ts#hexToColor",
+      "label": "Function",
+      "name": "hexToColor",
+      "parent": "",
+      "signature": "export function hexToColor(hex: string, alpha = 1): number[]",
+      "description": "Converts a CSS hexadecimal color string into an sRGB vector color array (vec4). It parses the hex string, extracts the R, G, and B components, normalizes them to the 0-1 range, and includes the provided alpha value.",
+      "params": {
+        "hex": "The CSS color string, expected to start with '#'.",
+        "alpha": "The alpha component, defaulting to 1."
+      },
+      "returns": "A number array containing [R, G, B, Alpha], where R, G, B are normalized floats between 0 and 1.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

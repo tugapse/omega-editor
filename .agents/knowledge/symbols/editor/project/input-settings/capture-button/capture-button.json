@@ -1,0 +1,154 @@
+{
+  "source_path": "/editor/project/input-settings/capture-button/capture-button.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureOf",
+      "label": "Type",
+      "name": "CaptureOf",
+      "parent": "",
+      "signature": "export type CaptureOf = 'key' | 'controller' | 'any';",
+      "description": "Defines the types of input events the capture button is configured to wait for: 'key', 'controller', or 'any'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton",
+      "label": "Class",
+      "name": "CaptureButton",
+      "parent": "",
+      "signature": "@Component({selector: 'editor-input-capture', changeDetection: ChangeDetectionStrategy.OnPush, template: `<button type=\"button\" class=\"action\" [class.on]=\"waiting()\" [class.key]=\"of() === 'key'\" [title]=\"tr('title.capture_' + of())\" (click)=\"toggle()\">@if (waiting()) { {{ tr('status.press_' + of()) }} } @else { <ng-content /> }</button>`, styleUrls: ['../../../inspectors/settings/settings.scss', './capture-button.scss']}) export class CaptureButton {",
+      "description": "Component that renders a button, which, when clicked, initiates a listening mode to capture a specific type of input binding. It manages the state of waiting for input and emits the captured binding upon success.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (waiting, capture) and emits events.",
+      "calls": [
+        "InputCapture.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton.tr",
+      "label": "Property",
+      "name": "CaptureButton.tr",
+      "parent": "CaptureButton",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the internationalization translation function scoped for editor project input settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton.element",
+      "label": "Property",
+      "name": "CaptureButton.element",
+      "parent": "CaptureButton",
+      "signature": "private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;",
+      "description": "Holds a reference to the native DOM element of the component instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton.of",
+      "label": "Property",
+      "name": "CaptureButton.of",
+      "parent": "CaptureButton",
+      "signature": "readonly of = input.required<CaptureOf>();",
+      "description": "An input property that dictates which type of input the button should wait for ('key', 'controller', or 'any').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton.captured",
+      "label": "Property",
+      "name": "CaptureButton.captured",
+      "parent": "CaptureButton",
+      "signature": "readonly captured = output<InputBinding>();",
+      "description": "An output event emitter that fires the captured InputBinding when input is successfully detected.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton.waiting",
+      "label": "Property",
+      "name": "CaptureButton.waiting",
+      "parent": "CaptureButton",
+      "signature": "protected readonly waiting = signal(false);",
+      "description": "A signal that tracks whether the component is currently in the state of waiting for an input event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton.capture",
+      "label": "Property",
+      "name": "CaptureButton.capture",
+      "parent": "CaptureButton",
+      "signature": "private capture: InputCapture | null = null;",
+      "description": "Holds the active instance of InputCapture, which manages the listening process. It is null when no input capture is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton.constructor",
+      "label": "Constructor",
+      "name": "CaptureButton",
+      "parent": "CaptureButton",
+      "signature": "constructor() { inject(DestroyRef).onDestroy(() => this.capture?.cancel()); }",
+      "description": "Initializes the component and registers a cleanup callback using DestroyRef. This callback ensures that if an input capture is active when the component is destroyed, it is cancelled to prevent resource leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Registers a cleanup function with DestroyRef.",
+      "calls": [
+        "DestroyRef.onDestroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/capture-button/capture-button.ts#CaptureButton.toggle",
+      "label": "Method",
+      "name": "CaptureButton.toggle",
+      "parent": "CaptureButton",
+      "signature": "protected toggle(): void { if (this.capture) return this.capture.cancel(); const of = this.of(), any = of === 'any'; this.waiting.set(true); this.capture = new InputCapture( this.element.ownerDocument.defaultView!, { keyboard: any || of === 'key', controller: any || of === 'controller', mouse: any ? this.element : undefined }, (binding) => { this.capture = null; this.waiting.set(false); if (binding) this.captured.emit(binding); }); }",
+      "description": "Toggles the input capture state. If an active capture exists, it cancels it immediately. If not, it sets the waiting state to true, instantiates a new InputCapture configured based on the 'of' input, and sets up a callback to stop waiting and emit the binding when input is received.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates 'waiting' state, creates and assigns an InputCapture instance, and emits the 'captured' event.",
+      "calls": [
+        "InputCapture.constructor",
+        "this.capture.cancel",
+        "this.waiting.set",
+        "this.captured.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

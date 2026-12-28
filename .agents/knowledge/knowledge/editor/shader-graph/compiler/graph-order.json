@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module provides core graph traversal algorithms essential for compiling a ShaderGraph. It implements functions to determine the correct topological execution order of nodes leading up to a specified output node, detect dependency cycles, and index graph links by their target node and input port. It relies on the structure defined in graph-types for graph representation."
+    "semantic_summary": "This component provides core utilities for analyzing the dependency structure of a shader graph, specifically focusing on determining valid execution sequences. It implements functions to map links to their input ports and to perform topological sorting using a depth-first search approach. Crucially, it includes logic to detect cycles within the graph structure, which is vital for ensuring a valid compilation order."
   },
   "graph_edges": [
     {
@@ -18,7 +18,8 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "../model/graph-types"
+      "../model/graph-types",
+      "../../node-graph/model/graph-order"
     ],
     "has_side_effects": false
   }

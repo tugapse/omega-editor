@@ -7,7 +7,7 @@
       "name": "RecipeMemory",
       "parent": "",
       "signature": "interface RecipeMemory { recipe: ReliefRecipe; arrays: BlobArrays; file: RecipeFile | null; dirty: boolean; layer: number; shape: number; }",
-      "description": "Stores the state of a terrain's recipe while the editor is open, including the recipe data, associated arrays, file information, and selection indices.",
+      "description": "Defines the structure used to store the state of a relief recipe associated with a specific terrain instance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,11 +21,11 @@
       "name": "memory",
       "parent": "",
       "signature": "const memory = new WeakMap<TerrainBehaviour, RecipeMemory>();",
-      "description": "A WeakMap used to store and retrieve the saved state (RecipeMemory) associated with a specific terrain instance.",
+      "description": "A WeakMap used to store and retrieve the RecipeMemory associated with a TerrainBehaviour instance, ensuring state persistence across inspections.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "stores state in memory keyed by TerrainBehaviour",
+      "side_effects": "maintains state across terrain instances",
       "calls": [],
       "docstring_drift": ""
     },
@@ -35,7 +35,7 @@
       "name": "ReliefRecipeState",
       "parent": "",
       "signature": "@Injectable() export class ReliefRecipeState {",
-      "description": "Manages the state of a relief recipe when it is actively being viewed or edited within the terrain inspector, tracking recipe data, selections, and file status.",
+      "description": "Manages the state of a relief recipe loaded within the terrain inspector, tracking recipe data, layer/shape selection, and file persistence.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "ReliefRecipeState.recipe",
       "parent": "ReliefRecipeState",
       "signature": "recipe: ReliefRecipe = RecipeEditor.empty();",
-      "description": "Holds the current relief recipe data being inspected or edited.",
+      "description": "Holds the current ReliefRecipe object being inspected or edited.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -65,7 +65,7 @@
       "name": "ReliefRecipeState.arrays",
       "parent": "ReliefRecipeState",
       "signature": "arrays: BlobArrays = {};",
-      "description": "Stores the array data associated with the recipe, such as painted maps.",
+      "description": "Stores the array data (like painted maps) associated with the recipe.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -79,7 +79,7 @@
       "name": "ReliefRecipeState.file",
       "parent": "ReliefRecipeState",
       "signature": "file: RecipeFile | null = null;",
-      "description": "Holds the file metadata for the current recipe, which is null if the recipe is unsaved.",
+      "description": "Tracks the file associated with the current recipe, which is null if the recipe is unsaved.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -93,7 +93,7 @@
       "name": "ReliefRecipeState.dirty",
       "parent": "ReliefRecipeState",
       "signature": "dirty = false;",
-      "description": "A boolean flag indicating whether the current recipe state has been modified since the last save or load.",
+      "description": "A boolean flag indicating whether the current recipe state has been modified since it was loaded or saved.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -107,7 +107,7 @@
       "name": "ReliefRecipeState.layer",
       "parent": "ReliefRecipeState",
       "signature": "layer = -1;",
-      "description": "Tracks the index of the currently selected layer within the recipe.",
+      "description": "Stores the index of the currently selected layer within the recipe.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -121,7 +121,7 @@
       "name": "ReliefRecipeState.shape",
       "parent": "ReliefRecipeState",
       "signature": "shape = -1;",
-      "description": "Tracks the index of the currently selected shape within the selected layer.",
+      "description": "Stores the index of the currently selected shape within the active layer.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -135,7 +135,7 @@
       "name": "ReliefRecipeState.message",
       "parent": "ReliefRecipeState",
       "signature": "message: { text: string; error: boolean } | null = null;",
-      "description": "Stores a transient message object containing text and an error flag, used for displaying status or errors to the user.",
+      "description": "Holds a message object containing text and an error flag, used to display status or errors to the user.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -149,7 +149,7 @@
       "name": "ReliefRecipeState.available",
       "parent": "ReliefRecipeState",
       "signature": "available: RecipeFile[] | null = null;",
-      "description": "Holds an array of available recipe files for the Open menu, which is null until the list is loaded.",
+      "description": "Stores an array of available RecipeFile objects for use in the Open menu.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -163,7 +163,7 @@
       "name": "ReliefRecipeState.busyIo",
       "parent": "ReliefRecipeState",
       "signature": "busyIo = false;",
-      "description": "A flag indicating whether an I/O operation (like loading or saving a recipe) is currently in progress.",
+      "description": "Indicates whether an I/O operation (like loading or saving a recipe) is currently in progress.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -177,11 +177,11 @@
       "name": "ReliefRecipeState.changed$",
       "parent": "ReliefRecipeState",
       "signature": "readonly changed$ = new Subject<void>();",
-      "description": "An observable stream that emits a notification whenever the recipe or selection state changes, triggering UI updates and gizmo synchronization.",
+      "description": "An RxJS Subject that emits a notification whenever the recipe or selection state changes, triggering UI updates.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "emits on change",
+      "side_effects": "emits events",
       "calls": [],
       "docstring_drift": ""
     },
@@ -191,15 +191,15 @@
       "name": "ReliefRecipeState.attach",
       "parent": "ReliefRecipeState",
       "signature": "attach(): void",
-      "description": "Retrieves the previously saved recipe memory associated with the current terrain from the WeakMap. If memory exists, it overwrites the instance properties with the saved state, sets the shape tool to the current tool, and requests to open any pending recipe.",
+      "description": "Retrieves the stored RecipeMemory associated with the current terrain from the memory WeakMap. If memory exists, it overwrites the instance properties with the stored values, sets the shape tool to the current shape tool, and calls openRequested to check for editor-requested recipes.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "reads from memory, mutates instance properties",
+      "side_effects": "mutates instance properties, reads from memory",
       "calls": [
-        "TerrainInspectorStateService.terrain",
-        "Object.assign",
-        "openRequested"
+        "this.state.terrain",
+        "this.state.shapeTool",
+        "this.openRequested"
       ],
       "docstring_drift": ""
     },
@@ -209,15 +209,15 @@
       "name": "ReliefRecipeState.detach",
       "parent": "ReliefRecipeState",
       "signature": "detach(): void",
-      "description": "Captures the current state of the recipe (recipe, arrays, file, etc.) into the memory WeakMap, keyed by the terrain behaviour. It then resets the shape tool to NO_SHAPE_TOOL and calls setTool(null) if the current tool is 'shape'.",
+      "description": "Captures the current state (recipe, arrays, file, dirty, layer, shape) into the memory WeakMap, keyed by the current terrain. It then resets the shape tool to NO_SHAPE_TOOL and sets the tool to null if the current tool was 'shape'.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "writes state to memory, mutates state service tools",
+      "side_effects": "writes to memory, mutates state",
       "calls": [
-        "memory.set",
-        "TerrainInspectorStateService.shapeTool",
-        "TerrainInspectorStateService.setTool"
+        "this.state.terrain",
+        "this.state.shapeTool",
+        "this.state.setTool"
       ],
       "docstring_drift": ""
     },
@@ -226,19 +226,19 @@
       "label": "Property",
       "name": "ReliefRecipeState.shapeTool",
       "parent": "ReliefRecipeState",
-      "signature": "readonly shapeTool: ShapeToolState = { shape: () => this.selectedShape, map: () => { const s = this.selectedShape; return s?.kind === \"painted\" ? (this.arrays[s.blob] ?? null) : null; }, update: (change) => this.updateShape(change), paint: (u, v, dt, erase) => this.paintSelected(u, v, dt, erase), brush: () => this.state.maskBrush, done: () => this.changed$.next()};",
-      "description": "A read-only object defining the behavior of the shape gizmo, providing methods to retrieve the selected shape, its map data, and handle updates, painting, and completion events.",
+      "signature": "readonly shapeTool: ShapeToolState = { shape: () => this.selectedShape, map: () => { const s = this.selectedShape; return s?.kind === \"painted\" ? (this.arrays[s.blob] ?? null) : null; }, update: (change) => this.updateShape(change), paint: (u, v, dt, erase) => this.paintSelected(u, v, dt, erase), brush: () => this.state.maskBrush, done: () => this.changed$.next() };",
+      "description": "A read-only object conforming to ShapeToolState, providing methods to interact with the shape gizmo, including retrieving the selected shape, map data, and handling painting operations.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ReliefRecipeState.selectedShape",
-        "ReliefRecipeState.arrays",
-        "ReliefRecipeState.updateShape",
-        "ReliefRecipeState.paintSelected",
-        "TerrainInspectorStateService.maskBrush",
-        "changed$.next"
+        "this.selectedShape",
+        "this.arrays",
+        "this.state.maskBrush",
+        "this.updateShape",
+        "this.paintSelected",
+        "this.changed$.next"
       ],
       "docstring_drift": ""
     },
@@ -248,21 +248,19 @@
       "name": "ReliefRecipeState.paintSelected",
       "parent": "ReliefRecipeState",
       "signature": "private paintSelected(u: number, v: number, dt: number, erase: boolean): void",
-      "description": "Paints the map associated with the selected painted shape under the mask brush. It initializes the map if necessary, calculates the area of the terrain grid, and uses PaintedMap.paint to modify the map data, setting the dirty flag and notifying state if changes occur.",
+      "description": "Paints the selected painted shape's map using the mask brush. It ensures the map exists and is correctly sized, then calls PaintedMap.paint to modify the map based on brush parameters. If the map changes and the state was not previously dirty, it sets dirty to true and notifies changes.",
       "params": {
-        "u": "X coordinate",
-        "v": "Y coordinate",
-        "dt": "Time delta",
-        "erase": "Boolean indicating if the action is an erase operation"
+        "u": "The U coordinate for painting",
+        "v": "The V coordinate for painting",
+        "dt": "Delta time",
+        "erase": "Boolean indicating if the operation is an erase"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.arrays, sets this.dirty, calls state.notifyChanged()",
+      "side_effects": "mutates this.arrays, sets this.dirty, calls this.state.notifyChanged()",
       "calls": [
         "PaintedMap.paint",
-        "TerrainInspectorStateService.terrain.grid.all",
-        "TerrainInspectorStateService.maskBrush",
-        "TerrainInspectorStateService.notifyChanged"
+        "this.state.maskBrush"
       ],
       "docstring_drift": ""
     },
@@ -272,14 +270,13 @@
       "name": "ReliefRecipeState.syncTool",
       "parent": "ReliefRecipeState",
       "signature": "private syncTool(): void",
-      "description": "Checks if a shape is currently selected. If no shape is selected and the current tool is 'shape', it resets the state tool to null, effectively putting the shape gizmo away.",
+      "description": "Checks if a shape is selected and if the current tool is 'shape'. If no shape is selected, it resets the state tool to null.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates TerrainInspectorStateService.tool",
+      "side_effects": "mutates this.state.tool",
       "calls": [
-        "TerrainInspectorStateService.tool",
-        "TerrainInspectorStateService.setTool"
+        "this.state.tool"
       ],
       "docstring_drift": ""
     },
@@ -289,15 +286,15 @@
       "name": "ReliefRecipeState.openRequested",
       "parent": "ReliefRecipeState",
       "signature": "async openRequested(): Promise<void>",
-      "description": "Checks the editor state for a pending recipe request. If found, it clears the request, sets the state tab to 'sculpt', sets the recipe view to unfolded, and awaits the opening of the requested recipe using its ID and path.",
+      "description": "Checks if the editor state has requested a specific relief recipe. If one is requested, it clears the request, sets the tab to 'sculpt', makes the recipe fold visible, and asynchronously opens the requested recipe.",
       "params": {},
-      "returns": "a promise that resolves when the requested recipe is opened",
+      "returns": "a promise that resolves when the request is processed",
       "raises": [],
-      "side_effects": "mutates EditorStateService state",
+      "side_effects": "mutates this.state properties",
       "calls": [
-        "EditorStateService.requestedRelief",
-        "TerrainInspectorStateService.tab",
-        "TerrainInspectorStateService.setFolded",
+        "this.editorState.requestedRelief",
+        "this.state.tab",
+        "this.state.setFolded",
         "this.open"
       ],
       "docstring_drift": ""
@@ -336,9 +333,9 @@
       "name": "ReliefRecipeState.fileName",
       "parent": "ReliefRecipeState",
       "signature": "get fileName(): string | null { return this.file ? this.file.path.split(\"/\").pop()!.replace(/\\.relief$/i, \"\") : null; }",
-      "description": "Extracts the file name from the recipe's file metadata, stripping the path and the '.relief' extension, or returns null if no file is associated.",
+      "description": "Extracts the file's name from its full path, stripping the directory structure and the '.relief' extension, or returns null if no file is associated.",
       "params": {},
-      "returns": "the file name string, or null",
+      "returns": "the file name without extension, or null",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -350,14 +347,14 @@
       "name": "ReliefRecipeState.edit",
       "parent": "ReliefRecipeState",
       "signature": "private edit(next: ReliefRecipe, keepSelection = true): void",
-      "description": "Updates the internal recipe state to a new recipe object. It sets the dirty flag to true and recalculates the layer and shape indices if selection preservation is disabled or if the current indices are out of bounds for the new recipe structure. Finally, it emits a change notification.",
+      "description": "Updates the internal recipe state to a new recipe provided by 'next'. It sets the dirty flag to true and adjusts the layer and shape indices to remain valid relative to the new recipe structure, emitting a change notification.",
       "params": {
         "next": "The new ReliefRecipe object",
         "keepSelection": "Boolean indicating whether to attempt to keep the current layer and shape selection"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.recipe, sets this.dirty, calls this.emit()",
+      "side_effects": "mutates this.recipe, this.dirty, this.layer, this.shape, calls this.emit()",
       "calls": [],
       "docstring_drift": ""
     },
@@ -367,17 +364,12 @@
       "name": "ReliefRecipeState.emit",
       "parent": "ReliefRecipeState",
       "signature": "private emit(): void",
-      "description": "Synchronizes the tool state by calling syncTool(), then emits a change event via changed$, and notifies both the state service and the inspector state service that changes have occurred.",
+      "description": "Synchronizes the shape tool state and emits a change event via the changed$ Subject, then publishes and notifies changes through the state service.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates state services, emits event",
-      "calls": [
-        "syncTool",
-        "changed$.next",
-        "TerrainInspectorStateService.publish",
-        "TerrainInspectorStateService.notifyChanged"
-      ],
+      "side_effects": "mutates this.state.tool, calls this.changed$.next(), calls this.state.publish(), calls this.state.notifyChanged()",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -386,11 +378,11 @@
       "name": "ReliefRecipeState.newRecipe",
       "parent": "ReliefRecipeState",
       "signature": "newRecipe(): void",
-      "description": "Creates a brand new relief recipe, initializing it with one layer containing a default ground layer. It resets the arrays, file, and dirty status, and selects the newly created layer and shape.",
+      "description": "Creates a brand new recipe by initializing it with one layer containing a ground layer. It resets arrays and file information, marks the state as dirty, and selects the first layer and shape.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe, arrays, file, dirty, and selects layer/shape",
+      "side_effects": "mutates this.recipe, this.arrays, this.file, this.dirty, calls this.select()",
       "calls": [
         "RecipeEditor.empty",
         "RecipeEditor.newLayer",
@@ -404,14 +396,13 @@
       "name": "ReliefRecipeState.useValley",
       "parent": "ReliefRecipeState",
       "signature": "useValley(): void",
-      "description": "Loads a predefined 'river valley' example recipe into the state. It resets the arrays and file metadata, sets the dirty flag, and selects the first layer and shape.",
+      "description": "Loads a predefined valley recipe, creating it using a factory function that incorporates a specific naming convention based on a provided part identifier. It resets arrays and file information, marks the state as dirty, and selects the first layer and shape.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe, arrays, file, dirty, and selects layer/shape",
+      "side_effects": "mutates this.recipe, this.arrays, this.file, this.dirty, calls this.select()",
       "calls": [
-        "ValleyRecipe.create",
-        "this.select"
+        "ValleyRecipe.create"
       ],
       "docstring_drift": ""
     },
@@ -421,19 +412,15 @@
       "name": "ReliefRecipeState.select",
       "parent": "ReliefRecipeState",
       "signature": "select(layer: number, shape = 0): void",
-      "description": "Sets the currently selected layer and shape indices. It ensures the shape index does not exceed the available shapes in the selected layer, and if a shape is selected, it sets the state tool to 'shape' and emits changes.",
+      "description": "Sets the active layer and shape indices. It ensures the shape index does not exceed the available shapes in the selected layer. If a shape is selected, it sets the state tool to 'shape' and emits a change event.",
       "params": {
-        "layer": "The layer index to select",
-        "shape": "The shape index to select (defaults to 0)"
+        "layer": "The index of the layer to select",
+        "shape": "The index of the shape to select within the layer (defaults to 0)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.layer, this.shape, and sets state tool",
-      "calls": [
-        "this.recipe.layers[layer].shapes.length",
-        "TerrainInspectorStateService.tool",
-        "this.emit"
-      ],
+      "side_effects": "mutates this.layer, this.shape, calls this.emit()",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -442,15 +429,14 @@
       "name": "ReliefRecipeState.addLayer",
       "parent": "ReliefRecipeState",
       "signature": "addLayer(): void",
-      "description": "Adds a new layer to the recipe. It uses RecipeEditor to create the new layer, updates the recipe, and then selects the newly added layer at index 0.",
+      "description": "Adds a new layer to the recipe. It uses RecipeEditor to create a new layer, potentially setting it as the first layer if the recipe was empty, and then updates the state by calling edit and selecting the newly added layer and its first shape.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe, calls edit, selects new layer",
+      "side_effects": "mutates this.recipe, calls this.edit(), calls this.select()",
       "calls": [
         "RecipeEditor.addLayer",
-        "this.edit",
-        "this.select"
+        "RecipeEditor.newLayer"
       ],
       "docstring_drift": ""
     },
@@ -460,16 +446,15 @@
       "name": "ReliefRecipeState.removeLayer",
       "parent": "ReliefRecipeState",
       "signature": "removeLayer(index: number): void",
-      "description": "Removes a layer from the recipe at the specified index. It calls edit with the result of RecipeEditor.removeLayer, passing false for keepSelection to force recalculation of indices.",
+      "description": "Removes a layer from the recipe at the specified index. It updates the recipe using RecipeEditor and calls edit, ensuring the selection is maintained or adjusted.",
       "params": {
         "index": "The index of the layer to remove"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe via edit",
+      "side_effects": "mutates this.recipe, calls this.edit()",
       "calls": [
-        "RecipeEditor.removeLayer",
-        "this.edit"
+        "RecipeEditor.removeLayer"
       ],
       "docstring_drift": ""
     },
@@ -479,18 +464,16 @@
       "name": "ReliefRecipeState.moveLayer",
       "parent": "ReliefRecipeState",
       "signature": "moveLayer(index: number, by: number): void",
-      "description": "Moves a layer within the recipe by a specified offset. If the recipe changes, it updates the state via edit. If the current layer is moved, it updates the selection to reflect the new layer index.",
+      "description": "Moves a layer within the recipe by a specified offset. If the recipe changes, it updates the state via edit. If the current layer was moved, it updates the selection accordingly.",
       "params": {
         "index": "The index of the layer to move",
-        "by": "The amount to move the layer"
+        "by": "The amount to move the layer by"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe via edit, updates selection",
+      "side_effects": "mutates this.recipe, calls this.edit(), calls this.select()",
       "calls": [
-        "RecipeEditor.moveLayer",
-        "this.edit",
-        "this.select"
+        "RecipeEditor.moveLayer"
       ],
       "docstring_drift": ""
     },
@@ -500,17 +483,15 @@
       "name": "ReliefRecipeState.duplicateLayer",
       "parent": "ReliefRecipeState",
       "signature": "duplicateLayer(index: number): void",
-      "description": "Duplicates a layer at the specified index. It updates the recipe using RecipeEditor.duplicateLayer and then selects the newly created layer.",
+      "description": "Duplicates a layer at the given index. It updates the recipe using RecipeEditor and then selects the newly created layer.",
       "params": {
         "index": "The index of the layer to duplicate"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe via edit, selects new layer",
+      "side_effects": "mutates this.recipe, calls this.edit(), calls this.select()",
       "calls": [
-        "RecipeEditor.duplicateLayer",
-        "this.edit",
-        "this.select"
+        "RecipeEditor.duplicateLayer"
       ],
       "docstring_drift": ""
     },
@@ -520,17 +501,16 @@
       "name": "ReliefRecipeState.updateLayer",
       "parent": "ReliefRecipeState",
       "signature": "updateLayer(change: Partial<ReliefLayer>, index = this.layer): void",
-      "description": "Updates the properties of a specific layer in the recipe. It calls edit with the result of RecipeEditor.updateLayer, applying the provided partial changes.",
+      "description": "Updates the properties of a specific layer in the recipe. It uses RecipeEditor to apply the changes and then updates the internal state via edit.",
       "params": {
-        "change": "Partial changes to apply to the layer",
+        "change": "Partial<ReliefLayer> containing updates",
         "index": "The index of the layer to update (defaults to current layer)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe via edit",
+      "side_effects": "mutates this.recipe, calls this.edit()",
       "calls": [
-        "RecipeEditor.updateLayer",
-        "this.edit"
+        "RecipeEditor.updateLayer"
       ],
       "docstring_drift": ""
     },
@@ -540,17 +520,16 @@
       "name": "ReliefRecipeState.addShape",
       "parent": "ReliefRecipeState",
       "signature": "addShape(kind: ShapeKind): void",
-      "description": "Adds a new shape of a specified kind to the currently selected layer. It updates the recipe using RecipeEditor.addShape and then selects the newly added shape.",
+      "description": "Adds a new shape of a specified kind to the currently selected layer. It updates the recipe using RecipeEditor and then selects the newly added shape.",
       "params": {
         "kind": "The kind of shape to add"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe via edit, selects new shape",
+      "side_effects": "mutates this.recipe, calls this.edit(), calls this.select()",
       "calls": [
         "RecipeEditor.addShape",
-        "this.edit",
-        "this.select"
+        "RecipeEditor.freePaintedName"
       ],
       "docstring_drift": ""
     },
@@ -560,16 +539,15 @@
       "name": "ReliefRecipeState.removeShape",
       "parent": "ReliefRecipeState",
       "signature": "removeShape(index: number): void",
-      "description": "Removes a shape from the currently selected layer at the given index by calling RecipeEditor.removeShape and updating the state via edit.",
+      "description": "Removes a shape from the currently selected layer at the given index, updating the recipe state.",
       "params": {
         "index": "The index of the shape to remove"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe via edit",
+      "side_effects": "mutates this.recipe, calls this.edit()",
       "calls": [
-        "RecipeEditor.removeShape",
-        "this.edit"
+        "RecipeEditor.removeShape"
       ],
       "docstring_drift": ""
     },
@@ -579,18 +557,17 @@
       "name": "ReliefRecipeState.updateShape",
       "parent": "ReliefRecipeState",
       "signature": "updateShape(change: Partial<LayerShape>, shape = this.shape, layer = this.layer): void",
-      "description": "Updates the properties of a specific shape within a specific layer. It calls edit with the result of RecipeEditor.updateShape, applying the provided partial changes.",
+      "description": "Updates the properties of a specific shape within a specific layer. It uses RecipeEditor to apply the changes and updates the internal state via edit.",
       "params": {
-        "change": "Partial changes to apply to the shape",
+        "change": "Partial<LayerShape> containing updates",
         "shape": "The index of the shape to update (defaults to current shape)",
         "layer": "The index of the layer to update (defaults to current layer)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates recipe via edit",
+      "side_effects": "mutates this.recipe, calls this.edit()",
       "calls": [
-        "RecipeEditor.updateShape",
-        "this.edit"
+        "RecipeEditor.updateShape"
       ],
       "docstring_drift": ""
     },
@@ -600,17 +577,15 @@
       "name": "ReliefRecipeState.setPainted",
       "parent": "ReliefRecipeState",
       "signature": "setPainted(name: string, map: Uint8Array): void",
-      "description": "Registers a painted map into the state's arrays. It merges the new map into the existing arrays, sets the dirty flag to true, and notifies the state change.",
+      "description": "Registers a painted map (typically from the gizmo's brush) into the state's arrays. It marks the state as dirty and emits a change notification.",
       "params": {
         "name": "The name of the map",
         "map": "The Uint8Array containing the map samples"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.arrays, sets this.dirty, calls state.notifyChanged()",
-      "calls": [
-        "this.emit"
-      ],
+      "side_effects": "mutates this.arrays, sets this.dirty, calls this.emit()",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -621,11 +596,11 @@
       "signature": "private get projectId(): string | null { return this.editorState.activeProject()?.id ?? null; }",
       "description": "Retrieves the ID of the currently active project from the editor state service, or null if no project is active.",
       "params": {},
-      "returns": "the active project ID string, or null",
+      "returns": "the active project ID, or null",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "EditorStateService.activeProject"
+        "this.editorState.activeProject"
       ],
       "docstring_drift": ""
     },
@@ -635,15 +610,15 @@
       "name": "ReliefRecipeState.listFiles",
       "parent": "ReliefRecipeState",
       "signature": "async listFiles(): Promise<void>",
-      "description": "Lists all available recipe files for the current project ID. It calls the files service to fetch the list, stores it in the available property, and notifies the state change.",
+      "description": "Lists all available recipe files within the current project. It retrieves the project ID, calls the files service to list files, and updates the available list, notifying state changes.",
       "params": {},
       "returns": "a promise that resolves when the file list is populated",
       "raises": [],
-      "side_effects": "mutates this.available, calls state.notifyChanged()",
+      "side_effects": "mutates this.available, calls this.state.notifyChanged()",
       "calls": [
-        "this.getProjectId",
-        "ReliefRecipeFilesService.list",
-        "TerrainInspectorStateService.notifyChanged"
+        "this.editorState.activeProject",
+        "this.files.list",
+        "this.state.notifyChanged"
       ],
       "docstring_drift": ""
     },
@@ -653,17 +628,17 @@
       "name": "ReliefRecipeState.open",
       "parent": "ReliefRecipeState",
       "signature": "async open(file: RecipeFile): Promise<void>",
-      "description": "Opens a specific recipe file, replacing any current recipe state. It sets the busy flag, loads the recipe and arrays from the files service, updates the state properties, and handles potential errors like file version mismatches.",
+      "description": "Opens a specified recipe file. It sets the busy I/O flag, loads the recipe and arrays from the files service, updates the state, and handles potential errors like file conflicts by setting a status message.",
       "params": {
         "file": "The RecipeFile object to load"
       },
-      "returns": "a promise that resolves when the file is loaded or an error is caught",
+      "returns": "a promise that resolves when loading is complete",
       "raises": [],
-      "side_effects": "mutates recipe, arrays, file, dirty, message, busyIo, calls state.notifyChanged()",
+      "side_effects": "mutates this.recipe, this.arrays, this.file, this.dirty, this.message, this.busyIo, calls this.state.notifyChanged()",
       "calls": [
-        "this.getProjectId",
-        "ReliefRecipeFilesService.load",
-        "TerrainInspectorStateService.notifyChanged"
+        "this.editorState.activeProject",
+        "this.files.load",
+        "this.state.notifyChanged"
       ],
       "docstring_drift": ""
     },
@@ -673,17 +648,17 @@
       "name": "ReliefRecipeState.save",
       "parent": "ReliefRecipeState",
       "signature": "async save(asName?: string): Promise<void>",
-      "description": "Saves the current recipe state. It attempts to save to the existing file if one is present, or creates a new file if none exists or if an alternative name is provided. It sets the busy flag and notifies state changes upon completion or failure.",
+      "description": "Saves the current recipe state. It attempts to save to the existing file if one is present, or uses 'asName' or a default name if saving as a new file. It handles I/O status and updates the message upon success or failure.",
       "params": {
-        "asName": "An optional name to save the recipe as"
+        "asName": "Optional name to save the recipe as"
       },
       "returns": "a promise that resolves when saving is complete",
       "raises": [],
-      "side_effects": "mutates file, dirty, available, message, busyIo, calls state.notifyChanged()",
+      "side_effects": "mutates this.file, this.dirty, this.available, this.message, this.busyIo, calls this.state.notifyChanged()",
       "calls": [
-        "this.getProjectId",
-        "ReliefRecipeFilesService.save",
-        "TerrainInspectorStateService.notifyChanged"
+        "this.editorState.activeProject",
+        "this.files.save",
+        "this.state.notifyChanged"
       ],
       "docstring_drift": ""
     }]}

@@ -1,0 +1,27 @@
+{
+  "component": {
+    "name": "physics-nodes.ts",
+    "source_path": "/editor/visual-script/nodes/physics-nodes.ts",
+    "doc_path": "/editor/visual-script/nodes/physics-nodes.json",
+    "type": "module"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module defines the collection of physics-related nodes for a visual scripting system. It structures various physics operations, such as getting or setting linear/angular velocity, applying impulses, and performing raycasts. It relies on context evaluation and execution functions to generate JavaScript code for interacting with physics behaviors like RigidBodyBehaviour and the PhysicsWorld.",
+    "semantic_summary": "The core logic involves defining nodes in the PHYSICS_NODES array, where evaluation nodes use ctx.eval() to calculate values, and execution nodes use ctx.exec() to perform side effects via ctx.line() and ctx.emitExec(). It manages entity context resolution using targetExpr(ctx) to determine the correct target for physics operations."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/visual-script/nodes/physics-nodes.ts",
+      "target": "/editor/visual-script/nodes/physics-nodes.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "VsEmitContext",
+      "VsNodeDef"
+    ],
+    "has_side_effects": true
+  }
+}

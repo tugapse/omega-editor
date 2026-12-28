@@ -1,0 +1,90 @@
+{
+  "source_path": "/editor/viewport/canvas/engine-input.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/canvas/engine-input.ts#EngineInput",
+      "label": "Class",
+      "name": "EngineInput",
+      "parent": "",
+      "signature": "class EngineInput {",
+      "description": "Manages the binding of an omega-game-engine instance to a specific HTMLCanvasElement. It handles input listening and engine updates for the editor viewport, ensuring only one engine is active on the canvas at a time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/engine-input.ts#EngineInput.constructor",
+      "label": "Constructor",
+      "name": "EngineInput.constructor",
+      "parent": "EngineInput",
+      "signature": "constructor(private readonly canvas: HTMLCanvasElement) {}",
+      "description": "Creates a new instance of EngineInput, requiring an HTMLCanvasElement to manage input and rendering for.",
+      "params": {
+        "canvas": "The HTMLCanvasElement to which engine input will be bound"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/engine-input.ts#EngineInput.listen",
+      "label": "Method",
+      "name": "EngineInput.listen",
+      "parent": "EngineInput",
+      "signature": "listen(engine: Engine): void",
+      "description": "Establishes a connection, making the provided engine the active one listening to the canvas. If an engine was previously active, it is detached before the new engine is initialized and focused.",
+      "params": {
+        "engine": "The Engine instance to be made active"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the internal engine state and modifies the engine's focus status based on the canvas's active element.",
+      "calls": [
+        "EngineInput.letGo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/engine-input.ts#EngineInput.update",
+      "label": "Method",
+      "name": "EngineInput.update",
+      "parent": "EngineInput",
+      "signature": "update(engine: Engine, delta: number, playing: boolean): void",
+      "description": "Updates the engine state by first ensuring the engine is correctly bound via listen(). If the engine supports auto input updates and is playing, it calls Input.update(). It then executes the engine's update method, ensuring the engine's autoUpdateInput flag is restored afterwards.",
+      "params": {
+        "engine": "The Engine instance to update",
+        "delta": "The time elapsed since the last frame",
+        "playing": "A boolean indicating if the engine is currently playing"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Temporarily modifies the engine's autoUpdateInput flag and calls engine.update(delta).",
+      "calls": [
+        "EngineInput.listen",
+        "Input.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/canvas/engine-input.ts#EngineInput.letGo",
+      "label": "Method",
+      "name": "EngineInput.letGo",
+      "parent": "EngineInput",
+      "signature": "private static letGo(engine: Engine): void",
+      "description": "Stops an engine from hearing the canvas by explicitly setting its 'scene' property to undefined and calling its destroy method. This is the designated cleanup mechanism for detaching an engine.",
+      "params": {
+        "engine": "The Engine instance to be detached"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the engine object by setting engine['scene'] and calls engine.destroy().",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

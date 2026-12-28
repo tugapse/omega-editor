@@ -1,43 +1,45 @@
-# Sky Inspector Fields (`editor/inspectors/sky-inspector/sky-fields.ts`)
+# Sky Inspector Fields (`src/editor/inspectors/sky-inspector/sky-fields.ts`)
 
-This file defines the structured data models (`SkySection` and `SKY_FIELDS`, `SKY_SECTIONS`) used to configure the various visual parameters of the sky environment within the inspector UI.
+This file defines the structured settings fields (`SKY_FIELDS`) and grouped sections (`SKY_SECTIONS`) used for configuring the sky rendering system within the editor inspector.
 
 ## Look here to
-- find the configuration fields for atmospheric properties like turbidity and air color
-- determine which sections of the sky inspector are visible based on boolean settings (e.g., 'sun.useSun')
-- see the specific parameters available for configuring clouds, such as 'clouds.thickness' or 'clouds.wind'
-- understand the dependency structure between different sky modes (e.g., AIR vs. COLORS)
+- find the specific setting field for `material.turbidity`
+- determine which settings sections are visible based on boolean flags like `sun.useSun`
+- understand the dependency logic for `clouds.edgeSoftness` based on atmosphere settings
+- see the full list of configurable parameters for the sky, sun, moon, and clouds
+- check the default values and ranges for `material.airColor`
 
 ## Not here
-- The definition of the `SettingField` or `SkyMode` types themselves (see `../settings/setting-fields` and `./sky-target`).
-- The logic that reads or applies these settings to the rendering engine.
+- The definition of `SettingField` or `SettingsTarget` (see `../settings/setting-fields` and `../settings/settings-target`).
+- The specific logic for how `SkyMode` values (`AIR`, `COLORS`, etc.) are constructed (see `./sky-target`).
 
 ## How it works
 ### Defining Global Sky Parameters
-1. The file defines `SKY_FIELDS`, a list of `SettingField` instances, which represent core, universal sky settings (like `turbidity`, `air_density`, `brightness`).
-2. These fields are grouped into different modes (`AIR`, `COLORS`, `PICTURE`, `NO_AIR`) using the `modes` helper function.
-3. The file defines `SKY_SECTIONS`, a list of `SkySection` objects. Each section groups related fields (e.g., Sun, Moon, Clouds) and dictates its visibility via the `shows` string (e.g., `'sun.useSun'`).
+1. The `SKY_FIELDS` array is constructed by listing individual settings using functions like `number` and `color`.
+2. Each field is assigned a target path (e.g., `'material.turbidity'`) and specific constraints (min/max/step).
+3. Modes (like `AIR`, `COLORS`, `PICTURE`) are applied to fields to conditionally apply hints or default values based on the active sky mode.
 
-### Defining Section-Specific Fields
-1. For each entry in `SKY_SECTIONS`, the associated `fields` array populates the inspector UI with specific controls relevant to that feature (e.g., the 'clouds' section contains fields for `clouds.height` and `clouds.layers`).
-2. The visibility of the entire section is controlled by the `shows` property, which must correspond to a setting key elsewhere in the configuration.
+### Defining Configurable Sections
+1. The `SKY_SECTIONS` array is iterated over, where each element defines a logical grouping.
+2. Each section has a `shows` string which acts as a visibility gate, controlled by a setting elsewhere (e.g., `'sun.useSun'`).
+3. The `fields` array within a section contains the specific `SettingField` instances relevant to that group.
+4. The `FLAT_CLOUDS` function is used as a conditional check (`when: FLAT_CLOUDS`) on `clouds.edgeSoftness`, which evaluates the current state of `material.atmosphere` and `clouds.volumetric` on the target settings.
 
 ## Changing it
-### Adding a new sky feature section (e.g., 'nebula')
-1. Define the new feature's visibility setting key (e.g., `'nebula.useNebula'`).
-2. Create a new object conforming to `SkySection` and add it to `SKY_SECTIONS`, setting its `title` and `shows` property.
-3. Define the required fields for the nebula within that section, using `number` or `color` constructors, referencing appropriate setting keys (e.g., `'nebula.density'`).
+### Adding a new global sky parameter
+1. Add a new entry to the `SKY_FIELDS` array, specifying the field type (`number`, `color`, etc.), target path, and constraints.
+2. Determine which `SkyMode` applies to the new field and include it in the field definition's options.
 
-### Modifying existing sky parameter constraints
-1. Locate the relevant field within `SKY_FIELDS` or within a section's `fields` array in `SKY_SECTIONS`.
-2. Adjust the constraints (min/max values, step size) provided to the constructor (e.g., changing `0, 20, 0.1` for `turbidity`).
-3. Ensure the associated setting key (e.g., `'material.turbidity'`) is correctly referenced.
+### Adding a new configuration section (e.g., 'Nebulae')
+1. Define a new object conforming to the `SkySection` interface.
+2. Set the `title` and the visibility gate using the `shows` string (e.g., `'nebulae.useNebulae'`).
+3. Populate the `fields` array with the relevant `SettingField` instances for the new section.
+4. Append the new section object to the `SKY_SECTIONS` array.
 
 ## Contracts & pitfalls
-- The `shows` string in `SkySection` must exactly match a setting key that controls visibility elsewhere in the system (e.g., `'sun.useSun'`).
-- Field definitions rely on the `modes` helper correctly combining mode flags (e.g., `{ ...AIR, hint: 'info.turbidity' }`).
-- The order of fields within `SKY_FIELDS` and `SKY_SECTIONS` dictates the order they appear in the UI.
-- Values provided to `number` and `color` constructors must align with the expected data types used by the rendering backend.
+- The `shows` string in `SkySection` must correspond to a boolean setting key that controls visibility elsewhere in the system.
+- `FLAT_CLOUDS` relies on the existence and state of `material.atmosphere` and `clouds.volumetric` being correctly populated in the `SettingsTarget`.
+- Field definitions rely on the imported `SettingField` constructors (`number`, `color`, `toggle`) to correctly map to the underlying settings structure.
 
 ## Configuration
 No configuration.

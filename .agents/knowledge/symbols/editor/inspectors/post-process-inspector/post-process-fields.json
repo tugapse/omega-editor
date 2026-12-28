@@ -1,0 +1,196 @@
+{
+  "source_path": "/editor/inspectors/post-process-inspector/post-process-fields.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#on",
+      "label": "Function",
+      "name": "on",
+      "signature": "const on = (effect: string) => (volume: SettingsTarget) => !!volume.get(`${effect}.enabled`);",
+      "description": "Creates a predicate function that checks if a specific post-process effect is enabled for a given volume. It returns true if the effect's enabled flag is set to true in the volume's settings.",
+      "params": {
+        "effect": "The string key identifying the effect (e.g., 'occlusion')."
+      },
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#inBox",
+      "label": "Function",
+      "name": "inBox",
+      "signature": "const inBox = (volume: SettingsTarget) => !volume.get('isGlobal');",
+      "description": "Returns a boolean indicating whether the volume is not marked as global. This is used to conditionally show fields that apply only to non-global volumes.",
+      "params": {
+        "volume": "The SettingsTarget object representing the volume settings."
+      },
+      "returns": "A boolean indicating if the volume is not global.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#occlusion",
+      "label": "Function",
+      "name": "occlusion",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'occlusion' effect by calling the 'on' helper with 'occlusion' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#depthOfField",
+      "label": "Function",
+      "name": "depthOfField",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'depthOfField' effect by calling the 'on' helper with 'depthOfField' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#autoExposure",
+      "label": "Function",
+      "name": "autoExposure",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'autoExposure' effect by calling the 'on' helper with 'autoExposure' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#bloom",
+      "label": "Function",
+      "name": "bloom",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'bloom' effect by calling the 'on' helper with 'bloom' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#grading",
+      "label": "Function",
+      "name": "grading",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'grading' effect by calling the 'on' helper with 'grading' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#colorTable",
+      "label": "Function",
+      "name": "colorTable",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'colorTable' effect by calling the 'on' helper with 'colorTable' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#vignette",
+      "label": "Function",
+      "name": "vignette",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'vignette' effect by calling the 'on' helper with 'vignette' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#aberration",
+      "label": "Function",
+      "name": "aberration",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'aberration' effect by calling the 'on' helper with 'aberration' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#grain",
+      "label": "Function",
+      "name": "grain",
+      "signature": "const [occlusion, depthOfField, autoExposure, bloom, grading, colorTable, vignette, aberration, grain] = ['occlusion', 'depthOfField', 'autoExposure', 'bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'].map(on);",
+      "description": "Creates a specific predicate function for the 'grain' effect by calling the 'on' helper with 'grain' as the effect name.",
+      "params": {},
+      "returns": "A function that takes a SettingsTarget and returns a boolean.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "on"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#POST_SECTIONS",
+      "label": "Constant",
+      "name": "POST_SECTIONS",
+      "signature": "export const POST_SECTIONS: readonly SettingSection[] = [...]",
+      "description": "Defines the structure for the inspector panel fields related to post-processing effects. It contains an array of SettingSection objects, each grouping related fields for specific effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/post-process-fields.ts#LENS_SECTIONS",
+      "label": "Constant",
+      "name": "LENS_SECTIONS",
+      "signature": "export const LENS_SECTIONS: readonly SettingSection[] = [...]",
+      "description": "Defines the structure for the inspector panel fields related to lens effects. It contains an array of SettingSection objects, each grouping related fields for specific lens effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

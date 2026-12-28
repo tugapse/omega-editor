@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/project/input-settings/controller-monitor.ts",
+  "symbols": [
+    {
+      "id": "src/editor/project/input-settings/controller-monitor.ts#ControllerView",
+      "label": "Type",
+      "name": "ControllerView",
+      "parent": "",
+      "signature": "export interface ControllerView { player: number; grip: SwitchGripMode | null; transport: string; pressed: CanonicalButtonName[]; left: [number, number]; right: [number, number]; }",
+      "description": "Represents the real-time state of a player's controller, capturing button presses, stick positions, and grip/transport information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controller-monitor.ts#NOBODY",
+      "label": "Constant",
+      "name": "NOBODY",
+      "parent": "",
+      "signature": "const NOBODY = -1;",
+      "description": "A constant representing no player, used when evaluating controller bindings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controller-monitor.ts#ControllerMonitor",
+      "label": "Class",
+      "name": "ControllerMonitor",
+      "parent": "",
+      "signature": "@Injectable() export class ControllerMonitor { readonly controllers = signal<readonly ControllerView[]>([]); private frame = 0; private last = '[]'; }",
+      "description": "Service that continuously monitors connected game controllers, updating a reactive signal with the current state of all active controllers on every frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controller-monitor.ts#ControllerMonitor.constructor",
+      "label": "Constructor",
+      "name": "ControllerMonitor.constructor",
+      "parent": "ControllerMonitor",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the controller monitoring by setting up a recursive frame loop scheduled via requestAnimationFrame, running outside of Angular's zone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Starts a continuous frame loop using requestAnimationFrame and registers a cleanup hook via DestroyRef.",
+      "calls": [
+        "NgZone.runOutsideAngular",
+        "DestroyRef.onDestroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controller-monitor.ts#ControllerMonitor.does",
+      "label": "Method",
+      "name": "ControllerMonitor.does",
+      "parent": "ControllerMonitor",
+      "signature": "does(action: InputActionDefinition): boolean { ... }",
+      "description": "Checks if any connected controller is currently performing a specific action. It iterates over all tracked controllers and calls specialized evaluation functions based on the action type ('button', 'axis', or 'vector2').",
+      "params": {
+        "action": "The definition of the action to check against."
+      },
+      "returns": "boolean indicating if any controller performs the action.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.getController"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controller-monitor.ts#ControllerMonitor.read",
+      "label": "Method",
+      "name": "ControllerMonitor.read",
+      "parent": "ControllerMonitor",
+      "signature": "private read(): void { ... }",
+      "description": "Executes the core monitoring logic by first updating the input data. It then iterates through all controller slots, constructs a ControllerView for connected controllers, and updates the public signal if the serialized state has changed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads current input state from Input.controllers, updates the internal state (this.last), and mutates the public signal (this.controllers).",
+      "calls": [
+        "Input.controllers.update",
+        "CONTROLLER_BUTTONS.filter",
+        "readCanonicalButton",
+        "this.controllers.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

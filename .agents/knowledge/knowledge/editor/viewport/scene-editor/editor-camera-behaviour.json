@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements specialized camera control logic for an editor viewport, overriding base camera behavior to enforce 2D locking. It manages custom panning and zooming interactions, ensuring that rotation is suppressed when the 2D lock is active. Initialization involves creating ViewDepth, ViewportPan, and ViewportZoom instances based on a provided scene function."
+    "semantic_summary": "This component manages the camera behavior within the editor viewport, providing dual control modes: free-flying movement and orbit control. It handles input mapping for zooming, panning, and rotation, dynamically switching between orbit-specific logic and standard viewport controls based on the active mode and 2D lock state. Its primary role is to mediate camera interaction, ensuring focus points are correctly maintained during orbit shifts and movement."
   },
   "graph_edges": [
     {
@@ -18,8 +18,9 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "gl-matrix",
       "omega-game-engine"
     ],
-    "has_side_effects": false
+    "has_side_effects": true
   }
 }

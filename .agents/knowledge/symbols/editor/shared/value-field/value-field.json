@@ -1,0 +1,264 @@
+{
+  "source_path": "/editor/shared/value-field/value-field.ts",
+  "symbols": [
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField",
+      "label": "Class",
+      "name": "ValueField",
+      "parent": "",
+      "signature": "export class ValueField {",
+      "description": "Component that renders an editable field displaying a particle value, allowing selection between constant, range, or curve-based input modes. It computes derived states based on the input value's mode and emits changes via an output event.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.tr",
+      "label": "Property",
+      "name": "ValueField.tr",
+      "parent": "ValueField",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the localized string map for this component, obtained via the scoped function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.modes",
+      "label": "Property",
+      "name": "ValueField.modes",
+      "parent": "ValueField",
+      "signature": "protected readonly modes = [ { value: ParticleValueMode.Constant, label: 'option.constant' }, { value: ParticleValueMode.Range, label: 'option.range' }, { value: ParticleValueMode.Curve, label: 'option.curve' }, { value: ParticleValueMode.CurveRange, label: 'option.curve_range' } ];",
+      "description": "An array defining the available input modes for the value field, mapping ParticleValueMode enums to their corresponding localization keys.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.value",
+      "label": "Property",
+      "name": "ValueField.value",
+      "parent": "ValueField",
+      "signature": "readonly value = input.required<ParticleValue>();",
+      "description": "The required input representing the current state of the particle value being edited.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.label",
+      "label": "Property",
+      "name": "ValueField.label",
+      "parent": "ValueField",
+      "signature": "readonly label = input('');",
+      "description": "An optional input string used to label the value field in the UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.unit",
+      "label": "Property",
+      "name": "ValueField.unit",
+      "parent": "ValueField",
+      "signature": "readonly unit = input('');",
+      "description": "An optional input string specifying the unit associated with the particle value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.step",
+      "label": "Property",
+      "name": "ValueField.step",
+      "parent": "ValueField",
+      "signature": "readonly step = input(0.1);",
+      "description": "An optional input defining the step size for numeric adjustments, defaulting to 0.1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.min",
+      "label": "Property",
+      "name": "ValueField.min",
+      "parent": "ValueField",
+      "signature": "readonly min = input<number | undefined>(undefined);",
+      "description": "An optional input specifying the minimum allowed value for numeric inputs, defaulting to undefined.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.changed",
+      "label": "Property",
+      "name": "ValueField.changed",
+      "parent": "ValueField",
+      "signature": "readonly changed = output<ParticleValue>();",
+      "description": "An output event that emits a new ParticleValue whenever the internal state of the field is modified by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.isRange",
+      "label": "Property",
+      "name": "ValueField.isRange",
+      "parent": "ValueField",
+      "signature": "protected readonly isRange = computed(() => this.value().mode === ParticleValueMode.Range);",
+      "description": "A computed boolean that returns true if the current particle value's mode is set to Range.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.isCurve",
+      "label": "Property",
+      "name": "ValueField.isCurve",
+      "parent": "ValueField",
+      "signature": "protected readonly isCurve = computed(() => this.value().mode >= ParticleValueMode.Curve);",
+      "description": "A computed boolean that returns true if the current particle value's mode is Curve or CurveRange.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.hasTwoCurves",
+      "label": "Property",
+      "name": "ValueField.hasTwoCurves",
+      "parent": "ValueField",
+      "signature": "protected readonly hasTwoCurves = computed(() => this.value().mode === ParticleValueMode.CurveRange);",
+      "description": "A computed boolean that returns true if the current particle value's mode is specifically CurveRange.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.setMode",
+      "label": "Method",
+      "name": "ValueField.setMode",
+      "parent": "ValueField",
+      "signature": "protected setMode(typed: string): void",
+      "description": "Parses a string input to determine the new mode and emits a change event reflecting this new mode.",
+      "params": {
+        "typed": "The string representation of the desired mode."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ValueField.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.setNumber",
+      "label": "Method",
+      "name": "ValueField.setNumber",
+      "parent": "ValueField",
+      "signature": "protected setNumber(key: 'value' | 'min', input: HTMLInputElement): void",
+      "description": "Attempts to parse the input element's value as a finite number. If successful, it updates the specified field ('value' or 'min'), ensuring the new value respects the minimum constraint if applicable. If parsing fails, it resets the input field's display to the last valid state.",
+      "params": {
+        "key": "The field to update, either 'value' or 'min'.",
+        "input": "The HTMLInputElement containing the user input."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input element's value if parsing fails.",
+      "calls": [
+        "ValueField.shown",
+        "ValueField.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.setCurve",
+      "label": "Method",
+      "name": "ValueField.setCurve",
+      "parent": "ValueField",
+      "signature": "protected setCurve(key: 'curve' | 'curveMin', points: ParticleCurvePoint[]): void",
+      "description": "Updates the curve data by setting the specified key ('curve' or 'curveMin') to the provided array of curve points, and then emits the change.",
+      "params": {
+        "key": "The key identifying which curve data to update ('curve' or 'curveMin').",
+        "points": "An array of ParticleCurvePoint objects representing the curve data."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ValueField.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.shown",
+      "label": "Method",
+      "name": "ValueField.shown",
+      "parent": "ValueField",
+      "signature": "protected shown(key: 'value' | 'min'): string",
+      "description": "Formats a numeric value to a string representation with fixed precision (5 decimal places) for display purposes, used when input parsing fails.",
+      "params": {
+        "key": "The field whose value is being displayed ('value' or 'min')."
+      },
+      "returns": "A string representation of the formatted number.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/value-field/value-field.ts#ValueField.change",
+      "label": "Method",
+      "name": "ValueField.change",
+      "parent": "ValueField",
+      "signature": "private change(part: Partial<ParticleValue>): void",
+      "description": "Merges the provided partial update object with the current value and emits the resulting complete ParticleValue through the 'changed' output event.",
+      "params": {
+        "part": "A partial object containing the fields to update in the ParticleValue."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ValueField.changed.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

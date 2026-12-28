@@ -1,0 +1,183 @@
+{
+  "source_path": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts",
+  "symbols": [
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection",
+      "label": "Class",
+      "name": "VisualScriptingSection",
+      "parent": "",
+      "signature": "export class VisualScriptingSection {",
+      "description": "Component that renders the UI section within the Editor Settings Window specifically for controlling Visual Scripting build and debug options.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.tr",
+      "label": "Property",
+      "name": "VisualScriptingSection.tr",
+      "parent": "VisualScriptingSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds a reference to the translated strings object used throughout the component for localization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.settings",
+      "label": "Property",
+      "name": "VisualScriptingSection.settings",
+      "parent": "VisualScriptingSection",
+      "signature": "private readonly settings = inject(EditorSettingsService);",
+      "description": "Injects and holds the EditorSettingsService instance, which is used to read and modify application settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.editorState",
+      "label": "Property",
+      "name": "VisualScriptingSection.editorState",
+      "parent": "VisualScriptingSection",
+      "signature": "private readonly editorState = inject(EditorStateService);",
+      "description": "Injects and holds the EditorStateService instance, which provides access to the current state of the editor, such as the active project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.files",
+      "label": "Property",
+      "name": "VisualScriptingSection.files",
+      "parent": "VisualScriptingSection",
+      "signature": "private readonly files = inject(VisualScriptFilesService);",
+      "description": "Injects and holds the VisualScriptFilesService instance, which is responsible for operations related to visual script files, such as cleaning debug scripts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.explorer",
+      "label": "Property",
+      "name": "VisualScriptingSection.explorer",
+      "parent": "VisualScriptingSection",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injects and holds the AssetsExplorerService instance, which is used to refresh the asset view after operations like cleaning debug scripts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.emitDebug",
+      "label": "Property",
+      "name": "VisualScriptingSection.emitDebug",
+      "parent": "VisualScriptingSection",
+      "signature": "protected readonly emitDebug = signal(Boolean(this.settings.settings.visualScripting?.emitDebugScripts));",
+      "description": "A signal that tracks whether debug scripts should be emitted, initialized by reading the current setting from EditorSettingsService.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.busy",
+      "label": "Property",
+      "name": "VisualScriptingSection.busy",
+      "parent": "VisualScriptingSection",
+      "signature": "protected readonly busy = signal(false);",
+      "description": "A signal that tracks whether an asynchronous operation, such as cleaning debug scripts, is currently in progress.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.status",
+      "label": "Property",
+      "name": "VisualScriptingSection.status",
+      "parent": "VisualScriptingSection",
+      "signature": "protected readonly status = signal('');",
+      "description": "A signal that holds a status message displayed to the user, such as confirmation after cleaning scripts.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.projectId",
+      "label": "Property",
+      "name": "VisualScriptingSection.projectId",
+      "parent": "VisualScriptingSection",
+      "signature": "protected readonly projectId = () => this.editorState.activeProject()?.id ?? null;",
+      "description": "A function that retrieves the ID of the currently active project from the editor state, returning null if no project is active.",
+      "params": {},
+      "returns": "string | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorStateService.activeProject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.toggle",
+      "label": "Method",
+      "name": "VisualScriptingSection.toggle",
+      "parent": "VisualScriptingSection",
+      "signature": "protected toggle(checked: boolean): void",
+      "description": "Updates the debug emission state based on the provided boolean. It sets the internal signal, updates the corresponding setting in EditorSettingsService, persists the change, and triggers the script cleanup if the toggle is turned off.",
+      "params": {
+        "checked": "The new state of the debug emission checkbox"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates settings via EditorSettingsService.settings.apply(), updates internal state signals",
+      "calls": [
+        "VisualScriptingSection.clean"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts#VisualScriptingSection.clean",
+      "label": "Method",
+      "name": "VisualScriptingSection.clean",
+      "parent": "VisualScriptingSection",
+      "signature": "protected async clean(): Promise<void>",
+      "description": "Manages the process of cleaning debug scripts for the active project. It first checks for a valid project ID, sets a busy state, calls the file service to clean scripts, refreshes the asset explorer, and updates the status message upon success, ensuring the busy state is reset regardless of outcome.",
+      "params": {},
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "mutates internal state signals (busy, status), calls external services to perform file operations and UI refreshes",
+      "calls": [
+        "VisualScriptingSection.projectId",
+        "VisualScriptFilesService.cleanDebugScripts",
+        "AssetsExplorerService.refresh"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "component": {
+    "name": "VisualScriptingSection",
+    "source_path": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts",
+    "doc_path": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a UI component responsible for rendering the settings section related to Visual Scripting build and debug options within the Editor Settings Window. It manages the state of debug script emission, allowing users to toggle this feature and trigger a cleanup process. It interacts with various services to read current settings, manage project state, and execute file cleanup operations."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts",
+      "target": "/editor/core/editor.settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts",
+      "target": "/editor/core/editor-state.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts",
+      "target": "/editor/visual-script/files/visual-script-files.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/settings-window/visual-scripting-section/visual-scripting-section.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

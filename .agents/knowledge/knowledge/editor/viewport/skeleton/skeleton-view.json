@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "SkeletonView",
+    "source_path": "/editor/viewport/skeleton/skeleton-view.ts",
+    "doc_path": "/editor/viewport/skeleton/skeleton-view.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "SkeletonView is responsible for managing the visual representation and interaction logic for displaying skeletons within the Scene view. It initializes and coordinates SkeletonGizmo and InfluencePainter to handle bone drawing and influence painting. The component updates its state based on provided pose skeletons and selection status, ensuring rendering occurs correctly after the main scene draw cycle."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/skeleton/skeleton-view.ts",
+      "target": "/editor/animation/pose/pose-skeleton.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/skeleton/skeleton-view.ts",
+      "target": "/editor/viewport/skeleton/influence-painter.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/skeleton/skeleton-view.ts",
+      "target": "/editor/viewport/skeleton/skeleton-finder.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/skeleton/skeleton-view.ts",
+      "target": "/editor/viewport/skeleton/skeleton-gizmo.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -6,7 +6,7 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary UI panel for managing and editing animation clips within the editor environment. It orchestrates the animation session lifecycle, activating and deactivating state tracking upon initialization and destruction. Its core responsibility is handling user input, specifically keyboard events, to trigger actions like play/stop, undo/redo, and frame navigation via the injected AnimationSession service."
+    "semantic_summary": "This component serves as the primary UI panel for managing and editing animation clips for a selected entity. It integrates with an AnimationSession service to handle state changes like undo, redo, and playback control. Its core functionality involves capturing keyboard events to map specific key combinations to session methods, while also managing the lifecycle connection to the animation session upon initialization and destruction."
   },
   "graph_edges": [
     {
@@ -16,33 +16,15 @@
     },
     {
       "source": "/editor/animation/panel/animation-panel.ts",
-      "target": "/editor/animation/panel/animation-session.service.md",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/animation/panel/animation-panel.ts",
-      "target": "/editor/animation/panel/animation-timeline/animation-timeline.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/animation/panel/animation-panel.ts",
-      "target": "/editor/animation/panel/animation-toolbar/animation-toolbar.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/animation/panel/animation-panel.ts",
-      "target": "/editor/animation/panel/pose-bar/pose-bar.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/animation/panel/animation-panel.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
     "has_side_effects": true
   }
 }

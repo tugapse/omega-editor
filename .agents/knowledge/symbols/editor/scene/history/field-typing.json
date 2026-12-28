@@ -1,0 +1,75 @@
+{
+  "source_path": "/editor/scene/history/field-typing.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/history/field-typing.ts#TEXT",
+      "label": "Constant",
+      "name": "TEXT",
+      "parent": "",
+      "signature": "const TEXT = 'textarea, [contenteditable=\"\"], [contenteditable=\"true\"], .monaco-editor *, input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]):not([type=button])';",
+      "description": "Defines a CSS selector string that specifies which HTML elements are considered text input fields for tracking purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/field-typing.ts#FieldTyping",
+      "label": "Class",
+      "name": "FieldTyping",
+      "parent": "",
+      "signature": "export class FieldTyping {",
+      "description": "Utility class that provides static methods to detect which HTML element currently has focus and is accepting text input within the editor context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/field-typing.ts#FieldTyping.field",
+      "label": "Property",
+      "name": "FieldTyping.field",
+      "parent": "FieldTyping",
+      "signature": "static get field(): Element | null {",
+      "description": "Returns the currently focused element if it matches the defined text input selector; otherwise, it returns null.",
+      "params": {},
+      "returns": "the focused element matching the TEXT selector, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/field-typing.ts#FieldTyping.active",
+      "label": "Property",
+      "name": "FieldTyping.active",
+      "parent": "FieldTyping",
+      "signature": "static get active(): boolean {",
+      "description": "Determines if the application is currently tracking active text input, which is true only if a field has been typed into and that field is currently focused.",
+      "params": {},
+      "returns": "a boolean indicating if text input is currently active",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/field-typing.ts#FieldTyping.watch",
+      "label": "Method",
+      "name": "FieldTyping.watch",
+      "parent": "FieldTyping",
+      "signature": "static watch(): () => void {",
+      "description": "Sets up global event listeners ('input', 'change', 'focusout') on the window object to monitor text input activity. It returns a cleanup function that removes these listeners and resets the typed state.",
+      "params": {},
+      "returns": "a function that, when called, stops monitoring text input fields",
+      "raises": [],
+      "side_effects": "sets up global event listeners on window; mutates FieldTyping.typed",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

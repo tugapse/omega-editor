@@ -1,0 +1,177 @@
+{
+  "source_path": "/editor/terrain/history/terrain-state.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainGround",
+      "label": "Interface",
+      "name": "TerrainGround",
+      "parent": "",
+      "signature": "export interface TerrainGround { grid: TerrainGrid; chunks: TerrainChunkData[]; biomes: number[]; caves: TerrainBehaviour['caves']; }",
+      "description": "Represents the physical ground state of a terrain, containing the grid structure, the specific chunk data, biome assignments, and cave information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainSettingsState",
+      "label": "Type",
+      "name": "TerrainSettingsState",
+      "parent": "",
+      "signature": "type TerrainSettingsState = Pick<TerrainBehaviour, 'active' | 'castShadows' | 'colliders' | 'friction' | 'caveSpacing' | 'lodDistances' | 'relief'> & { material: { layers: TerrainLayer[]; heightBlend: number; macroVariation: number; triplanar: boolean }; };",
+      "description": "A type alias defining the non-ground-related configuration settings of a terrain, including material properties, which is used for history tracking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#PLAIN",
+      "label": "Constant",
+      "name": "PLAIN",
+      "parent": "",
+      "signature": "const PLAIN = ['active', 'castShadows', 'colliders', 'friction', 'caveSpacing', 'lodDistances'] as const;",
+      "description": "A constant array listing the terrain properties that are restored directly via simple property assignment during state restoration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainStates",
+      "label": "Class",
+      "name": "TerrainStates",
+      "parent": "",
+      "signature": "export class TerrainStates {",
+      "description": "A utility class providing static methods to serialize and deserialize the state of a TerrainBehaviour into manageable components for history tracking and restoration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainStates.settings",
+      "label": "Method",
+      "name": "TerrainStates.settings",
+      "parent": "TerrainStates",
+      "signature": "static settings(terrain: TerrainBehaviour): TerrainSettingsState",
+      "description": "Extracts the non-ground-related settings from a TerrainBehaviour instance, including active status, shadow casting, colliders, friction, cave spacing, LOD distances, relief, and material structure.",
+      "params": {
+        "terrain": "The TerrainBehaviour instance from which settings are extracted"
+      },
+      "returns": "TerrainSettingsState containing the extracted settings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainStates.ground",
+      "label": "Method",
+      "name": "TerrainStates.ground",
+      "parent": "TerrainStates",
+      "signature": "static ground(terrain: TerrainBehaviour): TerrainGround",
+      "description": "Constructs a TerrainGround object by taking the grid and caves from the terrain, and mapping the biomes from all chunks present in the grid.",
+      "params": {
+        "terrain": "The TerrainBehaviour instance from which ground state is extracted"
+      },
+      "returns": "TerrainGround object representing the terrain's ground state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainStates.sameGround",
+      "label": "Method",
+      "name": "TerrainStates.sameGround",
+      "parent": "TerrainStates",
+      "signature": "static sameGround(a: TerrainGround | null, b: TerrainGround | null): boolean",
+      "description": "Compares two TerrainGround states to determine if they are identical by checking grid identity, chunk count, and matching biome assignments for every chunk.",
+      "params": {
+        "a": "The first TerrainGround state to compare",
+        "b": "The second TerrainGround state to compare"
+      },
+      "returns": "A boolean indicating if the two states are identical",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainStates.restore",
+      "label": "Method",
+      "name": "TerrainStates.restore",
+      "parent": "TerrainStates",
+      "signature": "static restore(terrain: TerrainBehaviour, wanted: TerrainSettingsState, ground: TerrainGround): void",
+      "description": "Applies saved settings and ground state onto an existing terrain. It updates plain settings, checks and updates relief if necessary, restores material, and finally restores the ground state if the current ground differs from the saved state.",
+      "params": {
+        "terrain": "The TerrainBehaviour instance to be modified",
+        "wanted": "The TerrainSettingsState containing the desired settings",
+        "ground": "The TerrainGround state containing the desired ground configuration"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LivePatch.same",
+        "TerrainStates.restoreMaterial",
+        "TerrainStates.sameGround",
+        "TerrainStates.restoreGround"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainStates._restoreMaterial",
+      "label": "Method",
+      "name": "TerrainStates._restoreMaterial",
+      "parent": "TerrainStates",
+      "signature": "private static restoreMaterial(terrain: TerrainBehaviour, wanted: TerrainSettingsState['material']): void",
+      "description": "Restores the material properties onto the terrain. It checks if the texture representations of the layers differ from the wanted state, checks for triplanar differences, merges wanted properties into the current material, and recompiles the terrain if necessary.",
+      "params": {
+        "terrain": "The TerrainBehaviour instance whose material is to be updated",
+        "wanted": "The material settings from the desired state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "LivePatch.same",
+        "Object.assign"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/terrain/history/terrain-state.ts#TerrainStates._restoreGround",
+      "label": "Method",
+      "name": "TerrainStates._restoreGround",
+      "parent": "TerrainStates",
+      "signature": "private static restoreGround(terrain: TerrainBehaviour, { grid, chunks, biomes, caves }: TerrainGround): void",
+      "description": "Restores the terrain's ground state. It first checks if the grid is different from the saved grid; if so, it removes extraneous chunks, syncs if not replaced, iterates to place and update biome/heightVersion for saved chunks, and finally replaces the grid or calls sync again.",
+      "params": {
+        "terrain": "The TerrainBehaviour instance to modify",
+        "grid": "The saved TerrainGrid",
+        "chunks": "The saved array of TerrainChunkData",
+        "biomes": "The saved array of biome IDs",
+        "caves": "The saved caves data"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainStates.sameGround",
+        "terrain.sync",
+        "terrain.replaceGrid"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

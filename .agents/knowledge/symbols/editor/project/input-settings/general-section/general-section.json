@@ -1,0 +1,159 @@
+{
+  "source_path": "/editor/project/input-settings/general-section/general-section.ts",
+  "symbols": [
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection",
+      "label": "Class",
+      "name": "GeneralSection",
+      "parent": "",
+      "signature": "export class GeneralSection {",
+      "description": "Component that manages global input settings for a project, controlling keyboard assignment, default Joy-Con mode, and stick deadzone calibration. It reads and modifies the configuration state via InputSettingsState.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.tr",
+      "label": "Property",
+      "name": "GeneralSection.tr",
+      "parent": "GeneralSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the translated string resource scoped for editor project input settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.state",
+      "label": "Property",
+      "name": "GeneralSection.state",
+      "parent": "GeneralSection",
+      "signature": "private readonly state = inject(InputSettingsState);",
+      "description": "Injects and holds the state management service responsible for accessing and modifying the current input configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.config",
+      "label": "Property",
+      "name": "GeneralSection.config",
+      "parent": "GeneralSection",
+      "signature": "protected readonly config = this.state.config;",
+      "description": "Provides read-only access to the current configuration object managed by the state service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.players",
+      "label": "Property",
+      "name": "GeneralSection.players",
+      "parent": "GeneralSection",
+      "signature": "protected readonly players = Array.from({ length: INPUT_PLAYERS }, (_, i) => i);",
+      "description": "Creates a read-only array representing the available player slots, derived from the constant INPUT_PLAYERS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.modes",
+      "label": "Property",
+      "name": "GeneralSection.modes",
+      "parent": "GeneralSection",
+      "signature": "protected readonly modes: readonly DefaultJoyConMode[] = ['horizontal', 'vertical', 'dual'];",
+      "description": "Defines a read-only array containing the supported Joy-Con modes: 'horizontal', 'vertical', and 'dual'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.deadzone",
+      "label": "Property",
+      "name": "GeneralSection.deadzone",
+      "parent": "GeneralSection",
+      "signature": "protected readonly deadzone = computed(() => Math.round((this.config().calibration?.defaultProfile.leftStick.deadzone ?? 0.12) * 100));",
+      "description": "Computes the deadzone value for the left stick, rounding the stored decimal value (defaulting to 0.12) to the nearest whole percentage.",
+      "params": {},
+      "returns": "an integer representing the deadzone percentage",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.setKeyboardPlayer",
+      "label": "Method",
+      "name": "GeneralSection.setKeyboardPlayer",
+      "parent": "GeneralSection",
+      "signature": "protected setKeyboardPlayer(value: string): void",
+      "description": "Updates the project configuration to assign a specific player slot to keyboard input. It merges the current configuration with the new keyboard slot number.",
+      "params": {
+        "value": "A string representing the player slot number."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by updating the keyboardSlot in the configuration",
+      "calls": [
+        "InputSettingsState.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.setMode",
+      "label": "Method",
+      "name": "GeneralSection.setMode",
+      "parent": "GeneralSection",
+      "signature": "protected setMode(mode: DefaultJoyConMode): void",
+      "description": "Sets the default Joy-Con mode for the project and synchronizes this mode across all connected controllers. It updates the state and then iterates over all controller slots to set the grip mode.",
+      "params": {
+        "mode": "The desired DefaultJoyConMode ('horizontal', 'vertical', or 'dual')."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state and calls Input.setSlotGripMode for every connected controller",
+      "calls": [
+        "InputSettingsState.set",
+        "Input.setSlotGripMode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/general-section/general-section.ts#GeneralSection.setDeadzone",
+      "label": "Method",
+      "name": "GeneralSection.setDeadzone",
+      "parent": "GeneralSection",
+      "signature": "protected setDeadzone(event: Event): void",
+      "description": "Updates the deadzone calibration for both left and right sticks across all controllers based on an input event. It parses the input value as a percentage, retrieves or creates a default calibration, and deeply merges the new deadzone into the default profile.",
+      "params": {
+        "event": "The DOM event triggered by the input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by updating the calibration object, potentially creating new nested objects",
+      "calls": [
+        "createDefaultCalibrationConfig",
+        "InputSettingsState.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

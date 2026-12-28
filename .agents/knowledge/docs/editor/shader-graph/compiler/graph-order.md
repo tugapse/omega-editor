@@ -1,51 +1,52 @@
 # Graph Order Compiler (`src/editor/shader-graph/compiler/graph-order.ts`)
 
-This file provides utility functions for analyzing the dependency structure of a `ShaderGraph`, specifically determining execution order, identifying cycles, and mapping links by input port.
+This file provides utilities for determining the execution order of nodes within a shader graph, detecting cycles, and mapping links to their input ports.
 
 ## Look here to
-- determine the correct execution order of nodes leading up to a specific output node (`orderFrom`).
-- check if adding a new link between two nodes would create a dependency cycle (`wouldCycle`).
-- get a map of all links keyed by the target node and port (`linksByInput`).
+- How do I get a list of all links keyed by the node and port they feed into?
+- What is the correct execution order of nodes starting from a specific output node?
+- How can I check if adding a new link between two nodes would create a cycle?
+- How is the `NodeOrder` interface structured for cycle detection results?
 
 ## Not here
-- the definition of a `ShaderGraph` or its constituent parts (`GraphNode`, `GraphLink`): defined in `../model/graph-types`.
-- the logic for traversing the graph structure itself: handled within the functions here.
+- The definition of `GraphLink`, `GraphNode`, or `ShaderGraph` themselves are defined in [../model/graph-types.md](/src/editor/shader-graph/model/graph-types.md).
+- The core cycle detection logic used by `wouldCycle` is imported from [../../node-graph/model/graph-order.md](/src/node-graph/model/graph-order.md).
 
 ## How it works
-### Determining execution order (`orderFrom`)
-1. Build a map (`byId`) from node IDs to `GraphNode` objects and a map (`sources`) showing which nodes feed into each node.
-2. Initialize state tracking (`state`) and path tracking (`path`).
-3. Call the recursive `visit(rootId)` function starting from the specified `rootId`.
-4. Inside `visit(id)`:
-    a. If the node is already 'done' or if a cycle is already found, return.
-    b. If the node is 'visiting', a cycle is detected; record the cycle in `cycle` and return.
-    c. Mark node as 'visiting', add to `path`.
-    d. Recursively call `visit` for all nodes listed in `sources.get(id)`.
-    e. After recursion, remove from `path`, mark as 'done', and push the node to the final `order` array.
-5. Return the `NodeOrder` containing the ordered nodes or the detected cycle.
+### Calculating links by input
+1. Iterate over every `l` in `graph.links`.
+2. For each link, create a map entry where the key is `${l.to.node}:${l.to.port}` and the value is the link `l`.
 
-### Checking for cycles (`wouldCycle`)
-1. Build a map (`sources`) showing all nodes that feed into each target node.
-2. Initialize a `seen` set and a `stack` starting with the `from` node.
-3. While the `stack` is not empty:
-    a. Pop an ID. If it equals `to`, return `true`.
-    b. If the ID has been `seen`, continue.
-    c. Add ID to `seen`, and push all nodes feeding into this ID (from `sources.get(id)`) onto the stack.
-4. If the loop finishes without finding `to`, return `false`.
+### Determining node execution order
+1. Initialize `byId` map from `graph.nodes` and `sources` map to track incoming links for each node.
+2. Start the recursive `visit(rootId)` function.
+3. Inside `visit(id)`:
+    a. If `cycle` is populated or `state.get(id)` is 'done', return immediately.
+    b. If `state.get(id)` is 'visiting', a cycle is detected: set `cycle` to the path segment starting at `id` and return.
+    c. Set `state.set(id, 'visiting')` and push `id` onto `path`.
+    d. Recursively call `visit(from)` for every node `from` listed in `sources.get(id)`.
+    e. Pop `id` from `path` and set `state.set(id, 'done')`.
+    f. If the node exists in `byId`, push the corresponding `GraphNode` to the `order` array.
+4. After `visit(rootId)` completes, return `{ order, cycle }` if `cycle` is empty, otherwise return `{ order: [], cycle }`.
+
+### Checking for cycles on a new link
+1. Call `wouldCycleInLinks(graph.links, from, to)` to determine if linking `from` to `to` would close a cycle.
 
 ## Changing it
-### Modifying cycle detection logic
-1. Adjust the condition within `visit` in `orderFrom` if the definition of a cycle needs to change (e.g., allowing self-loops differently).
-2. If changing cycle detection affects the resulting `order`, ensure downstream consumers of `NodeOrder` are updated.
+### Modifying the node execution order calculation
+1. Adjust the logic within the `visit` function in `orderFrom` if the traversal logic needs to change (e.g., changing dependency direction).
+2. Ensure that the initialization of `sources` correctly captures all incoming links from `graph.links`.
+3. Verify that the return structure of `orderFrom` (the `NodeOrder` interface) is compatible with downstream consumers.
 
-### Changing how links are indexed
-1. Modify the key construction within `linksByInput` if the desired indexing format (e.g., `node:port`) needs alteration.
+### Changing how links are mapped to inputs
+1. Modify the logic inside `linksByInput` if the key format `${l.to.node}:${l.to.port}` needs alteration.
+2. Ensure that the `GraphLink` structure used in `graph.links` remains consistent with the expected input structure.
 
 ## Contracts & pitfalls
-- `orderFrom` assumes that if a cycle is present, the returned `order` array will be empty.
-- `orderFrom` only includes nodes reachable from `rootId` following the dependency flow.
-- `wouldCycle` relies on the `sources` map being correctly constructed from all `graph.links`.
-- The `visit` function in `orderFrom` relies on the `state` map to prevent infinite recursion in non-cyclic graphs.
+- The `orderFrom` function only returns nodes reachable from `rootId`; nodes not reachable are omitted from the `order`.
+- If a cycle is detected in `orderFrom`, the returned `order` array will be empty.
+- `wouldCycle` relies entirely on the correctness of `wouldCycleInLinks` from [../../node-graph/model/graph-order.md](/src/node-graph/model/graph-order.md).
+- The `sources` map construction assumes that all nodes referenced in `graph.links` exist in `graph.nodes` (checked via `if (!byId.has(l.from.node)) continue;`).
 
 ## Configuration
 No configuration.

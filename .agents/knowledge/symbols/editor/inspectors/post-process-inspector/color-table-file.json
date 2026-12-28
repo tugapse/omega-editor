@@ -1,0 +1,93 @@
+{
+  "source_path": "/editor/inspectors/post-process-inspector/color-table-file.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/post-process-inspector/color-table-file.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE = 32;",
+      "description": "Defines the number of values each color in the table possesses.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/color-table-file.ts#ColorTableFile",
+      "label": "Class",
+      "name": "ColorTableFile",
+      "parent": "",
+      "signature": "export class ColorTableFile {",
+      "description": "Class that provides static methods and constants for generating and representing color tables used in photo editing inspection processes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/color-table-file.ts#ColorTableFile.width",
+      "label": "Property",
+      "name": "ColorTableFile.width",
+      "parent": "ColorTableFile",
+      "signature": "static readonly width = SIZE * SIZE;",
+      "description": "A read-only static property representing the width of the color table.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/color-table-file.ts#ColorTableFile.height",
+      "label": "Property",
+      "name": "ColorTableFile.height",
+      "parent": "ColorTableFile",
+      "signature": "static readonly height = SIZE;",
+      "description": "A read-only static property representing the height of the color table.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/color-table-file.ts#ColorTableFile.neutral",
+      "label": "Method",
+      "name": "ColorTableFile.neutral",
+      "parent": "ColorTableFile",
+      "signature": "static neutral(): Uint8ClampedArray<ArrayBuffer>",
+      "description": "Generates a Uint8ClampedArray representing the neutral color table. It iterates over the table dimensions, setting RGBA values based on modulo and division operations involving SIZE to create a pattern.",
+      "params": {},
+      "returns": "a Uint8ClampedArray<ArrayBuffer> containing the pixel data",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": "The documentation notes that the method returns a Uint8ClampedArray<ArrayBuffer>, but the implementation signature suggests a direct return of Uint8ClampedArray<ArrayBuffer> without explicit type casting shown in the body."
+    },
+    {
+      "id": "src/editor/inspectors/post-process-inspector/color-table-file.ts#ColorTableFile.png",
+      "label": "Method",
+      "name": "ColorTableFile.png",
+      "parent": "ColorTableFile",
+      "signature": "static png(): Promise<Blob>",
+      "description": "Generates a Promise that resolves to a PNG Blob representation of the color table. It creates a canvas, draws the neutral color table data onto it, and then converts the canvas content to a PNG Blob.",
+      "params": {},
+      "returns": "a Promise resolving to a Blob object",
+      "raises": [
+        "Error when the table could not be made."
+      ],
+      "side_effects": "creates a canvas element, relies on the browser's document object",
+      "calls": [
+        "ColorTableFile.neutral"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

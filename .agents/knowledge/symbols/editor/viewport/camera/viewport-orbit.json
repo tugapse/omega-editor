@@ -1,0 +1,303 @@
+{
+  "source_path": "/editor/viewport/camera/viewport-orbit.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#MIN_DISTANCE",
+      "label": "Constant",
+      "name": "MIN_DISTANCE",
+      "parent": "",
+      "signature": "const MIN_DISTANCE = 0.25;",
+      "description": "Defines the closest distance the camera can orbit to its focus point, measured in meters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#MAX_PITCH",
+      "label": "Constant",
+      "name": "MAX_PITCH",
+      "parent": "",
+      "signature": "const MAX_PITCH = 89;",
+      "description": "Sets the maximum vertical pitch angle allowed for the camera, preventing the camera from flipping over the poles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#NOTCH_FACTOR",
+      "label": "Constant",
+      "name": "NOTCH_FACTOR",
+      "parent": "",
+      "signature": "const NOTCH_FACTOR = 0.85;",
+      "description": "Determines the factor by which the orbit distance is adjusted for each zoom notch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#NOTCH_SIZE",
+      "label": "Constant",
+      "name": "NOTCH_SIZE",
+      "parent": "",
+      "signature": "const NOTCH_SIZE = [100, 3, 1];",
+      "description": "An array specifying the pixel/page sensitivity for different modes of wheel input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#SMOOTH_TIME",
+      "label": "Constant",
+      "name": "SMOOTH_TIME",
+      "parent": "",
+      "signature": "const SMOOTH_TIME = 0.06;",
+      "description": "Defines the time constant used for smoothing the zoom notch application.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#SETTLE_EPSILON",
+      "label": "Constant",
+      "name": "SETTLE_EPSILON",
+      "parent": "",
+      "signature": "const SETTLE_EPSILON = 1e-4;",
+      "description": "A threshold used to determine if the camera's rotation should snap to the target angle or continue interpolating.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit",
+      "label": "Class",
+      "name": "ViewportOrbit",
+      "parent": "",
+      "signature": "export class ViewportOrbit {",
+      "description": "Manages the orbital camera control mechanism, allowing the editor camera to orbit around a specified focus point using mouse input for rotation and wheel input for zooming.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.pivot",
+      "label": "Property",
+      "name": "ViewportOrbit.pivot",
+      "parent": "ViewportOrbit",
+      "signature": "get pivot(): vec3 {",
+      "description": "Retrieves a clone of the world-space point around which the camera orbits.",
+      "params": {},
+      "returns": "a cloned vec3 representing the pivot point",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.distance",
+      "label": "Property",
+      "name": "ViewportOrbit.distance",
+      "parent": "ViewportOrbit",
+      "signature": "get distance(): number {",
+      "description": "Returns the current distance between the camera and the focus point.",
+      "params": {},
+      "returns": "the current distance (number)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.focusFromCenter",
+      "label": "Method",
+      "name": "ViewportOrbit.focusFromCenter",
+      "parent": "ViewportOrbit",
+      "signature": "focusFromCenter(camera: Camera, depth: ViewDepth): void",
+      "description": "Computes the orbit focus point at the center of the camera's view and synchronises yaw, pitch and distance with the camera's current pose. It first refreshes camera matrices, calculates the viewport center, determines the distance based on the depth at that center, sets the pivot, and synchronizes internal angles.",
+      "params": {
+        "camera": "The editor camera object",
+        "depth": "The depth measurement object for the viewport"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal state (_pivot, _distance, _pendingZoom)",
+      "calls": [
+        "Camera.refreshMatrices",
+        "vec3.normalize",
+        "vec3.scaleAndAdd",
+        "ViewportOrbit.syncAngles"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.setPivot",
+      "label": "Method",
+      "name": "ViewportOrbit.setPivot",
+      "parent": "ViewportOrbit",
+      "signature": "setPivot(camera: Camera, pivot: vec3, distance?: number): void",
+      "description": "Sets a specific focus point and distance for the orbit. It copies the provided pivot vector to the internal state, calculates the distance (using the provided value or the distance between the camera and the pivot), clamps the distance to MIN_DISTANCE, and synchronizes the camera angles.",
+      "params": {
+        "camera": "The editor camera object",
+        "pivot": "The world-space focus point vector",
+        "distance": "Optional distance to maintain from the focus point"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "updates internal state (_pivot, _distance, _pendingZoom)",
+      "calls": [
+        "vec3.copy",
+        "vec3.distance",
+        "ViewportOrbit.syncAngles"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.shiftPivot",
+      "label": "Method",
+      "name": "ViewportOrbit.shiftPivot",
+      "parent": "ViewportOrbit",
+      "signature": "shiftPivot(dx: number, dy: number, dz: number): void",
+      "description": "Translates the current focus point (_pivot) by the provided delta values (dx, dy, dz), effectively shifting the orbit center in world space.",
+      "params": {
+        "dx": "Delta change in X coordinate",
+        "dy": "Delta change in Y coordinate",
+        "dz": "Delta change in Z coordinate"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_pivot)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.resetZoom",
+      "label": "Method",
+      "name": "ViewportOrbit.resetZoom",
+      "parent": "ViewportOrbit",
+      "signature": "resetZoom(): void",
+      "description": "Clears any accumulated or queued wheel zoom notches, resetting the pending zoom value to zero.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_pendingZoom)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.wheel",
+      "label": "Method",
+      "name": "ViewportOrbit.wheel",
+      "parent": "ViewportOrbit",
+      "signature": "wheel(event: Pick<WheelEvent, 'deltaY' | 'deltaMode'>): void",
+      "description": "Queues a mouse wheel notch based on the event's deltaY and deltaMode. It calculates the notch value by dividing the deltaY by the appropriate value from NOTCH_SIZE.",
+      "params": {
+        "event": "The wheel event containing deltaY and deltaMode"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_pendingZoom)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.updateZoom",
+      "label": "Method",
+      "name": "ViewportOrbit.updateZoom",
+      "parent": "ViewportOrbit",
+      "signature": "updateZoom(camera: Camera, elapsed: number, speed: number): void",
+      "description": "Applies a frame's worth of queued wheel zoom along the orbit radius. If pending zoom exists, it calculates the notches, reduces the pending zoom, adjusts the distance using NOTCH_FACTOR raised to the power of notches times speed, and finally applies the new pose to the camera.",
+      "params": {
+        "camera": "The editor camera object",
+        "elapsed": "Frame delta time in seconds",
+        "speed": "A multiplier for the zoom notches"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_distance, _pendingZoom) and calls Camera.applyPose",
+      "calls": [
+        "ViewportOrbit.applyPose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit.updateRotation",
+      "label": "Method",
+      "name": "ViewportOrbit.updateRotation",
+      "parent": "ViewportOrbit",
+      "signature": "updateRotation(camera: Camera, deltaX: number, deltaY: number, elapsed: number, speed: number, dampening: number): void",
+      "description": "Orbits the camera around the focus point based on mouse drag deltas. It updates target yaw and pitch based on input, clamps these targets by MAX_PITCH, and then interpolates the current yaw and pitch towards the target using a factor derived from dampening. It returns early if no movement is detected and the targets are within SETTLE_EPSILON of the current angles, finally applying the pose to the camera.",
+      "params": {
+        "camera": "The editor camera object",
+        "deltaX": "Horizontal mouse drag delta",
+        "deltaY": "Vertical mouse drag delta",
+        "elapsed": "Frame delta time in seconds",
+        "speed": "A multiplier for rotation input",
+        "dampening": "The interpolation factor for rotation settling"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_targetYaw, _targetPitch, _currentYaw, _currentPitch) and calls Camera.applyPose",
+      "calls": [
+        "ViewportOrbit.applyPose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit._syncAngles",
+      "label": "Method",
+      "name": "ViewportOrbit._syncAngles",
+      "parent": "ViewportOrbit",
+      "signature": "private syncAngles(forward: vec3): void",
+      "description": "Extracts the yaw and pitch angles (in degrees) from a given normalized forward vector. It calculates the pitch using the arcsine of the negative Y component and the yaw using atan2 of the X and Z components, updating both target and current angles.",
+      "params": {
+        "forward": "A normalized vec3 representing the camera's forward direction"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (_targetPitch, _targetYaw, _currentPitch, _currentYaw)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/camera/viewport-orbit.ts#ViewportOrbit._applyPose",
+      "label": "Method",
+      "name": "ViewportOrbit._applyPose",
+      "parent": "ViewportOrbit",
+      "signature": "private applyPose(camera: Camera): void",
+      "description": "Positions and orients the camera on the orbit sphere defined by the pivot and distance. It constructs yaw and pitch quaternions, combines them into a final rotation quaternion, calculates the camera's forward vector, determines the world position by moving from the pivot along the negative forward vector by the distance, and finally sets the camera's world position and rotation.",
+      "params": {
+        "camera": "The editor camera object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the camera's transform state via Camera.transform.setWorldPosition and Camera.transform.worldRotationQuat",
+      "calls": [
+        "quat.fromEuler",
+        "quat.multiply",
+        "vec3.transformQuat",
+        "vec3.scaleAndAdd"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "source_path": "/editor/assets/packages/package-picture.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/packages/package-picture.ts#WIDTH",
+      "label": "Constant",
+      "name": "WIDTH",
+      "parent": "",
+      "signature": "const WIDTH = 320;",
+      "description": "Defines the fixed width of the package picture canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-picture.ts#HEIGHT",
+      "label": "Constant",
+      "name": "HEIGHT",
+      "parent": "",
+      "signature": "const HEIGHT = 180;",
+      "description": "Defines the fixed height of the package picture canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-picture.ts#MAX_IMAGE_BYTES",
+      "label": "Constant",
+      "name": "MAX_IMAGE_BYTES",
+      "parent": "",
+      "signature": "const MAX_IMAGE_BYTES = 20 * 1024 * 1024;",
+      "description": "Sets the maximum allowed file size in bytes for an image to be considered for the package picture.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-picture.ts#ORDER",
+      "label": "Constant",
+      "name": "ORDER",
+      "parent": "",
+      "signature": "const ORDER = ['prefab', 'scene', 'shadergraph', 'image'];",
+      "description": "Defines the priority order in which file types are checked when determining the package picture source.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-picture.ts#PackagePicture",
+      "label": "Class",
+      "name": "PackagePicture",
+      "parent": "",
+      "signature": "export class PackagePicture {",
+      "description": "Service that determines and generates a representative visual thumbnail for a software package based on its constituent files.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-picture.ts#PackagePicture.source",
+      "label": "Method",
+      "name": "PackagePicture.source",
+      "parent": "PackagePicture",
+      "signature": "static source(files: readonly FileEntry[]): FileEntry | null",
+      "description": "Determines the source file for the package picture by filtering files based on type, size, and thumbnail availability. It iterates through the predefined ORDER to find the first matching file type and returns it, or null if no suitable file is found.",
+      "params": {
+        "files": "An array of FileEntry objects belonging to a package."
+      },
+      "returns": "The FileEntry object that should be used as the picture source, or null if none is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTree.hasPicture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-picture.ts#PackagePicture.draw",
+      "label": "Method",
+      "name": "PackagePicture.draw",
+      "parent": "PackagePicture",
+      "signature": "static async draw(image: Blob): Promise<Blob | null>",
+      "description": "Generates a fixed-size WebP image blob from a source Blob. It converts the input Blob to an ImageBitmap, scales it to fit within the fixed canvas dimensions while maintaining aspect ratio, draws it, and then returns the resulting canvas as a WebP Blob.",
+      "params": {
+        "image": "The source image represented as a Blob."
+      },
+      "returns": "A Promise resolving to the generated Blob in 'image/webp' format, or null if an error occurs during conversion.",
+      "raises": [],
+      "side_effects": "creates and manipulates a canvas element in the DOM, closes the ImageBitmap resource.",
+      "calls": [
+        "createImageBitmap"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

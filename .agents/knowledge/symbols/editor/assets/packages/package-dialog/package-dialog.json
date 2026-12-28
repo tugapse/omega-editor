@@ -1,0 +1,332 @@
+{
+  "source_path": "/editor/assets/packages/package-dialog/package-dialog.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog",
+      "label": "Class",
+      "name": "PackageDialog",
+      "parent": "",
+      "signature": "export class PackageDialog implements OnInit {",
+      "description": "Component that manages the user interface for creating or updating a package definition based on selected project assets. It handles saving and displaying package contents, initializing state upon load, and responding to user input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.tr",
+      "label": "Property",
+      "name": "PackageDialog.tr",
+      "parent": "PackageDialog",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string translation object for this component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.icon",
+      "label": "Property",
+      "name": "PackageDialog.icon",
+      "parent": "PackageDialog",
+      "signature": "protected readonly icon = AssetTypes.icon;",
+      "description": "Stores the icon associated with asset types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.library",
+      "label": "Property",
+      "name": "PackageDialog.library",
+      "parent": "PackageDialog",
+      "signature": "private readonly library = inject(PackageLibraryService);",
+      "description": "Injects and holds the instance of the PackageLibraryService used for library operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.chosen",
+      "label": "Property",
+      "name": "PackageDialog.chosen",
+      "parent": "PackageDialog",
+      "signature": "readonly chosen = input.required<AssetEntry[]>();",
+      "description": "Receives the array of AssetEntry objects that form the basis of the package being created or updated.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.saved",
+      "label": "Property",
+      "name": "PackageDialog.saved",
+      "parent": "PackageDialog",
+      "signature": "readonly saved = output<PackageResponse>();",
+      "description": "Emits the PackageResponse object when a package is successfully saved.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.closed",
+      "label": "Property",
+      "name": "PackageDialog.closed",
+      "parent": "PackageDialog",
+      "signature": "readonly closed = output<void>();",
+      "description": "Emits a void signal when the dialog is closed by the user, typically via the Escape key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.name",
+      "label": "Property",
+      "name": "PackageDialog.name",
+      "parent": "PackageDialog",
+      "signature": "protected readonly name = signal('');",
+      "description": "Stores the name of the package being managed, initialized as an empty string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.description",
+      "label": "Property",
+      "name": "PackageDialog.description",
+      "parent": "PackageDialog",
+      "signature": "protected readonly description = signal('');",
+      "description": "Stores the description of the package, initialized as an empty string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.withNeeded",
+      "label": "Property",
+      "name": "PackageDialog.withNeeded",
+      "parent": "PackageDialog",
+      "signature": "protected readonly withNeeded = signal(true);",
+      "description": "A boolean signal indicating whether files marked as 'needed' should be included in the package contents.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.contents",
+      "label": "Property",
+      "name": "PackageDialog.contents",
+      "parent": "PackageDialog",
+      "signature": "protected readonly contents = signal<PackageContents | null>(null);",
+      "description": "Holds the PackageContents object, which contains the files and needed files for the package, or null if loading has failed or not yet occurred.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.busy",
+      "label": "Property",
+      "name": "PackageDialog.busy",
+      "parent": "PackageDialog",
+      "signature": "protected readonly busy = signal(false);",
+      "description": "A boolean signal that tracks whether the dialog is currently busy performing an operation, such as saving.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.error",
+      "label": "Property",
+      "name": "PackageDialog.error",
+      "parent": "PackageDialog",
+      "signature": "protected readonly error = signal<string | null>(null);",
+      "description": "Stores any error message that occurs during the loading or saving process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.existing",
+      "label": "Property",
+      "name": "PackageDialog.existing",
+      "parent": "PackageDialog",
+      "signature": "protected readonly existing = computed(() => this.library.named(this.name()));",
+      "description": "Computes the package object from the library that matches the current package name, representing the next version.",
+      "params": {},
+      "returns": "The package object found in the library, or undefined if none exists.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PackageLibraryService.named"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.going",
+      "label": "Property",
+      "name": "PackageDialog.going",
+      "parent": "PackageDialog",
+      "signature": "protected readonly going = computed(() => {",
+      "description": "Computes the complete list of files that should be included in the package. It combines files from the contents and conditionally includes files marked as 'needed' based on the `withNeeded` signal.",
+      "params": {},
+      "returns": "An array of file objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.summary",
+      "label": "Property",
+      "name": "PackageDialog.summary",
+      "parent": "PackageDialog",
+      "signature": "protected readonly summary = computed(() => PackageTypes.summary(PackageTypes.count(this.going())));",
+      "description": "Computes a summary object based on the count of files determined by the `going` computed property.",
+      "params": {},
+      "returns": "A summary object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PackageTypes.count",
+        "PackageTypes.summary"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.size",
+      "label": "Property",
+      "name": "PackageDialog.size",
+      "parent": "PackageDialog",
+      "signature": "protected readonly size = computed(() => PackageTypes.size(this.going().reduce((sum, f) => sum + f.size, 0)));",
+      "description": "Computes the total size of the package by summing the sizes of all files in the `going` list.",
+      "params": {},
+      "returns": "The total size.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PackageTypes.size"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.ready",
+      "label": "Property",
+      "name": "PackageDialog.ready",
+      "parent": "PackageDialog",
+      "signature": "protected readonly ready = computed(() => !this.busy() && !!this.name().trim() && !!this.contents()?.files.length);",
+      "description": "Determines if the dialog is ready for submission. It is ready only if the dialog is not busy, the package name is non-empty, and the contents contain at least one file.",
+      "params": {},
+      "returns": "A boolean indicating readiness.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.ngOnInit",
+      "label": "Method",
+      "name": "PackageDialog.ngOnInit",
+      "parent": "PackageDialog",
+      "signature": "async ngOnInit(): Promise<void>",
+      "description": "Initializes the component state. It first refreshes the package library, then attempts to set the package name based on installed versions or a default, and finally loads the package contents, setting an error if loading fails.",
+      "params": {},
+      "returns": "A promise that resolves when initialization is complete.",
+      "raises": [],
+      "side_effects": "Reads the package library state and attempts to load package contents from disk/source.",
+      "calls": [
+        "PackageLibraryService.refresh",
+        "PackageLibraryService.installedAt",
+        "PackageLibraryService.contents"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.submit",
+      "label": "Method",
+      "name": "PackageDialog.submit",
+      "parent": "PackageDialog",
+      "signature": "protected async submit(event: Event): Promise<void>",
+      "description": "Submits the package definition for saving. It first checks if the dialog is ready; if so, it sets the busy state, clears previous errors, and calls the library service to save the package, emitting the result. It ensures the busy state is reset regardless of success or failure.",
+      "params": {
+        "event": "The event object triggered by user interaction."
+      },
+      "returns": "A promise that resolves when the save operation completes.",
+      "raises": [],
+      "side_effects": "Mutates the busy and error signals; calls the library service to persist data.",
+      "calls": [
+        "PackageLibraryService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.onKey",
+      "label": "Method",
+      "name": "PackageDialog.onKey",
+      "parent": "PackageDialog",
+      "signature": "@HostListener('keydown', ['$event']) protected onKey(event: KeyboardEvent): void",
+      "description": "Listens for keyboard events on the host element. If the pressed key is 'Escape' and the dialog is not busy, it emits a closed signal.",
+      "params": {
+        "event": "The KeyboardEvent object from the host listener."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Emits the closed signal.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/package-dialog/package-dialog.ts#PackageDialog.defaultName",
+      "label": "Method",
+      "name": "PackageDialog.defaultName",
+      "parent": "PackageDialog",
+      "signature": "private defaultName(): string",
+      "description": "Calculates a default package name based on the first selected asset. If the first asset's kind is 'folder', it uses the asset's name; otherwise, it extracts the base name from the asset's path.",
+      "params": {},
+      "returns": "The calculated default package name string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetPaths.split"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

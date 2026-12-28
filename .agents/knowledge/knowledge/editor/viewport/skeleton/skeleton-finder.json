@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "SkeletonFinder",
+    "source_path": "/editor/viewport/skeleton/skeleton-finder.ts",
+    "doc_path": "/editor/viewport/skeleton/skeleton-finder.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility class, SkeletonFinder, is responsible for determining the PoseSkeleton associated with a given SceneEntity within a scene. It achieves this by iterating through scene objects and filtering for SkinnedMeshRendererBehaviour instances that possess bone IDs. The core logic involves checking if the target entity matches the root, holder, or if its UUID is present in the skin's bone IDs, utilizing helper methods to trace entity hierarchies up the scene graph."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/skeleton/skeleton-finder.ts",
+      "target": "/editor/animation/animator-clip-list.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/skeleton/skeleton-finder.ts",
+      "target": "/editor/animation/pose/pose-skeleton.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": false
+  }
+}

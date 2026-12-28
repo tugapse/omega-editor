@@ -7,7 +7,7 @@
       "name": "DropPoint",
       "parent": "",
       "signature": "export interface DropPoint { point: vec3; entity: SceneEntity | null; }",
-      "description": "Defines the coordinates where an asset should land, specifying the world point and the entity it intersected.",
+      "description": "Defines the location where an asset is dropped, which can be a specific world point or a point in front of the camera.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "GROUND_MAX",
       "parent": "",
       "signature": "const GROUND_MAX = 50;",
-      "description": "Sets the maximum distance along the ray where the system will attempt to find a ground intersection if no scene object is hit.",
+      "description": "Sets the maximum distance along the ray to check for ground intersection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "AIR_DISTANCE",
       "parent": "",
       "signature": "const AIR_DISTANCE = 5;",
-      "description": "Defines the default distance along the ray to return when no scene object is hit and the ray is not pointing downwards.",
+      "description": "Defines the default distance along the ray to return if no surface hit is found and the ray is not pointing downwards.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "SceneRaycast",
       "parent": "",
       "signature": "export class SceneRaycast {",
-      "description": "Provides static methods for raycasting against scene geometry, determining where an asset should be dropped in the 3D scene by checking terrain and mesh geometry.",
+      "description": "Provides static methods for performing raycasting against the geometry within a scene to determine asset drop locations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "SceneRaycast.dropPoint",
       "parent": "SceneRaycast",
       "signature": "static dropPoint(scene: Scene, origin: vec3, direction: vec3): DropPoint",
-      "description": "Calculates the drop point by first checking for any intersection with scene objects using SceneRaycast.scene. If a hit occurs, that point is returned. If not, it checks if the ray is pointing downwards and within GROUND_MAX to find a ground intersection; otherwise, it returns a point AIR_DISTANCE along the ray.",
+      "description": "Calculates the drop point by first checking for any entity hit via scene raycasting. If no entity is hit, it checks if the ray points downwards to calculate a ground intersection point; otherwise, it returns a point at a fixed air distance along the ray.",
       "params": {
         "scene": "The scene containing all objects to check against.",
         "origin": "The starting point of the ray in world space.",
@@ -73,7 +73,8 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "SceneRaycast.scene"
+        "SceneRaycast.scene",
+        "vec3.scaleAndAdd"
       ],
       "docstring_drift": ""
     },
@@ -83,9 +84,9 @@
       "name": "SceneRaycast.scene",
       "parent": "SceneRaycast",
       "signature": "static scene(scene: { readonly objects: readonly SceneEntity[] }, origin: vec3, direction: vec3): DropPoint | null",
-      "description": "Iterates through all scene entities to find the nearest intersection with either terrain or mesh geometry. It checks terrain first; if no terrain hit, it checks for renderer/mesh entities, using SceneRaycast.mesh to find the closest mesh hit. It returns the best DropPoint found, or null if no entity was hit.",
+      "description": "Iterates over all entities in the scene to find the nearest intersection point, checking terrain first, then mesh geometry. It skips transient entities and specific renderer types like SkyboxRenderer or ParticleSystemBehaviour.",
       "params": {
-        "scene": "The scene object containing the array of objects.",
+        "scene": "The scene object containing an array of scene entities.",
         "origin": "The ray origin in world space.",
         "direction": "The ray direction in world space."
       },
@@ -94,7 +95,10 @@
       "side_effects": "",
       "calls": [
         "TerrainBehaviour.raycast",
-        "SceneRaycast.mesh"
+        "SceneRaycast.mesh",
+        "vec3.distance",
+        "vec3.clone",
+        "vec3.scaleAndAdd"
       ],
       "docstring_drift": ""
     },
@@ -104,14 +108,14 @@
       "name": "SceneRaycast.mesh",
       "parent": "SceneRaycast",
       "signature": "static mesh(vertices: ArrayLike<number>[], indices: ArrayLike<number> | undefined, model: mat4, origin: vec3, direction: vec3, maxT = Infinity): number",
-      "description": "Transforms the world-space ray into mesh space using the inverse of the model matrix. It first checks if the ray intersects the mesh's bounding sphere using SceneRaycast.hitsBounds. If so, it iterates over all triangles, calling SceneRaycast.triangle for each to find the minimum positive intersection distance, constrained by maxT.",
+      "description": "Transforms the world-space ray into mesh space using the inverse model matrix and checks if it intersects the mesh's bounding box. If the bounds check passes, it iterates over all triangles to find the smallest positive intersection distance.",
       "params": {
         "vertices": "The vertex data of the mesh.",
         "indices": "The index data of the mesh, optional.",
         "model": "The model matrix transforming mesh space to world space.",
         "origin": "The ray origin in world space.",
         "direction": "The ray direction in world space.",
-        "maxT": "The maximum distance to check against, defaults to Infinity."
+        "maxT": "The maximum distance to check against."
       },
       "returns": "The distance along the ray to the nearest hit, or Infinity.",
       "raises": [],
@@ -120,7 +124,9 @@
         "mat4.invert",
         "vec3.transformMat4",
         "SceneRaycast.hitsBounds",
-        "SceneRaycast.triangle"
+        "SceneRaycast.triangle",
+        "vec3.add",
+        "vec3.subtract"
       ],
       "docstring_drift": ""
     },
@@ -130,7 +136,7 @@
       "name": "SceneRaycast.triangle",
       "parent": "SceneRaycast",
       "signature": "static triangle(o: vec3, d: vec3, a: ArrayLike<number>, b: ArrayLike<number>, c: ArrayLike<number>): number",
-      "description": "Applies the Möller–Trumbore algorithm to determine the intersection distance between a ray (origin o, direction d) and a triangle defined by vertices a, b, and c. It validates that the intersection lies within the triangle boundaries using barycentric coordinates and returns the distance t if valid and positive, otherwise Infinity.",
+      "description": "Calculates the intersection parameters (u, v, t) between the ray and the triangle plane using the Möller–Trumbore algorithm. It returns the distance t only if the barycentric coordinates are valid and t is greater than a small epsilon to avoid self-intersection.",
       "params": {
         "o": "The ray origin in mesh space.",
         "d": "The ray direction in mesh space.",
@@ -150,7 +156,7 @@
       "name": "SceneRaycast.hitsBounds",
       "parent": "SceneRaycast",
       "signature": "private static hitsBounds(vertices: ArrayLike<number>[], o: vec3, d: vec3, maxT: number): boolean",
-      "description": "Checks if the ray, defined in mesh space, intersects the bounding sphere calculated from the mesh vertices before reaching the distance maxT. It computes the center and radius of the bounding box and performs the sphere intersection test.",
+      "description": "Determines whether the ray intersects the bounding sphere derived from the mesh vertices before the specified maximum distance. It calculates the sphere center and radius from the min/max vertex coordinates.",
       "params": {
         "vertices": "The mesh vertices.",
         "o": "The ray origin in mesh space.",
@@ -160,7 +166,13 @@
       "returns": "True if the ray intersects the bounding sphere within maxT, otherwise false.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "vec3.fromValues",
+        "vec3.subtract",
+        "vec3.dot",
+        "vec3.scaleAndAdd",
+        "vec3.length"
+      ],
       "docstring_drift": ""
     }
   ]

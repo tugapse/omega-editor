@@ -1,0 +1,82 @@
+{
+  "source_path": "/editor/node-graph/canvas/graph-group-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/node-graph/canvas/graph-group-view.ts#GraphGroupView",
+      "label": "Class",
+      "name": "GraphGroupView",
+      "parent": "",
+      "signature": "export class GraphGroupView implements AfterViewChecked",
+      "description": "Component that renders the visual frame and title bar for a group of nodes on the canvas. It handles initiating drag operations and renaming functionality when in edit mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-group-view.ts#GraphGroupView.ngAfterViewChecked",
+      "label": "Method",
+      "name": "GraphGroupView.ngAfterViewChecked",
+      "parent": "GraphGroupView",
+      "signature": "ngAfterViewChecked(): void",
+      "description": "Checks if the input HTML element exists and if the component is not currently focused. If both are true, it sets the component's internal focused state to true, and programmatically focuses and selects the input field to prepare for renaming.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'focused' state and interacts with the DOM element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-group-view.ts#GraphGroupView.press",
+      "label": "Method",
+      "name": "GraphGroupView.press",
+      "parent": "GraphGroupView",
+      "signature": "protected press(event: PointerEvent): void",
+      "description": "Handles pointer events to initiate a drag operation. It only proceeds if the event button is the left button (button 0) and the component is not currently in editing mode. If valid, it stops event propagation and emits a 'grab' event.",
+      "params": {
+        "event": "The PointerEvent object triggered by the user."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits the 'grab' output event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-group-view.ts#GraphGroupView.onKey",
+      "label": "Method",
+      "name": "GraphGroupView.onKey",
+      "parent": "GraphGroupView",
+      "signature": "protected onKey(event: KeyboardEvent, value: string): void",
+      "description": "Processes keyboard events during renaming. If the key pressed is 'Enter', it emits the current input value via the 'renamed' output. If the key pressed is 'Escape', it emits null via the 'renamed' output.",
+      "params": {
+        "event": "The KeyboardEvent object.",
+        "value": "The current string value of the input field."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits the 'renamed' output event.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-group-view.ts#GraphGroupView.onBlur",
+      "label": "Method",
+      "name": "GraphGroupView.onBlur",
+      "parent": "GraphGroupView",
+      "signature": "protected onBlur(value: string): void",
+      "description": "Handles the blur event of the input field. If the component is currently in editing mode, it emits the current input value via the 'renamed' output.",
+      "params": {
+        "value": "The current string value of the input field."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits the 'renamed' output event.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

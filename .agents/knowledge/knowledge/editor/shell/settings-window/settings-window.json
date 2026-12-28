@@ -3,10 +3,10 @@
     "name": "SettingsWindow",
     "source_path": "/editor/shell/settings-window/settings-window.ts",
     "doc_path": "/editor/shell/settings-window/settings-window.json",
-    "type": "class"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central aggregation point for displaying all editor, project, and engine settings within a unified window structure. It defines the UI layout through a 'groups' array, which dictates the organization of various settings sections. It relies on the SettingsSection service to determine the currently active section upon initialization and enforces OnPush change detection for performance."
+    "semantic_summary": "This component serves as the central aggregation point for displaying all editor, project, and engine configuration settings within a unified settings window interface. It defines the static structure and grouping of available settings sections by injecting the SettingsSection service to track the active state. Its primary role is UI orchestration, rendering sections based on a predefined layout structure while relying on external services for state management."
   },
   "graph_edges": [
     {
@@ -17,6 +17,11 @@
     {
       "source": "/editor/shell/settings-window/settings-window.ts",
       "target": "/editor/project/project-settings-window/project-settings-window.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/settings-window/settings-window.ts",
+      "target": "/editor/project/input-settings/input-settings-page.json",
       "relation": "imports"
     },
     {

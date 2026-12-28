@@ -1,42 +1,44 @@
-# AnimationPanel (`editor/animation/panel/animation-panel.ts`)
+# AnimationPanel (`src/editor/animation/panel/animation-panel.ts`)
 
-This component renders the Animation tab panel, providing the UI for making and editing clips for a selected entity, and handles keyboard shortcuts for animation control.
+This component renders the Animation tab panel, providing the interface for making and editing clips for a selected entity, and handles keyboard shortcuts for animation control.
 
 ## Look here to
-- How to implement keyboard shortcuts for undo/redo, copy, paste, or play/stop within the animation panel?
-- Where is the logic to handle keyboard events for seeking or frame navigation in the animation session?
-- How to ensure the animation panel correctly activates and deactivates its session lifecycle?
-- What components are responsible for displaying the timeline and pose data within this panel?
+- How to hook into keyboard events for animation actions like undo/redo or seeking?
+- Where is the logic for mapping specific keyboard keys (like 'space' or 'arrowleft') to `AnimationSession` methods?
+- How does the panel initialize and clean up its connection to the animation session?
+- What are the components displayed within the panel (e.g., `AnimationToolbar`, `PoseBar`)?
 
 ## Not here
-- The definition of animation session state management: handled by `AnimationSession` ([editor/animation/panel/animation-session.service.md]).
-- The translation keys used for UI elements: managed via `scoped` from `i18n` ([i18n/i18n.md]).
-- The specific rendering logic for the timeline or pose bar: handled by `AnimationTimeline` and `PoseBar` respectively.
+- The definition of the `AnimationSession` service or its methods (e.g., `undo()`, `togglePlay()`) ([../animation-session.service.md](editor/animation/panel/animation-session.md)).
+- The translation keys used for UI elements (handled by `scoped` from [../i18n/i18n.md](i18n/i18n.md)).
+- The specific HTML structure or styling of the panel (defined in `animation-panel.html` and `animation-panel.scss`).
 
 ## How it works
-### Component Initialization Flow
-1. The component initializes (`ngOnInit`), calling `this.session.activate()` to begin tracking animation state.
-2. The component listens for keyboard events via the `host` binding (`(keydown)`).
-3. If a key event occurs, `onKey(event)` checks if the target is an input/select or if modifier keys are held, and if the `AnimationSession` has a clip.
-4. If valid, `actionOf(event)` determines the corresponding action (e.g., `undo`, `togglePlay`).
-5. If an action is found, `event.preventDefault()` and `event.stopPropagation()` are called, and the returned action function is executed.
-6. The component cleans up its session (`ngOnDestroy`) by calling `this.session.deactivate()`.
+### Component Initialization and Cleanup
+1. The component initializes by calling `this.session.activate()` in `ngOnInit()`, establishing the panel's connection to the animation session.
+2. The component cleans up by calling `this.session.deactivate()` in `ngOnDestroy()`.
 
-### Keyboard Action Mapping Flow
-1. `actionOf(event)` checks for Ctrl/Meta key combinations to map to standard editor actions (undo, redo, copy, paste).
+### Handling Keyboard Input
+1. The `onKey(event)` method is triggered by the host element's `(keydown)` event.
+2. It first checks if the target is an input/select element, or if modifier keys (Alt) are pressed, or if `this.session.clip()` is null; if any are true, it returns immediately.
+3. It calls `this.actionOf(event)` to determine the corresponding action.
+4. If an action is found, `event.preventDefault()` and `event.stopPropagation()` are called, and the returned action function is executed.
+
+### Determining Animation Actions
+1. `actionOf(event)` checks for Ctrl/Meta combinations to map keys like 'z' (undo/redo), 'y' (redo), 'c' (copy), and 'v' (paste) to session methods.
 2. If no modifier keys are present, it calculates the frame duration (`1 / (s.clip()?.fps ?? 60)`).
-3. A `switch` statement maps specific keys (like ' ', 'k', 'delete', arrow keys) to calls on the `AnimationSession` (e.g., `s.togglePlay()`, `s.seekKey(-1)`).
+3. It uses a `switch` statement on `event.key` to map keys like ' ' (togglePlay), 'k' (addKeys), 'delete' (removeSelected), 'home' (seek to 0), 'end' (seek to duration), and arrow keys (seek forward/backward) to specific session methods.
 
 ## Changing it
 ### Modifying Keyboard Shortcuts
-1. Update the logic within `actionOf` to map a new key combination or key to a desired `AnimationSession` method call.
-2. Ensure the new action correctly handles the `event.preventDefault()` and `event.stopPropagation()` calls within `onKey`.
+1. Update the logic within `actionOf(event)` to map a new key combination or key to an existing `AnimationSession` method.
+2. Ensure the new key mapping respects the existing checks for Ctrl/Meta keys if necessary.
+3. If the new action requires specific context (like a specific frame), ensure the necessary data is available on `this.session`.
 
 ## Contracts & pitfalls
-- The component relies on `AnimationSession` having a valid `clip()` method returning an object with `fps` and `duration` when keyboard shortcuts are evaluated.
-- The `onKey` handler explicitly ignores events originating from `<input>` or `<select>` elements, which must be respected if those elements need custom key handling.
-- The default FPS used when `s.clip()?.fps` is null is 60.
-- The component uses `ChangeDetectionStrategy.OnPush`, meaning state changes must be managed through the injected `AnimationSession`.
+- The component relies on `this.session.clip()` returning a valid object when attempting to calculate frame timing or seek to duration; if it is null, fallback FPS of 60 is used.
+- Keyboard shortcuts are only processed if the target element is not an input or select, and if `this.session.clip()` is defined.
+- The `onKey` handler explicitly prevents default and propagation events when an action is successfully mapped.
 
 ## Configuration
 No configuration.

@@ -1,53 +1,61 @@
 # EditorCameraBehaviour (`src/editor/viewport/scene-editor/editor-camera-behaviour.ts`)
 
-This file implements the specific camera control logic for the editor viewport, overriding base camera behavior to handle 2D locking and custom panning/zooming interactions.
+This file implements the camera behavior for the editor viewport, managing transitions between free-flying movement and orbit control, while respecting 2D viewport constraints.
 
 ## Look here to
-- How to enable or disable the 2D lock state for the editor camera?
-- Where is the logic for mouse panning implemented in the editor context?
-- How does the editor camera handle zoom input from the mouse wheel?
-- What is the entry point for initializing the camera behavior with a scene?
+- How to switch the camera between fly and orbit modes using `setOrbitMode`.
+- Where to adjust the logic for how mouse wheel input affects zooming in orbit versus fly modes (`wheel`).
+- How to modify the pivot point when the camera moves while in orbit mode (`applyMovementVelocity`).
+- How to control rotation input when `locked2D` is true or when in orbit mode (`applyRotationVelocity`).
+- How to implement custom panning logic that affects the orbit focus point (`updatePanVelocity`).
 
 ## Not here
-- The definition of `CameraFlyBehaviour` or its base methods.
-- The implementation details of `ViewportZoom` or `ViewportPan` (see `../camera/viewport-zoom` and `../camera/viewport-pan`).
-- The definition of `Scene` or `Transform` objects.
+- The definition of the `Scene` object itself: defined in `omega-game-engine`.
+- The specific implementation of `ViewportZoom`, `ViewportOrbit`, or `ViewportPan`: these are instantiated here but defined elsewhere.
+- The definition of `CameraFlyBehaviour`: this class extends it.
 
 ## How it works
-### Initialization
-1. The `EditorCameraBehaviour` is instantiated, receiving a function that returns the `Scene`.
-2. Inside the constructor, `ViewDepth` is created using the provided scene function.
-3. `ViewportPan` and `ViewportZoom` instances are created, both depending on the `ViewDepth`.
+### Initialization and Setup
+1. The `EditorCameraBehaviour` is constructed, initializing `ViewDepth`, `ViewportPan`, and `ViewportZoom` using a provided scene function.
+2. If `setOrbitMode(true)` is called, the focus point is set to the camera's center using `this.orbit.focusFromCenter(this.parent, this.depth)`.
+3. If `setOrbitMode(false)` is called, `this.orbit.resetZoom()` is called, and `this.initialize()` is executed.
 
-### Updating Zoom
-1. `updateScrollVelocity` is called during the update cycle.
-2. It checks if `this.parent` is an instance of `Camera`.
-3. If true, `this.zoom.update` is called, passing the parent camera, elapsed time, and `this.scrollSpeed`.
+### Handling Wheel Input
+1. The `wheel` method checks `this._orbitMode` and `this.locked2D`.
+2. If in orbit mode and not locked to 2D, `this.orbit.wheel(event)` is called.
+3. Otherwise, `this.zoom.wheel(event, pixel)` is called.
 
-### Applying Rotation
-1. `applyRotationVelocity` is called during the update cycle.
-2. It checks the `this.locked2D` flag. If true, it immediately returns, preventing rotation.
-3. If not locked, it calls `super.applyRotationVelocity`.
+### Update Scroll Velocity
+1. `updateScrollVelocity` checks if the parent is a `Camera`.
+2. If in orbit mode and not locked to 2D, `this.orbit.updateZoom(...)` is called.
+3. Otherwise, `this.zoom.update(...)` is called.
 
-### Updating Pan
-1. `updatePanVelocity` is called during the update cycle.
-2. It checks if the camera parent is an instance of `Camera`.
-3. It checks if the required mouse button (`pan` or `look` if `locked2D` is true) is currently held down.
-4. If the button is held and the parent is a `Camera`, `this.pan.update` is called using the camera and the primary pointer position.
+### Applying Movement Velocity
+1. `applyMovementVelocity` checks if orbit mode is active and not locked to 2D.
+2. If true, it captures the position before and after the base movement (`super.applyMovementVelocity`).
+3. If a change in position occurs, `this.orbit.shiftPivot(dx, dy, dz)` is called to update the orbit focus.
+
+### Applying Rotation Velocity
+1. `applyRotationVelocity` first checks if `this.locked2D` is true; if so, it returns immediately.
+2. If in orbit mode and the parent is a `Camera`, it checks for specific mouse/keyboard conditions (`orbiting`).
+3. If conditions are met, `this.orbit.updateRotation(...)` is called; otherwise, `super.applyRotationVelocity(...)` is called.
+
+### Updating Pan Velocity
+1. `updatePanVelocity` determines if panning is active based on `Mouse.mouseButtonDown[pan]` or specific combinations involving `locked2D` or orbit mode.
+2. If panning is active, `this.pan.update(camera, Pointer.primary ?? Mouse.mousePosition)` is called.
+3. If the camera position changes during the pan, `this.orbit.shiftPivot(dx, dy, dz)` is called to update the orbit focus.
 
 ## Changing it
-### Modifying 2D Lock Behavior
-1. Change the boolean value of `this.locked2D` in the instance.
-2. If changing the default state, ensure the constructor logic correctly initializes `locked2D` based on context if necessary.
-
-### Customizing Pan/Zoom Interaction
-1. Modify the `updatePanVelocity` method to change the condition for when panning is active (e.g., changing `Mouse.mouseButtonDown[pan]`).
-2. If changing how zoom is calculated, modify the `updateScrollVelocity` method or the logic within `this.zoom.update`.
+### Changing 2D Behavior vs. Orbit Behavior
+1. Modify the condition in `wheel` to change when `this.zoom.wheel` is called instead of `this.orbit.wheel`.
+2. Adjust the logic in `applyMovementVelocity` to determine when `this.orbit.shiftPivot` is called based on the state of `this._orbitMode` and `this.locked2D`.
+3. Update the panning condition in `updatePanVelocity` if the trigger for panning needs to change.
 
 ## Contracts & pitfalls
-- The behavior relies on `this.parent` being an instance of `Camera` for panning and zooming to function correctly.
-- If `this.locked2D` is true, rotation is completely suppressed, regardless of input.
-- Panning relies on `Pointer.primary` or `Mouse.mousePosition` being available when `updatePanVelocity` runs.
+- The `EditorCameraBehaviour` relies on `this.parent` being an instance of `Camera` for most update methods to function correctly.
+- In orbit mode, the focus point is established by `this.orbit.focusFromCenter` upon entering orbit or initialization.
+- Panning logic in `updatePanVelocity` has complex conditions involving `locked2D`, `_orbitMode`, and `Keybord.keyDown[this.moveKeys.boost]` that must be respected if panning behavior is altered.
+- The `wheel` method's behavior is strictly conditional: if `_orbitMode` is true AND `locked2D` is false, orbit zoom is used; otherwise, standard zoom is used.
 
 ## Configuration
 No configuration.

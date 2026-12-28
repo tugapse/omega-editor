@@ -2,12 +2,12 @@
   "source_path": "/editor/scene/history/scene-history.service.ts",
   "symbols": [
     {
-      "id": "/editor/scene/history/scene-history.service.ts#HistoryEntry",
+      "id": "src/editor/scene/history/scene-history.service.ts#HistoryEntry",
       "label": "Interface",
       "name": "HistoryEntry",
       "parent": "",
       "signature": "export interface HistoryEntry { label: string; undo(): void | Promise<void>; redo(): void | Promise<void>; }",
-      "description": "Interface defining a single entry in the scene history stack. Each entry encapsulates a change that can be reversed or reapplied.",
+      "description": "Defines a single entry in the scene history stack, encapsulating a change that can be reversed or reapplied. It requires a label for identification and methods for executing undo and redo operations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService",
       "label": "Class",
       "name": "SceneHistoryService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class SceneHistoryService {",
-      "description": "Service that manages the undo and redo stack for the scene's structure, tracking changes made to entities. It is injectable and provided at the root level.",
+      "description": "Service that manages the undo/redo stack for the scene, tracking changes made to the scene structure or entities. It maintains two stacks, 'done' and 'undone', to facilitate history navigation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.LIMIT",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.LIMIT",
       "label": "Constant",
       "name": "LIMIT",
       "parent": "SceneHistoryService",
       "signature": "static readonly LIMIT = 50;",
-      "description": "The maximum number of history entries that the service will retain in its stacks.",
+      "description": "The maximum number of history entries the service will retain in its history stacks.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.done",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.done",
       "label": "Property",
       "name": "done",
       "parent": "SceneHistoryService",
       "signature": "private readonly done = signal<HistoryEntry[]>([]);",
-      "description": "The stack holding actions that have been performed and are available to be undone.",
+      "description": "The stack containing actions that have been performed and are available to be undone.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.undone",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.undone",
       "label": "Property",
       "name": "undone",
       "parent": "SceneHistoryService",
       "signature": "private readonly undone = signal<HistoryEntry[]>([]);",
-      "description": "The stack holding actions that have been undone and are available to be redone.",
+      "description": "The stack containing actions that have been undone and are available to be redone.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.busy",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.busy",
       "label": "Property",
       "name": "busy",
       "parent": "SceneHistoryService",
       "signature": "private busy = false;",
-      "description": "A flag that tracks whether an undo or redo operation is currently in progress to prevent concurrent modifications.",
+      "description": "A flag indicating whether an undo or redo operation is currently in progress.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.canUndo",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.settlers",
+      "label": "Property",
+      "name": "settlers",
+      "parent": "SceneHistoryService",
+      "signature": "private readonly settlers = new Set<() => void>();",
+      "description": "A set holding callback functions that must be executed before any undo or redo step begins to record pending changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.waits",
+      "label": "Property",
+      "name": "waits",
+      "parent": "SceneHistoryService",
+      "signature": "private readonly waits = new Set<() => boolean>();",
+      "description": "A set holding functions that report whether history operations should be blocked while they are executing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.canUndo",
       "label": "Property",
       "name": "canUndo",
       "parent": "SceneHistoryService",
       "signature": "readonly canUndo = computed(() => this.done().length > 0);",
-      "description": "A computed property that returns true if the 'done' history stack contains any entries, indicating an undo operation is possible.",
+      "description": "A computed property that returns true if the 'done' history stack contains one or more entries, indicating an undo operation is possible.",
       "params": {},
       "returns": "boolean",
       "raises": [],
@@ -100,12 +128,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.canRedo",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.canRedo",
       "label": "Property",
       "name": "canRedo",
       "parent": "SceneHistoryService",
       "signature": "readonly canRedo = computed(() => this.undone().length > 0);",
-      "description": "A computed property that returns true if the 'undone' history stack contains any entries, indicating a redo operation is possible.",
+      "description": "A computed property that returns true if the 'undone' history stack contains one or more entries, indicating a redo operation is possible.",
       "params": {},
       "returns": "boolean",
       "raises": [],
@@ -114,98 +142,160 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.version",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.last",
       "label": "Property",
-      "name": "version",
+      "name": "last",
       "parent": "SceneHistoryService",
-      "signature": "readonly version = signal(0);",
-      "description": "A signal that is incremented on every successful record, undo, or redo operation, allowing the editor to detect unsaved changes.",
+      "signature": "get last(): HistoryEntry | null { return this.done().at(-1) ?? null; }",
+      "description": "Retrieves the most recently performed history entry from the 'done' stack, which is the target for an undo operation.",
       "params": {},
-      "returns": "number",
+      "returns": "HistoryEntry | null",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.record",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.beforeStep",
+      "label": "Method",
+      "name": "SceneHistoryService.beforeStep",
+      "parent": "SceneHistoryService",
+      "signature": "beforeStep(settle: () => void): () => void",
+      "description": "Registers a callback function to be executed just before any undo or redo operation starts. It returns an unsubscribe function to remove the settler.",
+      "params": {
+        "settle": "A function that performs necessary actions to record state before a step begins."
+      },
+      "returns": "() => void",
+      "raises": [],
+      "side_effects": "mutates the internal 'settlers' set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.waitWhile",
+      "label": "Method",
+      "name": "SceneHistoryService.waitWhile",
+      "parent": "SceneHistoryService",
+      "signature": "waitWhile(busy: () => boolean): () => void",
+      "description": "Registers a predicate function to block history operations while it returns true. It returns an unsubscribe function to remove the wait condition.",
+      "params": {
+        "busy": "A function that returns true if the operation should be blocked."
+      },
+      "returns": "() => void",
+      "raises": [],
+      "side_effects": "mutates the internal 'waits' set",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.extendLast",
+      "label": "Method",
+      "name": "SceneHistoryService.extendLast",
+      "parent": "SceneHistoryService",
+      "signature": "extendLast(more: HistoryEntry): void",
+      "description": "Creates a composite history entry by chaining a new change onto the last recorded step. If no last entry exists, it records the new entry normally. The composite entry's undo/redo sequences the operations of the previous and new entries.",
+      "params": {
+        "more": "The HistoryEntry representing the new change to be appended to the last step."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'done' stack and increments 'version'",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.waiting",
+      "label": "Method",
+      "name": "SceneHistoryService.waiting",
+      "parent": "SceneHistoryService",
+      "signature": "private get waiting(): boolean",
+      "description": "Determines if history operations are blocked by checking if the service is currently busy or if any registered wait condition returns true.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.record",
       "label": "Method",
       "name": "SceneHistoryService.record",
       "parent": "SceneHistoryService",
       "signature": "record(entry: HistoryEntry): void",
-      "description": "Records a new change into the history stack. This action appends the entry to the 'done' stack, truncating it to the defined limit, and resets the 'undone' stack to empty, while incrementing the version signal.",
+      "description": "Records a new change into the history stack. This action appends the entry to the 'done' stack, truncating it to the defined limit, and explicitly clears the 'undone' stack because a new action invalidates future redos.",
       "params": {
-        "entry": "The history entry representing the change to be recorded"
+        "entry": "The history entry representing the change."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal 'done' and 'undone' stacks, increments the 'version' signal",
+      "side_effects": "mutates 'done' and 'undone' stacks, increments 'version'",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.undo",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.undo",
       "label": "Method",
       "name": "SceneHistoryService.undo",
       "parent": "SceneHistoryService",
       "signature": "async undo(): Promise<HistoryEntry | null>",
-      "description": "Attempts to undo the last recorded change. It checks if an entry exists and if the service is not busy. If successful, it executes the entry's undo method, moves the entry from 'done' to 'undone', and increments the version signal.",
+      "description": "Attempts to reverse the last recorded change. It first executes all registered settler callbacks, then runs the undo action on the last entry. If successful, the entry moves from 'done' to 'undone', and the version is incremented; otherwise, the history is cleared upon failure.",
       "params": {},
-      "returns": "A promise resolving to the undone HistoryEntry, or null if no entry exists or the service is busy",
+      "returns": "A promise resolving to the HistoryEntry that was undone, or null if no entry exists or the service is busy.",
       "raises": [],
-      "side_effects": "mutates the internal 'done' and 'undone' stacks, increments the 'version' signal",
+      "side_effects": "mutates 'done' and 'undone' stacks, increments 'version', sets 'busy' state",
       "calls": [
         "SceneHistoryService.run"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.redo",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.redo",
       "label": "Method",
       "name": "SceneHistoryService.redo",
       "parent": "SceneHistoryService",
       "signature": "async redo(): Promise<HistoryEntry | null>",
-      "description": "Attempts to redo the last undone change. It checks if an entry exists and if the service is not busy. If successful, it executes the entry's redo method, moves the entry from 'undone' back to 'done', and increments the version signal.",
+      "description": "Attempts to reapply the last undone change. It executes all registered settler callbacks, then runs the redo action on the last entry in the 'undone' stack. If successful, the entry moves from 'undone' to 'done', and the version is incremented; otherwise, the history is cleared upon failure.",
       "params": {},
-      "returns": "A promise resolving to the redone HistoryEntry, or null if no entry exists or the service is busy",
+      "returns": "A promise resolving to the HistoryEntry that was redone, or null if no entry exists or the service is busy.",
       "raises": [],
-      "side_effects": "mutates the internal 'done' and 'undone' stacks, increments the 'version' signal",
+      "side_effects": "mutates 'done' and 'undone' stacks, increments 'version', sets 'busy' state",
       "calls": [
         "SceneHistoryService.run"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.clear",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.clear",
       "label": "Method",
       "name": "SceneHistoryService.clear",
       "parent": "SceneHistoryService",
       "signature": "clear(): void",
-      "description": "Clears both the undo and redo history stacks, resetting the entire history state of the service.",
+      "description": "Clears both the undo and redo history stacks, effectively resetting the entire history state of the service.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal 'done' and 'undone' stacks by setting them to empty arrays",
+      "side_effects": "resets 'done' and 'undone' stacks",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/scene/history/scene-history.service.ts#SceneHistoryService.run",
+      "id": "src/editor/scene/history/scene-history.service.ts#SceneHistoryService.run",
       "label": "Method",
       "name": "SceneHistoryService.run",
       "parent": "SceneHistoryService",
       "signature": "private async run(entry: HistoryEntry, action: () => void | Promise<void>, after: () => void): Promise<HistoryEntry>",
-      "description": "Executes a history action safely by managing the busy state and versioning. It sets the busy flag, executes the provided action, runs the success callback, increments the version, and ensures the busy flag is reset in the finally block. If the action throws, it clears the entire history state.",
+      "description": "Executes a history action safely by managing the service's busy state. It runs the provided action, executes the success callback ('after'), and increments the version upon success. If the action throws, it clears the entire history and rethrows the error.",
       "params": {
-        "entry": "The history entry to execute",
-        "action": "The function containing the undo/redo logic",
-        "after": "The callback function to execute after the action completes successfully"
+        "entry": "The history entry to execute.",
+        "action": "The function containing the undo/redo logic.",
+        "after": "The callback function to execute after the action completes successfully."
       },
-      "returns": "A promise resolving with the executed HistoryEntry",
+      "returns": "A promise resolving with the executed HistoryEntry.",
       "raises": [
         "The error thrown by the action if it fails"
       ],
-      "side_effects": "mutates the 'busy' flag, mutates the 'version' signal, calls SceneHistoryService.clear() on error",
+      "side_effects": "mutates 'busy' state, calls 'clear()' on failure, increments 'version'",
       "calls": [],
       "docstring_drift": ""
     }

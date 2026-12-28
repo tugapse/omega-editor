@@ -1,0 +1,463 @@
+{
+  "source_path": "/editor/scene/history/entity-edits.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#SOON",
+      "label": "Constant",
+      "name": "SOON",
+      "parent": "",
+      "signature": "const SOON = 200",
+      "description": "Defines the debounce timing in milliseconds used when an edit is looked for after a user interaction, typically used for pointer events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#TYPING",
+      "label": "Constant",
+      "name": "TYPING",
+      "parent": "",
+      "signature": "const TYPING = 700",
+      "description": "Defines the debounce timing in milliseconds used when an edit is looked for while the user is actively typing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#Step",
+      "label": "Type",
+      "name": "Step",
+      "parent": "",
+      "signature": "interface Step { entry: HistoryEntry; field: Element | null; before: EntityState[]; after: EntityState[]; }",
+      "description": "Represents a single recorded step of an entity edit, containing the history entry, the field being edited, and the states before and after the change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService",
+      "label": "Class",
+      "name": "EntityEditsService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class EntityEditsService {",
+      "description": "Service that manages the recording and application of changes made to selected entities within the editor, enabling undo/redo functionality for entity modifications.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.restored",
+      "label": "Property",
+      "name": "EntityEditsService.restored",
+      "parent": "EntityEditsService",
+      "signature": "readonly restored = new EventEmitter<SceneEntity>();",
+      "description": "An event emitter that fires whenever an entity has been restored to a previous state by the service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.before",
+      "label": "Property",
+      "name": "EntityEditsService.before",
+      "parent": "EntityEditsService",
+      "signature": "private before: EntityState[] | null = null;",
+      "description": "Stores the state of the selected entities when an interaction begins, used as the baseline for detecting changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.version",
+      "label": "Property",
+      "name": "EntityEditsService.version",
+      "parent": "EntityEditsService",
+      "signature": "private version = 0;",
+      "description": "Tracks the current version number of the history service, used to validate ongoing edits against concurrent history operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.last",
+      "label": "Property",
+      "name": "EntityEditsService.last",
+      "parent": "EntityEditsService",
+      "signature": "private last: Step | null = null;",
+      "description": "Holds the most recently recorded step, allowing subsequent input to update this step instead of creating a new one.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.picked",
+      "label": "Property",
+      "name": "EntityEditsService.picked",
+      "parent": "EntityEditsService",
+      "signature": "private picked: SceneEntity | null = null;",
+      "description": "Stores the entity that was last picked or selected by the user interaction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.pressed",
+      "label": "Property",
+      "name": "EntityEditsService.pressed",
+      "parent": "EntityEditsService",
+      "signature": "private pressed = false;",
+      "description": "A flag indicating whether a primary input gesture (like a mouse press) is currently active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.edited",
+      "label": "Property",
+      "name": "EntityEditsService.edited",
+      "parent": "EntityEditsService",
+      "signature": "private edited = false;",
+      "description": "A flag set to true if any entity change has been detected by the system, even if not explicitly recorded as a step.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.timer",
+      "label": "Property",
+      "name": "EntityEditsService.timer",
+      "parent": "EntityEditsService",
+      "signature": "private timer = 0;",
+      "description": "Stores the ID of the active timeout used for debouncing input events.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.stops",
+      "label": "Property",
+      "name": "EntityEditsService.stops",
+      "parent": "EntityEditsService",
+      "signature": "private stops: (() => void)[] = [];",
+      "description": "An array holding cleanup functions (unsubscribe/removeEventListener) to ensure all listeners are properly removed when the service is stopped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.start",
+      "label": "Method",
+      "name": "EntityEditsService.start",
+      "parent": "EntityEditsService",
+      "signature": "start(): void",
+      "description": "Initializes event tracking by setting up listeners for various window events (pointerdown, keydown, input, etc.) and subscribing to editor and tree events to monitor entity changes and selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up global event listeners on the window and subscribes to internal editor/tree event emitters.",
+      "calls": [
+        "FieldTyping.watch",
+        "this.begin",
+        "this.soon",
+        "this.tree.onEntitySelected.subscribe",
+        "this.history.beforeStep"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.stop",
+      "label": "Method",
+      "name": "EntityEditsService.stop",
+      "parent": "EntityEditsService",
+      "signature": "stop(): void",
+      "description": "Cleans up all active event listeners and timers associated with the service, resetting internal state variables.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears all registered event listeners and resets internal state.",
+      "calls": [
+        "this.rest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.settle",
+      "label": "Method",
+      "name": "EntityEditsService.settle",
+      "parent": "EntityEditsService",
+      "signature": "settle(): void",
+      "description": "Triggers the look function to check if any pending edit should be recorded, and then resets the service's temporary tracking variables.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls look() and rest() to finalize the current edit state.",
+      "calls": [
+        "this.look",
+        "this.rest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.flush",
+      "label": "Method",
+      "name": "EntityEditsService.flush",
+      "parent": "EntityEditsService",
+      "signature": "flush(): HistoryEntry | null",
+      "description": "Finalizes the current recording process by calling settle() and returns the latest recorded HistoryEntry if it differs from the history service's last entry.",
+      "params": {},
+      "returns": "the latest HistoryEntry, or null if no new step was recorded",
+      "raises": [],
+      "side_effects": "Calls settle() to ensure the latest state is evaluated.",
+      "calls": [
+        "this.settle",
+        "this.history.last"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.isSelected",
+      "label": "Method",
+      "name": "EntityEditsService.isSelected",
+      "parent": "EntityEditsService",
+      "signature": "isSelected(entity: SceneEntity): boolean",
+      "description": "Checks if a given entity is present in the list of entities currently considered selected by the service.",
+      "params": {
+        "entity": "The SceneEntity to check for selection"
+      },
+      "returns": "true if the entity is selected, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.selected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.rest",
+      "label": "Method",
+      "name": "EntityEditsService.rest",
+      "parent": "EntityEditsService",
+      "signature": "private rest(): void",
+      "description": "Clears the internal timer, resets the 'before' state to null, and resets the service's tracking variables to a clean state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears the internal timer and resets the 'before' state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.begin",
+      "label": "Method",
+      "name": "EntityEditsService.begin",
+      "parent": "EntityEditsService",
+      "signature": "private begin(): void",
+      "description": "Initiates the recording process by first looking for any pending edits, capturing the current state of selected entities as the 'before' state, and resetting the edit tracking flags and version.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the 'before' state and captures the current history version.",
+      "calls": [
+        "this.look",
+        "this.read",
+        "this.history.version"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.soon",
+      "label": "Method",
+      "name": "EntityEditsService.soon",
+      "parent": "EntityEditsService",
+      "signature": "private soon(wait: number, then?: () => void): void",
+      "description": "Schedules a check for an edit after a specified delay. If the input gesture is not currently pressed, it calls look(); otherwise, it executes an optional callback.",
+      "params": {
+        "wait": "The delay in milliseconds before checking for an edit",
+        "then": "An optional function to execute after the delay"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets a timeout timer.",
+      "calls": [
+        "this.look"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.selected",
+      "label": "Method",
+      "name": "EntityEditsService.selected",
+      "parent": "EntityEditsService",
+      "signature": "private selected(): SceneEntity[]",
+      "description": "Determines the set of entities currently selected, prioritizing the picked entity if it matches the scene, otherwise returning entities selected via the menu service.",
+      "params": {},
+      "returns": "an array of selected SceneEntity objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.menu.selectedEntities"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.read",
+      "label": "Method",
+      "name": "EntityEditsService.read",
+      "parent": "EntityEditsService",
+      "signature": "private read(): EntityState[] | null",
+      "description": "Reads the current state of the selected entities, but only if the editor is not currently playing or if the scene is available; otherwise, it returns null.",
+      "params": {},
+      "returns": "an array of EntityState objects, or null if reading is not possible",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.animation.atRest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.look",
+      "label": "Method",
+      "name": "EntityEditsService.look",
+      "parent": "EntityEditsService",
+      "signature": "private look(): void",
+      "description": "Checks for an active edit that needs recording. It verifies that the 'before' state exists, the scene is available, and the history version matches the current version. If valid, it compares the current state against the 'before' state; if changes are detected and the edit is not trivial, it calls record().",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "May call record() and update internal state (before, version).",
+      "calls": [
+        "this.find",
+        "this.animation.atRest",
+        "this.record",
+        "this.history.version",
+        "this.rest"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.record",
+      "label": "Method",
+      "name": "EntityEditsService.record",
+      "parent": "EntityEditsService",
+      "signature": "private record(before: EntityState[], after: EntityState[], entities: SceneEntity[]): void",
+      "description": "Records a detected change as a new step. It checks if the current change is a continuation of the last recorded step; if so, it updates the 'after' state of the last step. Otherwise, it creates a new Step, records it via the history service, and updates the 'last' step.",
+      "params": {
+        "before": "The initial state of the entities before the change",
+        "after": "The final state of the entities after the change",
+        "entities": "The array of SceneEntity objects corresponding to the states"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'last' step or calls this.history.record().",
+      "calls": [
+        "EntityEditsService.label",
+        "this.history.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.label",
+      "label": "Method",
+      "name": "EntityEditsService.label",
+      "parent": "EntityEditsService",
+      "signature": "private static label(before: EntityState[], after: EntityState[], entities: SceneEntity[]): string",
+      "description": "Generates a descriptive string label for a recorded edit step. It checks if multiple entities changed, or if the change involves non-positional/rotational/scale aspects, otherwise it determines the specific transformation (move, rotate, scale) for a single changed entity.",
+      "params": {
+        "before": "The initial state of the entities",
+        "after": "The final state of the entities",
+        "entities": "The array of SceneEntity objects"
+      },
+      "returns": "a descriptive string label",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.apply",
+      "label": "Method",
+      "name": "EntityEditsService.apply",
+      "parent": "EntityEditsService",
+      "signature": "private apply(states: EntityState[]): void",
+      "description": "Applies a target set of entity states to the current scene. It finds the corresponding entities, uses the EntityRestorer to restore them to the target states, emits the restored event for each entity, and emits terrain history change if ground behaviors were modified.",
+      "params": {
+        "states": "The array of target EntityState objects to apply"
+      },
+      "returns": "",
+      "raises": [
+        "Error when any entity UUID in the target states cannot be found in the current scene"
+      ],
+      "side_effects": "Mutates the scene state via animation.atRest() and emits events.",
+      "calls": [
+        "this.find",
+        "this.animation.atRest",
+        "new EntityRestorer",
+        "this.tree.onEntitySelected.emit",
+        "this.restored.emit",
+        "this.editor.terrainHistoryChanged.emit",
+        "this.editor.requestCanvasResize",
+        "this.editor.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-edits.service.ts#EntityEditsService.find",
+      "label": "Method",
+      "name": "EntityEditsService.find",
+      "parent": "EntityEditsService",
+      "signature": "private find(scene: Scene, uuid: string): SceneEntity | undefined",
+      "description": "Locates a specific SceneEntity within the provided scene using its UUID. It checks if the scene itself matches the UUID or uses the scene's internal method to retrieve the entity by UUID.",
+      "params": {
+        "scene": "The Scene object to search within",
+        "uuid": "The UUID of the entity to find"
+      },
+      "returns": "the found SceneEntity, or undefined if not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

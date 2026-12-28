@@ -1,0 +1,161 @@
+{
+  "source_path": "/editor/visual-script/nodes/variable-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#variableFieldName",
+      "label": "Function",
+      "name": "variableFieldName",
+      "parent": "",
+      "signature": "export function variableFieldName(variable: ScriptVariable): string",
+      "description": "Determines the TypeScript field name used for a script variable on the generated class. It returns the variable's name directly if the variable is marked as exposed, or prefixes it with an underscore if it is private.",
+      "params": {
+        "variable": "The ScriptVariable whose field name is to be determined"
+      },
+      "returns": "The determined field name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#findVariable",
+      "label": "Function",
+      "name": "findVariable",
+      "parent": "",
+      "signature": "function findVariable(node: VsNode, graph: VisualScriptGraph): ScriptVariable | undefined",
+      "description": "Locates a ScriptVariable based on an ID provided in the node's input. If no ID is specified in the node, it defaults to returning the first variable found in the graph's variable list.",
+      "params": {
+        "node": "The VsNode instance whose variable input is being checked",
+        "graph": "The VisualScriptGraph containing all variables"
+      },
+      "returns": "The matching ScriptVariable, or undefined if not found (though it defaults to the first variable)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#VARIABLE_NODES",
+      "label": "Constant",
+      "name": "VARIABLE_NODES",
+      "parent": "",
+      "signature": "export const VARIABLE_NODES: readonly VsNodeDef[] = [...]",
+      "description": "Holds a read-only array containing definitions for all variable nodes available in the visual scripting system, specifically including 'var.get' and 'var.set'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#VARIABLE_NODES[0]",
+      "label": "Object",
+      "name": "var.get",
+      "parent": "VARIABLE_NODES",
+      "signature": "type var.get = { type: 'var.get', ... }",
+      "description": "Defines the 'var.get' node, which retrieves the value of a specified script variable. It specializes to display the variable name and executes by returning a string representation of the variable access.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#VARIABLE_NODES[0].specialize",
+      "label": "Method",
+      "name": "var.get.specialize",
+      "parent": "VARIABLE_NODES[0]",
+      "signature": "specialize(node, graph) { ... }",
+      "description": "Dynamically adjusts the 'var.get' node's label and outputs based on the associated ScriptVariable. If a variable is found, it updates the label to 'Get [variable name]' and sets the output port label to the variable's name and type.",
+      "params": {
+        "node": "The VsNode instance",
+        "graph": "The VisualScriptGraph instance"
+      },
+      "returns": "The specialized node definition",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "findVariable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#VARIABLE_NODES[0].eval",
+      "label": "Method",
+      "name": "var.get.eval",
+      "parent": "VARIABLE_NODES[0]",
+      "signature": "eval(ctx) { ... }",
+      "description": "Executes the 'var.get' node logic. It finds the associated variable; if the variable is missing or its name is not a valid identifier, it signals a problem. Otherwise, it returns an object containing the string expression 'this.[variableFieldName(v)]' representing the variable access.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "An object containing the value string, or { value: 'undefined' } if validation fails",
+      "raises": [
+        "ctx.problem('missing_variable') when variable is not found or invalid"
+      ],
+      "side_effects": "",
+      "calls": [
+        "findVariable",
+        "variableFieldName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#VARIABLE_NODES[1]",
+      "label": "Object",
+      "name": "var.set",
+      "parent": "VARIABLE_NODES",
+      "signature": "type var.set = { type: 'var.set', ... }",
+      "description": "Defines the 'var.set' node, which modifies the value of a specified script variable. It specializes to display the variable name and executes by generating and emitting an assignment line.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#VARIABLE_NODES[1].specialize",
+      "label": "Method",
+      "name": "var.set.specialize",
+      "parent": "VARIABLE_NODES[1]",
+      "signature": "specialize(node, graph) { ... }",
+      "description": "Dynamically adjusts the 'var.set' node's labels and inputs/outputs based on the associated ScriptVariable. It sets the input value port label to the variable's name and type, and sets the default value using defaultValueFor.",
+      "params": {
+        "node": "The VsNode instance",
+        "graph": "The VisualScriptGraph instance"
+      },
+      "returns": "The specialized node definition",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "findVariable",
+        "defaultValueFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/variable-nodes.ts#VARIABLE_NODES[1].exec",
+      "label": "Method",
+      "name": "var.set.exec",
+      "parent": "VARIABLE_NODES[1]",
+      "signature": "exec(ctx) { ... }",
+      "description": "Executes the 'var.set' node logic. It finds the associated variable; if missing or invalid, it signals a problem. Otherwise, it constructs the assignment line using the variable's field name and the input value, sets the output value, and emits an execution signal.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [
+        "ctx.problem('missing_variable') when variable is not found or invalid"
+      ],
+      "side_effects": "Mutates the state by generating an assignment line and emitting an execution signal.",
+      "calls": [
+        "findVariable",
+        "variableFieldName"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

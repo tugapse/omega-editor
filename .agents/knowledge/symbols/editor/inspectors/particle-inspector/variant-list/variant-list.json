@@ -1,0 +1,124 @@
+{
+  "source_path": "/editor/inspectors/particle-inspector/variant-list/variant-list.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/particle-inspector/variant-list/variant-list.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.inspectors.particle_inspector.variant_list');",
+      "description": "Stores the localized string key for the variant list component, retrieved using the scoped function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/variant-list/variant-list.ts#VariantList",
+      "label": "Class",
+      "name": "VariantList",
+      "parent": "",
+      "signature": "export class VariantList { ... }",
+      "description": "Component responsible for displaying and managing the list of ParticleVariant models associated with a particle system inspector. It handles user interactions to modify variants and notifies the editor of scene changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input variants array when add() or remove() is called; emits sceneEdited event upon modification.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/variant-list/variant-list.ts#VariantList.variants",
+      "label": "Property",
+      "name": "VariantList.variants",
+      "parent": "VariantList",
+      "signature": "readonly variants = input.required<ParticleVariant[]>();",
+      "description": "Provides the list of ParticleVariant objects that the component manages and displays. This input is required for the component to function.",
+      "params": {},
+      "returns": "ParticleVariant[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/variant-list/variant-list.ts#VariantList.add",
+      "label": "Method",
+      "name": "VariantList.add",
+      "parent": "VariantList",
+      "signature": "protected add(): void",
+      "description": "Adds a new, default particle variant to the list. It pushes a new variant object with an empty mesh and weight 1 to the variants array and notifies the editor of the change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the variants input array; emits sceneEdited event.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/variant-list/variant-list.ts#VariantList.remove",
+      "label": "Method",
+      "name": "VariantList.remove",
+      "parent": "VariantList",
+      "signature": "protected remove(index: number): void",
+      "description": "Removes a particle variant from the list at the specified index. It modifies the variants array in place and emits an event to signal the editor of the modification.",
+      "params": {
+        "index": "The zero-based index of the variant to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the variants input array; emits sceneEdited event.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/variant-list/variant-list.ts#VariantList.setMesh",
+      "label": "Method",
+      "name": "VariantList.setMesh",
+      "parent": "VariantList",
+      "signature": "protected setMesh(variant: ParticleVariant, mesh: string): void",
+      "description": "Updates the mesh property of a specific particle variant. After setting the mesh, it notifies the editor that a scene modification has occurred.",
+      "params": {
+        "variant": "The ParticleVariant object to modify",
+        "mesh": "The string identifier for the new mesh"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the variant object's mesh property; emits sceneEdited event.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/variant-list/variant-list.ts#VariantList.setWeight",
+      "label": "Method",
+      "name": "VariantList.setWeight",
+      "parent": "VariantList",
+      "signature": "protected setWeight(variant: ParticleVariant, input: HTMLInputElement): void",
+      "description": "Updates the weight of a particle variant based on user input from an HTML element. It parses the input value using SettingFields.parse, falls back to the existing weight if parsing fails, and then updates the input element's displayed value to reflect the new weight.",
+      "params": {
+        "variant": "The ParticleVariant object whose weight is being set",
+        "input": "The HTMLInputElement containing the current weight value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the variant object's weight property; modifies the input element's value; emits sceneEdited event.",
+      "calls": [
+        "SettingFields.parse",
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

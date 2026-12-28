@@ -1,0 +1,738 @@
+{
+  "source_path": "/editor/node-graph/canvas/graph-canvas.ts",
+  "symbols": [
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#View",
+      "label": "Type",
+      "name": "View",
+      "parent": "",
+      "signature": "interface View { x: number; y: number; zoom: number; }",
+      "description": "Defines the current viewport state for the canvas, including translation offsets (x, y) and the zoom level.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#Gesture",
+      "label": "Type",
+      "name": "Gesture",
+      "parent": "",
+      "signature": "type Gesture = | { kind: 'pan'; id: number; x: number; y: number; moved: boolean; button: number } | { kind: 'box'; id: number; x: number; y: number; add: boolean; moved: boolean } | { kind: 'move'; id: number; x: number; y: number; drag: string } | { kind: 'link'; id: number; from: PortRef };",
+      "description": "Represents the current interactive gesture being performed on the canvas, such as panning, box selection, node dragging, or port linking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#MenuState",
+      "label": "Type",
+      "name": "MenuState",
+      "parent": "",
+      "signature": "interface MenuState { x: number; y: number; at: { x: number; y: number }; groupId: string | null; }",
+      "description": "Holds the state information for the context menu, including its screen position and the associated group ID.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#drags",
+      "label": "Variable",
+      "name": "drags",
+      "parent": "",
+      "signature": "let drags = 0;",
+      "description": "A global mutable counter used to generate unique identifiers for drag operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates global state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas",
+      "label": "Class",
+      "name": "NodeGraphCanvas",
+      "parent": "",
+      "signature": "export class NodeGraphCanvas { ... }",
+      "description": "Service that manages the interactive rendering surface for the node graph, handling panning, zooming, node/group selection, context menus, and port linking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.tr",
+      "label": "Property",
+      "name": "NodeGraphCanvas.tr",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly tr = tr;",
+      "description": "Provides access to the internationalization translation function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.host",
+      "label": "Property",
+      "name": "NodeGraphCanvas.host",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly host = inject(GRAPH_CANVAS_HOST);",
+      "description": "Injects the host service responsible for managing the underlying graph state and operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.element",
+      "label": "Property",
+      "name": "NodeGraphCanvas.element",
+      "parent": "NodeGraphCanvas",
+      "signature": "private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);",
+      "description": "Injects a reference to the host HTML element where the canvas is rendered.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.notice",
+      "label": "Property",
+      "name": "NodeGraphCanvas.notice",
+      "parent": "NodeGraphCanvas",
+      "signature": "readonly notice = output<string>();",
+      "description": "An output signal that emits a short status notice, such as when a link connection is refused.",
+      "params": {},
+      "returns": "a string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.view",
+      "label": "Property",
+      "name": "NodeGraphCanvas.view",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly view = signal<View>({ x: 0, y: 0, zoom: 1 });",
+      "description": "A signal holding the current view state, which dictates the canvas's panning and zooming transformations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.palette",
+      "label": "Property",
+      "name": "NodeGraphCanvas.palette",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly palette = signal<{ x: number; y: number; at: { x: number; y: number } } | null>(null);",
+      "description": "A signal tracking the position of the node palette, which appears when triggered by a key press.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.loose",
+      "label": "Property",
+      "name": "NodeGraphCanvas.loose",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly loose = signal<{ path: string; color: string; exec: boolean } | null>(null);",
+      "description": "A signal that holds the path information for a currently being drawn link, used during port linking gestures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.menu",
+      "label": "Property",
+      "name": "NodeGraphCanvas.menu",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly menu = signal<MenuState | null>(null);",
+      "description": "A signal that stores the state of the currently open context menu, including its position and context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.renaming",
+      "label": "Property",
+      "name": "NodeGraphCanvas.renaming",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly renaming = signal<string | null>(null);",
+      "description": "A signal tracking the ID of a group currently being renamed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.marquee",
+      "label": "Property",
+      "name": "NodeGraphCanvas.marquee",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly marquee = signal<{ x: number; y: number; width: number; height: number } | null>(null);",
+      "description": "A signal that stores the bounding box coordinates of the current marquee selection area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.gesture",
+      "label": "Property",
+      "name": "NodeGraphCanvas.gesture",
+      "parent": "NodeGraphCanvas",
+      "signature": "private gesture: Gesture | null = null;",
+      "description": "Stores the active gesture object, which determines how pointer events are processed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.pointer",
+      "label": "Property",
+      "name": "NodeGraphCanvas.pointer",
+      "parent": "NodeGraphCanvas",
+      "signature": "private pointer = { x: 0, y: 0 };",
+      "description": "Stores the last known client coordinates of the pointer.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.transform",
+      "label": "Property",
+      "name": "NodeGraphCanvas.transform",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly transform = computed(() => { const v = this.view(); return `translate(${v.x}px, ${v.y}px) scale(${v.zoom})`; });",
+      "description": "Computes the CSS transform string necessary to apply the current view state (translation and scale) to the canvas element.",
+      "params": {},
+      "returns": "a CSS transform string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.menuItems",
+      "label": "Property",
+      "name": "NodeGraphCanvas.menuItems",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected readonly menuItems = computed<MenuItem[]>(() => { const menu = this.menu(); if (!menu) return []; const items: MenuItem[] = [{ id: 'add', label: tr('menu.add_node'), icon: 'fa-plus', keys: tr('label.key_space') }]; if (menu.groupId) { items.push({ id: 'rename', label: tr('menu.rename_group'), icon: 'fa-pen' }); items.push({ id: 'ungroup', label: tr('menu.ungroup'), icon: 'fa-object-ungroup' }); } if (this.host.selection().size) { items.push({ id: 'group', label: tr('menu.group_selection'), icon: 'fa-object-group', keys: 'Ctrl+G' }); items.push({ id: 'duplicate', label: tr('menu.duplicate'), icon: 'fa-clone', keys: 'Ctrl+D' }); items.push({ id: 'delete', label: tr('menu.delete'), icon: 'fa-trash', keys: tr('label.key_delete') }); } return items; });",
+      "description": "Computes the list of available menu items based on the current context, such as whether a group is selected or if nodes are selected.",
+      "params": {},
+      "returns": "an array of MenuItem objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.host.selection",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.frame",
+      "label": "Method",
+      "name": "NodeGraphCanvas.frame",
+      "parent": "NodeGraphCanvas",
+      "signature": "frame(): void",
+      "description": "Recalculates the canvas view state to fit the entire graph bounds within the viewport, adjusting zoom and translation accordingly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.view",
+      "calls": [
+        "this.host.bounds",
+        "this.element.nativeElement.getBoundingClientRect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.openPaletteAtCentre",
+      "label": "Method",
+      "name": "NodeGraphCanvas.openPaletteAtCentre",
+      "parent": "NodeGraphCanvas",
+      "signature": "openPaletteAtCentre(): void",
+      "description": "Opens the node palette centered within the canvas viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.palette",
+      "calls": [
+        "this.element.nativeElement.getBoundingClientRect",
+        "this.openPalette"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.centreInCanvas",
+      "label": "Method",
+      "name": "NodeGraphCanvas.centreInCanvas",
+      "parent": "NodeGraphCanvas",
+      "signature": "centreInCanvas(): { x: number; y: number }",
+      "description": "Calculates the canvas coordinates corresponding to the exact center point of the current viewport.",
+      "params": {},
+      "returns": "an object containing the canvas x and y coordinates",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.toCanvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.toCanvas",
+      "label": "Method",
+      "name": "NodeGraphCanvas.toCanvas",
+      "parent": "NodeGraphCanvas",
+      "signature": "private toCanvas(clientX: number, clientY: number): { x: number; y: number }",
+      "description": "Converts screen coordinates (clientX, clientY) into corresponding coordinates within the graph's internal canvas space, accounting for current view transformations.",
+      "params": {
+        "clientX": "the screen x coordinate",
+        "clientY": "the screen y coordinate"
+      },
+      "returns": "an object containing the canvas x and y coordinates",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.openPalette",
+      "label": "Method",
+      "name": "NodeGraphCanvas.openPalette",
+      "parent": "NodeGraphCanvas",
+      "signature": "private openPalette(clientX: number, clientY: number): void",
+      "description": "Sets the position for the node palette at the specified screen coordinates, also calculating the corresponding canvas coordinates.",
+      "params": {
+        "clientX": "the screen x coordinate",
+        "clientY": "the screen y coordinate"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.palette",
+      "calls": [
+        "this.toCanvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.addFromPalette",
+      "label": "Method",
+      "name": "NodeGraphCanvas.addFromPalette",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected addFromPalette(type: string): void",
+      "description": "Adds a new node of a specified type to the graph at the location where the palette was opened, then clears the palette state.",
+      "params": {
+        "type": "the type of node to add"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.palette",
+      "calls": [
+        "this.host.addNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.groupSelection",
+      "label": "Method",
+      "name": "NodeGraphCanvas.groupSelection",
+      "parent": "NodeGraphCanvas",
+      "signature": "groupSelection(): void",
+      "description": "Initiates the process of grouping selected nodes by calling the host method to get a new group ID, and sets the renaming state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.renaming",
+      "calls": [
+        "this.host.groupSelected",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onMenuPick",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onMenuPick",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onMenuPick(id: string): void",
+      "description": "Handles the selection made from the context menu by executing the corresponding host action (e.g., adding a node, renaming, grouping, deleting).",
+      "params": {
+        "id": "the identifier of the selected menu action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.renaming",
+      "calls": [
+        "this.openPalette",
+        "this.host.ungroup",
+        "this.host.groupSelected",
+        "this.host.duplicate",
+        "this.host.removeSelected"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.closeMenu",
+      "label": "Method",
+      "name": "NodeGraphCanvas.closeMenu",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected closeMenu(): void",
+      "description": "Closes the currently open context menu by clearing the menu state and refocusing the canvas element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.menu",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onGroupGrab",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onGroupGrab",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onGroupGrab(groupId: string, event: PointerEvent): void",
+      "description": "Initiates a drag operation on a group, selecting all nodes within that group and setting the gesture to 'move' for dragging.",
+      "params": {
+        "groupId": "the ID of the group being grabbed",
+        "event": "the pointer event initiating the grab"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.gesture, this.loose",
+      "calls": [
+        "this.host.groups",
+        "this.host.selectMany",
+        "this.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onRenamed",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onRenamed",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onRenamed(groupId: string, title: string | null): void",
+      "description": "Handles the completion of a group renaming operation, updating the group's title in the host if a new title is provided.",
+      "params": {
+        "groupId": "the ID of the group that was renamed",
+        "title": "the new title of the group, or null if not changed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.renaming",
+      "calls": [
+        "this.host.renameGroup"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.closePopups",
+      "label": "Method",
+      "name": "NodeGraphCanvas.closePopups",
+      "parent": "NodeGraphCanvas",
+      "signature": "private closePopups(): void",
+      "description": "Closes any currently open UI overlays, specifically the node palette and the context menu.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.palette, this.menu",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.openMenu",
+      "label": "Method",
+      "name": "NodeGraphCanvas.openMenu",
+      "parent": "NodeGraphCanvas",
+      "signature": "private openMenu(clientX: number, clientY: number): void",
+      "description": "Determines the appropriate context menu to display at the given screen coordinates, checking if the click occurred over a node or group.",
+      "params": {
+        "clientX": "the screen x coordinate",
+        "clientY": "the screen y coordinate"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.menu",
+      "calls": [
+        "this.toCanvas",
+        "this.host.selection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.closePalette",
+      "label": "Method",
+      "name": "NodeGraphCanvas.closePalette",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected closePalette(): void",
+      "description": "Clears the node palette state, effectively closing the palette UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.palette",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onBackgroundDown",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onBackgroundDown",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onBackgroundDown(event: PointerEvent): void",
+      "description": "Captures the initial pointer down event, closing any open menus/palettes and setting the gesture state to either 'box' (for selection) or 'pan' (for panning).",
+      "params": {
+        "event": "the pointer down event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.gesture, this.loose",
+      "calls": [
+        "this.closePopups",
+        "this.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onGrab",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onGrab",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onGrab(nodeId: string, event: PointerEvent): void",
+      "description": "Initiates a node drag operation, ensuring the node is selected (or toggled), capturing the pointer, and setting the gesture to 'move'.",
+      "params": {
+        "nodeId": "the ID of the node being grabbed",
+        "event": "the pointer event initiating the grab"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.gesture, this.loose",
+      "calls": [
+        "this.host.selection",
+        "this.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onPortPress",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onPortPress",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onPortPress(press: PortPress): void",
+      "description": "Handles the press event on a port, potentially disconnecting existing links if the port is an input, and sets the gesture to 'link' to begin drawing a connection.",
+      "params": {
+        "press": "the port press event containing node and port references"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.gesture, this.loose",
+      "calls": [
+        "this.host.rawLinks",
+        "this.host.disconnectOutput",
+        "this.host.disconnectInput",
+        "this.updateLoose",
+        "this.capture"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onMove",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onMove",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onMove(event: PointerEvent): void",
+      "description": "Processes ongoing pointer movement based on the active gesture: updates the view for panning, calculates the marquee bounds for box selection, or moves selected nodes for dragging.",
+      "params": {
+        "event": "the pointer move event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.view, this.marquee, this.gesture",
+      "calls": [
+        "this.host.moveNodes",
+        "this.view.update",
+        "this.toCanvas"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onUp",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onUp",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onUp(event: PointerEvent): void",
+      "description": "Finalizes the current gesture: executes selection logic if the gesture was 'box', attempts to connect a link if the gesture was 'link', or opens the context menu if panning was initiated by a right-click.",
+      "params": {
+        "event": "the pointer up event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.gesture, this.loose",
+      "calls": [
+        "this.toCanvas",
+        "this.host.selectNone",
+        "this.host.selectMany",
+        "this.host.connect",
+        "this.notice.emit",
+        "this.portAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onWheel",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onWheel",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onWheel(event: WheelEvent): void",
+      "description": "Handles mouse wheel events to zoom the canvas, adjusting the view state while keeping the zoom centered around the cursor position.",
+      "params": {
+        "event": "the wheel event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.view",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onContextMenu",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onContextMenu",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onContextMenu(event: MouseEvent): void",
+      "description": "Prevents default context menu behavior and opens a custom context menu at the pointer location if no other gesture is active.",
+      "params": {
+        "event": "the mouse context menu event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.menu",
+      "calls": [
+        "this.openMenu"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.onKey",
+      "label": "Method",
+      "name": "NodeGraphCanvas.onKey",
+      "parent": "NodeGraphCanvas",
+      "signature": "protected onKey(event: KeyboardEvent): void",
+      "description": "Processes keyboard input events, handling shortcuts for actions like undo/redo, copy/paste, grouping, and opening the palette.",
+      "params": {
+        "event": "the keyboard event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "calls host methods to change state",
+      "calls": [
+        "this.host.removeSelected",
+        "this.host.redo",
+        "this.host.undo",
+        "this.host.copy",
+        "this.host.paste",
+        "this.host.duplicate",
+        "this.host.selectAll",
+        "this.groupSelection",
+        "this.closeMenu",
+        "this.openPalette"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.updateLoose",
+      "label": "Method",
+      "name": "NodeGraphCanvas.updateLoose",
+      "parent": "NodeGraphCanvas",
+      "signature": "private updateLoose(event: PointerEvent): void",
+      "description": "Calculates and updates the path geometry for the currently active link gesture, determining the path between the port's output and the current pointer position.",
+      "params": {
+        "event": "the pointer event providing current coordinates"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.loose",
+      "calls": [
+        "this.host.portPosition",
+        "this.toCanvas",
+        "this.host.portColor",
+        "this.host.isExecPort"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.portAt",
+      "label": "Method",
+      "name": "NodeGraphCanvas.portAt",
+      "parent": "NodeGraphCanvas",
+      "signature": "private portAt(clientX: number, clientY: number): { node: string; port: string; side: string } | null",
+      "description": "Determines which port element, if any, is located at the given screen coordinates by querying the DOM.",
+      "params": {
+        "clientX": "the screen x coordinate",
+        "clientY": "the screen y coordinate"
+      },
+      "returns": "an object containing node, port, and side identifiers, or null if no port is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas.ts#NodeGraphCanvas.capture",
+      "label": "Method",
+      "name": "NodeGraphCanvas.capture",
+      "parent": "NodeGraphCanvas",
+      "signature": "private capture(event: PointerEvent): void",
+      "description": "Attempts to capture the specified pointer ID on the canvas element to ensure subsequent move/up events are received even if the pointer leaves the element.",
+      "params": {
+        "event": "the pointer event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the DOM element's pointer capture state",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

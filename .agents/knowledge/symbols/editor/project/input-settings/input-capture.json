@@ -1,0 +1,162 @@
+{
+  "source_path": "/editor/project/input-settings/input-capture.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#CaptureKinds",
+      "label": "Type",
+      "name": "CaptureKinds",
+      "parent": "",
+      "signature": "export interface CaptureKinds { keyboard?: boolean; mouse?: HTMLElement; controller?: boolean; }",
+      "description": "Defines the types of input capture to monitor. It specifies whether to listen for keyboard events, mouse events on a specific element, or controller input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#UNKNOWN",
+      "label": "Variable",
+      "name": "UNKNOWN",
+      "parent": "",
+      "signature": "const UNKNOWN = new Set(['Dead', 'Unidentified', 'Process', 'Compose']);",
+      "description": "A set containing string identifiers for keyboard keys that are not recognized or meaningful for input capture purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#InputCapture",
+      "label": "Class",
+      "name": "InputCapture",
+      "parent": "",
+      "signature": "export class InputCapture {",
+      "description": "Manages the capture of user input (keyboard, mouse, controller) within a specific browser view. It sets up listeners to detect the first valid input event and terminates capture upon detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches event listeners to the provided view, potentially scheduling animation frames and setting up temporary listeners on mouse elements.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#InputCapture.constructor",
+      "label": "Constructor",
+      "name": "InputCapture",
+      "parent": "InputCapture",
+      "signature": "constructor(private readonly view: Window, private readonly kinds: CaptureKinds, private readonly done: (binding: InputBinding | null) => void)",
+      "description": "Initializes the input capture mechanism by setting up event listeners on the provided view based on the specified capture kinds. It starts controller watching if controller input is requested.",
+      "params": {
+        "view": "The window object where the editor is displayed.",
+        "kinds": "Configuration object specifying which input types (keyboard, mouse, controller) to monitor.",
+        "done": "A callback function executed when input capture ends, receiving the detected binding or null."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches 'keydown' and 'pointerdown' listeners to the view. If controller input is enabled, it calls InputCapture.held() to start watching frames.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#InputCapture.cancel",
+      "label": "Method",
+      "name": "InputCapture.cancel",
+      "parent": "InputCapture",
+      "signature": "cancel(): void",
+      "description": "Immediately stops the input capture process by calling the internal end method with a null binding, ensuring all listeners are cleaned up.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls this.end(null), which aborts the internal AbortController and cancels any pending animation frame.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#InputCapture.key",
+      "label": "Method",
+      "name": "InputCapture.key",
+      "parent": "InputCapture",
+      "signature": "private key(event: KeyboardEvent): void",
+      "description": "Processes a keyboard event, preventing default browser actions and stopping propagation. If keyboard capture is enabled, the event is processed only if it is not a repeat event and the key is not in the UNKNOWN set; otherwise, it terminates capture with a keyboard binding.",
+      "params": {
+        "event": "The KeyboardEvent object triggered by the key press."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default and stops immediate propagation of the keyboard event. Calls this.end() upon a valid key press.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#InputCapture.pointer",
+      "label": "Method",
+      "name": "InputCapture.pointer",
+      "parent": "InputCapture",
+      "signature": "private pointer(event: PointerEvent): void",
+      "description": "Handles pointer down events. It first checks if the event target is contained within the specified mouse element; if not, it immediately ends capture with null. If contained, it sets up temporary listeners on the mouse element to swallow subsequent pointer events and then ends capture with a mouse binding.",
+      "params": {
+        "event": "The PointerEvent object triggered by the pointer down."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default and stops immediate propagation of the pointer event. Sets up temporary event listeners on the mouse element to swallow subsequent events. Calls this.end() upon successful containment.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#InputCapture.watch",
+      "label": "Method",
+      "name": "InputCapture.watch",
+      "parent": "InputCapture",
+      "signature": "private watch(before: ReadonlySet<string>): void",
+      "description": "Schedules a frame using requestAnimationFrame to continuously monitor controller input. In each frame, it updates controller state, checks for any newly pressed buttons not present in the 'before' set, and either ends capture or recursively schedules the next frame.",
+      "params": {
+        "before": "A set of strings representing controller buttons held prior to the current check."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Schedules a recursive animation frame loop. Calls Input.controllers.update() and this.end() if a new button is detected.",
+      "calls": [
+        "Input.controllers.update",
+        "InputCapture.held"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#InputCapture.held",
+      "label": "Method",
+      "name": "InputCapture.held",
+      "parent": "InputCapture",
+      "signature": "private static held(): Set<string>",
+      "description": "Calculates and returns a set of strings representing all currently held controller buttons across all connected controllers. It iterates through all controllers and checks each defined button against the engine's state.",
+      "params": {},
+      "returns": "A Set<string> containing identifiers like \"player index buttonName\".",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.getController"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-capture.ts#InputCapture.end",
+      "label": "Method",
+      "name": "InputCapture.end",
+      "parent": "InputCapture",
+      "signature": "private end(binding: InputBinding | null): void",
+      "description": "Terminates the input capture process. It checks if the capture has already been aborted, aborts the internal signal, cancels any pending animation frame, and finally invokes the done callback with the determined binding or null.",
+      "params": {
+        "binding": "The InputBinding object detected, or null if capture was given up."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Aborts the internal AbortController and cancels the animation frame. Calls the done callback provided during construction.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

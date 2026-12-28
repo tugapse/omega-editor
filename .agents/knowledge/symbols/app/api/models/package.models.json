@@ -1,0 +1,75 @@
+{
+  "source_path": "/app/api/models/package.models.ts",
+  "symbols": [
+    {
+      "id": "/app/api/models/package.models.ts#PackageResponse",
+      "label": "Interface",
+      "name": "PackageResponse",
+      "parent": "",
+      "signature": "export interface PackageResponse { id: string; name: string; description: string | null; version: number; sourceProjectId: string | null; fileCount: number; types: Record<string, number>; sizeBytes: number; thumbnailAt: string | null; createdAt: string; updatedAt: string; }",
+      "description": "Defines the structure for a package returned to the user, containing metadata about the package's contents and history.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/models/package.models.ts#PackageContentsRequest",
+      "label": "Interface",
+      "name": "PackageContentsRequest",
+      "parent": "",
+      "signature": "export interface PackageContentsRequest { projectId: string; assetIds: string[]; description?: string; }",
+      "description": "Models the request needed to retrieve the contents of a package based on specified project and asset IDs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/models/package.models.ts#CreatePackageRequest",
+      "label": "Interface",
+      "name": "CreatePackageRequest",
+      "parent": "",
+      "signature": "export interface CreatePackageRequest extends PackageContentsRequest { name: string; }",
+      "description": "Extends PackageContentsRequest by adding a name field, specifying the input required to create a new package from project assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/models/package.models.ts#PackageInstallResponse",
+      "label": "Interface",
+      "name": "PackageInstallResponse",
+      "parent": "",
+      "signature": "export interface PackageInstallResponse { packageId: string; version: number; folder: string; installedAt: string; }",
+      "description": "Represents the basic response structure indicating that a package has been installed into a project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/models/package.models.ts#PackageInstallResult",
+      "label": "Interface",
+      "name": "PackageInstallResult",
+      "parent": "",
+      "signature": "export interface PackageInstallResult extends PackageInstallResponse { added: number; updated: number; scripts: boolean; }",
+      "description": "Models the detailed result of a package installation, extending PackageInstallResponse with metrics on additions, updates, and script status.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

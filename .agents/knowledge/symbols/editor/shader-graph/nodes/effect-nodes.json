@@ -2,12 +2,12 @@
   "source_path": "/editor/shader-graph/nodes/effect-nodes.ts",
   "symbols": [
     {
-      "id": "/editor/shader-graph/nodes/effect-nodes.ts#NOISE_GLSL",
-      "label": "Constant",
+      "id": "src/editor/shader-graph/nodes/effect-nodes.ts#NOISE_GLSL",
+      "label": "Variable",
       "name": "NOISE_GLSL",
       "parent": "",
-      "signature": "const NOISE_GLSL = `float sgHash(vec2 p) { ... }`",
-      "description": "Stores the GLSL code for the noise function, which includes a hash function and the main noise calculation logic.",
+      "signature": "",
+      "description": "A GLSL function string defining a pseudo-random hash function used for noise generation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/nodes/effect-nodes.ts#FRESNEL",
-      "label": "Constant",
+      "id": "src/editor/shader-graph/nodes/effect-nodes.ts#sgNoise",
+      "label": "Function",
+      "name": "sgNoise",
+      "parent": "",
+      "signature": "float sgNoise(vec2 p)",
+      "description": "Calculates a value noise between 0 and 1 based on the input 2D coordinates. It uses a combination of hashing and bilinear interpolation logic.",
+      "params": {
+        "p": "The 2D coordinate vector used for noise calculation"
+      },
+      "returns": "The resulting noise value (float) between 0 and 1",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/effect-nodes.ts#FRESNEL",
+      "label": "Variable",
       "name": "FRESNEL",
       "parent": "",
       "signature": "const FRESNEL: NodeDef = { ... }",
-      "description": "Defines the Fresnel effect node structure, which calculates a value based on the dot product of the surface normal and the view direction.",
+      "description": "Defines the Fresnel effect node configuration. This node calculates a value based on the dot product between the surface normal and the view direction, raised to a specified power.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +46,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/nodes/effect-nodes.ts#NOISE",
-      "label": "Constant",
+      "id": "src/editor/shader-graph/nodes/effect-nodes.ts#NOISE",
+      "label": "Variable",
       "name": "NOISE",
       "parent": "",
       "signature": "const NOISE: NodeDef = { ... }",
-      "description": "Defines the Noise effect node structure, which generates noise values based on an input UV coordinate scaled by a factor.",
+      "description": "Defines the Noise effect node configuration. This node generates a noise value by applying the `sgNoise` function to the input UV coordinates scaled by a factor.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +60,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/nodes/effect-nodes.ts#TILING",
-      "label": "Constant",
+      "id": "src/editor/shader-graph/nodes/effect-nodes.ts#TILING",
+      "label": "Variable",
       "name": "TILING",
       "parent": "",
       "signature": "const TILING: NodeDef = { ... }",
-      "description": "Defines the Tiling/Offset effect node structure, which transforms an input UV coordinate by multiplying it by a tiling factor and adding an offset.",
+      "description": "Defines the Tiling/Offset effect node configuration. This node transforms UV coordinates by multiplying them by a tiling factor and adding an offset.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +74,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/nodes/effect-nodes.ts#PANNER",
-      "label": "Constant",
+      "id": "src/editor/shader-graph/nodes/effect-nodes.ts#PANNER",
+      "label": "Variable",
       "name": "PANNER",
       "parent": "",
       "signature": "const PANNER: NodeDef = { ... }",
-      "description": "Defines the Panner effect node structure, which shifts an input UV coordinate over time to create a moving effect.",
+      "description": "Defines the Panner effect node configuration. This node moves UV coordinates over time by adding a speed vector multiplied by the global time variable.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +88,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/nodes/effect-nodes.ts#GRADIENT",
-      "label": "Constant",
+      "id": "src/editor/shader-graph/nodes/effect-nodes.ts#GRADIENT",
+      "label": "Variable",
       "name": "GRADIENT",
       "parent": "",
       "signature": "const GRADIENT: NodeDef = { ... }",
-      "description": "Defines the Gradient effect node structure, which samples a color from a defined ramp based on an input float value (t).",
+      "description": "Defines the Gradient effect node configuration. This node samples a color from a predefined ramp of colors based on an input position (t), interpolating between gradient stops using either linear or stepped blending.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +102,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/nodes/effect-nodes.ts#EFFECT_NODES",
-      "label": "Constant",
+      "id": "src/editor/shader-graph/nodes/effect-nodes.ts#EFFECT_NODES",
+      "label": "Variable",
       "name": "EFFECT_NODES",
       "parent": "",
       "signature": "export const EFFECT_NODES: readonly NodeDef[] = [FRESNEL, NOISE, TILING, PANNER, GRADIENT];",
-      "description": "Exports a read-only array containing all the predefined effect node definitions available in the shader graph system.",
+      "description": "An array containing all predefined effect node definitions available in the shader graph system.",
       "params": {},
       "returns": "",
       "raises": [],

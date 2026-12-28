@@ -1,0 +1,158 @@
+{
+  "source_path": "/editor/scene/history/entity-restorer.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/history/entity-restorer.ts#MADE_ONCE",
+      "label": "Constant",
+      "name": "MADE_ONCE",
+      "parent": "",
+      "signature": "const MADE_ONCE = new Set(['TilemapBehaviour', 'SpriteShapeBehaviour']);",
+      "description": "A set containing class names of behaviours that are considered 'made once' and should not be patched via LivePatch.apply.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-restorer.ts#EntityRestorer",
+      "label": "Class",
+      "name": "EntityRestorer",
+      "parent": "",
+      "signature": "export class EntityRestorer {",
+      "description": "Service that restores a SceneEntity to a previous state captured in EntityState, managing transformations, owned data, and entity behaviours.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-restorer.ts#EntityRestorer.constructor",
+      "label": "Constructor",
+      "name": "EntityRestorer.constructor",
+      "parent": "EntityRestorer",
+      "signature": "constructor(private readonly _gl: WebGL2RenderingContext, private readonly _scene: Scene) {}",
+      "description": "Constructs the EntityRestorer, requiring a WebGL2RenderingContext and a Scene instance to operate within.",
+      "params": {
+        "_gl": "The WebGL2RenderingContext used by the engine.",
+        "_scene": "The Scene instance context."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-restorer.ts#EntityRestorer.restore",
+      "label": "Method",
+      "name": "EntityRestorer.restore",
+      "parent": "EntityRestorer",
+      "signature": "restore(entity: SceneEntity, state: EntityState): boolean",
+      "description": "Restores the given SceneEntity to the provided EntityState. It first checks and applies transform changes, then restores owned data, and finally synchronizes behaviours. Returns true if any changes were made.",
+      "params": {
+        "entity": "The SceneEntity to be restored.",
+        "state": "The EntityState containing the target state data."
+      },
+      "returns": "boolean indicating if any changes were applied.",
+      "raises": [],
+      "side_effects": "Mutates the entity's transform, owned data, and behaviour list.",
+      "calls": [
+        "EntityStates.sameTransform",
+        "this.restoreOwn",
+        "this.restoreBehaviours"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-restorer.ts#EntityRestorer.restoreOwn",
+      "label": "Method",
+      "name": "EntityRestorer.restoreOwn",
+      "parent": "EntityRestorer",
+      "signature": "private restoreOwn(entity: SceneEntity, from: Record<string, any>, to: Record<string, any>): void",
+      "description": "Restores the entity's owned data. It first attempts to apply changes using LivePatch; if that fails, it throws an error if the entity is a Scene, otherwise it loads the data from the target state.",
+      "params": {
+        "from": "The current owned data state.",
+        "to": "The target owned data state."
+      },
+      "returns": "",
+      "raises": [
+        "Error when the entity being restored is a Scene"
+      ],
+      "side_effects": "Mutates the entity's owned data.",
+      "calls": [
+        "LivePatch.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-restorer.ts#EntityRestorer.restoreBehaviours",
+      "label": "Method",
+      "name": "EntityRestorer.restoreBehaviours",
+      "parent": "EntityRestorer",
+      "signature": "private restoreBehaviours(entity: SceneEntity, now: EntityState, state: EntityState): boolean",
+      "description": "Synchronizes the entity's behaviours with the target state. It removes behaviours present in the current state but missing in the target state, and then iterates through the target state to either patch existing behaviours or create new ones.",
+      "params": {
+        "entity": "The SceneEntity whose behaviours are being restored.",
+        "now": "The current state of the entity's behaviours.",
+        "state": "The target state of the entity's behaviours."
+      },
+      "returns": "boolean indicating if any behaviour changes were made.",
+      "raises": [],
+      "side_effects": "Mutates the entity's behaviour list by adding or removing behaviours.",
+      "calls": [
+        "EntityStates.sameBehaviour",
+        "this.patch",
+        "this.make"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-restorer.ts#EntityRestorer.patch",
+      "label": "Method",
+      "name": "EntityRestorer.patch",
+      "parent": "EntityRestorer",
+      "signature": "private patch(behaviour: EntityBehaviour, was: BehaviourState, wanted: BehaviourState): boolean",
+      "description": "Attempts to apply a live patch to a behaviour. If the behaviour is a TerrainBehaviour and the target state requires ground rendering, it calls TerrainStates.restore. Otherwise, it attempts a general live patch and verifies the resulting look matches the target state.",
+      "params": {
+        "behaviour": "The behaviour instance to patch.",
+        "was": "The previous state of the behaviour.",
+        "wanted": "The desired state of the behaviour."
+      },
+      "returns": "boolean indicating if the patch was successful.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainStates.restore",
+        "LivePatch.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/history/entity-restorer.ts#EntityRestorer.make",
+      "label": "Method",
+      "name": "EntityRestorer.make",
+      "parent": "EntityRestorer",
+      "signature": "private make(state: BehaviourState): EntityBehaviour",
+      "description": "Instantiates a new behaviour based on the provided state. It uses ObjectInstanciator to create the object, loads its data, restores terrain state if necessary, assigns mesh data if applicable, and resolves any internal entity references.",
+      "params": {
+        "state": "The BehaviourState defining the behaviour to be created."
+      },
+      "returns": "EntityBehaviour instance",
+      "raises": [
+        "Error if instantiation fails"
+      ],
+      "side_effects": "Creates and configures a new behaviour instance.",
+      "calls": [
+        "ObjectInstanciator.instanciateObjectFromJsonData",
+        "made.fromJson",
+        "TerrainStates.restore",
+        "EntityRefs.resolve"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "source_path": "/editor/project/input-settings/input-settings-page.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage",
+      "label": "Class",
+      "name": "InputSettingsPage",
+      "parent": "",
+      "signature": "export class InputSettingsPage {",
+      "description": "Component that manages the user interface for configuring game actions and the input devices (keys, buttons, sticks) that trigger them within a project. It initializes by injecting ProjectSettingsService and InputSettingsState.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.inject",
+        "InputSettingsState.inject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.tr",
+      "label": "Property",
+      "name": "InputSettingsPage.tr",
+      "parent": "InputSettingsPage",
+      "signature": "protected readonly tr = tr;",
+      "description": "A translation function scoped to the 'editor.project.input_settings' domain, used for localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.project",
+      "label": "Property",
+      "name": "InputSettingsPage.project",
+      "parent": "InputSettingsPage",
+      "signature": "protected readonly project = inject(ProjectSettingsService);",
+      "description": "Injected instance of ProjectSettingsService, used to access project-level settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.state",
+      "label": "Property",
+      "name": "InputSettingsPage.state",
+      "parent": "InputSettingsPage",
+      "signature": "private readonly state = inject(InputSettingsState);",
+      "description": "Injected instance of InputSettingsState, which manages the mutable state of the input settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.types",
+      "label": "Property",
+      "name": "InputSettingsPage.types",
+      "parent": "InputSettingsPage",
+      "signature": "protected readonly types: readonly InputActionType[] = ['button', 'axis', 'vector2'];",
+      "description": "A read-only array listing the supported types of input actions: 'button', 'axis', and 'vector2'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.maps",
+      "label": "Property",
+      "name": "InputSettingsPage.maps",
+      "parent": "InputSettingsPage",
+      "signature": "protected readonly maps = computed(() => Object.keys(this.state.config().maps));",
+      "description": "Computes and returns a list of all available input map identifiers currently stored in the state configuration.",
+      "params": {},
+      "returns": "an array of strings representing map identifiers",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputSettingsState.config"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.shown",
+      "label": "Property",
+      "name": "InputSettingsPage.shown",
+      "parent": "InputSettingsPage",
+      "signature": "protected readonly shown = linkedSignal<string[], string>({source: this.maps, computation: (maps, before) => (before && maps.includes(before.value) ? before.value : (maps[0] ?? ''))});",
+      "description": "Determines the currently active map identifier. It defaults to the previously selected map if it still exists in the available maps; otherwise, it defaults to the first available map, or an empty string if no maps exist.",
+      "params": {},
+      "returns": "the identifier of the currently shown map",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputSettingsPage.maps"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.map",
+      "label": "Property",
+      "name": "InputSettingsPage.map",
+      "parent": "InputSettingsPage",
+      "signature": "protected readonly map = computed(() => this.state.config().maps[this.shown()] ?? null);",
+      "description": "Computes and returns the full configuration object for the map currently selected by the `shown` signal. Returns null if no map is selected.",
+      "params": {},
+      "returns": "the configuration object of the active map, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputSettingsState.config"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.addMap",
+      "label": "Method",
+      "name": "InputSettingsPage.addMap",
+      "parent": "InputSettingsPage",
+      "signature": "protected addMap(): void",
+      "description": "Adds a new input map configuration to the project settings. It first captures the current list of maps, then calls InputEdits.addMap to update the state. Finally, it updates the shown map to the newly added map if it's not already present in the updated list.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via InputSettingsState.set",
+      "calls": [
+        "InputEdits.addMap",
+        "InputSettingsState.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.renameMap",
+      "label": "Method",
+      "name": "InputSettingsPage.renameMap",
+      "parent": "InputSettingsPage",
+      "signature": "protected renameMap(event: Event): void",
+      "description": "Renames the currently shown input map based on the input value provided in the event target. It validates the new name using InputEdits.name(). If the state update is successful, it updates the shown map identifier; otherwise, it reverts the input box value to the current map name.",
+      "params": {
+        "event": "The DOM event triggered by the rename action"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via InputSettingsState.set, potentially modifies the DOM element's value",
+      "calls": [
+        "InputEdits.name",
+        "InputEdits.renameMap",
+        "InputSettingsState.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.removeMap",
+      "label": "Method",
+      "name": "InputSettingsPage.removeMap",
+      "parent": "InputSettingsPage",
+      "signature": "protected removeMap(): void",
+      "description": "Removes the currently shown input map from the project settings by calling InputEdits.removeMap with the current map identifier.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via InputSettingsState.set",
+      "calls": [
+        "InputEdits.removeMap",
+        "InputSettingsState.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.setEnabled",
+      "label": "Method",
+      "name": "InputSettingsPage.setEnabled",
+      "parent": "InputSettingsPage",
+      "signature": "protected setEnabled(event: Event): void",
+      "description": "Updates the enabled status of the currently shown input map based on the checked state of the provided event target element. This is done by calling InputEdits.setEnabled.",
+      "params": {
+        "event": "The DOM event containing the checked state of the input element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via InputSettingsState.set",
+      "calls": [
+        "InputEdits.setEnabled",
+        "InputSettingsState.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.addAction",
+      "label": "Method",
+      "name": "InputSettingsPage.addAction",
+      "parent": "InputSettingsPage",
+      "signature": "protected addAction(type: InputActionType): void",
+      "description": "Adds a new action configuration to the current map. It calls InputEdits.addAction, passing the current configuration, the active map identifier, a localized label, and the provided action type.",
+      "params": {
+        "type": "The type of the action to add (e.g., 'button', 'axis')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via InputSettingsState.set",
+      "calls": [
+        "InputEdits.addAction",
+        "InputSettingsState.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-page.ts#InputSettingsPage.useDefaults",
+      "label": "Method",
+      "name": "InputSettingsPage.useDefaults",
+      "parent": "InputSettingsPage",
+      "signature": "protected useDefaults(): void",
+      "description": "Overwrites the current input settings configuration with the default maps provided by InputSettingsData.defaults().maps.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via InputSettingsState.set",
+      "calls": [
+        "InputSettingsData.defaults",
+        "InputSettingsState.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

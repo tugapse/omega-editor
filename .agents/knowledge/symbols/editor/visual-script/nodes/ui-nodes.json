@@ -1,0 +1,72 @@
+{
+  "source_path": "/editor/visual-script/nodes/ui-nodes.ts",
+  "symbols": [
+    {
+      "id": "src/editor/visual-script/nodes/ui-nodes.ts#targetExpr",
+      "label": "Function",
+      "name": "targetExpr",
+      "parent": "",
+      "signature": "function targetExpr(ctx: VsEmitContext): string",
+      "description": "Determines the execution context's parent entity. It returns the entity specified in the 'entity' input if it is linked; otherwise, it defaults to 'this.parent'.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "A string representing the entity context",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/ui-nodes.ts#UI_NODES",
+      "label": "Constant",
+      "name": "UI_NODES",
+      "parent": "",
+      "signature": "export const UI_NODES: readonly VsNodeDef[] = [...]",
+      "description": "Holds a static array containing definitions for all UI-related nodes available in the visual scripting system, such as reading or writing text properties of entities.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/ui-nodes.ts#UI_NODES[0]",
+      "label": "Method",
+      "name": "ui.get_text",
+      "parent": "VsNodeDef",
+      "signature": "type: 'ui.get_text', category: 'ui', labelKey: 'node.ui_get_text', inputs: [{ id: 'entity', labelKey: 'port.entity', type: 'entity' }], outputs: [{ id: 'text', labelKey: 'port.text', type: 'string' }], eval(ctx) { ... }",
+      "description": "Evaluates to retrieve the 'text' property from an entity's TextBehaviour. It constructs a string expression that attempts to access the text property, defaulting to an empty string if the entity or behaviour is not found.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "An object containing the 'text' property with the retrieved string value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/ui-nodes.ts#UI_NODES[1]",
+      "label": "Method",
+      "name": "ui.set_text",
+      "parent": "VsNodeDef",
+      "signature": "type: 'ui.set_text', category: 'ui', labelKey: 'node.ui_set_text', inputs: [ { id: 'exec', labelKey: 'port.exec', type: 'exec' }, { id: 'entity', labelKey: 'port.entity', type: 'entity' }, { id: 'text', labelKey: 'port.text', type: 'string', default: '' } ], outputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }], exec(ctx) { ... }",
+      "description": "Executes by checking if the target entity possesses a TextBehaviour. If it does, it assigns the input text value to the behaviour's 'text' property and emits an execution signal.",
+      "params": {
+        "ctx": "The execution context object",
+        "text": "The string value to set on the entity's text property, defaulting to an empty string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'text' property of the entity's TextBehaviour if it exists; emits an execution signal.",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -6,13 +6,13 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component acts as a session manager for an Animator instance within the editor environment, synchronizing the editor's view of the Animator's state with the live running state of the game. It initializes by locating the target Animator using a UUID and establishes periodic watchers to track live parameter changes. It manages the controller data, selection, and live state, allowing external panels to apply edits back to the running Animator instance via the EditorService."
+    "semantic_summary": "This component acts as a synchronization layer between the editor's view of an AnimatorController and the live Animator instance running in the game scene. It manages the session lifecycle, including initialization, finding the target Animator via UUID, and continuously polling its live state during gameplay. It handles applying edits from the editor to the running instance and validates the selection against the current controller state."
   },
   "graph_edges": [
     {
       "source": "/editor/animator-controller/controller-session.ts",
       "target": "/editor/core/editor.service.ts",
-      "relation": "imports"
+      "relation": "depends_on"
     }
   ],
   "metadata": {

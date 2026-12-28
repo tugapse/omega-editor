@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component is responsible for all geometric calculations related to the layout of elements within a ShaderGraph canvas. It determines precise coordinates for nodes and ports, calculates the required height for individual nodes based on their inputs and outputs, and computes the overall bounding box for the entire graph. It also handles the bounding box calculation for grouped nodes and generates SVG path strings for drawing connections between points."
+    "semantic_summary": "This component is responsible for calculating the precise geometric layout of elements within a ShaderGraph canvas, including nodes, ports, and groups. It determines node heights based on visible inputs and outputs, and calculates the coordinates for specific ports relative to their parent node. It also provides functions to derive the overall bounding box for the entire graph structure."
   },
   "graph_edges": [
     {
@@ -22,7 +22,8 @@
       "../nodes/node-definition",
       "../nodes/node-registry",
       "../compiler/graph-compiler",
-      "../nodes/preview-node"
+      "../nodes/preview-node",
+      "../../node-graph/canvas/geometry"
     ],
     "has_side_effects": false
   }

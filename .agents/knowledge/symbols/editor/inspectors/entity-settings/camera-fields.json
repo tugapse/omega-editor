@@ -7,11 +7,11 @@
       "name": "perspective",
       "parent": "",
       "signature": "const perspective = (camera: SettingsTarget) => camera.get('cameraType') === CameraType.PERSPECTIVE;",
-      "description": "Determines if the camera is set to perspective projection by checking the camera's 'cameraType' against CameraType.PERSPECTIVE.",
+      "description": "Determines if the camera configuration represents a perspective projection. It checks the 'cameraType' stored in the SettingsTarget against CameraType.PERSPECTIVE.",
       "params": {
-        "camera": "The target settings object used to query camera properties"
+        "camera": "The target settings object containing camera state"
       },
-      "returns": "boolean indicating if the camera is perspective",
+      "returns": "true if the camera type is PERSPECTIVE, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -25,11 +25,11 @@
       "name": "orthographic",
       "parent": "",
       "signature": "const orthographic = (camera: SettingsTarget) => !perspective(camera);",
-      "description": "Determines if the camera is set to orthographic projection by negating the result of the perspective check.",
+      "description": "Determines if the camera configuration represents an orthographic projection. It returns true if the camera is not in perspective mode.",
       "params": {
-        "camera": "The target settings object used to query camera properties"
+        "camera": "The target settings object containing camera state"
       },
-      "returns": "boolean indicating if the camera is orthographic",
+      "returns": "true if the camera type is not PERSPECTIVE, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -43,11 +43,11 @@
       "name": "toTexture",
       "parent": "",
       "signature": "const toTexture = (camera: SettingsTarget) => !!camera.get('targetTexture');",
-      "description": "Checks if the camera is configured to target a texture by verifying that 'targetTexture' property exists and is truthy on the settings target.",
+      "description": "Checks if the camera is configured to render to a texture. It retrieves the 'targetTexture' value from the SettingsTarget and checks for its truthiness.",
       "params": {
-        "camera": "The target settings object used to query camera properties"
+        "camera": "The target settings object containing camera state"
       },
-      "returns": "boolean indicating if the camera targets a texture",
+      "returns": "true if 'targetTexture' is truthy, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -60,10 +60,10 @@
       "label": "Constant",
       "name": "CAMERA_SECTIONS",
       "parent": "",
-      "signature": "export const CAMERA_SECTIONS: readonly SettingSection[] = [ ... ]",
-      "description": "Defines the structure and layout of UI sections for camera settings. It contains an array of SettingSection objects that dictate which fields are displayed and under what conditions.",
+      "signature": "export const CAMERA_SECTIONS: readonly SettingSection[] = [ ... ];",
+      "description": "Defines the structure of camera settings presented in the inspector. It is an array containing two main sections: one for core camera properties and another for texture-based rendering settings.",
       "params": {},
-      "returns": "",
+      "returns": "A readonly array of SettingSection objects",
       "raises": [],
       "side_effects": "",
       "calls": [],

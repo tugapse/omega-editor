@@ -2,11 +2,11 @@
   "source_path": "/editor/shell/settings-window/settings-section.service.ts",
   "symbols": [
     {
-      "id": "/editor/shell/settings-window/settings-section.service.ts#SettingsSectionId",
+      "id": "src/editor/shell/settings-window/settings-section.service.ts#SettingsSectionId",
       "label": "Type",
       "name": "SettingsSectionId",
       "parent": "",
-      "signature": "export type SettingsSectionId = 'viewportCamera' | 'mcpTokens' | 'project' | 'projectSound' | 'engineQuality';",
+      "signature": "export type SettingsSectionId = 'viewportCamera' | 'visualScripting' | 'mcpTokens' | 'project' | 'projectSound' | 'projectInput' | 'engineQuality';",
       "description": "Defines a union type representing all possible identifiers for a settings page within the Settings window.",
       "params": {},
       "returns": "",
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/settings-window/settings-section.service.ts#SettingsSection",
+      "id": "src/editor/shell/settings-window/settings-section.service.ts#SettingsSection",
       "label": "Class",
       "name": "SettingsSection",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class SettingsSection {",
-      "description": "Service that manages the state of which specific settings page is currently displayed within the Settings window. It holds a signal that dictates the active section.",
+      "description": "Service that manages the state of which specific settings page is currently displayed within the Settings window component. It holds a signal that tracks the active section.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,14 +30,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shell/settings-window/settings-section.service.ts#SettingsSection.current",
+      "id": "src/editor/shell/settings-window/settings-section.service.ts#SettingsSection.current",
       "label": "Property",
       "name": "SettingsSection.current",
       "parent": "SettingsSection",
       "signature": "readonly current = signal<SettingsSectionId>('viewportCamera');",
-      "description": "A signal that holds the identifier of the currently active settings page. It defaults to 'viewportCamera' upon initialization.",
+      "description": "A signal that holds the identifier of the currently active settings page. It is initialized to 'viewportCamera' upon instantiation.",
       "params": {},
-      "returns": "the current SettingsSectionId",
+      "returns": "SettingsSectionId",
       "raises": [],
       "side_effects": "",
       "calls": [],

@@ -7,35 +7,7 @@
       "name": "ViewQuality",
       "parent": "",
       "signature": "export class ViewQuality {",
-      "description": "Manages and applies the rendering quality settings for the editor's viewport. It prioritizes settings in the order: edited overrides, currently loaded game profile, and finally a static preview setting.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/view-quality.ts#ViewQuality.preview",
-      "label": "Property",
-      "name": "ViewQuality.preview",
-      "parent": "ViewQuality",
-      "signature": "private static preview: QualityOverrides = {}",
-      "description": "Stores the static quality overrides set for the editor's preview mode. This state is global for the editor viewport.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/quality/view-quality.ts#ViewQuality.edited",
-      "label": "Property",
-      "name": "ViewQuality.edited",
-      "parent": "ViewQuality",
-      "signature": "private static edited: QualityOverrides | null = null",
-      "description": "Stores the quality overrides currently active while the editor is in an editing mode. This state is global for the editor viewport.",
+      "description": "Manages and applies the active quality settings for rendering the editor viewport. It prioritizes settings from an actively edited profile, then the current game profile, and finally the editor's preview settings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,13 +21,13 @@
       "name": "ViewQuality.setPreview",
       "parent": "ViewQuality",
       "signature": "static setPreview(preview: QualityOverrides): void",
-      "description": "Updates the static preview quality setting for the editor viewport. After setting the preview, it automatically calls apply() to reflect the change.",
+      "description": "Sets the editor's preview quality overrides. This updates the static preview state and immediately triggers a recalculation of the active quality settings.",
       "params": {
-        "preview": "The new QualityOverrides object to use as the static preview."
+        "preview": "The desired QualityOverrides for the editor preview"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates ViewQuality.preview, triggers ViewQuality.apply()",
+      "side_effects": "",
       "calls": [
         "ViewQuality.apply"
       ],
@@ -67,13 +39,31 @@
       "name": "ViewQuality.edit",
       "parent": "ViewQuality",
       "signature": "static edit(overrides: QualityOverrides | null): void",
-      "description": "Sets the active editing profile for the viewport. Passing null stops the editing mode. After setting the overrides, it automatically calls apply() to switch the viewport rendering mode.",
+      "description": "Sets the active editing profile for the viewport. Passing null stops the editing mode, and this action immediately applies the new quality settings.",
       "params": {
-        "overrides": "The desired QualityOverrides object, or null to stop editing."
+        "overrides": "The desired QualityOverrides, or null to exit editing mode"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates ViewQuality.edited, triggers ViewQuality.apply()",
+      "side_effects": "",
+      "calls": [
+        "ViewQuality.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/quality/view-quality.ts#ViewQuality.hideEffects",
+      "label": "Method",
+      "name": "ViewQuality.hideEffects",
+      "parent": "ViewQuality",
+      "signature": "static hideEffects(hide: boolean): void",
+      "description": "Toggles whether post-process effects are rendered in the viewport. It only proceeds if the requested state differs from the current plain state, updating the static state and applying changes.",
+      "params": {
+        "hide": "Boolean indicating whether to hide post-process effects"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
       "calls": [
         "ViewQuality.apply"
       ],
@@ -85,9 +75,9 @@
       "name": "ViewQuality.previewing",
       "parent": "ViewQuality",
       "signature": "static get previewing(): boolean",
-      "description": "Returns a boolean indicating whether the editor's preview setting has any active overrides defined.",
+      "description": "Returns true if the static preview state contains any defined quality overrides, indicating that the editor is currently previewing a custom setting.",
       "params": {},
-      "returns": "true if ViewQuality.preview contains any keys, otherwise false.",
+      "returns": "true if ViewQuality.preview is non-empty, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -99,11 +89,11 @@
       "name": "ViewQuality.endPlay",
       "parent": "ViewQuality",
       "signature": "static endPlay(): void",
-      "description": "Clears any currently loaded game profiles by calling QualityProfiles.load(null). It then calls apply() to update the viewport quality based on the cleared state, falling back to the preview setting.",
+      "description": "Resets the system state after a game session concludes. It forces the loading of null profiles and then recalculates the active view quality.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "calls QualityProfiles.load(null), triggers ViewQuality.apply()",
+      "side_effects": "",
       "calls": [
         "QualityProfiles.load",
         "ViewQuality.apply"
@@ -116,14 +106,16 @@
       "name": "ViewQuality.apply",
       "parent": "ViewQuality",
       "signature": "private static apply(): void",
-      "description": "Determines and applies the active rendering quality to the host engine. It first checks if ViewQuality.edited is set; if so, it copies those overrides to EngineQuality.host. If not, it checks QualityProfiles.current and uses it if present. If both are null, it copies ViewQuality.preview to EngineQuality.host.",
+      "description": "Determines and applies the active quality settings to the engine host. It first checks for an active edited profile; if none, it checks for a current game profile; otherwise, it uses the preview settings. Finally, it enforces post-effect disabling if plain mode is active.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates EngineQuality.host based on the current state of ViewQuality.edited, QualityProfiles.current, and ViewQuality.preview",
+      "side_effects": "Mutates EngineQuality.host based on state",
       "calls": [
-        "EngineQuality.host",
-        "QualityProfiles.use"
+        "EngineQuality.host = { ...ViewQuality.edited }",
+        "QualityProfiles.use",
+        "EngineQuality.host = { ...ViewQuality.preview }",
+        "EngineQuality.host.postEffects = PostQuality.Off"
       ],
       "docstring_drift": ""
     }

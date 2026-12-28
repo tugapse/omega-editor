@@ -1,0 +1,57 @@
+{
+  "source_path": "/editor/visual-script/nodes/debug-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/debug-nodes.ts#DEBUG_NODES",
+      "label": "Constant",
+      "name": "DEBUG_NODES",
+      "parent": "",
+      "signature": "export const DEBUG_NODES: readonly VsNodeDef[] =",
+      "description": "A static, read-only array containing definitions for all available debug nodes within the visual scripting environment. Each element specifies the node's type, category, and execution logic.",
+      "params": {},
+      "returns": "An array of VsNodeDef objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/debug-nodes.ts#DEBUG_NODES[0].exec",
+      "label": "Method",
+      "name": "debug.log.exec",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Executes the debug log node's logic by logging the message content to the console and signaling the next node in the execution flow. It uses the message input value.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes to the console via ctx.line and signals execution flow via ctx.emitExec",
+      "calls": [
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/debug-nodes.ts#DEBUG_NODES[1].exec",
+      "label": "Method",
+      "name": "debug.warn.exec",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Executes the debug warning node's logic by logging the message content to the console and signaling the next node in the execution flow. It uses the message input value.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes to the console via ctx.line and signals execution flow via ctx.emitExec",
+      "calls": [
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

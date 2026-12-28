@@ -1,33 +1,33 @@
 {
   "component": {
-    "name": "project-quality.service.ts",
+    "name": "ProjectQualityService",
     "source_path": "/editor/quality/project-quality.service.ts",
     "doc_path": "/editor/quality/project-quality.service.json",
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the quality profiles for an open project, responsible for reading, modifying, and asynchronously saving project quality settings to a dedicated file. It monitors the active project state via EditorStateService and triggers a reload upon project ID changes. Persistence is handled via a debounced write mechanism that uploads the serialized quality document to asset storage."
+    "semantic_summary": "This service manages the quality profiles for an open project, acting as the primary interface for reading, modifying, and persisting quality configuration files. It automatically monitors the active project state, reloading profiles when the project changes, and batches writes to an asset service after a short delay. It handles profile creation, renaming, and applying engine presets, ensuring data integrity before saving to the project's configuration file."
   },
   "graph_edges": [
     {
       "source": "/editor/quality/project-quality.service.ts",
-      "target": "/app/api/services/asset.service.json",
+      "target": "/app/api/services/asset.service.ts",
       "relation": "depends_on"
     },
     {
       "source": "/editor/quality/project-quality.service.ts",
-      "target": "/editor/core/editor-state.service.json",
+      "target": "/editor/core/editor-state.service.ts",
       "relation": "depends_on"
     },
     {
       "source": "/editor/quality/project-quality.service.ts",
-      "target": "/editor/shell/toast/toast.service.json",
+      "target": "/editor/shell/toast/toast.service.ts",
       "relation": "depends_on"
     },
     {
       "source": "/editor/quality/project-quality.service.ts",
-      "target": "/i18n/i18n.json",
-      "relation": "depends_on"
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {

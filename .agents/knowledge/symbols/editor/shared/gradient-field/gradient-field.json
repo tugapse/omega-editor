@@ -1,0 +1,242 @@
+{
+  "source_path": "/editor/shared/gradient-field/gradient-field.ts",
+  "symbols": [
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField",
+      "label": "Class",
+      "name": "GradientField",
+      "parent": "",
+      "signature": "export class GradientField {",
+      "description": "Component that edits a gradient by allowing users to modify the positions and colors of its gradient stops, while simultaneously displaying the resulting gradient ramp.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.values",
+      "label": "Property",
+      "name": "GradientField.values",
+      "parent": "GradientField",
+      "signature": "readonly values = input.required<readonly number[]>()",
+      "description": "Input property that provides the required array of numbers representing the initial positions of the gradient stops.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.steps",
+      "label": "Property",
+      "name": "GradientField.steps",
+      "parent": "GradientField",
+      "signature": "readonly steps = input(false)",
+      "description": "Input property that determines whether the gradient should be shown in discrete steps or blended.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.changed",
+      "label": "Property",
+      "name": "GradientField.changed",
+      "parent": "GradientField",
+      "signature": "readonly changed = output<number[]>()",
+      "description": "Output event emitter that signals when the gradient values have been modified, emitting the new array of gradient values.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.stops",
+      "label": "Property",
+      "name": "GradientField.stops",
+      "parent": "GradientField",
+      "signature": "protected readonly stops = computed(() => gradientStops(this.values()))",
+      "description": "Computed property that calculates and returns the full list of GradientStop objects based on the component's input values.",
+      "params": {},
+      "returns": "an array of GradientStop objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "gradientStops"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.css",
+      "label": "Property",
+      "name": "GradientField.css",
+      "parent": "GradientField",
+      "signature": "protected readonly css = computed(() => gradientCss(this.stops(), this.steps()))",
+      "description": "Computed property that calculates and returns the final CSS string representation of the gradient using the current stops and step configuration.",
+      "params": {},
+      "returns": "a CSS string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "gradientCss"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.full",
+      "label": "Property",
+      "name": "GradientField.full",
+      "parent": "GradientField",
+      "signature": "protected readonly full = computed(() => this.stops().length >= GRADIENT_MAX_STOPS)",
+      "description": "Computed property that checks if the current number of gradient stops meets or exceeds the maximum allowed limit defined by GRADIENT_MAX_STOPS.",
+      "params": {},
+      "returns": "a boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.hex",
+      "label": "Method",
+      "name": "GradientField.hex",
+      "parent": "GradientField",
+      "signature": "protected hex(stop: GradientStop): string",
+      "description": "Converts a GradientStop object's color representation into its hexadecimal string format.",
+      "params": {
+        "stop": "The GradientStop object whose color needs conversion"
+      },
+      "returns": "the hexadecimal color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "colorToHex"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.setAt",
+      "label": "Method",
+      "name": "GradientField.setAt",
+      "parent": "GradientField",
+      "signature": "protected setAt(index: number, raw: string): void",
+      "description": "Updates the 'at' position of a specific gradient stop if the provided raw string can be successfully parsed into a finite number. If parsing fails, the operation is silently ignored.",
+      "params": {
+        "index": "The index of the gradient stop to modify",
+        "raw": "The raw string value intended for the stop's position"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal state by calling update",
+      "calls": [
+        "GradientField.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.setHex",
+      "label": "Method",
+      "name": "GradientField.setHex",
+      "parent": "GradientField",
+      "signature": "protected setHex(index: number, hex: string): void",
+      "description": "Updates the color of a specific gradient stop by converting the provided hexadecimal string into a color object and applying it to the stop.",
+      "params": {
+        "index": "The index of the gradient stop to modify",
+        "hex": "The hexadecimal color string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal state by calling update",
+      "calls": [
+        "GradientField.update",
+        "hexToColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.setAlpha",
+      "label": "Method",
+      "name": "GradientField.setAlpha",
+      "parent": "GradientField",
+      "signature": "protected setAlpha(index: number, raw: string): void",
+      "description": "Updates the alpha channel of a specific gradient stop if the provided raw string can be successfully parsed into a finite number. If parsing fails, the operation is silently ignored.",
+      "params": {
+        "index": "The index of the gradient stop to modify",
+        "raw": "The raw string value intended for the stop's alpha"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal state by calling update",
+      "calls": [
+        "GradientField.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.add",
+      "label": "Method",
+      "name": "GradientField.add",
+      "parent": "GradientField",
+      "signature": "protected add(): void",
+      "description": "Adds a new gradient stop into the widest gap between existing stops, calculating its position as the midpoint of that gap. If only one stop exists, it defaults the position based on whether the first stop is before or after 0.5. If the maximum stop limit is reached, the operation is silently ignored.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits a change event containing the new gradient values",
+      "calls": [
+        "GradientField.stops",
+        "gradientAt",
+        "gradientValues",
+        "GradientField.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.remove",
+      "label": "Method",
+      "name": "GradientField.remove",
+      "parent": "GradientField",
+      "signature": "protected remove(index: number): void",
+      "description": "Removes a gradient stop at the specified index, provided there is more than one stop remaining. If only one or zero stops exist, the operation is silently ignored.",
+      "params": {
+        "index": "The index of the gradient stop to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits a change event containing the resulting gradient values",
+      "calls": [
+        "gradientValues",
+        "GradientField.changed.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shared/gradient-field/gradient-field.ts#GradientField.update",
+      "label": "Method",
+      "name": "GradientField.update",
+      "parent": "GradientField",
+      "signature": "private update(index: number, change: (stop: GradientStop) => GradientStop): void",
+      "description": "Applies a transformation function to a specific gradient stop at the given index, then emits the resulting gradient values. This method is used internally by setters to propagate changes.",
+      "params": {
+        "index": "The index of the gradient stop to modify",
+        "change": "A function that takes a GradientStop and returns the modified GradientStop"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits a change event containing the modified gradient values",
+      "calls": [
+        "GradientField.stops",
+        "gradientValues",
+        "GradientField.changed.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

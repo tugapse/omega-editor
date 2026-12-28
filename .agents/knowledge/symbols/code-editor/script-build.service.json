@@ -7,7 +7,7 @@
       "name": "ScriptBuildService",
       "parent": "",
       "signature": "export class ScriptBuildService {",
-      "description": "Service that manages the compilation and saving of project scripts, ensuring that builds run sequentially and that the editor state is updated upon successful compilation.",
+      "description": "Service that manages the compilation and saving of project scripts, running builds asynchronously and handling both standard and visual scripts.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,14 +21,16 @@
       "name": "ScriptBuildService.build",
       "parent": "ScriptBuildService",
       "signature": "build(projectId: string): Promise<BundleProblem | null>",
-      "description": "Chains the requested build onto the existing promise chain to ensure sequential execution. It updates the internal 'last' promise to the new build promise, and sets up a catch handler so that if any build fails, the next build starts cleanly.",
+      "description": "Queues a build request for a specific project ID onto the service's internal promise chain, ensuring builds run sequentially. It returns the first compilation problem encountered, or null if successful.",
       "params": {
-        "projectId": "The ID of the project to build"
+        "projectId": "The project ID for which to trigger the build"
       },
-      "returns": "A promise that resolves to the first compilation problem, or null if successful.",
+      "returns": "A Promise resolving to the first BundleProblem encountered, or null.",
       "raises": [],
-      "side_effects": "",
-      "calls": [],
+      "side_effects": "Mutates the internal 'last' promise chain to enforce sequential execution.",
+      "calls": [
+        "ScriptBuildService.run"
+      ],
       "docstring_drift": ""
     },
     {
@@ -37,15 +39,17 @@
       "name": "ScriptBuildService.buildMissing",
       "parent": "ScriptBuildService",
       "signature": "async buildMissing(projectId: string): Promise<boolean>",
-      "description": "Compiles scripts for a project that currently has no compiled scripts, typically one loaded from a template. It reads the scripts, compiles them, and logs any compilation errors to the console if they exist.",
+      "description": "Compiles scripts for a project that has no existing compiled scripts, typically used when initializing a project from a template. It logs any compilation errors to the console and returns true if compilation succeeded.",
       "params": {
-        "projectId": "The ID of the project to build"
+        "projectId": "The project ID"
       },
-      "returns": "A boolean indicating whether scripts were found and successfully compiled.",
+      "returns": "A Promise resolving to true if no compilation problem occurred, or false otherwise.",
       "raises": [],
-      "side_effects": "Logs compilation errors to the console if they occur.",
+      "side_effects": "Writes compilation errors to the console via console.error.",
       "calls": [
-        "AssetCodeService.readScripts"
+        "AssetCodeService.readScripts",
+        "VisualScriptFilesService.readCompiledScripts",
+        "ScriptBuildService.compile"
       ],
       "docstring_drift": ""
     },
@@ -55,15 +59,16 @@
       "name": "ScriptBuildService.run",
       "parent": "ScriptBuildService",
       "signature": "private async run(projectId: string): Promise<BundleProblem | null>",
-      "description": "Executes the main build process for a given project ID. It reads the project's scripts, compiles them, and if successful and the project is currently active in the editor state, it increments the build count.",
+      "description": "Executes the core build process for a given project ID by concurrently reading scripts and visual scripts, compiling them, and updating the editor state if the build is successful and the project is active.",
       "params": {
-        "projectId": "The ID of the project to build"
+        "projectId": "The project ID to run the build for"
       },
-      "returns": "The first compilation problem encountered, or null if the build was successful.",
+      "returns": "A Promise resolving to the compilation problem, or null on success.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the editor state by incrementing the script build count if the build succeeds and the project is active.",
       "calls": [
         "AssetCodeService.readScripts",
+        "VisualScriptFilesService.readCompiledScripts",
         "ScriptBuildService.compile",
         "EditorStateService.activeProject"
       ],
@@ -74,33 +79,21 @@
       "label": "Method",
       "name": "ScriptBuildService.compile",
       "parent": "ScriptBuildService",
-      "signature": "private async compile(projectId: string, scripts: readonly ScriptFile[]): Promise<BundleProblem | null>",
-      "description": "Gathers all script contents into a Map keyed by path and uses the compiler service to bundle them. If bundling results in errors, it returns the first error; otherwise, it publishes the resulting code bundle for the project.",
+      "signature": "private async compile(projectId: string, scripts: readonly ScriptFile[], vscripts: readonly CompiledVisualScript[]): Promise<BundleProblem | null>",
+      "description": "Compiles standard and visual scripts into a bundle. It first merges visual script code into a map of files, checking for null code or path conflicts. It then invokes the compiler service, and upon success, publishes the bundle and syncs debug scripts if enabled.",
       "params": {
-        "projectId": "The ID of the project",
-        "scripts": "Array of ScriptFile objects containing paths and contents"
+        "projectId": "The project ID",
+        "scripts": "An array of standard ScriptFile objects",
+        "vscripts": "An array of CompiledVisualScript objects"
       },
-      "returns": "The first compilation problem, or null if the compilation and publishing were successful.",
+      "returns": "A Promise resolving to the first BundleProblem encountered, or null on success.",
       "raises": [],
-      "side_effects": "Publishes the compiled bundle via AssetCodeService.publishBundle.",
+      "side_effects": "Calls AssetCodeService.publishBundle to save the resulting bundle. Calls VisualScriptFilesService.syncDebugScripts if debug mode is active.",
       "calls": [
-        "BrowserCompilerService.bundle",
-        "AssetCodeService.publishBundle"
+        "AssetCodeService.publishBundle",
+        "VisualScriptFilesService.syncDebugScripts",
+        "BrowserCompilerService.bundle"
       ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/src/code-editor/script-build.service.ts#last",
-      "label": "Property",
-      "name": "last",
-      "parent": "ScriptBuildService",
-      "signature": "private last: Promise<unknown> = Promise.resolve();",
-      "description": "Stores the promise of the last requested build operation. This ensures that subsequent build requests are queued and run sequentially.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
       "docstring_drift": ""
     }
   ]

@@ -1,0 +1,72 @@
+{
+  "source_path": "/runtime/game-input.ts",
+  "symbols": [
+    {
+      "id": "/src/runtime/game-input.ts#GameInput",
+      "label": "Class",
+      "name": "GameInput",
+      "parent": "",
+      "signature": "export class GameInput {",
+      "description": "Manages the binding and state of game inputs, including loading action maps and controlling controller rumble during game sessions. It provides static methods to initialize and shut down input handling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/game-input.ts#GameInput.apply",
+      "label": "Method",
+      "name": "GameInput.apply",
+      "parent": "GameInput",
+      "signature": "static apply(config: InputMapConfig): void",
+      "description": "Loads the action map configuration provided by the engine. This method delegates the actual loading process to the Input module.",
+      "params": {
+        "config": "The configuration object containing the project's actions."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.loadMap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/game-input.ts#GameInput.start",
+      "label": "Method",
+      "name": "GameInput.start",
+      "parent": "GameInput",
+      "signature": "static start(config: InputMapConfig): void",
+      "description": "Initiates the game session by first applying the input configuration and then attempting to reconnect controllers. It logs a warning if controllers were already paired and reconnection fails.",
+      "params": {
+        "config": "The configuration object containing the project's actions."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls console.warn upon reconnection failure",
+      "calls": [
+        "GameInput.apply",
+        "Input.reconnectControllers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/runtime/game-input.ts#GameInput.stop",
+      "label": "Method",
+      "name": "GameInput.stop",
+      "parent": "GameInput",
+      "signature": "static stop(): void",
+      "description": "Stops all controller vibrations for all connected players. It iterates through all available controller slots and calls stopRumble for each, suppressing any errors that occur during the process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Input.stopRumble"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

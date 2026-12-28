@@ -1,56 +1,61 @@
 # EditorShortcutsService (`src/editor/shell/shortcuts-window/editor-shortcuts.service.ts`)
 
-This service manages global keyboard shortcuts for editing operations when the focus is outside specific UI elements like the Scene Tree or panels.
+This service manages global keyboard shortcuts for the editor, dispatching key events based on the current application state and focus target.
 
 ## Look here to
-- How to enable or disable global keyboard shortcut listening for the editor.
-- What conditions must be met for keyboard shortcuts to fire (e.g., view mode, focused element).
-- How to implement a new shortcut binding for non-Ctrl/Meta key combinations.
-- Where to find the logic for Ctrl/Meta key shortcuts like Undo/Redo.
+- How to enable or disable global keydown event listening for the editor shortcuts.
+- Where to modify the conditions under which shortcuts are processed (e.g., when the viewport is not 'canvas').
+- How to change the specific key combinations that trigger undo/redo actions in the Inspector.
+- Where to adjust the list of DOM elements that ignore shortcut handling (`ELSEWHERE`).
+- How to implement custom actions for specific key presses (e.g., 'f2' for renaming).
 
 ## Not here
-- The specific entity selection logic: handled by [editor/scene/tree/scene-tree-menu.service.ts](/editor/scene/tree/scene-tree-menu.service.md).
-- The definition of what constitutes an editable area: defined in the `ELSEWHERE` constant within this file.
-- The state of the central view or editor view mode: queried from [editor/core/editor-state.service.ts](/editor/core/editor-state.service.md) and [editor/core/editor.service.ts](/editor/core/editor.service.md).
-- The visibility status of application windows: queried from [editor/shell/shortcuts-window/window.service.ts](/editor/shell/shortcuts-window/window.service.md).
+- The specific logic for undo/redo operations: handled by the actions exposed in [editor/scene/tree/scene-tree-menu.service.ts](/editor/scene/tree/scene-tree-menu.service.md).
+- The definition of what constitutes a valid entity selection or primary entity: managed by [editor/scene/tree/scene-tree-menu.service.ts](/editor/scene/tree/scene-tree-menu.service.md).
+- The state of the central view or editor mode: read from [editor/core/editor-state.service.ts](/editor/core/editor-state.service.md) and [editor/core/editor.service.md](/editor/core/editor.service.md).
+- The definition of field typing state: managed by [editor/scene/history/field-typing.ts](/editor/scene/history/field-typing.md).
 
 ## How it works
-### Initializing Listeners
-1. `start()` is called to attach the `onKey` handler to the global `document` event listener with capturing phase (`true`).
-2. `stop()` is called to remove the `onKey` handler from the global `document` event listener.
+### Global Keydown Listener Flow
+1. `start()` registers the `onKey` handler to the global `document` `keydown` event with capture phase (`true`).
+2. `onKey` is triggered on a key press. It immediately returns if `event.defaultPrevented` or `event.altKey` is true.
+3. It calls `applies(event.target)` to check if the shortcut should be processed based on the current application state.
+4. If `applies` returns true, it determines the action by calling `actionOf(event)` (for direct actions) or `stepIn(event)` (for context-specific actions like Inspector undo/redo).
+5. If an action is found, `event.preventDefault()` and `event.stopPropagation()` are called, and the action is executed, unless the event is a repeat.
 
-### Processing a Key Event
-1. `onKey` is triggered by a `keydown` event.
-2. It immediately returns if `event.defaultPrevented` is true, if `event.altKey` is set, or if `applies(event.target)` returns false.
-3. `actionOf(event)` is called to determine the corresponding action function.
-4. If an `action` is found, `event.preventDefault()` and `event.stopPropagation()` are called, and the action is executed only if `!event.repeat`.
+### Inspector Undo/Redo Flow
+1. `onKey` calls `stepIn(event)` if the target is not covered by `applies`.
+2. `stepIn` checks if Ctrl/Meta is pressed and the key is 'z' or 'y', and if `FieldTyping.active` is false.
+3. It further checks if the target is within an `editor-inpector` element and if `applies(document.body)` is true.
+4. If conditions pass, it returns a function that calls `this.actions.redo()` or `this.actions.undo()` based on the key ('y' or Shift+key).
 
-### Determining Applicability (`applies`)
-1. The event is rejected if `this.state.centralView()` is not `'canvas'`, if `this.host.host?.playing` is true, or if `this.editor.viewMode()` is `'game'`.
-2. The event is rejected if an element matching `editor-menu-stack` is present in the document.
-3. The event is rejected if `this.editor.terrainTool.value` is set.
-4. The event is rejected if the target is `document.body` and `this.windows.hasVisible` is true.
-5. The event is accepted only if the target is not an element whose closest ancestor matches any selector in `ELSEWHERE`.
-
-### Mapping Key to Action (`actionOf`)
-1. If no Ctrl/Meta keys are pressed, the logic checks for Shift key presence or if no entities are selected.
-2. Specific non-Ctrl/Meta keys (`delete`, `f2`) are mapped to actions based on selection or the primary entity.
-3. If Ctrl/Meta keys are pressed, the logic checks for 'z' (Undo/Redo) or specific mapped keys ('y', 'c', 'x', 'v', 'd') to execute corresponding actions on selected or primary entities.
+### Direct Action Flow
+1. `onKey` calls `actionOf(event)` if the target is covered by `applies`.
+2. `actionOf` first checks if a terrain tool is active and restricts keys to 'z' or 'y' if so.
+3. It checks for Ctrl/Meta key combinations:
+    - If no Ctrl/Meta, it checks for Shift+Delete (remove selected) or F2 (rename primary/selected).
+    - If Ctrl/Meta is pressed, it checks for 'z' (undo/redo) or 'y' (redo).
+    - It handles 'c' (copy selected) or 'x' (cut selected) if text is selected on the page.
+    - It handles 'v' (paste primary) or 'd' (duplicate selected).
 
 ## Changing it
-### Modifying the list of excluded elements
-1. Update the `ELSEWHERE` array constant to include or remove specific CSS selectors that should ignore shortcuts.
-2. Ensure that any new UI component that should ignore shortcuts is added to this list.
+### Modifying the list of elements that ignore shortcuts
+1. Edit the `ELSEWHERE` array definition in `src/editor/shell/shortcuts-window/editor-shortcuts.service.ts`.
+2. Add or remove specific CSS selectors to control which DOM elements capture keyboard events before this service sees them.
 
-### Changing the behavior for Ctrl+Z / Ctrl+Y
-1. Modify the logic within `actionOf` for the 'z' key press.
-2. If changing the behavior, verify that `event.shiftKey` handling remains consistent for Undo/Redo.
+### Changing the condition for processing shortcuts in the Inspector
+1. Modify the `stepIn` method in `src/editor/shell/shortcuts-window/editor-shortcuts.service.ts`.
+2. Adjust the checks involving `FieldTyping.active` or the target element's closest ancestor to `editor-inpector`.
+
+### Implementing a new Ctrl/Meta shortcut action
+1. In `src/editor/shell/shortcuts-window/editor-shortcuts.service.ts`, locate the `actionOf` method.
+2. Add a new `case` statement within the Ctrl/Meta block or the non-Ctrl/Meta block, returning a function that calls the appropriate method on `this.actions` from [editor/scene/tree/scene-tree-menu.service.ts](/editor/scene/tree/scene-tree-menu.service.md).
 
 ## Contracts & pitfalls
-- Shortcuts are only active when `this.state.centralView()` is `'canvas'` and `this.editor.viewMode()` is not `'game'`.
-- Shortcuts are suppressed if any element matching selectors in `ELSEWHERE` has focus.
-- The `onKey` handler is set to capture phase (`true`), meaning it runs before target handlers, which is critical for interception.
-- The logic for 'c' (copy) requires checking if text is selected via `window.getSelection()?.toString()` to differentiate between entity selection and text selection.
+- The service relies heavily on `this.state.centralView() === 'canvas'` and `this.host.host?.playing === false` for shortcuts to be active.
+- If `document.querySelector('editor-menu-stack')` exists, all shortcuts are suppressed, regardless of focus.
+- The `ELSEWHERE` list defines hard boundaries; if a new UI element is added that needs to ignore shortcuts, it must be added here.
+- The `actionOf` method assumes that if text is selected on the page, `window.getSelection()?.toString()` will accurately reflect the selection for the copy/cut logic.
 
 ## Configuration
 No configuration.

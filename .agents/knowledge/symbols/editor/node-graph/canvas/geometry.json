@@ -1,0 +1,266 @@
+{
+  "source_path": "/editor/node-graph/canvas/geometry.ts",
+  "symbols": [
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#NODE_WIDTH",
+      "label": "Constant",
+      "name": "NODE_WIDTH",
+      "parent": "",
+      "signature": "export const NODE_WIDTH = 190;",
+      "description": "Defines the standard width used for node elements on the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#HEADER_HEIGHT",
+      "label": "Constant",
+      "name": "HEADER_HEIGHT",
+      "parent": "",
+      "signature": "export const HEADER_HEIGHT = 30;",
+      "description": "Defines the standard height reserved for the header area of nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#ROW_HEIGHT",
+      "label": "Constant",
+      "name": "ROW_HEIGHT",
+      "parent": "",
+      "signature": "export const ROW_HEIGHT = 22;",
+      "description": "Defines the standard vertical spacing or row height for elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#NODE_PADDING",
+      "label": "Constant",
+      "name": "NODE_PADDING",
+      "parent": "",
+      "signature": "export const NODE_PADDING = 8;",
+      "description": "Defines the padding applied around individual nodes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#GROUP_PADDING",
+      "label": "Constant",
+      "name": "GROUP_PADDING",
+      "parent": "",
+      "signature": "export const GROUP_PADDING = 16;",
+      "description": "Defines the internal padding used around nodes within a group frame.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#GROUP_HEADER",
+      "label": "Constant",
+      "name": "GROUP_HEADER",
+      "parent": "",
+      "signature": "export const GROUP_HEADER = 28;",
+      "description": "Defines the fixed height reserved for the title bar of a graph group.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#Place",
+      "label": "Type",
+      "name": "Place",
+      "parent": "",
+      "signature": "export interface Place { x: number; y: number; }",
+      "description": "Represents a two-dimensional coordinate point on the canvas or screen.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#Box",
+      "label": "Type",
+      "name": "Box",
+      "parent": "",
+      "signature": "export interface Box { x: number; y: number; width: number; height: number; }",
+      "description": "Represents a rectangular area defined by its top-left corner (x, y) and its dimensions (width, height).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#linkPath",
+      "label": "Function",
+      "name": "linkPath",
+      "parent": "",
+      "signature": "export function linkPath(a: Place, b: Place): string",
+      "description": "Generates the SVG path string for a link curve between two points. It calculates a bend factor based on the distance between points a and b, ensuring the curve leaves the output side of point a and enters the input side of point b.",
+      "params": {
+        "a": "The starting point of the link.",
+        "b": "The ending point of the link."
+      },
+      "returns": "The SVG path string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#placeInside",
+      "label": "Function",
+      "name": "placeInside",
+      "parent": "",
+      "signature": "export function placeInside(at: Place, size: { width: number; height: number }, area: { width: number; height: number }, margin = 6): Place",
+      "description": "Clamps a given point and size within a specified rectangular area, ensuring the resulting placement does not overflow any edge by respecting a margin.",
+      "params": {
+        "at": "The initial placement point.",
+        "size": "The dimensions of the object to be placed.",
+        "area": "The boundaries of the container area.",
+        "margin": "The minimum distance from the edge (default 6)."
+      },
+      "returns": "The clamped placement point.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#boxBetween",
+      "label": "Function",
+      "name": "boxBetween",
+      "parent": "",
+      "signature": "export function boxBetween(a: Place, b: Place): Box",
+      "description": "Calculates a bounding box defined by two arbitrary points, ensuring the resulting box correctly captures the minimum and maximum coordinates regardless of which point is drawn first.",
+      "params": {
+        "a": "The first point.",
+        "b": "The second point."
+      },
+      "returns": "A Box object representing the area between the two points.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#boxesTouch",
+      "label": "Function",
+      "name": "boxesTouch",
+      "parent": "",
+      "signature": "export function boxesTouch(a: Box, b: Box): boolean",
+      "description": "Determines if two rectangular bounding boxes overlap using an Axis-Aligned Bounding Box (AABB) intersection test. It returns false if the boxes only touch at an edge.",
+      "params": {
+        "a": "The first Box.",
+        "b": "The second Box."
+      },
+      "returns": "True if the boxes overlap, false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#nodeBoxOf",
+      "label": "Function",
+      "name": "nodeBoxOf",
+      "parent": "",
+      "signature": "export function nodeBoxOf<V>(node: GraphNode<V>, height: number, width = NODE_WIDTH): Box",
+      "description": "Constructs a Box object representing a single node's area, using the node's stored coordinates and provided dimensions. It defaults to NODE_WIDTH if no width is specified.",
+      "params": {
+        "node": "The GraphNode instance.",
+        "height": "The calculated height of the node.",
+        "width": "The calculated width of the node (defaults to NODE_WIDTH)."
+      },
+      "returns": "A Box object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#graphBoundsOf",
+      "label": "Function",
+      "name": "graphBoundsOf",
+      "parent": "",
+      "signature": "export function graphBoundsOf<V>(graph: NodeGraph<V>, heightOf: (node: GraphNode<V>) => number, widthOf: (node: GraphNode<V>) => number = () => NODE_WIDTH): Box | null",
+      "description": "Calculates the overall bounding box that encompasses all nodes within a given graph. It iterates over all nodes, finds the minimum and maximum X and Y coordinates based on the provided dimension functions, and returns null if the graph contains no nodes.",
+      "params": {
+        "graph": "The NodeGraph instance.",
+        "heightOf": "A function to determine the height of a node.",
+        "widthOf": "A function to determine the width of a node (defaults to NODE_WIDTH)."
+      },
+      "returns": "The overall bounding Box, or null if the graph is empty.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#groupBoxOf",
+      "label": "Function",
+      "name": "groupBoxOf",
+      "parent": "",
+      "signature": "export function groupBoxOf<V>(graph: NodeGraph<V>, group: GraphGroup, heightOf: (node: GraphNode<V>) => number, widthOf: (node: GraphNode<V>) => number = () => NODE_WIDTH): Box | null",
+      "description": "Calculates the bounding box that frames a specific group by considering only its member nodes. It finds the min/max coordinates of the members' boxes, then adjusts these bounds by subtracting GROUP_PADDING and GROUP_HEADER from the top-left, and adding GROUP_PADDING to the bottom-right.",
+      "params": {
+        "graph": "The NodeGraph instance containing all nodes.",
+        "group": "The GraphGroup defining the members.",
+        "heightOf": "A function to determine the height of a node.",
+        "widthOf": "A function to determine the width of a node (defaults to NODE_WIDTH)."
+      },
+      "returns": "The bounding Box of the group, or null if the group contains no nodes.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "nodeBoxOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/geometry.ts#nodesInBox",
+      "label": "Function",
+      "name": "nodesInBox",
+      "parent": "",
+      "signature": "export function nodesInBox<V>(graph: NodeGraph<V>, box: Box, heightOf: (node: GraphNode<V>) => number, widthOf: (node: GraphNode<V>) => number = () => NODE_WIDTH): string[]",
+      "description": "Filters the nodes within a graph to return an array of their IDs if their individual bounding boxes overlap with the provided target box. It uses the boxesTouch function for the intersection test.",
+      "params": {
+        "graph": "The NodeGraph instance.",
+        "box": "The target Box to check against.",
+        "heightOf": "A function to determine the height of a node.",
+        "widthOf": "A function to determine the width of a node (defaults to NODE_WIDTH)."
+      },
+      "returns": "An array of strings, where each string is the ID of a node contained within the box.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "boxesTouch",
+        "nodeBoxOf"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

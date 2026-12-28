@@ -1,45 +1,39 @@
 # Camera Fields Settings (`editor/inspectors/entity-settings/camera-fields.ts`)
 
-This file defines the structure and field configurations for camera-related settings within an entity inspector, differentiating between perspective and orthographic camera types.
+This file defines the structure and configuration fields for camera settings within the editor inspector, separating settings for perspective, orthographic, and texture-based cameras.
 
 ## Look here to
-- How do I modify the fields shown when the camera is set to perspective projection?
-- Where can I change the default range or units for the 'fieldOfView' setting?
-- How do I add a new setting field that only appears when 'targetTexture' is set?
-- What are the available camera types that can be selected in the projection choice?
+- How do I modify the available camera projection types (perspective vs orthographic)?
+- Where can I adjust the range or units for the 'fieldOfView' or 'orthoSize' settings?
+- How do I conditionally show or hide camera fields based on the camera type or if a target texture is set?
+- What are the specific keys used for the texture dimensions (width/height) when `targetTexture` is active?
 
 ## Not here
-- The definition of `CameraType` itself is in `omega-game-engine`.
-- The implementation of the setting field types (`toggle`, `choice`, `number`, `amount`, `text`) is in `../settings/setting-fields`.
-- The logic for how settings are retrieved or applied is handled by `SettingsTarget` in `../settings/settings-target`.
+- The definition of `CameraType` itself: defined in `omega-game-engine`.
+- The implementation of the setting field types (`toggle`, `choice`, `number`, `amount`): defined in `../settings/setting-fields`.
+- The logic for applying these settings to a target: handled by `SettingsTarget` in `../settings/settings-target`.
 
 ## How it works
-### Defining Camera Settings Structure
-1. The file initializes `CAMERA_SECTIONS`, an array of `SettingSection` objects, which dictates the UI layout.
-2. The first section configures general camera properties, using conditional rendering logic:
-    - `field_of_view` (number) is shown only if `perspective(camera)` is true.
-    - `view_height` (amount) is shown only if `orthographic(camera)` is true.
-    - `near` (amount) is shown only if `perspective(camera)` is true.
-    - `far` (amount) is shown unconditionally.
-3. The second section configures texture-specific camera properties, using conditional rendering logic:
-    - `texture_name` (text) is shown unconditionally.
-    - `width` and `height` (amount) are shown only if `toTexture(camera)` is true.
+### Defining Camera Sections
+1. The `CAMERA_SECTIONS` array is initialized, containing two primary sections.
+2. The first section defines core camera properties: `isMain`, `postProcessing`, `cameraType`, `fieldOfView`, `orthoSize`, `nearPlane`, and `farPlane`.
+3. Conditional rendering logic is applied: `fieldOfView` and `nearPlane` are only visible if `perspective(camera)` is true; `orthoSize` is only visible if `orthographic(camera)` is true.
+4. The second section, titled 'title.texture', is conditionally displayed only if `toTexture(camera)` is true, containing `targetTexture`, `targetWidth`, and `targetHeight`.
 
 ## Changing it
-### Adjusting Orthographic Camera Parameters
-1. Modify the `amount` field for `view_height` within the first `SettingSection`.
-2. Adjust the minimum/maximum values or the `hint` property for the field.
-3. Ensure the `when: orthographic` condition remains correct if the camera type logic changes.
+### Modifying Camera Projection Options
+1. Update the `choice` field in the first section of `CAMERA_SECTIONS` to include new `CameraType` values.
+2. If a new type requires unique fields, add a new entry to `CAMERA_SECTIONS` or modify the existing structure.
+3. Ensure the corresponding conditional functions (`perspective`, `orthographic`, etc.) accurately reflect the new type's requirements.
 
-### Adding a New Texture Dimension Setting
-1. Add a new `amount` or `number` field to the second `SettingSection`.
-2. Apply the `when: toTexture` condition to the new field to ensure it only appears when a texture target is active.
-3. Update any necessary documentation or catalog keys referenced in the field's hint.
+### Adjusting Texture Field Visibility
+1. Modify the `toTexture` predicate function to change when the texture settings section appears.
+2. If changing the visibility logic, ensure the `amount` fields (`targetWidth`, `targetHeight`) correctly reference the `targetTexture` setting key.
 
 ## Contracts & pitfalls
-- The rendering of fields like `field_of_view` and `view_height` is strictly dependent on the boolean results of `perspective(camera)` and `orthographic(camera)`, which rely on `camera.get('cameraType')`.
-- The texture fields (`width`, `height`) are only visible if `camera.get('targetTexture')` is truthy.
-- The field definitions rely on the `CameraType` enum from `omega-game-engine` being correctly imported and used in the `choice` field.
+- The `when` predicates (`perspective`, `orthographic`, `toTexture`) rely on the state retrieved via `camera.get()`. If the underlying `SettingsTarget` does not correctly store `CameraType` or `targetTexture`, the UI visibility will be incorrect.
+- The `amount` fields for `fieldOfView` and `orthoSize` have specific minimum/maximum ranges (e.g., `fieldOfView` min is 10, max is 150); changing these requires validation against game engine constraints.
+- The structure relies on the existence of `CameraType` from `omega-game-engine` being correctly imported and available.
 
 ## Configuration
 No configuration.

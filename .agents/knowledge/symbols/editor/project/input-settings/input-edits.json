@@ -1,0 +1,365 @@
+{
+  "source_path": "/editor/project/input-settings/input-edits.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits",
+      "label": "Class",
+      "name": "InputEdits",
+      "parent": "",
+      "signature": "export class InputEdits {",
+      "description": "Utility class providing pure methods to programmatically create, modify, and manipulate InputMapConfig structures. All methods return a new configuration instance, ensuring the input configuration is never mutated directly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.name",
+      "label": "Method",
+      "name": "InputEdits.name",
+      "parent": "InputEdits",
+      "signature": "static name(text: string): string",
+      "description": "Sanitizes a given text string by replacing all forward slashes with spaces and trimming whitespace. This is used to create a valid, non-colliding name for input maps or actions.",
+      "params": {
+        "text": "The string to sanitize"
+      },
+      "returns": "The sanitized string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.free",
+      "label": "Method",
+      "name": "InputEdits.free",
+      "parent": "InputEdits",
+      "signature": "static free(name: string, taken: readonly string[]): string",
+      "description": "Generates a unique name based on the provided name and a list of names already taken. If the name is not in the taken list, it returns the name; otherwise, it appends numerical suffixes (e.g., name2, name3) until a unique name is found.",
+      "params": {
+        "name": "The base name for the input",
+        "taken": "An array of names already in use"
+      },
+      "returns": "A unique string name",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.addMap",
+      "label": "Method",
+      "name": "InputEdits.addMap",
+      "parent": "InputEdits",
+      "signature": "static addMap(config: InputMapConfig, name: string): InputMapConfig",
+      "description": "Creates and adds a new input map to the configuration. It generates a unique key for the map name using InputEdits.free and initializes the new map with `enabled: false` and an empty actions array.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "name": "The desired name for the new map"
+      },
+      "returns": "A new InputMapConfig instance containing the added map",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.free"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.renameMap",
+      "label": "Method",
+      "name": "InputEdits.renameMap",
+      "parent": "InputEdits",
+      "signature": "static renameMap(config: InputMapConfig, name: string, to: string): InputMapConfig",
+      "description": "Renames an existing input map from one key to another. It first sanitizes the target name using InputEdits.name. If the sanitized target name is empty or already exists in the configuration, it returns the original config; otherwise, it returns a new config with the key replaced.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "name": "The current key of the map to rename",
+        "to": "The desired new name for the map"
+      },
+      "returns": "A new InputMapConfig instance, or the original config if renaming fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.name"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.removeMap",
+      "label": "Method",
+      "name": "InputEdits.removeMap",
+      "parent": "InputEdits",
+      "signature": "static removeMap(config: InputMapConfig, name: string): InputMapConfig",
+      "description": "Removes an input map from the configuration by filtering out the entry matching the provided name key. It returns a new InputMapConfig without the specified map.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "name": "The key of the map to remove"
+      },
+      "returns": "A new InputMapConfig instance without the specified map",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.setEnabled",
+      "label": "Method",
+      "name": "InputEdits.setEnabled",
+      "parent": "InputEdits",
+      "signature": "static setEnabled(config: InputMapConfig, name: string, enabled: boolean): InputMapConfig",
+      "description": "Sets the enabled state of a specific input map. It uses InputEdits.inMap to locate the map and applies a change function to update the `enabled` property of that map.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "name": "The key of the map to modify",
+        "enabled": "The new boolean state for the map"
+      },
+      "returns": "A new InputMapConfig instance with the updated map state",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.inMap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.addAction",
+      "label": "Method",
+      "name": "InputEdits.addAction",
+      "parent": "InputEdits",
+      "signature": "static addAction(config: InputMapConfig, map: string, name: string, type: InputActionType): InputMapConfig",
+      "description": "Adds a new action definition to a specified input map. It ensures the action name is unique within that map by calling InputEdits.free, and returns a new configuration containing the appended action.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "map": "The key of the map to modify",
+        "name": "The desired name for the new action",
+        "type": "The type of the action"
+      },
+      "returns": "A new InputMapConfig instance with the added action",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.free",
+        "InputEdits.inMap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.renameAction",
+      "label": "Method",
+      "name": "InputEdits.renameAction",
+      "parent": "InputEdits",
+      "signature": "static renameAction(config: InputMapConfig, map: string, index: number, to: string): InputMapConfig",
+      "description": "Renames an action within a specific map. It sanitizes the target name using InputEdits.name and checks for uniqueness within the map's actions before returning a new configuration with the renamed action.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "map": "The key of the map containing the action",
+        "index": "The index of the action to rename",
+        "to": "The desired new name for the action"
+      },
+      "returns": "A new InputMapConfig instance, or the original config if renaming fails",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.name",
+        "InputEdits.inAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.removeAction",
+      "label": "Method",
+      "name": "InputEdits.removeAction",
+      "parent": "InputEdits",
+      "signature": "static removeAction(config: InputMapConfig, map: string, index: number): InputMapConfig",
+      "description": "Removes an action from a specified input map by filtering the actions array at the given index. It returns a new configuration reflecting this removal.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "map": "The key of the map containing the action",
+        "index": "The index of the action to remove"
+      },
+      "returns": "A new InputMapConfig instance without the specified action",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.inMap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.addBinding",
+      "label": "Method",
+      "name": "InputEdits.addBinding",
+      "parent": "InputEdits",
+      "signature": "static addBinding(config: InputMapConfig, map: string, index: number, binding: InputBinding): InputMapConfig",
+      "description": "Adds a new binding to a specific action within a map. It checks if an identical binding already exists using InputEdits.same before appending it to the action's bindings array in the returned configuration.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "map": "The key of the map containing the action",
+        "index": "The index of the action to modify",
+        "binding": "The InputBinding to add"
+      },
+      "returns": "A new InputMapConfig instance with the added binding",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.inBindings",
+        "InputEdits.same"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.setBinding",
+      "label": "Method",
+      "name": "InputEdits.setBinding",
+      "parent": "InputEdits",
+      "signature": "static setBinding(config: InputMapConfig, map: string, index: number, at: number, binding: InputBinding): InputMapConfig",
+      "description": "Replaces an existing binding within an action's bindings list. It uses InputEdits.inBindings to target the action and maps over the bindings array to substitute the binding at the specified index `at` with the new binding.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "map": "The key of the map containing the action",
+        "index": "The index of the action to modify",
+        "at": "The index of the binding to replace",
+        "binding": "The new InputBinding"
+      },
+      "returns": "A new InputMapConfig instance with the updated binding",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.inBindings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.removeBinding",
+      "label": "Method",
+      "name": "InputEdits.removeBinding",
+      "parent": "InputEdits",
+      "signature": "static removeBinding(config: InputMapConfig, map: string, index: number, at: number): InputMapConfig",
+      "description": "Removes a specific binding from an action's list. It uses InputEdits.inBindings to target the action and filters the bindings array, excluding the binding at the specified index `at`.",
+      "params": {
+        "config": "The current InputMapConfig",
+        "map": "The key of the map containing the action",
+        "index": "The index of the action to modify",
+        "at": "The index of the binding to remove"
+      },
+      "returns": "A new InputMapConfig instance with the removed binding",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.inBindings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.fresh",
+      "label": "Method",
+      "name": "InputEdits.fresh",
+      "parent": "InputEdits",
+      "signature": "static fresh(type: InputActionType, choice: string): InputBinding",
+      "description": "Generates a default InputBinding based on the provided action type and a choice string. It uses a switch statement to return specific binding structures corresponding to different combinations of action types and choices (e.g., 'button mouse' returns a mouse button binding).",
+      "params": {
+        "type": "The InputActionType of the action",
+        "choice": "The choice string defining the binding type"
+      },
+      "returns": "A default InputBinding object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.same",
+      "label": "Method",
+      "name": "InputEdits.same",
+      "parent": "InputEdits",
+      "signature": "private static same(a: InputBinding, b: InputBinding): boolean",
+      "description": "Compares two InputBinding objects for equality. It serializes both bindings after filtering out undefined properties and sorting the resulting entries by key, ensuring a canonical representation for comparison.",
+      "params": {
+        "a": "The first InputBinding to compare",
+        "b": "The second InputBinding to compare"
+      },
+      "returns": "True if the bindings are structurally identical, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.inMap",
+      "label": "Method",
+      "name": "InputEdits.inMap",
+      "parent": "InputEdits",
+      "signature": "private static inMap(config: InputMapConfig, name: string, change: (map: InputActionMapConfig) => InputActionMapConfig): InputMapConfig",
+      "description": "Provides a scoped way to modify a specific input map within the configuration. It retrieves the map by name; if found, it applies the change function to return a new map, which is then used to create a new configuration object.",
+      "params": {
+        "config": "The InputMapConfig to modify",
+        "name": "The key of the map to target",
+        "change": "A function that takes the map and returns a modified map"
+      },
+      "returns": "A new InputMapConfig instance, or the original config if the map name is not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.inAction",
+      "label": "Method",
+      "name": "InputEdits.inAction",
+      "parent": "InputEdits",
+      "signature": "private static inAction(config: InputMapConfig, map: string, index: number, change: (action: InputActionDefinition) => InputActionDefinition): InputMapConfig",
+      "description": "Provides a scoped way to modify a specific action within a map. It first uses InputEdits.inMap to target the map, then maps over the actions array to apply the change function only to the action at the specified index.",
+      "params": {
+        "config": "The InputMapConfig to modify",
+        "map": "The key of the map containing the action",
+        "index": "The index of the action to target",
+        "change": "A function that takes the action and returns a modified action"
+      },
+      "returns": "A new InputMapConfig instance with the modified action",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.inMap"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#InputEdits.inBindings",
+      "label": "Method",
+      "name": "InputEdits.inBindings",
+      "parent": "InputEdits",
+      "signature": "private static inBindings(config: InputMapConfig, map: string, index: number, change: (bindings: InputBinding[]) => InputBinding[]): InputMapConfig",
+      "description": "Provides the deepest level of scoping to modify bindings within an action. It uses InputEdits.inAction to target the action, and then applies the change function to the action's bindings array, returning a new configuration.",
+      "params": {
+        "config": "The InputMapConfig to modify",
+        "map": "The key of the map containing the action",
+        "index": "The index of the action to target",
+        "change": "A function that takes the current bindings array and returns a new one"
+      },
+      "returns": "A new InputMapConfig instance with the modified bindings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputEdits.inAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-edits.ts#BINDING_CHOICES",
+      "label": "Constant",
+      "name": "BINDING_CHOICES",
+      "parent": "",
+      "signature": "export const BINDING_CHOICES: Record<InputActionType, readonly string[]> = {",
+      "description": "A mapping that defines the possible choice strings for each InputActionType. This structure dictates what kinds of bindings can be created for a given action type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

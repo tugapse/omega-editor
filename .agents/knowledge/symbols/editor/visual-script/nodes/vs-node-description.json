@@ -1,0 +1,58 @@
+{
+  "source_path": "/editor/visual-script/nodes/vs-node-description.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/vs-node-description.ts#vsDescriptionKey",
+      "label": "Function",
+      "name": "vsDescriptionKey",
+      "parent": "",
+      "signature": "vsDescriptionKey(def: Pick<VsNodeDef, 'labelKey'>): string",
+      "description": "Transforms a node's internal label key by replacing the 'node.' prefix with 'info.'. This is used to generate the correct internationalization key for descriptions.",
+      "params": {
+        "def": "An object containing the node definition, specifically its 'labelKey'."
+      },
+      "returns": "The transformed string key.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-description.ts#vsNodeLabel",
+      "label": "Function",
+      "name": "vsNodeLabel",
+      "parent": "",
+      "signature": "vsNodeLabel(def: Pick<VsNodeDef, 'labelKey' | 'label'>): string",
+      "description": "Retrieves the display label for a node, prioritizing a direct label if it is present on the definition. If no direct label exists, it falls back to retrieving the translated label using the 'labelKey'.",
+      "params": {
+        "def": "An object containing the node definition, which may include 'labelKey' and an optional 'label'."
+      },
+      "returns": "The localized display label string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-description.ts#vsNodeDescription",
+      "label": "Function",
+      "name": "vsNodeDescription",
+      "parent": "",
+      "signature": "vsNodeDescription(def: Pick<VsNodeDef, 'labelKey'>): string",
+      "description": "Generates the localized description string for a specific node definition. It first transforms the node's internal label key into an info-context key using vsDescriptionKey, and then uses the translation utility to fetch the final string.",
+      "params": {
+        "def": "An object containing the node definition, specifically its 'labelKey'."
+      },
+      "returns": "The localized description string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "vsDescriptionKey",
+        "tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

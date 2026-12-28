@@ -2,12 +2,12 @@
   "source_path": "/editor/inspectors/settings/settings-target.ts",
   "symbols": [
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget",
-      "label": "Class",
-      "name": "SettingsTarget",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#Group",
+      "label": "Type",
+      "name": "Group",
       "parent": "",
-      "signature": "export class SettingsTarget {",
-      "description": "Service that provides a mechanism to read and write values within a structured object hierarchy, allowing inspectors to interact with settings defined by a root function.",
+      "signature": "type Group = Record<string, unknown>;",
+      "description": "Represents a structured object where keys map to unknown values, used to hold settings data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,14 +16,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget.constructor",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget",
+      "label": "Class",
+      "name": "SettingsTarget",
+      "parent": "",
+      "signature": "export class SettingsTarget {",
+      "description": "Service that provides an interface to read and write values within a structured object hierarchy provided by a root accessor function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget.constructor",
       "label": "Constructor",
       "name": "SettingsTarget.constructor",
       "parent": "SettingsTarget",
       "signature": "constructor(private readonly _root: () => object) {}",
-      "description": "Initializes the SettingsTarget by accepting a function that provides the root object structure.",
+      "description": "Initializes the SettingsTarget by accepting a root accessor function that provides access to the underlying configuration object.",
       "params": {
-        "_root": "A function that returns the root object structure"
+        "_root": "A function that returns the root object of the settings hierarchy."
       },
       "returns": "",
       "raises": [],
@@ -32,16 +46,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget.has",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget.has",
       "label": "Method",
       "name": "SettingsTarget.has",
       "parent": "SettingsTarget",
       "signature": "has(at: string): boolean",
-      "description": "Checks if a setting exists at the specified dot-separated path by attempting to find it internally.",
+      "description": "Checks if a specific setting path exists within the target object hierarchy by attempting to find it.",
       "params": {
-        "at": "The dot-separated path to check"
+        "at": "The dot-separated path to the setting to check."
       },
-      "returns": "true if the setting exists, false otherwise",
+      "returns": "true if the path exists, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -50,16 +64,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget.get",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget.get",
       "label": "Method",
       "name": "SettingsTarget.get",
       "parent": "SettingsTarget",
       "signature": "get(at: string): unknown",
-      "description": "Retrieves the value associated with the given dot-separated path. If the value is a NumberRange, it returns the internal 'value' of that range; otherwise, it returns the value itself.",
+      "description": "Retrieves a value from the target object using a dot-separated path. If the retrieved value is a NumberRange, it returns the internal numeric value; otherwise, it returns the value itself.",
       "params": {
-        "at": "The dot-separated path of the setting to retrieve"
+        "at": "The dot-separated path to the setting to retrieve."
       },
-      "returns": "The setting value, or the internal value if it is a NumberRange",
+      "returns": "The retrieved value from the setting, or the internal value if it is a NumberRange.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -68,19 +82,19 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget.set",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget.set",
       "label": "Method",
       "name": "SettingsTarget.set",
       "parent": "SettingsTarget",
-      "signature": "set(at: string, value: number | boolean | string): void",
-      "description": "Updates the value at the specified path. If the current value is a NumberRange, it updates the internal value using Number(). Otherwise, it sets the value directly, converting boolean inputs to 0 or 1 if the existing value is a number. It then triggers an apply call.",
+      "signature": "set(at: string, value: number | boolean | string | object): void",
+      "description": "Updates a value at a specified path. If the current value is a NumberRange, it updates the internal value by casting the input to a Number. Otherwise, it sets the value directly, converting boolean inputs to Number if the existing value is a number. Finally, it calls apply() to persist the change.",
       "params": {
-        "at": "The dot-separated path of the setting to update",
-        "value": "The new value to set (number, boolean, or string)"
+        "at": "The dot-separated path of the setting to update.",
+        "value": "The new value to set, which can be a number, boolean, string, or object."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state of the root object structure",
+      "side_effects": "Mutates the underlying object structure accessed via _root().",
       "calls": [
         "SettingsTarget.find",
         "SettingsTarget.apply"
@@ -88,43 +102,42 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget.setColor",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget.setColor",
       "label": "Method",
       "name": "SettingsTarget.setColor",
       "parent": "SettingsTarget",
       "signature": "setColor(at: string, r: number, g: number, b: number): void",
-      "description": "Updates the color components (RGB) of a setting identified by a path. It retrieves the existing value, and if it is a Color instance, calls its set method while preserving the original alpha component. It then triggers an apply call.",
+      "description": "Sets the color components (RGB) of a setting at a given path. It retrieves the current value; if it is a Color instance, it calls the Color's set method, preserving the alpha channel, and then applies the change.",
       "params": {
-        "at": "The dot-separated path of the color setting",
-        "r": "The red component value",
-        "g": "The green component value",
-        "b": "The blue component value"
+        "at": "The dot-separated path to the color setting.",
+        "r": "The red component value.",
+        "g": "The green component value.",
+        "b": "The blue component value."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state of the root object structure",
+      "side_effects": "Mutates the underlying object structure accessed via _root() by calling Color.set().",
       "calls": [
         "SettingsTarget.get",
-        "Color.set",
         "SettingsTarget.apply"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget.setPart",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget.setPart",
       "label": "Method",
       "name": "SettingsTarget.setPart",
       "parent": "SettingsTarget",
       "signature": "setPart(at: string, part: string, value: number): void",
-      "description": "Updates a specific part of a vector-like setting located at the given path. It retrieves the value, casts it to a Group, and then sets the specified part key to the new value. It triggers an apply call.",
+      "description": "Sets a specific part of a vector stored at a given path. It retrieves the value, expecting it to be a Group, and then assigns the new value to the specified part key, finally applying the change.",
       "params": {
-        "at": "The dot-separated path to the vector-like setting",
-        "part": "The key identifying the part of the vector to change",
-        "value": "The new numeric value for the specified part"
+        "at": "The dot-separated path to the vector group.",
+        "part": "The key corresponding to the vector part to modify.",
+        "value": "The new numeric value for the specified part."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state of the root object structure",
+      "side_effects": "Mutates the underlying object structure accessed via _root() by assigning a property to the retrieved Group.",
       "calls": [
         "SettingsTarget.get",
         "SettingsTarget.apply"
@@ -132,12 +145,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget.apply",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget.apply",
       "label": "Method",
       "name": "SettingsTarget.apply",
       "parent": "SettingsTarget",
       "signature": "apply(): void",
-      "description": "Triggers any necessary side effects after a setting has been successfully modified.",
+      "description": "Persists all pending changes made to the settings target. This method is called after any modification operation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -146,16 +159,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/settings/settings-target.ts#SettingsTarget.find",
+      "id": "/src/editor/inspectors/settings/settings-target.ts#SettingsTarget._find",
       "label": "Method",
-      "name": "SettingsTarget.find",
+      "name": "SettingsTarget._find",
       "parent": "SettingsTarget",
       "signature": "private find(at: string): { group: Group; key: string } | null",
-      "description": "Traverses the internal root object structure based on the dot-separated path 'at'. It returns an object containing the parent group and the final key if the path is valid, or null otherwise.",
+      "description": "Traverses the root object structure to locate the group and key corresponding to the provided dot-separated path. It splits the path, iterates through the path segments to find the correct group object, and checks if the final key exists within that group.",
       "params": {
-        "at": "The dot-separated path to traverse"
+        "at": "The dot-separated path to search within the root object."
       },
-      "returns": "An object containing the group and key if found, or null",
+      "returns": "An object containing the group and key if found, or null otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],

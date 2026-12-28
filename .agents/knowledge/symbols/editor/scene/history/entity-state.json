@@ -1,0 +1,249 @@
+{
+  "source_path": "/editor/scene/history/entity-state.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/history/entity-state.ts#GIVEN",
+      "label": "Constant",
+      "name": "GIVEN",
+      "parent": "",
+      "signature": "const GIVEN: Record<string, string> = { mainTex: white, normalTex: normal, specularTex: white, roughnessTex: white, aoTex: white, emissiveTex: black };",
+      "description": "A record containing default texture values for materials, used to determine if a material appears unchanged during serialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#BehaviourState",
+      "label": "Interface",
+      "name": "BehaviourState",
+      "parent": "",
+      "signature": "export interface BehaviourState { uuid: string; className: string; text: string; look: string; mesh: MeshData | null; ground: TerrainGround | null; }",
+      "description": "Represents the state of an entity's behaviour at a specific point in time for history tracking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityState",
+      "label": "Interface",
+      "name": "EntityState",
+      "parent": "",
+      "signature": "export interface EntityState { uuid: string; own: string; ownLook: string; position: number[]; rotation: number[]; scale: number[]; behaviours: BehaviourState[]; }",
+      "description": "Represents the complete state of an entity, including its configuration, transform, and associated behaviours, for history tracking.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates",
+      "label": "Class",
+      "name": "EntityStates",
+      "parent": "",
+      "signature": "export class EntityStates {",
+      "description": "A static utility class providing methods to serialize, compare, and extract state information from entities and scenes for history tracking purposes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.of",
+      "label": "Method",
+      "name": "EntityStates.of",
+      "parent": "EntityStates",
+      "signature": "static of(entity: SceneEntity): EntityState",
+      "description": "Creates an EntityState object from a given SceneEntity by extracting its transform data and mapping its behaviours.",
+      "params": {
+        "entity": "The SceneEntity whose state is to be captured"
+      },
+      "returns": "The resulting EntityState object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityStates.own",
+        "EntityStates.lookOf",
+        "EntityStates.behaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.same",
+      "label": "Method",
+      "name": "EntityStates.same",
+      "parent": "EntityStates",
+      "signature": "static same(a: EntityState, b: EntityState): boolean",
+      "description": "Compares two EntityState objects to determine if they represent the exact same entity configuration, checking UUID, canonical look strings, transforms, and behaviours.",
+      "params": {
+        "a": "The first EntityState to compare",
+        "b": "The second EntityState to compare"
+      },
+      "returns": "True if the states are identical, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityStates.sameTransform",
+        "EntityStates.sameBehaviour"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.sameTransform",
+      "label": "Method",
+      "name": "EntityStates.sameTransform",
+      "parent": "EntityStates",
+      "signature": "static sameTransform(a: EntityState, b: EntityState): boolean",
+      "description": "Verifies if the position, rotation, and scale arrays of two EntityState objects match element by element.",
+      "params": {
+        "a": "The first EntityState",
+        "b": "The second EntityState"
+      },
+      "returns": "True if all corresponding transform parts are equal",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityStates.sameNumbers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.sameNumbers",
+      "label": "Method",
+      "name": "EntityStates.sameNumbers",
+      "parent": "EntityStates",
+      "signature": "static sameNumbers(a: readonly number[], b: readonly number[]): boolean",
+      "description": "Compares two read-only arrays of numbers element by element to check for equality.",
+      "params": {
+        "a": "The first array of numbers",
+        "b": "The second array of numbers"
+      },
+      "returns": "True if all elements in both arrays are strictly equal",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.sameBehaviour",
+      "label": "Method",
+      "name": "EntityStates.sameBehaviour",
+      "parent": "EntityStates",
+      "signature": "static sameBehaviour(a: BehaviourState, b: BehaviourState | undefined): boolean",
+      "description": "Compares two BehaviourState objects, ensuring UUIDs, canonical look strings, mesh data, and terrain ground states match.",
+      "params": {
+        "a": "The first BehaviourState",
+        "b": "The second BehaviourState (or undefined)"
+      },
+      "returns": "True if the states are considered the same, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainStates.sameGround"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.behaviour",
+      "label": "Method",
+      "name": "EntityStates.behaviour",
+      "parent": "EntityStates",
+      "signature": "static behaviour(b: EntityBehaviour): BehaviourState",
+      "description": "Serializes an EntityBehaviour into a BehaviourState, handling TerrainBehaviour specifically to capture ground state, and otherwise serializing object properties.",
+      "params": {
+        "b": "The EntityBehaviour instance to serialize"
+      },
+      "returns": "The resulting BehaviourState object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainStates.settings",
+        "TerrainStates.ground",
+        "EntityStates.withoutGiven",
+        "EntityStates.lookOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.withoutGiven",
+      "label": "Method",
+      "name": "EntityStates.withoutGiven",
+      "parent": "EntityStates",
+      "signature": "private static withoutGiven(this: void, key: string, value: unknown): unknown",
+      "description": "Filters out specific texture references from serialized data if they match predefined 'GIVEN' values, preventing false changes in history tracking.",
+      "params": {
+        "key": "The key being serialized",
+        "value": "The value associated with the key"
+      },
+      "returns": "The value, or undefined if it matches a 'GIVEN' texture",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.lookOf",
+      "label": "Method",
+      "name": "EntityStates.lookOf",
+      "parent": "EntityStates",
+      "signature": "private static lookOf(json: object): string",
+      "description": "Generates a canonical string representation of a JSON object by serializing it while omitting specific keys (like 'uuid') and applying texture filtering.",
+      "params": {
+        "json": "The object to serialize into a canonical string"
+      },
+      "returns": "A string representing the canonical look of the object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EntityStates.withoutGiven"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.ownOfScene",
+      "label": "Method",
+      "name": "EntityStates.ownOfScene",
+      "parent": "EntityStates",
+      "signature": "private static ownOfScene(scene: Scene): JsonSerializedData",
+      "description": "Extracts key configuration components from a Scene object, such as color, fog, pipeline, physics, and spatial index, serializing them into JsonSerializedData.",
+      "params": {
+        "scene": "The Scene object to extract configuration from"
+      },
+      "returns": "A JsonSerializedData object containing the scene's configuration",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Scene.toJsonObject",
+        "SceneFog.toJsonObject",
+        "RendererPipeline.settings.toJsonObject",
+        "Physics.toJsonObject"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/entity-state.ts#EntityStates.own",
+      "label": "Method",
+      "name": "EntityStates.own",
+      "parent": "EntityStates",
+      "signature": "static own(entity: SceneEntity): JsonSerializedData",
+      "description": "Captures the configuration of an entity, temporarily clearing its behaviours array to ensure a clean serialization, and restores the original behaviours afterward.",
+      "params": {
+        "entity": "The SceneEntity whose configuration is to be captured"
+      },
+      "returns": "A JsonSerializedData object representing the entity's configuration",
+      "raises": [],
+      "side_effects": "Temporarily mutates the input entity by setting entity.behaviours = [] and restoring it in a finally block",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

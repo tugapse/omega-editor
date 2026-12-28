@@ -1,0 +1,325 @@
+{
+  "source_path": "/editor/project/input-settings/action-row/action-row.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow",
+      "label": "Class",
+      "name": "ActionRow",
+      "parent": "",
+      "signature": "export class ActionRow {",
+      "description": "Component that renders a single row representing an action within the project's input settings. It manages the display, state modifications, and code generation for scripting associated with the action.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.tr",
+      "label": "Property",
+      "name": "ActionRow.tr",
+      "parent": "ActionRow",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the internationalization function scoped for editor.project.input_settings, used for translating strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.state",
+      "label": "Property",
+      "name": "ActionRow.state",
+      "parent": "ActionRow",
+      "signature": "private readonly state = inject(InputSettingsState);",
+      "description": "Injected instance of InputSettingsState, which manages the overall state of the input settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.monitor",
+      "label": "Property",
+      "name": "ActionRow.monitor",
+      "parent": "ActionRow",
+      "signature": "private readonly monitor = inject(ControllerMonitor);",
+      "description": "Injected instance of ControllerMonitor, used to check if a specific controller is currently active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.toast",
+      "label": "Property",
+      "name": "ActionRow.toast",
+      "parent": "ActionRow",
+      "signature": "private readonly toast = inject(ToastService);",
+      "description": "Injected instance of ToastService, used to display user notifications like success or error messages.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.map",
+      "label": "Property",
+      "name": "ActionRow.map",
+      "parent": "ActionRow",
+      "signature": "readonly map = input.required<string>();",
+      "description": "Input property specifying the map identifier for the action row.",
+      "params": {
+        "map": "The map identifier string"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.index",
+      "label": "Property",
+      "name": "ActionRow.index",
+      "parent": "ActionRow",
+      "signature": "readonly index = input.required<number>();",
+      "description": "Input property specifying the index of the action row.",
+      "params": {
+        "index": "The action row index number"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.action",
+      "label": "Property",
+      "name": "ActionRow.action",
+      "parent": "ActionRow",
+      "signature": "readonly action = input.required<InputActionDefinition>();",
+      "description": "Input property providing the definition of the action being displayed.",
+      "params": {
+        "action": "The InputActionDefinition object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.bindings",
+      "label": "Property",
+      "name": "ActionRow.bindings",
+      "parent": "ActionRow",
+      "signature": "protected readonly bindings = computed(() => this.action().bindings as InputBinding[]);",
+      "description": "Computes the array of input bindings associated with the action by accessing the action's bindings property.",
+      "params": {},
+      "returns": "an array of InputBinding objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.choices",
+      "label": "Property",
+      "name": "ActionRow.choices",
+      "parent": "ActionRow",
+      "signature": "protected readonly choices = computed(() => BINDING_CHOICES[this.action().type]);",
+      "description": "Computes the available binding choices for the action by looking up the action's type in the BINDING_CHOICES map.",
+      "params": {},
+      "returns": "the corresponding choices array from BINDING_CHOICES",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.icon",
+      "label": "Property",
+      "name": "ActionRow.icon",
+      "parent": "ActionRow",
+      "signature": "protected readonly icon = computed(() => ({ button: 'fa-circle-dot', axis: 'fa-left-right', vector2: 'fa-up-down-left-right' })[this.action().type]);",
+      "description": "Computes the appropriate icon object based on the action's type, mapping types to specific icon definitions.",
+      "params": {},
+      "returns": "an icon object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.active",
+      "label": "Property",
+      "name": "ActionRow.active",
+      "parent": "ActionRow",
+      "signature": "protected readonly active = computed(() => this.monitor.does(this.action()));",
+      "description": "Determines if the action is currently active by querying the ControllerMonitor using the action definition.",
+      "params": {},
+      "returns": "a boolean indicating activity",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ControllerMonitor.does"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.code",
+      "label": "Property",
+      "name": "ActionRow.code",
+      "parent": "ActionRow",
+      "signature": "protected readonly code = computed(() => {",
+      "description": "Generates the scriptable code string required to read the action's state. It looks up the correct function name based on the action type and formats it into a string.",
+      "params": {},
+      "returns": "the generated code string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.rename",
+      "label": "Method",
+      "name": "ActionRow.rename",
+      "parent": "ActionRow",
+      "signature": "protected rename(event: Event): void",
+      "description": "Renames the action by extracting the new name from the input event target. It updates the state using InputEdits.renameAction if the state update is successful, otherwise, it reverts the input field value.",
+      "params": {
+        "event": "The DOM event triggered by the rename input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the input element's value if state update fails",
+      "calls": [
+        "InputSettingsState.set",
+        "InputEdits.renameAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.remove",
+      "label": "Method",
+      "name": "ActionRow.remove",
+      "parent": "ActionRow",
+      "signature": "protected remove(): void",
+      "description": "Removes the action from the current map and index by calling the state setter with the appropriate removal edit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputSettingsState.set",
+        "InputEdits.removeAction"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.add",
+      "label": "Method",
+      "name": "ActionRow.add",
+      "parent": "ActionRow",
+      "signature": "protected add(binding: InputBinding): void",
+      "description": "Adds a new input binding to the action by instructing the state to perform an addition using InputEdits.addBinding.",
+      "params": {
+        "binding": "The InputBinding object to add"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputSettingsState.set",
+        "InputEdits.addBinding"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.choose",
+      "label": "Method",
+      "name": "ActionRow.choose",
+      "parent": "ActionRow",
+      "signature": "protected choose(event: Event): void",
+      "description": "Selects a binding choice from a dropdown event. It calls add() with a newly created binding using InputEdits.fresh and then clears the selected value of the dropdown element.",
+      "params": {
+        "event": "The DOM event from the select element"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the selected value of the HTMLSelectElement",
+      "calls": [
+        "ActionRow.add",
+        "InputEdits.fresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.setBinding",
+      "label": "Method",
+      "name": "ActionRow.setBinding",
+      "parent": "ActionRow",
+      "signature": "protected setBinding(at: number, binding: InputBinding): void",
+      "description": "Sets a specific binding at a given index by calling the state setter with InputEdits.setBinding.",
+      "params": {
+        "at": "The index where the binding should be set",
+        "binding": "The InputBinding object to set"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputSettingsState.set",
+        "InputEdits.setBinding"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.removeBinding",
+      "label": "Method",
+      "name": "ActionRow.removeBinding",
+      "parent": "ActionRow",
+      "signature": "protected removeBinding(at: number): void",
+      "description": "Removes a binding at a specified index by calling the state setter with InputEdits.removeBinding.",
+      "params": {
+        "at": "The index of the binding to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InputSettingsState.set",
+        "InputEdits.removeBinding"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/action-row/action-row.ts#ActionRow.copy",
+      "label": "Method",
+      "name": "ActionRow.copy",
+      "parent": "ActionRow",
+      "signature": "protected async copy(): Promise<void>",
+      "description": "Attempts to copy the action's generated scriptable code to the clipboard. If successful, it shows a success toast; otherwise, it logs the error and shows a failure toast.",
+      "params": {},
+      "returns": "a Promise resolving to void",
+      "raises": [],
+      "side_effects": "writes to the clipboard, calls ToastService methods",
+      "calls": [
+        "ToastService.show",
+        "ToastService.error"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

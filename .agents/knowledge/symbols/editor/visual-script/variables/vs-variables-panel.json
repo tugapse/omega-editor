@@ -1,0 +1,351 @@
+{
+  "source_path": "/editor/visual-script/variables/vs-variables-panel.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#SpawnVariableNode",
+      "label": "Type",
+      "name": "SpawnVariableNode",
+      "parent": "",
+      "signature": "export interface SpawnVariableNode { kind: 'get' | 'set'; variableId: string; }",
+      "description": "Defines the structure for an event signal emitted when a variable node needs to be spawned in the panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VARIABLE_TYPES",
+      "label": "Constant",
+      "name": "VARIABLE_TYPES",
+      "parent": "",
+      "signature": "const VARIABLE_TYPES: readonly ScriptVariable['type'][] = ['number', 'boolean', 'string', 'vec2', 'vec3', 'color', 'entity'];",
+      "description": "A read-only array listing all types of script variables supported by the system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel",
+      "label": "Class",
+      "name": "VsVariablesPanel",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-vs-variables-panel', templateUrl: './vs-variables-panel.html', styleUrl: './vs-variables-panel.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class VsVariablesPanel {",
+      "description": "Component that manages the UI panel for declaring, viewing, and editing script variables within the Visual Scripting editor. It exposes a signal to trigger node spawning.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manages UI state and interacts with VisualScriptState.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.tr",
+      "label": "Property",
+      "name": "VsVariablesPanel.tr",
+      "parent": "VsVariablesPanel",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the internationalization function, used for accessing localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.state",
+      "label": "Property",
+      "name": "VsVariablesPanel.state",
+      "parent": "VsVariablesPanel",
+      "signature": "protected readonly state = inject(VisualScriptState);",
+      "description": "Injected instance of VisualScriptState, which manages the global state of visual scripting.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.types",
+      "label": "Property",
+      "name": "VsVariablesPanel.types",
+      "parent": "VsVariablesPanel",
+      "signature": "protected readonly types = VARIABLE_TYPES;",
+      "description": "A reference to the constant array containing all supported variable types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.expanded",
+      "label": "Property",
+      "name": "VsVariablesPanel.expanded",
+      "parent": "VsVariablesPanel",
+      "signature": "protected readonly expanded = signal<string | null>(null);",
+      "description": "A signal that tracks which variable ID currently has its attributes expanded in the panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.spawn",
+      "label": "Property",
+      "name": "VsVariablesPanel.spawn",
+      "parent": "VsVariablesPanel",
+      "signature": "readonly spawn = output<SpawnVariableNode>();",
+      "description": "An output signal that emits a SpawnVariableNode object when a variable node needs to be spawned.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.add",
+      "label": "Method",
+      "name": "VsVariablesPanel.add",
+      "parent": "VsVariablesPanel",
+      "signature": "protected add(): void",
+      "description": "Adds a new script variable of type 'number' to the state by calling state.addVariable('number', true).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by adding a new variable.",
+      "calls": [
+        "VisualScriptState.addVariable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.toggleAttrs",
+      "label": "Method",
+      "name": "VsVariablesPanel.toggleAttrs",
+      "parent": "VsVariablesPanel",
+      "signature": "protected toggleAttrs(id: string): void",
+      "description": "Toggles the expanded state for a given variable ID, closing any previously open attributes panel.",
+      "params": {
+        "id": "The ID of the variable whose attributes are being toggled"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'expanded' signal state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.hasAttrs",
+      "label": "Method",
+      "name": "VsVariablesPanel.hasAttrs",
+      "parent": "VsVariablesPanel",
+      "signature": "protected hasAttrs(v: ScriptVariable): boolean",
+      "description": "Checks if a ScriptVariable object possesses any metadata attributes such as header, tooltip, range, space, readOnly, or hidden.",
+      "params": {
+        "v": "The ScriptVariable object to check"
+      },
+      "returns": "true if any attribute exists, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.rename",
+      "label": "Method",
+      "name": "VsVariablesPanel.rename",
+      "parent": "VsVariablesPanel",
+      "signature": "protected rename(id: string, raw: string): void",
+      "description": "Renames a variable by trimming the input string and updating the variable's name in the state if the trimmed name is not empty.",
+      "params": {
+        "id": "The ID of the variable to rename",
+        "raw": "The raw string input for the new name"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the variable's name.",
+      "calls": [
+        "VisualScriptState.updateVariable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.setType",
+      "label": "Method",
+      "name": "VsVariablesPanel.setType",
+      "parent": "VsVariablesPanel",
+      "signature": "protected setType(id: string, raw: string): void",
+      "description": "Updates the type of a variable if the provided raw string is included in the list of supported variable types (VARIABLE_TYPES).",
+      "params": {
+        "id": "The ID of the variable whose type is being set",
+        "raw": "The raw string representing the desired new type"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the variable's type.",
+      "calls": [
+        "VisualScriptState.updateVariable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.sizeOf",
+      "label": "Method",
+      "name": "VsVariablesPanel.sizeOf",
+      "parent": "VsVariablesPanel",
+      "signature": "protected sizeOf(type: ScriptVariable['type']): number",
+      "description": "Calculates the dimension size of a variable based on its type, returning 3 for 'vec3', 2 for 'vec2', and 1 otherwise.",
+      "params": {
+        "type": "The type of the script variable"
+      },
+      "returns": "The dimension size of the variable",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.asString",
+      "label": "Method",
+      "name": "VsVariablesPanel.asString",
+      "parent": "VsVariablesPanel",
+      "signature": "protected asString(v: VsValue): string",
+      "description": "Converts a VsValue to a string, returning an empty string if the value is not a string.",
+      "params": {
+        "v": "The VsValue to convert"
+      },
+      "returns": "The string representation of the value, or an empty string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.asNumbers",
+      "label": "Method",
+      "name": "VsVariablesPanel.asNumbers",
+      "parent": "VsVariablesPanel",
+      "signature": "protected asNumbers(v: VsValue, size: number): number[]",
+      "description": "Converts a VsValue into an array of numbers of a specified size, defaulting to 0 for missing elements.",
+      "params": {
+        "v": "The VsValue to convert",
+        "size": "The required size of the resulting number array"
+      },
+      "returns": "An array of numbers matching the specified size",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.setNumber",
+      "label": "Method",
+      "name": "VsVariablesPanel.setNumber",
+      "parent": "VsVariablesPanel",
+      "signature": "protected setNumber(v: ScriptVariable, index: number, raw: string): void",
+      "description": "Updates a specific element in a variable's default value array. It first checks if the input string can be parsed into a finite number; if not, the update is skipped. It then creates a copy of the default value array and sets the specified index.",
+      "params": {
+        "v": "The ScriptVariable object containing the default value",
+        "index": "The index of the number to update",
+        "raw": "The raw string input for the number"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the variable's defaultValue.",
+      "calls": [
+        "VsVariablesPanel.asNumbers",
+        "VisualScriptState.updateVariable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.setOptionalText",
+      "label": "Method",
+      "name": "VsVariablesPanel.setOptionalText",
+      "parent": "VsVariablesPanel",
+      "signature": "protected setOptionalText(id: string, key: 'header' | 'tooltip', raw: string): void",
+      "description": "Updates a specific optional text field ('header' or 'tooltip') for a variable ID. If the trimmed input string is empty, the corresponding field is set to undefined in the state.",
+      "params": {
+        "id": "The ID of the variable",
+        "key": "The field to update ('header' or 'tooltip')",
+        "raw": "The raw string input for the text"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the specified optional text field.",
+      "calls": [
+        "VisualScriptState.updateVariable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.setSpace",
+      "label": "Method",
+      "name": "VsVariablesPanel.setSpace",
+      "parent": "VsVariablesPanel",
+      "signature": "protected setSpace(id: string, raw: string): void",
+      "description": "Sets the 'space' property for a variable ID. It parses the input as a number and updates the state only if the number is finite and positive.",
+      "params": {
+        "id": "The ID of the variable",
+        "raw": "The raw string input for the space value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the variable's space property.",
+      "calls": [
+        "VisualScriptState.updateVariable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.toggleRange",
+      "label": "Method",
+      "name": "VsVariablesPanel.toggleRange",
+      "parent": "VsVariablesPanel",
+      "signature": "protected toggleRange(v: ScriptVariable, enabled: boolean): void",
+      "description": "Toggles the range object for a variable. If enabled, it sets the range to a default object { min: 0, max: 100, step: 1 }; otherwise, it sets the range to undefined.",
+      "params": {
+        "v": "The ScriptVariable object",
+        "enabled": "Boolean indicating whether the range should be enabled"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the variable's range property.",
+      "calls": [
+        "VisualScriptState.updateVariable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/variables/vs-variables-panel.ts#VsVariablesPanel.setRangeField",
+      "label": "Method",
+      "name": "VsVariablesPanel.setRangeField",
+      "parent": "VsVariablesPanel",
+      "signature": "protected setRangeField(v: ScriptVariable, field: 'min' | 'max' | 'step', raw: string): void",
+      "description": "Updates a specific field ('min', 'max', or 'step') within a variable's range object. It returns immediately if the range object does not exist. If 'step' is provided and is non-positive, the step value is explicitly cleared from the range object.",
+      "params": {
+        "v": "The ScriptVariable object whose range is being modified",
+        "field": "The field to update ('min', 'max', or 'step')",
+        "raw": "The raw string input for the field value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state by updating the variable's range object.",
+      "calls": [
+        "VisualScriptState.updateVariable"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

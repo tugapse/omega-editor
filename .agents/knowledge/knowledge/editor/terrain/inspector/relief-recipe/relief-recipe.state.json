@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the runtime state for a relief recipe being edited or viewed within the terrain inspector. It handles the lifecycle of the recipe, including attaching and detaching state from terrain memory. Key responsibilities involve managing recipe data, tracking layer/shape selections, and coordinating the application of the recipe onto the terrain via job execution. It exposes observables for state changes and provides methods for file I/O operations like opening and saving recipes."
+    "semantic_summary": "This component manages the entire state lifecycle for a relief recipe loaded within the terrain inspector. It handles attaching and detaching recipe data from a WeakMap keyed by the terrain object, managing recipe modifications, and coordinating interactions like painting shapes onto the terrain map. Its primary responsibilities include persistence (saving/loading recipes) and applying the recipe's effects to the terrain via job execution."
   },
   "graph_edges": [
     {

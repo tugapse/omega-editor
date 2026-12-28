@@ -1,0 +1,127 @@
+{
+  "source_path": "/editor/viewport/skeleton/skeleton-view.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/skeleton/skeleton-view.ts#SkeletonView",
+      "label": "Class",
+      "name": "SkeletonView",
+      "parent": "",
+      "signature": "export class SkeletonView {",
+      "description": "Manages the visual representation and interaction logic for displaying skeletons within the Scene view. It handles gizmo drawing and influence painting by utilizing internal components like SkeletonGizmo and InfluencePainter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/skeleton-view.ts#SkeletonView.constructor",
+      "label": "Constructor",
+      "name": "SkeletonView.constructor",
+      "parent": "SkeletonView",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the view by creating instances of SkeletonGizmo and InfluencePainter, passing the WebGL2RenderingContext to both.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal gizmo and painter components.",
+      "calls": [
+        "SkeletonGizmo.constructor",
+        "InfluencePainter.constructor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/skeleton-view.ts#SkeletonView.boneAt",
+      "label": "Method",
+      "name": "SkeletonView.boneAt",
+      "parent": "SkeletonView",
+      "signature": "boneAt(x: number, y: number): SceneEntity | null",
+      "description": "Retrieves the SceneEntity corresponding to the given screen coordinates (x, y) by querying the internal gizmo component.",
+      "params": {
+        "x": "The x-coordinate.",
+        "y": "The y-coordinate."
+      },
+      "returns": "The SceneEntity found at the coordinates, or null if none is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SkeletonGizmo.boneAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/skeleton-view.ts#SkeletonView.update",
+      "label": "Method",
+      "name": "SkeletonView.update",
+      "parent": "SkeletonView",
+      "signature": "update(posed: PoseSkeleton | null, selected: SceneEntity | null, on: boolean): void",
+      "description": "Refreshes the view state based on the provided inputs. It sets the selected entity and painting flag. If a pose is not provided, it attempts to find a skeleton for the selected entity if the painting flag is true. Finally, it updates the gizmo.",
+      "params": {
+        "posed": "The skeleton being posed, which is always displayed.",
+        "selected": "The SceneEntity currently selected in the view.",
+        "on": "A boolean indicating whether the skeleton of the selected entity should be shown and painted."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state: this.selected, this.paints, this.skeleton.",
+      "calls": [
+        "SkeletonFinder.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/skeleton-view.ts#SkeletonView.paint",
+      "label": "Method",
+      "name": "SkeletonView.paint",
+      "parent": "SkeletonView",
+      "signature": "paint(): void",
+      "description": "Draws the influence painting effect after the main scene rendering is complete. It only executes if the internal painting flag is set to true, calling the painter with the current skeleton and the target derived from the gizmo's hover state or the selected entity.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "InfluencePainter.draw",
+        "SkeletonGizmo.hovered"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/skeleton-view.ts#SkeletonView.clear",
+      "label": "Method",
+      "name": "SkeletonView.clear",
+      "parent": "SkeletonView",
+      "signature": "clear(): void",
+      "description": "Resets the view state by clearing the current skeleton and instructing the internal gizmo to clear any visual state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state: this.skeleton is set to null; calls SkeletonGizmo.clear.",
+      "calls": [
+        "SkeletonGizmo.clear"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/skeleton-view.ts#SkeletonView.destroy",
+      "label": "Method",
+      "name": "SkeletonView.destroy",
+      "parent": "SkeletonView",
+      "signature": "destroy(): void",
+      "description": "Performs necessary cleanup by calling the destroy methods on both the internal SkeletonGizmo and InfluencePainter instances to prevent resource leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls destroy methods on internal components.",
+      "calls": [
+        "SkeletonGizmo.destroy",
+        "InfluencePainter.destroy"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

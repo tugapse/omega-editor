@@ -1,60 +1,53 @@
-# TerrainFactory (`editor/terrain/creation/terrain-factory.ts`)
+# TerrainFactory (`src/editor/terrain/creation/terrain-factory.ts`)
 
-This file is responsible for constructing various terrain structures, including flat grids, and creating the associated scene entities and behaviors within the editor.
+This file is responsible for creating and manipulating terrain structures, including generating flat terrain grids and wrapping them into scene entities.
 
 ## Look here to
-- how to create a new flat terrain grid given specific size and resolution parameters
-- what constraints apply to `chunksX` and `chunksZ` when creating terrain
-- how to replace the existing blocks of a `TerrainBehaviour` with a new `TerrainGrid` from a heightmap
-- what parameters are used when creating a `SceneEntity` with terrain behavior
-- what the default values are for terrain creation options
+- How to create a new flat terrain grid given specific size and resolution parameters?
+- What are the constraints on `chunkSize`, `resolution`, and the number of chunks (`chunksX`, `chunksZ`) when creating terrain?
+- How to convert a generated `TerrainGrid` into a visible `SceneEntity` in the scene?
+- How to update an existing terrain's blocks using a new heightmap grid?
 
 ## Not here
-- the definition of `SceneEntity` or `TerrainBehaviour` itself (see `omega-game-engine`)
-- the implementation details of `TerrainGrid` (see `omega-game-engine`)
-- the internationalization setup (see [i18n/i18n.md](/i18n/i18n.md))
+- The definition of `SceneEntity`: handled by `omega-game-engine`.
+- The definition of `TerrainBehaviour`: handled by `omega-game-engine`.
+- The implementation details of language scoping: handled by `i18n/i18n.ts`.
 
 ## How it works
-### Creating a Flat Terrain Grid
-1. Call `TerrainFactory.flatGrid(options)` to start the process.
-2. `flatGrid` first calls `TerrainFactory.clampOptions(options)` to validate and constrain the input `options`.
-3. `clampOptions` uses helper functions to round and limit `chunkSize` to `NEW_TERRAIN_CHUNK_SIZES`, `resolution` to `NEW_TERRAIN_RESOLUTIONS`, and limits `chunksX` and `chunksZ` based on `MAX_NEW_TERRAIN_SIDE` and `MAX_NEW_TERRAIN_CHUNKS`.
-4. A new `TerrainGrid` is instantiated using `DEFAULT_TERRAIN_SETTINGS`, incorporating the clamped size and resolution.
-5. Nested loops iterate from `cx = 0` to `o.chunksX - 1` and `cz = 0` to `o.chunksZ - 1`, calling `grid.add(cx, cz)` for each coordinate to populate the grid.
-6. The resulting `TerrainGrid` is returned.
+### Creating a Terrain Grid
+1. Call `TerrainFactory.clampOptions(options)` to validate and constrain raw input options against defined limits (`MAX_NEW_TERRAIN_SIDE`, `MAX_NEW_TERRAIN_CHUNKS`).
+2. Call `TerrainFactory.flatGrid(options)`:
+    a. The clamped options are used to initialize a `TerrainGrid` using `DEFAULT_TERRAIN_SETTINGS`.
+    b. The grid is populated by iterating `chunksX` and `chunksZ` times, calling `grid.add(cx, cz)` for each coordinate.
+    c. The resulting `TerrainGrid` is returned.
 
 ### Creating a Terrain Entity
-1. Call `TerrainFactory.createEntity(gl, name, grid?)`.
-2. A `SceneEntity` is instantiated using `SceneEntity.instanciate(name)`.
-3. A `TerrainBehaviour` is created, using `grid.settings` if a `grid` is provided, otherwise using `undefined`.
-4. If a `grid` is provided, it is assigned to `terrain.grid`.
-5. The `TerrainBehaviour` is added to the `SceneEntity` using `entity.addBehaviour(terrain)`.
-6. The configured `SceneEntity` is returned.
+1. Call `TerrainFactory.createEntity(gl, name, grid)`:
+    a. A new `SceneEntity` is instantiated using `SceneEntity.instanciate(name)`.
+    b. A `TerrainBehaviour` is created, using the grid's settings if a `grid` is provided.
+    c. If a `grid` is provided, it is assigned to the `TerrainBehaviour` instance.
+    d. The `TerrainBehaviour` is added to the `SceneEntity`.
+    e. The final `SceneEntity` is returned.
 
-### Rebuilding Terrain from Heightmap
-1. Call `TerrainFactory.rebuild(terrain, grid)` where `terrain` is the existing `TerrainBehaviour` and `grid` is the new `TerrainGrid`.
-2. All existing chunks in `terrain.grid` are removed by iterating over `terrain.grid.all()` and calling `terrain.grid.remove(c.cx, c.cz)`.
-3. `terrain.sync()` is called to update the state after chunk removal.
-4. `terrain.caves` is cleared, and `terrain.history.clear()` is called to reset state related to generation.
-5. `terrain.grid` is replaced with the new `grid`.
-6. `terrain.sync()` and `terrain.applyLod()` are called to finalize the terrain update.
+### Rebuilding Existing Terrain
+1. Call `TerrainFactory.rebuild(terrain, grid)`:
+    a. The existing `terrain.caves` are cleared.
+    b. `terrain.replaceGrid(grid)` updates the terrain data.
+    c. `terrain.applyLod()` is called to finalize the LOD application.
 
 ## Changing it
 ### Adjusting Terrain Size Limits
-1. Modify the constant `MAX_NEW_TERRAIN_SIDE` or `MAX_NEW_TERRAIN_CHUNKS` to change the global limits for terrain dimensions.
-2. If the change affects how chunk sizes are selected, update the arrays `NEW_TERRAIN_CHUNK_SIZES` or `NEW_TERRAIN_RESOLUTIONS`.
-3. Test the `TerrainFactory.clampOptions` logic to ensure the new limits are correctly enforced.
+1. Modify the constant `MAX_NEW_TERRAIN_SIDE` or `MAX_NEW_TERRAIN_CHUNKS` in this file.
+2. If changing these limits affects how `clampOptions` behaves, review the logic within `clampOptions` to ensure the constraints are correctly applied.
 
 ### Changing Default Terrain Parameters
-1. Modify the `DEFAULT_TERRAIN_SETTINGS` object imported from `omega-game-engine` if you wish to alter the base settings used in `TerrainFactory.flatGrid`.
-2. If you want a different default for a specific terrain type, update the `NEW_TERRAIN_DEFAULT` constant.
+1. Modify the `NEW_TERRAIN_DEFAULT` object to change the default `chunkSize`, `resolution`, or chunk counts.
+2. If changing the allowed values, update `NEW_TERRAIN_CHUNK_SIZES` or `NEW_TERRAIN_RESOLUTIONS` accordingly.
 
 ## Contracts & pitfalls
-- `chunkSize` must be one of the values in `NEW_TERRAIN_CHUNK_SIZES` after being processed by `clampOptions`.
-- `resolution` must be one of the values in `NEW_TERRAIN_RESOLUTIONS` after being processed by `clampOptions`.
-- The logic in `clampOptions` prioritizes limiting `chunksZ` if the total chunk count exceeds `MAX_NEW_TERRAIN_CHUNKS` when `chunksX` is fixed.
-- When calling `TerrainFactory.rebuild`, the existing `TerrainBehaviour` retains its layers, painting rules, and plants even after the grid is replaced.
-- `TerrainFactory.createEntity` relies on `omega-game-engine` for the core functionality of `SceneEntity` and `TerrainBehaviour`.
+- The `clampOptions` function enforces that `chunksX * chunksZ` must not exceed `MAX_NEW_TERRAIN_CHUNKS`, prioritizing the reduction of `chunksZ` if the limit is breached.
+- `flatGrid` uses `Math.min(Math.max(o.resolution, 64), 256)` to determine the `splatResolution`, which is a hardcoded constraint on the grid initialization.
+- `rebuild` assumes that the `TerrainBehaviour` instance passed in is valid and that `terrain.replaceGrid(grid)` and `terrain.applyLod()` are safe to call.
 
 ## Configuration
 No configuration.

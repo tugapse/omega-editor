@@ -1,0 +1,107 @@
+{
+  "source_path": "/editor/visual-script/nodes/material-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/material-nodes.ts#targetExpr",
+      "label": "Function",
+      "name": "targetExpr",
+      "parent": "",
+      "signature": "function targetExpr(ctx: VsEmitContext): string",
+      "description": "Determines the target entity context for material operations. It checks if the context is linked to an entity; if so, it uses the entity's input; otherwise, it defaults to 'this.parent'.",
+      "params": {
+        "ctx": "The execution context containing input and linkage information"
+      },
+      "returns": "A string representing the target entity context",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/material-nodes.ts#MATERIAL_NODES",
+      "label": "Constant",
+      "name": "MATERIAL_NODES",
+      "parent": "",
+      "signature": "export const MATERIAL_NODES: readonly VsNodeDef[] = [...]",
+      "description": "An array containing definitions for all available visual script nodes related to material manipulation, such as setting color or shader properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/material-nodes.ts#MATERIAL_NODES[0]",
+      "label": "Method",
+      "name": "material.set_color",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ... }",
+      "description": "Executes the material set color node by setting the R, G, B, and A components of the material's color property. It first determines the target entity, retrieves the material, and then applies the color components from the input array.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the material's color property on the target entity's shader",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/material-nodes.ts#MATERIAL_NODES[1]",
+      "label": "Method",
+      "name": "material.set_shader_property",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ... }",
+      "description": "Executes the material set shader property node by setting a specific property within the material's values array. It ensures the input value is an array, wrapping it in a Number() conversion if it is not already an array.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the material's values array on the target entity's shader",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/material-nodes.ts#MATERIAL_NODES[2]",
+      "label": "Method",
+      "name": "material.set_shader_global",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ... }",
+      "description": "Executes the material set shader global node by calling ShaderGlobals.set() to modify a global shader variable. It uses the 'name' and 'value' inputs to specify which global variable to change and what value to assign.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the global shader state via ShaderGlobals.set",
+      "calls": [
+        "ShaderGlobals.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/material-nodes.ts#MATERIAL_NODES[3]",
+      "label": "Method",
+      "name": "material.get_shader_global",
+      "parent": "VsNodeDef",
+      "signature": "eval(ctx) { ... }",
+      "description": "Evaluates the material get shader global node by returning a string expression that represents a call to ShaderGlobals.get(<name>). This defers the actual retrieval logic to the execution context.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "An object containing the string expression to be evaluated later",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ShaderGlobals.get"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

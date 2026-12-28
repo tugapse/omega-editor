@@ -1,0 +1,331 @@
+{
+  "source_path": "/editor/project/input-settings/binding-row/binding-row.ts",
+  "symbols": [
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#KEY_PARTS",
+      "label": "Constant",
+      "name": "KEY_PARTS",
+      "parent": "",
+      "signature": "const KEY_PARTS: readonly { name: string; icon: string }[] = [...]",
+      "description": "Defines the keys for a binding that is composed of several parts, along with the visual icon associated with each part.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow",
+      "label": "Class",
+      "name": "BindingRow",
+      "parent": "",
+      "signature": "export class BindingRow { ... }",
+      "description": "Component that renders a single row representing an input binding. It manages the display based on the bound device and emits changes when the binding is modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.tr",
+      "label": "Property",
+      "name": "BindingRow.tr",
+      "parent": "BindingRow",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the scoped translation function for editor project input settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.names",
+      "label": "Property",
+      "name": "BindingRow.names",
+      "parent": "BindingRow",
+      "signature": "protected readonly names = InputNames;",
+      "description": "A reference to the InputNames object, likely containing predefined input names.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.buttons",
+      "label": "Property",
+      "name": "BindingRow.buttons",
+      "parent": "BindingRow",
+      "signature": "protected readonly buttons = CONTROLLER_BUTTONS;",
+      "description": "A reference to the list of available controller buttons imported from input-settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.mouseButtons",
+      "label": "Property",
+      "name": "BindingRow.mouseButtons",
+      "parent": "BindingRow",
+      "signature": "protected readonly mouseButtons = MOUSE_BUTTONS;",
+      "description": "A reference to the list of available mouse buttons imported from input-settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.players",
+      "label": "Property",
+      "name": "BindingRow.players",
+      "parent": "BindingRow",
+      "signature": "protected readonly players = Array.from({ length: INPUT_PLAYERS }, (_, i) => i);",
+      "description": "An array representing the indices for all available input players, derived from INPUT_PLAYERS.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.binding",
+      "label": "Property",
+      "name": "BindingRow.binding",
+      "parent": "BindingRow",
+      "signature": "readonly binding = input.required<InputBinding>();",
+      "description": "Input property that requires an `InputBinding` object to be provided to the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.changed",
+      "label": "Property",
+      "name": "BindingRow.changed",
+      "parent": "BindingRow",
+      "signature": "readonly changed = output<InputBinding>();",
+      "description": "Output event that emits the updated `InputBinding` whenever the binding is modified within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.removed",
+      "label": "Property",
+      "name": "BindingRow.removed",
+      "parent": "BindingRow",
+      "signature": "readonly removed = output<void>();",
+      "description": "Output event that signals when the binding row should be removed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.values",
+      "label": "Property",
+      "name": "BindingRow.values",
+      "parent": "BindingRow",
+      "signature": "protected readonly values = computed(() => this.binding() as unknown as Record<string, string | number | boolean | undefined>);",
+      "description": "Computes the binding's values by name, regardless of the binding's type.",
+      "params": {},
+      "returns": "a record containing the binding's values",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.icon",
+      "label": "Property",
+      "name": "BindingRow.icon",
+      "parent": "BindingRow",
+      "signature": "protected readonly icon = computed(() => ({ keyboard: 'fa-keyboard', mouse: 'fa-computer-mouse', controller: 'fa-gamepad' })[this.binding().device]);",
+      "description": "Computes the appropriate icon string based on the device type specified in the binding.",
+      "params": {},
+      "returns": "a string representing the icon",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.keys",
+      "label": "Property",
+      "name": "BindingRow.keys",
+      "parent": "BindingRow",
+      "signature": "protected readonly keys = computed(() => (this.binding().device === 'keyboard' ? KEY_PARTS.filter((p) => typeof this.values()[p.name] === 'string') : []));",
+      "description": "Computes the list of key parts if the device is 'keyboard', filtering KEY_PARTS based on which parts have string values in the binding.",
+      "params": {},
+      "returns": "an array of key part objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.axisButtons",
+      "label": "Property",
+      "name": "BindingRow.axisButtons",
+      "parent": "BindingRow",
+      "signature": "protected readonly axisButtons = computed(() => ['negativeButton', 'positiveButton'].filter((n) => this.values()[n] !== undefined));",
+      "description": "Computes a list of names ('negativeButton', 'positiveButton') for which the corresponding value in the binding is not undefined.",
+      "params": {},
+      "returns": "an array of strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.source",
+      "label": "Property",
+      "name": "BindingRow.source",
+      "parent": "BindingRow",
+      "signature": "protected readonly source = computed(() => { ... });",
+      "description": "Determines the source of the binding, returning an object indicating if it is a 'stick' or 'axis', and providing the relevant choices (CONTROLLER_STICKS or MOUSE_AXES/CONTROLLER_AXES).",
+      "params": {},
+      "returns": "an object describing the source, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.inverts",
+      "label": "Property",
+      "name": "BindingRow.inverts",
+      "parent": "BindingRow",
+      "signature": "protected readonly inverts = computed(() => { ... });",
+      "description": "Computes the list of inversion options ('invertX', 'invertY', or 'invert') based on whether 'stick' or 'delta' or 'axis' values are present in the binding.",
+      "params": {},
+      "returns": "an array of strings representing inversion options",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.amount",
+      "label": "Property",
+      "name": "BindingRow.amount",
+      "parent": "BindingRow",
+      "signature": "protected readonly amount = computed(() => (this.binding().device === 'mouse' && (this.values()['delta'] || this.values()['axis'] !== undefined) ? Number(this.values()['sensitivity'] ?? 1) : null));",
+      "description": "Computes the sensitivity amount, which is a number derived from the 'sensitivity' value if the device is 'mouse' and either 'delta' or 'axis' is defined in the values.",
+      "params": {},
+      "returns": "a number or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.set",
+      "label": "Method",
+      "name": "BindingRow.set",
+      "parent": "BindingRow",
+      "signature": "protected set(name: string, value: string | number | boolean | undefined): void",
+      "description": "Updates the binding by creating a new InputBinding object that spreads the current binding and overrides the specified name with the new value, then emits this new binding via the 'changed' output.",
+      "params": {
+        "name": "The name of the binding property to update",
+        "value": "The new value for the specified property"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by emitting a new binding object",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.press",
+      "label": "Method",
+      "name": "BindingRow.press",
+      "parent": "BindingRow",
+      "signature": "protected press(name: string, pressed: InputBinding): void",
+      "description": "Updates the binding by setting a specific name to the value derived from a pressed input. It checks if the input has a 'key' property; otherwise, it assumes the input is a button and extracts the 'button' name.",
+      "params": {
+        "name": "The name of the binding property to set",
+        "pressed": "The InputBinding object representing the pressed input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling BindingRow.set",
+      "calls": [
+        "BindingRow.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.setAmount",
+      "label": "Method",
+      "name": "BindingRow.setAmount",
+      "parent": "BindingRow",
+      "signature": "protected setAmount(event: Event): void",
+      "description": "Handles HTML input events for sensitivity. It attempts to parse the input value as a number; if the number is positive, it calls set to update sensitivity; otherwise, it resets the input element's value to reflect the current calculated amount.",
+      "params": {
+        "event": "The DOM event triggered by the input change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the DOM element's value if the input is not positive",
+      "calls": [
+        "BindingRow.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.setPlayer",
+      "label": "Method",
+      "name": "BindingRow.setPlayer",
+      "parent": "BindingRow",
+      "signature": "protected setPlayer(value: string): void",
+      "description": "Updates the 'slot' field of the binding. If the provided string value is empty, it sets the slot value to undefined; otherwise, it converts the string to a number before calling set.",
+      "params": {
+        "value": "The string value representing the player slot"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling BindingRow.set",
+      "calls": [
+        "BindingRow.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/binding-row/binding-row.ts#BindingRow.snake",
+      "label": "Method",
+      "name": "BindingRow.snake",
+      "parent": "BindingRow",
+      "signature": "protected snake(name: string): string",
+      "description": "Converts a camelCase string into snake_case by replacing uppercase letters with an underscore followed by the lowercase version of that letter.",
+      "params": {
+        "name": "The string to convert"
+      },
+      "returns": "the snake_case version of the input string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

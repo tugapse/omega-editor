@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "VisualScriptState",
+    "source_path": "/editor/visual-script/state/visual-script.state.ts",
+    "doc_path": "/editor/visual-script/state/visual-script.state.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the central state manager for a single Visual Script editing session. It encapsulates the entire runtime state, including the graph structure, user selection, and the history stack for undo/redo operations. It is responsible for deriving computed properties like the compiled script result, visual node representations, and link paths based on the underlying graph data. State mutations must occur exclusively through controlled methods that update the history and mark the state as dirty."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/visual-script/state/visual-script.state.ts",
+      "target": "/editor/visual-script/state/visual-script.state.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

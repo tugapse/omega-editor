@@ -6,52 +6,47 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "The HomeService manages the entire state and business logic for the projects hub, acting as the primary controller for project listings, filtering, and display state. It orchestrates interactions with external APIs for loading, creating, updating, and deleting projects and scenes. It maintains local state via signals for project lists, user preferences, and UI feedback, ensuring a cohesive user experience across the application."
+    "semantic_summary": "This service acts as the central state and business logic manager for the application's project hub. It handles CRUD operations for user projects, managing listing, creation, updating, and deletion via API interactions. It orchestrates complex workflows such as project loading, scene management, and file export/import, while also managing UI state like sorting, filtering, and user notifications."
   },
   "graph_edges": [
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/app/components/home/home.service.json",
+      "target": "/app/routing/play-on-open.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/app/components/home/home.service.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/app/components/home/home.service.ts",
-      "target": "/editor/assets/asset-type.json",
+      "target": "/editor/assets/asset-type.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/editor/project/project-settings-store.json",
+      "target": "/editor/project/project-settings-store.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/editor/scene/default-scene.json",
+      "target": "/editor/scene/default-scene.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/i18n/i18n.json",
+      "target": "/i18n/i18n.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/runtime/project-settings.json",
+      "target": "/runtime/project-settings.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/shared/error-text.json",
+      "target": "/shared/error-text.ts",
       "relation": "imports"
     },
     {
       "source": "/app/components/home/home.service.ts",
-      "target": "/shared/file-download.service.json",
+      "target": "/shared/file-download.service.ts",
       "relation": "imports"
     }
   ],

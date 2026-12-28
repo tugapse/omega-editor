@@ -1,0 +1,93 @@
+{
+  "source_path": "/editor/viewport/skeleton/skeleton-finder.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/skeleton/skeleton-finder.ts#SkeletonFinder",
+      "label": "Class",
+      "name": "SkeletonFinder",
+      "parent": "",
+      "signature": "export class SkeletonFinder {",
+      "description": "Service that finds the PoseSkeleton associated with a SceneEntity by inspecting its relationship to skinned mesh renderers within the scene. It maintains internal state to cache results based on entity and scene object count.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-finder.ts#SkeletonFinder.of",
+      "label": "Method",
+      "name": "SkeletonFinder.of",
+      "parent": "SkeletonFinder",
+      "signature": "of(entity: SceneEntity | null): PoseSkeleton | null",
+      "description": "Checks if the input entity or the scene's object count has changed since the last call. If changed, it updates internal state and calls SkeletonFinder.find to compute the new skeleton, returning the cached result.",
+      "params": {
+        "entity": "The entity to check, or null"
+      },
+      "returns": "The PoseSkeleton associated with the entity, or null if no skeleton is found or if the entity is null.",
+      "raises": [],
+      "side_effects": "Mutates internal state (this.entity, this.entities, this.found) based on input entity and scene structure.",
+      "calls": [
+        "SkeletonFinder.find"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-finder.ts#SkeletonFinder.find",
+      "label": "Method",
+      "name": "SkeletonFinder.find",
+      "parent": "SkeletonFinder",
+      "signature": "static find(scene: Scene, entity: SceneEntity): PoseSkeleton | null",
+      "description": "Iterates through all objects in the scene and their behaviours, filtering for SkinnedMeshRendererBehaviour instances with non-empty boneIds. For each valid skin, it attempts to find a root entity and checks if the input entity is related to that skin or root.",
+      "params": {
+        "scene": "The Scene object containing all objects",
+        "entity": "The SceneEntity whose skeleton is being sought"
+      },
+      "returns": "The PoseSkeleton if a matching root is found, otherwise null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SkeletonFinder.rootOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-finder.ts#SkeletonFinder.rootOf",
+      "label": "Method",
+      "name": "SkeletonFinder.rootOf",
+      "parent": "SkeletonFinder",
+      "signature": "private static rootOf(scene: Scene, holder: SceneEntity, skin: SkinnedMeshRendererBehaviour): SceneEntity | null",
+      "description": "Determines the potential root entity for a given skinned mesh holder. It first finds any bone belonging to the skin within the scene objects. It then checks if the animated root from AnimatorClipList is in the set of ancestors of the bone, or otherwise finds an ancestor of the holder that is also an ancestor of the bone.",
+      "params": {
+        "scene": "The Scene object",
+        "holder": "The SceneEntity holding the skinned mesh renderer",
+        "skin": "The SkinnedMeshRendererBehaviour instance"
+      },
+      "returns": "The SceneEntity identified as the root, or null if no suitable root is found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SkeletonFinder.up",
+        "AnimatorClipList.rootOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-finder.ts#SkeletonFinder.up",
+      "label": "Method",
+      "name": "SkeletonFinder.up",
+      "parent": "SkeletonFinder",
+      "signature": "private static up(from: Transform): SceneEntity[]",
+      "description": "Traverses up the entity hierarchy starting from a given Transform. It collects all parent entities along the chain until it reaches a parent that is null or undefined.",
+      "params": {
+        "from": "The Transform object from which to start traversing upwards"
+      },
+      "returns": "An array of SceneEntity objects representing the ancestors, ordered from nearest to farthest.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}
