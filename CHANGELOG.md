@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.37.0 (2026-12-28)
 
 ### Added
 
@@ -26,7 +26,7 @@
 
 ### Changed
 
-- Needs the next omega-game-engine (vertex stage, `CompiledShaderGraph.inputs`, cubemap files) and the next omega-api (the `cubemap` file type).
+- Needs omega-game-engine 9.13 (vertex stage, `CompiledShaderGraph.inputs`, cubemap files) and omega-api 1.17 (the `cubemap` file type).
 
 ## 0.36.0 (2026-12-28)
 
