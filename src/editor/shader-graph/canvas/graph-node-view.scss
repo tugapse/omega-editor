@@ -19,6 +19,10 @@
 :host([data-category='property']) { --accent: #b07b3c; }
 :host([data-category='constant']) { --accent: #6d6f78; }
 :host([data-category='math']) { --accent: #4f6fa3; }
+:host([data-category='logic']) { --accent: #4a7f8f; }
+:host([data-category='uv']) { --accent: #8a6a3f; }
+:host([data-category='color']) { --accent: #a0527f; }
+:host([data-category='shape']) { --accent: #5c8a4a; }
 :host([data-category='vector']) { --accent: #7a5ca8; }
 :host([data-category='texture']) { --accent: #a84f4f; }
 :host([data-category='effect']) { --accent: #3f8e98; }
@@ -81,3 +85,9 @@
   &.linked { background: var(--color); }
 }
 .out .dot { background: var(--color); }
+
+:host(.small) {
+  border-radius: 11px;
+  .label, .hint { display: none; }
+  .rows { align-items: center; }
+}

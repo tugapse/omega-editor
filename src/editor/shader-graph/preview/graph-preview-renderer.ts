@@ -4,7 +4,7 @@
  * sun and sky (graph-preview-source.ts).
  */
 import { mat4 } from 'gl-matrix';
-import { BuiltinTextureUrls, CompiledShaderGraph, GRAPH_TEXTURE_UNITS, graphTextureUnits } from 'omega-game-engine';
+import { BuiltinTextureUrls, CompiledShaderGraph, CubemapVersions, FallbackTextures, FileCubemap, GRAPH_TEXTURE_UNITS, graphTextureUnits } from 'omega-game-engine';
 import { previewFragment, previewVertex } from './graph-preview-source';
 import { PREVIEW_STRIDE, PreviewShape, previewMesh } from './preview-meshes';
 
@@ -40,6 +40,7 @@ export class GraphPreviewRenderer {
   private readonly slots = new Map<string, PreviewSlot>();
   private slot: PreviewSlot | null = null;
   private readonly textures = new Map<string, WebGLTexture | 'loading' | 'failed'>();
+  private readonly cubemaps = new Map<string, { cube: FileCubemap; version: number }>();
   private readonly white: WebGLTexture;
   private readonly started = performance.now();
   /** Textures still loading. */
@@ -135,7 +136,7 @@ export class GraphPreviewRenderer {
 
   /** Whether a compiled graph moves with time. */
   static moves(graph: CompiledShaderGraph): boolean {
-    return /\bi\.time\b/.test(graph.body);
+    return /\bi\.time\b/.test(graph.body + (graph.vertex?.body ?? ''));
   }
 
   /** The canvas it draws on. */
@@ -168,10 +169,12 @@ export class GraphPreviewRenderer {
       Math.cos(view.pitch) * Math.cos(view.yaw) * view.distance,
     ];
     const proj = mat4.perspective(mat4.create(), (35 * Math.PI) / 180, w / h, 0.05, 50);
-    const viewProj = mat4.multiply(mat4.create(), proj, mat4.lookAt(mat4.create(), eye, [0, 0, 0], [0, 1, 0]));
+    const look = mat4.lookAt(mat4.create(), eye, [0, 0, 0], [0, 1, 0]);
+    const viewProj = mat4.multiply(mat4.create(), proj, look);
 
     gl.useProgram(program);
     gl.uniformMatrix4fv(gl.getUniformLocation(program, 'u_viewProj'), false, viewProj);
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, 'u_viewMatrix'), false, look);
     gl.uniform3fv(gl.getUniformLocation(program, 'u_cameraPosition'), eye);
     gl.uniform1f(gl.getUniformLocation(program, 'u_aspect'), w / h);
     gl.uniform2f(gl.getUniformLocation(program, 'u_previewSize'), w, h);
@@ -195,6 +198,14 @@ export class GraphPreviewRenderer {
         gl.uniform1i(at, unit);
         continue;
       }
+      if (p.type === 'cubemap') {
+        const unit = units.get(p.uniform) ?? 0;
+        const cube = this.cubemap(p.default as string);
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP, cube ?? FallbackTextures.cube(gl));
+        gl.uniform1i(at, unit);
+        continue;
+      }
       this.sendNumbers(at, p.type, p.default as number[]);
     }
     // The game sets globals while it runs: the preview shows their defaults.
@@ -211,6 +222,29 @@ export class GraphPreviewRenderer {
     else if (type === 'vec2') gl.uniform2fv(at, n);
     else if (type === 'vec3') gl.uniform3fv(at, n);
     else gl.uniform4fv(at, n);
+  }
+
+  /** A cubemap file's texture; null while it loads. */
+  private cubemap(uri: string): WebGLTexture | null {
+    if (!uri) return null;
+    const version = CubemapVersions.of(uri), known = this.cubemaps.get(uri);
+    // The texture before stays while a changed file is read again.
+    if (known?.version === version) return known.cube.glTexture;
+    const cube = known?.cube ?? new FileCubemap(this.gl, uri, {
+      loadText: async (file) => (await this.loadImage(file)).text(),
+      loadImage: async (image) => createImageBitmap(await this.imageBlob(image)),
+    });
+    this.cubemaps.set(uri, { cube, version });
+    const loading = cube.load().then(() => this.redraw(), (error) => console.error(`[GraphPreviewRenderer] Could not load ${uri}`, error));
+    this.pending.add(loading);
+    void loading.finally(() => this.pending.delete(loading));
+    return cube.glTexture;
+  }
+
+  /** An image's bytes: a built-in one's, or the project's. */
+  private async imageBlob(uri: string): Promise<Blob> {
+    const builtin = BuiltinTextureUrls.of(uri);
+    return builtin ? (await fetch(builtin)).blob() : this.loadImage(uri);
   }
 
   /** A texture by URI, white while it loads. */
@@ -230,9 +264,7 @@ export class GraphPreviewRenderer {
   }
 
   private async load(uri: string): Promise<WebGLTexture> {
-    const builtin = BuiltinTextureUrls.of(uri);
-    const blob = builtin ? await (await fetch(builtin)).blob() : await this.loadImage(uri);
-    const image = await createImageBitmap(blob);
+    const image = await createImageBitmap(await this.imageBlob(uri));
     const gl = this.gl, texture = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
@@ -251,6 +283,7 @@ export class GraphPreviewRenderer {
   destroy(): void {
     const gl = this.gl;
     for (const key of [...this.slots.keys()]) this.forget(key);
+    for (const { cube } of this.cubemaps.values()) cube.destroy();
     for (const b of this.shapes.values()) {
       gl.deleteBuffer(b.vbo);
       gl.deleteBuffer(b.ibo);

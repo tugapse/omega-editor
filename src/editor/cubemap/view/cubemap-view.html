@@ -1,0 +1,14 @@
+<div class="room" [style.perspective.px]="perspective" (pointerdown)="press($event)" (pointermove)="move($event)"
+  (pointerup)="release()" (pointercancel)="release()">
+  <div class="cube" [style.transform]="turned()">
+    @for (side of sides; track side.id) {
+      <div class="side" [style.width.px]="size" [style.height.px]="size" [style.margin]="-size / 2 + 'px'" [style.transform]="side.transform">
+        @if (pictures()[side.id]; as url) {
+          <img [src]="url" alt="" draggable="false" />
+        }
+        <span>{{ side.name }}</span>
+      </div>
+    }
+  </div>
+</div>
+<p class="ahead">{{ tr('label.looking_at', { side: ahead() }) }}</p>

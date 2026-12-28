@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DirectionalLight, Scene, SceneEntity, SkyboxRenderer, SkyboxShader, SunBehaviour } from 'omega-game-engine';
 import { TextureRefs } from '@editor/assets/texture-refs';
 import { testProviders } from '../../../testing/test-providers';
-import { PanoramaSlot } from 'src/editor/inspectors/sky-inspector/panorama-slot/panorama-slot';
+import { slotTakes } from 'src/editor/inspectors/asset-slot/asset-slot-kinds';
 import { SkyInspector } from 'src/editor/inspectors/sky-inspector/sky-inspector';
 import { SKY_FIELDS, SKY_SECTIONS } from 'src/editor/inspectors/sky-inspector/sky-fields';
 import { SKY_PRESETS } from 'src/editor/inspectors/sky-inspector/sky-presets';
@@ -107,7 +107,7 @@ describe('SkyInspector', () => {
   it('a picture is chosen, left for another kind and found again', () => {
     open();
     pick('picture');
-    expect(el.querySelector('editor-panorama-slot')).toBeTruthy();
+    expect(el.querySelector('editor-asset-slot')).toBeTruthy();
     fixture.componentInstance.setPicture('asset://sky');
     pick('colors');
     expect(sky.material.panorama).toBe('');
@@ -117,7 +117,7 @@ describe('SkyInspector', () => {
 
   it('takes .hdr files for skies, and not for textures', () => {
     const file = { name: 'sky.HDR', type: 'raw', mimeType: 'image/vnd.radiance' };
-    expect([PanoramaSlot.isPicture(file), TextureRefs.isTexture(file)]).toEqual([true, false]);
-    expect(PanoramaSlot.isPicture({ name: 'walk.fbx' })).toBeFalse();
+    expect([slotTakes('sky', file), TextureRefs.isTexture(file)]).toEqual([true, false]);
+    expect(slotTakes('sky', { name: 'walk.fbx' })).toBeFalse();
   });
 });

@@ -24,3 +24,8 @@ export function portLabel(port: Pick<PortDef, 'labelKey' | 'label'>): string {
 export function nodeDescription(def: Pick<NodeDef, 'labelKey' | 'description'>): string {
   return def.description ?? tr(descriptionKey(def));
 }
+
+/** Other words a node is searched by; '' for none. */
+export function nodeKeywords(def: Pick<NodeDef, 'labelKey' | 'keywords'>): string {
+  return def.keywords ? tr(def.labelKey.replace(/^node\./, 'keywords.')) : '';
+}

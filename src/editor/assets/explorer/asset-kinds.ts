@@ -9,7 +9,7 @@
  */
 
 /** What opening a file of a kind does. */
-export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'quality' | 'project' | 'shadergraph' | 'shadernode' | 'vscript' | 'animation' | 'place' | 'listen' | 'download';
+export type AssetOpenAction = 'scene' | 'prefab' | 'code' | 'preview' | 'terrain' | 'prop' | 'quality' | 'project' | 'shadergraph' | 'shadernode' | 'cubemap' | 'vscript' | 'animation' | 'place' | 'listen' | 'download';
 
 /** An editor document: a JSON envelope with a format id and version (see editor-document.ts). */
 export interface AssetDocumentFormat {
@@ -91,6 +91,11 @@ export const ASSET_KINDS: readonly AssetKind[] = [
   },
   // One material shared by the objects drawn with it; the game reads it as it is.
   { type: 'material', extensions: ['mat'], icon: 'fa-palette', labelKey: 'type_label.material', folder: 'Materials', text: true },
+  {
+    // Six images, each on a named side; the game reads it as it is.
+    type: 'cubemap', extensions: ['cubemap'], icon: 'fa-dice-d6', labelKey: 'type_label.cubemap', folder: 'Textures',
+    text: true, open: 'cubemap', document: { id: 'omega.cubemap', version: 1 },
+  },
   { type: 'text', extensions: ['json', 'txt', 'md', 'glsl', 'vert', 'frag', 'mtl'], icon: 'fa-file-lines', labelKey: 'type_label.text', text: true },
   { type: 'raw', extensions: [], icon: 'fa-file', labelKey: 'type_label.file' },
 ];

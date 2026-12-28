@@ -7,8 +7,14 @@ export function portSize(type: PortType): number {
     case 'vec2': return 2;
     case 'vec3': return 3;
     case 'vec4': return 4;
-    case 'texture': return 0;
+    case 'texture':
+    case 'cubemap': return 0;
   }
+}
+
+/** Whether a type is something to read from (a texture or a cubemap) and not numbers. */
+export function isSampler(type: PortType | 'dynamic' | 'color'): boolean {
+  return type === 'texture' || type === 'cubemap';
 }
 
 /** The number type of a size (1 to 4). */
@@ -18,7 +24,7 @@ export function typeOfSize(size: number): PortType {
 
 /** The GLSL type of a port type. */
 export function glslType(type: PortType): string {
-  return type === 'texture' ? 'sampler2D' : type;
+  return type === 'texture' ? 'sampler2D' : type === 'cubemap' ? 'samplerCube' : type;
 }
 
 /** The wider of number types (float < vec2 < vec3 < vec4). */
@@ -28,7 +34,7 @@ export function widest(types: readonly PortType[]): PortType {
 
 /** Whether a link may join an output of one type to an input of another. */
 export function canConnect(from: PortType, to: PortType): boolean {
-  return (from === 'texture') === (to === 'texture');
+  return isSampler(from) || isSampler(to) ? from === to : true;
 }
 
 /**
@@ -41,7 +47,7 @@ export function canConnect(from: PortType, to: PortType): boolean {
  * @returns The expression of type `to`.
  */
 export function castExpr(expr: string, from: PortType, to: PortType): string {
-  if (from === to || to === 'texture' || from === 'texture') return expr;
+  if (from === to || isSampler(to) || isSampler(from)) return expr;
   const a = portSize(from), b = portSize(to);
   if (a === 1) return `${to}(${expr})`;
   if (b === 1) return `(${expr}).x`;

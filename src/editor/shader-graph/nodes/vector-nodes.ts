@@ -81,4 +81,18 @@ const ROTATE: NodeDef = {
   },
 };
 
-export const VECTOR_NODES: readonly NodeDef[] = [SPLIT, COMBINE, NORMALIZE, REFLECT, CROSS, ROTATE];
+/** A direction bent as it enters another matter: 1.33 is water, 1.5 glass. */
+const REFRACT: NodeDef = {
+  type: 'vector.refract',
+  category: 'vector',
+  labelKey: 'node.vector_refract',
+  inputs: [
+    { id: 'in', labelKey: 'port.direction', type: 'vec3', implicit: '(-i.viewDir)' },
+    { id: 'normal', labelKey: 'port.normal', type: 'vec3', implicit: 'i.normal' },
+    { id: 'index', labelKey: 'port.refraction_index', type: 'float', default: [1.33] },
+  ],
+  outputs: [{ id: 'out', labelKey: 'port.result', type: 'vec3' }],
+  emit: (ctx) => ({ out: `refract(normalize(${ctx.input('in')}), normalize(${ctx.input('normal')}), 1.0 / max(${ctx.input('index')}, 0.0001))` }),
+};
+
+export const VECTOR_NODES: readonly NodeDef[] = [SPLIT, COMBINE, NORMALIZE, REFLECT, CROSS, REFRACT, ROTATE];

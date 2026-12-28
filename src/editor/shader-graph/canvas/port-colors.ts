@@ -7,4 +7,5 @@ export const PORT_COLORS: Record<PortType, string> = {
   vec3: '#e8c547',
   vec4: '#d77ee8',
   texture: '#e86f5c',
+  cubemap: '#e0884f',
 };

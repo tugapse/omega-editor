@@ -27,7 +27,7 @@ export function moveNodes(graph: ShaderGraph, ids: ReadonlySet<string>, dx: numb
 
 /** Removes nodes and their links; the single output is kept. */
 export function removeNodes(graph: ShaderGraph, ids: ReadonlySet<string>): ShaderGraph {
-  const gone = new Set([...ids].filter((id) => !NodeRegistry.get(graph.nodes.find((n) => n.id === id)?.type ?? '')?.single));
+  const gone = new Set([...ids].filter((id) => !NodeRegistry.get(graph.nodes.find((n) => n.id === id)?.type ?? '')?.permanent));
   const groups = groupsWithout(graph.groups, gone);
   return {
     nodes: graph.nodes.filter((n) => !gone.has(n.id)),

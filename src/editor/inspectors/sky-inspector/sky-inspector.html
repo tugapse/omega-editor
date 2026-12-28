@@ -7,7 +7,7 @@
 
   <label class="row" [title]="tr('info.mode')">{{ tr('label.mode') }} <select (change)="setMode($event)">@for (m of modes; track m.value) { <option [value]="m.value" [selected]="m.value === mode">{{ tr(m.label) }}</option> }</select></label>
   @if (mode === 'picture') {
-    <div class="row">{{ tr('label.picture') }} <editor-panorama-slot [uri]="sky.material.panorama" (picked)="setPicture($event)"></editor-panorama-slot></div>
+    <div class="row">{{ tr('label.picture') }} <editor-asset-slot accepts="sky" [uri]="sky.material.panorama" (picked)="setPicture($event)"></editor-asset-slot></div>
     <p class="hint">{{ tr('info.picture') }}</p>
   }
   @for (f of skyFields; track f.at) { <editor-setting-row [field]="f" [target]="target" [tr]="tr"></editor-setting-row> }

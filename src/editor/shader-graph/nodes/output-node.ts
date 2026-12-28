@@ -28,6 +28,7 @@ export const OUTPUT_NODE: NodeDef = {
   category: 'output',
   labelKey: 'node.output_surface',
   single: true,
+  permanent: true,
   inputs: OUTPUT_FIELDS,
   outputs: [],
   settings: [{
