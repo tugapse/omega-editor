@@ -36,6 +36,17 @@ export class GuideProjects {
     return this.#made.get(template);
   }
 
+  /** Puts a script in a project that no one opened yet: the editor compiles it with the others the first time. */
+  async addScript(project, name, code) {
+    const form = new FormData();
+    form.append('file', new File([code], name, { type: 'text/plain' }), name);
+    form.append('virtual_path', 'Scripts/');
+    const response = await fetch(`${this.site}/api/projects/${project.id}/assets`, {
+      method: 'POST', body: form, headers: { Authorization: `Bearer ${this.token}` },
+    });
+    if (!response.ok) throw new Error(`could not add ${name}: ${response.status}`);
+  }
+
   async deleteAll() {
     for (const { id } of this.#made.values()) await this.#call(`/projects/${id}`, 'DELETE');
     this.#made.clear();

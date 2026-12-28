@@ -28,11 +28,15 @@ const editor = new Editor(browser, site);
 mkdirSync(folder, { recursive: true });
 try {
   await editor.enter(projects.token);
-  for (const { name, template, scene, size = SIZE, take } of shots) {
+  for (const { name, template, scene, scripts = {}, size = SIZE, take } of shots) {
     const save = (picture, to = name) => writeFileSync(join(folder, `${to}.webp`), picture);
     try {
       await browser.resize(...size);
-      if (scene) await editor.openScene(await projects.from(template), scene);
+      if (scene) {
+        const project = await projects.from(template);
+        for (const [file, code] of Object.entries(scripts)) await projects.addScript(project, file, code());
+        await editor.openScene(project, scene);
+      }
       save(await take(editor));
       console.log(name);
     } catch (error) {
