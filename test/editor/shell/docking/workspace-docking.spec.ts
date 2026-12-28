@@ -2,7 +2,7 @@ import { AfterViewInit, ApplicationRef, Component, ElementRef, inject, OnDestroy
 import { TestBed } from '@angular/core/testing';
 import { testProviders } from '../../../testing/test-providers';
 import { DockService } from 'src/editor/shell/docking/dock.service';
-import { WorkspaceLayoutService } from 'src/editor/shell/docking/workspace-layout.service';
+import { DEFAULT_SIZES, WorkspaceLayoutService } from 'src/editor/shell/docking/workspace-layout.service';
 import { WindowContents } from 'src/editor/shell/window/window-contents.service';
 import { WindowService } from 'src/editor/shell/window/window.service';
 import { WorkspaceComponent } from 'src/editor/shell/workspace/workspace';
@@ -119,7 +119,7 @@ describe('Docking in the workspace', () => {
     layout.resize('left', 10);
     layout.resize('right', 412);
     layout.save();
-    expect(new WorkspaceLayoutService().sizes()).toEqual({ left: 50, right: 412, bottom: 240, split: 560, codeTree: 240 });
+    expect(new WorkspaceLayoutService().sizes()).toEqual({ ...DEFAULT_SIZES, left: 50, right: 412 });
     localStorage.setItem('omg_workspace_layout', '{"sizes":{"left":"x"},"places":{"a":"roof"}}');
     const other = new WorkspaceLayoutService();
     expect([other.sizes().left, other.placeOf('a')]).toEqual([250, null]);

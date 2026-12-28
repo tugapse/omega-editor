@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
 import { WindowService } from '@editor/shell/window/window.service';
+import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
+import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
 import { GraphPreview } from '../../preview/graph-preview';
 import { PreviewImageLoader } from '../../preview/graph-preview-renderer';
 import { ShaderGraphFilesService } from '../../files/shader-graph-files.service';
@@ -21,7 +23,7 @@ type Status = 'loading' | 'ready' | 'saving' | 'failed';
  */
 @Component({
   selector: 'editor-user-node-window',
-  imports: [GlslEditor, UserNodePorts, GraphPreview],
+  imports: [GlslEditor, UserNodePorts, GraphPreview, PaneResizer],
   templateUrl: './user-node-window.html',
   styleUrl: './user-node-window.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +31,7 @@ type Status = 'loading' | 'ready' | 'saving' | 'failed';
 })
 export class UserNodeWindow implements OnInit, OnDestroy {
   protected readonly tr = tr;
+  protected readonly layout = inject(WorkspaceLayoutService);
   private readonly nodes = inject(UserNodesService);
   private readonly graphFiles = inject(ShaderGraphFilesService);
 

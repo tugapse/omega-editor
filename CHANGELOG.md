@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Shader graph panes can be resized**, like the workspace's: the side panel and the preview's height, and the form in the window of a node written in GLSL. Sizes are remembered; a double click on a bar puts back the first one.
+
 ## 0.36.0 (2026-12-28)
 
 ### Added

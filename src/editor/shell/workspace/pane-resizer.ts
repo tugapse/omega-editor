@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output } from '@angular/core';
-import { DEFAULT_SIZES, PaneId, WorkspaceLayoutService } from '../docking/workspace-layout.service';
+import { DEFAULT_SIZES, PaneId, TALL_PANES, WorkspaceLayoutService } from '../docking/workspace-layout.service';
 
 /** The bar beside a pane that sizes it, and remembers the size. A double click puts back the first size. */
 @Component({
@@ -40,10 +40,12 @@ export class PaneResizer {
   readonly pane = input.required<PaneId>();
   /** The pane comes after the bar: it grows as the bar goes back. */
   readonly after = input(false);
+  /** Room (px) the pane leaves to the others beside it: it grows no further. */
+  readonly keep = input(0);
   /** Whether it is being dragged. */
   readonly resizing = output<boolean>();
 
-  protected readonly horizontal = computed(() => this.pane() === 'bottom');
+  protected readonly horizontal = computed(() => TALL_PANES.has(this.pane()));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly layout = inject(WorkspaceLayoutService);
   private from: { at: number; size: number } | null = null;
@@ -53,14 +55,14 @@ export class PaneResizer {
     event.preventDefault();
     // The bar gets every move until the button is up, over a canvas or an iframe too.
     this.host.setPointerCapture(event.pointerId);
-    this.from = { at: this.position(event), size: this.layout.sizes()[this.pane()] };
+    this.from = { at: this.position(event), size: this.fit(this.layout.sizes()[this.pane()]) };
     this.resizing.emit(true);
   }
 
   protected move(event: PointerEvent): void {
     if (!this.from) return;
     const moved = this.position(event) - this.from.at;
-    this.layout.resize(this.pane(), this.from.size + (this.after() ? -moved : moved));
+    this.layout.resize(this.pane(), this.fit(this.from.size + (this.after() ? -moved : moved)));
   }
 
   protected end(): void {
@@ -73,6 +75,13 @@ export class PaneResizer {
   protected reset(): void {
     this.layout.resize(this.pane(), DEFAULT_SIZES[this.pane()]);
     this.layout.save();
+  }
+
+  /** A size, no larger than what is left once the others have their room. */
+  private fit(size: number): number {
+    const around = this.host.parentElement;
+    if (!this.keep() || !around) return size;
+    return Math.min(size, (this.horizontal() ? around.clientHeight : around.clientWidth) - this.keep());
   }
 
   private position(event: PointerEvent): number {

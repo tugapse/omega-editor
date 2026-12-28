@@ -21,7 +21,7 @@
   @default {
     @if (node(); as n) {
       <div class="body">
-        <div class="form">
+        <div class="form" [style.width.px]="layout.sizes().shaderNodeForm">
           <label class="field">
             <span>{{ tr('setting.name') }}</span>
             <input type="text" [value]="n.name" (input)="edit({ name: $any($event.target).value })" />
@@ -36,14 +36,18 @@
           <h4>{{ tr('title.outputs') }}</h4>
           <editor-user-node-ports [ports]="n.outputs" (changed)="setPorts('outputs', $event)"></editor-user-node-ports>
         </div>
+        <editor-pane-resizer pane="shaderNodeForm" [keep]="540" />
         <div class="code">
           <code class="signature">{{ signature() }}</code>
           <editor-glsl-editor class="editor" [path]="'ShaderNodes/' + file().id + '.frag'" [text]="n.glsl"
             [errors]="trial()?.errors ?? []" (changed)="edit({ glsl: $event })" (save)="save()"></editor-glsl-editor>
           <code class="signature">{{ '}' }}</code>
         </div>
-        <div class="side">
-          <editor-graph-preview class="preview" [compiled]="trial()?.compiled ?? null" [loadImage]="loadImage"></editor-graph-preview>
+        <editor-pane-resizer pane="shaderSide" [after]="true" [keep]="540" />
+        <div class="side" [style.width.px]="layout.sizes().shaderSide">
+          <editor-graph-preview class="preview" [compiled]="trial()?.compiled ?? null" [loadImage]="loadImage"
+            [style.height.px]="layout.sizes().shaderPreview"></editor-graph-preview>
+          <editor-pane-resizer class="preview-bar" pane="shaderPreview" [keep]="100" />
           @if (n.outputs.length > 1) {
             <label class="field">
               <span>{{ tr('label.show_output') }}</span>

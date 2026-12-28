@@ -49,8 +49,10 @@
   @default {
     <div class="body">
       <editor-graph-canvas class="canvas" (notice)="show($event)"></editor-graph-canvas>
-      <div class="side">
-        <editor-graph-preview class="preview" [compiled]="state.result().compiled" [loadImage]="loadImage"></editor-graph-preview>
+      <editor-pane-resizer pane="shaderSide" [after]="true" [keep]="240" />
+      <div class="side" [style.width.px]="layout.sizes().shaderSide">
+        <editor-graph-preview class="preview" [style.height.px]="layout.sizes().shaderPreview" [compiled]="state.result().compiled" [loadImage]="loadImage"></editor-graph-preview>
+        <editor-pane-resizer pane="shaderPreview" [keep]="100" />
         <editor-node-properties class="properties" [images]="images()"></editor-node-properties>
       </div>
     </div>

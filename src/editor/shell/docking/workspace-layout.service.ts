@@ -4,10 +4,19 @@ import { DockZone, isDockZone, SizedZone } from './dock-zones';
 const STORAGE_KEY = 'omg_workspace_layout';
 const MIN_SIZE = 50;
 
-/** The panes with a size of their own: the workspace's zones, and the code editor's file tree. */
-export type PaneId = SizedZone | 'codeTree';
+/**
+ * The panes with a size of their own: the workspace's zones, the code editor's
+ * file tree, and the shader windows' (the side, the preview's height, and the
+ * form of a node written in GLSL).
+ */
+export type PaneId = SizedZone | 'codeTree' | 'shaderSide' | 'shaderPreview' | 'shaderNodeForm';
 
-export const DEFAULT_SIZES: Record<PaneId, number> = { left: 250, right: 340, bottom: 240, split: 560, codeTree: 240 };
+export const DEFAULT_SIZES: Record<PaneId, number> = {
+  left: 250, right: 340, bottom: 240, split: 560, codeTree: 240, shaderSide: 300, shaderPreview: 230, shaderNodeForm: 330,
+};
+
+/** The panes sized by their height. */
+export const TALL_PANES: ReadonlySet<PaneId> = new Set<PaneId>(['bottom', 'shaderPreview']);
 
 /** Remembers the size of the workspace's panes and where each kind of window was docked. */
 @Injectable({ providedIn: 'root' })

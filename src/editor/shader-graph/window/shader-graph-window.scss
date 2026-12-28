@@ -56,14 +56,15 @@
 .canvas { flex: 1; min-width: 0; }
 
 .side {
-  width: 300px;
+  flex: none;
+  // As much as the resizer leaves to the canvas (its keep), when the window shrinks.
+  max-width: calc(100% - 240px);
   display: flex;
   flex-direction: column;
-  border-left: var(--editor-panel-border);
   min-height: 0;
 }
 
-.preview { height: 230px; flex: none; border-bottom: var(--editor-panel-border); }
+.preview { flex: none; max-height: calc(100% - 100px); }
 .properties { flex: 1; min-height: 0; }
 
 .message { padding: 16px; opacity: 0.7; &.error { color: #ffb4ac; opacity: 1; } }
