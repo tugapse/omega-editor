@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing the background synchronization of project state, implementing conditional polling using ETag headers to detect remote revisions. It automatically triggers a script recompilation process when local source files are detected as newer than the compiled bundle. It manages lifecycle events like starting, stopping, and handling user writes to ensure state consistency."
+    "semantic_summary": "This service is responsible for managing the synchronization of project state by implementing conditional polling against a backend revision endpoint. It automatically detects external changes by comparing ETags and revisions, triggering script recompilation if source assets are newer than the compiled bundle. It also provides an 'own' method to safely execute local write operations while preventing polling interference."
   },
   "graph_edges": [
     {
@@ -36,6 +36,11 @@
     },
     {
       "source": "/editor/core/project-sync.service.ts",
+      "target": "/editor/visual-script/files/visual-script-files.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/core/project-sync.service.ts",
       "target": "/editor/shell/toast/toast.service.json",
       "relation": "depends_on"
     },
@@ -48,9 +53,9 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "rxjs",
       "@angular/core",
-      "@angular/common/http",
-      "rxjs"
+      "@angular/common/http"
     ],
     "has_side_effects": true
   }

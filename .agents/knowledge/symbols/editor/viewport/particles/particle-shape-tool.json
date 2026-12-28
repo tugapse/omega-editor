@@ -1,0 +1,237 @@
+{
+  "source_path": "/editor/viewport/particles/particle-shape-tool.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#REACH",
+      "label": "Constant",
+      "name": "REACH",
+      "parent": "",
+      "signature": "const REACH = 9",
+      "description": "Defines the proximity threshold in screen pixels that the mouse must be to a handle to select it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ICON",
+      "label": "Constant",
+      "name": "ICON",
+      "parent": "",
+      "signature": "const ICON = 16",
+      "description": "Defines the minimum distance in screen pixels required for a handle to be considered visible or selectable.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool",
+      "label": "Class",
+      "name": "ParticleShapeTool",
+      "parent": "",
+      "signature": "export class ParticleShapeTool {",
+      "description": "Manages the interactive tool for defining the shape of a particle system by allowing users to drag and manipulate shape handles in the editor viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.mouseClaimed",
+      "label": "Property",
+      "name": "ParticleShapeTool.mouseClaimed",
+      "parent": "ParticleShapeTool",
+      "signature": "mouseClaimed = false",
+      "description": "Tracks whether the mouse is currently interacting with a handle or is within reach of one.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.overlay",
+      "label": "Property",
+      "name": "ParticleShapeTool.overlay",
+      "parent": "ParticleShapeTool",
+      "signature": "private readonly overlay: TerrainOverlay;",
+      "description": "Holds the TerrainOverlay instance used for projecting 3D coordinates to 2D screen space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.target",
+      "label": "Property",
+      "name": "ParticleShapeTool.target",
+      "parent": "ParticleShapeTool",
+      "signature": "private target: ParticleSystemBehaviour | null = null;",
+      "description": "Stores the ParticleSystemBehaviour instance that this tool is currently targeting for shape manipulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.dragging",
+      "label": "Property",
+      "name": "ParticleShapeTool.dragging",
+      "parent": "ParticleShapeTool",
+      "signature": "private dragging: ShapeHandle | null = null;",
+      "description": "Keeps track of the ShapeHandle currently being dragged by the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.grip",
+      "label": "Property",
+      "name": "ParticleShapeTool.grip",
+      "parent": "ParticleShapeTool",
+      "signature": "private grip: [number, number] = [0, 0];",
+      "description": "Stores the offset coordinates from the mouse position to the handle when the drag interaction begins.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.wasDown",
+      "label": "Property",
+      "name": "ParticleShapeTool.wasDown",
+      "parent": "ParticleShapeTool",
+      "signature": "private wasDown = false;",
+      "description": "Records the previous state of the mouse button being held down.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.constructor",
+      "label": "Constructor",
+      "name": "ParticleShapeTool.constructor",
+      "parent": "ParticleShapeTool",
+      "signature": "constructor(gl: WebGL2RenderingContext, private readonly editor: EditorService)",
+      "description": "Initializes the tool by creating a TerrainOverlay instance and storing the editor service reference.",
+      "params": {
+        "gl": "The WebGL2RenderingContext required for rendering operations.",
+        "editor": "The EditorService instance used for emitting scene change events."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates a TerrainOverlay instance",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.setTarget",
+      "label": "Method",
+      "name": "ParticleShapeTool.setTarget",
+      "parent": "ParticleShapeTool",
+      "signature": "setTarget(entity: SceneEntity | null | undefined): void",
+      "description": "Links the tool to a specific ParticleSystemBehaviour entity, updating the internal target and resetting any active drag state.",
+      "params": {
+        "entity": "The SceneEntity whose behaviour should be targeted, or null/undefined."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.target and this.dragging",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.updateEditor",
+      "label": "Method",
+      "name": "ParticleShapeTool.updateEditor",
+      "parent": "ParticleShapeTool",
+      "signature": "updateEditor(): void",
+      "description": "Updates the tool's state every frame by checking for mouse input, projecting handle positions, determining if a handle is being dragged, and updating the particle shape accordingly.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.dragging, this.mouseClaimed, and calls editor.sceneEdited.emit() if dragging stops",
+      "calls": [
+        "this.overlay.begin",
+        "this.overlay.project",
+        "ParticleShapeHandles.of",
+        "ShapeHandles.nearestPoint",
+        "this.editor.sceneEdited.emit",
+        "ParticleShapeHandles.sizeAt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.rest",
+      "label": "Method",
+      "name": "ParticleShapeTool.rest",
+      "parent": "ParticleShapeTool",
+      "signature": "rest(): void",
+      "description": "Resets the tool's interaction state when interaction ceases by clearing mouse claims and dragging status, and releasing the overlay context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.mouseClaimed and this.dragging, releases the overlay context",
+      "calls": [
+        "this.overlay.release"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool.destroy",
+      "label": "Method",
+      "name": "ParticleShapeTool.destroy",
+      "parent": "ParticleShapeTool",
+      "signature": "destroy(): void",
+      "description": "Cleans up the underlying TerrainOverlay instance associated with the tool.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "destroys the overlay context",
+      "calls": [
+        "this.overlay.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-shape-tool.ts#ParticleShapeTool._dot",
+      "label": "Method",
+      "name": "ParticleShapeTool._dot",
+      "parent": "ParticleShapeTool",
+      "signature": "private dot(ctx: CanvasRenderingContext2D, [x, y]: readonly [number, number], r: number, lit: boolean): void",
+      "description": "Draws a visual feedback dot on the canvas at the specified coordinates, with a fill color and line width dependent on whether the handle is currently selected or under the mouse.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "x": "The x-coordinate of the dot center.",
+        "y": "The y-coordinate of the dot center.",
+        "r": "The radius of the dot.",
+        "lit": "A boolean indicating if the dot should be highlighted (lit)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas context by drawing shapes",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/assets/packages/package-types.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/packages/package-types.ts#PackageTypes",
+      "label": "Class",
+      "name": "PackageTypes",
+      "parent": "",
+      "signature": "export class PackageTypes {",
+      "description": "Utility class that provides static methods for summarizing and characterizing the contents of an asset package based on its constituent file types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-types.ts#PackageTypes.count",
+      "label": "Method",
+      "name": "PackageTypes.count",
+      "parent": "PackageTypes",
+      "signature": "static count(files: readonly Pick<FileEntry, 'type'>[]): Record<string, number>",
+      "description": "Calculates the frequency of each file type within a provided list of file entries. It iterates over the files, accumulates counts in a map, and returns a record sorted in descending order based on the count.",
+      "params": {
+        "files": "A readonly array of objects, each containing a 'type' property, representing files in the package."
+      },
+      "returns": "A Record mapping each file type string to its total count (number), sorted by count descending.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-types.ts#PackageTypes.summary",
+      "label": "Method",
+      "name": "PackageTypes.summary",
+      "parent": "PackageTypes",
+      "signature": "static summary(types: Readonly<Record<string, number>>): string",
+      "description": "Generates a human-readable summary string from a record of file type counts. It iterates over the provided types, uses AssetTypes.label to get the display name for each type, and joins the formatted entries with ' · '.",
+      "params": {
+        "types": "A read-only record where keys are file types and values are their counts."
+      },
+      "returns": "A string summarizing the package contents, e.g., \"Image × 3 · Material × 1\".",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTypes.label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-types.ts#PackageTypes.size",
+      "label": "Method",
+      "name": "PackageTypes.size",
+      "parent": "PackageTypes",
+      "signature": "static size(bytes: number): string",
+      "description": "Converts a raw byte count into a human-readable size string representation. It delegates the formatting to AssetFormat.bytes.",
+      "params": {
+        "bytes": "The size of the asset in bytes."
+      },
+      "returns": "A string representing the size in a human-readable format.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetFormat.bytes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-types.ts#PackageTypes.icon",
+      "label": "Method",
+      "name": "PackageTypes.icon",
+      "parent": "PackageTypes",
+      "signature": "static icon(types: Readonly<Record<string, number>>): string",
+      "description": "Determines the appropriate icon for a package based on its file type distribution. It first checks for 'prefab' or 'scene' types; if neither exists, it defaults to the icon of the most common type, or 'raw' if no types are present.",
+      "params": {
+        "types": "A read-only record mapping file types to their counts."
+      },
+      "returns": "A string representing the appropriate icon identifier.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetTypes.icon"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

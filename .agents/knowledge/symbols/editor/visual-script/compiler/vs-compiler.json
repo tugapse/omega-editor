@@ -1,0 +1,161 @@
+{
+  "source_path": "/editor/visual-script/compiler/vs-compiler.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/compiler/vs-compiler.ts#VsCompileResult",
+      "label": "Type",
+      "name": "VsCompileResult",
+      "parent": "",
+      "signature": "export interface VsCompileResult { code: string | null; className: string; problems: VsNodeProblem[]; portTypes: Map<string, VsPortType>; }",
+      "description": "A structure holding the results of compiling a visual script graph. It contains the generated TypeScript code, the resolved class name, any compilation problems encountered, and a map of resolved port types.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/compiler/vs-compiler.ts#compileVisualScript",
+      "label": "Function",
+      "name": "compileVisualScript",
+      "parent": "",
+      "signature": "export function compileVisualScript(graph: VisualScriptGraph, fallbackClassName = 'VisualScript'): VsCompileResult",
+      "description": "Translates a structured VisualScriptGraph object into a runnable TypeScript class definition. It initializes maps, validates names, indexes links, processes node bodies, and assembles the final TypeScript string, returning compilation results.",
+      "params": {
+        "graph": "The visual script document to compile.",
+        "fallbackClassName": "The class name to use if graph.className is empty (defaults to 'VisualScript')."
+      },
+      "returns": "An object containing the compiled code, class name, problems, and port types.",
+      "raises": [],
+      "side_effects": "Populates the 'problems' array with compilation errors; modifies the 'imports' set.",
+      "calls": [
+        "VsNodeRegistry.forNode",
+        "isValidIdentifier",
+        "emitEventBody",
+        "emitExecFrom",
+        "makeContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/compiler/vs-compiler.ts#emitEventBody",
+      "label": "Function",
+      "name": "emitEventBody",
+      "parent": "",
+      "signature": "const emitEventBody = (eventNode: VsNode, eventDef: VsNodeDef): string[] => { ... }",
+      "description": "Generates the body lines for a specific lifecycle event method within the compiled class. It recursively resolves inputs using data flow evaluation or uses literal values from node settings, while tracking execution flow and potential cycles.",
+      "params": {
+        "eventNode": "The VsNode instance associated with the event.",
+        "eventDef": "The VsNodeDef containing the event definition."
+      },
+      "returns": "An array of strings representing the indented lines of the event body.",
+      "raises": [],
+      "side_effects": "Mutates the shared 'problems' array if data or execution cycles are detected.",
+      "calls": [
+        "makeContext",
+        "resolveInput",
+        "evalPureNode",
+        "emitExecFrom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/compiler/vs-compiler.ts#evalPureNode",
+      "label": "Function",
+      "name": "evalPureNode",
+      "parent": "",
+      "signature": "const evalPureNode = (nodeId: string, outPort: string): string => { ... }",
+      "description": "Evaluates the expression for a specific output port of a node in a data flow manner. It checks for bound outputs first; if not bound, it performs a recursive evaluation, logging a 'data_cycle' problem if the node is currently being visited.",
+      "params": {
+        "nodeId": "The ID of the node to evaluate.",
+        "outPort": "The ID of the output port."
+      },
+      "returns": "The evaluated expression as a string, or 'undefined' if evaluation fails or a cycle is detected.",
+      "raises": [],
+      "side_effects": "Mutates the shared 'problems' array upon cycle detection.",
+      "calls": [
+        "makeContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/compiler/vs-compiler.ts#resolveInput",
+      "label": "Function",
+      "name": "resolveInput",
+      "parent": "",
+      "signature": "const resolveInput = (node: VsNode, def: VsNodeDef, portId: string): string => { ... }",
+      "description": "Determines the expression for an input port of a node. It first checks if a data link exists for the port; if so, it evaluates the source node's output using data flow evaluation and casts the result to the required type. Otherwise, it uses the node's local value or default value as a literal.",
+      "params": {
+        "node": "The node whose input is being resolved.",
+        "def": "The definition of the node.",
+        "portId": "The ID of the input port."
+      },
+      "returns": "The expression string representing the resolved input value.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "evalPureNode",
+        "castTsExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/compiler/vs-compiler.ts#emitExecFrom",
+      "label": "Function",
+      "name": "emitExecFrom",
+      "parent": "",
+      "signature": "const emitExecFrom = (nodeId: string, outPort: string): void => { ... }",
+      "description": "Traverses the execution flow graph starting from a specific node and output port. It checks for execution cycles, and if none are found, it recursively calls the next node's execution logic.",
+      "params": {
+        "nodeId": "The ID of the starting node.",
+        "outPort": "The ID of the output port that triggers execution."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the shared 'problems' array upon execution cycle detection.",
+      "calls": [
+        "makeContext"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/compiler/vs-compiler.ts#makeContext",
+      "label": "Function",
+      "name": "makeContext",
+      "parent": "",
+      "signature": "const makeContext = (node: VsNode, def: VsNodeDef): VsEmitContext => ({ ... })",
+      "description": "Creates a context object passed to a node's evaluation logic. This context provides methods to resolve inputs, access node settings, add fields, and emit execution flow or problems.",
+      "params": {
+        "node": "The current VsNode.",
+        "def": "The VsNodeDef for the current node."
+      },
+      "returns": "An object implementing VsEmitContext.",
+      "raises": [],
+      "side_effects": "Mutates the shared 'imports' set and 'extraFields' array via context methods.",
+      "calls": [
+        "resolveInput",
+        "emitExecFrom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/compiler/vs-compiler.ts#emitVariableField",
+      "label": "Function",
+      "name": "emitVariableField",
+      "parent": "",
+      "signature": "function emitVariableField(v: ScriptVariable): string { ... }",
+      "description": "Generates the TypeScript declaration line for a given ScriptVariable. It determines the field name using variableFieldName and sets the initial value based on the variable's type and default value.",
+      "params": {
+        "v": "The ScriptVariable instance."
+      },
+      "returns": "A string containing the field declaration line.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "variableFieldName"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -2,44 +2,44 @@
   "source_path": "/editor/inspectors/entity-settings/scene-fields.ts",
   "symbols": [
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#foggy",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#foggy",
       "label": "Function",
       "name": "foggy",
       "parent": "",
       "signature": "const foggy = (scene: SettingsTarget) => !!scene.get('sceneFog.enabled');",
-      "description": "Checks if fog is enabled in the scene settings by reading the 'sceneFog.enabled' value from the SettingsTarget.",
+      "description": "Checks if scene fog is enabled by reading the 'sceneFog.enabled' flag from the provided SettingsTarget.",
       "params": {
         "scene": "The target object holding the current settings state"
       },
-      "returns": "boolean indicating if fog is enabled",
+      "returns": "a boolean indicating if fog is enabled",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#indexed",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#indexed",
       "label": "Function",
       "name": "indexed",
       "parent": "",
       "signature": "const indexed = (scene: SettingsTarget) => scene.get('spatialIndex.mode') !== SpatialIndexMode.None;",
-      "description": "Determines if spatial indexing is active by checking if the 'spatialIndex.mode' is not set to SpatialIndexMode.None in the SettingsTarget.",
+      "description": "Determines if spatial indexing is active by checking if the 'spatialIndex.mode' in the SettingsTarget is not set to None.",
       "params": {
         "scene": "The target object holding the current settings state"
       },
-      "returns": "boolean indicating if spatial indexing is active",
+      "returns": "a boolean indicating if spatial indexing is active",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#minRate",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#minRate",
       "label": "Constant",
       "name": "minRate",
       "parent": "",
       "signature": "const [minRate, maxRate] = ScenePhysicsSettings.STEPS_PER_SECOND;",
-      "description": "The minimum rate value derived from ScenePhysicsSettings.STEPS_PER_SECOND, used as a minimum bound for physics steps per second.",
+      "description": "The minimum acceptable rate for physics steps per second, derived from ScenePhysicsSettings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -48,12 +48,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#maxRate",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#maxRate",
       "label": "Constant",
       "name": "maxRate",
       "parent": "",
       "signature": "const [minRate, maxRate] = ScenePhysicsSettings.STEPS_PER_SECOND;",
-      "description": "The maximum rate value derived from ScenePhysicsSettings.STEPS_PER_SECOND, used as a maximum bound for physics steps per second.",
+      "description": "The maximum acceptable rate for physics steps per second, derived from ScenePhysicsSettings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -62,12 +62,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#minSteps",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#minSteps",
       "label": "Constant",
       "name": "minSteps",
       "parent": "",
       "signature": "const [minSteps, maxSteps] = ScenePhysicsSettings.STEPS_PER_FRAME;",
-      "description": "The minimum steps value derived from ScenePhysicsSettings.STEPS_PER_FRAME, used as a minimum bound for physics steps per frame.",
+      "description": "The minimum acceptable number of physics steps per frame, derived from ScenePhysicsSettings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -76,12 +76,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#maxSteps",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#maxSteps",
       "label": "Constant",
       "name": "maxSteps",
       "parent": "",
       "signature": "const [minSteps, maxSteps] = ScenePhysicsSettings.STEPS_PER_FRAME;",
-      "description": "The maximum steps value derived from ScenePhysicsSettings.STEPS_PER_FRAME, used as a maximum bound for physics steps per frame.",
+      "description": "The maximum acceptable number of physics steps per frame, derived from ScenePhysicsSettings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -90,62 +90,177 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#ownGravity",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#ownGravity",
       "label": "Function",
       "name": "ownGravity",
       "parent": "",
       "signature": "const ownGravity = (scene: SettingsTarget) => !!scene.get('physics.ownGravity');",
-      "description": "Checks if the scene has explicitly enabled its own gravity by reading the 'physics.ownGravity' value from the SettingsTarget.",
+      "description": "Checks if the entity has its own gravity enabled by reading the 'physics.ownGravity' flag from the SettingsTarget.",
       "params": {
         "scene": "The target object holding the current settings state"
       },
-      "returns": "boolean indicating if own gravity is enabled",
+      "returns": "a boolean indicating if own gravity is enabled",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#ownSteps",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#ownSteps",
       "label": "Function",
       "name": "ownSteps",
       "parent": "",
       "signature": "const ownSteps = (scene: SettingsTarget) => !!scene.get('physics.ownSteps');",
-      "description": "Checks if the scene has explicitly enabled its own steps by reading the 'physics.ownSteps' value from the SettingsTarget.",
+      "description": "Checks if the entity has its own steps enabled by reading the 'physics.ownSteps' flag from the SettingsTarget.",
       "params": {
         "scene": "The target object holding the current settings state"
       },
-      "returns": "boolean indicating if own steps are enabled",
+      "returns": "a boolean indicating if own steps are enabled",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#flat",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#flat",
       "label": "Function",
       "name": "flat",
       "parent": "",
       "signature": "const flat = () => ScenePhysics.dimension === '2d';",
-      "description": "Determines if the physics simulation is running in 2D mode by checking ScenePhysics.dimension.",
+      "description": "Checks if the current physics simulation dimension is '2d' by inspecting the ScenePhysics object.",
       "params": {},
-      "returns": "boolean indicating if the dimension is 2d",
+      "returns": "a boolean indicating if the dimension is 2D",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ScenePhysics.dimension"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/entity-settings/scene-fields.ts#SCENE_SECTIONS",
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#SCENE_SECTIONS",
       "label": "Constant",
       "name": "SCENE_SECTIONS",
       "parent": "",
       "signature": "export const SCENE_SECTIONS: readonly SettingSection[] = [ ... ]",
-      "description": "An array defining all the configurable sections for the scene inspector. It contains sections for background color, fog settings, physics parameters, and spatial indexing.",
+      "description": "An array containing all defined configuration sections for the scene, which dictates the structure of the editor's settings view.",
       "params": {},
-      "returns": "readonly SettingSection[]",
+      "returns": "an array of SettingSection objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#color",
+      "label": "Method",
+      "name": "color",
+      "parent": "SettingSection",
+      "signature": "color('background', 'clearColor', { hint: 'info.background' })",
+      "description": "Instantiates a color field configuration, mapping a UI control to the specified setting key, and applies hints for UI display.",
+      "params": {
+        "background": "The catalog key for the field",
+        "clearColor": "The target setting key",
+        "hint": "Optional hint text for the UI"
+      },
+      "returns": "a configured SettingSection object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#choice",
+      "label": "Method",
+      "name": "choice",
+      "parent": "SettingSection",
+      "signature": "choice('anti_aliasing', 'renderPipeline.settings.antiAliasing', [[AntiAliasing.None, 'aa_none'], [AntiAliasing.Fxaa, 'aa_fxaa'], [AntiAliasing.Msaa, 'aa_msaa']], { hint: 'info.anti_aliasing' })",
+      "description": "Instantiates a choice field configuration, allowing selection from a predefined list of options, and applies hints.",
+      "params": {
+        "anti_aliasing": "The catalog key for the field",
+        "renderPipeline.settings.antiAliasing": "The target setting key",
+        "[[AntiAliasing.None, 'aa_none'], [AntiAliasing.Fxaa, 'aa_fxaa'], [AntiAliasing.Msaa, 'aa_msaa']]": "An array of possible options, each being a tuple of value and display name",
+        "hint": "Optional hint text for the UI"
+      },
+      "returns": "a configured SettingSection object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#number",
+      "label": "Method",
+      "name": "number",
+      "parent": "SettingSection",
+      "signature": "number('exposure', 'renderPipeline.settings.exposure', '×', 0, 8, 0.05, { hint: 'info.exposure' })",
+      "description": "Instantiates a number field configuration, allowing numerical input within specified constraints, and applies hints.",
+      "params": {
+        "exposure": "The catalog key for the field",
+        "renderPipeline.settings.exposure": "The target setting key",
+        "'×'": "The unit displayed next to the input",
+        "0": "The minimum allowed value",
+        "8": "The maximum allowed value",
+        "0.05": "The step increment",
+        "hint": "Optional hint text for the UI"
+      },
+      "returns": "a configured SettingSection object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#amount",
+      "label": "Method",
+      "name": "amount",
+      "parent": "SettingSection",
+      "signature": "amount('base_height', 'sceneFog.baseHeight', 'm', 1, undefined, { hint: 'info.base_height', when: foggy })",
+      "description": "Instantiates an amount field configuration, allowing input of a value with a specified unit, and conditionally renders based on the 'foggy' check.",
+      "params": {
+        "base_height": "The catalog key for the field",
+        "sceneFog.baseHeight": "The target setting key",
+        "'m'": "The unit of measurement",
+        "1": "The minimum allowed value",
+        "undefined": "The maximum allowed value",
+        "hint": "Optional hint text for the UI"
+      },
+      "returns": "a configured SettingSection object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#toggle",
+      "label": "Method",
+      "name": "toggle",
+      "parent": "SettingSection",
+      "signature": "toggle('fog', 'sceneFog.enabled')",
+      "description": "Instantiates a toggle field configuration, which controls a boolean setting in the target, and optionally applies a conditional rendering check.",
+      "params": {
+        "fog": "The catalog key for the field",
+        "sceneFog.enabled": "The target setting key"
+      },
+      "returns": "a configured SettingSection object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/entity-settings/scene-fields.ts#vector",
+      "label": "Method",
+      "name": "vector",
+      "parent": "SettingSection",
+      "signature": "vector('gravity', 'physics.gravity', ['x', 'y', 'z'], 0.1, { hint: 'info.gravity', when: (s) => ownGravity(s) && !flat() })",
+      "description": "Instantiates a vector field configuration, allowing input for multiple dimensions, and conditionally renders based on gravity being enabled and the engine not being 2D.",
+      "params": {
+        "gravity": "The catalog key for the field",
+        "physics.gravity": "The target setting key",
+        "['x', 'y', 'z']": "An array defining the dimensions of the vector",
+        "0.1": "The default value for the vector components",
+        "hint": "Optional hint text for the UI"
+      },
+      "returns": "a configured SettingSection object",
       "raises": [],
       "side_effects": "",
       "calls": [],

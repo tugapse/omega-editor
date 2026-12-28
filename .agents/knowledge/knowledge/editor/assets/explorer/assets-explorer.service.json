@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the entire state and lifecycle of the Asset Explorer panel, handling asset loading, navigation, searching, and manipulation within a project context. It synchronizes state with the active project via EditorStateService and persists view preferences to local storage. Core responsibilities include calculating the displayed asset list based on search or folder view, managing asset creation workflows (scripts, props, shaders), and handling complex operations like renaming and moving assets across the project structure."
+    "semantic_summary": "This service manages the entire state and operational logic for the Asset Explorer panel, acting as a central state manager for project assets, trash, and navigation. It handles asset loading, refreshing, renaming, moving, and deletion operations by interfacing with various API services. It computes derived states like the visible asset tree, search results, and breadcrumbs based on user interactions and project data."
   },
   "graph_edges": [
     {
@@ -41,41 +41,6 @@
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/shader-graph/document/shader-graph-document-file.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/shader-graph/user-nodes/user-node-file.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/shader-graph/document/default-graph.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/props/prop-document-file.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/props/prop-types.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/scene/default-scene.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/shell/window/window.service.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/assets/explorer/assets-explorer.service.ts",
       "target": "/code-editor/script-build.service.json",
       "relation": "imports"
     },
@@ -91,12 +56,42 @@
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/assets/explorer/asset-paths.json",
+      "target": "/editor/shell/window/window.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/editor/assets/explorer/asset-companions.json",
+      "target": "/editor/props/prop-types.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/props/prop-document-file.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/shader-graph/document/shader-graph-document-file.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/shader-graph/user-nodes/user-node-file.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/visual-script/document/visual-script-document-file.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/shader-graph/document/default-graph.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/visual-script/document/default-visual-script.json",
       "relation": "imports"
     },
     {
@@ -104,16 +99,17 @@
       "target": "/i18n/i18n.json",
       "relation": "imports"
     },
-      {
+    {
       "source": "/editor/assets/explorer/assets-explorer.service.ts",
-      "target": "/app/app-url.json",
+      "target": "/shared/error-text.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "rxjs"
+      "rxjs",
+      "@angular/core"
     ],
     "has_side_effects": true
   }

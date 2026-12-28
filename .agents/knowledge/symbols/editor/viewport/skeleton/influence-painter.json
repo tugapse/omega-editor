@@ -1,0 +1,240 @@
+{
+  "source_path": "/editor/viewport/skeleton/influence-painter.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter",
+      "label": "Class",
+      "name": "InfluencePainter",
+      "parent": "",
+      "signature": "export class InfluencePainter {",
+      "description": "Service that paints visual indicators on character meshes to show which bone influences a specific point on the mesh, utilizing custom shaders and depth testing over the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.program",
+      "label": "Property",
+      "name": "InfluencePainter.program",
+      "parent": "InfluencePainter",
+      "signature": "private program: WebGLProgram | null | undefined;",
+      "description": "Holds the compiled and linked WebGLProgram object; it is undefined until the first draw call and null if compilation fails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.vao",
+      "label": "Property",
+      "name": "InfluencePainter.vao",
+      "parent": "InfluencePainter",
+      "signature": "private vao: WebGLVertexArrayObject | null = null;",
+      "description": "Stores the Vertex Array Object used for rendering the influence visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.uniforms",
+      "label": "Property",
+      "name": "InfluencePainter.uniforms",
+      "parent": "InfluencePainter",
+      "signature": "private readonly uniforms = new Map<string, WebGLUniformLocation | null>();",
+      "description": "A map used to cache WebGLUniformLocation objects retrieved from the active program.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.viewProjection",
+      "label": "Property",
+      "name": "InfluencePainter.viewProjection",
+      "parent": "InfluencePainter",
+      "signature": "private readonly viewProjection = mat4.create();",
+      "description": "A reusable matrix object used to store the combined view and projection matrices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.bone",
+      "label": "Property",
+      "name": "InfluencePainter.bone",
+      "parent": "InfluencePainter",
+      "signature": "private bone: SceneEntity | null = null;",
+      "description": "Stores the currently focused bone entity for influence calculation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.skeleton",
+      "label": "Property",
+      "name": "InfluencePainter.skeleton",
+      "parent": "InfluencePainter",
+      "signature": "private skeleton: PoseSkeleton | null = null;",
+      "description": "Stores the currently focused PoseSkeleton for influence calculation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.influences",
+      "label": "Property",
+      "name": "InfluencePainter.influences",
+      "parent": "InfluencePainter",
+      "signature": "private influences = new Map<SkinnedMeshRendererBehaviour, JointInfluence>();",
+      "description": "Maintains a map linking each skinned mesh renderer to its corresponding joint influence data for the current bone and skeleton.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.<init>",
+      "label": "Constructor",
+      "name": "InfluencePainter.<init>",
+      "parent": "InfluencePainter",
+      "signature": "constructor(private readonly gl: WebGL2RenderingContext) {}",
+      "description": "Initializes the painter by accepting the WebGL2RenderingContext required for all rendering operations.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for drawing."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.draw",
+      "label": "Method",
+      "name": "InfluencePainter.draw",
+      "parent": "InfluencePainter",
+      "signature": "draw(skeleton: PoseSkeleton | null, bone: SceneEntity | null): void",
+      "description": "Renders the bone influence visualization for a given skeleton and bone. It first checks for necessary inputs, compiles the program if needed, updates internal state via look(), and then sets up the rendering context (enabling blending, depth testing, and polygon offset) before iterating over influences to draw each mesh.",
+      "params": {
+        "skeleton": "The PoseSkeleton to render influences for.",
+        "bone": "The SceneEntity whose influence is being painted."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the rendering state of the GL context (enables/disables blending, depth testing, polygon offset) and draws geometry.",
+      "calls": [
+        "InfluencePainter.build",
+        "InfluencePainter.look",
+        "Camera.mainCamera.projectionMatrix",
+        "Camera.mainCamera.viewMatrix",
+        "InfluencePainter.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.destroy",
+      "label": "Method",
+      "name": "InfluencePainter.destroy",
+      "parent": "InfluencePainter",
+      "signature": "destroy(): void",
+      "description": "Releases all allocated WebGL resources, specifically deleting the compiled program and the vertex array object to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Deletes WebGLProgram and WebGLVertexArrayObject.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.look",
+      "label": "Method",
+      "name": "InfluencePainter.look",
+      "parent": "InfluencePainter",
+      "signature": "private look(skeleton: PoseSkeleton, bone: SceneEntity): void",
+      "description": "Updates the internal state of the painter if the provided skeleton or bone differs from the current state. If a change is detected, it updates the internal references and rebuilds the influences map by calculating a new BoneInfluence for every skin in the skeleton.",
+      "params": {
+        "skeleton": "The new PoseSkeleton to track.",
+        "bone": "The new SceneEntity bone to track."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.skeleton, this.bone, and this.influences.",
+      "calls": [
+        "BoneInfluence.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.mesh",
+      "label": "Method",
+      "name": "InfluencePainter.mesh",
+      "parent": "InfluencePainter",
+      "signature": "private mesh(program: WebGLProgram, skin: SkinnedMeshRendererBehaviour, { own, carried }: JointInfluence): void",
+      "description": "Renders a single mesh's influence visualization. It first validates required data (texture, mesh data, buffers) and entity activity. It then sets up vertex attributes for position, joints, and weights, binds the joint texture, sets necessary uniforms (world matrix, own/carried flags), and finally draws the elements using gl.drawElements.",
+      "params": {
+        "program": "The active WebGLProgram.",
+        "skin": "The SkinnedMeshRendererBehaviour associated with the mesh.",
+        "own": "Boolean indicating if the influence is 'own'.",
+        "carried": "The value representing the 'carried' influence."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws geometry to the canvas; sets various GL state uniforms and attributes.",
+      "calls": [
+        "InfluencePainter.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.at",
+      "label": "Method",
+      "name": "InfluencePainter.at",
+      "parent": "InfluencePainter",
+      "signature": "private at(name: string): WebGLUniformLocation | null",
+      "description": "Retrieves or caches the WebGLUniformLocation for a given uniform name. It checks the internal map first; if not present, it queries the location from the active program and stores it for future use.",
+      "params": {
+        "name": "The name of the uniform to look up."
+      },
+      "returns": "The WebGLUniformLocation object, or null if not found.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/skeleton/influence-painter.ts#InfluencePainter.build",
+      "label": "Method",
+      "name": "InfluencePainter.build",
+      "parent": "InfluencePainter",
+      "signature": "private build(): WebGLProgram | null",
+      "description": "Compiles and links the necessary shaders (INFLUENCE_VS and INFLUENCE_FS) to create a WebGLProgram. It attaches and compiles shaders, links the program, and if successful, creates and returns a new Vertex Array Object (VAO). If linking fails, it logs an error and returns null.",
+      "params": {},
+      "returns": "The compiled WebGLProgram, or null if compilation/linking fails.",
+      "raises": [],
+      "side_effects": "Creates and deletes WebGLShader objects; creates and returns a WebGLProgram and a WebGLVertexArrayObject.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

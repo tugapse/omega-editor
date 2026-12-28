@@ -1,0 +1,140 @@
+{
+  "source_path": "/editor/visual-script/nodes/behaviour-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/behaviour-nodes.ts#targetExpr",
+      "label": "Function",
+      "name": "targetExpr",
+      "parent": "",
+      "signature": "function targetExpr(ctx: VsEmitContext): string",
+      "description": "Determines the entity context for a visual script node. It checks if an 'entity' input is linked in the context; if so, it uses the provided input value, otherwise, it defaults to 'this.parent'.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "A string representing the entity context.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/behaviour-nodes.ts#BEHAVIOUR_NODES",
+      "label": "Constant",
+      "name": "BEHAVIOUR_NODES",
+      "parent": "",
+      "signature": "export const BEHAVIOUR_NODES: readonly VsNodeDef[] = [ ... ]",
+      "description": "An array containing definitions for all predefined behaviour interaction nodes available in the visual scripting system. Each definition specifies the node's type, category, and port structure.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/behaviour-nodes.ts#BEHAVIOUR_NODES[0]",
+      "label": "Method",
+      "name": "behaviour.get",
+      "parent": "VsNodeDef",
+      "signature": "eval(ctx) { const n = ctx.input('name'); return { behaviour: `${targetExpr(ctx)}?.behaviours.find((b: any) => b.className === ${n} || b.constructor?.name === ${n})` }; }",
+      "description": "Evaluates to construct a string expression that finds a specific behaviour object on an entity. It searches the entity's behaviours array for a match based on the provided class name or constructor name.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "An object containing the 'behaviour' string expression.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/behaviour-nodes.ts#BEHAVIOUR_NODES[1]",
+      "label": "Method",
+      "name": "behaviour.is_valid",
+      "parent": "VsNodeDef",
+      "signature": "eval: (ctx) => ({ valid: `Boolean(${ctx.input('behaviour')})` })",
+      "description": "Evaluates to generate a boolean expression that checks if a provided behaviour object is truthy. This is used to determine the validity of the retrieved behaviour.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "An object containing the 'valid' boolean expression.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/behaviour-nodes.ts#BEHAVIOUR_NODES[2]",
+      "label": "Method",
+      "name": "behaviour.set_active",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { const b = ctx.freshVar('b'); ctx.line(`const ${b} = ${ctx.input('behaviour')};`); ctx.line(`if (${b}) ${b}.active = ${ctx.input('active')};`); ctx.emitExec('exec'); }",
+      "description": "Executes code to set the 'active' property of a behaviour object. It first declares a temporary variable for the behaviour, then conditionally sets its 'active' property to the value provided by the 'active' input.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "An object containing the 'exec' output.",
+      "raises": [],
+      "side_effects": "Mutates the 'active' property of the behaviour object in the script context.",
+      "calls": [
+        "ctx.freshVar"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/behaviour-nodes.ts#BEHAVIOUR_NODES[3]",
+      "label": "Method",
+      "name": "behaviour.get_property",
+      "parent": "VsNodeDef",
+      "signature": "eval: (ctx) => ({ value: `(${ctx.input('behaviour')} as any)?.[${ctx.input('property')}]` })",
+      "description": "Evaluates to construct a string expression that retrieves a specific property value from a behaviour object. It safely accesses the property using optional chaining.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "An object containing the 'value' string expression.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/behaviour-nodes.ts#BEHAVIOUR_NODES[4]",
+      "label": "Method",
+      "name": "behaviour.set_property",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { const b = ctx.freshVar('b'); ctx.line(`const ${b} = ${ctx.input('behaviour')} as any;`); ctx.line(`if (${b}) ${b}[${ctx.input('property')}] = ${ctx.input('value')};`); ctx.emitExec('exec'); }",
+      "description": "Executes code to set a dynamic property value on a behaviour object. It first declares a temporary variable for the behaviour, then conditionally assigns the input value to the specified property.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "An object containing the 'exec' output.",
+      "raises": [],
+      "side_effects": "Mutates the specified property of the behaviour object in the script context.",
+      "calls": [
+        "ctx.freshVar"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/behaviour-nodes.ts#BEHAVIOUR_NODES[5]",
+      "label": "Method",
+      "name": "behaviour.call_method",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { const r = ctx.freshVar('res'); ctx.line(`const ${r} = (${ctx.input('behaviour')} as any)?.[${ctx.input('method')}]?.();`); ctx.setOutput('result', r); ctx.emitExec('exec'); }",
+      "description": "Executes code to call a specified method on a behaviour object. It constructs a variable assignment to capture the method's return value and then emits an execution signal.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "An object containing the 'exec' and 'result' outputs.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.freshVar",
+        "ctx.setOutput"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

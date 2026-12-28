@@ -3,20 +3,15 @@
     "name": "quality-model",
     "source_path": "/editor/quality/quality-model.ts",
     "doc_path": "/editor/quality/quality-model.json",
-    "type": "module"
+    "type": "model"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines the static data structures and contracts governing scene quality settings within the editor. It exports constants like QUALITIES, which define rendering presets, and MULTIPLIER_KEYS, specifying which scene parameters can be scaled. It establishes the SceneQuality interface, which serves as the definitive blueprint for all configurable quality parameters, including rendering and terrain attributes."
+    "semantic_summary": "This module serves as the central contract definition for scene quality settings within the editor, defining available rendering presets and parameter multipliers. It exports the QUALITIES array, which maps rendering quality enums to localized labels via an i18n service. It also defines the SceneQuality interface, which dictates the structure of all configurable scene parameters, and MULTIPLIER_KEYS, which specifies which parameters can be used as scaling factors."
   },
   "graph_edges": [
     {
       "source": "/editor/quality/quality-model.ts",
-      "target": "/editor/quality/quality-model.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/quality/quality-model.ts",
-      "target": "/i18n/i18n.json",
+      "target": "/i18n/i18n.ts",
       "relation": "imports"
     }
   ],

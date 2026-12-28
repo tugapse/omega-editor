@@ -7,7 +7,7 @@
       "name": "SAVE_DELAY",
       "parent": "",
       "signature": "const SAVE_DELAY = 500;",
-      "description": "Defines the delay in milliseconds after the last modification before the project quality file is automatically written.",
+      "description": "Defines the delay in milliseconds after the last change before the project quality file is automatically written to disk.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "EMPTY",
       "parent": "",
       "signature": "const EMPTY: QualityProfileSet = { profiles: [], desktop: null, mobile: null };",
-      "description": "Represents the initial, empty state of the project quality profiles.",
+      "description": "Represents the initial or empty state of the quality profile set, containing no profiles for desktop or mobile.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "ProjectQualityService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class ProjectQualityService {",
-      "description": "Service that manages the quality profiles for an open project, handling the reading, modification, and delayed writing of project quality settings to a dedicated file.",
+      "description": "Service that manages the quality profiles for an open project, handling reading from, modification of, and writing back to the project's quality configuration file.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -51,7 +51,7 @@
       "signature": "readonly set = signal<QualityProfileSet>(EMPTY);",
       "description": "Holds the current state of the project's quality profiles.",
       "params": {},
-      "returns": "",
+      "returns": "QualityProfileSet",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -63,9 +63,9 @@
       "name": "ProjectQualityService.path",
       "parent": "ProjectQualityService",
       "signature": "readonly path = signal<string | null>(null);",
-      "description": "Stores the file path associated with the project's quality profiles, or null if no file exists.",
+      "description": "Stores the file path associated with the project's quality configuration.",
       "params": {},
-      "returns": "",
+      "returns": "string | null",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -77,9 +77,23 @@
       "name": "ProjectQualityService.ready",
       "parent": "ProjectQualityService",
       "signature": "readonly ready = signal(false);",
-      "description": "Indicates whether the service has successfully loaded the project's quality profiles; it is false if the file cannot be read.",
+      "description": "Indicates whether the service has successfully loaded the project's quality profiles and is ready to accept edits.",
       "params": {},
-      "returns": "",
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/quality/project-quality.service.ts#ProjectQualityService.chosen",
+      "label": "Property",
+      "name": "ProjectQualityService.chosen",
+      "parent": "ProjectQualityService",
+      "signature": "private readonly chosen = signal<string | null>(null);",
+      "description": "Tracks the name of the currently selected quality profile.",
+      "params": {},
+      "returns": "string | null",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -91,9 +105,9 @@
       "name": "ProjectQualityService.selected",
       "parent": "ProjectQualityService",
       "signature": "readonly selected = computed(() => this.set().profiles.find((p) => p.name === this.chosen()) ?? this.set().profiles[0] ?? null);",
-      "description": "Computes and returns the currently selected quality profile, defaulting to the first profile if none is explicitly chosen.",
+      "description": "Computes and returns the currently selected quality profile. It defaults to the first profile if no specific profile is chosen, or null if no profiles exist.",
       "params": {},
-      "returns": "the selected profile object, or null",
+      "returns": "QualityProfileSet | null",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -105,14 +119,13 @@
       "name": "ProjectQualityService.constructor",
       "parent": "ProjectQualityService",
       "signature": "constructor() {",
-      "description": "Initializes the service by setting up an effect that monitors changes to the active project ID from EditorStateService. If the ID changes, it triggers a reload of the quality profiles.",
+      "description": "Initializes the service by setting up an effect that monitors the active project state. When the active project ID changes, it triggers a reload of the quality profiles.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "sets up an effect that reacts to EditorStateService.activeProject() changes",
+      "side_effects": "sets up an effect that monitors EditorStateService.activeProject()",
       "calls": [
-        "EditorStateService.activeProject",
-        "ProjectQualityService.reload"
+        "EditorStateService.activeProject"
       ],
       "docstring_drift": ""
     },
@@ -122,18 +135,18 @@
       "name": "ProjectQualityService.reload",
       "parent": "ProjectQualityService",
       "signature": "async reload(): Promise<void> {",
-      "description": "Reads the project's quality file from the file system, ensuring any pending writes are flushed first. It retrieves the project ID, lists related assets, finds the quality document, reads its content, and updates the service's internal state if successful.",
+      "description": "Reloads the project's quality profiles by fetching the latest state from the project file. It first flushes any pending writes, then retrieves the project ID, and attempts to read the quality document from assets if the project exists.",
       "params": {},
-      "returns": "a promise that resolves when the reload operation is complete",
+      "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "reads the index file from disk, updates internal state (path, set, ready)",
+      "side_effects": "reads the index file from disk, updates internal state (path, set, ready), and logs errors if reading fails.",
       "calls": [
         "ProjectQualityService.flush",
         "EditorStateService.activeProject",
         "AssetService.listAssets",
         "QualityDocument.find",
         "AssetService.getTextAssetContent",
-        "QualityDocument.read"
+        "ProjectQualityService.show"
       ],
       "docstring_drift": ""
     },
@@ -143,14 +156,15 @@
       "name": "ProjectQualityService.create",
       "parent": "ProjectQualityService",
       "signature": "async create(): Promise<void> {",
-      "description": "Creates a new quality profile file for the project if the service is ready and no quality file path is currently set. It sets the initial state using defaults and triggers a write operation.",
+      "description": "Creates a new project quality file if the service is ready and has a path. It initializes the state using default values and triggers an initial save.",
       "params": {},
-      "returns": "a promise that resolves after the initial write is queued",
+      "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "sets the service's path and set to default values, queues a write operation",
+      "side_effects": "sets the service state to default values and triggers a save operation.",
       "calls": [
         "QualityDocument.defaults",
         "ProjectQualityService.show",
+        "ProjectQualityService.changed",
         "ProjectQualityService.flush"
       ],
       "docstring_drift": ""
@@ -161,13 +175,13 @@
       "name": "ProjectQualityService.select",
       "parent": "ProjectQualityService",
       "signature": "select(name: string): void {",
-      "description": "Sets the currently chosen profile name within the service's state.",
+      "description": "Sets the name of the currently selected quality profile.",
       "params": {
         "name": "The name of the profile to select"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates the internal chosen profile state.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -177,14 +191,14 @@
       "name": "ProjectQualityService.add",
       "parent": "ProjectQualityService",
       "signature": "add(name: string, overrides: QualityOverrides): void {",
-      "description": "Adds a new quality profile to the project's set and automatically selects it if the edit operation succeeds.",
+      "description": "Adds a new quality profile with specified overrides and automatically selects it if the addition is successful.",
       "params": {
         "name": "The name for the new profile",
         "overrides": "The quality overrides for the new profile"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal quality profile set",
+      "side_effects": "mutates the internal quality profile set and triggers a save.",
       "calls": [
         "QualityProfileEdits.add",
         "ProjectQualityService.edit"
@@ -197,13 +211,13 @@
       "name": "ProjectQualityService.rename",
       "parent": "ProjectQualityService",
       "signature": "rename(to: string): boolean {",
-      "description": "Renames the currently selected profile to the provided name. It returns true if the rename is successful and updates the chosen profile, or false otherwise.",
+      "description": "Renames the currently selected profile to the provided name. It returns false if the current profile cannot be identified or if the new name is invalid.",
       "params": {
         "to": "The new name for the profile"
       },
-      "returns": "true if the rename was successful, false otherwise",
+      "returns": "boolean",
       "raises": [],
-      "side_effects": "mutates the internal quality profile set",
+      "side_effects": "mutates the internal quality profile set and triggers a save if successful.",
       "calls": [
         "QualityProfileEdits.rename",
         "ProjectQualityService.edit"
@@ -216,11 +230,11 @@
       "name": "ProjectQualityService.remove",
       "parent": "ProjectQualityService",
       "signature": "remove(): void {",
-      "description": "Removes the currently selected quality profile from the project's set.",
+      "description": "Removes the currently selected quality profile from the set, triggering an update to the service state.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal quality profile set",
+      "side_effects": "mutates the internal quality profile set and triggers a save.",
       "calls": [
         "QualityProfileEdits.remove",
         "ProjectQualityService.edit"
@@ -233,13 +247,13 @@
       "name": "ProjectQualityService.change",
       "parent": "ProjectQualityService",
       "signature": "change(overrides: QualityOverrides): void {",
-      "description": "Applies specific overrides to the currently selected quality profile.",
+      "description": "Updates the overrides for the currently selected profile with new quality settings. This change triggers the automatic save mechanism.",
       "params": {
-        "overrides": "The quality overrides to apply"
+        "overrides": "The new quality overrides to apply to the selected profile"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal quality profile set",
+      "side_effects": "mutates the internal quality profile set and triggers a save.",
       "calls": [
         "QualityProfileEdits.change",
         "ProjectQualityService.edit"
@@ -252,13 +266,13 @@
       "name": "ProjectQualityService.applyPreset",
       "parent": "ProjectQualityService",
       "signature": "applyPreset(q: RenderQuality): void {",
-      "description": "Applies values from an engine preset to the selected profile, while explicitly preserving the existing tree density setting.",
+      "description": "Applies an engine preset to the selected profile. It merges the preset values from PreviewQuality with any existing treeDensity, particleDensity, and softParticles from the current profile's overrides before updating the profile.",
       "params": {
-        "q": "The render quality object from the engine preset"
+        "q": "The render quality object containing preset values"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal quality profile set",
+      "side_effects": "mutates the internal quality profile set and triggers a save.",
       "calls": [
         "PreviewQuality.preset",
         "ProjectQualityService.change"
@@ -271,14 +285,14 @@
       "name": "ProjectQualityService.startWith",
       "parent": "ProjectQualityService",
       "signature": "startWith(device: 'desktop' | 'mobile', name: string | null): void {",
-      "description": "Sets the profile that the game should start with, either by device type or by explicitly naming a profile.",
+      "description": "Sets the profile that should be used by default when the game starts, either for desktop or mobile. This updates the internal state and triggers a save.",
       "params": {
-        "device": "The device type ('desktop' or 'mobile')",
-        "name": "The name of the profile to start with, or null"
+        "device": "The target device ('desktop' or 'mobile')",
+        "name": "The name of the profile to start with, or null to use the current state"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal quality profile set",
+      "side_effects": "mutates the internal quality profile set and triggers a save.",
       "calls": [
         "ProjectQualityService.edit"
       ],
@@ -290,13 +304,12 @@
       "name": "ProjectQualityService.flush",
       "parent": "ProjectQualityService",
       "signature": "flush(): Promise<void> {",
-      "description": "Cancels any pending automatic save timer and immediately triggers the write operation to persist the current state.",
+      "description": "Forces an immediate write of the current quality profile state to the project file. If a save timer is active, it cancels it and immediately calls the write method.",
       "params": {},
-      "returns": "a promise that resolves when the write operation completes or is queued",
+      "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "clears the save timer, initiates the write process",
+      "side_effects": "cancels any pending save timer and initiates the write process.",
       "calls": [
-        "setTimeout",
         "ProjectQualityService.write"
       ],
       "docstring_drift": ""
@@ -307,13 +320,13 @@
       "name": "ProjectQualityService.edit",
       "parent": "ProjectQualityService",
       "signature": "private edit(set: QualityProfileSet): boolean {",
-      "description": "Updates the service's internal quality profile set, but only if the service is ready and a file path has been established.",
+      "description": "Updates the service's internal quality profile state to the provided set if the service is ready and has a defined path. It then triggers the change detection mechanism.",
       "params": {
         "set": "The new QualityProfileSet to apply"
       },
-      "returns": "true if the state was successfully updated, false otherwise",
+      "returns": "boolean",
       "raises": [],
-      "side_effects": "mutates the internal quality profile set, triggers a change event",
+      "side_effects": "mutates the internal state (set) and triggers the save timer.",
       "calls": [
         "ProjectQualityService.changed"
       ],
@@ -325,14 +338,14 @@
       "name": "ProjectQualityService.show",
       "parent": "ProjectQualityService",
       "signature": "private show(path: string | null, set: QualityProfileSet): void {",
-      "description": "Updates the service's internal path and profile set state, typically used when loading or initializing the profiles.",
+      "description": "Updates the service's internal path and quality profile set state. This is used internally during loading or initialization.",
       "params": {
-        "path": "The file path of the quality profile",
-        "set": "The quality profile set data"
+        "path": "The file path, or null if none exists",
+        "set": "The QualityProfileSet to load"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the internal path and set signals",
+      "side_effects": "mutates the internal state (path and set).",
       "calls": [],
       "docstring_drift": ""
     },
@@ -342,13 +355,12 @@
       "name": "ProjectQualityService.changed",
       "parent": "ProjectQualityService",
       "signature": "private changed(): void {",
-      "description": "Triggers the debounced saving mechanism by clearing any existing save timer and setting a new one to call flush after SAVE_DELAY.",
+      "description": "Triggers the asynchronous saving mechanism by setting a timeout. If a previous timer exists, it is cleared to ensure only the latest change triggers a save.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "sets or resets the internal save timer",
+      "side_effects": "sets or resets a timeout to call flush after SAVE_DELAY.",
       "calls": [
-        "setTimeout",
         "ProjectQualityService.flush"
       ],
       "docstring_drift": ""
@@ -359,11 +371,11 @@
       "name": "ProjectQualityService.write",
       "parent": "ProjectQualityService",
       "signature": "private write(): void {",
-      "description": "Serializes the current quality profile set and uploads it to the project's asset storage. It chains onto the existing saving promise to ensure writes happen sequentially.",
+      "description": "Writes the current quality profile state to the project file. It generates the content using QualityDocument.write, creates a File object, and uploads it to the assets service, ensuring sequential writes via the saving promise chain.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "uploads data to AssetService, mutates the saving promise state",
+      "side_effects": "uploads a file to the asset service, potentially logging errors and showing a toast notification on failure.",
       "calls": [
         "QualityDocument.write",
         "AssetService.uploadAsset",

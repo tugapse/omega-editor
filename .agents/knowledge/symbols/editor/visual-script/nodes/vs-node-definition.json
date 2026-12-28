@@ -1,0 +1,147 @@
+{
+  "source_path": "/editor/visual-script/nodes/vs-node-definition.ts",
+  "symbols": [
+    {
+      "id": "src/editor/visual-script/nodes/vs-node-definition.ts#VsNodeCategory",
+      "label": "Type",
+      "name": "VsNodeCategory",
+      "parent": "",
+      "signature": "export type VsNodeCategory = | 'event' | 'flow' | 'variable' | 'math' | 'logic' | 'vector' | 'string' | 'list' | 'transform' | 'entity' | 'scene' | 'behaviour' | 'physics' | 'audio' | 'particles' | 'animation' | 'ui' | 'material' | 'input' | 'debug';",
+      "description": "Defines the possible categories a visual script node can belong to, grouping nodes by their functional domain.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/vs-node-definition.ts#VsPortDef",
+      "label": "Interface",
+      "name": "VsPortDef",
+      "parent": "",
+      "signature": "export interface VsPortDef { id: string; labelKey: string; label?: string; type: VsPortType; default?: VsValue; }",
+      "description": "Represents a single input or output port on a visual script node, defining its identity, type, and default value.",
+      "params": {
+        "id": "Unique identifier for the port.",
+        "labelKey": "Key used to display the port label.",
+        "label": "Optional literal override for the port's label.",
+        "type": "The data type this port handles (VsPortType).",
+        "default": "The inline value assigned to the port if it remains unlinked."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/vs-node-definition.ts#VsSettingOption",
+      "label": "Interface",
+      "name": "VsSettingOption",
+      "parent": "",
+      "signature": "export interface VsSettingOption { value: string; labelKey: string; }",
+      "description": "Defines a single selectable option for a node's configuration setting.",
+      "params": {
+        "value": "The actual string value of the option.",
+        "labelKey": "The key used to display the option's label."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/vs-node-definition.ts#VsSettingDef",
+      "label": "Interface",
+      "name": "VsSettingDef",
+      "parent": "",
+      "signature": "export interface VsSettingDef { id: string; labelKey: string; kind: 'text' | 'number' | 'boolean' | 'select' | 'variable'; default: VsValue; options?: readonly VsSettingOption[]; }",
+      "description": "Defines a configurable property (setting) for a visual script node, specifying its type and default value.",
+      "params": {
+        "id": "Unique identifier for the setting.",
+        "labelKey": "Key used to display the setting's label.",
+        "kind": "The type of setting ('text', 'number', 'boolean', 'select', or 'variable').",
+        "default": "The default value for this setting.",
+        "options": "Optional array of predefined options for 'select' type settings."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/vs-node-definition.ts#VsNodeProblem",
+      "label": "Interface",
+      "name": "VsNodeProblem",
+      "parent": "",
+      "signature": "export interface VsNodeProblem { nodeId: string | null; code: string; args?: Record<string, string | number>; }",
+      "description": "Structures a compilation or runtime error reported for a specific node within the visual script graph.",
+      "params": {
+        "nodeId": "The ID of the node where the problem occurred, or null if global.",
+        "code": "The error code or message.",
+        "args": "Optional dictionary containing contextual arguments for the error."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/vs-node-definition.ts#VsEmitContext",
+      "label": "Interface",
+      "name": "VsEmitContext",
+      "parent": "",
+      "signature": "export interface VsEmitContext { readonly node: VsNode; readonly graph: VisualScriptGraph; input(port: string): string; linked(port: string): boolean; setting(id: string): VsValue; useImport(symbol: string): void; addField(declaration: string): void; addUpdateLine(statement: string): void; freshVar(prefix?: string): string; line(statement: string): void; emitExec(port: string): void; setOutput(port: string, expr: string): void; problem(code: string, args?: Record<string, string | number>): void; }",
+      "description": "Provides the necessary environment and utility methods during the TypeScript code emission phase for a node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "VsNode.input",
+        "VsNode.linked",
+        "VsNode.setting",
+        "VsNode.useImport",
+        "VsNode.addField",
+        "VsNode.addUpdateLine",
+        "VsNode.freshVar",
+        "VsNode.line",
+        "VsNode.emitExec",
+        "VsNode.setOutput",
+        "VsNode.problem"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/vs-node-definition.ts#VsNodeDef",
+      "label": "Interface",
+      "name": "VsNodeDef",
+      "parent": "",
+      "signature": "export interface VsNodeDef { type: string; category: VsNodeCategory; labelKey: string; label?: string; inputs: readonly VsPortDef[]; outputs: readonly VsPortDef[]; settings?: readonly VsSettingDef[]; single?: boolean; event?: { method: 'onStart' | 'update' | 'onStop' | 'collisionEnter' | 'collisionExit' | 'triggerEnter' | 'triggerExit' | 'custom'; outputs?: Record<string, string>; }; specialize?(node: VsNode, graph: VisualScriptGraph): VsNodeDef; eval?(ctx: VsEmitContext): Record<string, string>; exec?(ctx: VsEmitContext): void; }",
+      "description": "Defines the structural contract for a visual script node, detailing its ports, settings, and compilation behavior (data-only or execution).",
+      "params": {
+        "type": "The string type identifier of the node.",
+        "category": "The category this node belongs to (VsNodeCategory).",
+        "labelKey": "The key used to label the node.",
+        "label": "Optional dynamic title override.",
+        "inputs": "Array of input port definitions.",
+        "outputs": "Array of output port definitions.",
+        "settings": "Optional array of configuration settings.",
+        "single": "Boolean indicating if the node is restricted to one instance per graph.",
+        "event": "Optional structure mapping a lifecycle method to fixed data outputs.",
+        "specialize": "Optional function to dynamically modify the definition based on a specific node instance.",
+        "eval": "Optional function for data-only nodes, returning expressions for outputs.",
+        "exec": "Optional function for execution nodes, performing side effects via context."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

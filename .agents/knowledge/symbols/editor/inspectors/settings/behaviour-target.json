@@ -7,9 +7,9 @@
       "name": "BehaviourTarget",
       "parent": "",
       "signature": "export class BehaviourTarget<T extends EntityBehaviour = EntityBehaviour> extends SettingsTarget {",
-      "description": "Service that wraps an EntityBehaviour to expose its settings within an editor inspector context, providing specific logic for editor-time behavior control.",
+      "description": "Service that manages and applies settings specific to an EntityBehaviour within the editor context. It wraps an EntityBehaviour instance to expose it as a configurable target in the inspector.",
       "params": {
-        "T": "The type of EntityBehaviour to wrap, defaulting to EntityBehaviour"
+        "T": "The type of EntityBehaviour, defaulting to EntityBehaviour"
       },
       "returns": "",
       "raises": [],
@@ -23,9 +23,9 @@
       "name": "BehaviourTarget.constructor",
       "parent": "BehaviourTarget",
       "signature": "constructor(readonly behaviour: T) {",
-      "description": "Constructs a new BehaviourTarget instance, wrapping the provided behaviour object.",
+      "description": "Constructs a new BehaviourTarget instance, initializing the base SettingsTarget with a function that returns the provided behaviour.",
       "params": {
-        "behaviour": "The specific EntityBehaviour instance to wrap"
+        "behaviour": "The specific EntityBehaviour instance this target will manage"
       },
       "returns": "",
       "raises": [],
@@ -38,15 +38,15 @@
       "label": "Method",
       "name": "BehaviourTarget.set",
       "parent": "BehaviourTarget",
-      "signature": "override set(at: string, value: number | boolean | string): void {",
-      "description": "Updates the behaviour's settings based on the provided key and value. If the key is 'playInEditor' and the behaviour is not an Animator, it sets the parent's updateInEditor flag. If the key is 'defaultClip' and the behaviour is an Animator, it immediately triggers the default clip preview.",
+      "signature": "override set(at: string, value: number | boolean | string | object): void {",
+      "description": "Applies settings based on the target attribute ('at') and value. If 'playInEditor' is set and the behaviour has a parent (and is not an Animator), it sets the parent's updateInEditor property. If 'defaultClip' is set and the behaviour is an Animator, it immediately plays the default clip.",
       "params": {
-        "at": "The setting key (e.g., 'playInEditor' or 'defaultClip')",
-        "value": "The value to set for the given key"
+        "at": "The target attribute string, such as 'playInEditor' or 'defaultClip'",
+        "value": "The value associated with the target attribute, which can be a number, boolean, string, or object"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates this.behaviour.parent.updateInEditor if conditions are met; calls AnimatorPreview.playDefault if conditions are met",
+      "side_effects": "Mutates the parent entity's updateInEditor property if 'playInEditor' is set and conditions are met; calls AnimatorPreview.playDefault if 'defaultClip' is set and the behaviour is an Animator.",
       "calls": [
         "SettingsTarget.set",
         "AnimatorPreview.playDefault"

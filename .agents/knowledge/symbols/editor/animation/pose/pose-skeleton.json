@@ -7,7 +7,7 @@
       "name": "PoseSkeleton",
       "parent": "",
       "signature": "export class PoseSkeleton {",
-      "description": "Manages the hierarchy of bones associated with skinned meshes under a root SceneEntity. It determines the structural parent for each bone and calculates the bind pose matrices based on associated skinned mesh data.",
+      "description": "Manages the hierarchical structure and binding poses for a character's bones derived from SceneEntity and SkinnedMeshRendererBehaviour components. It determines which entities constitute the skeleton and calculates the world-space bind pose matrix for each bone.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,16 +20,16 @@
       "label": "Constructor",
       "name": "PoseSkeleton",
       "parent": "PoseSkeleton",
-      "signature": "private constructor(readonly root: SceneEntity, bones: ReadonlySet<SceneEntity>, private readonly skins: readonly SkinnedMeshRendererBehaviour[])",
-      "description": "Constructs a PoseSkeleton instance using a root entity, a set of relevant bones, and associated skins. It filters the bones based on the provided set and then iterates over them to build the internal parent mapping.",
+      "signature": "private constructor(readonly root: SceneEntity, bones: ReadonlySet<SceneEntity>, readonly skins: readonly SkinnedMeshRendererBehaviour[])",
+      "description": "Initializes the PoseSkeleton instance by filtering the entities under the root to include only those specified in the bones set, and then calculates the parent relationships for each bone.",
       "params": {
-        "root": "The root SceneEntity from which the skeleton is derived",
-        "bones": "A set of SceneEntity objects that constitute the bones of the skeleton",
+        "root": "The root SceneEntity of the skeleton",
+        "bones": "A set of SceneEntity objects that constitute the skeleton's bones",
         "skins": "An array of SkinnedMeshRendererBehaviour instances associated with the skeleton"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates the internal parents map by traversing upwards from each bone",
       "calls": [],
       "docstring_drift": ""
     },
@@ -39,11 +39,11 @@
       "name": "PoseSkeleton.of",
       "parent": "PoseSkeleton",
       "signature": "static of(root: SceneEntity): PoseSkeleton | null",
-      "description": "Instantiates a PoseSkeleton from a root SceneEntity. It gathers all associated skins, collects all bone IDs from these skins, filters all entities under the root to find matching bones, and returns a new PoseSkeleton if bones are found.",
+      "description": "Instantiates a PoseSkeleton by first gathering all associated SkinnedMeshRendererBehaviour instances under the root. It then determines the set of bone entities matching the skin's bone IDs and returns a new PoseSkeleton if bones are found, otherwise returns null.",
       "params": {
-        "root": "The root SceneEntity to build the skeleton from"
+        "root": "The root SceneEntity to search for the skeleton"
       },
-      "returns": "A PoseSkeleton instance, or null if no bones are found under the root",
+      "returns": "A PoseSkeleton instance if bones are found, or null otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -57,11 +57,11 @@
       "name": "PoseSkeleton.has",
       "parent": "PoseSkeleton",
       "signature": "has(entity: SceneEntity | null | undefined): boolean",
-      "description": "Checks if a given entity is recognized as part of the skeleton structure managed by this instance by checking the internal parents map.",
+      "description": "Checks if a given entity is registered as a bone within this skeleton by checking its internal parents map.",
       "params": {
         "entity": "The SceneEntity to check"
       },
-      "returns": "True if the entity is in the skeleton, false otherwise",
+      "returns": "True if the entity is in the skeleton's parent map, false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -73,11 +73,11 @@
       "name": "PoseSkeleton.parentOf",
       "parent": "PoseSkeleton",
       "signature": "parentOf(bone: SceneEntity): SceneEntity | null",
-      "description": "Returns the direct structural parent of a specified bone within the skeleton hierarchy. Returns null if the bone has no structural parent.",
+      "description": "Retrieves the direct parent bone of a specified bone entity within the skeleton structure.",
       "params": {
-        "bone": "The bone entity whose parent is being queried"
+        "bone": "The bone entity whose parent is sought"
       },
-      "returns": "The SceneEntity that is the parent of the bone, or null",
+      "returns": "The parent SceneEntity, or null if no parent is found",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -89,9 +89,9 @@
       "name": "PoseSkeleton.bindPose",
       "parent": "PoseSkeleton",
       "signature": "bindPose(): Map<SceneEntity, mat4>",
-      "description": "Calculates the bind pose matrix for all bones managed by the skeleton. It iterates through all associated skins, calculates the bind matrix by inverting the inverse binds, and combines it with the parent's model matrix.",
+      "description": "Calculates the world-space bind pose matrix for every bone in the skeleton. It iterates over all associated skins, computes the bind matrix by multiplying the inverse bind matrix, the skin's parent's model matrix, and the inverse bind matrix again, and returns a map of bones to their calculated matrices.",
       "params": {},
-      "returns": "A Map where keys are bones and values are their calculated pose matrices",
+      "returns": "A Map where keys are bones and values are their world-space bind pose matrices",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -107,14 +107,16 @@
       "name": "PoseSkeleton.under",
       "parent": "PoseSkeleton",
       "signature": "private static under(root: SceneEntity): SceneEntity[]",
-      "description": "Recursively traverses the entity hierarchy starting from the root entity to collect all descendant SceneEntity objects. It includes the root itself in the returned array.",
+      "description": "Recursively traverses the entity tree starting from the root to collect all descendant entities. It includes the root itself and then recursively collects children from the root's transform.",
       "params": {
-        "root": "The starting SceneEntity for the traversal"
+        "root": "The starting SceneEntity for traversal"
       },
-      "returns": "An array of all SceneEntity objects under the root, including the root",
+      "returns": "An array of all SceneEntity objects found in the subtree rooted at the input entity",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "PoseSkeleton.under"
+      ],
       "docstring_drift": ""
     }
   ]

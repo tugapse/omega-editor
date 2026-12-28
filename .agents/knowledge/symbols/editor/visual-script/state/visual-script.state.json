@@ -1,0 +1,633 @@
+{
+  "source_path": "/editor/visual-script/state/visual-script.state.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState",
+      "label": "Class",
+      "name": "VisualScriptState",
+      "parent": "",
+      "signature": "@Injectable() export class VisualScriptState implements GraphCanvasHost {",
+      "description": "Manages the entire runtime state of a single Visual Script editing session, including the graph structure, user selection, undo/redo history, and the derived output of the script compilation. It provides computed properties for derived views like nodes, links, and groups.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.graph",
+      "label": "Property",
+      "name": "VisualScriptState.graph",
+      "parent": "VisualScriptState",
+      "signature": "readonly graph = signal<VisualScriptGraph>({ variables: [], nodes: [], links: [] });",
+      "description": "Holds the core state of the visual script, representing the graph structure which includes nodes, links, and variables.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.fallbackClassName",
+      "label": "Property",
+      "name": "VisualScriptState.fallbackClassName",
+      "parent": "VisualScriptState",
+      "signature": "readonly fallbackClassName = signal('VisualScript');",
+      "description": "Stores the default or fallback class name used during script compilation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.selection",
+      "label": "Property",
+      "name": "VisualScriptState.selection",
+      "parent": "VisualScriptState",
+      "signature": "readonly selection = signal<ReadonlySet<string>>(new Set());",
+      "description": "Tracks the set of node IDs currently selected by the user in the editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.dirty",
+      "label": "Property",
+      "name": "VisualScriptState.dirty",
+      "parent": "VisualScriptState",
+      "signature": "readonly dirty = signal(false);",
+      "description": "Indicates whether the current script state has been modified since the last save or initialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.version",
+      "label": "Property",
+      "name": "VisualScriptState.version",
+      "parent": "VisualScriptState",
+      "signature": "private readonly version = signal(0);",
+      "description": "Internal counter tracking the number of state transitions or versions applied to the script.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.result",
+      "label": "Property",
+      "name": "VisualScriptState.result",
+      "parent": "VisualScriptState",
+      "signature": "readonly result = computed(() => compileVisualScript(this.graph(), this.fallbackClassName()));",
+      "description": "Computes the compiled output of the visual script based on the current graph and fallback class name. This result contains compilation artifacts like problems and port types.",
+      "params": {},
+      "returns": "the compiled script result",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "compileVisualScript"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.canUndo",
+      "label": "Property",
+      "name": "VisualScriptState.canUndo",
+      "parent": "VisualScriptState",
+      "signature": "readonly canUndo = computed(() => (this.version(), this.history.canUndo));",
+      "description": "Determines if an undo operation is possible by checking the version count and the history object's undo capability.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHistory.canUndo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.canRedo",
+      "label": "Property",
+      "name": "VisualScriptState.canRedo",
+      "parent": "VisualScriptState",
+      "signature": "readonly canRedo = computed(() => (this.version(), this.history.canRedo));",
+      "description": "Determines if a redo operation is possible by checking the version count and the history object's redo capability.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHistory.canRedo"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.selectedNode",
+      "label": "Property",
+      "name": "VisualScriptState.selectedNode",
+      "parent": "VisualScriptState",
+      "signature": "readonly selectedNode = computed(() => { const ids = [...this.selection()]; return ids.length === 1 ? this.graph().nodes.find((n) => n.id === ids[0]) ?? null : null; });",
+      "description": "Returns the specific node object if exactly one node is selected; otherwise, it returns null.",
+      "params": {},
+      "returns": "the selected VsNode, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.rawLinks",
+      "label": "Property",
+      "name": "VisualScriptState.rawLinks",
+      "parent": "VisualScriptState",
+      "signature": "readonly rawLinks = computed(() => this.graph().links);",
+      "description": "Provides direct access to the list of links currently present in the graph state.",
+      "params": {},
+      "returns": "the array of links",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.nodes",
+      "label": "Property",
+      "name": "VisualScriptState.nodes",
+      "parent": "VisualScriptState",
+      "signature": "readonly nodes = computed<readonly CanvasNodeView[]>(() => { const graph = this.graph(); const res = this.result(); const linkedIn = new Map<string, Set<string>>(); const linkedOut = new Map<string, Set<string>>(); for (const l of graph.links) { if (!linkedIn.has(l.to.node)) linkedIn.set(l.to.node, new Set()); linkedIn.get(l.to.node)!.add(l.to.port); if (!linkedOut.has(l.from.node)) linkedOut.set(l.from.node, new Set()); linkedOut.get(l.from.node)!.add(l.from.port); } const problems = new Map<string, string>(); for (const p of res.problems) if (p.nodeId && !problems.has(p.nodeId)) problems.set(p.nodeId, tr(`error.${p.code}`, p.args)); return graph.nodes.map((node) => { const def = VsNodeRegistry.forNode(node, graph); const height = this.nodeHeight(node, def); const inputs: PortView[] = (def?.inputs ?? []).map((p) => { const linked = linkedIn.get(node.id)?.has(p.id) ?? false; const own = node.values[p.id]; const hint = !linked ? formatVsValue(p.type, own !== undefined ? own : p.default) : ''; return { id: p.id, label: p.label ?? tr(p.labelKey), color: VS_PORT_COLORS[p.type], kind: isExecType(p.type) ? 'exec' : 'data', linked, hint }; }); const outputs: PortView[] = (def?.outputs ?? []).map((p) => ({ id: p.id, label: p.label ?? tr(p.labelKey), color: VS_PORT_COLORS[p.type], kind: isExecType(p.type) ? 'exec' : 'data', linked: linkedOut.get(node.id)?.has(p.id) ?? false, hint: '' })); return { id: node.id, x: node.x, y: node.y, width: NODE_WIDTH, height, title: def ? (def.label ?? tr(def.labelKey)) : tr('node.unknown', { type: node.type }), accent: def ? (VS_CATEGORY_COLORS[def.category] ?? '#5d7aa8') : '#884444', category: def?.category ?? 'unknown', problem: problems.get(node.id) ?? null, inputs, outputs }; }); });",
+      "description": "Calculates and returns an array of CanvasNodeView objects representing all nodes in the graph. It determines input/output port states (linked/unlinked) by analyzing the graph's links and incorporates compilation problems for display.",
+      "params": {},
+      "returns": "an array of CanvasNodeView",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.result",
+        "this.nodeHeight",
+        "VsNodeRegistry.forNode",
+        "formatVsValue",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.links",
+      "label": "Property",
+      "name": "VisualScriptState.links",
+      "parent": "VisualScriptState",
+      "signature": "readonly links = computed<readonly CanvasLinkView[]>(() => { const graph = this.graph(); const types = this.result().portTypes; return graph.links.flatMap((l) => { const a = this.portPosition(l.from, 'out'); const b = this.portPosition(l.to, 'in'); if (!a || !b) return []; const type = types.get(`${l.from.node}:${l.from.port}`) ?? 'any'; return [{ id: l.id, path: linkPath(a, b), color: VS_PORT_COLORS[type], exec: isExecType(type) }]; }); });",
+      "description": "Computes the visual representation of all links in the graph, generating CanvasLinkView objects. It determines the link's color and execution type based on the compiled port types.",
+      "params": {},
+      "returns": "an array of CanvasLinkView",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.result",
+        "this.portPosition",
+        "linkPath",
+        "isExecType"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.groups",
+      "label": "Property",
+      "name": "VisualScriptState.groups",
+      "parent": "VisualScriptState",
+      "signature": "readonly groups = computed<readonly CanvasGroupView[]>(() => { const graph = this.graph(); const selection = this.selection(); return (graph.groups ?? []).flatMap((group) => { const box = groupBoxOf(graph, group, (n) => this.nodeHeight(n)); return box ? [{ group, box, selected: group.nodes.every((id) => selection.has(id))} : []]; }); });",
+      "description": "Calculates the visual representation of groups, returning CanvasGroupView objects. It checks if all nodes belonging to a group are currently present in the user's selection.",
+      "params": {},
+      "returns": "an array of CanvasGroupView",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.graph",
+        "this.selection",
+        "this.nodeHeight",
+        "groupBoxOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.paletteEntries",
+      "label": "Property",
+      "name": "VisualScriptState.paletteEntries",
+      "parent": "VisualScriptState",
+      "signature": "readonly paletteEntries = computed<readonly PaletteEntry[]>(() => { const graph = this.graph(); const entries: PaletteEntry[] = []; for (const category of VS_NODE_CATEGORIES) { const categoryLabel = tr(`category.${category}`); for (const def of VsNodeRegistry.inCategory(category)) { if (def.single && graph.nodes.some((n) => n.type === def.type)) continue; entries.push({ type: def.type, category, categoryLabel, label: vsNodeLabel(def), hint: vsNodeDescription(def) }); } } return entries; });",
+      "description": "Generates a list of available palette entries for node creation. It filters out node types that are already present in the graph if they are marked as single-instance.",
+      "params": {},
+      "returns": "an array of PaletteEntry",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.graph",
+        "tr",
+        "VsNodeRegistry.inCategory",
+        "vsNodeLabel",
+        "vsNodeDescription"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.load",
+      "label": "Method",
+      "name": "VisualScriptState.load",
+      "parent": "VisualScriptState",
+      "signature": "load(graph: VisualScriptGraph, fallbackClassName: string): void",
+      "description": "Sets up a new editing session by initializing the state with provided graph data and a fallback class name. It resets selection, clears dirty status, and increments the version.",
+      "params": {
+        "graph": "The initial VisualScriptGraph structure for the session",
+        "fallbackClassName": "The class name to use as a fallback during compilation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (graph, selection, dirty, version)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.markSaved",
+      "label": "Method",
+      "name": "VisualScriptState.markSaved",
+      "parent": "VisualScriptState",
+      "signature": "markSaved(): void",
+      "description": "Marks the current state as saved by setting the dirty flag to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the dirty signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.apply",
+      "label": "Method",
+      "name": "VisualScriptState.apply",
+      "parent": "VisualScriptState",
+      "signature": "private apply(next: VisualScriptGraph, key: string | null = null): void",
+      "description": "Applies a new state (next graph) to the current state, ensuring the transition is recorded in history. It pushes the current graph state to history, updates the graph, sets dirty to true, and increments the version.",
+      "params": {
+        "next": "The next VisualScriptGraph state",
+        "key": "An optional key string to associate with the history entry"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (graph, dirty, version) and updates history",
+      "calls": [
+        "this.history.push"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.nodeHeight",
+      "label": "Method",
+      "name": "VisualScriptState.nodeHeight",
+      "parent": "VisualScriptState",
+      "signature": "private nodeHeight(node: VsNode, def = VsNodeRegistry.forNode(node, this.graph())): number",
+      "description": "Calculates the required vertical height for a given node. It bases the height on the maximum number of inputs or outputs defined for the node's type, plus padding and header height.",
+      "params": {
+        "node": "The VsNode instance",
+        "def": "The VsNodeDef for the node, defaults to lookup via VsNodeRegistry"
+      },
+      "returns": "the calculated height in pixels",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "VsNodeRegistry.forNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.portPosition",
+      "label": "Method",
+      "name": "VisualScriptState.portPosition",
+      "parent": "VisualScriptState",
+      "signature": "portPosition(ref: PortRef, side: 'in' | 'out'): Place | null",
+      "description": "Determines the screen coordinates (Place) for a specific port on a node. It finds the node and its definition, then calculates the position based on the port's index within the node's inputs or outputs.",
+      "params": {
+        "ref": "The PortRef identifying the port",
+        "side": "Whether the position is for an 'in' or 'out' port"
+      },
+      "returns": "the calculated Place object, or null if the node or definition is not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.portColor",
+      "label": "Method",
+      "name": "VisualScriptState.portColor",
+      "parent": "VisualScriptState",
+      "signature": "portColor(ref: PortRef): string",
+      "description": "Retrieves the color string for a given port reference. It looks up the port's type in the compiled result's portTypes map and returns the corresponding color from VS_PORT_COLORS.",
+      "params": {
+        "ref": "The PortRef identifying the port"
+      },
+      "returns": "the color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.result"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.isExecPort",
+      "label": "Method",
+      "name": "VisualScriptState.isExecPort",
+      "parent": "VisualScriptState",
+      "signature": "isExecPort(ref: PortRef): boolean",
+      "description": "Checks if a given port reference corresponds to an executable type. It queries the compiled result's portTypes map to determine the port's type and checks if it is an execution type.",
+      "params": {
+        "ref": "The PortRef identifying the port"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.result"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.bounds",
+      "label": "Method",
+      "name": "VisualScriptState.bounds",
+      "parent": "VisualScriptState",
+      "signature": "bounds(): Box | null",
+      "description": "Calculates the bounding box that encompasses all nodes in the current graph. It uses the node height calculation to determine the necessary dimensions.",
+      "params": {},
+      "returns": "the bounding box (Box), or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphBoundsOf",
+        "this.nodeHeight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.nodesIn",
+      "label": "Method",
+      "name": "VisualScriptState.nodesIn",
+      "parent": "VisualScriptState",
+      "signature": "nodesIn(box: Box): string[]",
+      "description": "Filters the nodes in the graph to return an array of IDs for nodes that fall within a specified bounding box.",
+      "params": {
+        "box": "The bounding box to check against"
+      },
+      "returns": "an array of node IDs",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "nodesInBox",
+        "this.nodeHeight"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.addNode",
+      "label": "Method",
+      "name": "VisualScriptState.addNode",
+      "parent": "VisualScriptState",
+      "signature": "addNode(type: string, x: number, y: number, initialValues?: Record<string, VsValue>): string | null",
+      "description": "Adds a new node of a specified type at given coordinates. If successful, it applies the resulting graph change to the state and selects the newly added node.",
+      "params": {
+        "type": "The type string of the node to add",
+        "x": "The x-coordinate for the node placement",
+        "y": "The y-coordinate for the node placement",
+        "initialValues": "Optional initial values for the node's inputs"
+      },
+      "returns": "the ID of the added node, or null if creation failed",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "addVsNode",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.moveNodes",
+      "label": "Method",
+      "name": "VisualScriptState.moveNodes",
+      "parent": "VisualScriptState",
+      "signature": "moveNodes(ids: ReadonlySet<string>, dx: number, dy: number, dragId: string): void",
+      "description": "Moves a set of selected nodes by a specified delta (dx, dy). It applies the resulting graph transformation to the state.",
+      "params": {
+        "ids": "The set of node IDs to move",
+        "dx": "The change in the x-coordinate",
+        "dy": "The change in the y-coordinate",
+        "dragId": "An identifier for the drag operation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "moveVsNodes",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.removeSelected",
+      "label": "Method",
+      "name": "VisualScriptState.removeSelected",
+      "parent": "VisualScriptState",
+      "signature": "removeSelected(): void",
+      "description": "Removes all currently selected nodes from the graph. It applies the resulting graph change and clears the selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "removeVsNodes",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.connect",
+      "label": "Method",
+      "name": "VisualScriptState.connect",
+      "parent": "VisualScriptState",
+      "signature": "connect(from: PortRef, to: PortRef): string | null",
+      "description": "Creates a link between two specified ports. It checks if the connection is valid; if refused, it returns a status message; otherwise, it applies the connection to the state.",
+      "params": {
+        "from": "The PortRef of the source port",
+        "to": "The PortRef of the target port"
+      },
+      "returns": "a status string if the link is refused, or null if successful",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "connectVsPorts",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.disconnectInput",
+      "label": "Method",
+      "name": "VisualScriptState.disconnectInput",
+      "parent": "VisualScriptState",
+      "signature": "disconnectInput(to: PortRef): void",
+      "description": "Removes any incoming link connected to a specified target port. It first verifies that a link exists before applying the disconnection to the state.",
+      "params": {
+        "to": "The PortRef of the input port to disconnect from"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "disconnectVsInput",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.disconnectOutput",
+      "label": "Method",
+      "name": "VisualScriptState.disconnectOutput",
+      "parent": "VisualScriptState",
+      "signature": "disconnectOutput(from: PortRef): void",
+      "description": "Removes any outgoing link connected to a specified source port. It first verifies that a link exists before applying the disconnection to the state.",
+      "params": {
+        "from": "The PortRef of the output port to disconnect from"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "disconnectVsOutput",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.setValue",
+      "label": "Method",
+      "name": "VisualScriptState.setValue",
+      "parent": "VisualScriptState",
+      "signature": "setValue(nodeId: string, key: string, value: VsValue): void",
+      "description": "Updates a specific value associated with a key on a given node. It applies the resulting graph change to the state.",
+      "params": {
+        "nodeId": "The ID of the node whose value is to be changed",
+        "key": "The specific key within the node's values object",
+        "value": "The new VsValue to set"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "setVsNodeValue",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.addVariable",
+      "label": "Method",
+      "name": "VisualScriptState.addVariable",
+      "parent": "VisualScriptState",
+      "signature": "addVariable(type: ScriptVariable['type'] = 'number', exposed = true): string",
+      "description": "Adds a new script variable to the graph. It applies the resulting graph change and returns the unique ID of the newly created variable.",
+      "params": {
+        "type": "The data type of the variable (defaults to 'number')",
+        "exposed": "Whether the variable should be exposed in the script interface (defaults to true)"
+      },
+      "returns": "the ID of the newly added variable",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "addVsVariable",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.updateVariable",
+      "label": "Method",
+      "name": "VisualScriptState.updateVariable",
+      "parent": "VisualScriptState",
+      "signature": "updateVariable(id: string, patch: Partial<Omit<ScriptVariable, 'id'>>): void",
+      "description": "Updates an existing script variable identified by its ID with a specified set of patches. It applies the resulting graph change to the state.",
+      "params": {
+        "id": "The ID of the variable to update",
+        "patch": "A partial object containing fields to update on the variable"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "updateVsVariable",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.removeVariable",
+      "label": "Method",
+      "name": "VisualScriptState.removeVariable",
+      "parent": "VisualScriptState",
+      "signature": "removeVariable(id: string): void",
+      "description": "Removes a script variable from the graph based on its ID. It applies the resulting graph change to the state.",
+      "params": {
+        "id": "The ID of the variable to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "removeVsVariable",
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.setScriptMeta",
+      "label": "Method",
+      "name": "VisualScriptState.setScriptMeta",
+      "parent": "VisualScriptState",
+      "signature": "setScriptMeta(patch: { className?: string; menuPath?: string; description?: string }): void",
+      "description": "Updates metadata associated with the script, such as class name, menu path, or description, by applying a patch to the graph.",
+      "params": {
+        "patch": "An object containing optional metadata fields to update"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates graph state via apply",
+      "calls": [
+        "this.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/state/visual-script.state.ts#VisualScriptState.select",
+      "label": "Method",
+      "name": "VisualScriptState.select",
+      "parent": "VisualScriptState",
+      "signature": "select(id: string, add: boolean): void",
+      "description": "Adds or removes a specific node ID from the current selection set. If 'add' is true, it adds the ID; otherwise, it removes it.",
+      "params": {
+        "id": "The ID of the node to select or deselect",
+        "add": "Boolean indicating whether to add the ID to the selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the selection signal",
+      "calls": [],
+      "docstring_drift": ""
+    }]}

@@ -1,0 +1,187 @@
+{
+  "source_path": "/editor/visual-script/nodes/flow-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#FLOW_NODES",
+      "label": "Constant",
+      "name": "FLOW_NODES",
+      "parent": "",
+      "signature": "export const FLOW_NODES: readonly VsNodeDef[] =",
+      "description": "An array containing definitions for various flow control nodes used within the visual scripting system, such as branching, sequencing, looping, and timing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#flow.branch",
+      "label": "Method",
+      "name": "flow.branch",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Executes the branch logic by checking the provided condition. It generates code to execute the 'true' path if the condition evaluates to true, or the 'false' path otherwise.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.input",
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#flow.sequence",
+      "label": "Method",
+      "name": "flow.sequence",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Executes by emitting execution signals for both the 'then0' and 'then1' outputs sequentially.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#flow.for",
+      "label": "Method",
+      "name": "flow.for",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Generates a standard for loop structure based on provided start and end values. It initializes a fresh variable for the index, sets the index output, executes the body, and finally emits the done signal.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.input",
+        "ctx.freshVar",
+        "ctx.setOutput",
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#flow.for_each",
+      "label": "Method",
+      "name": "flow.for_each",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Initializes variables for list iteration and checks if the input list is an array. If it is, it generates a standard for loop, sets the item and index outputs for each iteration, executes the body, and emits the done signal.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.freshVar",
+        "ctx.input",
+        "ctx.line",
+        "ctx.setOutput",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#flow.once",
+      "label": "Method",
+      "name": "flow.once",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Checks a private flag associated with the node ID. If the flag is false, it sets the flag to true and emits the 'out' signal; otherwise, it performs no action.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.node.id",
+        "ctx.addField",
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#flow.cooldown",
+      "label": "Method",
+      "name": "flow.cooldown",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Manages a cooldown timer. It adds an update line to decrement the timer based on elapsed time. It checks if the timer is zero or less; if so, it resets the timer using the duration input and emits 'ready'; otherwise, it emits 'waiting'.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.node.id",
+        "ctx.addField",
+        "ctx.addUpdateLine",
+        "ctx.input",
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#flow.delay",
+      "label": "Method",
+      "name": "flow.delay",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx)",
+      "description": "Initializes a timer and a callback field. It adds an update line to decrement the timer based on elapsed time. It sets the timer using the seconds input and defines a callback that emits 'after' when the timer reaches zero.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.node.id",
+        "ctx.addField",
+        "ctx.addUpdateLine",
+        "ctx.input",
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/flow-nodes.ts#flow.elapsed_time",
+      "label": "Method",
+      "name": "flow.elapsed_time",
+      "parent": "VsNodeDef",
+      "signature": "eval(ctx)",
+      "description": "Calculates and returns the total elapsed time since the script started. It initializes a private elapsed time accumulator and adds the current elapsed time to it during updates.",
+      "params": {
+        "ctx": "The execution context object."
+      },
+      "returns": "an object containing the calculated time.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.addField",
+        "ctx.addUpdateLine"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

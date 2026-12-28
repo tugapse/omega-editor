@@ -1,0 +1,95 @@
+{
+  "source_path": "/editor/node-graph/model/graph-types.ts",
+  "symbols": [
+    {
+      "id": "/editor/node-graph/model/graph-types.ts#GraphNode",
+      "label": "Interface",
+      "name": "GraphNode",
+      "parent": "",
+      "signature": "interface GraphNode<TValue = unknown> { id: string; type: string; x: number; y: number; values: Record<string, TValue>; }",
+      "description": "Represents a node placed on a graph canvas. It holds metadata such as a unique ID, its type registry key, and its position on the canvas. It also stores input/setting values keyed by port or setting ID.",
+      "params": {
+        "TValue": "The type of the values stored within the node."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-types.ts#PortRef",
+      "label": "Interface",
+      "name": "PortRef",
+      "parent": "",
+      "signature": "interface PortRef { node: string; port: string; }",
+      "description": "Defines a reference point on a node, specifying both the node's ID and the name of the port.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-types.ts#GraphLink",
+      "label": "Interface",
+      "name": "GraphLink",
+      "parent": "",
+      "signature": "interface GraphLink { id: string; from: PortRef; to: PortRef; }",
+      "description": "Represents a directed connection between two points on the graph. It requires a unique ID and specifies the source and destination using PortRef objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-types.ts#GraphGroup",
+      "label": "Interface",
+      "name": "GraphGroup",
+      "parent": "",
+      "signature": "interface GraphGroup { id: string; title: string; nodes: string[]; }",
+      "description": "Defines a named frame used to visually group related nodes together. It contains a list of IDs corresponding to the nodes belonging to this group.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-types.ts#NodeGraph",
+      "label": "Interface",
+      "name": "NodeGraph",
+      "parent": "",
+      "signature": "interface NodeGraph<TValue = unknown> { nodes: GraphNode<TValue>[]; links: GraphLink[]; groups?: GraphGroup[]; }",
+      "description": "Serves as the base shape for a complete node graph document. It encapsulates the entire graph structure, including all nodes, links, and optionally, grouping containers.",
+      "params": {
+        "TValue": "The type of the values stored within the nodes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-types.ts#GraphClip",
+      "label": "Interface",
+      "name": "GraphClip",
+      "parent": "",
+      "signature": "interface GraphClip<TValue = unknown> { nodes: GraphNode<TValue>[]; links: GraphLink[]; groups?: GraphGroup[]; }",
+      "description": "Represents a self-contained subset of nodes, links, and groups, typically used for clipboard operations. It mirrors the structure of a NodeGraph but represents a movable slice.",
+      "params": {
+        "TValue": "The type of the values stored within the nodes."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

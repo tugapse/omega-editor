@@ -1,51 +1,49 @@
 # BrowserCompilerService (`src/code-editor/browser-compiler.service.ts`)
 
-This service manages the loading and execution of esbuild-wasm to compile project scripts into a single browser bundle.
+This service manages the loading and execution of `esbuild-wasm` to compile project scripts into a single browser bundle.
 
 ## Look here to
-- How do I trigger a script compilation using `BrowserCompilerService`?
-- Where is the logic for loading the `esbuild-wasm` instance?
-- How can I pass production-specific options (like minification) to the bundler?
-- What is the structure of the `BundleResult` returned after compilation?
-- How are script files mapped and registered before bundling?
+- How to trigger a script compilation using `bundle`?
+- Where is the `esbuild-wasm` instance initialized and loaded?
+- What are the options for controlling minification and sourcemaps during bundling?
+- How are script registrations handled during the bundling process?
 
 ## Not here
-- The definition of `ScriptRegistration` or `REGISTRATION_SCRIPT` is in the same file but is referenced via `ScriptBundling` ([code-editor/browser-compiler.service.ts](/code-editor/browser-compiler.service.md)).
-- The specific implementation of the plugins used (`ScriptBundling.scriptsPlugin`, `ScriptBundling.enginePlugin`) is in `ScriptBundling` ([code-editor/browser-compiler.service.ts](/code-editor/browser-compiler.service.md)).
-- The URL resolution logic for the WASM file is handled by `AppUrl` ([app/app-url.md](/app/app-url.md)).
+- The definition of `BundleProblem` or `BundleResult` structures (they are interfaces defined here).
+- The implementation details of script registration logic (`ScriptRegistration` or `ScriptBundling`).
+- The specific URL resolution for assets (`AppUrl` in [app/app-url.md](/app/app-url.md)).
 
 ## How it works
 ### Initializing esbuild-wasm
-1. The `load()` method is called to retrieve the `esbuild` instance.
-2. If `this.esbuild` is null, a Promise is created to import `esbuild-wasm`.
-3. The imported module is initialized using `esbuild.initialize()`, pointing to `AppUrl.to('assets/esbuild/esbuild.wasm')` and setting `worker: true`.
-4. The Promise resolves with the initialized `Esbuild` instance.
+1. Check if `this.esbuild` is null.
+2. If null, initiate loading by calling `import('esbuild-wasm')`.
+3. Inside the promise chain, initialize the loaded esbuild instance using `esbuild.initialize` with the WASM URL from `AppUrl.to('assets/esbuild/esbuild.wasm')` and setting `worker: true`.
+4. Store the resulting instance in `this.esbuild`.
 
 ### Bundling scripts
-1. The `bundle()` method is called with script `files` (a Map), an `entry` string, and optional `options`.
-2. `this.load()` is called to ensure `esbuild` is ready.
-3. `esbuild.build()` is executed with configuration:
+1. Call `this.load()` to ensure the `esbuild` instance is ready.
+2. Call `esbuild.build` with configuration:
     - `entryPoints` is set to `REGISTRATION_SCRIPT`.
-    - `bundle: true`, `write: false`, `format: 'esm'`, `target: 'es2022'`.
-    - Minification settings (`minifyWhitespace`, `minifySyntax`, `minifyIdentifiers`, `keepNames`) are conditionally set based on `options.production`.
+    - `bundle` is true, `write` is false, and `format` is 'esm'.
+    - `minifySyntax` and `minifyIdentifiers` are set based on the `production` flag in options.
     - Plugins are applied: `ScriptBundling.scriptsPlugin` (using `ScriptRegistration.withEntry(files, entry)`) and `ScriptBundling.enginePlugin`.
-4. If successful, the `BundleResult` is constructed using the output text and mapping errors/warnings via `ScriptBundling.problem`.
-5. If `esbuild` throws an error, the code checks if the error contains an array of errors; if so, it maps these to a `BundleResult` with `code: null`. Otherwise, the error is re-thrown.
+3. If successful, return a `BundleResult` containing the output code and mapped errors/warnings.
+4. If `esbuild` throws, check if the error contains an array of errors; if so, return a `BundleResult` populated with those errors/warnings; otherwise, re-throw the error.
 
 ## Changing it
-### Adjusting production build behavior
-1. Modify the `options.production` check within `bundle()` to change which minification flags are applied to `esbuild.build()`.
-2. If changing minification affects how identifiers are kept, ensure that the corresponding logic in `ScriptBundling` ([code-editor/browser-compiler.service.ts](/code-editor/browser-compiler.service.md)) is consistent.
+### Changing the target ECMAScript version
+1. Modify the `target` property within the `esbuild.build` call in `bundle`.
+2. Ensure any downstream consumers are aware of the new target compatibility.
 
-### Changing the entry point for compilation
-1. Update the `entry` string passed into the `bundle()` method call.
-2. Verify that the script referenced by the new entry point is correctly registered via `ScriptRegistration.withEntry(files, entry)`.
+### Altering minification behavior
+1. Adjust the logic within `bundle` that sets `minifyWhitespace`, `minifySyntax`, and `minifyIdentifiers` based on the `options.production` flag.
+2. If changing behavior, verify that `keepNames` is correctly set alongside `minifyIdentifiers` when `production` is true.
 
 ## Contracts & pitfalls
-- The `bundle()` method relies on `esbuild-wasm` being successfully initialized via `load()`; failure to initialize will result in a thrown error or a null `esbuild` state.
-- The `omega-game-engine` is expected to be present on `window['omega-game-engine']` outside of the bundling process.
-- When `options.production` is true, `keepNames: true` is set, which is necessary for scenes to save class names correctly.
-- If `esbuild` throws an error, the service attempts to parse it as an array of errors; if this structure is unexpected, the original error will propagate.
+- The `esbuild-wasm` instance is loaded lazily and cached in `this.esbuild`. If loading fails, `this.esbuild` is reset to null, allowing a retry.
+- The `bundle` method assumes that `REGISTRATION_SCRIPT` is the correct entry point for the build.
+- The `bundle` method relies on `ScriptBundling.scriptsPlugin` correctly consuming the `files` Map and `entry` string via `ScriptRegistration.withEntry`.
+- The WASM initialization relies on `AppUrl.to('assets/esbuild/esbuild.wasm')` being correct for the deployment environment.
 
 ## Configuration
 No configuration.

@@ -3,10 +3,10 @@
     "name": "palette-place",
     "source_path": "/editor/shader-graph/palette/palette-place.ts",
     "doc_path": "/editor/shader-graph/palette/palette-place.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component provides geometric utilities for calculating constrained placement coordinates for elements within a defined area. The core function, `placeInside`, ensures that an element's top-left corner respects specified margins when placed within a boundary. It utilizes a helper function, `fit`, to determine the final coordinates by clamping the requested position between the margin and the maximum allowed position within the container area."
+    "semantic_summary": "This module acts as an export boundary, specifically exposing the 'Place' and 'placeInside' types. It imports these types directly from the geometry definitions located in '../../node-graph/canvas/geometry'. Its primary role is to make these geometry-related types accessible within the shader graph palette context without containing any implementation logic itself."
   },
   "graph_edges": [
     {

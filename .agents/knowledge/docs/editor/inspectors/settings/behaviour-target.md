@@ -1,38 +1,37 @@
 # BehaviourTarget (`editor/inspectors/settings/behaviour-target.ts`)
 
-This class wraps an `EntityBehaviour` to expose its settings within an editor inspector context, providing specific logic for editor-time behavior control.
+This class extends `SettingsTarget` to manage and apply settings specific to an `EntityBehaviour` within the editor context.
 
 ## Look here to
-- How to control if a non-Animator entity updates while the scene is being edited.
-- How to trigger the immediate playback of a default clip when setting the 'defaultClip' for an Animator.
-- Where to implement custom settings logic for a specific `EntityBehaviour` type within the inspector.
+- How to control if an entity's behaviour updates while the scene is being edited.
+- Where to trigger the immediate playback of a default clip for an `Animator` during inspection.
+- How to wrap an `EntityBehaviour` instance to expose it as a configurable target in the inspector.
 
 ## Not here
-- The definition of `EntityBehaviour` or `Animator` itself (see `omega-game-engine`).
-- The core logic for setting values in a generic settings target (see `editor/inspectors/settings/settings-target.ts`).
+- The definition of `EntityBehaviour` or `Animator` itself (defined in `omega-game-engine`).
+- The core logic for setting values on the base `SettingsTarget` (handled by `super.set`).
 
 ## How it works
-### Setting 'playInEditor' for non-Animator entities
-1. The `set` method is called with the key 'playInEditor' and a boolean value.
-2. If the behaviour has a parent and is not an `Animator`, the parent's `updateInEditor` property is set to the provided boolean value.
+### Setting 'playInEditor'
+1. The `set` method is called with the target attribute `at` being 'playInEditor' and a boolean `value`.
+2. If the behaviour has a parent and is not an `Animator`, the parent's `updateInEditor` property is set to the provided `value`.
 
-### Setting 'defaultClip' for Animators
-1. The `set` method is called with the key 'defaultClip' and a value.
-2. If the behaviour is an `Animator`, `AnimatorPreview.playDefault` is called immediately to show the default clip.
+### Setting 'defaultClip'
+1. The `set` method is called with the target attribute `at` being 'defaultClip' and a `value`.
+2. If the behaviour is an instance of `Animator`, `AnimatorPreview.playDefault(this.behaviour)` is called to play the default clip immediately.
 
 ## Changing it
-### Modifying editor update behavior for specific behaviours
-1. Modify the condition inside `set` to check for different types of `EntityBehaviour` instead of just excluding `Animator`.
-2. Update the logic to set a different property on the parent entity if the behaviour type changes.
+### Modifying editor update behavior
+1. Change the condition `!(this.behaviour instanceof Animator)` in `set` if the update logic needs to apply to other behaviour types.
+2. Ensure the parent entity has the `updateInEditor` property available for modification.
 
-### Altering default clip playback timing
-1. Change the condition in `set` to only trigger `AnimatorPreview.playDefault` under different circumstances (e.g., only on scene load, not on setting change).
-2. If the trigger needs to be asynchronous, move the call to `AnimatorPreview.playDefault` to an asynchronous handler.
+### Changing default clip playback
+1. Modify the call to `AnimatorPreview.playDefault(this.behaviour)` if a different playback mechanism is required when setting 'defaultClip'.
+2. Verify that `AnimatorPreview` is correctly imported and accessible.
 
 ## Contracts & pitfalls
-- The `set` method relies on the existence of `this.behaviour.parent` to modify editor update flags.
-- Setting 'playInEditor' only affects non-`Animator` behaviours; `Animator` instances are exempt from this specific side effect.
-- Setting 'defaultClip' relies on `AnimatorPreview.playDefault` being available and functional for immediate preview.
+- The `set` method relies on `this.behaviour.parent` existing and having an `updateInEditor` property for the 'playInEditor' logic to function.
+- The immediate playback of the default clip only occurs if `this.behaviour` is an instance of `Animator` when 'defaultClip' is set.
 
 ## Configuration
 No configuration.

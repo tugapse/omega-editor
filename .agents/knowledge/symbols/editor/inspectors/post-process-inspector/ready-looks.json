@@ -1,0 +1,109 @@
+{
+  "source_path": "/editor/inspectors/post-process-inspector/ready-looks.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/post-process-inspector/ready-looks.ts#rgb",
+      "label": "Function",
+      "name": "rgb",
+      "signature": "const rgb = (r: number, g: number, b: number) => ({ r, g, b, a: 1 });",
+      "description": "Creates an RGBA color object, setting the alpha channel to 1.",
+      "params": {
+        "r": "Red color component",
+        "g": "Green color component",
+        "b": "Blue color component"
+      },
+      "returns": "{ r: number, g: number, b: number, a: number}",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/ready-looks.ts#MOOD_EFFECTS",
+      "label": "Constant",
+      "name": "MOOD_EFFECTS",
+      "signature": "export const MOOD_EFFECTS = ['bloom', 'grading', 'colorTable', 'vignette', 'aberration', 'grain'] as const satisfies readonly PostEffectName[];",
+      "description": "Defines a readonly array containing the names of effects that constitute a 'mood' preset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/ready-looks.ts#MoodEffect",
+      "label": "Type",
+      "name": "MoodEffect",
+      "signature": "export type MoodEffect = (typeof MOOD_EFFECTS)[number];",
+      "description": "A type alias representing one of the predefined mood effect names.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/ready-looks.ts#ReadyLook",
+      "label": "Interface",
+      "name": "ReadyLook",
+      "signature": "export interface ReadyLook { label: string; effects: Partial<Record<MoodEffect, object>>; }",
+      "description": "Defines the structure for a visual preset, containing a descriptive label and a map of parameter overrides for various mood effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/ready-looks.ts#READY_LOOKS",
+      "label": "Constant",
+      "name": "READY_LOOKS",
+      "signature": "export const READY_LOOKS: readonly ReadyLook[] = [ { label: 'button.look_glow', effects: { bloom: { intensity: 0.8 } } }, { label: 'button.look_film', effects: { bloom: { intensity: 0.4 }, vignette: { intensity: 0.28 }, grain: { intensity: 0.2 }, grading: { contrast: 1.08, saturation: 0.95, shadows: rgb(0.86, 0.97, 1), highlights: rgb(1, 0.95, 0.86) } }, }, { label: 'button.look_sunset', effects: { bloom: { intensity: 0.7, tint: rgb(1, 0.85, 0.7) }, grading: { temperature: 0.35, saturation: 1.12, shadows: rgb(0.92, 0.88, 1) }, vignette: { intensity: 0.2 } }, }, { label: 'button.look_night', effects: { bloom: { intensity: 1, threshold: 0.7 }, grading: { exposure: -0.7, temperature: -0.3, saturation: 0.75, contrast: 1.05 }, vignette: { intensity: 0.32 } }, }, { label: 'button.look_dream', effects: { bloom: { intensity: 1.4, threshold: 0.5, scatter: 0.85 }, grading: { exposure: 0.15, contrast: 0.9, saturation: 1.1, highlights: rgb(1, 0.93, 0.98) } }, }, { label: 'button.look_old', effects: { grading: { saturation: 0, contrast: 1.15, highlights: rgb(1, 0.95, 0.85) }, vignette: { intensity: 0.4 }, grain: { intensity: 0.6, size: 2 }, aberration: { intensity: 0.2 } } ]",
+      "description": "A constant array containing predefined visual presets, where each preset conforms to the ReadyLook interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/ready-looks.ts#ReadyLooks",
+      "label": "Class",
+      "name": "ReadyLooks",
+      "parent": "",
+      "signature": "export class ReadyLooks {",
+      "description": "A utility class responsible for applying predefined visual presets to a PostProcessVolume.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/ready-looks.ts#ReadyLooks.apply",
+      "label": "Method",
+      "name": "ReadyLooks.apply",
+      "parent": "ReadyLooks",
+      "signature": "static apply(volume: PostProcessVolume, look: ReadyLook): void",
+      "description": "Applies a specified visual preset (ReadyLook) to a PostProcessVolume. It retrieves neutral effect settings, iterates over all defined mood effects, and either merges the look's specific values with the neutral settings or explicitly disables the effect if no override is provided in the look.",
+      "params": {
+        "volume": "The PostProcessVolume object to modify",
+        "look": "The ReadyLook preset to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of the provided PostProcessVolume by setting effect parameters or disabling effects.",
+      "calls": [
+        "PostLooks.effects",
+        "volume.setEffect",
+        "volume[name].enabled = false"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

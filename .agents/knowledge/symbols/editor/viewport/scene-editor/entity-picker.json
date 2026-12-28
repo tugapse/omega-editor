@@ -7,16 +7,16 @@
       "name": "EntityPicker",
       "parent": "",
       "signature": "export class EntityPicker extends RendererBehaviour {",
-      "description": "Service that implements entity picking functionality by rendering the scene with entity indices encoded in color, and then asynchronously reading back the pixel data to determine which entity is under the mouse.",
+      "description": "Service that allows selecting a specific entity in the scene by rendering the scene once with entity indices encoded as color and reading back the pixel data asynchronously. It subscribes to entity selection events and handles mouse input to initiate the picking pass.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Subscribes to scene tree selection events and adds/removes mouse event listeners.",
+      "side_effects": "Subscribes to sceneTreeService.onEntitySelected and attaches onMouseDown handler to the canvas.",
       "calls": [
         "Texture.create",
         "Shader.initialize",
         "sceneTreeService.onEntitySelected.subscribe",
-        "this._gl.canvas.addEventListener"
+        "HTMLCanvasElement.addEventListener"
       ],
       "docstring_drift": ""
     },
@@ -82,7 +82,7 @@
       "name": "EntityPicker.boundingBehaviour",
       "parent": "EntityPicker",
       "signature": "boundingBehaviour!: GizmosBoxBehaviour;",
-      "description": "Holds the behaviour responsible for drawing gizmos, which is used to check if the mouse has been claimed by a gizmo.",
+      "description": "The behaviour responsible for drawing gizmos, used to check for mouse claims.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -96,12 +96,12 @@
       "name": "EntityPicker.iconAt",
       "parent": "EntityPicker",
       "signature": "iconAt?: (x: number, y: number) => SceneEntity | null;",
-      "description": "A function that checks if an icon is present at given canvas coordinates (x, y); if so, it returns the corresponding SceneEntity.",
+      "description": "A function that checks if an icon exists at canvas coordinates (x, y); if found, it returns the corresponding SceneEntity.",
       "params": {
         "x": "X coordinate in canvas pixels",
         "y": "Y coordinate in canvas pixels"
       },
-      "returns": "the SceneEntity found, or null",
+      "returns": "the SceneEntity found at the coordinates, or null",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -113,7 +113,7 @@
       "name": "EntityPicker.dontNeedControlToSelect",
       "parent": "EntityPicker",
       "signature": "dontNeedControlToSelect = true;",
-      "description": "A boolean flag indicating whether entity selection is permitted without holding the control key.",
+      "description": "A boolean flag indicating whether entity selection can occur without holding the control key.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -127,9 +127,9 @@
       "name": "EntityPicker.skip",
       "parent": "EntityPicker",
       "signature": "skip?: (entity: SceneEntity) => boolean;",
-      "description": "An optional predicate function used to determine if an entity should be skipped during the picking pass, such as locked entities.",
+      "description": "An optional function that determines if a specific entity should be skipped during the picking pass.",
       "params": {
-        "entity": "The SceneEntity to check"
+        "entity": "The entity to check"
       },
       "returns": "true if the entity should be skipped, false otherwise",
       "raises": [],
@@ -143,7 +143,7 @@
       "name": "EntityPicker.reader",
       "parent": "EntityPicker",
       "signature": "private reader?: AsyncPixelReader;",
-      "description": "The asynchronous pixel reader instance used to retrieve pixel data from the rendering texture.",
+      "description": "The asynchronous pixel reader instance used to fetch pixel data from the rendering texture.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -157,7 +157,7 @@
       "name": "EntityPicker.current",
       "parent": "EntityPicker",
       "signature": "private current: SceneEntity | undefined;",
-      "description": "Stores the entity that is currently selected, which can be updated from the scene tree or viewport.",
+      "description": "Stores the entity that is currently selected, tracked via subscription to the scene tree service.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -171,7 +171,7 @@
       "name": "EntityPicker.selection",
       "parent": "EntityPicker",
       "signature": "private selection?: Subscription;",
-      "description": "Holds the RxJS Subscription to the scene tree's entity selection events.",
+      "description": "Holds the RxJS Subscription object for listening to entity selection events from the scene tree service.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -185,7 +185,7 @@
       "name": "EntityPicker.pickedFrom",
       "parent": "EntityPicker",
       "signature": "private pickedFrom: SceneEntity[] = [];",
-      "description": "Stores a slice of the scene objects as they were when the picking pass was drawn, allowing indexing based on the returned entity ID.",
+      "description": "Stores a snapshot of the scene objects as they were when the picking pass was drawn, allowing retrieval of entities based on the picked index.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -199,7 +199,7 @@
       "name": "EntityPicker.press",
       "parent": "EntityPicker",
       "signature": "private press: { x: number; y: number; at: number } | null = null;",
-      "description": "Stores the coordinates and timestamp of the last left mouse button press event, which is used to track the click across frames.",
+      "description": "Records the coordinates and timestamp of the last left mouse button press event, used to track the selection attempt.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -213,13 +213,13 @@
       "name": "EntityPicker.onMouseDown",
       "parent": "EntityPicker",
       "signature": "private readonly onMouseDown = (e: MouseEvent): void => {",
-      "description": "Captures the mouse click coordinates when the left button (button 0) is pressed. It calculates the position relative to the element's bounding box and records the time.",
+      "description": "Records the canvas coordinates and time when the left mouse button is pressed down, provided the button pressed is the left button (button 0).",
       "params": {
         "e": "The MouseEvent object"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.press to record the click location and time.",
+      "side_effects": "Mutates this.press by setting the click coordinates and performance timestamp.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -228,19 +228,20 @@
       "label": "Constructor",
       "name": "EntityPicker.constructor",
       "parent": "EntityPicker",
-      "signature": "constructor(gl: WebGL2RenderingContext, private sceneTreeService: SceneTreeService): void {",
-      "description": "Creates a new EntityPicker instance. It initializes the rendering texture, sets up the shader, subscribes to scene selection events, and attaches the mouse down listener.",
+      "signature": "constructor(gl: WebGL2RenderingContext, private sceneTreeService: SceneTreeService):",
+      "description": "Creates a new EntityPicker instance, initializing the rendering texture, setting up the picking shader, subscribing to scene entity selection events, and attaching the mouse down handler to the canvas.",
       "params": {
         "gl": "The WebGL2RenderingContext",
         "sceneTreeService": "The service managing the scene tree and entity selection"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Creates a Texture, initializes a Shader, subscribes to sceneTreeService.onEntitySelected, and adds a 'mousedown' event listener to the canvas.",
+      "side_effects": "Creates a Texture, initializes a Shader, subscribes to sceneTreeService.onEntitySelected, and adds a 'mousedown' listener to the canvas.",
       "calls": [
         "Texture.create",
         "Shader.initialize",
-        "sceneTreeService.onEntitySelected.subscribe"
+        "sceneTreeService.onEntitySelected.subscribe",
+        "HTMLCanvasElement.addEventListener"
       ],
       "docstring_drift": ""
     },
@@ -250,16 +251,29 @@
       "name": "EntityPicker.destroy",
       "parent": "EntityPicker",
       "signature": "override destroy(): void {",
-      "description": "Cleans up all resources associated with the behaviour, including unsubscribing from selection events, removing the mouse down listener, and destroying the asynchronous pixel reader.",
+      "description": "Cleans up all associated resources when the behaviour is destroyed, specifically unsubscribing from selection events and removing the mouse down listener.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Unsubscribes from events and destroys the AsyncPixelReader.",
+      "side_effects": "Unsubscribes from selection events and removes the 'mousedown' event listener from the canvas.",
       "calls": [
         "this.selection?.unsubscribe",
-        "this._gl.canvas.removeEventListener",
-        "this.reader?.destroy"
+        "HTMLCanvasElement.removeEventListener"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/entity-picker.ts#EntityPicker.dropPress",
+      "label": "Method",
+      "name": "EntityPicker.dropPress",
+      "parent": "EntityPicker",
+      "signature": "dropPress(): void {",
+      "description": "Resets the internal press state by setting the recorded mouse press to null, indicating that the click has been consumed or timed out.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.press to null.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -268,18 +282,17 @@
       "name": "EntityPicker.draw",
       "parent": "EntityPicker",
       "signature": "override draw(): void {",
-      "description": "Executes the main draw loop logic. It first polls for pixel data and applies the pick if data is available. If no click is pending, it checks for timeouts or icon hits; otherwise, it initiates the picking pass.",
+      "description": "Executes the main draw loop logic. It first polls the pixel reader for data; if data is present, it applies the pick. It then checks if a recorded mouse press exists, dropping it if claimed by a gizmo or if it is older than 500ms. If no icon is found at the press location, it initiates the rendering pass to attempt selection.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "May call renderAndGetSelected or applyPick, potentially modifying this.press.",
+      "side_effects": "May call applyPick, renderAndGetSelected, and potentially emit selection events.",
       "calls": [
         "this.reader?.poll",
         "this.applyPick",
         "this.boundingBehaviour?.mouseClaimed",
         "this.iconAt?.(press.x, press.y)",
-        "this.canSelectEntity",
-        "this.renderAndGetSelected"
+        "this.sceneTreeService.onEntitySelected.emit"
       ],
       "docstring_drift": ""
     },
@@ -289,13 +302,13 @@
       "name": "EntityPicker.applyPick",
       "parent": "EntityPicker",
       "signature": "private applyPick(id: number): void {",
-      "description": "Processes the entity ID returned from the pixel read. It checks if the gizmo claimed the click, sets the selected ID, and then determines the final selected entity, applying logic for transient entities and prefab instances before emitting the selection.",
+      "description": "Processes the entity ID received from the pixel data. It ignores the pick if a gizmo claimed the click. It retrieves the potential entity from the snapshot, adjusts for transient or prefab instances, and emits the final selected entity if it differs from the current selection.",
       "params": {
         "id": "The entity index under the mouse (0 for none)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates this.selectedEntityId and emits selection via sceneTreeService.onEntitySelected.",
+      "side_effects": "Mutates this.selectedEntityId and potentially emits selection events via sceneTreeService.onEntitySelected.emit.",
       "calls": [
         "this.boundingBehaviour?.mouseClaimed",
         "this.canSelectEntity",
@@ -309,7 +322,7 @@
       "name": "EntityPicker.canSelectEntity",
       "parent": "EntityPicker",
       "signature": "private canSelectEntity(): boolean {",
-      "description": "Checks if the current user input allows for entity selection. Selection is permitted if either 'dontNeedControlToSelect' is true or the control key is held down, and if the sceneTreeService is available.",
+      "description": "Determines if the current user input permits entity selection. Selection is permitted if either the 'dontNeedControlToSelect' flag is true or the control key is held down, and the sceneTreeService is available.",
       "params": {},
       "returns": "true if selection is permitted, false otherwise",
       "raises": [],
@@ -325,15 +338,18 @@
       "name": "EntityPicker.renderAndGetSelected",
       "parent": "EntityPicker",
       "signature": "public renderAndGetSelected(x = Mouse.mousePosition.x, y = Mouse.mousePosition.y): boolean {",
-      "description": "Initiates the picking pass by rendering the scene to the internal texture. It sets up WebGL state, filters objects based on visibility and type, draws pickable items using their entity ID as color, and then requests the pixel data at the specified coordinates.",
+      "description": "Initiates the rendering pass for entity picking and requests the pixel data at the specified coordinates. It first checks for shader availability and initializes the AsyncPixelReader if necessary. It then sets up the rendering context, populates the list of pickable objects from the scene, draws each pickable item encoding its ID into the color buffer, and finally requests the pixel data.",
       "params": {
-        "x": "The X coordinate in canvas pixels (defaults to Mouse.mousePosition.x)",
-        "y": "The Y coordinate in canvas pixels (defaults to Mouse.mousePosition.y)"
+        "x": "The X coordinate in canvas pixels",
+        "y": "The Y coordinate in canvas pixels"
       },
       "returns": "True if the rendering pass was successfully initiated, false otherwise",
       "raises": [],
-      "side_effects": "Mutates this.pickedFrom and requests pixel data via this.reader.request.",
+      "side_effects": "Mutates this.pickedFrom by copying scene objects; performs rendering operations on the GPU context.",
       "calls": [
+        "this.shader?._shaderProgram",
+        "this.initialize",
+        "new AsyncPixelReader",
         "this.refreshTexture",
         "this.startPass",
         "this.endPass",
@@ -349,15 +365,15 @@
       "name": "EntityPicker.drawPick",
       "parent": "EntityPicker",
       "signature": "private drawPick(item: PickItem<SceneEntity>, posLoc: number, uvLoc: number): void {",
-      "description": "Draws a single renderer for the picking pass. It binds the necessary buffers, sets shader uniforms including the entity ID, and executes the draw call using gl.drawElements.",
+      "description": "Draws a single pickable item during the picking pass, rendering it in a color corresponding to its entity ID. It binds the necessary buffers, sets shader uniforms like the entity ID, and executes the draw call.",
       "params": {
-        "item": "The PickItem containing the entity and renderer information",
+        "item": "The pickable item containing entity and rendering data",
         "posLoc": "The attribute location for vertex positions",
         "uvLoc": "The attribute location for UV coordinates"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Performs WebGL drawing operations.",
+      "side_effects": "Performs GPU drawing operations using the WebGL context.",
       "calls": [
         "this.setMatrices"
       ],
@@ -369,12 +385,15 @@
       "name": "EntityPicker.refreshTexture",
       "parent": "EntityPicker",
       "signature": "private refreshTexture(): void {",
-      "description": "Checks if the viewport dimensions have changed compared to the CanvasViewport. If they have, it destroys the existing rendering texture and creates a new one with the updated dimensions.",
+      "description": "Checks if the viewport dimensions have changed compared to the stored width and height. If a mismatch is found, it destroys the old render texture and creates a new one matching the current CanvasViewport dimensions.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Destroys and recreates this.renderTexture.",
-      "calls": [],
+      "side_effects": "Destroys and recreates the renderTexture if dimensions change.",
+      "calls": [
+        "this.renderTexture.destroy",
+        "Texture.create"
+      ],
       "docstring_drift": ""
     },
     {
@@ -383,14 +402,16 @@
       "name": "EntityPicker.setMatrices",
       "parent": "EntityPicker",
       "signature": "setMatrices(transform: Transform): void {",
-      "description": "Sets the model and world matrices for the shader uniforms. It explicitly forces the u_worldMatrix to match the u_modelMatrix to maintain consistency with the vertex shader.",
+      "description": "Sets the model and world matrices within the shader uniforms for the given transform object. It explicitly sets both U_MODEL_MATRIX and \"u_worldMatrix\" to the transform's model matrix.",
       "params": {
         "transform": "The Transform object containing the matrices"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the shader uniforms.",
-      "calls": [],
+      "side_effects": "Mutates the state of the shader by setting uniform matrix values.",
+      "calls": [
+        "this.shader.setMat4"
+      ],
       "docstring_drift": ""
     }
   ]

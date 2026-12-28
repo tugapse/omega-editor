@@ -1,48 +1,39 @@
 # PoseSkeleton (`src/editor/animation/pose/pose-skeleton.ts`)
 
-This file defines the `PoseSkeleton` class, which structures and manages the hierarchy of bones (`SceneEntity`s) associated with skinned meshes within a scene entity.
+This class manages the hierarchical structure and binding poses for a character's bones derived from `SceneEntity` and `SkinnedMeshRendererBehaviour` components.
 
 ## Look here to
-- determine if a given `SceneEntity` is part of the skeleton structure managed by `PoseSkeleton`
-- find the direct parent bone for a specific bone entity within the skeleton hierarchy
-- calculate the `bindPose` matrix for all bones based on associated `SkinnedMeshRendererBehaviour` data
-- instantiate a `PoseSkeleton` from a root `SceneEntity` and its associated skinned meshes
+- determine if a specific `SceneEntity` is part of the character's bone structure
+- calculate the world-space bind pose matrix for each bone in the skeleton
+- instantiate a `PoseSkeleton` given a root `SceneEntity` and associated skins
+- find the direct parent bone of a given bone entity within the skeleton
 
 ## Not here
-- The definition of `SceneEntity` or `SkinnedMeshRendererBehaviour` (see `omega-game-engine`)
-- The implementation of matrix operations (e.g., `mat4.multiply`, `mat4.invert` from `gl-matrix`)
+- The definition of `SceneEntity` or `SkinnedMeshRendererBehaviour` (see `omega-game-engine`).
+- The implementation details of matrix math (handled by `gl-matrix`).
 
 ## How it works
 ### Instantiating PoseSkeleton
-1. `PoseSkeleton.of(root)` is called to create a skeleton from a `root` `SceneEntity`.
-2. It gathers all `SkinnedMeshRendererBehaviour` instances under the root.
-3. It collects all bone IDs from these behaviours to form a set of relevant bone UUIDs.
-4. It filters all entities under the root to find entities matching those bone UUIDs.
-5. If bones are found, a new `PoseSkeleton` is constructed using the root, the set of bones, and the list of skins.
-6. The constructor iterates over the bones to build the `parents` map, determining the structural parent for each bone.
+1. `PoseSkeleton.of(root)` is called to determine if a skeleton exists under `root`.
+2. It gathers all `SkinnedMeshRendererBehaviour` instances under `root` and collects all associated `boneIds`.
+3. It filters all entities under `root` to find those whose UUIDs match the collected `boneIds`.
+4. If bones are found, a new `PoseSkeleton` is created, which calculates the parent relationships (`this.parents`) by traversing upwards from each bone until a parent bone or the root is found.
 
 ### Calculating Bind Pose
-1. `bindPose()` iterates over every `skin` in `this.skins`.
-2. For each skin, it iterates over the `boneIds` provided by that skin.
-3. It retrieves the corresponding `bone` from the internal `byId` map.
-4. It calculates the `bind` matrix by inverting the skin's `inverseBinds[i]`.
-5. The final pose matrix is calculated as `bind * skin.parent.transform.modelMatrix * bind`.
-6. The resulting map contains all bones that successfully generated a pose matrix.
+1. `bindPose()` iterates over every `SkinnedMeshRendererBehaviour` (`skin`) associated with the skeleton.
+2. For each bone ID in the skin, it retrieves the corresponding `SceneEntity` (`bone`) and the inverse bind matrix (`inverse`) from the skin.
+3. It calculates the bind matrix by multiplying the inverse bind matrix, the skin's parent's model matrix, and the inverse bind matrix again.
+4. The resulting bone and its calculated world-space bind pose matrix are stored in the returned `Map`.
 
 ## Changing it
-### Modifying bone parent calculation logic
-1. Modify the `while` loop inside the `PoseSkeleton` constructor to change how the ancestor search for `this.parents` is performed.
-2. Ensure that any changes to the ancestor search correctly handle `null` or missing parent entities.
-
-### Altering the bone identification process
-1. Modify `PoseSkeleton.of(root)` to change how `ids` are collected from `SkinnedMeshRendererBehaviour` instances.
-2. Adjust the filtering logic in `PoseSkeleton.of(root)` if the criteria for identifying a bone entity needs to change beyond matching `boneIds`.
+### Modifying bone hierarchy traversal
+1. Change the logic within `PoseSkeleton.under(root)` to alter how descendant entities are collected from a root `SceneEntity`.
+2. Update the recursive traversal logic in `PoseSkeleton.under` if the definition of `SceneEntity.transform.children` or `SceneEntity.parentEntity` changes.
 
 ## Contracts & pitfalls
-- The `parents` map relies on the structure of `SceneEntity.transform.parent` and the `bones` set being consistent during construction.
-- `bindPose()` assumes that if `inverse` is present, `mat4.invert` can successfully compute a valid matrix.
-- The `under` static method relies on `SceneEntity.transform.children` and `parentEntity` being correctly populated for traversal.
-- The `bindPose` calculation uses `skin.parent.transform.modelMatrix`, implying that the parent entity must have a valid transform when the pose is calculated.
+- The `parents` map relies on traversing upwards from a bone until it finds a parent that is also present in the `bones` set, or reaches `null`.
+- `bindPose()` assumes that `skin.inverseBinds[i]` and `skin.parent.transform.modelMatrix` are valid for the bone ID being processed.
+- The `PoseSkeleton.under` helper recursively traverses the entity tree; ensure that `SceneEntity` structure remains consistent for this traversal to be accurate.
 
 ## Configuration
 No configuration.

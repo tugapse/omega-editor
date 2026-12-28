@@ -1,0 +1,53 @@
+{
+  "source_path": "/editor/animation/panel/animation-timeline/track-value/track-value.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-value/track-value.ts#TrackValueText",
+      "label": "Class",
+      "name": "TrackValueText",
+      "parent": "",
+      "signature": "export class TrackValueText {",
+      "description": "Component that displays the sampled text value of an AnimationTrack at the current time within an animation session. It relies on injected services and inputs to calculate and render the value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-value/track-value.ts#TrackValueText.track",
+      "label": "Property",
+      "name": "TrackValueText.track",
+      "parent": "TrackValueText",
+      "signature": "readonly track = input.required<AnimationTrack>()",
+      "description": "Input property that receives an AnimationTrack instance, which is required for the component to function.",
+      "params": {
+        "track": "The AnimationTrack instance"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/track-value/track-value.ts#TrackValueText.text",
+      "label": "Property",
+      "name": "TrackValueText.text",
+      "parent": "TrackValueText",
+      "signature": "protected readonly text = computed(() => TrackRows.text(TrackSampler.sample(this.track(), this.session.time())))",
+      "description": "Computes the displayed text value by sampling the provided AnimationTrack at the current time from the animation session. This value is used by the component's template.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TrackRows.text",
+        "TrackSampler.sample",
+        "AnimationSession.time"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

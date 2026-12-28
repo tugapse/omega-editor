@@ -1,0 +1,424 @@
+{
+  "source_path": "/editor/node-graph/canvas/graph-canvas-host.ts",
+  "symbols": [
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#CanvasLinkView",
+      "label": "Interface",
+      "name": "CanvasLinkView",
+      "parent": "",
+      "signature": "export interface CanvasLinkView { id: string; path: string; color: string; exec?: boolean; }",
+      "description": "Represents a rendered link displayed on the canvas. It contains identifiers, path information, and color details, with an optional flag to distinguish execution links.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#CanvasGroupView",
+      "label": "Interface",
+      "name": "CanvasGroupView",
+      "parent": "",
+      "signature": "export interface CanvasGroupView { group: GraphGroup; box: Box; selected: boolean; }",
+      "description": "Represents a rendered group frame on the canvas, holding the underlying graph group data, its bounding box, and its selection state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#GraphCanvasHost",
+      "label": "Interface",
+      "name": "GraphCanvasHost",
+      "parent": "",
+      "signature": "export interface GraphCanvasHost { readonly nodes: Signal<readonly CanvasNodeView[]>; readonly links: Signal<readonly CanvasLinkView[]>; readonly groups: Signal<readonly CanvasGroupView[]>; readonly selection: Signal<ReadonlySet<string>>; readonly paletteEntries: Signal<readonly PaletteEntry[]>; readonly rawLinks: Signal<readonly GraphLink[]>; portPosition(ref: PortRef, side: 'in' | 'out'): Place | null; portColor(ref: PortRef): string; isExecPort(ref: PortRef): boolean; bounds(): Box | null; nodesIn(box: Box): string[]; addNode(type: string, x: number, y: number): string | null; moveNodes(ids: ReadonlySet<string>, dx: number, dy: number, dragId: string): void; removeSelected(): void; connect(from: PortRef, to: PortRef): string | null; disconnectInput(to: PortRef): void; disconnectOutput(from: PortRef): void; select(id: string, add: boolean): void; selectMany(ids: Iterable<string>, add?: boolean): void; selectNone(): void; selectAll(): void; groupSelected(title: string): string | null; ungroup(groupId: string): void; renameGroup(groupId: string, title: string): void; copy(): void; paste(dx?: number, dy?: number): void; duplicate(): void; undo(): void; redo(): void; }",
+      "description": "Defines the contract that bridges the generic NodeGraphCanvas component with specific graph editor implementations. It exposes signals for current canvas state (nodes, links, groups, selection) and methods for state manipulation and geometry queries.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#portPosition",
+      "label": "Method",
+      "name": "GraphCanvasHost.portPosition",
+      "parent": "GraphCanvasHost",
+      "signature": "portPosition(ref: PortRef, side: 'in' | 'out'): Place | null",
+      "description": "Calculates the position of a specified port within the canvas units. It returns the calculated position or null if the port is hidden.",
+      "params": {
+        "ref": "Reference to the port",
+        "side": "Direction ('in' or 'out') of the port"
+      },
+      "returns": "The calculated position (Place) or null if the port is hidden",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#portColor",
+      "label": "Method",
+      "name": "GraphCanvasHost.portColor",
+      "parent": "GraphCanvasHost",
+      "signature": "portColor(ref: PortRef): string",
+      "description": "Retrieves the specific stroke color associated with a given port reference.",
+      "params": {
+        "ref": "Reference to the port"
+      },
+      "returns": "The stroke color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#isExecPort",
+      "label": "Method",
+      "name": "GraphCanvasHost.isExecPort",
+      "parent": "GraphCanvasHost",
+      "signature": "isExecPort(ref: PortRef): boolean",
+      "description": "Determines whether a specific port reference is designated as an execution wire port.",
+      "params": {
+        "ref": "Reference to the port"
+      },
+      "returns": "A boolean indicating if the port is an execution port",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#bounds",
+      "label": "Method",
+      "name": "GraphCanvasHost.bounds",
+      "parent": "GraphCanvasHost",
+      "signature": "bounds(): Box | null",
+      "description": "Calculates and returns the bounding box that encompasses all nodes currently on the canvas, which is useful for framing the view.",
+      "params": {},
+      "returns": "The bounding box (Box) of all nodes, or null if no nodes exist",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#nodesIn",
+      "label": "Method",
+      "name": "GraphCanvasHost.nodesIn",
+      "parent": "GraphCanvasHost",
+      "signature": "nodesIn(box: Box): string[]",
+      "description": "Filters and returns an array of node IDs whose geometry intersects with a specified canvas-space bounding box.",
+      "params": {
+        "box": "The bounding box to check against"
+      },
+      "returns": "An array of string IDs corresponding to nodes within the box",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#addNode",
+      "label": "Method",
+      "name": "GraphCanvasHost.addNode",
+      "parent": "GraphCanvasHost",
+      "signature": "addNode(type: string, x: number, y: number): string | null",
+      "description": "Adds a new node to the canvas at the specified coordinates with the given type. It returns the ID of the newly created node or null if creation fails.",
+      "params": {
+        "type": "The type identifier of the node to add",
+        "x": "The x-coordinate for node placement",
+        "y": "The y-coordinate for node placement"
+      },
+      "returns": "The ID of the new node, or null if the addition fails",
+      "raises": [],
+      "side_effects": "mutates the canvas state by adding a node",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#moveNodes",
+      "label": "Method",
+      "name": "GraphCanvasHost.moveNodes",
+      "parent": "GraphCanvasHost",
+      "signature": "moveNodes(ids: ReadonlySet<string>, dx: number, dy: number, dragId: string): void",
+      "description": "Moves a set of specified node IDs by a given displacement (dx, dy). This operation is tracked using a drag identifier.",
+      "params": {
+        "ids": "A set of node IDs to be moved",
+        "dx": "The horizontal displacement amount",
+        "dy": "The vertical displacement amount",
+        "dragId": "Identifier tracking the ongoing drag operation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by repositioning nodes",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#removeSelected",
+      "label": "Method",
+      "name": "GraphCanvasHost.removeSelected",
+      "parent": "GraphCanvasHost",
+      "signature": "removeSelected(): void",
+      "description": "Removes all currently selected nodes from the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by deleting selected nodes",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#connect",
+      "label": "Method",
+      "name": "GraphCanvasHost.connect",
+      "parent": "GraphCanvasHost",
+      "signature": "connect(from: PortRef, to: PortRef): string | null",
+      "description": "Creates a connection link between a specified output port and an input port. It returns a refusal message string if the connection is invalid, or null upon successful linking.",
+      "params": {
+        "from": "The output port reference",
+        "to": "The input port reference"
+      },
+      "returns": "A refusal message string if connection fails, or null on success",
+      "raises": [],
+      "side_effects": "mutates the canvas state by creating a link",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#disconnectInput",
+      "label": "Method",
+      "name": "GraphCanvasHost.disconnectInput",
+      "parent": "GraphCanvasHost",
+      "signature": "disconnectInput(to: PortRef): void",
+      "description": "Removes a link that is connected to a specific input port.",
+      "params": {
+        "to": "The input port reference"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by removing a link",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#disconnectOutput",
+      "label": "Method",
+      "name": "GraphCanvasHost.disconnectOutput",
+      "parent": "GraphCanvasHost",
+      "signature": "disconnectOutput(from: PortRef): void",
+      "description": "Removes a link that originates from a specific output port.",
+      "params": {
+        "from": "The output port reference"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by removing a link",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#select",
+      "label": "Method",
+      "name": "GraphCanvasHost.select",
+      "parent": "GraphCanvasHost",
+      "signature": "select(id: string, add: boolean): void",
+      "description": "Selects or deselects a single node by its ID. The 'add' parameter dictates whether the node should be added to the selection or removed from it.",
+      "params": {
+        "id": "The ID of the node to select or deselect",
+        "add": "Boolean indicating whether to add the node to the selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by changing node selection",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#selectMany",
+      "label": "Method",
+      "name": "GraphCanvasHost.selectMany",
+      "parent": "GraphCanvasHost",
+      "signature": "selectMany(ids: Iterable<string>, add?: boolean): void",
+      "description": "Selects or deselects multiple nodes based on an iterable collection of IDs. The optional 'add' parameter controls the selection action.",
+      "params": {
+        "ids": "An iterable collection of node IDs",
+        "add": "Optional boolean indicating whether to add the nodes to the selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by changing node selection",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#selectNone",
+      "label": "Method",
+      "name": "GraphCanvasHost.selectNone",
+      "parent": "GraphCanvasHost",
+      "signature": "selectNone(): void",
+      "description": "Clears the current selection, ensuring no nodes are selected on the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by clearing the selection",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#selectAll",
+      "label": "Method",
+      "name": "GraphCanvasHost.selectAll",
+      "parent": "GraphCanvasHost",
+      "signature": "selectAll(): void",
+      "description": "Selects every node currently present on the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by selecting all nodes",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#groupSelected",
+      "label": "Method",
+      "name": "GraphCanvasHost.groupSelected",
+      "parent": "GraphCanvasHost",
+      "signature": "groupSelected(title: string): string | null",
+      "description": "Groups all currently selected nodes under a new group with the provided title. It returns the ID of the newly created group, or null if grouping fails.",
+      "params": {
+        "title": "The desired title for the new group"
+      },
+      "returns": "The ID of the created group, or null if grouping fails",
+      "raises": [],
+      "side_effects": "mutates the canvas state by creating a group from selected nodes",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#ungroup",
+      "label": "Method",
+      "name": "GraphCanvasHost.ungroup",
+      "parent": "GraphCanvasHost",
+      "signature": "ungroup(groupId: string): void",
+      "description": "Decomposes a specified group, returning its constituent nodes to the canvas as individual entities.",
+      "params": {
+        "groupId": "The ID of the group to be ungrouped"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by dissolving a group",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#renameGroup",
+      "label": "Method",
+      "name": "GraphCanvasHost.renameGroup",
+      "parent": "GraphCanvasHost",
+      "signature": "renameGroup(groupId: string, title: string): void",
+      "description": "Changes the display title of an existing group identified by its ID.",
+      "params": {
+        "groupId": "The ID of the group to be renamed",
+        "title": "The new title for the group"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by updating group metadata",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#copy",
+      "label": "Method",
+      "name": "GraphCanvasHost.copy",
+      "parent": "GraphCanvasHost",
+      "signature": "copy(): void",
+      "description": "Creates a copy of the current canvas state or selected elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by generating a copy",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#paste",
+      "label": "Method",
+      "name": "GraphCanvasHost.paste",
+      "parent": "GraphCanvasHost",
+      "signature": "paste(dx?: number, dy?: number): void",
+      "description": "Pastes the copied canvas state or elements onto the canvas, optionally applying a translation offset.",
+      "params": {
+        "dx": "Optional horizontal translation offset",
+        "dy": "Optional vertical translation offset"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by inserting copied elements",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#duplicate",
+      "label": "Method",
+      "name": "GraphCanvasHost.duplicate",
+      "parent": "GraphCanvasHost",
+      "signature": "duplicate(): void",
+      "description": "Creates an exact duplicate of the current canvas state or selected elements.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by generating a duplicate",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#undo",
+      "label": "Method",
+      "name": "GraphCanvasHost.undo",
+      "parent": "GraphCanvasHost",
+      "signature": "undo(): void",
+      "description": "Reverts the last state change made to the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by applying an undo action",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#redo",
+      "label": "Method",
+      "name": "GraphCanvasHost.redo",
+      "parent": "GraphCanvasHost",
+      "signature": "redo(): void",
+      "description": "Reapplies the last undone state change to the canvas.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the canvas state by applying a redo action",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/canvas/graph-canvas-host.ts#GRAPH_CANVAS_HOST",
+      "label": "Constant",
+      "name": "GRAPH_CANVAS_HOST",
+      "parent": "",
+      "signature": "export const GRAPH_CANVAS_HOST = new InjectionToken<GraphCanvasHost>('GRAPH_CANVAS_HOST');",
+      "description": "An InjectionToken used to provide the GraphCanvasHost contract to the NodeGraphCanvas component via dependency injection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

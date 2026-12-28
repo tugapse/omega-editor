@@ -2,12 +2,12 @@
   "source_path": "/editor/viewport/scene-editor/editor-camera-behaviour.ts",
   "symbols": [
     {
-      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour",
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour",
       "label": "Class",
       "name": "EditorCameraBehaviour",
       "parent": "",
       "signature": "export class EditorCameraBehaviour extends CameraFlyBehaviour {",
-      "description": "Service that implements specific camera control logic for the editor viewport, overriding base camera behavior to handle 2D locking and custom panning/zooming interactions.",
+      "description": "Service that manages camera behavior for the editor viewport, handling transitions between free-flying movement and orbit control while respecting 2D viewport constraints.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.locked2D",
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.locked2D",
       "label": "Property",
       "name": "EditorCameraBehaviour.locked2D",
       "parent": "EditorCameraBehaviour",
       "signature": "public locked2D = false;",
-      "description": "A boolean flag indicating whether the camera is in the viewport's 2D mode, which suppresses rotation.",
+      "description": "A boolean flag indicating whether the viewport is currently in 2D mode.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.zoom",
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.zoom",
       "label": "Property",
       "name": "EditorCameraBehaviour.zoom",
       "parent": "EditorCameraBehaviour",
       "signature": "public readonly zoom: ViewportZoom;",
-      "description": "The instance responsible for handling zooming, which is driven by wheel events from the viewport canvas.",
+      "description": "The ViewportZoom instance used for handling zoom functionality in both fly and 2D modes.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,40 @@
       "docstring_drift": ""
     },
     {
-      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.pan",
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.orbit",
+      "label": "Property",
+      "name": "EditorCameraBehaviour.orbit",
+      "parent": "EditorCameraBehaviour",
+      "signature": "public readonly orbit = new ViewportOrbit();",
+      "description": "The ViewportOrbit instance responsible for managing camera state when orbit mode is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.depth",
+      "label": "Property",
+      "name": "EditorCameraBehaviour.depth",
+      "parent": "EditorCameraBehaviour",
+      "signature": "private readonly depth: ViewDepth;",
+      "description": "The ViewDepth instance used to provide depth information to the camera behavior.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.pan",
       "label": "Property",
       "name": "EditorCameraBehaviour.pan",
       "parent": "EditorCameraBehaviour",
       "signature": "private readonly pan: ViewportPan;",
-      "description": "The instance responsible for handling panning, which moves the scene following mouse input.",
+      "description": "The ViewportPan instance used to handle panning operations.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,75 +86,179 @@
       "docstring_drift": ""
     },
     {
-      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.constructor",
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour._orbitMode",
+      "label": "Property",
+      "name": "EditorCameraBehaviour._orbitMode",
+      "parent": "EditorCameraBehaviour",
+      "signature": "private _orbitMode = false;",
+      "description": "Internal state tracking whether the camera is currently in orbit mode.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.constructor",
       "label": "Constructor",
       "name": "EditorCameraBehaviour.constructor",
       "parent": "EditorCameraBehaviour",
       "signature": "constructor(scene: () => Scene | null | undefined = () => null)",
-      "description": "Initializes the camera behavior by creating a ViewDepth object from the provided scene function and instantiating the ViewportPan and ViewportZoom controllers.",
+      "description": "Constructs the camera behavior, initializing ViewDepth, ViewportPan, and ViewportZoom using a provided scene function.",
       "params": {
-        "scene": "A function that returns the Scene object in the viewport, defaulting to a function returning null."
+        "scene": "A function that returns the Scene object in the viewport, defaulting to null."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "creates ViewDepth, ViewportPan, and ViewportZoom instances",
+      "side_effects": "initializes ViewDepth, ViewportPan, and ViewportZoom instances",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.orbitMode",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.orbitMode",
+      "parent": "EditorCameraBehaviour",
+      "signature": "get orbitMode(): boolean {",
+      "description": "Returns the current boolean state indicating if the camera is in orbit mode.",
+      "params": {},
+      "returns": "the current value of _orbitMode",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.setOrbitMode",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.setOrbitMode",
+      "parent": "EditorCameraBehaviour",
+      "signature": "setOrbitMode(on: boolean): void",
+      "description": "Switches the camera between fly and orbit modes. If transitioning to orbit mode, it sets the focus point to the camera's center; otherwise, it resets zoom and calls initialize.",
+      "params": {
+        "on": "A boolean indicating whether to switch to orbit mode (true) or fly mode (false)."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates _orbitMode, resets velocity vectors, and potentially calls orbit.focusFromCenter or orbit.resetZoom",
       "calls": [
-        "ViewDepth",
-        "ViewportPan",
-        "ViewportZoom"
+        "this.orbit.focusFromCenter",
+        "this.orbit.resetZoom",
+        "this.initialize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.updateScrollVelocity",
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.wheel",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.wheel",
+      "parent": "EditorCameraBehaviour",
+      "signature": "wheel(event: Pick<WheelEvent, 'deltaY' | 'deltaMode'>, pixel: ViewPixel): void",
+      "description": "Feeds a viewport wheel event to either the orbit zoom handler or the standard fly/2D zoom handler based on the current orbit mode and 2D lock status.",
+      "params": {
+        "event": "The wheel event containing deltaY or deltaMode.",
+        "pixel": "The pixel value associated with the wheel event."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.orbit.wheel",
+        "this.zoom.wheel"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.initialize",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.initialize",
+      "parent": "EditorCameraBehaviour",
+      "signature": "override initialize(): boolean",
+      "description": "Initializes the camera behavior. If in orbit mode and the parent is a Camera instance, it sets the orbit focus point to the camera's center.",
+      "params": {},
+      "returns": "a boolean indicating initialization success",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.orbit.focusFromCenter"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.updateScrollVelocity",
       "label": "Method",
       "name": "EditorCameraBehaviour.updateScrollVelocity",
       "parent": "EditorCameraBehaviour",
       "signature": "protected override updateScrollVelocity(ellapsed: number): void",
-      "description": "Updates the zoom velocity by calling the zoom controller's update method if the parent object is an instance of Camera, passing the parent, elapsed time, and the instance's scroll speed.",
+      "description": "Updates the scroll velocity based on elapsed time. It calls the orbit zoom handler if in orbit mode and not locked to 2D; otherwise, it uses the standard zoom handler.",
       "params": {
         "ellapsed": "The elapsed time since the last update."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ViewportZoom.update"
+        "this.orbit.updateZoom",
+        "this.zoom.update"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.applyRotationVelocity",
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.applyMovementVelocity",
+      "label": "Method",
+      "name": "EditorCameraBehaviour.applyMovementVelocity",
+      "parent": "EditorCameraBehaviour",
+      "signature": "protected override applyMovementVelocity(transform: Transform, ellapsed: number): void",
+      "description": "Applies movement velocity to the transform. If in orbit mode and not locked to 2D, it captures the position before and after the base movement and shifts the orbit pivot if a positional change occurred.",
+      "params": {
+        "transform": "The transform object to apply movement to.",
+        "ellapsed": "The elapsed time since the last update."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the transform's world position, potentially updating the orbit focus point",
+      "calls": [
+        "super.applyMovementVelocity",
+        "this.orbit.shiftPivot"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.applyRotationVelocity",
       "label": "Method",
       "name": "EditorCameraBehaviour.applyRotationVelocity",
       "parent": "EditorCameraBehaviour",
       "signature": "protected override applyRotationVelocity(transform: Transform, ellapsed: number): void",
-      "description": "Applies rotation velocity to the provided transform only if the camera is not in 2D locked mode; otherwise, it immediately returns, suppressing rotation.",
+      "description": "Applies rotation velocity while respecting 2D lock. If in orbit mode and the parent is a Camera, it calls orbit.updateRotation based on mouse input; otherwise, it calls the super implementation.",
       "params": {
-        "transform": "The transform object to apply rotation to.",
+        "transform": "The transform to apply rotation to.",
         "ellapsed": "The elapsed time since the last update."
       },
-      "returns": "void",
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "CameraFlyBehaviour.applyRotationVelocity"
+        "super.applyRotationVelocity",
+        "this.orbit.updateRotation"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.updatePanVelocity",
+      "id": "/editor/viewport/scene-editor/editor-camera-behaviour.ts#EditorCameraBehaviour.updatePanVelocity",
       "label": "Method",
       "name": "EditorCameraBehaviour.updatePanVelocity",
       "parent": "EditorCameraBehaviour",
       "signature": "protected override updatePanVelocity(): void",
-      "description": "Updates the pan velocity by checking if the parent is a Camera and if the required mouse button (pan or look if 2D locked) is held down; if conditions are met, it updates the pan controller using the camera and primary pointer position.",
+      "description": "Determines if panning is active based on mouse button states or specific combinations involving 2D lock and orbit mode. If active, it updates the pan state and shifts the orbit focus if the camera position changes during the pan.",
       "params": {},
-      "returns": "void",
+      "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates the camera's world position if panning occurs, potentially updating the orbit focus point",
       "calls": [
-        "ViewportPan.update"
+        "this.pan.end",
+        "this.pan.update",
+        "this.orbit.shiftPivot"
       ],
       "docstring_drift": ""
     }

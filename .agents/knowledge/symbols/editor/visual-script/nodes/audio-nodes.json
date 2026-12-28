@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/visual-script/nodes/audio-nodes.ts",
+  "symbols": [
+    {
+      "id": "src/editor/visual-script/nodes/audio-nodes.ts#targetExpr",
+      "label": "Function",
+      "name": "targetExpr",
+      "parent": "",
+      "signature": "function targetExpr(ctx: VsEmitContext): string",
+      "description": "Determines the target entity for an audio operation. It returns the entity linked to the 'entity' input if one is provided; otherwise, it defaults to the parent entity of the current node.",
+      "params": {
+        "ctx": "The execution context containing node inputs and linking information"
+      },
+      "returns": "A string representing the entity reference ('this.parent' or the linked entity's reference)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/audio-nodes.ts#AUDIO_NODES",
+      "label": "Constant",
+      "name": "AUDIO_NODES",
+      "parent": "",
+      "signature": "export const AUDIO_NODES: readonly VsNodeDef[] = [...]",
+      "description": "A read-only array containing definitions for all available audio manipulation visual script nodes, such as playing, stopping, and setting volume.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/audio-nodes.ts#AUDIO_NODES[0]",
+      "label": "Method",
+      "name": "audio.play",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('AudioEmitterBehaviour'); const clip = ctx.input('clip'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(AudioEmitterBehaviour)?.play(${clip} || undefined);`); ctx.emitExec('exec'); }",
+      "description": "Executes the audio play operation. It ensures the 'AudioEmitterBehaviour' is available, retrieves the clip name from the 'clip' input, and generates code to call the play method on the target entity's behaviour, falling back to undefined if the clip input is empty.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr",
+        "ctx.useImport",
+        "ctx.input",
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/audio-nodes.ts#AUDIO_NODES[1]",
+      "label": "Method",
+      "name": "audio.stop",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('AudioEmitterBehaviour'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(AudioEmitterBehaviour)?.stop(${ctx.input('fade')});`); ctx.emitExec('exec'); }",
+      "description": "Executes the audio stop operation. It imports 'AudioEmitterBehaviour', retrieves the fade array from the 'fade' input, and generates code to call the stop method on the target entity's behaviour using the provided fade value.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr",
+        "ctx.useImport",
+        "ctx.input",
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/audio-nodes.ts#AUDIO_NODES[2]",
+      "label": "Method",
+      "name": "audio.set_volume",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('AudioEmitterBehaviour'); const a = ctx.freshVar('audio'); ctx.line(`const ${a} = ${targetExpr(ctx)}?.getBehaviour(AudioEmitterBehaviour);`); ctx.line(`if (${a}) ${a}.volume = ${ctx.input('volume')};`); ctx.emitExec('exec'); }",
+      "description": "Executes the volume setting operation. It imports 'AudioEmitterBehaviour', declares a temporary variable 'audio', generates code to retrieve the behaviour from the target entity, and then conditionally sets the 'volume' property if the behaviour object exists.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr",
+        "ctx.useImport",
+        "ctx.freshVar",
+        "ctx.line",
+        "ctx.emitExec"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

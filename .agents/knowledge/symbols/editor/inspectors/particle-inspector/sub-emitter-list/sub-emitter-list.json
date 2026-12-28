@@ -1,0 +1,254 @@
+{
+  "source_path": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#NEW",
+      "label": "Constant",
+      "name": "NEW",
+      "parent": "",
+      "signature": "const NEW = '\\n';",
+      "description": "A placeholder string used to indicate that an entity name should be newly assigned.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#SubEmitterList",
+      "label": "Class",
+      "name": "SubEmitterList",
+      "parent": "",
+      "signature": "export class SubEmitterList {",
+      "description": "Component that displays and manages the list of ParticleSubEmitter instances associated with a given ParticleSystemBehaviour. It handles adding, removing, and modifying sub-emitters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal list of sub-emitters and emits scene change events upon modification.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#SubEmitterList.tr",
+      "label": "Property",
+      "name": "SubEmitterList.tr",
+      "parent": "SubEmitterList",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized string object used for internationalization within the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#SubEmitterList.NEW",
+      "label": "Property",
+      "name": "SubEmitterList.NEW",
+      "parent": "SubEmitterList",
+      "signature": "protected readonly NEW = NEW;",
+      "description": "The constant placeholder string used to signify a new entity name.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#SubEmitterList.moments",
+      "label": "Property",
+      "name": "SubEmitterList.moments",
+      "parent": "SubEmitterList",
+      "signature": "protected readonly moments = [",
+      "description": "A read-only array defining the available moments for sub-emitters, mapping ParticleMoment enums to display labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#SubEmitterList.bounce",
+      "label": "Property",
+      "name": "SubEmitterList.bounce",
+      "parent": "SubEmitterList",
+      "signature": "protected readonly bounce = ParticleMoment.Bounce;",
+      "description": "A reference to the ParticleMoment.Bounce enum value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#SubEmitterList.life",
+      "label": "Property",
+      "name": "SubEmitterList.life",
+      "parent": "SubEmitterList",
+      "signature": "protected readonly life = ParticleMoment.Life;",
+      "description": "A reference to the ParticleMoment.Life enum value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#rows",
+      "label": "Property",
+      "name": "SubEmitterList.rows",
+      "parent": "SubEmitterList",
+      "signature": "protected get rows(): ParticleSubEmitter[] {",
+      "description": "Retrieves the current list of ParticleSubEmitter instances by accessing the subEmitters property of the system.",
+      "params": {},
+      "returns": "an array of ParticleSubEmitter objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#names",
+      "label": "Property",
+      "name": "SubEmitterList.names",
+      "parent": "SubEmitterList",
+      "signature": "protected get names(): string[] {",
+      "description": "Retrieves all available entity names that can be used for sub-emitters by calling SubEffectService.names on the current system.",
+      "params": {},
+      "returns": "an array of strings representing available entity names",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SubEffectService.names"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#add",
+      "label": "Method",
+      "name": "SubEmitterList.add",
+      "parent": "SubEmitterList",
+      "signature": "protected async add(): Promise<void>",
+      "description": "Adds a new ParticleSubEmitter to the list. It first checks if any entity names are unused; if so, it creates a new emitter with a free name. If all names are in use, it delegates creation to the effects service.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal rows list and emits sceneEdited if a free entity name is found.",
+      "calls": [
+        "ParticleDefaults.subEmitter",
+        "this.make"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#remove",
+      "label": "Method",
+      "name": "SubEmitterList.remove",
+      "parent": "SubEmitterList",
+      "signature": "protected remove(index: number): void",
+      "description": "Removes a sub-emitter from the list at the specified index and notifies the editor of the change.",
+      "params": {
+        "index": "The zero-based index of the sub-emitter to remove"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal rows list and emits sceneEdited.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#setEntity",
+      "label": "Method",
+      "name": "SubEmitterList.setEntity",
+      "parent": "SubEmitterList",
+      "signature": "protected async setEntity(row: ParticleSubEmitter, name: string): Promise<void>",
+      "description": "Sets the entity name for a given sub-emitter row. If the provided name is the placeholder 'NEW', it delegates creation to the make method; otherwise, it updates the entity property and emits a scene change event.",
+      "params": {
+        "row": "The ParticleSubEmitter row to modify",
+        "name": "The entity name to set, or the 'NEW' placeholder"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the row's entity property and emits sceneEdited if the name is not 'NEW'.",
+      "calls": [
+        "this.make"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#set",
+      "label": "Method",
+      "name": "SubEmitterList.set",
+      "parent": "SubEmitterList",
+      "signature": "protected set<K extends 'when' | 'color'>(row: ParticleSubEmitter, key: K, value: ParticleSubEmitter[K]): void",
+      "description": "Updates a specific property ('when' or 'color') on a sub-emitter row. This modification triggers an emission of the sceneEdited event to notify the editor.",
+      "params": {
+        "row": "The ParticleSubEmitter row to modify",
+        "key": "The property key to update ('when' or 'color')",
+        "value": "The new value for the specified property"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the row's specified property and emits sceneEdited.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#setCount",
+      "label": "Method",
+      "name": "SubEmitterList.setCount",
+      "parent": "SubEmitterList",
+      "signature": "protected setCount(row: ParticleSubEmitter, count: ParticleValue): void",
+      "description": "Updates the count property of a sub-emitter row and emits the sceneEdited event to reflect the change in the editor.",
+      "params": {
+        "row": "The ParticleSubEmitter row to modify",
+        "count": "The new count value for the sub-emitter"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the row's count property and emits sceneEdited.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#percent",
+      "label": "Method",
+      "name": "SubEmitterList.percent",
+      "parent": "SubEmitterList",
+      "signature": "protected percent(part: number): string",
+      "description": "Converts a decimal part value into a percentage string by rounding to the nearest whole number.",
+      "params": {
+        "part": "The decimal value (between 0 and 1) to convert"
+      },
+      "returns": "a string representing the percentage (e.g., '50%')",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/sub-emitter-list/sub-emitter-list.ts#make",
+      "label": "Method",
+      "name": "SubEmitterList.make",
+      "parent": "SubEmitterList",
+      "signature": "private make(row: ParticleSubEmitter): Promise<void>",
+      "description": "Delegates the creation of a sub-emitter row to the effects service, using the current system context.",
+      "params": {
+        "row": "The ParticleSubEmitter object to be created"
+      },
+      "returns": "a promise that resolves when creation is complete",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SubEffectService.make"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

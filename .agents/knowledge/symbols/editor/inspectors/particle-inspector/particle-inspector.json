@@ -1,0 +1,149 @@
+{
+  "source_path": "/editor/inspectors/particle-inspector/particle-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#ParticleInspector",
+      "label": "Class",
+      "name": "ParticleInspector",
+      "parent": "",
+      "signature": "export class ParticleInspector {",
+      "description": "Component that provides the user interface for inspecting and modifying the properties of a particle system defined by ParticleSystemBehaviour. It manages the binding between the component and the particle system state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#system",
+      "label": "Property",
+      "name": "system",
+      "parent": "ParticleInspector",
+      "signature": "@Input({ required: true }) set system(system: ParticleSystemBehaviour)",
+      "description": "Sets the ParticleSystemBehaviour instance that this inspector component will manage. This triggers the initialization of the internal BehaviourTarget.",
+      "params": {
+        "system": "The ParticleSystemBehaviour instance to inspect"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the internal BehaviourTarget using the provided ParticleSystemBehaviour.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#system",
+      "label": "Method",
+      "name": "ParticleInspector.system",
+      "parent": "ParticleInspector",
+      "signature": "get system(): ParticleSystemBehaviour",
+      "description": "Returns the bound ParticleSystemBehaviour instance through the internal BehaviourTarget.",
+      "params": {},
+      "returns": "The bound ParticleSystemBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#behaviour",
+      "label": "Method",
+      "name": "ParticleInspector.behaviour",
+      "parent": "ParticleInspector",
+      "signature": "get behaviour(): ParticleSystemBehaviour",
+      "description": "Returns the ParticleSystemBehaviour instance, which is equivalent to the bound system.",
+      "params": {},
+      "returns": "The bound ParticleSystemBehaviour instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#isModel",
+      "label": "Method",
+      "name": "ParticleInspector.isModel",
+      "parent": "ParticleInspector",
+      "signature": "protected get isModel(): boolean",
+      "description": "Checks if the current particle system's kind is set to ParticleKind.Model.",
+      "params": {},
+      "returns": "True if the particle kind is Model, otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#setImage",
+      "label": "Method",
+      "name": "ParticleInspector.setImage",
+      "parent": "ParticleInspector",
+      "signature": "protected setImage(choice: TextureChoice | null): void",
+      "description": "Updates the texture URI property on the BehaviourTarget. It sets the URI from the provided TextureChoice, defaulting to an empty string if the choice is null, and then notifies the editor of the scene change.",
+      "params": {
+        "choice": "The TextureChoice object containing the URI, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal BehaviourTarget state; emits editor.sceneEdited.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#setTrailImage",
+      "label": "Method",
+      "name": "ParticleInspector.setTrailImage",
+      "parent": "ParticleInspector",
+      "signature": "protected setTrailImage(choice: TextureChoice | null): void",
+      "description": "Updates the trails texture URI property on the BehaviourTarget. It sets the URI from the provided TextureChoice, defaulting to an empty string if the choice is null, and then notifies the editor of the scene change.",
+      "params": {
+        "choice": "The TextureChoice object containing the URI, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal BehaviourTarget state; emits editor.sceneEdited.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#useShape",
+      "label": "Method",
+      "name": "ParticleInspector.useShape",
+      "parent": "ParticleInspector",
+      "signature": "protected useShape(select: HTMLSelectElement): void",
+      "description": "Sets the particle shape based on a selection element. It retrieves the corresponding primitive from ParticleMeshes.all using the select value. If a valid primitive is found, it calls system.useMeshData with the mesh data, and then clears the select element's value.",
+      "params": {
+        "select": "The HTMLSelectElement used for shape selection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the system state via system.useMeshData; modifies the input element's value.",
+      "calls": [
+        "ParticleMeshes.make"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-inspector.ts#useMesh",
+      "label": "Method",
+      "name": "ParticleInspector.useMesh",
+      "parent": "ParticleInspector",
+      "signature": "protected async useMesh(uri: string): Promise<void>",
+      "description": "Attempts to set the particle system's mesh URI using the provided string. If successful, it emits editor.sceneEdited; if an error occurs during the call, it logs the failure to the console.",
+      "params": {
+        "uri": "The URI string for the particle mesh"
+      },
+      "returns": "A Promise that resolves when the operation is complete",
+      "raises": [],
+      "side_effects": "Emits editor.sceneEdited on success; logs errors to console on failure.",
+      "calls": [
+        "this.system.useMeshUri"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

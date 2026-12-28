@@ -6,23 +6,25 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module centralizes the definitions for several pre-built, ready-made shader effect nodes, such as Fresnel, Noise, Tiling, Panner, and Gradient. It defines these nodes as constant NodeDef objects, each containing logic to generate specific shader code snippets via an 'emit' function. The component manages complex calculations like gradient interpolation, relying on context settings and input parameters to construct the final shader output."
+    "semantic_summary": "This module defines a collection of pre-built shader effect nodes, including Fresnel, Noise, Tiling, Panner, and Gradient, for use within a shader graph system. Each node encapsulates specific shader logic via an 'emit' function that constructs GLSL expressions based on context inputs. It manages complex behaviors like gradient interpolation, which conditionally uses linear mixing or step functions based on settings."
   },
   "graph_edges": [
     {
       "source": "/editor/shader-graph/nodes/effect-nodes.ts",
       "target": "/editor/shader-graph/nodes/effect-nodes.json",
       "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/nodes/effect-nodes.ts",
+      "target": "/editor/shared/gradient-field/gradient.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "NodeDef",
-      "DEFAULT_GRADIENT",
-      "gradientStops",
-      "floatLiteral",
-      "literal"
+      "node-definition",
+      "port-types"
     ],
     "has_side_effects": false
   }

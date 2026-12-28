@@ -7,7 +7,7 @@
       "name": "RendererTarget",
       "parent": "",
       "signature": "export class RendererTarget extends BehaviourTarget<MeshRendererBehaviour>",
-      "description": "Class that extends BehaviourTarget to manage settings specific to a renderer. It triggers shader recompilation when the fragment or vertex shader URIs are modified.",
+      "description": "Class that extends BehaviourTarget to manage settings for a MeshRendererBehaviour, specifically triggering shader recompilation when shader URI settings change.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,18 +20,18 @@
       "label": "Method",
       "name": "RendererTarget.set",
       "parent": "RendererTarget",
-      "signature": "override set(at: string, value: number | boolean | string): void",
-      "description": "Updates the base behaviour target settings using super.set(at, value). If the setting key 'at' is 'shader.fragUri' or 'shader.vertexUri', it calls recompile() on the associated shader object.",
+      "signature": "override set(at: string, value: number | boolean | string | object): void",
+      "description": "Sets a specific property value on the renderer target. After calling the base set method, it checks if the property being set is 'shader.fragUri' or 'shader.vertexUri'; if so, it triggers a shader recompilation on the behaviour's shader object.",
       "params": {
-        "at": "The setting key being updated",
-        "value": "The new value for the setting"
+        "at": "The property key being set",
+        "value": "The value to assign to the property"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "triggers shader recompilation if specific URI properties are set",
       "calls": [
         "BehaviourTarget.set",
-        "this.behaviour.shader.recompile"
+        "MeshRendererBehaviour.shader.recompile"
       ],
       "docstring_drift": ""
     }

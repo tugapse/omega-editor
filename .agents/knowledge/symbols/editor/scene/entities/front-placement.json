@@ -7,7 +7,7 @@
       "name": "REACH",
       "parent": "",
       "signature": "const REACH = 30;",
-      "description": "Defines the maximum distance for raycasting, which dictates how far in front of the camera placement logic will search for terrain.",
+      "description": "Defines the maximum distance entities are placed from the camera, or a multiple of the camera's height.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "REACH_HEIGHTS",
       "parent": "",
       "signature": "const REACH_HEIGHTS = 2;",
-      "description": "A multiplier used to calculate the maximum placement reach, scaling it based on the camera's vertical position.",
+      "description": "A multiplier used to calculate the maximum placement reach based on the camera's vertical position.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "AIR_DISTANCE",
       "parent": "",
       "signature": "const AIR_DISTANCE = 8;",
-      "description": "Specifies the default distance in meters along the camera's forward vector to check for a placement point when no immediate terrain is hit.",
+      "description": "Specifies the default distance in meters that entities are placed in front of the camera when no terrain is detected.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "STAND_HEIGHT",
       "parent": "",
       "signature": "const STAND_HEIGHT = 2;",
-      "description": "Defines the default vertical offset (in meters) that entities like Cameras and Lights should maintain above the ground.",
+      "description": "Sets the default vertical offset (in meters) for entities like lights and cameras so they stand above the terrain.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "WATER_DEPTH",
       "parent": "",
       "signature": "const WATER_DEPTH = 0.5;",
-      "description": "Sets the vertical offset used for entities that possess a WaterBehaviour, simulating placement within water.",
+      "description": "Defines the vertical offset used for entities that possess a WaterBehaviour.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,7 +77,7 @@
       "name": "Spot",
       "parent": "",
       "signature": "interface Spot { point: vec3; onGround: boolean; }",
-      "description": "A structure holding the calculated placement coordinates and a boolean indicating if the point rests on a surface.",
+      "description": "Represents the calculated placement location, including its 3D coordinates and whether it rests on a surface.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -91,7 +91,7 @@
       "name": "FrontPlacement",
       "parent": "",
       "signature": "export class FrontPlacement {",
-      "description": "Provides static methods to calculate a precise placement point for a new entity directly in front of the editor camera, ensuring it rests correctly on the scene geometry.",
+      "description": "Manages the logic for placing new entities relative to the editor camera, ensuring they appear in front of the view and correctly positioned on the terrain or in the air.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -105,21 +105,20 @@
       "name": "FrontPlacement.place",
       "parent": "FrontPlacement",
       "signature": "static place(entity: SceneEntity, scene: Scene, camera: Camera): void",
-      "description": "Moves a specified entity to a position directly in front of the camera, ensuring it is placed on the terrain if one exists. It first filters out entities related to the target entity, then finds the spot, calculates vertical lift if grounded, sets the world position, and finally adjusts the local rotation if the entity is marked as readable.",
+      "description": "Moves a specified entity into the scene in front of the camera, ensuring it rests on the terrain if available. It filters out entities already parented to the target entity before calculating the placement spot.",
       "params": {
-        "entity": "The new entity to be placed in the scene.",
-        "scene": "The scene object into which the entity is being placed.",
-        "camera": "The editor's camera object used for determining placement direction."
+        "entity": "The new entity to be placed",
+        "scene": "The scene context where the entity is being placed",
+        "camera": "The editor's camera used for determining placement direction and position"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the entity's transform by setting its world position and local rotation, and updates its matrices.",
+      "side_effects": "Mutates the entity's world position and local rotation, and updates its transformation matrices.",
       "calls": [
         "FrontPlacement.isPartOf",
         "FrontPlacement.spot",
         "FrontPlacement.lift",
         "entity.transform.setWorldPosition",
-        "FrontPlacement.isRead",
         "entity.transform.setLocalRotation",
         "entity.transform.updateMatrices"
       ],
@@ -131,12 +130,12 @@
       "name": "FrontPlacement.spot",
       "parent": "FrontPlacement",
       "signature": "static spot(objects: readonly SceneEntity[], camera: Camera): Spot",
-      "description": "Determines the target placement point and whether it is grounded based on the camera's view. If the camera is orthographic, it returns a pivot point without ground detection. Otherwise, it attempts a raycast against the provided objects; if successful, it checks for terrain height. If no hit occurs, it checks a point at AIR_DISTANCE, and finally falls back to a point directly below the camera along the forward vector.",
+      "description": "Calculates the precise placement coordinates based on the camera's view. It first checks for an orthogonal camera, then performs a scene raycast against objects to find terrain contact. If no hit occurs, it checks a fixed distance in front or falls back to a vertical projection.",
       "params": {
-        "objects": "A read-only array of scene entities to check against during raycasting.",
-        "camera": "The editor's camera object defining the view direction and position."
+        "objects": "The list of scene entities to check against for raycasting",
+        "camera": "The editor's camera providing eye position and forward direction"
       },
-      "returns": "A Spot object containing the calculated point (vec3) and ground status (boolean).",
+      "returns": "A Spot object containing the calculated point and a boolean indicating if it is on the ground.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -154,12 +153,12 @@
       "name": "FrontPlacement.terrainTop",
       "parent": "FrontPlacement",
       "signature": "private static terrainTop(objects: readonly SceneEntity[], point: vec3): number | undefined",
-      "description": "Calculates the maximum terrain height at a specific (X, Z) coordinate across all provided scene objects. It iterates through objects, attempts to retrieve the height using the TerrainBehaviour's heightAt method, and returns the maximum height found or undefined if no object provides a height.",
+      "description": "Determines the maximum terrain height at a given 2D point by querying all scene objects that implement TerrainBehaviour. It returns the highest found height or undefined if no terrain behaviors are present.",
       "params": {
-        "objects": "A read-only array of scene entities to check for terrain height.",
-        "point": "The (X, Z) coordinate point at which to check the terrain height."
+        "objects": "The scene entities to check for terrain height",
+        "point": "The 3D point coordinates (used for 2D mapping)"
       },
-      "returns": "The maximum height found (number), or undefined if no object provides a height.",
+      "returns": "The maximum height found among terrain behaviors, or undefined.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -173,17 +172,23 @@
       "name": "FrontPlacement.lift",
       "parent": "FrontPlacement",
       "signature": "private static lift(entity: SceneEntity): number",
-      "description": "Calculates the necessary vertical lift for an entity so that its origin rests correctly on the surface. It returns STAND_HEIGHT for Cameras, Lights, or readable entities; WATER_DEPTH if the entity has WaterBehaviour; half its local Y-scale if it has ReflectionProbe; otherwise, it calculates the negative of the lowest vertex's Y coordinate after transformation by the model matrix.",
+      "description": "Calculates the necessary vertical offset for an entity to stand correctly on the terrain. It checks for specific entity types (Camera, Light, WaterBehaviour, etc.) to determine the appropriate lift value, falling back to a vertex-based calculation for renderers.",
       "params": {
-        "entity": "The entity for which the lift height is being calculated."
+        "entity": "The scene entity whose lift height is being calculated"
       },
-      "returns": "The calculated vertical lift height (number).",
+      "returns": "The required vertical lift height in meters.",
       "raises": [],
       "side_effects": "",
       "calls": [
+        "entity instanceof Camera",
+        "entity instanceof Light",
+        "entity.getBehaviour(PostProcessVolume)?.isGlobal",
         "FrontPlacement.isRead",
         "entity.getBehaviour(WaterBehaviour)",
         "entity.getBehaviour(ReflectionProbe)",
+        "entity.getBehaviour(PostProcessVolume)?.isGlobal === false",
+        "entity.getBehaviour(ParticleSystemBehaviour)",
+        "ParticleEntities.lift",
         "entity.getBehaviour(RendererBehaviour)?.mesh?.meshData?.vertices",
         "entity.transform.modelMatrix"
       ],
@@ -195,17 +200,14 @@
       "name": "FrontPlacement.isRead",
       "parent": "FrontPlacement",
       "signature": "private static isRead(entity: SceneEntity): boolean",
-      "description": "Checks if an entity is considered 'readable' by examining its attached behaviors. It returns true if the entity possesses either a TextBehaviour or a UiCanvas behavior.",
+      "description": "Checks if an entity is considered 'readable' by checking if it possesses either a TextBehaviour or a UiCanvas behaviour.",
       "params": {
-        "entity": "The entity to check for readability."
+        "entity": "The entity to check"
       },
-      "returns": "True if the entity has TextBehaviour or UiCanvas, false otherwise.",
+      "returns": "True if the entity has a TextBehaviour or UiCanvas, false otherwise.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "entity.getBehaviour(TextBehaviour)",
-        "entity.getBehaviour(UiCanvas)"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -214,15 +216,16 @@
       "name": "FrontPlacement.isPartOf",
       "parent": "FrontPlacement",
       "signature": "private static isPartOf(entity: SceneEntity, root: SceneEntity): boolean",
-      "description": "Determines if a given entity is part of the hierarchy rooted at another entity. It traverses up the parent chain of the entity until it reaches the root or the top of the hierarchy.",
+      "description": "Traverses up the parent chain of an entity to determine if it is a descendant of a specified root entity. It stops traversal if it reaches null or the root entity.",
       "params": {
-        "entity": "The entity whose ancestry is being checked.",
-        "root": "The entity that is considered the potential ancestor."
+        "entity": "The starting entity for the traversal",
+        "root": "The entity to check against in the parent chain"
       },
-      "returns": "True if the entity is found within the hierarchy of the root, false otherwise.",
+      "returns": "True if the entity is found within the parent chain of the root entity, false otherwise.",
       "raises": [],
       "side_effects": "",
-      "calls": []
+      "calls": [],
+      "docstring_drift": ""
     }
   ]
 }

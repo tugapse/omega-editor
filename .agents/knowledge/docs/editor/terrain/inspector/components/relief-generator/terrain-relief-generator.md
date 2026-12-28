@@ -1,56 +1,60 @@
 # TerrainReliefGenerator (`src/editor/terrain/inspector/components/relief-generator/terrain-relief-generator.ts`)
 
-This component manages the UI and logic for generating and previewing terrain relief based on user inputs, handling preset application, seed control, and preview rendering.
+This component manages the UI and logic for generating and previewing terrain relief based on user inputs, handling preset application, seed changes, and rendering previews.
 
 ## Look here to
-- How do I change the logic for applying a predefined relief preset using `applyReliefPreset`?
-- Where is the code to update terrain relief values when a user interacts with a slider (`setRelief`)?
-- How can I trigger a terrain generation run, including optional erosion steps (`generate`)?
-- Which parts of the component handle the visual preview rendering onto the canvas (`drawPreview`)?
-- How is the terrain generation process canceled mid-run (`cancel`)?
+- How do I change the logic for applying a predefined relief preset?
+- Where is the code to trigger a terrain preview update when state changes?
+- How can I modify the terrain generation process to include erosion after relief generation?
+- What inputs control the terrain generation seed?
+- How is the preview canvas updated and what data does it use?
 
 ## Not here
-- The definition of relief options and presets: found in [editor/terrain/relief/relief-options.md](/editor/terrain/relief/relief-options.md).
-- The implementation details of the relief generation job: found in [editor/terrain/jobs/relief-job.md](/editor/terrain/jobs/relief-job.md).
-- The implementation details of the erosion job: found in [editor/terrain/jobs/erosion-job.md](/editor/terrain/jobs/erosion-job.md).
-- The definition of the preview rendering logic: found in [editor/terrain/relief/relief-preview-renderer.md](/editor/terrain/relief/relief-preview-renderer.md).
+- The definition of available relief presets: see [editor/terrain/relief/relief-options.md].
+- The implementation of the relief generation job: see [editor/terrain/jobs/relief-job.md].
+- The implementation of the erosion job: see [editor/terrain/jobs/erosion-job.md].
+- The definition of terrain state and its structure: see [editor/terrain/inspector.state.md].
 
 ## How it works
 ### Initializing State Subscription
-1. `ngOnInit` subscribes to `state.previewChanged$` in `TerrainInspectorStateService`.
-2. Upon receiving a state change notification, `schedulePreview` is called to trigger a redraw.
+1. `ngOnInit` subscribes to `state.previewChanged$` from `TerrainInspectorStateService`.
+2. Upon receiving a notification, `schedulePreview` is called to queue a preview draw.
 
 ### Preview Rendering Flow
-1. `schedulePreview` cancels any existing animation frame and schedules a new one using `requestAnimationFrame` to call `drawPreview`.
+1. `schedulePreview` cancels any existing frame and calls `requestAnimationFrame` to execute `drawPreview`.
 2. `drawPreview` checks for grid existence and canvas element availability.
-3. It calculates the area, retrieves grid overrides, and determines the blending function based on `state.activeMask()`.
-4. `ReliefPreviewRenderer.relief` is called with current relief settings, area, canvas dimensions, biomes, overrides, and the calculated blend.
-5. The resulting image data is drawn onto the canvas context, and `previewRange` is updated, followed by calling `cdr.detectChanges()`.
+3. It calculates the area of the terrain grid and retrieves biome overrides and the active mask.
+4. It constructs a blend function based on the active mask, which determines how the preview is weighted.
+5. `ReliefPreviewRenderer.relief` is called with current relief options, area, canvas dimensions, biomes, overrides, and the blend function.
+6. The resulting image data is put onto the canvas context, and `previewRange` is updated using `tr`.
+7. `cdr.detectChanges()` is called to update the view.
 
 ### Terrain Generation Flow
-1. `generate` checks if `state.busy` is true; if so, it returns early.
-2. It saves the current terrain state (`terrain.history.save(c)`).
-3. It executes a job chain using `state.runJob('generate', FrameJob.chain([...]))`.
-4. The chain first runs `ReliefJob.steps()` (weight 1).
-5. If erosion rules exist (`er?.afterGenerate`), `ErosionJob.steps()` runs next (weight 2).
-6. In the `finally` block, `terrain.endStroke()` is called, and if `ok` is false, `terrain.undo()` is executed.
-7. If successful (`ok` is true), `terrain.relief` is updated with `options`, and state change notifications are triggered.
+1. `generate` checks if `state.busy` is true; if so, it exits.
+2. It retrieves current terrain, relief options, active mask, and erosion rules.
+3. The terrain stroke is started (`terrain.beginStroke('heights')`) and history is saved.
+4. `state.runJob('generate', FrameJob.chain([...]))` executes the job chain:
+    a. First job: `ReliefJob` steps are run.
+    b. Second job (conditional): If erosion rules exist, `ErosionJob` steps are run.
+5. In the `finally` block, if the job succeeded (`ok` is true), `terrain.relief` is updated to the options, and the stroke is ended; otherwise, the stroke is cancelled.
+6. `state.notifyHistoryChanged()` and `state.notifySceneEdited()` are called upon completion.
 
 ## Changing it
-### Modifying how relief values are set via UI
-1. Modify the `setRelief` method to change how the input value `v` is processed (e.g., changing rounding logic or type coercion).
-2. Ensure `this.state.requestPreview()` is called after updating `this.state.relief` to reflect the change visually.
+### Modifying the job chain sequence
+1. Modify the logic inside `generate()` within `TerrainReliefGenerator`.
+2. Adjust the `FrameJob.chain` array passed to `state.runJob`.
+3. Ensure that the necessary job classes (`ReliefJob`, `ErosionJob`) are correctly instantiated with the required state data.
 
-### Implementing a custom terrain generation step
-1. Modify the `generate` method to inject a new job step into the `FrameJob.chain`.
-2. Ensure the new job adheres to the expected interface used by `ReliefJob` or `ErosionJob`.
-3. If the new step requires state persistence, ensure `terrain.history.save(c)` and `terrain.endStroke()` correctly bracket the new step.
+### Changing how relief is applied from a preset
+1. Modify the `applyReliefPreset(id: string)` method in `TerrainReliefGenerator`.
+2. Update the logic within `ReliefOptions.withPreset` in [editor/terrain/relief/relief-options.md] if the preset application logic needs to change.
+3. Ensure `state.requestPreview()` is called after updating `this.state.relief`.
 
 ## Contracts & pitfalls
-- The component relies on `TerrainInspectorStateService` to manage all state changes; direct manipulation of `this.state.relief` outside of setters like `setRelief` or `applyReliefPreset` may bypass necessary preview updates.
-- `generate()` assumes that if `ok` is false, `terrain.undo()` correctly reverts the state, which is dependent on the implementation of `TerrainGrid.undo()`.
-- The preview rendering relies on `state.activeMask()` returning a valid mask object or `null` to calculate the blend correctly.
-- `ngOnDestroy` must be called to prevent memory leaks by unsubscribing `previewSub` and cancelling `previewFrame`.
+- The `generate()` method relies on `state.busy` being accurate to prevent concurrent job execution.
+- `generate()` assumes that if `ok` is true, the resulting `options` from `state.reliefOptions()` are the correct final state for `terrain.relief`.
+- The `drawPreview()` relies on `this.state.terrain.grid.count` being non-zero to proceed.
+- `setRelief` handles rounding for fields where `f.step >= 1`, which must be respected when modifying input values.
 
 ## Configuration
 No configuration.

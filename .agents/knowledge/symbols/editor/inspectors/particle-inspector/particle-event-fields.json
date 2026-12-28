@@ -1,0 +1,83 @@
+{
+  "source_path": "/editor/inspectors/particle-inspector/particle-event-fields.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-event-fields.ts#hits",
+      "label": "Function",
+      "name": "hits",
+      "parent": "",
+      "signature": "const hits = (p: SettingsTarget) => !!p.get('collision.enabled');",
+      "description": "Checks if collision is enabled for the given settings target. It reads the 'collision.enabled' value from the target and returns true if it is truthy.",
+      "params": {
+        "p": "The settings target object"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-event-fields.ts#on",
+      "label": "Function",
+      "name": "on",
+      "parent": "",
+      "signature": "const on = (ground: ParticleGround) => (p: SettingsTarget) => hits(p) && p.get('collision.ground') === ground;",
+      "description": "Creates a predicate function that checks if collision is enabled and if the collision ground type matches the provided ParticleGround enum value. It wraps the 'hits' function.",
+      "params": {
+        "ground": "The ParticleGround enum value to check against"
+      },
+      "returns": "function(SettingsTarget): boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "hits"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-event-fields.ts#trailed",
+      "label": "Function",
+      "name": "trailed",
+      "parent": "",
+      "signature": "const trailed = (p: SettingsTarget) => !!p.get('trails.enabled');",
+      "description": "Checks if trails are enabled for the given settings target. It reads the 'trails.enabled' value from the target and returns true if it is truthy.",
+      "params": {
+        "p": "The settings target object"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-event-fields.ts#COLLISION_SECTIONS",
+      "label": "Constant",
+      "name": "COLLISION_SECTIONS",
+      "parent": "",
+      "signature": "export const COLLISION_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "An array defining the configuration sections for particle collision properties. It contains fields that conditionally render based on collision enablement and ground type.",
+      "params": {},
+      "returns": "readonly SettingSection[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-event-fields.ts#TRAIL_SECTIONS",
+      "label": "Constant",
+      "name": "TRAIL_SECTIONS",
+      "parent": "",
+      "signature": "export const TRAIL_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "An array defining the configuration sections for particle trail properties. It contains fields that conditionally render based on trail enablement.",
+      "params": {},
+      "returns": "readonly SettingSection[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

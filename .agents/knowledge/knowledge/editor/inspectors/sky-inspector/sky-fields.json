@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the structured data models, specifically `SkySection` and configuration constants like `SKY_FIELDS` and `SKY_SECTIONS`, used to configure the visual parameters of the sky environment within an inspector UI. It groups related visual settings (e.g., Sun, Clouds, Moon) into sections, controlling their visibility via specific boolean keys. It acts as the primary configuration blueprint for the sky rendering system's UI controls."
+    "semantic_summary": "This component defines the structured configuration fields (SKY_FIELDS) and logical groupings (SKY_SECTIONS) for the sky rendering system within the editor inspector. It controls parameters for sky appearance, sun, moon, and clouds, using visibility gates defined by boolean settings. It implements conditional logic, such as the FLAT_CLOUDS check, to govern field availability based on the current settings state."
   },
   "graph_edges": [
     {
@@ -19,6 +19,7 @@
     "environment_variables": [],
     "external_dependencies": [
       "../settings/setting-fields",
+      "../settings/settings-target",
       "./sky-target"
     ],
     "has_side_effects": false

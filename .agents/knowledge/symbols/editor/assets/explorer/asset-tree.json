@@ -7,7 +7,7 @@
       "name": "AssetTree",
       "parent": "",
       "signature": "export class AssetTree {",
-      "description": "Utility class that provides static methods for constructing, querying, and manipulating the hierarchical structure of assets (files and folders) used by the explorer UI.",
+      "description": "Utility class that provides static methods for managing, transforming, and querying the structure of assets (files and folders) displayed in the explorer UI.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,11 +21,11 @@
       "name": "AssetTree.hasPicture",
       "parent": "AssetTree",
       "signature": "static hasPicture(file: FileEntry): boolean",
-      "description": "Checks if a given FileEntry represents an asset that should be displayed with a picture. This includes assets of type 'image', 'font', 'shadergraph', or those possessing a thumbnailAt property.",
+      "description": "Determines if a given FileEntry should display a thumbnail picture. It returns true if the file type is 'image', 'font', or 'shadergraph', or if the file explicitly has a thumbnailAt property.",
       "params": {
-        "file": "The FileEntry object to check"
+        "file": "The FileEntry to check"
       },
-      "returns": "true if the file has a picture, false otherwise",
+      "returns": "boolean indicating if a thumbnail should be displayed",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -37,7 +37,7 @@
       "name": "AssetTree.toFile",
       "parent": "AssetTree",
       "signature": "static toFile(asset: AssetLike): FileEntry",
-      "description": "Converts a raw AssetLike object, typically received from the API, into the UI-specific FileEntry format. It maps various fields from the raw asset data to the structured UI entry.",
+      "description": "Converts a raw AssetLike object received from the API into a structured FileEntry object suitable for the explorer UI. It derives the name and type based on the asset's properties and path information.",
       "params": {
         "asset": "The raw asset data from the API"
       },
@@ -46,8 +46,8 @@
       "side_effects": "",
       "calls": [
         "AssetPaths.baseName",
-        "AssetPaths.parent",
-        "AssetTypes.ofName"
+        "AssetTypes.ofName",
+        "AssetPaths.parent"
       ],
       "docstring_drift": ""
     },
@@ -57,10 +57,10 @@
       "name": "AssetTree.folderPaths",
       "parent": "AssetTree",
       "signature": "static folderPaths(files: Pick<FileEntry, 'path'>[], folders: string[] = []): Set<string>",
-      "description": "Calculates and returns a Set containing all unique folder paths necessary to contain the provided files and explicitly listed folders. It traverses up the directory structure for every file path until the root is reached.",
+      "description": "Calculates and returns a Set containing all unique folder paths implied by a list of files and any explicitly provided folder paths. It traverses up the parent path for every file path provided.",
       "params": {
-        "files": "An array of FileEntry objects, containing the paths of the files to consider",
-        "folders": "An array of explicitly provided folder paths, defaulting to an empty array"
+        "files": "An array of FileEntry objects containing path information",
+        "folders": "An array of explicitly provided folder paths (defaults to empty)"
       },
       "returns": "A Set containing all necessary folder paths, including the root path \"\"",
       "raises": [],
@@ -76,7 +76,7 @@
       "name": "AssetTree.build",
       "parent": "AssetTree",
       "signature": "static build(files: Pick<FileEntry, 'path'>[], folders: string[], rootName: string): FolderNode",
-      "description": "Constructs the complete, hierarchical folder tree structure from provided file and folder paths. It first gathers all necessary paths, sorts them by depth and name, creates nodes for each path, and then recursively sorts the children of every node.",
+      "description": "Constructs the complete hierarchical folder tree structure from provided file paths and explicit folder paths. It first gathers all necessary paths, sorts them, and then iteratively builds the parent-child relationships using a Map to track nodes.",
       "params": {
         "files": "An array of FileEntry objects used to determine file locations",
         "folders": "An array of explicitly provided folder paths",
@@ -98,7 +98,7 @@
       "name": "AssetTree.entriesIn",
       "parent": "AssetTree",
       "signature": "static entriesIn(folder: string, files: FileEntry[], folderPaths: Set<string>): AssetEntry[]",
-      "description": "Retrieves all asset entries, including both direct subfolders and files, that are located immediately within a specified folder path. It iterates over all known folder paths to find direct children.",
+      "description": "Retrieves all asset entries, which include both subfolders and files, that are located directly within a specified folder path. It iterates over all known folder paths to find direct subfolders and filters the file array for direct children.",
       "params": {
         "folder": "The path of the folder to inspect",
         "files": "An array of all file entries in the project",
@@ -119,7 +119,7 @@
       "name": "AssetTree.search",
       "parent": "AssetTree",
       "signature": "static search(query: string, files: FileEntry[], folderPaths: Set<string>): AssetEntry[]",
-      "description": "Searches through all assets, both files and folders, to find entries whose name contains the provided query string, performing a case-insensitive match. If the query is empty, it returns an empty array.",
+      "description": "Searches through all assets, including both files and folders, to find entries whose name contains the provided query string, performing a case-insensitive match. It returns an array containing all matching entries.",
       "params": {
         "query": "The search term",
         "files": "An array of all file entries in the project",
@@ -139,7 +139,7 @@
       "name": "AssetTree.sort",
       "parent": "AssetTree",
       "signature": "static sort(entries: AssetEntry[], key: SortKey, desc = false): AssetEntry[]",
-      "description": "Sorts an array of AssetEntry objects based on a specified sorting key. It enforces that folders always appear before files, and the sorting logic within groups is determined by the provided key and descending flag.",
+      "description": "Sorts an array of AssetEntry objects based on a specified key ('name', 'type', 'size', or 'modified'). It enforces that folders always appear before files, and the sorting direction can be reversed using the 'desc' flag.",
       "params": {
         "entries": "The array of AssetEntry objects to sort",
         "key": "The criteria for sorting ('name', 'type', 'size', or 'modified')",
@@ -159,9 +159,9 @@
       "name": "AssetTree.key",
       "parent": "AssetTree",
       "signature": "static key(entry: AssetEntry): string",
-      "description": "Generates a unique string key for an asset entry, which is used for identification in maps or sets. It distinguishes between files by using their ID and folders by using a 'folder:' prefix followed by their path.",
+      "description": "Generates a unique string key for an asset entry, which is used for reliable identification in data structures like Maps or Sets. It distinguishes between files (using their ID) and folders (using their path).",
       "params": {
-        "entry": "The AssetEntry object"
+        "entry": "The AssetEntry to generate the key for"
       },
       "returns": "A string key",
       "raises": [],
@@ -175,7 +175,7 @@
       "name": "AssetTree.breadcrumb",
       "parent": "AssetTree",
       "signature": "static breadcrumb(folder: string, rootName: string): { name: string; path: string }[]",
-      "description": "Generates the sequence of breadcrumb parts leading up to a specified folder path. It starts with the root node and iteratively builds the path segments based on the folder string.",
+      "description": "Generates the sequence of breadcrumb parts required to navigate to a specific folder path. It starts with the root name and iteratively builds the path segments based on the folder string.",
       "params": {
         "folder": "The target folder path",
         "rootName": "The name of the project root"

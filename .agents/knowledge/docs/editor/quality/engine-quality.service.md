@@ -1,58 +1,50 @@
 # EngineQualityService (`src/editor/quality/engine-quality.service.ts`)
 
-This service manages and synchronizes rendering quality settings between the editor's preview environment, the currently active scene, and predefined quality profiles.
+This service manages and synchronizes rendering quality settings between the editor's preview environment, the currently active scene, and saved project profiles.
 
 ## Look here to
-- How to change the default quality mode from 'preview' to another state?
-- Where to modify the logic for applying a quality preset to the preview settings?
-- How to implement a rollback mechanism for scene quality changes?
-- How to hook into scene loading to capture initial quality states?
-- Where is the logic to suggest a quality preset based on GL capabilities?
+- How do I change the logic for applying a quality preset to the preview settings?
+- Where is the mechanism to restore a scene's quality to its original loaded state?
+- How can I programmatically set a specific quality override in the editor's preview?
+- What is the flow when copying preview settings into the active scene?
+- Where is the suggested quality derived from the editor's hardware capabilities?
 
 ## Not here
-- The definition of `QualityOverrides` or `RenderQuality`: defined in [editor/quality/quality-model.md](/editor/quality/quality-model.md).
-- The specific implementation of how preview settings are saved and applied: handled by [editor/core/editor.settings.ts](/editor/core/editor.settings.md).
-- The mechanism for reading/writing quality values directly to a scene object: handled by [editor/quality/scene-quality-editor.ts](/editor/quality/scene-quality-editor.md).
+- The structure of quality settings itself: defined in [editor/quality/quality-model.ts](/editor/quality/quality-model.md).
+- The implementation details of how settings are persisted and applied globally: handled by [editor/core/editor.settings.ts](/editor/core/editor.settings.md).
+- The specific logic for reading/writing quality data to a scene instance: found in [editor/quality/scene-quality-editor.ts](/editor/quality/scene-quality-editor.ts).
 
 ## How it works
-### Initializing Snapshots on Scene Load
-1. The service constructor subscribes to `this.editor.onSceneLoaded`.
-2. Upon receiving a `scene`, it calls `this.snapshot(scene)` to initialize or extend the quality snapshot for that scene.
+### Initialization and Scene Tracking
+1. The service subscribes to `editor.onSceneLoaded` from [editor/core/editor.service.ts](/editor/core/editor.service.md).
+2. Upon scene load, `snapshot(scene)` is called to create or extend a `SceneQualitySnapshot` for that scene.
 
-### Setting Preview Quality
-1. To set a specific override, `setPreview(key, value)` is called.
-2. A new preview object is created by merging the existing preview with the new key/value.
-3. `PreviewQuality.clean(next)` is called on the new object.
-4. The settings are updated via `this.settings.settings.preview = ...` and `this.settings.apply()` is executed.
+### Preview Quality Modification
+1. To set a preview override, `setPreview(key, value)` is called, creating a new state based on `this.preview`, cleaning it via `PreviewQuality.clean`, and applying it using `this.settings.apply()` from [editor/core/editor.settings.ts](/editor/core/editor.settings.md).
+2. `applyPreviewPreset(q)` creates a new preview state by merging the preset `q` with existing non-preset overrides (`treeDensity`, `particleDensity`, `softParticles`) and applies it.
+3. `copyPreviewToScene()` first calls `snapshot(scene)` to ensure a rollback point, then calls `SceneQualityEditor.copyPreview(scene, this.preview)`, and finally calls `resetPreview()` to clear the editor's preview state.
 
-### Copying Preview to Scene
-1. `copyPreviewToScene()` is called, which first calls `this.snapshot(scene)` to ensure a rollback point exists.
-2. `SceneQualityEditor.copyPreview(scene, this.preview)` transfers the current preview settings into the scene data.
-3. `this.resetPreview()` is called to clear the editor's preview settings.
-
-### Setting Scene Quality
-1. To set a scene value, `setScene(key, value)` is called.
-2. `this.snapshot(scene)` is called to capture the state before modification.
-3. `SceneQualityEditor.write(scene, key, value)` persists the change within the scene object.
-
-### Resetting Scene Quality
-1. `resetScene()` retrieves the snapshot for the active scene using `this.snapshots.get(scene)`.
-2. If a snapshot exists, `snap?.restore()` is called to revert the scene's quality settings.
+### Scene Quality Modification
+1. To read scene quality, `readScene()` checks if `this.scene` exists and calls `SceneQualityEditor.read(this.scene)`.
+2. To set a scene value, `setScene(key, value)` first calls `snapshot(scene)` to record the current state, then calls `SceneQualityEditor.write(scene, key, value)`.
+3. `resetScene()` retrieves the snapshot for the active scene and calls `snap?.restore()` on it.
 
 ## Changing it
-### Modifying how `copyPreviewToScene` behaves
-1. Modify the logic inside `copyPreviewToScene()` to handle the case where `this.scene` is null differently (e.g., logging a warning instead of returning).
-2. If the snapshotting logic needs to be bypassed, modify the call sequence to skip `this.snapshot(scene)` before calling `SceneQualityEditor.copyPreview`.
+### Modifying Preview Preset Logic
+1. Update the logic within `applyPreviewPreset(q)` to incorporate new default values or override logic.
+2. Ensure that any new overrides are correctly handled by `PreviewQuality.clean` in [editor/quality/preview-quality.ts](/editor/quality/preview-quality.md).
+3. Verify that `this.settings.apply()` correctly propagates the change to the rendering pipeline.
 
-### Changing the default quality mode
-1. Update the initial value in the `mode` signal declaration: `readonly mode = signal<QualityMode>('new_default_mode');`.
-2. If the change requires persistence, ensure `EditorSettingsService` is updated to handle the new default state.
+### Implementing a New Scene Quality Key
+1. Define the new key in [editor/quality/quality-model.ts](/editor/quality/quality-model.ts).
+2. Update `SceneQualityEditor` methods (`read`, `write`, `applyPreset`) in [editor/quality/scene-quality-editor.ts](/editor/quality/scene-quality-editor.ts) to handle the new key.
+3. Update the logic in `setScene` to accept and process the new `SceneQualityKey`.
 
 ## Contracts & pitfalls
-- `this.snapshots` relies on `WeakMap` behavior; scenes that are garbage collected will automatically remove their snapshot entry.
-- `copyPreviewToScene` relies on `SceneQualityEditor.copyPreview` to correctly merge preview overrides into the scene's existing quality data.
-- `setScene` requires that `this.scene` is not null; otherwise, the operation silently returns.
-- `resetScene` relies on the `SceneQualitySnapshot` being correctly initialized upon scene load via the constructor subscription.
+- `this.snapshots` relies on `WeakMap` behavior; scenes that are destroyed or become inactive might leave stale entries if not properly managed by the editor lifecycle.
+- `copyPreviewToScene()` requires the active scene to exist (`this.scene` must be non-null) to proceed; otherwise, it exits silently.
+- `resetScene()` relies entirely on the snapshot being present; if `snapshot(scene)` was never called for the current scene, `resetScene()` will do nothing.
+- The `preview` state is synchronized with the editor's settings via `this.settings.apply()`, meaning any manual modification to `this.settings.settings.preview` outside of this service's methods might lead to inconsistent state.
 
 ## Configuration
 No configuration.

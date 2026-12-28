@@ -1,0 +1,117 @@
+{
+  "source_path": "/editor/viewport/skeleton/bone-influence.ts",
+  "symbols": [
+    {
+      "id": "editor/viewport/skeleton/bone-influence.ts#MAX_JOINTS",
+      "label": "Constant",
+      "name": "MAX_JOINTS",
+      "parent": "",
+      "signature": "export const MAX_JOINTS = 256;",
+      "description": "Defines the maximum number of joints considered in a skin, set to 256.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/skeleton/bone-influence.ts#JointInfluence",
+      "label": "Interface",
+      "name": "JointInfluence",
+      "parent": "",
+      "signature": "export interface JointInfluence { own: number; carried: Uint32Array; }",
+      "description": "Represents the influence relationship between a bone and a skinned mesh, detailing the bone's index and carried joint information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/skeleton/bone-influence.ts#BoneInfluence",
+      "label": "Class",
+      "name": "BoneInfluence",
+      "parent": "",
+      "signature": "export class BoneInfluence {",
+      "description": "Manages and calculates the influence relationships between bones and skinned meshes, determining which bones affect a mesh's vertices.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/skeleton/bone-influence.ts#BoneInfluence.weighted",
+      "label": "Property",
+      "name": "BoneInfluence.weighted",
+      "parent": "BoneInfluence",
+      "signature": "private static readonly weighted = new WeakMap<SkinnedMeshData, ReadonlySet<number>>();",
+      "description": "A static cache that stores the set of joints influencing each SkinnedMeshData object to avoid redundant calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the static cache upon population",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/skeleton/bone-influence.ts#BoneInfluence.of",
+      "label": "Method",
+      "name": "BoneInfluence.of",
+      "parent": "BoneInfluence",
+      "signature": "static of(skeleton: PoseSkeleton, skin: SkinnedMeshRendererBehaviour, bone: SceneEntity): JointInfluence",
+      "description": "Calculates the joint influence relationship for a specific bone relative to a skin. It iterates through the skin's bone IDs, traverses the skeleton hierarchy upwards from each joint ID, and sets bits in a carried array if an ancestor bone is found that is not the target bone.",
+      "params": {
+        "skeleton": "The pose skeleton containing bone hierarchy information",
+        "skin": "The skinned mesh renderer behaviour associated with the mesh",
+        "bone": "The specific bone entity whose influence is being calculated"
+      },
+      "returns": "A JointInfluence object containing the bone's index ('own') and the calculated bitmask array ('carried').",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "skeleton.bones.map",
+        "skeleton.parentOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/skeleton/bone-influence.ts#BoneInfluence.movesMesh",
+      "label": "Method",
+      "name": "BoneInfluence.movesMesh",
+      "parent": "BoneInfluence",
+      "signature": "static movesMesh(skeleton: PoseSkeleton, bone: SceneEntity): boolean",
+      "description": "Checks if any vertex in any skinned mesh moves due to the influence of the specified bone. It iterates through all skins, finds the bone's joint index, and checks if the bone's index is present in the set of influenced joints for that mesh.",
+      "params": {
+        "skeleton": "The pose skeleton containing bone hierarchy information",
+        "bone": "The specific bone entity to check for mesh movement influence"
+      },
+      "returns": "True if the bone influences any vertex in any mesh, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BoneInfluence.jointsOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "editor/viewport/skeleton/bone-influence.ts#BoneInfluence.jointsOf",
+      "label": "Method",
+      "name": "BoneInfluence.jointsOf",
+      "parent": "BoneInfluence",
+      "signature": "private static jointsOf(mesh: SkinnedMeshData): ReadonlySet<number>",
+      "description": "Retrieves the set of joint indices that influence a given skinned mesh. It first checks the static cache; if not present, it iterates over the mesh's weights, adding the corresponding joint index to a new set, and then stores this set in the cache.",
+      "params": {
+        "mesh": "The SkinnedMeshData object whose influencing joints are needed"
+      },
+      "returns": "A ReadonlySet containing the indices of the joints that influence the mesh.",
+      "raises": [],
+      "side_effects": "mutates the static cache (BoneInfluence.weighted) by storing the calculated set",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

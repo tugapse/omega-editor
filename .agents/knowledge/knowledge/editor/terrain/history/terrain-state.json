@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "TerrainStates",
+    "source_path": "/editor/terrain/history/terrain-state.ts",
+    "doc_path": "/editor/terrain/history/terrain-state.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This module provides static utility methods for serializing and deserializing the state of a TerrainBehaviour for history tracking. It separates terrain state into 'settings' (non-ground properties) and 'ground' (chunk/biome data). It handles the complex logic of restoring state by selectively applying changes to settings, materials, and terrain grids based on comparison checks against saved states."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/terrain/history/terrain-state.ts",
+      "target": "/editor/scene/history/live-patch.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

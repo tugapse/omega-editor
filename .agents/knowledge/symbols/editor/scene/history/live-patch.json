@@ -1,0 +1,169 @@
+{
+  "source_path": "/editor/scene/history/live-patch.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/history/live-patch.ts#Json",
+      "label": "Type",
+      "name": "Json",
+      "parent": "",
+      "signature": "type Json = unknown;",
+      "description": "Represents an arbitrary JSON structure, used for state representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#Group",
+      "label": "Type",
+      "name": "Group",
+      "parent": "",
+      "signature": "type Group = Record<string, Json>;",
+      "description": "A type alias representing a record structure, used for state objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#LOADS",
+      "label": "Constant",
+      "name": "LOADS",
+      "parent": "",
+      "signature": "const LOADS = /uri|asset|script/i;",
+      "description": "A regular expression used to identify keys that correspond to loaded assets (URI, asset, or script).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#plain",
+      "label": "Function",
+      "name": "plain",
+      "parent": "",
+      "signature": "const plain = (v: Json): v is Group => !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;",
+      "description": "Checks if a given value is a plain JavaScript object (i.e., not an instance of a class).",
+      "params": {
+        "v": "The value to check"
+      },
+      "returns": "true if the value is a plain object, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#data",
+      "label": "Function",
+      "name": "data",
+      "parent": "",
+      "signature": "const data = (v: Json): boolean => v === null || typeof v !== 'object' || (Array.isArray(v) ? v.every(data) : plain(v) && Object.values(v).every(data));",
+      "description": "Determines if a value is either null, a primitive, or a structure composed entirely of primitives or recursively 'data' structures.",
+      "params": {
+        "v": "The value to check"
+      },
+      "returns": "true if the value meets the criteria, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#LivePatch",
+      "label": "Class",
+      "name": "LivePatch",
+      "parent": "",
+      "signature": "export class LivePatch {",
+      "description": "Service that applies differences between two saved states (`from` and `to`) onto a currently active object (`live`), ensuring the object retains its loaded state while updating only changed properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#LivePatch.apply",
+      "label": "Method",
+      "name": "LivePatch.apply",
+      "parent": "LivePatch",
+      "signature": "static apply(live: object, from: Json, to: Json): boolean",
+      "description": "Applies the state changes from the 'to' state onto the 'live' object, using the 'from' state as the baseline. It iterates over all unique keys in both states, skipping 'uuid' or identical values, and fails if keys match the LOADS pattern or if the property cannot be set.",
+      "params": {
+        "live": "The currently active object to be modified",
+        "from": "The saved state representing the object's previous state",
+        "to": "The saved state representing the object's target state"
+      },
+      "returns": "true if all properties were successfully patched, false otherwise",
+      "raises": [],
+      "side_effects": "Mutates the 'live' object by setting properties based on the difference between 'from' and 'to'",
+      "calls": [
+        "LivePatch.group",
+        "LivePatch.same",
+        "LivePatch.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#LivePatch.same",
+      "label": "Method",
+      "name": "LivePatch.same",
+      "parent": "LivePatch",
+      "signature": "static same(a: Json, b: Json): boolean",
+      "description": "Compares two JSON structures for functional identity. It returns true if the values are strictly equal or if their JSON string representations are identical.",
+      "params": {
+        "a": "The first JSON structure",
+        "b": "The second JSON structure"
+      },
+      "returns": "true if the structures are considered the same, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#LivePatch.set",
+      "label": "Method",
+      "name": "LivePatch.set",
+      "parent": "LivePatch",
+      "signature": "private static set(target: Group, key: string, was: Json, will: Json): boolean",
+      "description": "Sets a property value on the target object based on the comparison between 'was' and 'will'. It handles primitive updates, object cloning, or recursively applies the patch if the values are complex objects.",
+      "params": {
+        "target": "The object receiving the update",
+        "key": "The property key being updated",
+        "was": "The value of the property in the 'from' state",
+        "will": "The value of the property in the 'to' state"
+      },
+      "returns": "true if the property was successfully set or patched, false otherwise",
+      "raises": [],
+      "side_effects": "Mutates the 'target' object by assigning 'will' or recursively patching nested objects",
+      "calls": [
+        "LivePatch.apply"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/history/live-patch.ts#LivePatch.group",
+      "label": "Method",
+      "name": "LivePatch.group",
+      "parent": "LivePatch",
+      "signature": "private static group(v: Json): v is Group",
+      "description": "Checks if a given value conforms to the structure of a Group (i.e., it is a non-null object).",
+      "params": {
+        "v": "The value to validate"
+      },
+      "returns": "true if the value is a Group, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

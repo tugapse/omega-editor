@@ -7,7 +7,7 @@
       "name": "RECORD_EVERY",
       "parent": "",
       "signature": "const RECORD_EVERY = 100;",
-      "description": "Defines the interval, in milliseconds, at which manual changes are checked while the animation is being recorded.",
+      "description": "Defines the interval in milliseconds at which manual changes are sampled while recording.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "SAVE_DELAY",
       "parent": "",
       "signature": "const SAVE_DELAY = 500;",
-      "description": "Defines the delay, in milliseconds, after the last clip modification before the file is automatically written to disk.",
+      "description": "Defines the delay in milliseconds after the last change before the file is automatically written.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,25 +35,7 @@
       "name": "AnimationSession",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class AnimationSession {",
-      "description": "Service that manages the state, playback, recording, and editing workflow for animation clips associated with entities in the editor scene. It subscribes to scene changes and handles clip loading, creation, and state transitions.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "Subscribes to editor events, manages internal timers and promises for saving/recording.",
-      "calls": [
-        "EditorService.onSceneLoaded",
-        "EditorService.onSceneUpdated",
-        "SceneTreeService.onEntitySelected"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.root",
-      "label": "Property",
-      "name": "AnimationSession.root",
-      "parent": "AnimationSession",
-      "signature": "readonly root = signal<SceneEntity | null>(null);",
-      "description": "Holds the reference to the Animator's entity, or the selected entity if no Animator is present. This entity dictates the context for animation operations.",
+      "description": "Service that manages the state, playback, recording, and editing workflow for animation clips associated with entities in the editor scene.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -62,368 +44,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.clips",
-      "label": "Property",
-      "name": "AnimationSession.clips",
-      "parent": "AnimationSession",
-      "signature": "readonly clips = signal<ClipFile[]>([]);",
-      "description": "A signal holding the list of available animation clip files associated with the current root entity's Animator.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.modelClips",
-      "label": "Property",
-      "name": "AnimationSession.modelClips",
-      "parent": "AnimationSession",
-      "signature": "readonly modelClips = signal<AnimationClip[]>([]);",
-      "description": "A signal containing the animation clips that were originally part of the model, used as a base for modifications.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.skeleton",
-      "label": "Property",
-      "name": "AnimationSession.skeleton",
-      "parent": "AnimationSession",
-      "signature": "readonly skeleton = signal<PoseSkeleton | null>(null);",
-      "description": "Holds the skeletal structure of the entity, which is necessary when posing to track bone transformations.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.posing",
-      "label": "Property",
-      "name": "AnimationSession.posing",
-      "parent": "AnimationSession",
-      "signature": "readonly posing = signal(false);",
-      "description": "A boolean state indicating whether the service is currently in posing mode, which enables bone transformation recording.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.uri",
-      "label": "Property",
-      "name": "AnimationSession.uri",
-      "parent": "AnimationSession",
-      "signature": "readonly uri = signal<string | null>(null);",
-      "description": "Stores the URI of the currently open animation clip.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.clip",
-      "label": "Property",
-      "name": "AnimationSession.clip",
-      "parent": "AnimationSession",
-      "signature": "readonly clip = this.history.clip.asReadonly();",
-      "description": "Provides read-only access to the current active animation clip managed by the history.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.canUndo",
-      "label": "Property",
-      "name": "AnimationSession.canUndo",
-      "parent": "AnimationSession",
-      "signature": "readonly canUndo = this.history.canUndo;",
-      "description": "A boolean indicating whether an undo operation is currently possible.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.canRedo",
-      "label": "Property",
-      "name": "AnimationSession.canRedo",
-      "parent": "AnimationSession",
-      "signature": "readonly canRedo = this.history.canRedo;",
-      "description": "A boolean indicating whether a redo operation is currently possible.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.time",
-      "label": "Property",
-      "name": "AnimationSession.time",
-      "parent": "AnimationSession",
-      "signature": "readonly time = signal(0);",
-      "description": "A signal representing the current playback time of the animation, measured in seconds.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.playing",
-      "label": "Property",
-      "name": "AnimationSession.playing",
-      "parent": "AnimationSession",
-      "signature": "readonly playing = signal(false);",
-      "description": "A signal indicating whether the animation is currently playing.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.recording",
-      "label": "Property",
-      "name": "AnimationSession.recording",
-      "parent": "AnimationSession",
-      "signature": "readonly recording = signal(false);",
-      "description": "A signal indicating whether the service is actively recording manual changes.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.previewing",
-      "label": "Property",
-      "name": "AnimationSession.previewing",
-      "parent": "AnimationSession",
-      "signature": "readonly previewing = this.preview.showing.asReadonly();",
-      "description": "A read-only signal reflecting the preview service's current showing state.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [
-        "AnimationPreviewService.showing"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.selection",
-      "label": "Property",
-      "name": "AnimationSession.selection",
-      "parent": "AnimationSession",
-      "signature": "readonly selection = signal<KeyRef[]>([]);",
-      "description": "A signal holding the references to the keys currently selected by the user for editing.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.busy",
-      "label": "Property",
-      "name": "AnimationSession.busy",
-      "parent": "AnimationSession",
-      "signature": "readonly busy = signal(false);",
-      "description": "A signal indicating if the service is currently busy performing an operation, such as creating a new clip.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.frame",
-      "label": "Property",
-      "name": "AnimationSession.frame",
-      "parent": "AnimationSession",
-      "signature": "readonly frame = computed(() => Math.round(this.time() * (this.clip()?.fps ?? 60)));",
-      "description": "Computes the current animation time expressed as a frame number, defaulting to 60 FPS if clip FPS is unavailable.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.copied",
-      "label": "Property",
-      "name": "AnimationSession.copied",
-      "parent": "AnimationSession",
-      "signature": "private copied: CopiedKeys = [];",
-      "description": "Stores the set of keys that have been copied by the user for pasting.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.dragged",
-      "label": "Property",
-      "name": "AnimationSession.dragged",
-      "parent": "AnimationSession",
-      "signature": "private dragged: { clip: AnimationClipData; refs: KeyRef[]; gesture: string } | null = null;",
-      "description": "Holds data related to a currently active key drag operation, including the clip, selected key references, and the gesture type.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.drags",
-      "label": "Property",
-      "name": "AnimationSession.drags",
-      "parent": "AnimationSession",
-      "signature": "private drags = 0;",
-      "description": "A counter tracking the number of drag gestures performed.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.active",
-      "label": "Property",
-      "name": "AnimationSession.active",
-      "parent": "AnimationSession",
-      "signature": "private active = false;",
-      "description": "Internal flag indicating whether the animation panel is currently visible or active.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.opening",
-      "label": "Property",
-      "name": "AnimationSession.opening",
-      "parent": "AnimationSession",
-      "signature": "private opening = 0;",
-      "description": "A counter used to manage concurrent requests when opening an animation clip, preventing race conditions.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.animationFrame",
-      "label": "Property",
-      "name": "AnimationSession.animationFrame",
-      "parent": "AnimationSession",
-      "signature": "private animationFrame = 0;",
-      "description": "Stores the ID returned by requestAnimationFrame, used to control the animation loop.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.recordTimer",
-      "label": "Property",
-      "name": "AnimationSession.recordTimer",
-      "parent": "AnimationSession",
-      "signature": "private recordTimer: ReturnType<typeof setInterval> | null = null;",
-      "description": "Holds the ID returned by setInterval, managing the periodic recording of manual changes.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.saveTimer",
-      "label": "Property",
-      "name": "AnimationSession.saveTimer",
-      "parent": "AnimationSession",
-      "signature": "private saveTimer: ReturnType<typeof setTimeout> | null = null;",
-      "description": "Holds the ID returned by setTimeout, managing the delayed asynchronous saving of unsaved changes.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.saving",
-      "label": "Property",
-      "name": "AnimationSession.saving",
-      "parent": "AnimationSession",
-      "signature": "private saving: Promise<void> = Promise.resolve();",
-      "description": "A promise chain tracking the ongoing save operation to ensure sequential writes.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession.unsaved",
-      "label": "Property",
-      "name": "AnimationSession.unsaved",
-      "parent": "AnimationSession",
-      "signature": "private unsaved: { uri: string; clip: AnimationClipData; project: string } | null = null;",
-      "description": "Stores the data of the clip that has been modified but not yet written to disk.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/animation/animation-session.service.ts#AnimationSession",
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.constructor",
       "label": "Constructor",
-      "name": "AnimationSession",
+      "name": "AnimationSession.constructor",
       "parent": "AnimationSession",
       "signature": "constructor() {",
-      "description": "Initializes the service by subscribing to scene load/update events and setting up listeners for entity selection changes.",
+      "description": "Initializes the service by subscribing to scene loading and updating events from EditorService, and entity selection events from SceneTreeService.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Subscribes to EditorService events and SceneTreeService selection events.",
+      "side_effects": "Subscribes to EditorService.onSceneLoaded, EditorService.onSceneUpdated, and SceneTreeService.onEntitySelected.",
       "calls": [
         "SceneTreeService.onEntitySelected",
         "EditorService.onSceneLoaded",
@@ -437,11 +67,11 @@
       "name": "AnimationSession.activate",
       "parent": "AnimationSession",
       "signature": "activate(): void {",
-      "description": "Activates the animation panel, setting its active state to true, refreshing its view, and attempting to follow the primary selected entity.",
+      "description": "Activates the animation panel by setting its active state to true, refreshing the view, and following the currently selected entity.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Sets internal state to active, triggers a refresh, and calls follow on the primary entity.",
+      "side_effects": "Sets internal state `active` to true, calls `refresh()`, and calls `follow(selected)`.",
       "calls": [
         "AnimationSession.refresh",
         "SceneTreeMenuService.primaryEntity",
@@ -455,11 +85,11 @@
       "name": "AnimationSession.deactivate",
       "parent": "AnimationSession",
       "signature": "deactivate(): void {",
-      "description": "Deactivates the animation panel, setting its active state to false, stopping any active preview, and ensuring any pending changes are flushed to disk.",
+      "description": "Deactivates the animation panel by setting its active state to false, stopping any active preview, and ensuring all pending writes are flushed.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Sets internal state to inactive, stops preview, and initiates a flush operation.",
+      "side_effects": "Sets internal state `active` to false, calls `stopPreview()`, and calls `flush()`.",
       "calls": [
         "AnimationSession.stopPreview",
         "AnimationSession.flush"
@@ -472,13 +102,13 @@
       "name": "AnimationSession.follow",
       "parent": "AnimationSession",
       "signature": "follow(entity: SceneEntity): void {",
-      "description": "Sets the service's root entity to the entity that animates the provided entity, or the entity itself if no animator is found. It closes the current clip, updates the root, refreshes the view, and attempts to open the first available clip for the new root.",
+      "description": "Navigates the panel focus to the entity that animates the provided entity. If the root entity changes, it closes the current view and sets the new root, then refreshes and attempts to open the first available clip.",
       "params": {
-        "entity": "The entity whose animator should be followed."
+        "entity": "The entity to follow"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Changes the internal root entity, triggers a refresh, and potentially opens a new clip.",
+      "side_effects": "Updates the internal `root` signal, calls `close()`, `refresh()`, and potentially `open(first.uri)`.",
       "calls": [
         "AnimatorClipList.rootOf",
         "AnimationSession.close",
@@ -493,13 +123,13 @@
       "name": "AnimationSession.open",
       "parent": "AnimationSession",
       "signature": "async open(uri: string): Promise<void> {",
-      "description": "Opens a specified animation clip by its URI. It first closes any currently open clip, increments a concurrency ticket, and then asynchronously reads the clip data from storage. If the request is still current, it opens the clip in the history.",
+      "description": "Opens a specific animation clip identified by its URI. It first closes any currently open clip, increments an opening ticket, sets the URI, flushes pending writes, reads the clip file using AnimationFilesService, and opens the clip in history if the ticket matches.",
       "params": {
-        "uri": "The URI of the animation clip to open."
+        "uri": "The URI of the clip to open"
       },
-      "returns": "A promise that resolves when the clip is successfully opened or fails if reading the file fails.",
+      "returns": "A promise that resolves when the operation is complete.",
       "raises": [],
-      "side_effects": "Updates the internal URI state, potentially triggers a flush, and calls the file service to read data.",
+      "side_effects": "Updates internal state (`uri`, `opening`), calls `flush()`, and potentially updates `ClipHistory`.",
       "calls": [
         "AnimationSession.closeClip",
         "AnimationSession.flush",
@@ -514,13 +144,13 @@
       "name": "AnimationSession.openFile",
       "parent": "AnimationSession",
       "signature": "openFile(uri: string): boolean {",
-      "description": "Attempts to find an entity in the scene that plays the given URI. If found, it follows that entity and attempts to open the clip. Returns true if a suitable root entity is found and processing begins, false otherwise.",
+      "description": "Determines if any entity in the scene plays the given clip URI. If found, it follows that entity and attempts to open the clip.",
       "params": {
-        "uri": "The URI of the animation clip to locate."
+        "uri": "The URI of the clip file"
       },
-      "returns": "True if a root entity is found and the clip opening process is initiated, false otherwise.",
+      "returns": "True if a root entity was found and the clip opening was initiated, false otherwise.",
       "raises": [],
-      "side_effects": "Calls follow and open methods, potentially changing the service's root.",
+      "side_effects": "Calls `follow(root)` and `open(uri)` if a suitable root is found.",
       "calls": [
         "AnimationSession.follow",
         "AnimationSession.open"
@@ -533,19 +163,19 @@
       "name": "AnimationSession.create",
       "parent": "AnimationSession",
       "signature": "async create(from?: AnimationClip): Promise<void> {",
-      "description": "Generates a new animation clip file for the current root entity. If a source clip is provided, it creates a copy; otherwise, it creates a new one. It ensures the root has an Animator behaviour, adds the new clip to the Animator's list, and opens the newly created clip.",
+      "description": "Creates a new animation clip for the current root entity. If a source clip is provided, it copies from it; otherwise, it creates a new one. It ensures the root has an Animator, adds the new clip to the list, reloads the animator, emits scene updates, and opens the new clip.",
       "params": {
-        "from": "An optional existing AnimationClip to copy from."
+        "from": "Optional source AnimationClip to copy from"
       },
       "returns": "A promise that resolves when the clip creation and setup are complete.",
       "raises": [],
-      "side_effects": "Calls file service to create a new file, potentially adds an Animator behaviour to the root, and emits scene update events.",
+      "side_effects": "Calls `AnimationFilesService.create()`, adds/updates AnimatorClipList, emits events via EditorService, and calls `open(file.uri)`.",
       "calls": [
         "AnimationFilesService.create",
         "BehaviourCreatorService.kinds",
         "BehaviourCreatorService.add",
         "AnimatorClipList.add",
-        "Animator.reloadClips",
+        "ClipReload.of",
         "EditorService.onSceneUpdated.emit",
         "EditorService.inspectAgain.emit",
         "AnimationSession.open"
@@ -558,17 +188,18 @@
       "name": "AnimationSession.seek",
       "parent": "AnimationSession",
       "signature": "seek(time: number, snap = true): void {",
-      "description": "Moves the animation playback time to a specified value. Before setting the time, it records any manual changes made. The time is snapped to the nearest keyframe if the 'snap' parameter is true.",
+      "description": "Moves the playhead to a specified time, first recording any manual changes made before seeking, and then jumping the playhead to the snapped or raw time.",
       "params": {
-        "time": "The target time in seconds.",
-        "snap": "Whether the time should snap to the nearest keyframe (default true)."
+        "time": "The target time in seconds",
+        "snap": "Boolean indicating whether to snap the time to the nearest keyframe"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Records current state changes and updates the time signal.",
+      "side_effects": "Calls `record()` and updates the internal `playhead` state.",
       "calls": [
         "AnimationSession.record",
         "ClipEdits.snap",
+        "Playhead.jump",
         "AnimationSession.show"
       ],
       "docstring_drift": ""
@@ -579,13 +210,13 @@
       "name": "AnimationSession.seekKey",
       "parent": "AnimationSession",
       "signature": "seekKey(direction: 1 | -1): void {",
-      "description": "Navigates the animation time to the next or previous keyframe based on the provided direction. It finds the closest keyframe before or after the current time.",
+      "description": "Moves the playhead to the next or previous keyframe in the current clip based on the provided direction.",
       "params": {
-        "direction": "1 to move forward to the next key, -1 to move backward to the previous key."
+        "direction": "1 for next keyframe, -1 for previous keyframe"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Updates the time signal by calling seek on the found keyframe time.",
+      "side_effects": "Updates the internal `playhead` state by calling `seek()` with the calculated keyframe time.",
       "calls": [
         "ClipEdits.keyTimes",
         "AnimationSession.seek"
@@ -598,16 +229,16 @@
       "name": "AnimationSession.togglePlay",
       "parent": "AnimationSession",
       "signature": "togglePlay(): void {",
-      "description": "Starts or pauses the animation playback. If starting, it initiates a requestAnimationFrame loop to advance time based on real time, handling looping and stopping when the clip ends if looping is disabled.",
+      "description": "Starts or stops animation playback. If starting, it records changes, checks for loop boundaries, and initiates a recursive animation frame loop using requestAnimationFrame, updating the playhead and preview.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Starts or cancels the animation frame loop, updates the playing state, and updates the time signal.",
+      "side_effects": "Sets `playing` state, starts/stops `requestAnimationFrame` loop, and calls `show()`.",
       "calls": [
-        "AnimationSession.pause",
+        "AnimationSession.record",
         "requestAnimationFrame",
-        "NgZone.runOutsideAngular",
-        "AnimationSession.show"
+        "AnimationSession.show",
+        "NgZone.runOutsideAngular"
       ],
       "docstring_drift": ""
     },
@@ -617,11 +248,11 @@
       "name": "AnimationSession.pause",
       "parent": "AnimationSession",
       "signature": "pause(): void {",
-      "description": "Stops the animation playback by canceling the active requestAnimationFrame loop and then seeks the animation to its current time.",
+      "description": "Pauses the current animation playback by canceling the active animation frame request and then seeking the playhead to its current position.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Cancels the animation frame loop and updates the time signal.",
+      "side_effects": "Cancels `animationFrame` and calls `seek(this.playhead.at)`.",
       "calls": [
         "cancelAnimationFrame",
         "AnimationSession.seek"
@@ -634,11 +265,11 @@
       "name": "AnimationSession.stopPreview",
       "parent": "AnimationSession",
       "signature": "stopPreview(): void {",
-      "description": "Halts the current animation preview by pausing playback and resetting the recording state. It also stops the preview service.",
+      "description": "Stops the animation preview by pausing playback and resetting the recording state, also stopping the preview service.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Pauses playback, stops recording, and stops the preview service.",
+      "side_effects": "Sets `recording` to false, calls `pause()`, and calls `preview.stop()`.",
       "calls": [
         "AnimationSession.pause",
         "AnimationSession.setRecording",
@@ -652,11 +283,11 @@
       "name": "AnimationSession.togglePreview",
       "parent": "AnimationSession",
       "signature": "togglePreview(): void {",
-      "description": "Toggles the animation preview state. If currently previewing, it stops the preview; otherwise, it initiates the show/preview sequence.",
+      "description": "Toggles the visibility of the animation preview. If currently previewing, it stops the preview; otherwise, it calls `show()` to start it.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Changes the previewing state and calls show if starting.",
+      "side_effects": "Calls `stopPreview()` or `show()` based on the current `previewing` state.",
       "calls": [
         "AnimationSession.stopPreview",
         "AnimationSession.show"
@@ -669,16 +300,17 @@
       "name": "AnimationSession.setRecording",
       "parent": "AnimationSession",
       "signature": "setRecording(on: boolean): void {",
-      "description": "Manages the recording state. If turning recording on, it pauses playback and starts a periodic interval timer to call record(). If turning it off, it stops the timer and performs a final record check.",
+      "description": "Manages the recording state. If turning recording on, it pauses playback and starts a recurring interval to call `record()` every RECORD_EVERY ms. If turning it off, it immediately calls `record()` and resets the state.",
       "params": {
-        "on": "Boolean to enable or disable recording."
+        "on": "Boolean indicating whether to start recording"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Starts or clears the recordTimer, changes the recording state, and pauses playback if enabling.",
+      "side_effects": "Starts or clears `recordTimer`, sets `recording` state, and calls `pause()` if starting.",
       "calls": [
         "AnimationSession.record",
         "clearInterval",
+        "setInterval",
         "AnimationSession.pause",
         "AnimationSession.show"
       ],
@@ -690,13 +322,13 @@
       "name": "AnimationSession.setPosing",
       "parent": "AnimationSession",
       "signature": "setPosing(on: boolean): void {",
-      "description": "Toggles posing mode. If enabling posing, it checks for a skeleton and clip, then activates recording and shows the view. If disabling, it stops recording.",
+      "description": "Sets the posing state. If enabling posing and the skeleton and clip exist, it starts recording and sets the posing state to true, which causes the preview to show all bones.",
       "params": {
-        "on": "Boolean to enable or disable posing."
+        "on": "Boolean indicating whether to enable posing"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Changes the posing state, potentially starts recording, and updates the view.",
+      "side_effects": "Calls `setRecording(on)` and updates the `posing` signal.",
       "calls": [
         "AnimationSession.setRecording",
         "AnimationSession.show"
@@ -709,21 +341,20 @@
       "name": "AnimationSession.pose",
       "parent": "AnimationSession",
       "signature": "pose(apply: (skeleton: PoseSkeleton) => void): void {",
-      "description": "Records manual bone transformations by applying a transformation function to the skeleton. It pauses playback, records the state, applies the transformation, and then iterates over bones to create keys for position and rotation properties.",
+      "description": "Records the current pose of the character by applying a transformation function to the skeleton. It pauses playback, records the state, applies the transformation, and then iterates over all bones to set keys for position and rotation at the current time.",
       "params": {
-        "apply": "A function that takes the PoseSkeleton and applies the desired transformation."
+        "apply": "A function that applies the desired pose transformation to the skeleton"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Pauses playback, records changes, modifies the clip by adding keys, and updates the change history.",
+      "side_effects": "Calls `pause()`, `record()`, and updates the clip by calling `change()` with new keys.",
       "calls": [
         "AnimationSession.pause",
         "AnimationSession.record",
         "ClipEdits.snap",
         "AnimationSession.withChanges",
-        "AnimationSession.targetOf",
+        "TrackBinding.pathTo",
         "ClipEdits.track",
-        "ClipEdits.keyOf",
         "TrackSampler.sample",
         "TrackBinding.resolve",
         "ClipEdits.setKey",
@@ -737,14 +368,14 @@
       "name": "AnimationSession.addField",
       "parent": "AnimationSession",
       "signature": "addField(entity: SceneEntity, field: AnimatableField): void {",
-      "description": "Adds a new animation key for a specified field on an entity. It first determines the path to the entity and then calls addKey to create the key at the current time.",
+      "description": "Adds a keyframe for a specific animatable field on an entity at the current playhead time, provided a valid path exists from the root to the entity.",
       "params": {
-        "entity": "The SceneEntity whose field is to be animated.",
-        "field": "The AnimatableField defining the property to track."
+        "entity": "The entity whose field is to be animated",
+        "field": "The animatable field definition"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Adds a new key to the current clip and updates the selection.",
+      "side_effects": "Calls `addKey()` if the entity path is valid.",
       "calls": [
         "TrackBinding.pathTo",
         "AnimationSession.addKey"
@@ -756,22 +387,365 @@
       "label": "Method",
       "name": "AnimationSession.addKey",
       "parent": "AnimationSession",
-      "signature": "addKey(target: TrackTarget, time = this.time()): void {",
-      "description": "Creates a keyframe for a specific property at a given time. It samples the current value of the target property and updates the clip with this new key, then updates the selection.",
+      "signature": "addKey(target: TrackTarget, time = this.playhead.at): void {",
+      "description": "Inserts a keyframe for a target property at a specified time. It samples the current value of the property and updates the clip using `change()`, then updates the selection state.",
       "params": {
-        "target": "The TrackTarget representing the property to keyframe.",
-        "time": "The time at which the keyframe should be placed (defaults to current time)."
+        "target": "The target property to keyframe",
+        "time": "The time at which the keyframe should be placed (defaults to playhead time)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Modifies the clip by adding a key and updates the selection state.",
+      "side_effects": "Updates the clip state via `change()` and updates the internal `selection` signal.",
       "calls": [
         "ClipEdits.track",
-        "ClipEdits.keyOf",
-        "TrackSampler.sample",
+        "ClipEdits.snap",
         "TrackBinding.resolve",
+        "AnimationSession.change",
+        "AnimationSession.targetOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.addKeys",
+      "label": "Method",
+      "name": "AnimationSession.addKeys",
+      "parent": "AnimationSession",
+      "signature": "addKeys(): void {",
+      "description": "Adds a keyframe for every track present in the current animation clip at the current playhead time, using the sampled value for each track.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the clip state via `change()` with new keys for all tracks.",
+      "calls": [
         "ClipEdits.setKey",
+        "TrackSampler.sample",
         "AnimationSession.change"
       ],
       "docstring_drift": ""
-    }]}
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.removeTrack",
+      "label": "Method",
+      "name": "AnimationSession.removeTrack",
+      "parent": "AnimationSession",
+      "signature": "removeTrack(key: string): void {",
+      "description": "Removes a specific track from the current clip by applying an edit function to the clip.",
+      "params": {
+        "key": "The key identifier of the track to remove"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `edit()` to modify the clip state.",
+      "calls": [
+        "AnimationSession.edit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.removeSelected",
+      "label": "Method",
+      "name": "AnimationSession.removeSelected",
+      "parent": "AnimationSession",
+      "signature": "removeSelected(): void {",
+      "description": "Removes all selected keyframes from the current clip by applying an edit function to the clip.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `edit()` to modify the clip state based on the current selection.",
+      "calls": [
+        "AnimationSession.edit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.setEase",
+      "label": "Method",
+      "name": "AnimationSession.setEase",
+      "parent": "AnimationSession",
+      "signature": "setEase(ease: KeyEase): void {",
+      "description": "Sets the easing function for all currently selected keyframes in the clip by applying an edit function.",
+      "params": {
+        "ease": "The easing function to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `edit()` to modify the clip state.",
+      "calls": [
+        "AnimationSession.edit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.dragSelected",
+      "label": "Method",
+      "name": "AnimationSession.dragSelected",
+      "parent": "AnimationSession",
+      "signature": "dragSelected(by: number): void {",
+      "description": "Moves all currently selected keys by a specified time offset (`by`). It records the drag operation and updates the selection state.",
+      "params": {
+        "by": "The time offset for the keyframe movement"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the internal `dragged` state and calls `change()` to modify the clip.",
+      "calls": [
+        "ClipEdits.moveKeys",
+        "AnimationSession.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.endDrag",
+      "label": "Method",
+      "name": "AnimationSession.endDrag",
+      "parent": "AnimationSession",
+      "signature": "endDrag(): void {",
+      "description": "Clears the internal state tracking the ongoing drag operation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets the `dragged` internal state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.copy",
+      "label": "Method",
+      "name": "AnimationSession.copy",
+      "parent": "AnimationSession",
+      "signature": "copy(): void {",
+      "description": "Copies the currently selected keyframes from the active clip into the internal `copied` state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the internal `copied` state.",
+      "calls": [
+        "ClipEdits.copy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.paste",
+      "label": "Method",
+      "name": "AnimationSession.paste",
+      "parent": "AnimationSession",
+      "signature": "paste(): void {",
+      "description": "Pastes the previously copied keyframes into the active clip at the current playhead time, updating the clip and the selection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the clip state via `change()` and sets the `selection` signal.",
+      "calls": [
+        "ClipEdits.paste",
+        "AnimationSession.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.setDuration",
+      "label": "Method",
+      "name": "AnimationSession.setDuration",
+      "parent": "AnimationSession",
+      "signature": "setDuration(seconds: number): void {",
+      "description": "Sets the duration of the current animation clip to the specified number of seconds by applying an edit function.",
+      "params": {
+        "seconds": "The new duration in seconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `edit()` to modify the clip state.",
+      "calls": [
+        "AnimationSession.edit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.setFps",
+      "label": "Method",
+      "name": "AnimationSession.setFps",
+      "parent": "AnimationSession",
+      "signature": "setFps(fps: number): void {",
+      "description": "Sets the frames per second (FPS) of the current animation clip by applying an edit function.",
+      "params": {
+        "fps": "The new frame rate"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `edit()` to modify the clip state.",
+      "calls": [
+        "AnimationSession.edit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.toggleLoop",
+      "label": "Method",
+      "name": "AnimationSession.toggleLoop",
+      "parent": "AnimationSession",
+      "signature": "toggleLoop(): void {",
+      "description": "Toggles the looping property of the current animation clip by applying an edit function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `edit()` to modify the clip state.",
+      "calls": [
+        "AnimationSession.edit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.undo",
+      "label": "Method",
+      "name": "AnimationSession.undo",
+      "parent": "AnimationSession",
+      "signature": "undo(): void {",
+      "description": "Reverts the last change in the clip history if available, and then updates the unsaved state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `record()` and potentially `changed()` if history allows undo.",
+      "calls": [
+        "AnimationSession.record",
+        "ClipHistory.undo",
+        "AnimationSession.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.redo",
+      "label": "Method",
+      "name": "AnimationSession.redo",
+      "parent": "AnimationSession",
+      "signature": "redo(): void {",
+      "description": "Reapplies the last undone change in the clip history if available, and then updates the unsaved state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `record()` and potentially `changed()` if history allows redo.",
+      "calls": [
+        "AnimationSession.record",
+        "ClipHistory.redo",
+        "AnimationSession.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.flush",
+      "label": "Method",
+      "name": "AnimationSession.flush",
+      "parent": "AnimationSession",
+      "signature": "flush(): Promise<void> {",
+      "description": "Clears any pending save timer and initiates the write operation if there is unsaved data. It chains the write operation onto the current saving promise.",
+      "params": {},
+      "returns": "A promise that resolves when the write operation (if any) is complete.",
+      "raises": [],
+      "side_effects": "Clears `saveTimer` and updates the `saving` promise chain.",
+      "calls": [
+        "clearTimeout",
+        "AnimationSession.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.beforePlay",
+      "label": "Method",
+      "name": "AnimationSession.beforePlay",
+      "parent": "AnimationSession",
+      "signature": "async beforePlay(): Promise<void> {",
+      "description": "Stops the preview and ensures all unsaved changes are written to disk before playback begins.",
+      "params": {},
+      "returns": "A promise that resolves after flushing all pending writes.",
+      "raises": [],
+      "side_effects": "Calls `stopPreview()` and `flush()`.",
+      "calls": [
+        "AnimationSession.stopPreview",
+        "AnimationSession.flush"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.write",
+      "label": "Method",
+      "name": "AnimationSession.write",
+      "parent": "AnimationSession",
+      "signature": "private async write({ uri, clip, project }: NonNullable<typeof this.unsaved>): Promise<void> {",
+      "description": "Writes the current state of the clip to the specified URI using AnimationFilesService. It then iterates over all entities in the scene and reloads any Animators that reference the written clip.",
+      "params": {
+        "uri": "The URI of the clip to write",
+        "clip": "The clip data to write",
+        "project": "The project identifier"
+      },
+      "returns": "A promise that resolves when the write operation is complete.",
+      "raises": [],
+      "side_effects": "Performs file system write via `AnimationFilesService.write` and triggers `ClipReload.of` for relevant Animators.",
+      "calls": [
+        "AnimationFilesService.write",
+        "ClipReload.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.edit",
+      "label": "Method",
+      "name": "AnimationSession.edit",
+      "parent": "AnimationSession",
+      "signature": "private edit(change: (clip: AnimationClipData) => AnimationClipData): void {",
+      "description": "Applies a transformation function to the current clip, ensuring that the change is recorded before modification, and then calls `change()` with the resulting clip.",
+      "params": {
+        "change": "A function that takes the current clip and returns the modified clip"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls `record()` and `change()`.",
+      "calls": [
+        "AnimationSession.record",
+        "AnimationSession.change"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.change",
+      "label": "Method",
+      "name": "AnimationSession.change",
+      "parent": "AnimationSession",
+      "signature": "private change(next: AnimationClipData, gesture = '', within?: number): void {",
+      "description": "Updates the clip history with the new clip state, recording the change and triggering the `changed()` lifecycle method if the history accepts the modification.",
+      "params": {
+        "next": "The resulting clip data after modification",
+        "gesture": "A string describing the operation (e.g., 'record')",
+        "within": "Optional time context for the change"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the internal `ClipHistory` and calls `changed()` if the change is accepted.",
+      "calls": [
+        "ClipHistory.change",
+        "AnimationSession.changed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.changed",
+      "label": "Method",
+      "name": "AnimationSession.changed",
+      "parent": "AnimationSession",
+      "signature": "private changed(): void {",
+      "description": "Handles the state change after a clip modification. It updates the selection to reflect existing keys, sets the unsaved state containing the URI and clip, and schedules a write operation via `setTimeout`.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates `selection`, sets `unsaved` state, and schedules `flush()` after SAVE_DELAY.",
+      "calls": [
+        "ClipEdits.existing",
+        "AnimationSession.flush"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/animation-session.service.ts#AnimationSession.show",
+      "label": "Method",
+      "name": "AnimationSession.show",
+      "parent": "AnimationSession",
+      "signature": "private show(): void {",
+      "description": "Displays the animation preview by calling the preview service with the current root entity, clip, playhead time, and the list of watched entities (which differs based on recording state).",
+      "params": {}}]}

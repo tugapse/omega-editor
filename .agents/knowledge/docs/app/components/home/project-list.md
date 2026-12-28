@@ -1,54 +1,59 @@
-# ProjectList (`app/components/home/project-list.ts`)
+# ProjectList (`src/app/components/home/project-list.ts`)
 
-This file provides static utility methods for filtering, sorting, summarizing, and determining the default scene for a collection of projects based on `ProjectResponse` data.
+This file provides static utility methods for filtering, sorting, summarizing, and determining the starting scene for projects based on `ProjectResponse` data.
 
 ## Look here to
-- How do I filter projects by a search query while respecting the `showArchived` flag?
-- What is the logic for determining the `lastActivity` time of a project?
-- How can I implement custom sorting logic for the project list (e.g., by name or creation date)?
-- Which projects should be prioritized for the "Continue Working" feature?
-- How is the default scene selected when loading a project?
+- implement a new sorting criterion for projects beyond 'recent', 'name', or 'created'
+- change the logic for determining the `sceneToOpen` priority order
+- modify how projects are filtered when `showArchived` is set to true
+- adjust the criteria for selecting projects via `toContinue`
+- update the logic for calculating the project summary string using `summary`
 
 ## Not here
-- The structure of the project data itself: defined in `ProjectResponse` from [../../api/models/omega-api.models.md](/ai/api/models/omega-api.models.md).
-- Internationalization lookups: handled by the `scoped` function from [../../../i18n/i18n.md](/ai/i18n/i18n.md).
+- API definitions for `ProjectResponse`: defined in `../../api/models/omega-api.models`.
+- Internationalization context setup: handled by `scoped` from `../../../i18n/i18n`.
 
 ## How it works
 ### Filtering projects
-1. Call `ProjectList.filter(projects, query, showArchived)`:
-2. Trim and lowercase the `query`.
-3. Filter the input `projects` array, keeping a project if:
-    a. It is not archived OR `showArchived` is true.
-    b. The `query` is empty OR the project name/description contains the query.
+1. The `filter` method takes projects, a `query`, and an optional `showArchived` flag.
+2. It first checks if the project should be included based on `showArchived` and `isArchived`.
+3. It then checks if the `query` is empty or if the project's name or description (if present) includes the trimmed, lowercased query.
+4. The resulting array is returned.
 
 ### Sorting projects
-1. Call `ProjectList.sort(projects, sort)`:
-2. Create a copy of the input `projects` array.
-3. If `sort` is "name", sort using `localeCompare` based on name.
-4. If `sort` is "created", sort based on `createdAt` descending, falling back to name comparison.
-5. If `sort` is "recent", sort based on `ProjectList.lastActivity` descending, falling back to name comparison.
+1. The `sort` method copies the input array to avoid mutation.
+2. If `sort` is "name", it sorts using `localeCompare` with base sensitivity.
+3. If `sort` is "created", it sorts by `createdAt` descending, using name as a tie-breaker.
+4. If `sort` is "recent", it sorts by `lastActivity` descending, using name as a tie-breaker.
 
 ### Determining scene to open
-1. Call `ProjectList.sceneToOpen(project, scenes)`:
-2. Attempt to find a scene matching `project.lastSceneId`.
-3. If not found, attempt to find a scene matching `project.settings?.startScene`.
-4. If still not found, sort all `scenes` by `updatedAt` descending and select the first element.
-5. If all attempts fail, return `null`.
+1. The `sceneToOpen` method attempts to find a scene matching `project.lastSceneId`.
+2. If not found, it attempts to find a scene matching `project.settings?.startScene`.
+3. If still not found, it sorts all scenes by `updatedAt` descending and selects the first one.
+4. If all checks fail, it returns `null`.
+
+### Determining main scene
+1. The `mainScene` method attempts to find a scene matching `project.settings?.startScene`.
+2. If not found, it sorts all scenes by `filename` ascending and selects the first one.
+3. If all checks fail, it returns `null`.
 
 ## Changing it
-### Modifying the "Continue Working" criteria
-1. Adjust the filtering logic within `ProjectList.toContinue` to change which fields must be present (`lastOpenedAt`, `lastSceneId`, `lastSceneName`).
-2. If the prioritization logic needs to change (e.g., prioritize by update date instead of open date), modify the sorting function inside `ProjectList.toContinue`.
+### Modifying `toContinue` selection criteria
+1. Update the filtering logic inside `toContinue` to include or exclude new properties on `ProjectResponse`.
+2. Ensure the sorting logic remains consistent with the desired prioritization of projects.
+3. No other files appear to need modification based on the current implementation.
 
-### Changing the default scene selection priority
-1. Modify the conditional chain inside `ProjectList.sceneToOpen`.
-2. If a new priority (e.g., based on file size) needs to be added, insert a new `scenes.find(...)` or sorting step before the existing fallbacks.
+### Changing `summary` output format
+1. Modify the logic within `summary` to incorporate new project statistics from `project.stats`.
+2. If new statistics are added, ensure the `formatBytes` function signature is compatible or update the caller's expectation.
+3. No other files appear to need modification based on the current implementation.
 
 ## Contracts & pitfalls
-- `ProjectResponse` objects must conform to the structure expected by `isArchived` (i.e., have a `status` property).
-- `ProjectList.lastActivity` relies on `lastOpenedAt` and `updatedAt` being valid ISO strings or empty strings; null/undefined values are handled by defaulting to `""`.
-- `ProjectList.sort` relies on `createdAt` and `lastOpenedAt` being comparable strings for correct sorting behavior.
-- `ProjectList.sceneToOpen` assumes that if `scenes` is provided, it contains all relevant scene metadata for the project.
+- `ProjectResponse` objects must adhere to the structure expected by `isArchived` (i.e., having a `status` property).
+- The `sort` method relies on `lastActivity` correctly resolving to an ISO string for accurate chronological sorting.
+- `sceneToOpen` relies on `T` having an `id` and optionally `updatedAt`.
+- `mainScene` relies on `T` having an `id` and `filename`.
+- The `filter` method assumes `p.description` is either a string or null/undefined when checking for query inclusion.
 
 ## Configuration
 No configuration.

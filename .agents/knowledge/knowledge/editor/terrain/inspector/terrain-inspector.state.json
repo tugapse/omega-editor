@@ -6,58 +6,68 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service acts as the state manager and viewport bridge for the TerrainInspector component, persisting UI memory per terrain instance across sessions using a WeakMap. It handles initialization by loading state from memory or terrain properties, manages long-running terrain jobs via locking mechanisms, and publishes state changes to the editor service. Its primary responsibility is maintaining the inspector's configuration, tool selection, and viewport interaction context for a specific terrain object."
+    "semantic_summary": "This service acts as the central state manager and viewport bridge for the Terrain Inspector component. It maintains component-scoped UI memory for a specific terrain instance, handling state persistence via a module-level WeakMap. It coordinates complex workflows such as terrain generation jobs, state serialization/deserialization, and publishing real-time state changes to the editor's terrain tool stream."
   },
   "graph_edges": [
     {
       "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
-      "target": "/editor/terrain/tools/terrain-edit.behaviour.json",
-      "relation": "imports"
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
-      "target": "/editor/terrain/relief/relief-mask.json",
-      "relation": "imports"
+      "target": "/editor/scene/history/scene-history.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
-      "target": "/editor/terrain/jobs/frame-job.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
-      "target": "/editor/terrain/jobs/terrain-lock.json",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
-      "target": "/editor/terrain/relief/relief-options.json",
-      "relation": "imports"
+      "target": "/editor/scene/tree/scene-tree-menu.service.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
       "target": "/editor/assets/editor-resource-loader.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
-      "target": "/editor/core/editor.service.json",
-      "relation": "imports"
+      "target": "/editor/terrain/tools/terrain-edit.behaviour.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/relief/relief-mask.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/jobs/frame-job.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/jobs/terrain-lock.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
+      "target": "/editor/terrain/relief/relief-options.json",
+      "relation": "depends_on"
     },
     {
       "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
       "target": "/editor/terrain/heightmap/heightmap-terrain.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
       "target": "/editor/terrain/heightmap/heightmap-file.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/terrain/inspector/terrain-inspector.state.ts",
       "target": "/shared/hex-color.json",
-      "relation": "imports"
+      "relation": "depends_on"
     }
   ],
   "metadata": {

@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "PackageCard",
+    "source_path": "/editor/assets/packages/package-card/package-card.ts",
+    "doc_path": "/editor/assets/packages/package-card/package-card.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component renders a visual card representation for a software package, handling user interactions such as installation, viewing details, and deletion. It derives visual elements like icons and summaries based on package types and manages internal states like editing status. The component emits specific events for user actions, such as describing the package, ensuring proper data contracts are met for its inputs and outputs."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/packages/package-card/package-card.ts",
+      "target": "/app/api/models/package.models.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/packages/package-card/package-card.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/packages/package-card/package-card.ts",
+      "target": "/editor/assets/packages/package-card/package-library.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/packages/package-card/package-card.ts",
+      "target": "/editor/assets/packages/package-types.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

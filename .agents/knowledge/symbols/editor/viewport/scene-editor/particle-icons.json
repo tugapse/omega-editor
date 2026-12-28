@@ -1,0 +1,102 @@
+{
+  "source_path": "/editor/viewport/scene-editor/particle-icons.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/scene-editor/particle-icons.ts#ParticleIcons",
+      "label": "Class",
+      "name": "ParticleIcons",
+      "parent": "",
+      "signature": "export class ParticleIcons {",
+      "description": "Utility class providing static methods for generating visual representations, such as icons and outlines, for particle systems within the scene editor view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/particle-icons.ts#ParticleIcons.has",
+      "label": "Method",
+      "name": "ParticleIcons.has",
+      "parent": "ParticleIcons",
+      "signature": "static has(entity: SceneEntity): boolean",
+      "description": "Checks if a given SceneEntity has a ParticleSystemBehaviour attached to it by querying the entity's behaviour map.",
+      "params": {
+        "entity": "The entity to check for a particle system behaviour"
+      },
+      "returns": "true if the entity has the behaviour, otherwise false",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/particle-icons.ts#ParticleIcons.reach",
+      "label": "Method",
+      "name": "ParticleIcons.reach",
+      "parent": "ParticleIcons",
+      "signature": "static reach(entity: SceneEntity): { points: vec3[]; faint: boolean }[]",
+      "description": "Calculates the world-space outline (reach) for a particle system attached to an entity. It retrieves the system's shape, calculates local outlines, and transforms them into world space using the entity's model matrix.",
+      "params": {
+        "entity": "The entity whose particle system reach is to be calculated"
+      },
+      "returns": "An array of objects, each containing the transformed points and a faint status, or an empty array if no particle system is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticleIcons.lines"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/particle-icons.ts#ParticleIcons.lines",
+      "label": "Method",
+      "name": "ParticleIcons.lines",
+      "parent": "ParticleIcons",
+      "signature": "static lines(shape: ParticleShape): Line[]",
+      "description": "Generates the geometric outline (lines) for a given particle shape in its local space. It determines the specific line construction based on the shape's type (Sphere, Cone, Box, etc.) and its parameters.",
+      "params": {
+        "shape": "The ParticleShape whose outline is to be generated"
+      },
+      "returns": "An array of Line objects representing the shape's outline",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ColliderLines.circle",
+        "ColliderLines.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/particle-icons.ts#ParticleIcons.drawGlyph",
+      "label": "Method",
+      "name": "ParticleIcons.drawGlyph",
+      "parent": "ParticleIcons",
+      "signature": "static drawGlyph(ctx: CanvasRenderingContext2D): void",
+      "description": "Draws a hardcoded particle glyph onto the provided canvas context. It sets the fill style to '#ffb86b' and iterates over predefined coordinates and radii to draw and fill several arcs.",
+      "params": {
+        "ctx": "The CanvasRenderingContext2D object used for drawing"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided CanvasRenderingContext2D state (fillStyle, drawing operations)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/scene-editor/particle-icons.ts#TURN",
+      "label": "Constant",
+      "name": "TURN",
+      "parent": "",
+      "signature": "const TURN = Math.PI * 2;",
+      "description": "A constant representing two pi radians (360 degrees), used in angular calculations for shape generation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

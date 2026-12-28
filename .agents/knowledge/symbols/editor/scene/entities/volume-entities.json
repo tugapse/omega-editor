@@ -1,0 +1,55 @@
+{
+  "source_path": "/editor/scene/entities/volume-entities.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/volume-entities.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE = [10, 5, 10] as const;",
+      "description": "Defines the default dimensions for a non-global volume entity, representing a good sized room in meters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/volume-entities.ts#VolumeEntities",
+      "label": "Class",
+      "name": "VolumeEntities",
+      "parent": "",
+      "signature": "export class VolumeEntities {",
+      "description": "A factory class responsible for creating SceneEntity instances that are configured to function as post-process volumes within the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/volume-entities.ts#VolumeEntities.create",
+      "label": "Method",
+      "name": "VolumeEntities.create",
+      "parent": "VolumeEntities",
+      "signature": "static create(name: string, isGlobal: boolean): SceneEntity",
+      "description": "Creates and configures a SceneEntity to act as a post-process volume. It initializes the entity, sets the volume's global status and priority, applies 'bloom' and 'vignette' effects, and scales the entity if it is not global.",
+      "params": {
+        "name": "The name to assign to the entity.",
+        "isGlobal": "A boolean indicating if the volume should affect the entire scene (true) or just specific cameras (false)."
+      },
+      "returns": "The fully configured SceneEntity instance.",
+      "raises": [],
+      "side_effects": "Creates a new SceneEntity and a new PostProcessVolume instance; modifies the entity's behaviour and local scale.",
+      "calls": [
+        "SceneEntity.instanciate",
+        "PostProcessVolume.setEffect",
+        "entity.addBehaviour",
+        "entity.transform.setLocalScale"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

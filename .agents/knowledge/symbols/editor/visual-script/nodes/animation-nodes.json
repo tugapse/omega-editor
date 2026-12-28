@@ -1,0 +1,107 @@
+{
+  "source_path": "/editor/visual-script/nodes/animation-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/animation-nodes.ts#targetExpr",
+      "label": "Function",
+      "name": "targetExpr",
+      "parent": "",
+      "signature": "function targetExpr(ctx: VsEmitContext): string",
+      "description": "Determines the target entity expression for animation operations. It checks if the 'entity' input is linked in the context; if so, it uses the linked input value, otherwise, it defaults to 'this.parent'.",
+      "params": {
+        "ctx": "The execution context containing input and linking information"
+      },
+      "returns": "A string representing the target entity expression",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/animation-nodes.ts#ANIMATION_NODES",
+      "label": "Constant",
+      "name": "ANIMATION_NODES",
+      "parent": "",
+      "signature": "export const ANIMATION_NODES: readonly VsNodeDef[] = [...]",
+      "description": "An array containing definitions for all available animation-related nodes used in the visual scripting editor. It initializes definitions for 'animation.play', 'animation.stop', 'animation.set_param', and 'animation.trigger'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/animation-nodes.ts#ANIMATION_NODES[0]",
+      "label": "Method",
+      "name": "animation.play",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('Animator'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(Animator)?.play(${ctx.input('clip')}, { loop: ${ctx.input('loop')} });`); ctx.emitExec('exec'); }",
+      "description": "Executes the animation play action on the target entity's Animator. It imports the Animator, generates code to call play with the specified clip and loop setting, and signals execution completion.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/animation-nodes.ts#ANIMATION_NODES[1]",
+      "label": "Method",
+      "name": "animation.stop",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('Animator'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(Animator)?.stop();`); ctx.emitExec('exec'); }",
+      "description": "Executes the animation stop action on the target entity's Animator. It imports the Animator, generates code to call stop, and signals execution completion.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/animation-nodes.ts#ANIMATION_NODES[2]",
+      "label": "Method",
+      "name": "animation.set_param",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('Animator'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(Animator)?.set(${ctx.input('name')}, ${ctx.input('value')} as any);`); ctx.emitExec('exec'); }",
+      "description": "Executes the animation set parameter action on the target entity's Animator. It imports the Animator, generates code to call set with the provided name and value, and signals execution completion.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/animation-nodes.ts#ANIMATION_NODES[3]",
+      "label": "Method",
+      "name": "animation.trigger",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('Animator'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(Animator)?.trigger(${ctx.input('name')});`); ctx.emitExec('exec'); }",
+      "description": "Executes the animation trigger action on the target entity's Animator. It imports the Animator, generates code to call trigger with the specified name, and signals execution completion.",
+      "params": {
+        "ctx": "The execution context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

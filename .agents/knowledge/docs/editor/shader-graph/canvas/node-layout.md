@@ -1,58 +1,50 @@
-# Node Layout Geometry (`editor/shader-graph/canvas/node-layout.ts`)
+# Node Layout Geometry (`src/editor/shader-graph/canvas/node-layout.ts`)
 
-This file calculates the precise geometric positions and bounding boxes for nodes, ports, and groups within a ShaderGraph canvas, allowing link drawing without runtime DOM measurement.
+This file calculates the geometric positions and bounding boxes for nodes, ports, and groups within a ShaderGraph canvas, accounting for node visibility and preview rendering.
 
 ## Look here to
-- determine the exact canvas coordinates for a specific node port (`portPosition`)
-- calculate the total height required for a node based on its inputs, outputs, and preview status (`nodeHeight`)
-- find the overall bounding box encompassing all nodes in a graph (`graphBounds`)
-- calculate the SVG path string required to draw a connection between two points (`linkPath`)
-- determine the bounding box for a collection of nodes within a `GraphGroup` (`groupBox`)
+- determine the correct height for a `GraphNode` based on its inputs, outputs, and preview state
+- find the exact canvas coordinates for a specific `PortRef` on a node
+- calculate the overall bounding box for the entire `ShaderGraph`
+- determine which nodes fall inside a given bounding box (`Box`)
+- understand how the height calculation differs for a `PreviewNode`
+- see how input visibility is filtered based on node settings (e.g., 'mode')
 
 ## Not here
-- The definition of node modes or how they are determined (`visibleInputs` relies on `settingOf` from `../compiler/graph-compiler`).
-- The specific structure or content of a `GraphNode` or `GraphGroup` (`../model/graph-types`).
-- The logic for determining if a node is a preview node or if it is collapsed (`../nodes/preview-node`).
+- The definition of `GraphNode`, `ShaderGraph`, or `PortRef` structures ([../model/graph-types.md]).
+- The logic for determining if a node is a preview node or if it is collapsed ([../nodes/preview-node.md]).
+- The core geometry primitives like `Box` or `linkPath` ([../../node-graph/canvas/geometry.md]).
 
 ## How it works
 ### Calculating Node Height
-1. `nodeHeight(node)` is called, which first retrieves the node's definition via `NodeRegistry.forNode(node)`.
-2. It determines the number of rows needed by taking the maximum of visible inputs, outputs, or 1.
-3. It calculates the picture size component if the node is a preview node and not collapsed.
+1. `nodeHeight(node)` is called to determine the vertical space required for a node.
+2. It first calls `visibleInputs(node, def)` to count visible inputs, then checks `def.outputs.length`, taking the maximum with 1 to ensure a minimum height.
+3. It checks if the node is a preview node and not collapsed using `isPreviewNode(node)` and `previewCollapsed(node)` to determine if a `PREVIEW_SIZE` offset is added.
 4. The final height is calculated as `HEADER_HEIGHT + rows * ROW_HEIGHT + NODE_PADDING + picture`.
 
 ### Determining Port Position
-1. `portPosition(graph, ref, side)` finds the specific `node` using `ref.node`.
-2. It retrieves the node's definition using `NodeRegistry.forNode(node)`.
-3. It filters ports to get the relevant list (`visibleInputs` for 'in', `def.outputs` for 'out').
-4. It finds the port's index within that list.
-5. It returns the calculated `{ x, y }` based on the node's position, header height, and port index.
+1. `portPosition(graph, ref, side)` locates the node associated with the `PortRef`.
+2. It retrieves the node's definition (`def`) via `NodeRegistry.forNode(node)`.
+3. It filters ports to use either `visibleInputs` (for 'in') or `def.outputs` (for 'out').
+4. It finds the port's index within the filtered list.
+5. The position is calculated relative to the node's `x` and `y`, adjusted by `NODE_WIDTH` if the side is 'out'.
 
 ### Calculating Graph Bounds
-1. `graphBounds(graph)` iterates over all nodes in `graph.nodes`.
-2. It collects all minimum and maximum X and Y coordinates derived from node positions and their calculated heights.
-3. It returns the bounding box defined by the overall minimum X/Y and the maximum extent of the nodes.
-
-### Calculating Group Bounds
-1. `groupBox(graph, group)` identifies all nodes belonging to the group using a `Set` of node IDs.
-2. It maps these nodes to their individual `nodeBox`es.
-3. If nodes exist, it calculates the bounding box by finding the minimum X/Y and maximum X/Y of the nodes, adjusted by `GROUP_PADDING` and `GROUP_HEADER`.
+1. `graphBounds(graph)` calls `graphBoundsOf(graph, nodeHeight)` to wrap all nodes based on their calculated heights.
 
 ## Changing it
-### Adjusting Node Sizing Constants
-1. Modify `NODE_WIDTH`, `HEADER_HEIGHT`, or `ROW_HEIGHT` to change the default dimensions of nodes.
-2. If changing these constants, verify that `nodeHeight` and `portPosition` correctly reflect the new geometry.
-3. Update `GROUP_PADDING` or `GROUP_HEADER` if the group framing needs to scale relative to node size.
+### Adjusting Node Height Calculation
+1. Modify the logic within `nodeHeight(node)` to change how `rows` is determined (e.g., prioritizing outputs over inputs).
+2. If changing the height affects visual layout, ensure that any consumers of `nodeHeight` (like `graphBounds` or `groupBox`) are aware of the change.
 
-### Modifying Link Drawing Curve
-1. Change the `linkPath` function to alter the Bezier curve calculation.
-2. Adjust the `bend` calculation logic to change how aggressively the curve bends based on the distance between points `a` and `b`.
+### Modifying Port Positioning Logic
+1. Change the coordinate calculation within `portPosition(graph, ref, side)` to shift the port's X or Y offset.
+2. If the change affects how ports are rendered, verify that the geometry primitives in `../../node-graph/canvas/geometry.md` are compatible with the new coordinate system.
 
 ## Contracts & pitfalls
-- `portPosition` relies on `NodeRegistry.forNode(node)` successfully finding a definition; if the node is unregistered, it returns `null`.
-- `nodeHeight` assumes that if `NodeRegistry.forNode(node)` fails, the height defaults to 1 row, which might be too small for complex nodes.
-- `groupBox` returns `null` if no nodes in the graph belong to the group.
-- `boxesTouch` uses inclusive boundary checks (`<` vs `<=`), which defines how overlapping is detected.
+- `nodeHeight` relies on `NodeRegistry.forNode(node)` successfully finding a definition; if the registry lookup fails, a minimum height of 1 row is used.
+- `portPosition` returns `null` if the node or its definition cannot be found, which must be handled by callers expecting coordinates.
+- The calculation of `visibleInputs` depends on the 'mode' setting being correctly present and parsed in the node's definition.
 
 ## Configuration
 No configuration.

@@ -1,61 +1,65 @@
 # ProjectQualityService (`src/editor/quality/project-quality.service.ts`)
 
-This service manages the quality profiles for an open project, handling the reading, modification, and delayed writing of project quality settings to a dedicated file.
+This service manages the quality profiles for an open project, handling reading from, modification of, and writing back to the project's quality configuration file.
 
 ## Look here to
-- How do I force a reload of the project's quality profiles from the file system?
-- Where is the logic for automatically saving changes after a pause?
-- How can I programmatically add or rename a quality profile within the project?
-- What triggers the service to detect a change in the active project?
-- How is the initial state loaded when a project is first opened?
+- How do I trigger a reload of the project's quality profiles when the active project changes?
+- Where is the logic to save the current quality profiles to the project file?
+- How can I programmatically add or rename a quality profile?
+- What is the mechanism for applying an engine preset to the currently selected profile?
+- How is the initial state of the quality profiles set when a project is first loaded?
 
 ## Not here
 - The definition of `QualityOverrides` or `QualityProfileSet`: these are types imported from `omega-game-engine`.
-- The implementation details of reading/writing assets: handled by `AssetService` ([app/api/services/asset.service.md]).
-- The logic for determining the currently active project: handled by `EditorStateService` ([editor/core/editor-state.service.md]).
-- The translation keys used for error messages: handled by `i18n` ([i18n/i18n.md]).
+- The logic for listing assets or reading/uploading file content: handled by `AssetService` ([app/api/services/asset.service.md]).
+- Determining which project is currently active: handled by `EditorStateService` ([editor/core/editor-state.service.md]).
+- Displaying transient user notifications: handled by `ToastService` ([editor/shell/toast/toast.service.md]).
 
 ## How it works
-### Initializing and Reacting to Project Changes
-1. The constructor sets up an `effect` that monitors `EditorStateService.activeProject()`.
-2. If the active project ID changes, `reload()` is called to fetch the new project's quality data.
+### Initializing and Reloading Project State
+1. The `constructor` sets up an `effect` that monitors `this.state.activeProject()`.
+2. If the active project ID changes, `reload()` is called.
+3. `reload()` first calls `flush()` to ensure any pending writes are complete.
+4. It retrieves the `projectId` from `EditorStateService`.
+5. If the project exists, it calls `this.assets.listAssets(projectId)` to find assets.
+6. `QualityDocument.find(assets)` locates the relevant quality document.
+7. If found, it reads the content using `this.assets.getTextAssetContent(projectId, file.id)` and parses it into a `QualityProfileSet`.
+8. `this.show()` updates the service's internal state (`path` and `set`).
+9. `this.ready.set(true)` signals that the service is ready to accept edits.
+10. If an error occurs during reading, it logs the error and shows an empty state.
 
-### Loading Project Quality Data (`reload`)
-1. `flush()` is called to ensure any pending writes are completed before reading.
-2. The service retrieves the `projectId` from `EditorStateService`.
-3. It calls `AssetService.listAssets(projectId)` to find assets related to the project.
-4. `QualityDocument.find(assets)` attempts to locate the quality file.
-5. If found, `AssetService.getTextAssetContent(projectId, file.id)` reads the content, which is then parsed into a `QualityProfileSet` using `QualityDocument.read()`.
-6. The service updates its internal state (`path` and `set`) and sets `ready` to true.
-7. If an error occurs during reading, the service logs the error and resets the state to `EMPTY`.
+### Saving Changes (Flushing)
+1. Changes are tracked internally via `this.set` and trigger `this.changed()`.
+2. `this.changed()` sets a `setTimeout` to call `this.flush()` after `SAVE_DELAY` (500ms).
+3. `flush()` clears any existing timer and immediately calls `this.write()`.
+4. `write()` checks for `projectId` and `path`.
+5. It generates the file content using `QualityDocument.write(this.set())`.
+6. It chains onto `this.saving` to ensure sequential writes.
+7. It creates a `File` object and uploads it via `this.assets.uploadAsset()`.
+8. On failure, it logs the error and calls `this.toast.error()` using the translated string `tr('error.not_saved')`.
 
-### Saving Changes (`flush` and `write`)
-1. Any call to `flush()` clears any existing save timer and immediately calls `write()`.
-2. `write()` checks if `projectId` and `path` are set.
-3. It serializes the current state using `QualityDocument.write(this.set())`.
-4. It chains onto the existing `saving` promise to ensure sequential writes.
-5. It creates a `File` object and uses `AssetService.uploadAsset()` to save the content to the project's asset storage.
-6. If the upload fails, the `ToastService` displays an error message.
+### Creating a New Project File
+1. `create()` checks if `this.ready()` and `this.path()` are true.
+2. If ready, it sets the state using `QualityDocument.defaults()` and updates the path.
+3. It sets the initial chosen profile to the desktop profile.
+4. It calls `this.changed()` to trigger the initial save.
 
 ## Changing it
-### Modifying the Save Delay
-1. Change the `SAVE_DELAY` constant at the top of the file.
-2. This affects how long the service waits after the last modification before calling `flush()`.
+### Modifying Profile Overrides
+1. Call `change(overrides: QualityOverrides)` on the service instance.
+2. This calls `QualityProfileEdits.change(this.set(), name, overrides)` to generate the new state.
+3. The resulting state is applied via `this.edit(set)`, which triggers the save timer.
 
-### Changing the Initial State on Load
-1. Modify the logic inside `reload()` where `QualityDocument.find(assets)` is called.
-2. If you need to change the fallback when no file is found, adjust the assignment to `EMPTY`.
-
-### Implementing a Custom Profile Creation Flow
-1. Call `create()` when the project is ready and has no quality file.
-2. This calls `QualityDocument.defaults()` to get the initial structure.
-3. Ensure `QualityDocument.defaults()` returns the desired initial structure for the new file.
+### Implementing a Custom Preset Application
+1. Modify `applyPreset(q: RenderQuality)`.
+2. Ensure that the logic correctly merges the preset values from `PreviewQuality.preset(q)` with any existing `treeDensity`, `particleDensity`, and `softParticles` from the selected profile's overrides.
+3. The resulting merged overrides must be passed to `this.change()`.
 
 ## Contracts & pitfalls
-- The service relies on `this.ready()` and `this.path()` being true before any modifications (`edit` method) are accepted.
-- Changes are persisted asynchronously via a debounced timer (`SAVE_DELAY` = 500ms); immediate persistence requires calling `flush()`.
-- The `selected` computed signal defaults to the first profile if `chosen` is null, or null if no profiles exist.
-- The `applyPreset` method explicitly preserves the `treeDensity` from the selected profile when applying an engine preset.
+- The service relies on `this.ready()` and `this.path()` being true before any edits (`edit()`) can be successfully applied or saved.
+- Changes are asynchronous and batched by `SAVE_DELAY` (500ms); immediate persistence is not guaranteed unless `flush()` is called explicitly.
+- The `selected` computed signal defaults to the first profile if `this.chosen()` is null, which might not be the desired behavior if the first profile is invalid.
+- `reload()` handles project ID changes by resetting the state to `EMPTY` if the ID mismatch is detected mid-reload.
 
 ## Configuration
 No configuration.

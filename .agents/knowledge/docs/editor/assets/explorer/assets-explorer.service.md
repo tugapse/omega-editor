@@ -1,75 +1,67 @@
 # AssetsExplorerService (`src/editor/assets/explorer/assets-explorer.service.ts`)
 
-This service manages the state, loading, navigation, and manipulation of all assets (files and folders) within a project context for the Asset Explorer panel.
+This service manages the state, loading, navigation, and actions for the Asset Explorer panel, providing a unified interface for viewing project assets, trash, and performing operations like renaming or moving.
 
 ## Look here to
-- How to trigger a full refresh of the asset list and trash contents for the current project.
-- Where to modify the logic for calculating the final list of displayed assets based on search or folder view.
-- How to implement renaming logic for assets, including handling companion files.
-- Where to set the current folder path or navigate up the directory tree.
-- How to handle asset selection, including range selection using Shift key.
-- Where to define the logic for creating new asset types like 'scene', 'prop', or 'script'.
+- How to trigger a full refresh of the asset list and trash contents after an operation.
+- Where to modify the logic for filtering assets based on the `query` string.
+- How to implement custom logic when an asset rename conflicts with an existing name.
+- Where to hook into the lifecycle when a project ID changes to load new assets.
+- How to change the default sorting criteria or view mode for the explorer.
+- How to handle the logic for assets being used by other files (`loadUsages`).
 
 ## Not here
-- The definition of specific asset types or their structures: see [app/api/models/omega-api.models.md].
-- The API calls to fetch assets: handled by [app/api/services/asset.service.md].
-- The UI components that render the explorer: these components consume the signals exposed here.
-- The logic for script compilation itself: see [code-editor/script-build.service.md].
+- The definition of asset types or their specific file structures: See `editor/assets/explorer/asset-paths.md` for `AssetEntry` and `FileEntry`.
+- The API calls to fetch assets: Handled by `app/api/services/asset.service.md` (`AssetService`).
+- The UI components that render the explorer: These consume the signals from this service.
+- The logic for creating specific asset types (e.g., ShaderGraph): See `editor/shader-graph/document/shader-graph-document-file.md` for document creation logic.
 
 ## How it works
-### Initialization and State Synchronization
-1. The service initializes by subscribing to `EditorStateService.activeProject()` via an `effect`, which calls `setProject(id)` when the active project changes.
-2. A second `effect` persists the current `viewMode`, `sortKey`, and `sortDesc` to `localStorage` using the `PREFS_KEY`.
+### Initializing State
+1. The constructor runs, setting up Angular `effect`s: one to synchronize `projectId` from `editor/core/editor-state.service.ts` and another to persist view preferences (`viewMode`, `sortKey`, `sortDesc`) to `localStorage` using `PREFS_KEY`.
 
 ### Loading Assets
-1. `setProject(id)` sets the `projectId` and resets all asset state (files, trash, etc.). If `id` is present, it fetches project details via `ProjectService` and calls `refresh()`.
-2. `refresh()` sets `loading` to true. It concurrently calls `AssetService.listAssets(id)` and `AssetService.listTrash(id)`.
-3. Upon success, it updates `files`, `explicitFolders`, and `trash` signals. It ensures the `currentFolder` remains valid or resets it, and filters the `selection` based on visible entries.
-4. If an error occurs, `loadError` is set, and `loading` is set to false.
+1. `setProject(id)` is called when the project ID changes. It resets all explorer state signals and calls `refresh()`.
+2. `refresh()` sets `loading` to true. It concurrently calls `this.api.listAssets(id)` and `this.api.listTrash(id)`.
+3. Upon success, it updates `files`, `explicitFolders`, and `trash` signals. It attempts to preserve the `currentFolder` if it remains valid.
+4. If an error occurs, `loadError` is set via `ErrorText.of(err, tr('error.load_failed'))`.
+5. `loading` is set to false in the `finally` block.
 
-### Calculating Displayed Entries
-1. `entries` computed property determines the raw list: it checks `showTrash` first. If true, it uses `trash()`; otherwise, it checks `searching()` to use `AssetTree.search()` with the `query()`, or defaults to `AssetTree.entriesIn()` using `currentFolder()`.
-2. The raw list is filtered to exclude hidden companion files (`hiddenCompanions()`) and then sorted using `AssetTree.sort()` based on `sortKey()` and `sortDesc()`.
-3. `selectedEntries` filters the final `entries()` list based on the keys present in the `selection()` set.
+### Displaying Entries
+1. The `entries` computed property determines the source data: if `showTrash` is true, it uses `trash()`; if `searching` is true, it calls `AssetTree.search(this.query(), this.files(), this.folderPaths())`; otherwise, it uses `AssetTree.entriesIn(this.currentFolder(), this.files(), this.folderPaths())`.
+2. The resulting raw entries are filtered to exclude hidden companions (unless in trash view) and then sorted using `AssetTree.sort(..., this.sortKey(), this.sortDesc())`.
 
-### Asset Creation Flow (e.g., `newScript`)
-1. Determine the target `folder` based on `currentFolder()` or predefined paths (e.g., `SCRIPTS_DIR`).
-2. Generate a unique name using `AssetPaths.free()`.
-3. Create a `File` object containing template content (e.g., `ScriptTemplates.create('behaviour', ...)`).
-4. Call `createFile()`, which uses `AssetService.uploadAsset()` to create the asset, sets the `renaming` state, and refreshes the view.
-5. If successful, the asset's ID is added to `freshScripts` and `unbuiltScripts`.
+### Renaming an Asset
+1. `rename(entry, newBase)` validates the proposed name using `AssetPaths.nameError()`.
+2. If the asset is a folder, it calls `this.api.moveFolder()` and updates `currentFolder` if necessary, then calls `refresh()`.
+3. If the asset is a file, it updates the asset's virtual path via `this.api.updateAsset()`. It then iterates over companions, updating their paths, and handles script template updates if the asset is a code file (`this.freshScripts.delete(entry.id)`).
+4. `refresh()` is called to persist changes.
 
-### Asset Modification Flow (e.g., `rename`)
-1. Validate the proposed `newBase` name against naming rules using `AssetPaths.nameError()`.
-2. Check for name collisions within the current folder using `namesIn()`.
-3. If renaming a folder, call `AssetService.moveFolder()`.
-4. If renaming a file, call `AssetService.updateAsset()` for the primary asset. It then iterates over companions, calling `AssetService.updateAsset()` for each companion, ensuring `onConflict: 'rename'`.
-5. If the asset is a code script and is in `freshScripts`, it updates the raw content via `AssetService.updateRawAssetContent()`.
-6. `refresh()` is called to commit changes to the state.
+### Moving Assets
+1. `move(entries, folder)` filters out locked assets. It checks for name clashes in the target `folder` using `this.namesIn(folder)`.
+2. If clashes exist, it prompts the user via `this.ask()` to decide whether to keep both.
+3. It iterates through movable entries, calling `this.api.moveFolder()` or `this.api.updateAsset()`, respecting the conflict resolution chosen.
+4. `refresh()` is called upon completion.
 
 ## Changing it
-### Modifying Asset Search Logic
-1. Update the logic within the `entries` computed property, specifically where `AssetTree.search()` is called.
-2. If the search criteria change, ensure the `query` signal is updated correctly before calling `refresh()` if necessary.
+### Changing Asset Loading Behavior
+1. Modify `refresh()` to alter how `listAssets` or `listTrash` are called, or to change the logic inside the `try` block to handle different API responses.
+2. If you need to change the initial state upon project load, modify `setProject(id)`.
 
-### Changing Asset Creation Templates
-1. Modify the content generation within `newScript()` or `newShaderGraph()` by adjusting the arguments passed to `ScriptTemplates.create()` or `ShaderGraphDocumentFile.write()`.
-2. If the new template requires specific project settings, ensure `ProjectSettingsService` is consulted correctly.
+### Altering Asset Display Logic
+1. Modify the `entries` computed property to change the source data (e.g., prioritizing a different list over `trash()` or `files()`).
+2. Adjust the filtering logic within `entries` by modifying how `hidden` companions are calculated or used.
 
-### Altering Rename/Move Conflict Resolution
-1. Modify the logic inside `move()` to change how name clashes are handled (e.g., changing the default behavior from prompting to automatically renaming).
-2. Adjust the `onConflict` parameter passed to `AssetService.updateAsset()` calls within `rename()` or `move()`.
-
-### Changing Initial State on Project Load
-1. Modify `setProject(id)` to change which initial state values are set (e.g., changing the default `currentFolder` or `viewMode` if the project metadata supports it).
-2. Ensure that any new required state signals are initialized in the constructor or `setProject`.
+### Modifying Asset Creation Defaults
+1. To change the default content for a new script, modify `ScriptTemplates.create('behaviour', ...)` within `newScript()`.
+2. To change the default content for a new scene, modify the content passed to `DefaultScene.file()` within `newScene()`.
 
 ## Contracts & pitfalls
-- The `entries` computed property relies heavily on `AssetTree.folderPaths()` and `AssetTree.entriesIn()`; changes to these external utilities will affect filtering and sorting.
-- `rename()` for files requires updating *all* companion assets via `AssetCompanions.of()`, so changes to companion logic must be mirrored here.
-- `trashEntries()` relies on `AssetPaths.isGenerated()` to determine if an asset is locked and cannot be deleted.
-- The `ask()` method wraps `ConfirmationService`, so any change to the confirmation dialog's behavior or API must be reflected here.
-- `refresh()` is the primary mechanism for state synchronization; ensure all state changes that require persistence are followed by a call to `refresh()` or rely on the `effect` for persistence.
+- The `entries` computed property relies on `AssetTree.folderPaths()` and `AssetTree.build()` being correct representations of the file system state derived from `files()` and `explicitFolders()`.
+- Renaming files requires updating all associated companions via `AssetCompanions.of()`, which must be correctly implemented in `AssetCompanions`.
+- When renaming a script file, the service relies on `this.freshScripts` and `this.unbuiltScripts` sets to correctly trigger `buildScripts()` after the rename completes.
+- The `ask()` method wraps `ConfirmationService.confirm()` and must be awaited to ensure the operation waits for user input.
+- `loadUsages` caches results in `this.usages()`; subsequent calls for the same file ID will use the cache unless the project context changes.
 
 ## Configuration
 No configuration.

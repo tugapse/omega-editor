@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "scene-icons",
+    "name": "SceneIcons",
     "source_path": "/editor/viewport/scene-editor/scene-icons.ts",
     "doc_path": "/editor/viewport/scene-editor/scene-icons.json",
-    "type": "utility"
+    "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the rendering and interaction logic for visual icons representing various scene entities, such as lights, cameras, and probes, overlaid onto the main scene view. It handles projecting world positions to screen space, determining icon hit detection at specific coordinates, and drawing complex reach indicators like camera frustums or light cones for selected entities. Its primary role is providing visual feedback and selection capabilities for non-mesh scene elements within the viewport."
+    "semantic_summary": "This component manages the rendering and interaction logic for visual icons overlaid on the 3D scene view within the editor viewport. It handles projecting world-space entities into 2D screen coordinates, performing hit tests, and drawing various entity indicators like camera frustums and light cones. It relies on external modules for specific entity icon drawing and terrain projection."
   },
   "graph_edges": [
     {
@@ -21,7 +21,17 @@
     },
     {
       "source": "/editor/viewport/scene-editor/scene-icons.ts",
+      "target": "/editor/viewport/scene-editor/particle-icons.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/scene-editor/scene-icons.ts",
       "target": "/editor/viewport/scene-editor/probe-icons.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/viewport/scene-editor/scene-icons.ts",
+      "target": "/editor/viewport/scene-editor/volume-icons.ts",
       "relation": "imports"
     }
   ],

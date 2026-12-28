@@ -1,0 +1,94 @@
+{
+  "source_path": "/editor/animation/playback/playhead.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/playback/playhead.ts#TOLD_EVERY",
+      "label": "Constant",
+      "name": "TOLD_EVERY",
+      "parent": "",
+      "signature": "const TOLD_EVERY = 100;",
+      "description": "Defines the minimum time interval, in milliseconds, between updates to the throttled time signal during animation playback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/playback/playhead.ts#Playhead",
+      "label": "Class",
+      "name": "Playhead",
+      "parent": "",
+      "signature": "export class Playhead {",
+      "description": "Manages the current time position of an animation, providing both an exact time (`at`) and a throttled time signal (`time`) for rendering updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/playback/playhead.ts#Playhead.time",
+      "label": "Property",
+      "name": "Playhead.time",
+      "parent": "Playhead",
+      "signature": "readonly time = this.told.asReadonly();",
+      "description": "Provides a read-only signal representing the throttled time of the animation. This signal updates only periodically during playback to prevent excessive rendering checks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/playback/playhead.ts#Playhead.at",
+      "label": "Property",
+      "name": "Playhead.at",
+      "parent": "Playhead",
+      "signature": "get at(): number {",
+      "description": "Returns the exact current time position of the animation, which is always accurate.",
+      "params": {},
+      "returns": "the exact time in seconds",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/playback/playhead.ts#Playhead.jump",
+      "label": "Method",
+      "name": "Playhead.jump",
+      "parent": "Playhead",
+      "signature": "jump(time: number): void {",
+      "description": "Sets the exact time position of the playhead to the provided time. This action resets the throttling mechanism, ensuring that subsequent time advancements start from a fresh state.",
+      "params": {
+        "time": "The specific time to jump to"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (position, toldAt, told)",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/playback/playhead.ts#Playhead.advance",
+      "label": "Method",
+      "name": "Playhead.advance",
+      "parent": "Playhead",
+      "signature": "advance(time: number, now: number): void {",
+      "description": "Updates the playhead to a new time while the animation is playing. It checks if enough time has passed since the last signal update (based on TOLD_EVERY); if the threshold is not met, it exits early without updating the signal.",
+      "params": {
+        "time": "The new exact time position",
+        "now": "The current time reference (in ms) used for throttling checks"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates internal state (position, toldAt, told) and may update the signal",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

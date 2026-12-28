@@ -3,10 +3,10 @@
     "name": "asset-kinds",
     "source_path": "/editor/assets/explorer/asset-kinds.ts",
     "doc_path": "/editor/assets/explorer/asset-kinds.json",
-    "type": "utility"
+    "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the central catalog defining all recognized project file types (AssetKinds) within the editor's asset explorer. It maps file extensions to specific metadata, including icons, labels, and default folder locations. It provides static lookup methods to determine an AssetKind based on either a known type string or a file extension, defaulting to a 'raw' kind for unknown inputs."
+    "semantic_summary": "This module serves as the canonical registry for all recognized asset types within the editor, defining their properties like extensions, icons, and default handling actions. It initializes internal maps (BY_TYPE and BY_EXTENSION) derived from the ASSET_KINDS array to allow for efficient lookups. It provides static methods to retrieve an AssetKind based on either a known type string or a file extension string, defaulting to a 'raw' kind if not found."
   },
   "graph_edges": [
     {

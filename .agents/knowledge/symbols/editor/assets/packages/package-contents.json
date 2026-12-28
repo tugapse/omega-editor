@@ -1,0 +1,192 @@
+{
+  "source_path": "/editor/assets/packages/package-contents.ts",
+  "symbols": [
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#MAX_TEXT_BYTES",
+      "label": "Constant",
+      "name": "MAX_TEXT_BYTES",
+      "parent": "",
+      "signature": "const MAX_TEXT_BYTES = 10 * 1024 * 1024;",
+      "description": "Defines the maximum size in bytes (10MB) for a file to be searched for asset references.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PROJECT_TYPES",
+      "label": "Constant",
+      "name": "PROJECT_TYPES",
+      "parent": "",
+      "signature": "const PROJECT_TYPES = new Set(['project', 'quality']);",
+      "description": "A Set containing predefined types that identify files belonging to a project.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContents",
+      "label": "Type",
+      "name": "PackageContents",
+      "parent": "",
+      "signature": "export interface PackageContents { files: FileEntry[]; needed: FileEntry[]; leftOut: FileEntry[]; broken: FileEntry[]; }",
+      "description": "A structure holding the results of the package content finding process, categorizing files into owned, needed, left out, and broken sets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContentsFinder",
+      "label": "Class",
+      "name": "PackageContentsFinder",
+      "parent": "",
+      "signature": "export class PackageContentsFinder {",
+      "description": "Service that traverses a project's files to determine which assets are included in a package, which assets they depend on, and which assets are excluded or broken.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContentsFinder.constructor",
+      "label": "Constructor",
+      "name": "PackageContentsFinder.constructor",
+      "parent": "PackageContentsFinder",
+      "signature": "constructor(private readonly all: readonly FileEntry[], private read: (file: FileEntry) => Promise<string>)",
+      "description": "Initializes the finder by mapping all project files for quick lookup by ID and path.",
+      "params": {
+        "all": "Every file of the project.",
+        "read": "A function that reads a file's text content."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes internal maps (byId, byPath) based on the provided file list.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContentsFinder.isProjects",
+      "label": "Method",
+      "name": "PackageContentsFinder.isProjects",
+      "parent": "PackageContentsFinder",
+      "signature": "static isProjects(file: FileEntry): boolean",
+      "description": "Determines if a given file belongs to its project, meaning it should not be included in the package contents for external consumption.",
+      "params": {
+        "file": "The file entry to check."
+      },
+      "returns": "boolean indicating if the file is project-internal.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContentsFinder.find",
+      "label": "Method",
+      "name": "PackageContentsFinder.find",
+      "parent": "PackageContentsFinder",
+      "signature": "async find(chosen: readonly AssetEntry[]): Promise<PackageContents>",
+      "description": "Finds the contents of a package by traversing files starting from a set of chosen assets. It filters files to find owned, needed, left out, and broken assets.",
+      "params": {
+        "chosen": "The folders and files chosen as the starting point for package contents."
+      },
+      "returns": "A PackageContents object detailing the found assets.",
+      "raises": [],
+      "side_effects": "Mutates internal state (found, broken, queue) during traversal.",
+      "calls": [
+        "PackageContentsFinder.isProjects",
+        "this.add",
+        "this.follow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContentsFinder.add",
+      "label": "Method",
+      "name": "PackageContentsFinder.add",
+      "parent": "PackageContentsFinder",
+      "signature": "private add(file: FileEntry | undefined): void",
+      "description": "Adds a file to the set of found files and queues it for processing if it hasn't been found or is not a project file. It also adds companion files.",
+      "params": {
+        "file": "The file entry to potentially add."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (found, queue) and calls AssetCompanions.of to add related files.",
+      "calls": [
+        "AssetCompanions.of"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContentsFinder.follow",
+      "label": "Method",
+      "name": "PackageContentsFinder.follow",
+      "parent": "PackageContentsFinder",
+      "signature": "private async follow(file: FileEntry): Promise<void>",
+      "description": "Processes a single file by checking its size, extracting asset references, and extracting script imports or class names if applicable. It adds dependencies to the queue.",
+      "params": {
+        "file": "The file entry to process."
+      },
+      "returns": "A promise resolving to void.",
+      "raises": [],
+      "side_effects": "Mutates internal state (broken) and calls other methods to queue dependencies.",
+      "calls": [
+        "this.read",
+        "this.projectScripts",
+        "AssetRefs.of",
+        "PackageScripts.pathOf",
+        "PackageScripts.imports",
+        "PackageScripts.classNames",
+        "this.addScript"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContentsFinder.addScript",
+      "label": "Method",
+      "name": "PackageContentsFinder.addScript",
+      "parent": "PackageContentsFinder",
+      "signature": "private addScript(path: string): void",
+      "description": "Adds the file corresponding to a script path to the queue for processing.",
+      "params": {
+        "path": "The relative path of the script."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (queue) by calling this.add.",
+      "calls": [
+        "this.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/assets/packages/package-contents.ts#PackageContentsFinder.projectScripts",
+      "label": "Method",
+      "name": "PackageContentsFinder.projectScripts",
+      "parent": "PackageContentsFinder",
+      "signature": "private projectScripts(): Promise<{ sources: Map<string, string>; byClass: Map<string, string> }>",
+      "description": "Lazily reads the text content of all project scripts once per instance. It returns a promise that resolves to a structure containing source content maps and class name mappings.",
+      "params": {},
+      "returns": "A promise resolving to an object containing sources and byClass maps.",
+      "raises": [],
+      "side_effects": "Reads file content from disk via this.read for all relevant scripts.",
+      "calls": [
+        "this.read",
+        "PackageScripts.pathOf",
+        "PackageScripts.byClassName"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

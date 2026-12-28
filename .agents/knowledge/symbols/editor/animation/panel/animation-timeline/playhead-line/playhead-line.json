@@ -1,0 +1,161 @@
+{
+  "source_path": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts",
+  "symbols": [
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#DRIFT",
+      "label": "Constant",
+      "name": "DRIFT",
+      "parent": "",
+      "signature": "const DRIFT = 20;",
+      "description": "Defines the threshold in milliseconds that determines if the line should snap to the playhead position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine",
+      "label": "Class",
+      "name": "PlayheadLine",
+      "parent": "",
+      "signature": "export class PlayheadLine {",
+      "description": "Component that renders a visual line tracking the current playhead position across animation lanes. It manages movement either via CSS animation or direct DOM manipulation based on session state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine.zoom",
+      "label": "Property",
+      "name": "PlayheadLine.zoom",
+      "parent": "PlayheadLine",
+      "signature": "readonly zoom = input.required<number>();",
+      "description": "Provides the zoom level, which is required to calculate the line's position in pixels.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine.duration",
+      "label": "Property",
+      "name": "PlayheadLine.duration",
+      "parent": "PlayheadLine",
+      "signature": "private readonly duration = computed(() => (this.session.clip()?.duration ?? 0) * 1000);",
+      "description": "Computes the total duration of the animation clip in milliseconds, defaulting to 0 if the clip or duration is unavailable.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine.loop",
+      "label": "Property",
+      "name": "PlayheadLine.loop",
+      "parent": "PlayheadLine",
+      "signature": "private readonly loop = computed(() => !!this.session.clip()?.loop);",
+      "description": "Determines if the animation clip is set to loop, returning true if the clip object indicates looping.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine.run",
+      "label": "Property",
+      "name": "PlayheadLine.run",
+      "parent": "PlayheadLine",
+      "signature": "private run: Animation | null = null;",
+      "description": "Holds a reference to the active CSS animation object, or null if no animation is currently running.",
+      "params": {},
+      "returns": "Animation | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine.constructor",
+      "label": "Constructor",
+      "name": "PlayheadLine.constructor",
+      "parent": "PlayheadLine",
+      "signature": "constructor() {",
+      "description": "Initializes the component by setting up two reactive effects. The first effect monitors session state (zoom, duration, loop) to start or stop the animation, and the second effect monitors session time to trigger position updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up two reactive effects that monitor session state and time.",
+      "calls": [
+        "this.start",
+        "this.follow"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine.start",
+      "label": "Method",
+      "name": "PlayheadLine.start",
+      "parent": "PlayheadLine",
+      "signature": "private start(zoom: number, duration: number, loop: boolean): Animation",
+      "description": "Creates and returns a CSS animation object. It defines an animation function that uses PlayheadLine.place to calculate the required translateX style for a given time, and then applies the animation to the element with specified duration and iteration count.",
+      "params": {
+        "zoom": "The current zoom level.",
+        "duration": "The total duration of the animation in milliseconds.",
+        "loop": "A boolean indicating whether the animation should loop infinitely."
+      },
+      "returns": "Animation",
+      "raises": [],
+      "side_effects": "Applies a CSS animation to the component's element.",
+      "calls": [
+        "PlayheadLine.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine.follow",
+      "label": "Method",
+      "name": "PlayheadLine.follow",
+      "parent": "PlayheadLine",
+      "signature": "private follow(): void",
+      "description": "Updates the line's position to match the current playhead time. If an animation is active, it checks if the time difference exceeds the DRIFT threshold; if so, it manually adjusts the animation's current time to synchronize with the session time. If no animation is running, it directly sets the element's transform style.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the element's style property or the animation's current time.",
+      "calls": [
+        "PlayheadLine.place"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/animation/panel/animation-timeline/playhead-line/playhead-line.ts#PlayheadLine.place",
+      "label": "Method",
+      "name": "PlayheadLine.place",
+      "parent": "PlayheadLine",
+      "signature": "private static place(time: number, zoom: number): string",
+      "description": "Calculates the necessary CSS transform string to position the line at a specific time and zoom level. It delegates the core coordinate calculation to TimelineGeometry.toX.",
+      "params": {
+        "time": "The time value.",
+        "zoom": "The current zoom level."
+      },
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TimelineGeometry.toX"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

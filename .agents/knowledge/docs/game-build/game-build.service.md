@@ -1,88 +1,67 @@
 # GameBuildService (`src/game-build/game-build.service.ts`)
 
-This service is responsible for compiling a complete, playable game package (a ZIP file) from project assets, scripts, and configuration files within the browser environment.
+This service orchestrates the entire process of compiling a project's assets, scripts, and configuration into a single, playable game package (ZIP file) suitable for web deployment.
 
 ## Look here to
-- How do I trigger a full game build process with specific scenes and assets?
-- Where can I find the logic for compiling project scripts into a single bundle?
-- How are build settings loaded or saved for a project?
-- What are the failure modes when a required scene file is missing during the build?
-- How are external player assets (like index.html and player files) fetched and packaged?
+- How to trigger a full game build given project options and a cancellation signal.
+- Where to find the logic for compiling project scripts and visual scripts into a single bundle.
+- How to load or save the project's build settings (`BuildSettings`).
+- What assets are considered 'unused' after a build is complete.
+- How to handle missing scene files during the build process.
 
 ## Not here
-- The specific structure of `BuildAsset` or `GameBuildOptions`: defined in this file, but their contents are used by other services.
-- The implementation details of asset retrieval: handled by the asset service ([app/api/services/asset.service.md]).
-- The logic for generating the final HTML page: handled by `GamePackager.page` which uses templates from [app/app-url.md].
-- The definition of build settings structure: defined in `./build-settings-file.ts`.
+- The specific content of project settings or quality profiles: handled by [editor/project/project-settings-document.md] and [editor/quality/quality-document.md].
+- The low-level HTTP fetching of player assets: handled by [app/app-url.md].
+- The definition of asset types or paths: found in [src/game-build/game-assets.ts] and [src/game-build/game-format.ts].
 
 ## How it works
 ### Building the game
-1. `build` is called with `GameBuildOptions`, `AbortSignal`, and a progress callback.
-2. Checks if `options.scenes` is empty; throws `BuildError` if so.
-3. Progress is updated to "compiling scripts".
-4. `compile` is called to generate the bundled script code.
-5. `AssetClosure.collect` gathers all necessary assets (scenes, included assets) by fetching their content via `this.api.getTextAssetContent` for each required asset, while checking the `signal` periodically.
-6. Checks if any scene asset required by `options.scenes` is missing from the collected assets; throws `BuildError` if found.
-7. `readSound`, `readQuality`, and `readProjectSettings` are called to load project-specific configurations from assets.
-8. A `GameZip` is initialized.
-9. `GamePackager.manifest` is called using build options and collected assets to create the manifest structure.
-10. `addPlayer` fetches the player's `index.html` and associated files from the application URL ([app/app-url.md]) and adds them to the zip.
-11. If scripts were compiled, the bundled script code is added to the zip.
-12. `addAssets` concurrently downloads and adds all required project assets to the zip, respecting the `DOWNLOADS` limit.
-13. `zip.finish(manifest)` creates the final `Blob`.
-14. The result containing the `zip` Blob, file count, warnings, and unused file paths is returned.
+1. Check if `options.scenes` is empty; if so, throw `BuildError`.
+2. Call `compile(projectId)` to generate bundled scripts, which may throw `BuildError` on compilation failure.
+3. Call `listFiles(projectId)` to get all project assets.
+4. Use `AssetClosure.collect` to gather content for all required assets (scenes + includes), checking for cancellation via `GameBuildService.check(signal)` during content fetching.
+5. Check if any scene asset required by `options.scenes` was not collected in the closure; if so, throw `BuildError`.
+6. Call `readSound`, `readQuality`, and `readProjectSettings` to load project metadata.
+7. Initialize `GameZip` and use `GamePackager.manifest` to create the build manifest using collected assets and metadata.
+8. Call `addPlayer` to fetch and include the necessary player HTML and files from the application URL.
+9. If scripts were compiled (`scripts !== null`), add the bundled script file.
+10. Call `addAssets` to download and add all required project assets into the zip package concurrently using `DOWNLOADS` workers.
+11. Call `zip.finish(manifest)` to finalize the ZIP blob.
+12. Return the `GameBuildResult`, including warnings and a list of unused files.
 
-### Compiling scripts
-1. `readScripts` fetches all scripts for the project.
-2. If no scripts exist, returns `null`.
-3. Scripts are mapped into a `Map` of path to content.
-4. `this.compiler.bundle` is called to bundle the scripts using `ENTRY_SCRIPT` with production settings.
-5. If bundling succeeds and no errors are present, the resulting code is returned.
-6. If errors exist, the first error is used to throw a `BuildError`.
-
-### Reading Sound Settings
-1. Finds the sound settings asset file.
-2. If found, retrieves its content and attempts to parse it as JSON; falls back to `SoundSettingsReader.read(null)` on failure.
+### Compiling Scripts
+1. Concurrently read code scripts via `code.readScripts(projectId)` and visual scripts via `visualScripts.readCompiledScripts(projectId)`.
+2. If no scripts or visual scripts exist, return `null`.
+3. Iterate over visual scripts: if compilation fails (`vs.code === null`) or if a path conflicts with an existing code script, throw `BuildError`.
+4. Bundle all collected script contents using `compiler.bundle(files, ENTRY_SCRIPT, { production: true })`.
+5. If bundling succeeds without errors, return the compiled code; otherwise, throw `BuildError` detailing the first compilation error.
 
 ### Reading Project Settings
-1. Finds the `ProjectSettingsDocument` asset file.
-2. If found, retrieves content and attempts to parse it using `ProjectSettingsDocument.read`; throws `BuildError` on unreadable file.
+1. Find the project settings file using `ProjectSettingsDocument.find(files)`.
+2. If not found, return `null`.
+3. Read the file content via `api.getTextAssetContent` and attempt to parse it using `ProjectSettingsDocument.read()`; catch errors and throw `BuildError` if unreadable.
 
 ### Reading Quality Profiles
-1. Finds the `QualityDocument` asset file.
-2. If found, retrieves content and attempts to parse it using `QualityDocument.read`; throws `BuildError` on unreadable file.
-
-### Adding Player Files
-1. Fetches `files.json` from the base player URL using `this.http.get`.
-2. Fetches the main template file and all listed player files concurrently using `this.http.get` with `responseType: 'text'` or `'arraybuffer'`.
-3. The main template is passed to `GamePackager.page` to generate the final HTML content, which is added to the zip as `index.html`.
-4. All other player files are added to the zip using their paths from `files.json`.
-
-### Adding Assets
-1. Initializes a queue with all assets from `AssetClosure`.
-2. Uses `Promise.all` over `DOWNLOADS` workers to process the queue concurrently.
-3. Each worker iteratively shifts assets from the queue.
-4. If the asset is not already in the zip, it checks `closure.texts` for cached content; otherwise, it calls `this.download` to fetch the raw asset content.
-5. Progress is updated based on the number of assets processed.
+1. Find the quality document file using `QualityDocument.find(files)`.
+2. If not found, return `null`.
+3. Read the file content via `api.getTextAssetContent` and attempt to parse it using `QualityDocument.read()`; catch errors and throw `BuildError` if unreadable.
 
 ## Changing it
 ### Changing the number of concurrent asset downloads
-1. Modify the `DOWNLOADS` constant at the top of the file.
-2. This affects the concurrency limit in `addAssets`.
+1. Modify the constant `DOWNLOADS` at the top of the file to adjust the concurrency limit.
 
-### Modifying how unused files are reported
-1. Update the logic within the `warnings` method to include or exclude specific asset types from the `unused` calculation.
-2. Ensure `GameAssets.isScene` and `GameAssets.isEditorOnly` correctly classify assets if their definitions change.
+### Changing how build settings are loaded or saved
+1. To change the default settings, modify `DEFAULT_BUILD_SETTINGS` in [src/game-build/build-settings-file.ts].
+2. To change the file path or name, modify constants `BUILD_SETTINGS_DIR` and `BUILD_SETTINGS_FILE` in [src/game-build/build-settings-file.ts].
 
-### Changing the script compilation entry point
-1. Update the `ENTRY_SCRIPT` constant imported from [code-editor/script-paths.ts] if the main entry script path changes.
-2. This requires verifying the corresponding configuration in the project settings if it's user-defined.
+### Altering the asset packaging structure
+1. To change the directory structure where assets are placed in the final zip, modify constants `GAME_DIR` and `SCRIPTS_FILE` in [src/game-build/game-format.ts].
 
 ## Contracts & pitfalls
-- The build process relies heavily on the `AbortSignal` being checked via `GameBuildService.check(signal)` at critical points; failure to check can lead to infinite loops or incomplete builds if the signal is aborted externally.
-- `AssetClosure.collect` assumes that if an asset ID is listed in `options.scenes` or `options.include`, its content can be retrieved via `this.api.getTextAssetContent`.
-- `GamePackager.manifest` expects `scripts` to be either a string (the bundled code) or `null`. Passing an empty string or undefined will cause issues.
-- If `readProjectSettings` or `readQuality` fails to parse content, it throws a `BuildError`, preventing the build from proceeding with potentially incomplete settings.
+- The `build` method relies on `AssetClosure.collect` to successfully retrieve content for all scenes specified in `options.scenes`; failure to do so results in a `BuildError`.
+- The `compile` method strictly enforces that visual script paths do not conflict with code script paths, throwing `BuildError` upon conflict.
+- The `build` method relies on `GamePackager.manifest` to correctly interpret the structure of `scripts` (null vs. string) and `scenes` (array of IDs).
+- If `addAssets` fails due to a download error, it throws `BuildError`, which aborts the entire build process.
 
 ## Configuration
 No configuration.
