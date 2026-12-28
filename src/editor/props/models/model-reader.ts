@@ -1,5 +1,5 @@
 /**
- * A model file (FBX, COLLADA) read for the bake: every mesh in the model's
+ * A model file (FBX, GLB, COLLADA) read for the bake: every mesh in the model's
  * own space, merged by material, and its materials. Pure: the parsing and
  * the image decoding happen in the editor (prop-creator/model-loader), and
  * this turns what they give into plain arrays.

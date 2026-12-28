@@ -9,8 +9,11 @@ import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.asset_explorer.model_import');
 
-/** Model files the engine can read (and so import as prefabs). */
-export const IMPORTABLE_MODEL = /\.(fbx|dae|obj)$/i;
+/**
+ * Model files the engine can read (and so import as prefabs). Not .gltf: its data is often in a
+ * .bin file beside it, which the engine does not load; a .glb has everything inside.
+ */
+export const IMPORTABLE_MODEL = /\.(fbx|dae|glb|obj)$/i;
 
 /**
  * Defines the report structure returned after attempting to import a model.

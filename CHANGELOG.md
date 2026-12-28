@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.36.0 (2026-12-28)
+
+### Added
+
+- **GLB models** (binary glTF): imported as prefabs on upload, dropped on the Scene view, and chosen in the mesh slot, the animator's clips and the prop creator, like FBX.
+
+### Changed
+
+- omega-game-engine 9.12.1.
+
 ## 0.35.0 (2026-12-28)
 
 ### Added

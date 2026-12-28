@@ -79,7 +79,7 @@ export class PropFilesService {
   }
 
   /**
-   * The project's model files the engine can read (FBX, COLLADA), by path.
+   * The project's model files the engine can read (FBX, GLB, COLLADA), by path.
    * @param projectId The project.
    */
   async models(projectId: string): Promise<ModelFile[]> {
