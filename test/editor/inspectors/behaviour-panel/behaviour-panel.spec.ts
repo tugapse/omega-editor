@@ -27,34 +27,33 @@ describe('BehaviourPanel', () => {
     beforeEach(() => localStorage.removeItem('omega.inspectorFolds'));
     afterEach(() => localStorage.removeItem('omega.inspectorFolds'));
 
-    const show = (behaviour: RotateBehaviour, collapsed = false) => {
+    const show = (behaviour: RotateBehaviour) => {
       const fixture = TestBed.createComponent(BehaviourPanel);
       fixture.componentRef.setInput('behaviour', behaviour);
       fixture.componentRef.setInput('heading', 'Rotation');
-      fixture.componentRef.setInput('collapsed', collapsed);
       fixture.detectChanges();
       return { fixture, el: fixture.nativeElement as HTMLElement, closed: () => !!fixture.nativeElement.querySelector('.container.collapsed') };
     };
     const configure = () => TestBed.configureTestingModule({ imports: [BehaviourPanel], providers: testProviders });
 
-    it('is so when shown again, each behaviour apart, and after the page is loaded again', () => {
+    it('is closed at first, and as it was left when shown again, each behaviour apart, and after the page is loaded again', () => {
       configure();
       const [one, other] = [new RotateBehaviour(), new RotateBehaviour()];
       const first = show(one);
-      expect(first.closed()).toBeFalse();
+      expect(first.closed()).toBeTrue();
       (first.el.querySelector('.chevron') as HTMLElement).click();
       first.fixture.detectChanges();
-      expect(first.closed()).toBeTrue();
-      expect([show(one).closed(), show(other).closed(), show(other, true).closed()]).toEqual([true, false, true]);
+      expect(first.closed()).toBeFalse();
+      expect([show(one).closed(), show(other).closed()]).toEqual([false, true]);
       TestBed.resetTestingModule();
       configure();
-      expect([show(one).closed(), show(other).closed()]).toEqual([true, false]);
+      expect([show(one).closed(), show(other).closed()]).toEqual([false, true]);
     });
 
     it('goes without what was kept when it cannot be read', () => {
       localStorage.setItem('omega.inspectorFolds', '{"broken"');
       configure();
-      expect(show(new RotateBehaviour()).closed()).toBeFalse();
+      expect(show(new RotateBehaviour()).closed()).toBeTrue();
     });
   });
 });

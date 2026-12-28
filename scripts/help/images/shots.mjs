@@ -20,6 +20,7 @@ export const SHOTS = [
     name: 'editor', template: 'golf', scene: 'Hole 1',
     async take(editor) {
       await editor.select('Golfer');
+      await editor.unfold();
       await editor.asset();
       return editor.picture();
     },
@@ -32,6 +33,7 @@ export const SHOTS = [
     name: 'inspector', template: 'golf', scene: 'Hole 1',
     async take(editor) {
       await editor.select('Sun');
+      await editor.unfold();
       return editor.picture('editor-inpector', 480);
     },
   },
@@ -71,6 +73,7 @@ export const SHOTS = [
     async take(editor) {
       await editor.expand('Course');
       await editor.select('Terrain');
+      await editor.unfold();
       return editor.picture();
     },
   },
@@ -78,6 +81,7 @@ export const SHOTS = [
     name: 'animation', template: 'golf', scene: 'Hole 1',
     async take(editor) {
       await editor.select('Golfer');
+      await editor.unfold();
       await editor.panel('Animation');
       await editor.choose('editor-model-clip-picker select');
       return editor.picture();
@@ -88,6 +92,7 @@ export const SHOTS = [
     async take(editor) {
       await editor.asset();
       await editor.select('Ground');
+      await editor.unfold();
       return editor.picture();
     },
   },
@@ -96,6 +101,7 @@ export const SHOTS = [
     async take(editor) {
       await editor.asset();
       await editor.select('Player');
+      await editor.unfold();
       return editor.picture();
     },
   },
@@ -122,8 +128,7 @@ export const SHOTS = [
     async take(editor) {
       await editor.select('Mossy Rock');
       await editor.addBehaviour('Guard');
-      await editor.click('editor-behaviour-inspector .chevron');
-      await sleep(600);
+      await editor.unfold();
       return editor.picture('editor-behaviour-inspector');
     },
   },

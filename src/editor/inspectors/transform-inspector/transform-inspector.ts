@@ -96,11 +96,6 @@ export class TransformInspector {
     this.transform.setDirty(true);
     this.transform.updateMatrices();
   }
-  /**
-   * Determines if the inspector panel should be collapsed.
-   * @param collapsed Boolean indicating the collapsed state.
-   */
-  @Input() collapsed = false;
 
   /**
    * Retrieves the formatted string representation of a specific vector component for display.

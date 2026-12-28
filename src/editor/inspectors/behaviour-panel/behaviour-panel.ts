@@ -12,7 +12,7 @@ const tr = scoped('editor.inspectors.behaviour_panel');
 
 /**
  * The panel of a behaviour's inspector: its name, the arrows that move it, the switch that turns it
- * on and the button that removes it. It is found again as it was left, open or closed.
+ * on and the button that removes it. It is closed at first, and then found again as it was left.
  */
 @Component({
   selector: 'editor-behaviour-panel',
@@ -30,8 +30,6 @@ export class BehaviourPanel {
 
   @Input({ required: true }) behaviour!: EntityBehaviour;
   @Input({ required: true }) heading!: string;
-  /** Whether it is closed until someone opens or closes it. */
-  @Input() collapsed = false;
 
   remove(): void {
     this.confirmation
