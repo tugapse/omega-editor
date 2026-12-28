@@ -22,6 +22,10 @@ body {
 * {
   box-sizing: border-box;
 }
+/* The code editor's quick fix menu measures its rows without its own padding: border-box cuts their text. */
+.action-widget {
+  box-sizing: content-box;
+}
 .icon-button {
   font-size: 2rem;
   cursor: pointer;

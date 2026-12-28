@@ -1,6 +1,7 @@
 import { Injectable, inject, NgZone } from '@angular/core';
 import { scoped } from '../i18n/i18n';
 import { AppUrl } from 'src/app/app-url';
+import { autoImportWorkerUrl, registerAutoImport } from './auto-import/auto-import-provider';
 import { CODE_THEME, codeEditorTheme } from './code-editor-theme';
 import { registerInspectorAttributeSnippets } from './inspector-attribute-snippets';
 
@@ -301,6 +302,8 @@ export class MonacoService {
     if (!this.glslRegistered) {
       this.registerGlslLanguageFeatures(monaco);
       registerInspectorAttributeSnippets(monaco);
+      registerAutoImport(monaco);
+      monaco.languages.typescript.typescriptDefaults.setWorkerOptions({ customWorkerPath: autoImportWorkerUrl() });
       this.glslRegistered = true;
     }
 

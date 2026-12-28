@@ -23,6 +23,8 @@ A página do projeto também tem um botão para ele, e assim escreves código se
 ## Ajuda enquanto escreves
 
 - Escreve `this.` para veres o que um script pode usar.
+- Começa a escrever um nome, por exemplo `Anim`. A lista tem também o que o script ainda não importou, da engine e dos teus outros scripts, com a origem de cada um. Escolhe um, e o import é escrito por ti.
+- Se um nome estiver sublinhado por faltar o import, põe o cursor nele e prime <kbd>Ctrl</kbd>+<kbd>.</kbd>, ou carrega na lâmpada. Depois escolhe o import no menu.
 - Põe o rato sobre um nome para leres o que é.
 - <kbd>F1</kbd>, dentro do código, abre a lista de tudo o que o editor de código sabe fazer.
 - <kbd>Ctrl</kbd>+<kbd>F</kbd> procura no ficheiro.
