@@ -4,7 +4,7 @@ import { EditorSettingsService } from '@editor/core/editor.settings';
 import { CompiledVisualScript, VisualScriptFilesService } from '@editor/visual-script/files/visual-script-files.service';
 import { AssetCodeService, ScriptFile } from './asset-code.service';
 import { BrowserCompilerService, BundleProblem } from './browser-compiler.service';
-import { ENTRY_SCRIPT, SCRIPTS_DIR } from './script-paths';
+import { ENTRY_SCRIPT, ScriptPaths } from './script-paths';
 
 /** Compiles the project's scripts as they are saved, without the code editor, and has the editor load them. */
 @Injectable({ providedIn: 'root' })
@@ -30,7 +30,8 @@ export class ScriptBuildService {
   }
 
   /**
-   * Compiles the scripts of a project that has none compiled yet: one just made from a template.
+   * Compiles the scripts of a project that has none compiled yet (one just made from a template), or
+   * lacks those of a package.
    * Does not ask the editor to load them, as whoever calls this is about to.
    * @param projectId The project.
    * @returns Whether there were scripts and they compiled. Their first problem goes to the console.
@@ -39,7 +40,7 @@ export class ScriptBuildService {
     const [scripts, vscripts] = await Promise.all([this.code.readScripts(projectId), this.visualScripts.readCompiledScripts(projectId)]);
     if (!scripts.length && !vscripts.length) return false;
     const problem = await this.compile(projectId, scripts, vscripts);
-    if (problem) console.error(`The scripts do not compile: ${SCRIPTS_DIR}${problem.path ?? ''}, line ${problem.line}: ${problem.text}`);
+    if (problem) console.error(`The scripts do not compile: ${ScriptPaths.toVirtual(problem.path ?? '')}, line ${problem.line}: ${problem.text}`);
     return !problem;
   }
 

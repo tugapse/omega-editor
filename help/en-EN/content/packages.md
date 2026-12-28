@@ -16,7 +16,9 @@ The editor finds what your files need in other folders. A prefab, for example, b
 1. Open the project, and choose {{editor.asset_explorer.assets_explorer.button.packages}} in the bar of the Asset Explorer.
 2. Choose {{editor.packages.package_card.button.add}} on the package.
 
-The files go to a folder with the name of the package, inside **Packages**. Its scripts go to **Scripts/Packages**, because scripts only work inside **Scripts**. The editor compiles them, and you can use them at once. No file of your project is replaced.
+The files go to a folder with the name of the package, inside **Packages**. Its scripts go to **Scripts/Packages**. The editor compiles them, and you can use them at once. No file of your project is replaced.
+
+Scripts work in **Packages** too, so you can keep them beside the other files of the package. Your scripts can import them, and you can open and change them like your own.
 
 ## Change a package
 
@@ -27,5 +29,7 @@ Projects that have the package keep the version they have. In each one, open the
 ## Good to know
 
 - An update replaces the files of the package in that project, and the changes you made to them there are lost. Files you moved or renamed are updated where they are now.
+- A game takes only what it uses of a package: the scripts that a scene, a prefab or another script needs, and their files.
+- If your project and a package have a behaviour of the same name, yours is used.
 - The settings of the project, its quality profiles and **main.ts** never go in a package: each project has its own.
 - If you delete a package from the library, the projects that have it keep their files. You cannot undo it.

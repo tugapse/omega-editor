@@ -5,7 +5,7 @@ import { ScriptRegistryService } from '@editor/core/script-registry.service';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { ScriptMetadata } from 'src/code-editor/script-metadata-literal';
 import { ScriptMetadataSource, ScriptMetadataState } from 'src/code-editor/script-metadata-source';
-import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
+import { ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from 'src/code-editor/script-paths';
 import { AssetEntry, FileEntry } from './asset-paths';
 
 /** A script and what its code says about its class. */
@@ -25,7 +25,7 @@ export class ScriptSettingsService {
    * @param entry The asset.
    */
   static applies(entry: AssetEntry): entry is FileEntry {
-    return entry.kind === 'file' && entry.type === 'code' && entry.path.startsWith(SCRIPTS_DIR) && entry.path !== SCRIPTS_DIR + ENTRY_SCRIPT;
+    return entry.kind === 'file' && entry.type === 'code' && ScriptPaths.hasScripts(entry.path) && entry.path !== SCRIPTS_DIR + ENTRY_SCRIPT;
   }
 
   /**

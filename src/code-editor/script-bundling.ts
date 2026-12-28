@@ -1,5 +1,6 @@
 import { type Message, type Plugin } from 'esbuild-wasm';
 import { BundleProblem } from './browser-compiler.service';
+import { ScriptPaths } from './script-paths';
 import { scoped } from '../i18n/i18n';
 
 const tr = scoped('code_editor.browser_compiler');
@@ -29,7 +30,8 @@ export class ScriptBundling {
    * @returns The fully resolved path string if found, or null otherwise.
    */
   static resolve(files: Map<string, string>, importer: string, spec: string): string | null {
-    const base = importer.includes('/') ? importer.slice(0, importer.lastIndexOf('/') + 1) : '';
+    // From the project's root, so scripts and packages can import each other.
+    const from = ScriptPaths.toVirtual(importer), base = from.slice(0, from.lastIndexOf('/') + 1);
     const parts: string[] = [];
     for (const segment of (base + spec).split('/')) {
       if (segment === '' || segment === '.') continue;
@@ -40,7 +42,7 @@ export class ScriptBundling {
         parts.push(segment);
       }
     }
-    const path = parts.join('/');
+    const path = ScriptPaths.fromVirtual(parts.join('/'));
     for (const candidate of [path, `${path}.ts`, `${path}.js`, `${path}/index.ts`]) {
       if (files.has(candidate)) return candidate;
     }

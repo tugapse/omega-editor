@@ -18,7 +18,7 @@ import { Icon } from "src/app/components/icon/icon";
 import { AssetCodeService, ScriptFile } from "../asset-code.service";
 import { WorkspaceNode, FileContentResult } from "../asset-code.models";
 import { BrowserCompilerService } from "../browser-compiler.service";
-import { ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from "../script-paths";
+import { ENTRY_SCRIPT, ScriptPaths } from "../script-paths";
 import { EditorStateService } from "@editor/core/editor-state.service";
 import { Subscription } from "rxjs";
 import { LoadingService } from "src/app/services/loading.service";
@@ -284,7 +284,7 @@ export class CodeWorkspaceComponent
       if (projectId !== this.projectId) return;
       this.scripts = scripts;
       for (const script of scripts) {
-        this.monacoService.createOrGetModel(SCRIPTS_DIR + script.path, script.content, "typescript");
+        this.monacoService.createOrGetModel(ScriptPaths.toVirtual(script.path), script.content, "typescript");
       }
       this.refreshTree();
 
@@ -360,7 +360,7 @@ export class CodeWorkspaceComponent
    */
   private createNewTab(fileResult: FileContentResult): void {
     const targetModel = this.monacoService.createOrGetModel(
-      SCRIPTS_DIR + fileResult.path,
+      ScriptPaths.toVirtual(fileResult.path),
       fileResult.content,
       fileResult.language,
     );
@@ -453,7 +453,7 @@ export class CodeWorkspaceComponent
    * @description Disposes of all Monaco models associated with the current scripts and clears the script list.
    */
   private disposeWorkspaceModels(): void {
-    this.scripts.forEach((f) => this.monacoService.disposeModel(SCRIPTS_DIR + f.path));
+    this.scripts.forEach((f) => this.monacoService.disposeModel(ScriptPaths.toVirtual(f.path)));
     this.scripts = [];
   }
 
@@ -554,14 +554,14 @@ export class CodeWorkspaceComponent
       return;
     }
     if (this.scripts.some((f) => f.path === path)) {
-      this.showToast(tr('error.script_already_exists', { path: path }), "error");
+      this.showToast(tr('error.script_already_exists', { path: ScriptPaths.toVirtual(path) }), "error");
       return;
     }
     try {
       const content = ScriptTemplates.create(path === ENTRY_SCRIPT ? "game" : "behaviour", ScriptPaths.className(path));
       const script = await this.codeService.createScript(this.projectId, path, content);
       this.scripts.push(script);
-      this.monacoService.createOrGetModel(SCRIPTS_DIR + path, content, "typescript");
+      this.monacoService.createOrGetModel(ScriptPaths.toVirtual(path), content, "typescript");
       this.refreshTree();
       this.openScript(script);
     } catch (err) {
@@ -588,14 +588,14 @@ export class CodeWorkspaceComponent
       ? this.scripts.filter((f) => f.path.startsWith(node.relativePath ? `${node.relativePath}/` : ""))
       : this.scripts.filter((f) => f.path === node.relativePath);
     if (doomed.length === 0) return;
-    if (!confirm(tr('question.delete_node_confirmation', { value1: doomed.length === 1 ? `Scripts/${doomed[0].path}` : `${doomed.length} scripts in ${node.name}` }))) return;
+    if (!confirm(tr('question.delete_node_confirmation', { value1: doomed.length === 1 ? ScriptPaths.toVirtual(doomed[0].path) : `${doomed.length} scripts in ${node.name}` }))) return;
 
     try {
       for (const script of doomed) {
         await this.codeService.deleteScript(this.projectId, script);
         const deadTab = this.tabs.find((t) => t.file.path === script.path);
         if (deadTab) this.forceCloseTab(deadTab);
-        this.monacoService.disposeModel(SCRIPTS_DIR + script.path);
+        this.monacoService.disposeModel(ScriptPaths.toVirtual(script.path));
         this.scripts = this.scripts.filter((f) => f !== script);
       }
     } catch (err) {
@@ -658,10 +658,10 @@ export class CodeWorkspaceComponent
     this.isCompiling = true;
     this.cdr.detectChanges();
     const scriptPaths = this.scripts.map((f) => f.path);
-    scriptPaths.forEach((p) => this.monacoService.setMarkersFor(SCRIPTS_DIR + p, "compiler", []));
+    scriptPaths.forEach((p) => this.monacoService.setMarkersFor(ScriptPaths.toVirtual(p), "compiler", []));
 
     try {
-      const typeErrors = await this.monacoService.typeErrors(scriptPaths.map((p) => SCRIPTS_DIR + p));
+      const typeErrors = await this.monacoService.typeErrors(ScriptPaths.toCheck(scriptPaths, this.tabs.map((t) => t.file.path)).map((p) => ScriptPaths.toVirtual(p)));
       if (typeErrors.length > 0) {
         const first = typeErrors[0];
         this.compileStatus = "error";
@@ -679,7 +679,7 @@ export class CodeWorkspaceComponent
         const monaco = (window as any).monaco;
         for (const path of new Set(result.errors.map((e) => e.path ?? ENTRY_SCRIPT))) {
           this.monacoService.setMarkersFor(
-            SCRIPTS_DIR + path,
+            ScriptPaths.toVirtual(path),
             "compiler",
             result.errors
               .filter((e) => (e.path ?? ENTRY_SCRIPT) === path)
@@ -719,7 +719,7 @@ export class CodeWorkspaceComponent
    * @returns {number} The calculated padding in pixels.
    */
   public calculatePadding(path: string): number {
-    return path.split("/").length * 12;
+    return path.replace(/^\//, "").split("/").length * 12;
   }
 
   /**

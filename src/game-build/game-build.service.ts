@@ -5,7 +5,9 @@ import { AssetService } from 'src/app/api/services/asset.service';
 import { VisualScriptFilesService } from '@editor/visual-script/files/visual-script-files.service';
 import { AssetCodeService } from 'src/code-editor/asset-code.service';
 import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service';
-import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
+import { ENTRY_SCRIPT, ScriptPaths } from 'src/code-editor/script-paths';
+import { PackageScripts } from 'src/editor/assets/packages/package-scripts';
+import { UsedScripts } from './used-scripts';
 import { QualityDocument } from '@editor/quality/quality-document';
 import { ProjectSettingsDocument } from '@editor/project/project-settings-document';
 import { LoadingSettingsData } from 'src/runtime/loading-settings';
@@ -115,21 +117,21 @@ export class GameBuildService {
     if (!options.scenes.length) throw new BuildError(tr('error.no_scenes'));
 
     progress({ text: tr('status.compiling_scripts'), done: null });
-    const scripts = await this.compile(projectId);
+    const allScripts = await this.readScripts(projectId);
     GameBuildService.check(signal);
 
     const files = await this.listFiles(projectId);
     const project = await this.readProjectSettings(projectId, files);
     const scenes = GameBuildService.withLoadingScreen(options.scenes, project, files);
-    const closure = await AssetClosure.collect(
+    const { scripts, closure } = await this.collect(
       [...scenes, ...options.include],
-      scripts,
+      allScripts,
       files,
       async (asset) => {
         GameBuildService.check(signal);
+        progress({ text: tr('status.reading_file', { path: asset.virtualPath }), done: null });
         return firstValueFrom(this.api.getTextAssetContent(projectId, asset.id));
       },
-      (path) => progress({ text: tr('status.reading_file', { path }), done: null }),
     );
     const inGame = new Set(closure.assets.map((a) => a.id));
     const lost = files.find((f) => options.scenes.includes(f.id) && !inGame.has(f.id));
@@ -174,10 +176,35 @@ export class GameBuildService {
     }
   }
 
-  /** The project's scripts compiled for a game, or null when it has none. */
-  private async compile(projectId: string): Promise<string | null> {
+  /**
+   * The files of a game and its scripts. Each needs the other: the scenes say which scripts of the
+   * packages are used, and scripts name files, that may have behaviours of more of them.
+   */
+  private async collect(
+    roots: readonly string[],
+    all: ReadonlyMap<string, string>,
+    files: readonly BuildAsset[],
+    read: (asset: BuildAsset) => Promise<string>,
+  ): Promise<{ scripts: string | null; closure: AssetClosure }> {
+    const texts = new Map<string, Promise<string>>();
+    const readOnce = (asset: BuildAsset) => {
+      if (!texts.has(asset.id)) texts.set(asset.id, read(asset));
+      return texts.get(asset.id)!;
+    };
+    let used = UsedScripts.of(all, new Set());
+    for (;;) {
+      const scripts = used.size ? await this.compile(used) : null;
+      const closure = await AssetClosure.collect(roots, scripts, files, readOnce);
+      const names = new Set([...closure.texts.values()].flatMap((text) => [...PackageScripts.classNames(text)]));
+      const next = UsedScripts.of(all, names);
+      if (next.size === used.size) return { scripts, closure };
+      used = next;
+    }
+  }
+
+  /** Every script of the project, the visual ones as code. */
+  private async readScripts(projectId: string): Promise<Map<string, string>> {
     const [scripts, vscripts] = await Promise.all([this.code.readScripts(projectId), this.visualScripts.readCompiledScripts(projectId)]);
-    if (!scripts.length && !vscripts.length) return null;
     const files = new Map(scripts.map((s) => [s.path, s.content] as [string, string]));
     for (const vs of vscripts) {
       if (vs.code === null) {
@@ -188,11 +215,16 @@ export class GameBuildService {
       }
       files.set(vs.path, vs.code);
     }
+    return files;
+  }
+
+  /** Scripts compiled for a game. */
+  private async compile(files: Map<string, string>): Promise<string> {
     const { code, errors } = await this.compiler.bundle(files, ENTRY_SCRIPT, { production: true });
     if (code !== null && !errors.length) return code;
     const first = errors[0];
     throw new BuildError(
-      tr('error.scripts_do_not_compile', { path: SCRIPTS_DIR + (first?.path ?? ENTRY_SCRIPT), line: first?.line ?? 1, text: first?.text ?? '' }),
+      tr('error.scripts_do_not_compile', { path: ScriptPaths.toVirtual(first?.path ?? ENTRY_SCRIPT), line: first?.line ?? 1, text: first?.text ?? '' }),
     );
   }
 
