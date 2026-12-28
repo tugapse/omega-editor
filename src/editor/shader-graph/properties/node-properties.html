@@ -28,6 +28,14 @@
               }
             </select>
           }
+          @case ('cubemap') {
+            <select (change)="set(s.id, $any($event.target).value)">
+              <option value="" [selected]="!text(s)">{{ tr('option.no_cubemap') }}</option>
+              @for (c of cubemaps(); track c.uri) {
+                <option [value]="c.uri" [selected]="c.uri === text(s)">{{ c.name }}</option>
+              }
+            </select>
+          }
           @case ('gradient') {
             <editor-gradient-field [values]="numbers(s)" [steps]="node()!.values['blend'] === 'steps'" (changed)="set(s.id, $event)"></editor-gradient-field>
           }

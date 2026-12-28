@@ -1624,7 +1624,7 @@ Ler panorama
 Lê uma imagem de 360° segundo uma direção. Sem ligação, é o que a superfície refletiria. Desfoque escolhe um nível mais pequeno.
 
 @[keywords.texture_panorama]
-cubemap, ambiente, reflexo, hdri
+ambiente, reflexo, hdri, 360
 
 @[node.texture_size]
 Tamanho da textura
@@ -1790,3 +1790,51 @@ Vetor 4 global
 
 @[info.global_vec4]
 Quatro números que o jogo define uma vez para todos os grafos que os leem: ShaderGlobals.set('nome', [x, y, z, w]) num script. Até lá o grafo usa o valor por omissão.
+
+@[port.cubemap]
+Cubemap
+
+@[setting.cubemap_side]
+Lado
+
+@[option.no_cubemap]
+Nenhum
+
+@[option.side_direction]
+Pela direção
+
+@[option.side_front]
+Frente (−Z)
+
+@[option.side_right]
+Direita (+X)
+
+@[option.side_back]
+Trás (+Z)
+
+@[option.side_left]
+Esquerda (−X)
+
+@[option.side_top]
+Cima (+Y)
+
+@[option.side_bottom]
+Baixo (−Y)
+
+@[error.cubemap_not_linked]
+Ligue um cubemap a este nó.
+
+@[node.property_cubemap]
+Propriedade cubemap
+
+@[info.property_cubemap]
+Um cubemap que cada material deste grafo pode escolher no inspetor. Crie um no explorador de recursos com Novo ▸ Cubemap.
+
+@[node.texture_cubemap]
+Ler cubemap
+
+@[info.texture_cubemap]
+Lê um cubemap segundo uma direção do mundo; sem ligação, é o que a superfície refletiria. Lado lê antes um só lado, pelo uv: frente é −Z, direita +X, trás +Z, esquerda −X, cima +Y e baixo −Y. Desfoque escolhe um nível mais pequeno.
+
+@[keywords.texture_cubemap]
+cubo, skybox, ambiente, reflexo, lado, face

@@ -39,6 +39,16 @@ Abre {{editor.inspectors.texture_sampling.button.sampling}} na textura.
 - **Pixel art desfocada:** escolhe um {{editor.inspectors.texture_sampling.label.filter}} pixelizado.
 - **Uma linha na margem, ou uma imagem repetida:** muda {{editor.inspectors.texture_sampling.label.wrap}}. {{editor.inspectors.texture_sampling.option.repeat}} repete o mosaico, e {{editor.inspectors.texture_sampling.option.clamp}} não o faz.
 
+## Cubemaps
+
+Um cubemap são seis imagens à volta de um ponto: um céu, ou uma sala para refletir.
+
+1. Nos recursos, carrega em {{editor.asset_explorer.assets_explorer.button.new_menu_label}} e escolhe {{editor.asset_explorer.assets_explorer.list.new_cubemap}}. A janela dele abre.
+2. Põe uma imagem em cada lado. Cada lado diz o seu nome e o eixo do mundo para onde está virado: no meio e de cara para {{editor.cubemap.side.front}} (−Z), {{editor.cubemap.side.right}} (+X) fica à tua direita.
+3. Arrasta a vista ao lado para olhar em volta, e confirma que as margens se tocam. Depois carrega em {{editor.cubemap.button.save}}.
+
+Usa-o como imagem do céu, ou num [shader graph](shader-graph.md) com {{editor.shader_graph.node.texture_cubemap}}. Um lado sem imagem fica preto. As imagens devem ser quadradas, em png, jpg ou webp.
+
 ## Bom saber
 
 - Para efeitos que as definições normais não dão, como água, escudos ou padrões em movimento, cria um [shader graph](shader-graph.md).

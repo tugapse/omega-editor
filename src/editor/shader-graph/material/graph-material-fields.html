@@ -9,6 +9,11 @@
   @if (p.type === 'texture') {
     <editor-texture-slot [label]="p.name" [texture]="textureOf(p)" [noneLabel]="tr('label.graph_default')"
       (textureSelected)="setTexture(p, $event)"></editor-texture-slot>
+  } @else if (p.type === 'cubemap') {
+    <div class="field file">
+      <span class="label" [class.own]="hasOwn(p)">{{ p.name }}</span>
+      <editor-asset-slot accepts="cubemap" [uri]="cubemapOf(p)" [noneLabel]="tr('label.graph_default')" (picked)="setCubemap(p, $event)"></editor-asset-slot>
+    </div>
   } @else {
     <div class="field">
       <span class="label" [class.own]="hasOwn(p)">{{ p.name }}</span>

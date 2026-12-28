@@ -1,3 +1,7 @@
+import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
+import { TextureRefs } from '@editor/assets/texture-refs';
+import { slotTakes } from '@editor/inspectors/asset-slot/asset-slot-kinds';
+import { isSampler } from '../model/port-types';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { NodeRegistry } from '../nodes/node-registry';
 import { GradientField } from '@editor/shared/gradient-field/gradient-field';
@@ -47,6 +51,9 @@ export class NodeProperties {
   protected readonly description = nodeDescription;
   protected readonly portName = portLabel;
   protected readonly state = inject(ShaderGraphState);
+  private readonly explorer = inject(AssetsExplorerService);
+  /** The project's cubemaps, for cubemap settings. */
+  protected readonly cubemaps = computed(() => this.explorer.files().filter((f) => slotTakes('cubemap', f)).map((f) => ({ uri: TextureRefs.uri(f.id), name: f.path })));
   /** The project's images, for texture settings. */
   readonly images = input<readonly TextureOption[]>([]);
 
@@ -63,7 +70,7 @@ export class NodeProperties {
     if (!node || !def) return [];
     const linked = new Set(this.state.graph().links.filter((l) => l.to.node === node.id).map((l) => l.to.port));
     return visibleInputs(node, def)
-      .filter((p) => !linked.has(p.id) && !p.implicit && p.type !== 'texture')
+      .filter((p) => !linked.has(p.id) && !p.implicit && !isSampler(p.type))
       .map((port) => {
         const own = node.values[port.id];
         const numbers = Array.isArray(own) ? own : [...(port.default ?? [0])];

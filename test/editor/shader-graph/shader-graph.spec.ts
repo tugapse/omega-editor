@@ -5,7 +5,7 @@ import { uniformName } from 'src/editor/shader-graph/compiler/graph-properties';
 import { defaultShaderGraph } from 'src/editor/shader-graph/document/default-graph';
 import { ShaderGraphDocumentFile } from 'src/editor/shader-graph/document/shader-graph-document-file';
 import { GraphNode, ShaderGraph } from 'src/editor/shader-graph/model/graph-types';
-import { castExpr, literal } from 'src/editor/shader-graph/model/port-types';
+import { castExpr, literal, isSampler } from 'src/editor/shader-graph/model/port-types';
 import { addNode, connect, copyNodes, moveNodes, pasteClip, removeNodes } from 'src/editor/shader-graph/model/graph-edits';
 import { GraphHistory } from 'src/editor/shader-graph/state/graph-history';
 import { placeInside } from 'src/editor/shader-graph/palette/palette-place';
@@ -20,7 +20,7 @@ const link = (from: string, fromPort: string, to: string, toPort: string) => ({ 
 
 /** Every kind of node linked into one chain, so each one's GLSL is compiled. */
 function everyNodeGraph(): ShaderGraph {
-  const graph: ShaderGraph = { nodes: [node('out', 'output.surface'), node('tex', 'property.texture', { name: 'Tex', value: 'builtin://white' })], links: [] };
+  const graph: ShaderGraph = { nodes: [node('out', 'output.surface'), node('tex', 'property.texture', { name: 'Tex', value: 'builtin://white' }), node('cube', 'property.cubemap', { name: 'Cube' })], links: [] };
   let previous: { node: string; port: string } | null = null;
   for (const def of NodeRegistry.all()) {
     // A vertex value cannot come after the nodes only pixels have: vertex-stage.spec.ts has it.
@@ -30,9 +30,11 @@ function everyNodeGraph(): ShaderGraph {
     graph.nodes.push(node(id, def.type, values));
     const textureIn = def.inputs.find((p) => p.type === 'texture');
     if (textureIn) graph.links.push(link('tex', 'out', id, textureIn.id));
-    const numberIn = def.inputs.find((p) => p.type !== 'texture');
+    const cubemapIn = def.inputs.find((p) => p.type === 'cubemap');
+    if (cubemapIn) graph.links.push(link('cube', 'out', id, cubemapIn.id));
+    const numberIn = def.inputs.find((p) => !isSampler(p.type));
     if (previous && numberIn) graph.links.push(link(previous.node, previous.port, id, numberIn.id));
-    const out = def.outputs.find((p) => p.type !== 'texture');
+    const out = def.outputs.find((p) => !isSampler(p.type));
     if (out) previous = { node: id, port: out.id };
   }
   graph.links.push(link(previous!.node, previous!.port, 'out', 'base_color'));

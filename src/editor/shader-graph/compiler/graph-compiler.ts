@@ -7,7 +7,7 @@ import {
   COMPILED_SHADER_GRAPH_VERSION, CompiledShaderGraph, GRAPH_TEXTURE_UNITS, GraphMeshInput, GraphPropertyControl, ShaderGraphMode,
 } from 'omega-game-engine';
 import { GraphLink, GraphNode, NodeValue, PortType, ShaderGraph } from '../model/graph-types';
-import { canConnect, castExpr, literal, typeOfSize, widest } from '../model/port-types';
+import { canConnect, castExpr, isSampler, literal, typeOfSize, widest } from '../model/port-types';
 import { EmitContext, NodeDef, NodeProblem, PortDef } from '../nodes/node-definition';
 import { NodeRegistry } from '../nodes/node-registry';
 import { OUTPUT_NODE } from '../nodes/output-node';
@@ -95,7 +95,7 @@ export function compileShaderGraph(graph: ShaderGraph, lookup: NodeLookup = (typ
     emitNode(node, def, env, (p) => problems.push({ nodeId: node.id, ...p }));
   }
 
-  const textures = properties.list().filter((p) => p.type === 'texture').length;
+  const textures = properties.list().filter((p) => isSampler(p.type)).length;
   if (textures > GRAPH_TEXTURE_UNITS.length) problems.push({ nodeId: null, code: 'too_many_textures', args: { max: GRAPH_TEXTURE_UNITS.length } });
   if (problems.length) return { compiled: null, problems, portTypes };
 
@@ -195,7 +195,7 @@ export function emitNode(
     const expr = emitted[port.id];
     if (expr === undefined) continue;
     // A value read by several nodes is worked out once.
-    const keep = type !== 'texture' && env.used.has(`${node.id}:${port.id}`) && !isSimple(expr);
+    const keep = !isSampler(type) && env.used.has(`${node.id}:${port.id}`) && !isSimple(expr);
     env.values.set(`${node.id}:${port.id}`, keep ? env.sink.temp(type, expr) : expr);
   }
 }
@@ -213,9 +213,9 @@ function resolveInputs(
   for (const port of def.inputs) {
     const link = links.get(`${node.id}:${port.id}`);
     const from = link ? portTypes.get(`${link.from.node}:${link.from.port}`) : undefined;
-    const wanted = port.type === 'dynamic' ? (from && from !== 'texture' ? from : undefined) : port.type;
+    const wanted = port.type === 'dynamic' ? (from && !isSampler(from) ? from : undefined) : port.type;
     if (from && wanted && !canConnect(from, wanted)) report({ code: 'type_mismatch', args: { port: port.id } });
-    if (from && port.type === 'dynamic' && from === 'texture') report({ code: 'type_mismatch', args: { port: port.id } });
+    if (from && port.type === 'dynamic' && isSampler(from)) report({ code: 'type_mismatch', args: { port: port.id } });
     byPort.set(port.id, wanted ?? typeOfSize(unlinkedSize(node, port)));
   }
   const dynamicType = widest(def.inputs.filter((p) => p.type === 'dynamic').map((p) => byPort.get(p.id)!));

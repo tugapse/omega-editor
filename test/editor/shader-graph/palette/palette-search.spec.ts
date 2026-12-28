@@ -9,7 +9,7 @@ describe('Palette search', () => {
     expect(found('tint')).toContain('texture.tinted');
     expect(found('tint')).toContain('color.blend');
     expect(found('voronoi')).toContain('effect.cells_3d');
-    expect(found('cubemap')).toEqual(['texture.panorama']);
+    expect(found('cubemap')).toContain('texture.cubemap');
   });
 
   it('puts names before other words, and those before descriptions', () => {

@@ -39,7 +39,7 @@ export interface SettingOption {
 export interface SettingDef {
   id: string;
   labelKey: string;
-  kind: 'text' | 'number' | 'vector' | 'color' | 'select' | 'texture' | 'gradient' | 'switch';
+  kind: 'text' | 'number' | 'vector' | 'color' | 'select' | 'texture' | 'gradient' | 'switch' | 'cubemap';
   default: NodeValue;
   /** For 'select'. */
   options?: readonly SettingOption[];

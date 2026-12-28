@@ -1,3 +1,4 @@
+import { isSampler } from '../model/port-types';
 import { nodeLabel, portLabel } from '../nodes/node-description';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { GraphNode, PortType } from '../model/graph-types';
@@ -98,7 +99,7 @@ export class GraphNodeView {
     const type = this.portTypes().get(`${this.node().id}:${port.id}`) ?? (port.type === 'dynamic' ? 'float' : port.type);
     const linked = side === 'in' && this.linkedInputs().has(port.id);
     const own = this.node().values[port.id];
-    const hint = side === 'in' && !linked && !port.implicit && port.type !== 'texture'
+    const hint = side === 'in' && !linked && !port.implicit && !isSampler(port.type)
       ? formatValue(Array.isArray(own) ? own : port.default ?? [])
       : '';
     return { id: port.id, label: portLabel(port), color: PORT_COLORS[type], linked, hint };

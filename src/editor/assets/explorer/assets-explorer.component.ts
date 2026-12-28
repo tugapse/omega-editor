@@ -58,6 +58,8 @@ import { TextureRefs } from '@editor/assets/texture-refs';
 import { AssetTypes } from './asset-types';
 import { AssetTree } from './asset-tree';
 import { AssetFormat } from './asset-format';
+import { CubemapFileRef, CubemapFilesService } from '@editor/cubemap/cubemap-files.service';
+import { CubemapWindow } from '@editor/cubemap/cubemap-window';
 
 const tr = scoped('editor.asset_explorer.assets_explorer');
 
@@ -127,6 +129,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   private editor = inject(EditorService);
   private editorState = inject(EditorStateService);
   private materialFiles = inject(MaterialFilesService);
+  private cubemapFiles = inject(CubemapFilesService);
   private shaderGraphFiles = inject(ShaderGraphFilesService);
   private readonly animation = inject(AnimationSession);
   private readonly animationPreview = inject(AnimationPreviewService);
@@ -314,6 +317,9 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'animation':
         this.openAnimation(entry);
         return;
+      case 'cubemap':
+        this.openCubemap({ id: entry.id, path: entry.path });
+        return;
       case 'shadernode':
         await this.openShaderNode({ id: entry.id, path: entry.path });
         return;
@@ -338,6 +344,12 @@ export class AssetsExplorerComponent implements OnDestroy {
   openShaderGraph(file: { id: string; path: string }): void {
     const project = this.svc.projectId();
     if (project) ShaderGraphWindow.open(this.windows, project, file);
+  }
+
+  /** Opens a cubemap in its window. */
+  openCubemap(file: CubemapFileRef): void {
+    const project = this.svc.projectId();
+    if (project) CubemapWindow.open(this.windows, project, file);
   }
 
   /** Opens a clip in the Animation panel, on an entity of the scene that plays it. */
@@ -710,6 +722,7 @@ export class AssetsExplorerComponent implements OnDestroy {
         ],
       },
       { id: 'newMaterial', label: tr('menu.new_material'), icon: 'fa-palette' },
+      { id: 'newCubemap', label: tr('menu.new_cubemap'), icon: 'fa-dice-d6' },
       { id: 'qualityProfiles', label: tr('menu.quality_profiles'), icon: 'fa-gauge-high' },
       { id: 'upload', label: tr('menu.upload_files'), icon: 'fa-upload', separator: true },
       { id: 'importAll', label: tr('menu.create_prefabs_for_3d_models'), icon: 'fa-cubes', disabled: !this.svc.files().some((f) => ModelImportService.isImportable(f.name)) },
@@ -782,6 +795,7 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'vscript': return tr('menu.open_visual_script');
       case 'animation': return tr('menu.open_animation');
       case 'shadernode': return tr('menu.open_shader_node');
+      case 'cubemap': return tr('menu.open_cubemap');
     }
     if (AssetPlacementService.isPlaceable(entry)) return tr('menu.add_to_scene');
     return tr('menu.download');
@@ -876,6 +890,10 @@ export class AssetsExplorerComponent implements OnDestroy {
         this.goTo(state.folder);
         await this.newMaterial();
         break;
+      case 'newCubemap':
+        this.goTo(state.folder);
+        await this.newCubemap();
+        break;
       case 'newMaterialFromGraph':
         if (first?.kind === 'file') await this.newMaterialFromGraph({ id: first.id, path: first.path });
         break;
@@ -927,7 +945,7 @@ export class AssetsExplorerComponent implements OnDestroy {
    * @param {'folder' | 'scene' | 'script' | PropCategory} kind The type of asset to create.
    * @returns {Promise<void>}
    */
-  async onNew(kind: 'folder' | 'scene' | 'script' | 'vscript' | ShaderKind | 'material' | PropCategory): Promise<void> {
+  async onNew(kind: 'folder' | 'scene' | 'script' | 'vscript' | ShaderKind | 'material' | 'cubemap' | PropCategory): Promise<void> {
     this.newMenuOpen.set(false);
     if (this.svc.searching() || this.svc.showTrash()) this.svc.navigate(this.svc.currentFolder());
     if (kind === 'folder') await this.svc.newFolder();
@@ -937,6 +955,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (kind === 'tree' || kind === 'grass' || kind === 'stone' || kind === 'rock') await this.svc.newProp(kind);
     if (kind === 'shadergraph' || kind === 'shadernode' || kind === 'shadersubgraph') await this.newShader(kind);
     if (kind === 'material') await this.newMaterial();
+    if (kind === 'cubemap') await this.newCubemap();
   }
 
   /** Makes a visual script in the current folder (or Scripts/), and opens it. */
@@ -960,6 +979,22 @@ export class AssetsExplorerComponent implements OnDestroy {
     }
     const created = await this.svc.newShaderNode(kind === 'shadersubgraph');
     if (created) await this.openShaderNode(created);
+  }
+
+  /** Makes a cubemap in the current folder (or the textures' folder), and opens it. */
+  private async newCubemap(): Promise<void> {
+    const projectId = this.svc.projectId();
+    if (!projectId) return;
+    const name = tr('list.new_cubemap');
+    try {
+      const created = await this.cubemapFiles.create(projectId, this.svc.currentFolder(), name);
+      this.svc.navigate(AssetPaths.parent(created.path));
+      this.svc.select(created.id);
+      this.openCubemap(created);
+    } catch (err) {
+      this.svc.notify(tr('error.create_asset_failed', { name: `${name}.cubemap` }), 'error');
+      console.error(err);
+    }
   }
 
   /** Makes a lit material file in the current folder (or the materials' folder). */

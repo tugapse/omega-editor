@@ -4,6 +4,7 @@ import { EditorService } from '@editor/core/editor.service';
 import { WindowService } from '@editor/shell/window/window.service';
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
 import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs';
+import { AssetSlot } from '@editor/inspectors/asset-slot/asset-slot';
 import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { ShaderGraphWindow } from '../window/shader-graph-window';
 import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
@@ -17,7 +18,7 @@ import { tr } from '../shader-graph.i18n';
  */
 @Component({
   selector: 'editor-graph-material-fields',
-  imports: [TextureSlot],
+  imports: [TextureSlot, AssetSlot],
   templateUrl: './graph-material-fields.html',
   styleUrl: './graph-material-fields.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -107,12 +108,25 @@ export class GraphMaterialFields {
 
   protected hasOwn(p: GraphProperty): boolean {
     this.version();
+    if (p.type === 'cubemap') return !!this.material().cubemaps[p.name];
     return p.type === 'texture' ? !!this.material().textures[p.name] : !!this.material().values[p.name];
   }
 
   protected textureOf(p: GraphProperty): Texture | null {
     this.version();
     return this.material().textures[p.name] ?? null;
+  }
+
+  protected cubemapOf(p: GraphProperty): string {
+    this.version();
+    return this.material().cubemaps[p.name] ?? '';
+  }
+
+  protected setCubemap(p: GraphProperty, uri: string): void {
+    const { cubemaps } = this.material();
+    if (uri) cubemaps[p.name] = uri;
+    else delete cubemaps[p.name];
+    this.changed();
   }
 
   protected async setTexture(p: GraphProperty, choice: TextureChoice | null): Promise<void> {

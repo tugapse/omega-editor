@@ -15,6 +15,7 @@ import { OUTPUT_NODE } from './output-node';
 import { SUBGRAPH_NODES } from './subgraph-nodes';
 import { LOGIC_NODES } from './logic-nodes';
 import { SPACE_NODES } from './space-nodes';
+import { CUBEMAP_NODES } from './cubemap-nodes';
 import { UV_NODES } from './uv-nodes';
 import { COLOR_NODES } from './color-nodes';
 import { SHAPE_NODES } from './shape-nodes';
@@ -29,7 +30,7 @@ export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'subgraph', 's
 
 const ALL: readonly NodeDef[] = [
   ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...LOGIC_NODES, ...VECTOR_NODES, ...SPACE_NODES, ...UV_NODES,
-  ...TEXTURE_NODES, ...NORMAL_NODES, ...COLOR_NODES, ...SHAPE_NODES, ...EFFECT_NODES, ...NOISE_NODES, ...NOISE_3D_NODES, ...SUBGRAPH_NODES, ...PREVIEW_NODES, ...REROUTE_NODES, ...VERTEX_NODES, OUTPUT_NODE,
+  ...TEXTURE_NODES, ...CUBEMAP_NODES, ...NORMAL_NODES, ...COLOR_NODES, ...SHAPE_NODES, ...EFFECT_NODES, ...NOISE_NODES, ...NOISE_3D_NODES, ...SUBGRAPH_NODES, ...PREVIEW_NODES, ...REROUTE_NODES, ...VERTEX_NODES, OUTPUT_NODE,
 ];
 const BY_TYPE = new Map(ALL.map((d) => [d.type, d]));
 

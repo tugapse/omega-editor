@@ -1,0 +1,12 @@
+<button type="button" class="face" [title]="tr('title.look_at_side')" (click)="shown.emit()">
+  <span class="name">{{ name() }}</span>
+  @if (picture()) {
+    <img #image [src]="picture()" alt="" draggable="false" (load)="measure(image)" />
+  } @else {
+    <span class="empty">{{ tr('label.no_image') }}</span>
+  }
+</button>
+<editor-asset-slot accepts="image" [uri]="uri()" (picked)="picked.emit($event)"></editor-asset-slot>
+@if (picture() && stretched()) {
+  <p class="warn">{{ tr('warn.not_square') }}</p>
+}

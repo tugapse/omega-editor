@@ -1624,7 +1624,7 @@ Sample panorama
 Reads a 360° picture by a direction. Unlinked, it is what the surface would mirror. Blur picks a smaller level.
 
 @[keywords.texture_panorama]
-cubemap, environment, reflection, hdri
+environment, reflection, hdri, 360
 
 @[node.texture_size]
 Texture size
@@ -1790,3 +1790,51 @@ Global vector 4
 
 @[info.global_vec4]
 Four numbers the game sets once for every graph that reads them: ShaderGlobals.set('name', [x, y, z, w]) in a script. Until then the graph uses the default.
+
+@[port.cubemap]
+Cubemap
+
+@[setting.cubemap_side]
+Side
+
+@[option.no_cubemap]
+None
+
+@[option.side_direction]
+By direction
+
+@[option.side_front]
+Front (−Z)
+
+@[option.side_right]
+Right (+X)
+
+@[option.side_back]
+Back (+Z)
+
+@[option.side_left]
+Left (−X)
+
+@[option.side_top]
+Top (+Y)
+
+@[option.side_bottom]
+Bottom (−Y)
+
+@[error.cubemap_not_linked]
+Link a cubemap to this node.
+
+@[node.property_cubemap]
+Cubemap property
+
+@[info.property_cubemap]
+A cubemap every material of this graph can choose in the inspector. Make one in the Asset Explorer with New ▸ Cubemap.
+
+@[node.texture_cubemap]
+Sample cubemap
+
+@[info.texture_cubemap]
+Reads a cubemap by a direction of the world; unlinked, it is what the surface would mirror. Side reads a single side instead, by the uv: front is −Z, right +X, back +Z, left −X, top +Y and bottom −Y. Blur picks a smaller level.
+
+@[keywords.texture_cubemap]
+cube map, skybox, environment, reflection, side, face

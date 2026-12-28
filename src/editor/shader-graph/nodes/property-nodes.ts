@@ -2,12 +2,13 @@
 import type { GraphPropertyControl } from 'omega-game-engine';
 import { EmitContext, NodeDef, PortDef, SettingDef } from './node-definition';
 import { NodeValue, PortType } from '../model/graph-types';
+import { isSampler } from '../model/port-types';
 
 type PropertyKind = PortType | 'color';
 
 function property(kind: PropertyKind, value: NodeValue): NodeDef {
   const type: PortType = kind === 'color' ? 'vec4' : kind;
-  const outputs: PortDef[] = [{ id: 'out', labelKey: kind === 'texture' ? 'port.texture' : 'port.value', type }];
+  const outputs: PortDef[] = [{ id: 'out', labelKey: kind === 'texture' || kind === 'cubemap' ? `port.${kind}` : 'port.value', type }];
   return {
     type: `property.${kind}`,
     category: 'property',
@@ -19,7 +20,7 @@ function property(kind: PropertyKind, value: NodeValue): NodeDef {
       {
         id: 'value',
         labelKey: 'setting.default',
-        kind: kind === 'texture' ? 'texture' : kind === 'color' ? 'color' : kind === 'float' ? 'number' : 'vector',
+        kind: kind === 'texture' || kind === 'cubemap' ? kind : kind === 'color' ? 'color' : kind === 'float' ? 'number' : 'vector',
         default: value,
       },
     ],
@@ -27,10 +28,10 @@ function property(kind: PropertyKind, value: NodeValue): NodeDef {
       const name = String(ctx.setting('name')).trim();
       if (!name) {
         ctx.problem({ code: 'property_without_name' });
-        return { out: kind === 'texture' ? '' : `${type}(0.0)` };
+        return { out: isSampler(kind) ? '' : `${type}(0.0)` };
       }
       const uniform = ctx.property(name, kind, ctx.setting('value'));
-      return { out: uniform ?? (kind === 'texture' ? '' : `${type}(0.0)`) };
+      return { out: uniform ?? (isSampler(kind) ? '' : `${type}(0.0)`) };
     },
   };
 }
@@ -101,6 +102,7 @@ export const PROPERTY_NODES: readonly NodeDef[] = [
   property('vec4', [0, 0, 0, 0]),
   property('color', [1, 1, 1, 1]),
   property('texture', 'builtin://white'),
+  property('cubemap', ''),
   global('float', [0]),
   global('vec2', [0, 0]),
   global('vec3', [0, 0, 0]),

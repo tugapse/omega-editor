@@ -2,6 +2,7 @@ import { compileShaderGraph } from 'src/editor/shader-graph/compiler/graph-compi
 import { pixelOnly } from 'src/editor/shader-graph/compiler/graph-stages';
 import { addNode, copyNodes, removeNodes } from 'src/editor/shader-graph/model/graph-edits';
 import { GraphLink, NodeValue, ShaderGraph } from 'src/editor/shader-graph/model/graph-types';
+import { isSampler } from 'src/editor/shader-graph/model/port-types';
 import { NodeRegistry } from 'src/editor/shader-graph/nodes/node-registry';
 import { OUTPUT_NODE } from 'src/editor/shader-graph/nodes/output-node';
 import { previewFragment, previewVertex } from 'src/editor/shader-graph/preview/graph-preview-source';
@@ -106,14 +107,14 @@ describe('Vertex to pixel', () => {
 describe('Nodes in WebGL', () => {
   const gl = document.createElement('canvas').getContext('webgl2');
   const numbers = NodeRegistry.all().filter((d) => d.outputs.length && !['subgraph', 'output', 'user'].includes(d.category)
-    && d.outputs.every((o) => o.type !== 'texture'));
+    && d.outputs.every((o) => !isSampler(o.type)));
 
   /** One node, its textures linked and named, each output feeding a port. */
   function alone(type: string, to: string, extra: [string, string, Values?][] = [], more: string[] = []): ShaderGraph {
     const def = NodeRegistry.get(type)!;
-    const textures = def.inputs.filter((p) => p.type === 'texture').map((p) => `tex.out>n.${p.id}`);
+    const textures = def.inputs.filter((p) => isSampler(p.type)).map((p) => `${p.type}.out>n.${p.id}`);
     const named: Values = (def.settings ?? []).some((s) => s.id === 'name') ? { name: 'Own' } : {};
-    return graphOf([['n', type, named], ['tex', 'property.texture', { name: 'Tex' }], ...extra], [...textures, `n.${def.outputs[0]!.id}>${to}`, ...more]);
+    return graphOf([['n', type, named], ['texture', 'property.texture', { name: 'Tex' }], ['cubemap', 'property.cubemap', { name: 'Cube' }], ...extra], [...textures, `n.${def.outputs[0]!.id}>${to}`, ...more]);
   }
 
   it('each one links on its own in the surface', () => {

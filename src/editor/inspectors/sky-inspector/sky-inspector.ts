@@ -5,7 +5,7 @@ import { SkyboxRenderer } from 'omega-game-engine';
 import { scoped } from '../../../i18n/i18n';
 import { SettingField, SettingFields } from '../settings/setting-fields';
 import { SettingRow } from '../settings/setting-row/setting-row';
-import { PanoramaSlot } from './panorama-slot/panorama-slot';
+import { AssetSlot } from '../asset-slot/asset-slot';
 import { SKY_FIELDS, SKY_SECTIONS, SkySection } from './sky-fields';
 import { SKY_PRESETS, SkyPreset, SkyPresets } from './sky-presets';
 import { SkyMode, SkyTarget } from './sky-target';
@@ -15,7 +15,7 @@ const tr = scoped('editor.inspectors.sky_inspector');
 /** The inspector of the sky: where its colours come from, and how its sun, moon, clouds and stars look. Where they are is the day cycle's. */
 @Component({
   selector: 'editor-sky-inspector',
-  imports: [BehaviourPanel, RangeFillDirective, SettingRow, PanoramaSlot],
+  imports: [BehaviourPanel, RangeFillDirective, SettingRow, AssetSlot],
   templateUrl: './sky-inspector.html',
   styleUrls: ['../settings/settings.scss', './sky-inspector.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
