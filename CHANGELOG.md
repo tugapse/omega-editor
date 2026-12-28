@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.34.1 (2026-12-28)
+
+### Fixed
+
+- Opening a scene, and starting an exported game, held up the page for half a minute or more in Firefox. Objects that are drawn alike now share their shader programs (omega-game-engine 9.10.2). Games exported before have to be exported again.
+
 ## 0.34.0 (2026-12-27)
 
 ### Added
