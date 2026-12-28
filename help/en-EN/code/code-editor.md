@@ -23,6 +23,8 @@ The project's page also has a button for it, so you can write code without openi
 ## Help while you write
 
 - Type `this.` to see what a script can use.
+- Start to write a name, such as `Anim`. The list also has what the script has not imported yet, from the engine and from your other scripts, with where each one is from. Choose one, and its import is written for you.
+- If a name is underlined because its import is missing, put the cursor on it and press <kbd>Ctrl</kbd>+<kbd>.</kbd>, or click the light bulb. Then choose the import from the menu.
 - Hold the mouse over a name to read what it is.
 - <kbd>F1</kbd>, inside the code, opens the list of everything the code editor can do.
 - <kbd>Ctrl</kbd>+<kbd>F</kbd> searches the file.

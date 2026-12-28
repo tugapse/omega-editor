@@ -13,10 +13,13 @@
 - The inspector remembers, for each entity, which behaviours are open and which are closed (and the transform).
 - Arrows in a behaviour's title move it up or down; it can be undone.
 - The code editor offers `@entity`, `@entity(Behaviour)` and `@prefab` after `@`, with the other decorators.
+- The code editor suggests names a script has not imported yet, from the engine and the project's other scripts, and writes the import of the one chosen.
 - A page of the guide for the decorators of script fields: what each one does, and a script that uses them all.
 
 ### Fixed
 
+- The outputs of six shader graph nodes (object position and normal, bitangent, second uv, vertex and instance index) showed a key instead of their name.
+- The code editor's quick fix menu no longer cuts its longest line.
 - Choosing a decorator in a script whose engine import takes several lines no longer writes in the middle of it.
 - The inspector shows a material's new properties as soon as its shader graph is saved, without choosing the material again.
 

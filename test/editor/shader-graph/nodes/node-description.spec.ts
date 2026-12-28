@@ -13,4 +13,13 @@ describe('node descriptions', () => {
       .filter((key) => !BUILT_IN[`editor.shader_graph.${key}`]);
     expect(missing).toEqual([]);
   });
+
+  it('every text a node shows is in the catalog: its name, ports, settings and their options', () => {
+    const keys = NodeRegistry.all().flatMap((def) => [
+      ...(def.label ? [] : [def.labelKey]),
+      ...[...def.inputs, ...def.outputs].filter((p) => !p.label).map((p) => p.labelKey),
+      ...(def.settings ?? []).flatMap((s) => [s.labelKey, ...(s.options ?? []).map((o) => o.labelKey)]),
+    ]);
+    expect([...new Set(keys)].filter((key) => key && !BUILT_IN[`editor.shader_graph.${key}`])).toEqual([]);
+  });
 });
