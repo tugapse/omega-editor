@@ -1,5 +1,5 @@
 /**
- * The model generator: model files of the project (FBX, COLLADA), one per
+ * The model generator: model files of the project (FBX, GLB, COLLADA), one per
  * variant. Every model is stood on the ground and centred, and all of them
  * are scaled by one factor so the widest is 1 across (they keep their sizes
  * relative to each other). Far levels of detail are simplified, and the

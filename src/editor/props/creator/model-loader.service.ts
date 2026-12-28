@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ModelData, ColladaParser, FbxReader, FbxParser } from 'omega-game-engine';
+import { ModelData, ColladaParser, FbxReader, FbxParser, GltfParser } from 'omega-game-engine';
 import { ModelImportService } from '@editor/assets/explorer/model-import.service';
 import { ModelSource, ModelReader } from '@editor/props/models/model-reader';
 import { TexturePixels } from '@editor/props/textures/texture-noise';
@@ -11,9 +11,9 @@ import { ImageCodec } from './image-codec';
 const IMAGE_MAX = 1024;
 
 /**
- * Reads model files of the project (FBX, COLLADA) for the model generator:
+ * Reads model files of the project (FBX, GLB, COLLADA) for the model generator:
  * the engine's parsers, then every albedo the materials name decoded into
- * pixels. Embedded images (FBX) come with the file; separate ones (COLLADA)
+ * pixels. Embedded images (FBX, GLB) come with the file; separate ones (COLLADA)
  * are looked up in the project by name.
  */
 @Injectable({ providedIn: 'root' })
@@ -60,9 +60,10 @@ export class ModelLoaderService {
     return bytes ? ImageCodec.pixels(await ImageCodec.decode(bytes), IMAGE_MAX) : null;
   }
 
-  /** Parses FBX or COLLADA bytes. */
+  /** Parses FBX, GLB or COLLADA bytes. */
   private static async parse(buffer: ArrayBuffer): Promise<ModelData> {
     if (FbxReader.isFbx(buffer)) return FbxParser.parse(buffer);
+    if (GltfParser.isGlb(buffer)) return GltfParser.parse(buffer);
     if (ColladaParser.isCollada(buffer)) return ColladaParser.parse(new TextDecoder().decode(buffer));
     throw new Error(tr('error.not_a_model'));
   }

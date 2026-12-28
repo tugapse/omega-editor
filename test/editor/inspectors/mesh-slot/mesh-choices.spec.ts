@@ -23,8 +23,8 @@ describe('MeshChoices', () => {
     expect(MeshChoices.displayName('asset://x#mesh/0', models, meshes)).toBe('x › #0');
   });
 
-  it('takes the model files the engine reads, OBJ among them', () => {
-    expect(['a.obj', 'b.FBX', 'c.dae', 'd.glb', 'e.png'].map((name) => MeshChoices.isModel({ name }))).toEqual([true, true, true, false, false]);
+  it('takes the model files the engine reads, OBJ and GLB among them', () => {
+    expect(['a.obj', 'b.FBX', 'c.dae', 'd.GLB', 'e.gltf', 'f.png'].map((name) => MeshChoices.isModel({ name }))).toEqual([true, true, true, true, false, false]);
     expect(ModelImportService.isImportable('chair.obj')).toBeTrue();
   });
 });
