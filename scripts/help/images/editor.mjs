@@ -57,6 +57,13 @@ export class Editor {
     await sleep(800);
   }
 
+  /** Adds a behaviour to the entity selected, by its name. */
+  async addBehaviour(name) {
+    await this.click('.behaviours-header-container app-icon');
+    await this.click('.menu-container .menu-item-name', name);
+    await sleep(1000);
+  }
+
   /** Shows what is inside an entity. */
   expand(entity) {
     return this.browser.run((name) => {

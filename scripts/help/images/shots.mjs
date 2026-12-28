@@ -1,5 +1,10 @@
 /** The guide's pictures: the project and the scene each one is taken in, and how to get there. */
+import { readFileSync } from 'node:fs';
+import { pageFile } from '../pages.mjs';
 import { sleep } from './browser.mjs';
+
+/** The script a page shows whole, so that its picture is of what the reader copies. */
+const scriptOf = (page) => /```ts\n(import [\s\S]*?)```/.exec(readFileSync(pageFile('en-EN', page), 'utf8'))[1];
 
 export const SHOTS = [
   {
@@ -108,6 +113,18 @@ export const SHOTS = [
       await editor.asset('Scripts', 'PlayerController.ts');
       await sleep(3000);
       return editor.picture('editor-window .window');
+    },
+  },
+  {
+    // A template without scripts: one that has them is compiled only the first time it is opened.
+    name: 'decorators', template: 'shader-graph-examples', scene: 'Shader Graph Examples', size: [1440, 1600],
+    scripts: { 'Guard.ts': () => scriptOf('code/decorators') },
+    async take(editor) {
+      await editor.select('Mossy Rock');
+      await editor.addBehaviour('Guard');
+      await editor.click('editor-behaviour-inspector .chevron');
+      await sleep(600);
+      return editor.picture('editor-behaviour-inspector');
     },
   },
 ];
