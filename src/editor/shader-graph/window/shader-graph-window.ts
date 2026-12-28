@@ -1,5 +1,7 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input, signal, viewChild } from '@angular/core';
 import { WindowService } from '@editor/shell/window/window.service';
+import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
+import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
 import { EditorService } from '@editor/core/editor.service';
 import { OUTPUT_NODE } from '../nodes/output-node';
 import { ShaderGraphState } from '../state/shader-graph.state';
@@ -28,7 +30,7 @@ type Status = 'loading' | 'ready' | 'saving' | 'failed';
  */
 @Component({
   selector: 'editor-shader-graph-window',
-  imports: [GraphCanvas, NodeProperties, GraphPreview],
+  imports: [GraphCanvas, NodeProperties, GraphPreview, PaneResizer],
   providers: [ShaderGraphState, NodePreviews],
   templateUrl: './shader-graph-window.html',
   styleUrl: './shader-graph-window.scss',
@@ -38,6 +40,7 @@ type Status = 'loading' | 'ready' | 'saving' | 'failed';
 export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
   protected readonly tr = tr;
   protected readonly state = inject(ShaderGraphState);
+  protected readonly layout = inject(WorkspaceLayoutService);
   private readonly files = inject(ShaderGraphFilesService);
   private readonly thumbnails = inject(ShaderGraphThumbnails);
   private readonly userNodes = inject(UserNodesService);
