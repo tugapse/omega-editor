@@ -5,6 +5,18 @@
 ### Added
 
 - **Shader graph panes can be resized**, like the workspace's: the side panel and the preview's height, and the form in the window of a node written in GLSL. Sizes are remembered; a double click on a bar puts back the first one.
+- **Vertex output** in shader graphs: position, offset, normal and tangent of the mesh's vertices, in the object's space or the world's, with normals that follow the moved surface. Shadows move with it. **Vertex to pixel** works a value out per vertex.
+- **New shader graph nodes**: Blend colours and Texture with colour; hue, saturation, contrast, posterize, dither and HSV; compare, branch, and, or, not; more maths (modulo, roots, rounding, logarithm, arc functions, distance, DDX, DDY, fwidth); Transform between spaces and Refract; polar coordinates, twirl, flipbook and parallax; triplanar, texture level, texture size and 360° panorama; normals blended or made from a height; 3D noise, layered noise and 3D cells; checkerboard, circle, rectangle and polygon; vertex colour, second uv, object space, tangents, vertex and instance index; Vector 4, global vectors 2 and 4, and Reroute.
+- Shader graph properties shown as a slider or a switch in the material.
+- The node list is searched by other words too ("tint", "voronoi", "cubemap") and by what each node does.
+
+### Fixed
+
+- The inspector shows a material's new properties as soon as its shader graph is saved, without choosing the material again.
+
+### Changed
+
+- Needs the next omega-game-engine (vertex stage, `CompiledShaderGraph.inputs`).
 
 ## 0.36.0 (2026-12-28)
 

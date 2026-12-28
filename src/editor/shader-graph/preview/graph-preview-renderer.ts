@@ -135,7 +135,7 @@ export class GraphPreviewRenderer {
 
   /** Whether a compiled graph moves with time. */
   static moves(graph: CompiledShaderGraph): boolean {
-    return /\bi\.time\b/.test(graph.body);
+    return /\bi\.time\b/.test(graph.body + (graph.vertex?.body ?? ''));
   }
 
   /** The canvas it draws on. */
@@ -168,10 +168,12 @@ export class GraphPreviewRenderer {
       Math.cos(view.pitch) * Math.cos(view.yaw) * view.distance,
     ];
     const proj = mat4.perspective(mat4.create(), (35 * Math.PI) / 180, w / h, 0.05, 50);
-    const viewProj = mat4.multiply(mat4.create(), proj, mat4.lookAt(mat4.create(), eye, [0, 0, 0], [0, 1, 0]));
+    const look = mat4.lookAt(mat4.create(), eye, [0, 0, 0], [0, 1, 0]);
+    const viewProj = mat4.multiply(mat4.create(), proj, look);
 
     gl.useProgram(program);
     gl.uniformMatrix4fv(gl.getUniformLocation(program, 'u_viewProj'), false, viewProj);
+    gl.uniformMatrix4fv(gl.getUniformLocation(program, 'u_viewMatrix'), false, look);
     gl.uniform3fv(gl.getUniformLocation(program, 'u_cameraPosition'), eye);
     gl.uniform1f(gl.getUniformLocation(program, 'u_aspect'), w / h);
     gl.uniform2f(gl.getUniformLocation(program, 'u_previewSize'), w, h);

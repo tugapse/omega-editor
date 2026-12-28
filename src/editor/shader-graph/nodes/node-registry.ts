@@ -13,13 +13,23 @@ import { EFFECT_NODES } from './effect-nodes';
 import { NOISE_NODES } from './noise-nodes';
 import { OUTPUT_NODE } from './output-node';
 import { SUBGRAPH_NODES } from './subgraph-nodes';
+import { LOGIC_NODES } from './logic-nodes';
+import { SPACE_NODES } from './space-nodes';
+import { UV_NODES } from './uv-nodes';
+import { COLOR_NODES } from './color-nodes';
+import { SHAPE_NODES } from './shape-nodes';
+import { NORMAL_NODES } from './normal-nodes';
+import { NOISE_3D_NODES } from './noise-3d-nodes';
+import { VERTEX_NODES } from './vertex-nodes';
+import { REROUTE_NODES } from './reroute-node';
 import { GraphNode } from '../model/graph-types';
 
 /** The palette's order of categories. */
-export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'subgraph', 'scene', 'lighting', 'property', 'constant', 'math', 'vector', 'texture', 'effect', 'utility', 'user', 'output'];
+export const NODE_CATEGORIES: readonly NodeCategory[] = ['input', 'subgraph', 'scene', 'lighting', 'property', 'constant', 'math', 'logic', 'vector', 'uv', 'texture', 'color', 'shape', 'effect', 'utility', 'user', 'output'];
 
 const ALL: readonly NodeDef[] = [
-  ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...VECTOR_NODES, ...TEXTURE_NODES, ...EFFECT_NODES, ...NOISE_NODES, ...SUBGRAPH_NODES, ...PREVIEW_NODES, OUTPUT_NODE,
+  ...INPUT_NODES, ...SCENE_NODES, ...LIGHTING_NODES, ...PROPERTY_NODES, ...CONSTANT_NODES, ...MATH_NODES, ...LOGIC_NODES, ...VECTOR_NODES, ...SPACE_NODES, ...UV_NODES,
+  ...TEXTURE_NODES, ...NORMAL_NODES, ...COLOR_NODES, ...SHAPE_NODES, ...EFFECT_NODES, ...NOISE_NODES, ...NOISE_3D_NODES, ...SUBGRAPH_NODES, ...PREVIEW_NODES, ...REROUTE_NODES, ...VERTEX_NODES, OUTPUT_NODE,
 ];
 const BY_TYPE = new Map(ALL.map((d) => [d.type, d]));
 

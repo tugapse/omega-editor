@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnChanges, inject, input, signal } from '@angular/core';
-import { GraphMaterial, GraphProperty, ResourceHandle, Resources, Texture } from 'omega-game-engine';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { GraphMaterial, GraphProperty, GraphPropertyControl, ResourceHandle, Resources, Texture } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
 import { WindowService } from '@editor/shell/window/window.service';
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
@@ -8,6 +8,7 @@ import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { ShaderGraphWindow } from '../window/shader-graph-window';
 import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
 import { colorToHex, hexToColor } from '@editor/shared/color-hex';
+import { shaderGraphsRefreshed } from '../scene/shader-graph-scene';
 import { tr } from '../shader-graph.i18n';
 
 /**
@@ -21,7 +22,7 @@ import { tr } from '../shader-graph.i18n';
   styleUrl: './graph-material-fields.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GraphMaterialFields implements OnChanges {
+export class GraphMaterialFields {
   protected readonly tr = tr;
   private readonly editor = inject(EditorService);
   private readonly windows = inject(WindowService);
@@ -37,12 +38,26 @@ export class GraphMaterialFields implements OnChanges {
   /** The textures this inspector holds for each material slot, released when replaced. */
   private static held = new WeakMap<GraphMaterial, Map<string, ResourceHandle<Texture>>>();
 
-  ngOnChanges(): void {
-    this.failed.set(false);
-    this.material().loadGraph().then(
-      (graph) => this.properties.set(graph.properties),
-      () => this.failed.set(true),
-    );
+  constructor() {
+    // Again when the material changes, and when its graph is saved with other properties.
+    effect(() => {
+      const material = this.material();
+      shaderGraphsRefreshed();
+      this.failed.set(false);
+      material.loadGraph().then(
+        (graph) => {
+          if (material !== this.material()) return;
+          this.properties.set(graph.properties);
+          this.version.update((v) => v + 1);
+        },
+        () => this.failed.set(true),
+      );
+    });
+  }
+
+  /** The ends of a property shown as a slider. */
+  protected sliderOf(p: GraphProperty): Extract<GraphPropertyControl, { kind: 'slider' }> | null {
+    return p.control?.kind === 'slider' ? p.control : null;
   }
 
   /** The .shadergraph file beside the material's compiled graph, if the project has it. */

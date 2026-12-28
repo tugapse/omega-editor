@@ -19,5 +19,6 @@ export const CONSTANT_NODES: readonly NodeDef[] = [
   constant('float', 'float', 'number', [1]),
   constant('vec2', 'vec2', 'vector', [0, 0]),
   constant('vec3', 'vec3', 'vector', [0, 0, 0]),
+  constant('vec4', 'vec4', 'vector', [0, 0, 0, 0]),
   constant('color', 'vec4', 'color', [1, 1, 1, 1]),
 ];

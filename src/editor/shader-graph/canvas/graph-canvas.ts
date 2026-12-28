@@ -116,7 +116,7 @@ export class GraphCanvas {
     const own = this.state.subgraphType();
     return new Set(NodeRegistry.all().filter((d) => {
       // A subgraph has Inputs and Outputs instead of the surface, and is no node of its own.
-      if (own) return d.type === own || d.category === 'output';
+      if (own) return d.type === own || d.category === 'output' || !!d.graphOnly;
       return d.category === 'subgraph' || (d.single && this.state.graph().nodes.some((n) => n.type === d.type));
     }).map((d) => d.type));
   });

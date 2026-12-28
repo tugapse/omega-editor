@@ -112,6 +112,11 @@ export class NodeProperties {
     this.set(key, hexToColor(hex, numbers[3] ?? 1));
   }
 
+  /** A colour picked for an unlinked input, with as many numbers as it takes. */
+  protected setColorInput(field: InputField, hex: string): void {
+    this.set(field.port.id, hexToColor(hex, field.numbers[3] ?? 1).slice(0, field.numbers.length));
+  }
+
   /** Makes a dynamic input's value as wide as asked, keeping its numbers. */
   protected setSize(field: InputField, raw: string): void {
     const size = Number(raw);

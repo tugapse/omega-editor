@@ -23,7 +23,8 @@ function everyNodeGraph(): ShaderGraph {
   const graph: ShaderGraph = { nodes: [node('out', 'output.surface'), node('tex', 'property.texture', { name: 'Tex', value: 'builtin://white' })], links: [] };
   let previous: { node: string; port: string } | null = null;
   for (const def of NodeRegistry.all()) {
-    if (def.category === 'output') continue;
+    // A vertex value cannot come after the nodes only pixels have: vertex-stage.spec.ts has it.
+    if (def.category === 'output' || def.graphOnly) continue;
     const id = def.type.replace('.', '_');
     const values: GraphNode['values'] = def.category === 'property' ? { name: id } : {};
     graph.nodes.push(node(id, def.type, values));

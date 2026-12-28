@@ -4,9 +4,10 @@ import { GraphNode, PortType } from '../model/graph-types';
 import { NodeRegistry } from '../nodes/node-registry';
 import { PortDef } from '../nodes/node-definition';
 import { tr } from '../shader-graph.i18n';
-import { HEADER_HEIGHT, NODE_WIDTH, ROW_HEIGHT, nodeHeight, visibleInputs } from './node-layout';
+import { HEADER_HEIGHT, ROW_HEIGHT, nodeHeight, nodeWidth, visibleInputs } from './node-layout';
 import { PORT_COLORS } from './port-colors';
 import { NodePreviewView } from './node-preview-view';
+import { isReroute } from '../nodes/reroute-node';
 import { isPreviewNode, previewCollapsed } from '../nodes/preview-node';
 import { formatValue } from '../properties/value-format';
 
@@ -41,7 +42,8 @@ export interface PortPress {
   host: {
     '[style.left.px]': 'node().x',
     '[style.top.px]': 'node().y',
-    '[style.width.px]': 'width',
+    '[style.width.px]': 'width()',
+    '[class.small]': 'small()',
     '[style.height.px]': 'height()',
     '[class.selected]': 'selected()',
     '[class.problem]': '!!problem()',
@@ -66,7 +68,9 @@ export class GraphNodeView {
   /** A Preview node's fold button was pressed. */
   readonly fold = output<void>();
 
-  protected readonly width = NODE_WIDTH;
+  protected readonly width = computed(() => nodeWidth(this.node()));
+  /** A dot a link goes through: no header, no names. */
+  protected readonly small = computed(() => isReroute(this.node()));
   protected readonly headerHeight = HEADER_HEIGHT;
   protected readonly rowHeight = ROW_HEIGHT;
   protected readonly def = computed(() => NodeRegistry.forNode(this.node()));
