@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { PanelFoldsService } from '@editor/inspectors/behaviour-panel/panel-folds.service';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { TerrainBehaviour } from 'omega-game-engine';
 import { TerrainCavesTab } from './components/caves-tab/terrain-caves-tab';
@@ -37,6 +38,7 @@ export class TerrainInspector implements OnInit, OnDestroy {
    * @type {typeof tr}
    */
   protected readonly tr = tr;
+  protected readonly folds = inject(PanelFoldsService);
 
   /**
    * @input terrain The terrain behaviour object being inspected.

@@ -10,6 +10,8 @@
 - Shader graph properties shown as a slider or a switch in the material.
 - **Cubemaps**: New ▸ Cubemap in the Asset Explorer makes a `.cubemap` file, opened in its own window: the cube unfolded, each side with its name and the axis of the world it is towards (front −Z, right +X, back +Z, left −X, top +Y, bottom −Y), beside the cube seen from inside. The sky's picture takes one, and shader graphs have **Cubemap property** and **Sample cubemap**, which reads by direction or a single named side.
 - The node list is searched by other words too ("tint", "voronoi", "cubemap") and by what each node does.
+- The inspector remembers, for each entity, which behaviours are open and which are closed (and the transform).
+- Arrows in a behaviour's title move it up or down; it can be undone.
 - The code editor offers `@entity`, `@entity(Behaviour)` and `@prefab` after `@`, with the other decorators.
 - A page of the guide for the decorators of script fields: what each one does, and a script that uses them all.
 

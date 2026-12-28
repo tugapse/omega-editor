@@ -20,3 +20,25 @@
 input[type='checkbox'] {
   @include controls.switch-checkbox;
 }
+
+.move {
+  display: flex;
+
+  button {
+    padding: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--editor-panel-text-input-color);
+    background: none;
+    border: none;
+    opacity: 0.75;
+
+    &:hover:not(:disabled) {
+      opacity: 1;
+    }
+    &:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+  }
+}
