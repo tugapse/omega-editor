@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Loading screens**: a scene of the project, shown while another gets ready (its files, shaders, terrain and plants), in Play and in exported games. Project settings ▸ Loading screen chooses it, makes a ready-made one, and turns it off for the scenes that do not need it. New projects come with one. A script loads without it with `Scenes.load(name, { loadingScreen: false })`.
+- The component **Loading progress**: the bar, text or image beside it shows how much is loaded.
+
+### Fixed
+
+- Scenes with shadows run faster in Firefox, which waited for the graphics card in every frame (omega-game-engine 9.11.0).
+
 ## 0.34.1 (2026-12-28)
 
 ### Fixed

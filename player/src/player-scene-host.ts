@@ -1,6 +1,7 @@
-import { Engine, PrefabData, Scene, SceneHost, SceneManager, Prefabs, PrefabInstances } from 'omega-game-engine';
+import { Engine, PrefabData, PrepareOptions, Scene, SceneHost, SceneManager, Prefabs, PrefabInstances } from 'omega-game-engine';
 import { GameScene } from '../../src/game-build/game-format';
 import { SceneHold } from '../../src/runtime/scene-hold';
+import { LoadingSettings, LoadingSettingsData } from '../../src/runtime/loading-settings';
 import { SoundSettings } from '../../src/runtime/sound-settings-reader';
 import { GameLoader } from './game-loader';
 import { SoundHint } from './sound-hint';
@@ -18,14 +19,24 @@ export class PlayerSceneHost implements SceneHost {
     private readonly scenes: readonly GameScene[],
     private readonly loader: GameLoader,
     private readonly sound: SoundSettings,
+    private readonly loading: LoadingSettings,
   ) {}
 
   get names(): readonly string[] {
     return this.scenes.map((s) => s.name);
   }
 
-  async prepare(name: string): Promise<Scene> {
-    this.hold.freeze(this.engine.currentScene ?? null);
+  get loadingScreen(): string | null {
+    return LoadingSettingsData.screenName(this.loading, this.scenes);
+  }
+
+  loadsPlainly(name: string): boolean {
+    return LoadingSettingsData.goesWithout(this.loading, this.scenes, name);
+  }
+
+  async prepare(name: string, { behindScreen }: PrepareOptions = {}): Promise<Scene> {
+    if (behindScreen) this.hold.stepAside();
+    else this.hold.freeze(this.engine.currentScene ?? null);
     const { id } = this.scenes.find((s) => s.name === name)!;
     const scene = await SceneManager.loadScene(this.gl, await this.loader.loadJson(id));
     // Loading replaces the render pipeline with the saved one, which has no context yet.

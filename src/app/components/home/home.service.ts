@@ -14,7 +14,9 @@ import { FileDownloadService } from 'src/shared/file-download.service';
 import { ProjectNames } from './project-names';
 import { ErrorText } from 'src/shared/error-text';
 import { DefaultScene } from '@editor/scene/default-scene';
+import { LoadingScreenService } from '@editor/project/loading-screen/loading-screen.service';
 import { ProjectSettingsStore } from '@editor/project/project-settings-store';
+import { LoadingSettingsData } from 'src/runtime/loading-settings';
 import { ProjectDimension, ProjectSettingsData } from 'src/runtime/project-settings';
 
 const tr = scoped('app.home');
@@ -67,6 +69,7 @@ export class HomeService {
   private loadingOverlay = inject(LoadingService);
   private downloads = inject(FileDownloadService);
   private projectSettings = inject(ProjectSettingsStore);
+  private loadingScreens = inject(LoadingScreenService);
 
   /** The observable signal holding the list of all projects. */
   readonly projects = signal<ProjectResponse[]>([]);
@@ -196,9 +199,32 @@ export class HomeService {
         console.error('The new project\'s settings could not be written.', err);
       }
     }
-    this.projects.update((list) => [...list, project]);
+    const ready = await this.addLoadingScreen(project);
+    this.projects.update((list) => [...list, ready]);
     this.notify(tr('button.created_project', { name: project.name }));
-    return project;
+    return ready;
+  }
+
+  /**
+   * Gives a new project a loading screen, unless its template brought one. The game must not
+   * start with it, so the project also gets the scene to start with, if it had none.
+   * @param {ProjectResponse} project The new project.
+   * @returns {Promise<ProjectResponse>} The project, with its start scene. Without a loading screen when it could not be made.
+   */
+  private async addLoadingScreen(project: ProjectResponse): Promise<ProjectResponse> {
+    try {
+      const { settings, path } = await this.projectSettings.read(project.id);
+      if (settings.loading.scene) return project;
+      const scenes = await this.listScenes(project);
+      const start = ProjectList.mainScene(project, scenes) ?? (await this.createScene(project, tr('status.default_scene_name'), []));
+      const saved = await firstValueFrom(this.projectsApi.updateProject(project.id, { settings: { startScene: start.id } }));
+      const scene = await this.loadingScreens.create(project.id);
+      await this.projectSettings.write(project.id, { ...settings, loading: { ...settings.loading, scene } }, path ?? undefined);
+      return { ...project, ...saved };
+    } catch (err) {
+      console.error('The new project did not get a loading screen.', err);
+      return project;
+    }
   }
 
   /**
@@ -403,7 +429,9 @@ export class HomeService {
    */
   async play(project: ProjectResponse): Promise<void> {
     try {
-      const scene = ProjectList.mainScene(project, await this.listScenes(project));
+      const [scenes, { settings }] = await Promise.all([this.listScenes(project), this.projectSettings.read(project.id)]);
+      const screen = LoadingSettingsData.id(settings.loading.scene);
+      const scene = ProjectList.mainScene(project, scenes.filter((s) => s.id.toLowerCase() !== screen));
       // Nothing to play yet: the editor, with a first scene.
       if (!scene) return await this.openInEditor(project);
       this.router.navigate(['/editor', project.id, scene.id], { state: PlayOnOpen.STATE });

@@ -38,3 +38,16 @@ describe('SceneHold', () => {
     expect(scene.isRunning).toBeFalse();
   });
 });
+
+describe('SceneHold behind a loading screen', () => {
+  afterEach(() => (PhysicsWorld.main = null));
+
+  it('leaves the scene running and frees the place of its world', () => {
+    const scene = { isRunning: true } as Scene, world = { paused: false } as PhysicsWorld, hold = new SceneHold();
+    PhysicsWorld.main = world;
+    hold.stepAside();
+    hold.thaw();
+    expect([scene.isRunning, world.paused]).toEqual([true, false]);
+    expect(PhysicsWorld.main).toBeNull();
+  });
+});

@@ -8,6 +8,7 @@ import { BrowserCompilerService } from 'src/code-editor/browser-compiler.service
 import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
 import { QualityDocument } from '@editor/quality/quality-document';
 import { ProjectSettingsDocument } from '@editor/project/project-settings-document';
+import { LoadingSettingsData } from 'src/runtime/loading-settings';
 import { ProjectSettings } from 'src/runtime/project-settings';
 import { QualityProfileSet } from 'omega-game-engine';
 import { scoped } from '../i18n/i18n';
@@ -89,6 +90,12 @@ export class GameBuildService {
     return BuildSettingsFile.read(await firstValueFrom(this.api.getTextAssetContent(projectId, file.id)));
   }
 
+  /** The asset id of the project's loading screen, or null. A settings file that cannot be read is told when building. */
+  async loadingScene(projectId: string, files: readonly BuildAsset[]): Promise<string | null> {
+    const project = await this.readProjectSettings(projectId, files).catch(() => null);
+    return LoadingSettingsData.id(project?.loading.scene);
+  }
+
   /** Keeps the choices for the next build. */
   async saveSettings(projectId: string, settings: BuildSettings): Promise<void> {
     const file = new File([BuildSettingsFile.write(settings)], BUILD_SETTINGS_FILE, { type: 'application/json' });
@@ -112,8 +119,10 @@ export class GameBuildService {
     GameBuildService.check(signal);
 
     const files = await this.listFiles(projectId);
+    const project = await this.readProjectSettings(projectId, files);
+    const scenes = GameBuildService.withLoadingScreen(options.scenes, project, files);
     const closure = await AssetClosure.collect(
-      [...options.scenes, ...options.include],
+      [...scenes, ...options.include],
       scripts,
       files,
       async (asset) => {
@@ -128,7 +137,6 @@ export class GameBuildService {
 
     const sound = await this.readSound(projectId, files);
     const quality = await this.readQuality(projectId, files);
-    const project = await this.readProjectSettings(projectId, files);
     GameBuildService.check(signal);
 
     const zip = new GameZip();
@@ -143,7 +151,7 @@ export class GameBuildService {
           ...(quality ? { quality } : {}),
           ...(project ? { project } : {}),
           startScene: options.startScene,
-          scenes: GameAssets.scenes(closure.assets.filter((a) => options.scenes.includes(a.id))),
+          scenes: GameAssets.scenes(closure.assets.filter((a) => scenes.includes(a.id))),
           scripts: scripts === null ? null : SCRIPTS_FILE,
         },
         closure.assets,
@@ -281,6 +289,13 @@ export class GameBuildService {
       usedBy ? tr('warn.missing_reference', { path: usedBy.replace(/^\/+/, ''), id }) : tr('warn.missing_included_file', { id }),
     );
     return [...noCamera, ...gone];
+  }
+
+  /** The scenes of the game and its loading screen, which it takes also when it was not chosen. */
+  private static withLoadingScreen(scenes: readonly string[], project: ProjectSettings | null, files: readonly BuildAsset[]): string[] {
+    const id = LoadingSettingsData.id(project?.loading.scene);
+    const screen = files.find((f) => f.id.toLowerCase() === id && GameAssets.isScene(f));
+    return screen && !scenes.includes(screen.id) ? [...scenes, screen.id] : [...scenes];
   }
 
   private static check(signal: AbortSignal): void {

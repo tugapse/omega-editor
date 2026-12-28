@@ -30,13 +30,13 @@ describe('Project settings', () => {
   };
 
   it('shows each kind of game its own, and keeps the other\'s', () => {
-    expect(sections()).toEqual(['editor-project-new-scene-3d-section', 'editor-project-physics-section']);
+    expect(sections()).toEqual(['editor-project-new-scene-3d-section', 'editor-project-physics-section', 'editor-project-loading-section']);
     expect(gravity().length).toBe(3);
     type(gravity()[2], '4');
 
     project.change({ dimension: '2d', pixelArt: true });
     show();
-    expect(sections()).toEqual(['editor-project-sprites-section', 'editor-project-camera-2d-section', 'editor-project-physics-section']);
+    expect(sections()).toEqual(['editor-project-sprites-section', 'editor-project-camera-2d-section', 'editor-project-physics-section', 'editor-project-loading-section']);
     expect(gravity().length).toBe(2);
 
     project.change({ dimension: '3d' });

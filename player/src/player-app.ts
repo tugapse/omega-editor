@@ -42,8 +42,7 @@ export class PlayerApp {
     GameSound.silenceWhenHidden();
     const sound = SoundSettingsReader.read(manifest.sound);
     GameSound.apply(sound);
-    Scenes.setHost(new PlayerSceneHost(gl, engine, manifest.scenes, loader, sound));
-    await Scenes.load(first.name);
+    Scenes.setHost(new PlayerSceneHost(gl, engine, manifest.scenes, loader, sound, project.loading));
 
     let camera: boolean | null = null;
     const loop = new GameLoop(gl, engine, viewport, PlayerApp.rgba(manifest.background), (found) => {
@@ -52,7 +51,9 @@ export class PlayerApp {
       if (found) this.screen.hide();
       else this.screen.show('This scene has no camera.');
     });
+    // Before the first scene: the loading screen is drawn while it gets ready.
     loop.start();
+    await Scenes.load(first.name);
     // The engine listens for keys on the canvas.
     canvas.focus();
   }
