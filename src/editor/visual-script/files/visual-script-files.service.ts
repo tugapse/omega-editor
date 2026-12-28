@@ -127,7 +127,7 @@ export class VisualScriptFilesService {
     const wanted = new Set<string>();
     for (const s of scripts) {
       if (!s.code) continue;
-      const targetPath = VSCRIPT_DEBUG_DIR + s.path;
+      const targetPath = VSCRIPT_DEBUG_DIR + s.path.replace(/^\//, '');
       wanted.add(targetPath);
       const header = `// Generated from ${s.sourcePath} (debug output) — do not edit.\n`;
       const folder = AssetPaths.parent(targetPath);
@@ -149,6 +149,6 @@ export class VisualScriptFilesService {
 
   /** Ensures a virtual path starts with `Scripts/` for display in error messages. */
   static displayPath(relPath: string): string {
-    return relPath.startsWith(SCRIPTS_DIR) ? relPath : SCRIPTS_DIR + relPath;
+    return relPath.startsWith(SCRIPTS_DIR) ? relPath : ScriptPaths.toVirtual(relPath);
   }
 }

@@ -1,5 +1,5 @@
 import { AssetRefs } from 'src/game-build/asset-refs';
-import { ENTRY_SCRIPT, SCRIPTS_DIR } from 'src/code-editor/script-paths';
+import { ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from 'src/code-editor/script-paths';
 import { AssetCompanions } from '../explorer/asset-companions';
 import { AssetKinds } from '../explorer/asset-kinds';
 import { AssetEntry, AssetPaths, FileEntry } from '../explorer/asset-paths';
@@ -109,7 +109,7 @@ export class PackageContentsFinder {
   }
 
   private addScript(path: string): void {
-    this.add(this.byPath.get(SCRIPTS_DIR + path));
+    this.add(this.byPath.get(ScriptPaths.toVirtual(path)));
   }
 
   /** The project's scripts, read once and only when something may need them. */

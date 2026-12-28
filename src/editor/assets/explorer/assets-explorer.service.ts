@@ -4,7 +4,7 @@ import { AssetService } from 'src/app/api/services/asset.service';
 import { ProjectService } from 'src/app/api/services/project.service';
 import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { AssetResponse } from 'src/app/api/models/omega-api.models';
-import { SCRIPTS_DIR, ScriptPaths } from 'src/code-editor/script-paths';
+import { PACKAGES_ROOT, SCRIPTS_DIR, ScriptPaths } from 'src/code-editor/script-paths';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { AssetEntry, FileEntry, SortKey, AssetPaths } from './asset-paths';
 import { PropCategory } from '@editor/props/prop-types';
@@ -673,7 +673,7 @@ export class AssetsExplorerService {
   async newScript(): Promise<void> {
     const scriptsRoot = SCRIPTS_DIR.replace(/\/$/, '');
     const current = this.currentFolder();
-    const folder = AssetPaths.isInside(current, scriptsRoot) && current ? current : scriptsRoot;
+    const folder = current && ScriptPaths.hasScripts(`${current}/`) ? current : scriptsRoot;
     const name = AssetPaths.free('NewBehaviour.ts', this.namesIn(folder));
     const file = new File([ScriptTemplates.create('behaviour', ScriptPaths.className(name))], name, { type: 'text/plain' });
     const created = await this.createFile(file, folder, 'code');
@@ -711,7 +711,7 @@ export class AssetsExplorerService {
     try {
       const problem = await this.scriptBuild.build(id);
       if (problem) {
-        this.notify(tr('error.scripts_do_not_compile', { path: SCRIPTS_DIR + (problem.path ?? ''), line: problem.line, text: problem.text }), 'error');
+        this.notify(tr('error.scripts_do_not_compile', { path: ScriptPaths.toVirtual(problem.path ?? ''), line: problem.line, text: problem.text }), 'error');
         return false;
       }
       await this.refresh();
@@ -953,15 +953,15 @@ export class AssetsExplorerService {
     if (path !== null && project) ScriptWindow.open(this.windows, project, path);
   }
 
-  /** The script's path under Scripts/, or null (with a message) when it is elsewhere. */
+  /** The script's path as the code editor has it, or null (with a message) where scripts do not work. */
   private editablePath(entry: FileEntry): string | null {
-    if (!entry.path.startsWith(SCRIPTS_DIR)) {
-      this.notify(tr('error.scripts_location_restriction', { SCRIPTS_DIR: SCRIPTS_DIR }), 'error');
+    if (!ScriptPaths.hasScripts(entry.path)) {
+      this.notify(tr('error.scripts_location_restriction', { SCRIPTS_DIR, PACKAGES_DIR: PACKAGES_ROOT }), 'error');
       return null;
     }
     // Its code may change now: a later rename must not write the template again.
     this.freshScripts.delete(entry.id);
-    return entry.path.slice(SCRIPTS_DIR.length);
+    return ScriptPaths.fromVirtual(entry.path);
   }
 
   /**

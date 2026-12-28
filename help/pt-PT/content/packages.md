@@ -16,7 +16,9 @@ O editor encontra o que os teus ficheiros precisam de outras pastas. Um prefab, 
 1. Abre o projeto e escolhe {{editor.asset_explorer.assets_explorer.button.packages}} na barra do Explorador de Recursos.
 2. Escolhe {{editor.packages.package_card.button.add}} no pacote.
 
-Os ficheiros vão para uma pasta com o nome do pacote, dentro de **Packages**. Os scripts vão para **Scripts/Packages**, porque só funcionam dentro de **Scripts**. O editor compila-os, e podes usá-los logo. Nenhum ficheiro do teu projeto é substituído.
+Os ficheiros vão para uma pasta com o nome do pacote, dentro de **Packages**. Os scripts vão para **Scripts/Packages**. O editor compila-os, e podes usá-los logo. Nenhum ficheiro do teu projeto é substituído.
+
+Os scripts também funcionam em **Packages**, por isso podes tê-los ao lado dos outros ficheiros do pacote. Os teus scripts podem importá-los, e podes abri-los e mudá-los como os teus.
 
 ## Alterar um pacote
 
@@ -27,5 +29,7 @@ Os projetos que têm o pacote ficam com a versão que têm. Em cada um, abre a b
 ## Bom saber
 
 - Uma atualização substitui os ficheiros do pacote nesse projeto, e as alterações que lhes fizeste aí perdem-se. Os ficheiros que mudaste de sítio ou de nome são atualizados onde estão agora.
+- Um jogo só leva o que usa de um pacote: os scripts de que uma cena, um prefab ou outro script precisam, e os ficheiros deles.
+- Se o teu projeto e um pacote tiverem um comportamento com o mesmo nome, é usado o teu.
 - As definições do projeto, os perfis de qualidade e o **main.ts** nunca vão num pacote: cada projeto tem os seus.
 - Se apagares um pacote da biblioteca, os projetos que o têm ficam com os ficheiros. Não é possível anular.
