@@ -28,6 +28,16 @@ Uma só janela tem todas as definições: as do editor, as do projeto e a qualid
 
 Aquilo com que começam as cenas e os sprites novos não muda os que já tens. A gravidade conta para todas as cenas, a partir da próxima vez que jogares.
 
+### O ecrã de carregamento
+
+As cenas grandes demoram a ficar prontas. O ecrã de carregamento é uma cena mostrada entretanto, para ninguém ver um nível a aparecer aos bocados. Os projetos novos já trazem uma, com o Bit e uma barra.
+
+1. Abre a cena **Carregamento** (**Loading**, se criaste o projeto em inglês) e muda-a como quiseres: outra imagem, outras cores, o teu logótipo.
+2. Para usar outra cena, escolhe-a em {{editor.project.project_settings_window.label.loading_scene}}. Um projeto que não tenha nenhuma ganha uma com {{editor.project.project_settings_window.button.make_loading_scene}}.
+3. Na lista por baixo, desliga-o nas cenas pequenas que não precisam dele.
+
+Uma barra, um texto ou uma imagem preenchida em parte mostra quanto já carregou quando a sua entidade tem o componente {{editor.inspectors.ui_inspector.title.loading_progress_behaviour}}. Joga a cena de carregamento para a veres mexer.
+
 ### Uma cena com a sua própria gravidade
 
 1. Escolhe o título no topo da árvore da cena. As definições da cena abrem no inspetor.

@@ -28,6 +28,16 @@ One window has all the settings: those of your editor, those of the project, and
 
 What new scenes and sprites start with does not change the ones you already have. The gravity does count for every scene, from the next time you play.
 
+### The loading screen
+
+Big scenes take a while to be ready. The loading screen is a scene shown meanwhile, so nobody sees a level appear in pieces. New projects come with one, with Bit and a bar.
+
+1. Open the **Loading** scene and change it as you like: another picture, other colours, your logo.
+2. To use another scene, choose it in {{editor.project.project_settings_window.label.loading_scene}}. A project that has none gets one with {{editor.project.project_settings_window.button.make_loading_scene}}.
+3. In the list below, turn it off for small scenes that do not need it.
+
+A bar, a text or a partly filled image shows how much is loaded when its entity has the component {{editor.inspectors.ui_inspector.title.loading_progress_behaviour}}. Press play in the loading scene to see it move.
+
 ### A scene with its own gravity
 
 1. Choose the title at the top of the scene tree. The scene's own settings open in the inspector.

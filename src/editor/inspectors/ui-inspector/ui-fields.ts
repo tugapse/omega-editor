@@ -92,6 +92,7 @@ export const UI_SECTIONS: Readonly<Record<string, readonly UiSection[]>> = {
     TEXT_EFFECTS(0.01),
   ],
   UiProgress: [{ title: null, fields: [num('value', 0.01), num('max', 0.1), choice('from', ['left', 'right', 'top', 'bottom']), color('trackColor'), color('fillColor'), num('radius'), num('inset'), slide('smooth', 0, 1, 0.01, 'info.smooth'), on('blocksPointer', 'info.blocks_pointer')] }],
+  LoadingProgressBehaviour: [{ title: null, fields: [line('text', 'info.loading_text')] }],
   UiButton: [CONTROL],
   UiToggle: [{ title: null, fields: [on('on'), choice('look', ['check', 'switch']), line('group', 'info.group'), color('offColor'), color('onColor'), color('markColor'), num('radius')] }, CONTROL],
   UiSlider: [{ title: null, fields: [num('value', 0.01, undefined), num('min', 0.1, undefined), num('max', 0.1, undefined), num('step', 0.01, 0, 'info.step'), color('trackColor'), color('fillColor'), color('knobColor'), num('thickness')] }, CONTROL],

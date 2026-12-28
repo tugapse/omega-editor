@@ -193,7 +193,10 @@ Scripts change scene by name, in Play and in the exported game:
 import { Scenes } from 'omega-game-engine';
 
 await Scenes.load('Level 2'); // Scenes.names lists them, Scenes.current is the running one
+await Scenes.load('Menu', { loadingScreen: false }); // without the project's loading screen
 ```
+
+The loading screen is a scene of the project, chosen in Project settings ▸ Loading screen: it is shown until the next scene can be seen whole. New projects come with one.
 
 The player's source is in `player/`. `npm run build-player` builds it into `build/player/`; `npm start` and `npm run build` do it first.
 

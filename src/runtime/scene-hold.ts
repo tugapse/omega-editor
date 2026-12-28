@@ -21,6 +21,14 @@ export class SceneHold {
     PhysicsWorld.main = null;
   }
 
+  /**
+   * For a scene that goes on running while the next one is built, the loading
+   * screen: only its physics world stops being the main one.
+   */
+  stepAside(): void {
+    PhysicsWorld.main = null;
+  }
+
   /** The next scene did not load: the held one goes on where it was. */
   thaw(): void {
     if (!this.held) return;

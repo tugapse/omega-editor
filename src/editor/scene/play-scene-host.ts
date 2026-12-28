@@ -2,6 +2,7 @@ import {
   JsonSerializedData,
   PhysicsWorld,
   PrefabData,
+  PrepareOptions,
   Scene,
   SceneHost,
   SceneManager,
@@ -9,6 +10,7 @@ import {
 } from 'omega-game-engine';
 import type { GameScene } from 'src/game-build/game-format';
 import { SceneHold } from 'src/runtime/scene-hold';
+import { LoadingSettings, LoadingSettingsData } from 'src/runtime/loading-settings';
 import type { SoundSettings } from 'src/runtime/sound-settings-reader';
 import { GameSound } from 'src/runtime/game-sound';
 import { ScenePhysics } from 'src/runtime/scene-physics';
@@ -24,6 +26,8 @@ export interface PlaySceneSource {
   loadPrefab(uri: string): Promise<PrefabData | null>;
   /** The project's sound. */
   sound(): SoundSettings;
+  /** The project's loading screen. */
+  loading(): LoadingSettings;
   /** The scene in the viewport. */
   current(): Scene;
   /** Puts a scene in the viewport in place of the current one, and starts it. */
@@ -44,9 +48,18 @@ export class PlaySceneHost implements SceneHost {
     return this.source.scenes.map((s) => s.name);
   }
 
-  async prepare(name: string): Promise<Scene> {
+  get loadingScreen(): string | null {
+    return LoadingSettingsData.screenName(this.source.loading(), this.source.scenes);
+  }
+
+  loadsPlainly(name: string): boolean {
+    return LoadingSettingsData.goesWithout(this.source.loading(), this.source.scenes, name);
+  }
+
+  async prepare(name: string, { behindScreen }: PrepareOptions = {}): Promise<Scene> {
     const { gl, scenes } = this.source;
-    this.hold.freeze(this.source.current());
+    if (behindScreen) this.hold.stepAside();
+    else this.hold.freeze(this.source.current());
     const { id } = scenes.find((s) => s.name === name)!;
     const scene = await SceneManager.loadScene(gl, await this.source.loadScene(id));
     await PrefabInstances.refreshAll(gl, scene, (uri) => this.source.loadPrefab(uri));

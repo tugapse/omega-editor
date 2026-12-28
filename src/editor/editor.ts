@@ -1136,6 +1136,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
           JSON.parse(await firstValueFrom(this.assetService.getTextAssetContent(projectId, id))),
         loadPrefab: (uri) => this.prefabLinks.read(uri),
         sound: () => this.projectSound.settings(),
+        loading: () => this.projectSettings.settings().loading,
         current: () => this.scene,
         show: (scene, physics) => this.showGameScene(scene, physics),
       }),

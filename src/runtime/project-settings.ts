@@ -1,6 +1,7 @@
 import { InputMapConfig, SortingLayers } from 'omega-game-engine';
 import { GameInput } from './game-input';
 import { InputSettingsData } from './input-settings';
+import { LoadingSettings, LoadingSettingsData } from './loading-settings';
 import { Camera2DSettings, NewSceneSettings, Scene3DSettings } from './new-scene-settings';
 import { PhysicsSettings, PhysicsSettingsData } from './physics-settings';
 import { ScenePhysics } from './scene-physics';
@@ -23,6 +24,8 @@ export interface ProjectSettings {
   physics: PhysicsSettings;
   /** The game's actions and what does them. */
   input: InputMapConfig;
+  /** The loading screen. */
+  loading: LoadingSettings;
 }
 
 /** Reading, defaults and applying of project settings (pure but for `apply`). */
@@ -38,6 +41,7 @@ export class ProjectSettingsData {
       scene3D: NewSceneSettings.scene3D(),
       physics: PhysicsSettingsData.defaults(),
       input: InputSettingsData.defaults(),
+      loading: LoadingSettingsData.defaults(),
     };
   }
 
@@ -70,6 +74,7 @@ export class ProjectSettingsData {
       scene3D: NewSceneSettings.readScene3D(d['scene3D']),
       physics: PhysicsSettingsData.read(d['physics']),
       input: InputSettingsData.read(d['input']),
+      loading: LoadingSettingsData.read(d['loading']),
     };
   }
 
