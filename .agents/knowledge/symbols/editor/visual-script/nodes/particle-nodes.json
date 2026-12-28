@@ -1,0 +1,107 @@
+{
+  "source_path": "/editor/visual-script/nodes/particle-nodes.ts",
+  "symbols": [
+    {
+      "id": "src/editor/visual-script/nodes/particle-nodes.ts#targetExpr",
+      "label": "Function",
+      "name": "targetExpr",
+      "parent": "",
+      "signature": "function targetExpr(ctx: VsEmitContext): string",
+      "description": "Determines the target entity expression for a particle node execution. It returns the entity linked via the 'entity' input if one is provided; otherwise, it defaults to the parent context ('this.parent').",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "A string representing the target entity expression",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/particle-nodes.ts#PARTICLE_NODES",
+      "label": "Constant",
+      "name": "PARTICLE_NODES",
+      "parent": "",
+      "signature": "export const PARTICLE_NODES: readonly VsNodeDef[] =",
+      "description": "An array containing definitions for all available particle system control nodes used in the visual scripting editor, such as play, pause, stop, and emit.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/particle-nodes.ts#PARTICLE_NODES[0].exec",
+      "label": "Method",
+      "name": "particles.play.exec",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('ParticleSystemBehaviour'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(ParticleSystemBehaviour)?.play();`); ctx.emitExec('exec'); }",
+      "description": "Executes the particle play action. It imports the ParticleSystemBehaviour, constructs a line of code to call the play method on the target entity's behaviour, and then passes execution to the next node.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/particle-nodes.ts#PARTICLE_NODES[1].exec",
+      "label": "Method",
+      "name": "particles.pause.exec",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('ParticleSystemBehaviour'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(ParticleSystemBehaviour)?.pause();`); ctx.emitExec('exec'); }",
+      "description": "Executes the particle pause action. It imports the ParticleSystemBehaviour, constructs a line of code to call the pause method on the target entity's behaviour, and then passes execution to the next node.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/particle-nodes.ts#PARTICLE_NODES[2].exec",
+      "label": "Method",
+      "name": "particles.stop.exec",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('ParticleSystemBehaviour'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(ParticleSystemBehaviour)?.stop({ clear: ${ctx.input('clear')} });`); ctx.emitExec('exec'); }",
+      "description": "Executes the particle stop action. It imports the ParticleSystemBehaviour, constructs a line of code to call the stop method on the target entity's behaviour, passing the value of the 'clear' input as an argument, and then passes execution to the next node.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/particle-nodes.ts#PARTICLE_NODES[3].exec",
+      "label": "Method",
+      "name": "particles.emit.exec",
+      "parent": "VsNodeDef",
+      "signature": "exec(ctx) { ctx.useImport('ParticleSystemBehaviour'); ctx.line(`${targetExpr(ctx)}?.getBehaviour(ParticleSystemBehaviour)?.emit(${ctx.input('count')});`); ctx.emitExec('exec'); }",
+      "description": "Executes the particle emit action. It imports the ParticleSystemBehaviour, constructs a line of code to call the emit method on the target entity's behaviour, using the value from the 'count' input, and then passes execution to the next node.",
+      "params": {
+        "ctx": "The execution context object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "AnimatableFields",
+    "name": "animatable-fields",
     "source_path": "/editor/animation/model/animatable-fields.ts",
     "doc_path": "/editor/animation/model/animatable-fields.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the logic for identifying which properties across an entity, its components, and its behaviors are eligible for animation within the editor environment. It recursively traverses object structures, applying strict filters based on predefined sets like NOT_ANIMATED and LEFT_OUT. The core functionality involves gathering fields from the TRANSFORM_COMPONENT, entity properties, and behavior inspector specifications, mapping them into AnimatableField structures."
+    "semantic_summary": "This component defines the logic for determining which properties on an entity, its components, or its associated behaviours are eligible for animation tracking within the editor environment. It systematically traverses entity properties, behaviour fields, and shader material properties, applying strict filtering rules. The traversal supports nested plain objects up to a defined depth to capture complex data structures for animation binding."
   },
   "graph_edges": [
     {

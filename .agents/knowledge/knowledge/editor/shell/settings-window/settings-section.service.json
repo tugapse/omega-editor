@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "SettingsSection",
+    "name": "settings-section.service.ts",
     "source_path": "/editor/shell/settings-window/settings-section.service.ts",
     "doc_path": "/editor/shell/settings-window/settings-section.service.json",
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the state of the active settings page within the application's Settings window. It maintains a reactive signal, 'current', which defaults to 'viewportCamera' upon initialization. Its primary role is to dictate which specific settings view is displayed by consuming components, enforcing that the state adheres to the defined SettingsSectionId union type."
+    "semantic_summary": "This service manages the state of the currently active settings page within the application's Settings window. It exposes a signal, `current`, which holds the identifier for the displayed section, defaulting to 'viewportCamera'. Its primary role is state management for navigation between predefined settings views, not rendering or data persistence. It relies on a union type, `SettingsSectionId`, to constrain possible section identifiers."
   },
   "graph_edges": [
     {

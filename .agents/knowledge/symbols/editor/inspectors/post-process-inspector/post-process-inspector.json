@@ -1,0 +1,266 @@
+{
+  "source_path": "/editor/inspectors/post-process-inspector/post-process-inspector.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector",
+      "label": "Class",
+      "name": "PostProcessInspector",
+      "parent": "",
+      "signature": "export class PostProcessInspector {",
+      "description": "Inspector component responsible for displaying and managing the settings and effects of a PostProcessVolume within the editor interface. It initializes a BehaviourTarget and validates the color table texture upon receiving the volume.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.tr",
+      "label": "Property",
+      "name": "PostProcessInspector.tr",
+      "parent": "PostProcessInspector",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string key for the inspector component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.editor",
+      "label": "Property",
+      "name": "PostProcessInspector.editor",
+      "parent": "PostProcessInspector",
+      "signature": "private readonly editor = inject(EditorService);",
+      "description": "Provides access to the global EditorService instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.files",
+      "label": "Property",
+      "name": "PostProcessInspector.files",
+      "parent": "PostProcessInspector",
+      "signature": "private readonly files = inject(FileDownloadService);",
+      "description": "Provides access to the FileDownloadService for saving assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.changes",
+      "label": "Property",
+      "name": "PostProcessInspector.changes",
+      "parent": "PostProcessInspector",
+      "signature": "private readonly changes = inject(ChangeDetectorRef);",
+      "description": "Provides access to the ChangeDetectorRef to manually trigger view updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.sections",
+      "label": "Property",
+      "name": "PostProcessInspector.sections",
+      "parent": "PostProcessInspector",
+      "signature": "protected readonly sections = POST_SECTIONS;",
+      "description": "Stores the predefined sections configuration for post-process settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.lens",
+      "label": "Property",
+      "name": "PostProcessInspector.lens",
+      "parent": "PostProcessInspector",
+      "signature": "protected readonly lens = LENS_SECTIONS;",
+      "description": "Stores the predefined lens sections configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.looks",
+      "label": "Property",
+      "name": "PostProcessInspector.looks",
+      "parent": "PostProcessInspector",
+      "signature": "protected readonly looks = READY_LOOKS;",
+      "description": "Stores the predefined ready looks configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.target",
+      "label": "Property",
+      "name": "PostProcessInspector.target",
+      "parent": "PostProcessInspector",
+      "signature": "protected target!: BehaviourTarget<PostProcessVolume>;",
+      "description": "Holds the BehaviourTarget instance wrapping the PostProcessVolume.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.notTable",
+      "label": "Property",
+      "name": "PostProcessInspector.notTable",
+      "parent": "PostProcessInspector",
+      "signature": "protected notTable = false;",
+      "description": "A flag indicating whether the image loaded for the color table does not match the expected dimensions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.volume",
+      "label": "Property",
+      "name": "PostProcessInspector.volume",
+      "parent": "PostProcessInspector",
+      "signature": "@Input({ required: true }) set volume(volume: PostProcessVolume) {",
+      "description": "Sets the PostProcessVolume instance that this inspector will manage. Upon setting, it initializes the BehaviourTarget and validates the color table.",
+      "params": {
+        "volume": "The PostProcessVolume instance to inspect"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes BehaviourTarget, calls checkTable()",
+      "calls": [
+        "BehaviourTarget.new",
+        "PostProcessInspector.checkTable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.volume",
+      "label": "Property",
+      "name": "PostProcessInspector.volume",
+      "parent": "PostProcessInspector",
+      "signature": "get volume(): PostProcessVolume {",
+      "description": "Returns the PostProcessVolume currently being inspected via the wrapped BehaviourTarget.",
+      "params": {},
+      "returns": "the PostProcessVolume object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.reduced",
+      "label": "Method",
+      "name": "PostProcessInspector.reduced",
+      "parent": "PostProcessInspector",
+      "signature": "protected get reduced(): boolean {",
+      "description": "Determines if the view should be drawn at reduced quality. It checks if the current engine quality's post effects are less than the full quality setting.",
+      "params": {},
+      "returns": "a boolean indicating reduced quality",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.setTable",
+      "label": "Method",
+      "name": "PostProcessInspector.setTable",
+      "parent": "PostProcessInspector",
+      "signature": "protected setTable(choice: TextureChoice | null): void {",
+      "description": "Updates the color table texture URI within the volume's target state. It then emits a sceneEdited event and triggers a texture validation check.",
+      "params": {
+        "choice": "The TextureChoice object containing the URI, or null if none is selected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the target state, emits sceneEdited event",
+      "calls": [
+        "BehaviourTarget.set",
+        "EditorService.sceneEdited.emit",
+        "PostProcessInspector.checkTable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.saveTable",
+      "label": "Method",
+      "name": "PostProcessInspector.saveTable",
+      "parent": "PostProcessInspector",
+      "signature": "protected async saveTable(): Promise<void> {",
+      "description": "Saves the current color table as a PNG file named 'neutral-color-table.png' using the file download service, after generating the file content.",
+      "params": {},
+      "returns": "a Promise that resolves to void",
+      "raises": [],
+      "side_effects": "Performs file download/saving operation",
+      "calls": [
+        "ColorTableFile.png",
+        "FileDownloadService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.checkTable",
+      "label": "Method",
+      "name": "PostProcessInspector.checkTable",
+      "parent": "PostProcessInspector",
+      "signature": "private async checkTable(): Promise<void> {",
+      "description": "Validates the color table texture URI. It attempts to load the image; if successful, it compares the loaded image dimensions against the expected size. It updates the notTable flag and notifies Angular of changes.",
+      "params": {},
+      "returns": "a Promise that resolves to void",
+      "raises": [],
+      "side_effects": "Reads texture URI from volume, updates internal state (notTable), triggers view update",
+      "calls": [
+        "Resources.for().loadImage",
+        "ColorTableImage.sizeOf",
+        "ChangeDetectorRef.markForCheck"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/post-process-inspector/post-process-inspector.ts#PostProcessInspector.use",
+      "label": "Method",
+      "name": "PostProcessInspector.use",
+      "parent": "PostProcessInspector",
+      "signature": "protected use(look: ReadyLook): void {",
+      "description": "Applies a specified visual preset (ReadyLook) to the PostProcessVolume. After applying the preset, it notifies the editor that the scene has been edited.",
+      "params": {
+        "look": "The ReadyLook object to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the PostProcessVolume state, emits sceneEdited event",
+      "calls": [
+        "ReadyLooks.apply",
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

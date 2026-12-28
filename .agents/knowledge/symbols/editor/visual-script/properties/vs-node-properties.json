@@ -1,0 +1,311 @@
+{
+  "source_path": "/editor/visual-script/properties/vs-node-properties.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#InputField",
+      "label": "Type",
+      "name": "InputField",
+      "parent": "",
+      "signature": "interface InputField { port: VsPortDef; value: VsValue; }",
+      "description": "Represents a displayable and editable input field for a node's property, containing the port definition and its current value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties",
+      "label": "Class",
+      "name": "VsNodeProperties",
+      "parent": "",
+      "signature": "@Component({ selector: 'editor-vs-node-properties', templateUrl: './vs-node-properties.html', styleUrl: './vs-node-properties.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class VsNodeProperties {",
+      "description": "Component that renders the right-panel inspector for a selected Visual Script node, displaying its configurable properties and any compiler problems associated with it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.tr",
+      "label": "Property",
+      "name": "VsNodeProperties.tr",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly tr = tr;",
+      "description": "Provides access to the internationalization translation function for displaying localized strings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.label",
+      "label": "Property",
+      "name": "VsNodeProperties.label",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly label = vsNodeLabel;",
+      "description": "Provides access to the node label constant.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.description",
+      "label": "Property",
+      "name": "VsNodeProperties.description",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly description = vsNodeDescription;",
+      "description": "Provides access to the node description constant.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.state",
+      "label": "Property",
+      "name": "VsNodeProperties.state",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly state = inject(VisualScriptState);",
+      "description": "Injects and provides access to the global VisualScriptState service, managing graph and node state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.node",
+      "label": "Property",
+      "name": "VsNodeProperties.node",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly node = this.state.selectedNode;",
+      "description": "Reads the currently selected node object from the VisualScriptState.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.def",
+      "label": "Property",
+      "name": "VsNodeProperties.def",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly def = computed(() => { const node = this.node(); return node ? VsNodeRegistry.forNode(node, this.state.graph()) ?? null : null; });",
+      "description": "Computes and returns the full definition object for the currently selected node by querying the VsNodeRegistry using the node and the current graph state.",
+      "params": {},
+      "returns": "the node definition object, or null if no node is selected",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "VsNodeRegistry.forNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.settings",
+      "label": "Property",
+      "name": "VsNodeProperties.settings",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly settings = computed(() => this.def()?.settings ?? []);",
+      "description": "Exposes the array of settings associated with the node definition, returning an empty array if no definition is available.",
+      "params": {},
+      "returns": "an array of settings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.inputs",
+      "label": "Property",
+      "name": "VsNodeProperties.inputs",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly inputs = computed<InputField[]>(() => { const node = this.node(), def = this.def(); if (!node || !def) return []; const linked = new Set(this.state.graph().links.filter((l) => l.to.node === node.id).map((l) => l.to.port)); return def.inputs .filter((p) => !linked.has(p.id) && !isExecType(p.type) && p.type !== 'entity' && p.type !== 'behaviour' && p.type !== 'list' && p.type !== 'any') .map((port) => { const own = node.values[port.id]; return { port, value: own !== undefined ? own : (port.default ?? defaultValueFor(port.type as any)) }; }); });",
+      "description": "Computes and returns an array of input fields for the selected node. It filters out ports that are already linked in the graph or are of execution/special types ('entity', 'behaviour', 'list', 'any'), and determines the value using the node's current value or the port's default value.",
+      "params": {},
+      "returns": "an array of InputField objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.state.graph().links.filter",
+        "isExecType",
+        "defaultValueFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.problems",
+      "label": "Property",
+      "name": "VsNodeProperties.problems",
+      "parent": "VsNodeProperties",
+      "signature": "protected readonly problems = computed(() => this.state.result().problems.map((p) => ({ nodeId: p.nodeId, text: tr(`error.${p.code}`, p.args) })),",
+      "description": "Computes and returns an array of compiler problems associated with the selected node by mapping the state's results to include the node ID and a localized error message.",
+      "params": {},
+      "returns": "an array of objects containing nodeId and text",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.state.result().problems.map",
+        "this.tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.text",
+      "label": "Method",
+      "name": "VsNodeProperties.text",
+      "parent": "VsNodeProperties",
+      "signature": "protected text(id: string, fallback: VsValue): string { const own = this.node()?.values[id]; return String(own !== undefined ? own : fallback); }",
+      "description": "Retrieves the string representation of a property value for a given ID, falling back to the provided fallback value if the node does not have a value set for that ID.",
+      "params": {
+        "id": "The ID of the property",
+        "fallback": "The default value to use if the property is not set on the node"
+      },
+      "returns": "the string representation of the value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.bool",
+      "label": "Method",
+      "name": "VsNodeProperties.bool",
+      "parent": "VsNodeProperties",
+      "signature": "protected bool(id: string, fallback: VsValue): boolean { const own = this.node()?.values[id]; return (own !== undefined ? own : fallback) === true; }",
+      "description": "Checks if a property value is strictly true, using the node's value if available, or the fallback value otherwise.",
+      "params": {
+        "id": "The ID of the property",
+        "fallback": "The default value to use if the property is not set on the node"
+      },
+      "returns": "a boolean indicating if the value is true",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.set",
+      "label": "Method",
+      "name": "VsNodeProperties.set",
+      "parent": "VsNodeProperties",
+      "signature": "protected set(key: string, value: VsValue): void { const node = this.node(); if (node) this.state.setValue(node.id, key, value); }",
+      "description": "Updates a specific property value on the selected node by calling the state's setValue method, provided a node is currently selected.",
+      "params": {
+        "key": "The key (property name) to update",
+        "value": "The new value to assign to the property"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling this.state.setValue",
+      "calls": [
+        "this.state.setValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.sizeOf",
+      "label": "Method",
+      "name": "VsNodeProperties.sizeOf",
+      "parent": "VsNodeProperties",
+      "signature": "protected sizeOf(type: VsPortType): number { return type === 'vec3' ? 3 : type === 'vec2' ? 2 : 1; }",
+      "description": "Determines the size of a vector type based on the provided VsPortType, returning 3 for 'vec3', 2 for 'vec2', and 1 otherwise.",
+      "params": {
+        "type": "The type of the port"
+      },
+      "returns": "the dimension size of the vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.asString",
+      "label": "Method",
+      "name": "VsNodeProperties.asString",
+      "parent": "VsNodeProperties",
+      "signature": "protected asString(v: VsValue): string { return typeof v === 'string' ? v : ''; }",
+      "description": "Converts a given VsValue into a string; returns an empty string if the value is not of type string.",
+      "params": {
+        "v": "The value to convert"
+      },
+      "returns": "the string representation of the value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.asNumbers",
+      "label": "Method",
+      "name": "VsNodeProperties.asNumbers",
+      "parent": "VsNodeProperties",
+      "signature": "protected asNumbers(v: VsValue, size: number): number[] { const arr = Array.isArray(v) ? v : [0]; return Array.from({ length: size }, (_, i) => arr[i] ?? 0); }",
+      "description": "Converts a VsValue into an array of numbers of a specified size. If the input value is not an array, it defaults to an array containing zero, and missing elements are filled with 0.",
+      "params": {
+        "v": "The value to convert",
+        "size": "The desired length of the resulting array"
+      },
+      "returns": "an array of numbers",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.setNumber",
+      "label": "Method",
+      "name": "VsNodeProperties.setNumber",
+      "parent": "VsNodeProperties",
+      "signature": "protected setNumber(key: string, current: VsValue, size: number, index: number, raw: string): void { const n = Number(raw); if (!Number.isFinite(n)) return; const next = this.asNumbers(current, size); next[index] = n; this.set(key, next); }",
+      "description": "Updates a specific number within a vector property. It parses the raw string input to a number, ignores non-finite numbers, creates a new array based on the current value, sets the specified index to the new number, and then updates the node state.",
+      "params": {
+        "key": "The property key",
+        "current": "The current value of the property",
+        "size": "The expected size of the vector",
+        "index": "The index of the number to change",
+        "raw": "The raw string input from the UI"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling this.set",
+      "calls": [
+        "this.asNumbers",
+        "this.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/properties/vs-node-properties.ts#VsNodeProperties.selectNode",
+      "label": "Method",
+      "name": "VsNodeProperties.selectNode",
+      "parent": "VsNodeProperties",
+      "signature": "protected selectNode(id: string | null): void { if (id) this.state.select(id, false); }",
+      "description": "Programmatically selects a node in the editor by calling the state's select method if a valid node ID is provided.",
+      "params": {
+        "id": "The ID of the node to select, or null"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state by calling this.state.select",
+      "calls": [
+        "this.state.select"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

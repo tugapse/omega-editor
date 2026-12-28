@@ -1,0 +1,36 @@
+{
+  "component": {
+    "name": "ParticleShapeTool",
+    "source_path": "/editor/viewport/particles/particle-shape-tool.ts",
+    "doc_path": "/editor/viewport/particles/particle-shape-tool.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the ParticleShapeTool, an interactive editor utility responsible for allowing users to define and manipulate the shape of a particle system within the viewport. It manages the interaction lifecycle, handling mouse events to detect handle selection and drag operations. The tool utilizes a TerrainOverlay for 3D-to-2D projection, updating the particle system's shape data in real-time as handles are dragged, and emits an event upon completion."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/particles/particle-shape-tool.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/particles/particle-shape-tool.ts",
+      "target": "/editor/sprites/shape-handles.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/viewport/particles/particle-shape-tool.ts",
+      "target": "/editor/terrain/tools/terrain-overlay.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "gl-matrix",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

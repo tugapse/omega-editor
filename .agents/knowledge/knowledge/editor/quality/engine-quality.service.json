@@ -6,7 +6,7 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the synchronization of rendering quality settings across three contexts: the editor's preview, the active scene, and predefined quality profiles. It handles initialization by subscribing to scene load events to create quality snapshots for rollback capabilities. Core functionality includes setting preview overrides, applying presets to either preview or scene, and providing methods to read or write quality values directly to the active scene object."
+    "semantic_summary": "This service acts as the central manager for rendering quality settings, coordinating between the editor's preview state, the active scene's persistent data, and global project profiles. It handles state synchronization by subscribing to scene load events to create quality snapshots for rollback capabilities. Key responsibilities include applying presets, setting overrides in both preview and scene contexts, and providing mechanisms to restore previous states."
   },
   "graph_edges": [
     {
@@ -42,7 +42,9 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
     "has_side_effects": true
   }
 }

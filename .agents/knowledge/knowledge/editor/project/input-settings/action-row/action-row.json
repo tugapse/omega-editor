@@ -1,0 +1,40 @@
+{
+  "component": {
+    "name": "ActionRow",
+    "source_path": "/editor/project/input-settings/action-row/action-row.ts",
+    "doc_path": "/editor/project/input-settings/action-row/action-row.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component renders a single row within the project's input settings interface, responsible for displaying an action's configuration and generated script code. It manages state modifications like renaming, adding, or removing input bindings via an injected state service. It interacts with a controller monitor to determine if the action is currently active and provides functionality to copy the associated script snippet to the clipboard."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/input-settings/action-row/action-row.ts",
+      "target": "/editor/project/input-settings/action-row/action-row.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/input-settings/action-row/action-row.ts",
+      "target": "/editor/shell/toast/toast.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/input-settings/action-row/action-row.ts",
+      "target": "/runtime/input-settings.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/input-settings/action-row/action-row.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

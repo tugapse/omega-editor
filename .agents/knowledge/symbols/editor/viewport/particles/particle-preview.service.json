@@ -1,0 +1,260 @@
+{
+  "source_path": "/editor/viewport/particles/particle-preview.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#REST",
+      "label": "Constant",
+      "name": "REST",
+      "parent": "",
+      "signature": "const REST = 0.8;",
+      "description": "Defines the threshold (0.8) for the 'rested' time. When the accumulated rested time exceeds this value, a non-repeating particle effect is automatically restarted.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService",
+      "label": "Class",
+      "name": "ParticlePreviewService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class ParticlePreviewService {",
+      "description": "Service that manages the real-time preview of particle effects within the editor viewport. It allows users to see effects without committing changes to the scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.selected",
+      "label": "Property",
+      "name": "ParticlePreviewService.selected",
+      "parent": "ParticlePreviewService",
+      "signature": "readonly selected = signal<ParticleSystemBehaviour | null>(null);",
+      "description": "Holds the currently selected particle system behaviour. It is null if no particle system is selected.",
+      "params": {},
+      "returns": "ParticleSystemBehaviour | null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.playing",
+      "label": "Property",
+      "name": "ParticlePreviewService.playing",
+      "parent": "ParticlePreviewService",
+      "signature": "readonly playing = signal(true);",
+      "description": "Indicates whether the particle preview is currently active or paused.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.speed",
+      "label": "Property",
+      "name": "ParticlePreviewService.speed",
+      "parent": "ParticlePreviewService",
+      "signature": "readonly speed = signal(1);",
+      "description": "Stores the current playback speed multiplier for the particle previews.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.systems",
+      "label": "Property",
+      "name": "ParticlePreviewService.systems",
+      "parent": "ParticlePreviewService",
+      "signature": "private systems: ParticleSystemBehaviour[] = [];",
+      "description": "Maintains an array of active particle system behaviours currently being previewed.",
+      "params": {},
+      "returns": "ParticleSystemBehaviour[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.leaders",
+      "label": "Method",
+      "name": "ParticlePreviewService.leaders",
+      "parent": "ParticlePreviewService",
+      "signature": "private get leaders(): ParticleSystemBehaviour[] {",
+      "description": "Calculates and returns an array containing only the particle systems that are not sub-emitters. These are considered the primary emitters for restart and seek operations.",
+      "params": {},
+      "returns": "ParticleSystemBehaviour[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.rested",
+      "label": "Property",
+      "name": "ParticlePreviewService.rested",
+      "parent": "ParticlePreviewService",
+      "signature": "private rested = 0;",
+      "description": "Tracks the accumulated time during which the particle effect is not actively alive. This value is used to trigger automatic restarts.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.select",
+      "label": "Method",
+      "name": "ParticlePreviewService.select",
+      "parent": "ParticlePreviewService",
+      "signature": "select(entity: SceneEntity | null | undefined): void {",
+      "description": "Selects a particle effect associated with a given entity. It generates the relevant particle systems, stops any existing preview, updates the internal state, and starts the new preview.",
+      "params": {
+        "entity": "The entity whose particle effect should be previewed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.systems, this.selected, and sets this.playing to true.",
+      "calls": [
+        "ParticleEffect.of",
+        "ParticlePreviewService.stop",
+        "ParticlePreviewService.playing.set",
+        "ParticlePreviewService.start"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.stop",
+      "label": "Method",
+      "name": "ParticlePreviewService.stop",
+      "parent": "ParticlePreviewService",
+      "signature": "stop(): void {",
+      "description": "Stops the current particle preview entirely. It iterates over all active systems to set their previewing flag to false, clears the system list, and resets the selected entity and rested time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.systems, this.selected, and this.rested.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.setPlaying",
+      "label": "Method",
+      "name": "ParticlePreviewService.setPlaying",
+      "parent": "ParticlePreviewService",
+      "signature": "setPlaying(on: boolean): void {",
+      "description": "Sets the global playing state for the particle previews. If set to true, it calls the play method on all active systems; otherwise, it pauses them.",
+      "params": {
+        "on": "Boolean indicating whether to start or pause previews"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state of all systems in this.systems.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.setSpeed",
+      "label": "Method",
+      "name": "ParticlePreviewService.setSpeed",
+      "parent": "ParticlePreviewService",
+      "signature": "setSpeed(speed: number): void {",
+      "description": "Sets the playback speed for all currently active particle systems. It updates the internal speed signal and applies the new speed to every system.",
+      "params": {
+        "speed": "The desired playback speed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the previewSpeed property of all systems in this.systems.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.restart",
+      "label": "Method",
+      "name": "ParticlePreviewService.restart",
+      "parent": "ParticlePreviewService",
+      "signature": "restart(): void {",
+      "description": "Resets the rested time to zero and restarts all primary particle systems (leaders). It then ensures the preview is playing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.rested and calls restart() on systems in this.leaders.",
+      "calls": [
+        "ParticlePreviewService.setPlaying"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.seek",
+      "label": "Method",
+      "name": "ParticlePreviewService.seek",
+      "parent": "ParticlePreviewService",
+      "signature": "seek(seconds: number): void {",
+      "description": "Stops playback and seeks all primary particle systems (leaders) to a specified time point. This allows pausing the effect at a specific moment.",
+      "params": {
+        "seconds": "The time point to seek to"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.playing state and calls seek() on systems in this.leaders.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.count",
+      "label": "Method",
+      "name": "ParticlePreviewService.count",
+      "parent": "ParticlePreviewService",
+      "signature": "get count(): number {",
+      "description": "Calculates and returns the total number of alive particles across all active particle systems in the preview.",
+      "params": {},
+      "returns": "number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.update",
+      "label": "Method",
+      "name": "ParticlePreviewService.update",
+      "parent": "ParticlePreviewService",
+      "signature": "update(seconds: number): void {",
+      "description": "Updates the preview state every frame. It checks if the preview is playing and if systems exist; if not, it returns. It updates the rested time based on system liveness and triggers a restart if the threshold is exceeded.",
+      "params": {
+        "seconds": "The time elapsed since the last frame"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.rested and potentially calls ParticlePreviewService.restart.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-preview.service.ts#ParticlePreviewService.start",
+      "label": "Method",
+      "name": "ParticlePreviewService.start",
+      "parent": "ParticlePreviewService",
+      "signature": "private start(): void {",
+      "description": "Initializes the preview state for all active systems. It sets the previewing flag to true, applies the current speed, and pauses the systems if the global playing state is false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the previewing flag and previewSpeed of all systems in this.systems.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

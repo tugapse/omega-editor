@@ -1,63 +1,65 @@
 # TerrainInspectorStateService (`src/editor/terrain/inspector/terrain-inspector.state.ts`)
 
-This service manages the component-scoped state and viewport bridge for the TerrainInspector, persisting UI memory per terrain instance across sessions.
+This service manages the component-scoped state and viewport bridge for the Terrain Inspector, persisting UI memory per terrain instance while coordinating interactions with editor services.
 
 ## Look here to
-- How to initialize the inspector state for a specific `TerrainBehaviour` instance.
-- Where to modify the state when the inspector is closed and needs to be saved back to memory.
+- How to load or save the UI state (tab, brush settings, etc.) for a specific terrain instance.
+- Where to modify the default brush settings or terrain layer selection.
 - How to trigger a preview redraw when relief or biome settings change.
-- How to run a long terrain job (like generation or erosion) and track its progress.
-- Where to set the active tab or tool for viewport interaction.
+- How to initiate or cancel a long-running terrain generation or erosion job.
+- Where to hook into the terrain chunk painting process via the viewport.
 
 ## Not here
-- The definition of terrain tools or behaviors: see [editor/terrain/tools/terrain-edit.behaviour.md].
-- The logic for loading heightmap data: see [editor/terrain/heightmap/heightmap-terrain.md] and [editor/terrain/heightmap/heightmap-file.service.md].
-- The implementation of terrain locking during jobs: see [editor/terrain/jobs/terrain-lock.ts].
-- The structure of relief options: see [editor/terrain/relief/relief-options.ts].
+- The definition of terrain tools or their specific behaviors ([editor/terrain/tools/terrain-edit.behaviour.md]).
+- The logic for generating terrain geometry or applying erosion ([editor/terrain/jobs/frame-job.md], [editor/terrain/jobs/terrain-lock.ts]).
+- The structure of terrain layers or material properties ([editor/terrain/tools/terrain-edit.behaviour.md]).
+- The specific implementation of biome color lookups ([editor/terrain/relief/biome-editor.md]).
 
 ## How it works
 ### Initialization Flow
-1. `init(terrain, onChanged)` is called, setting the `terrain` instance and the `onChanged` callback.
-2. A `ReliefMask` is retrieved or created for the terrain and fitted to its resolution.
-3. Heightmap state is loaded if a source exists for the terrain.
-4. The service checks the module-level `memory` WeakMap for existing state (`m`).
-5. If memory exists, state variables (`tab`, `brush`, `relief`, etc.) are loaded from `m`, applying necessary type conversions (e.g., `Set` creation).
-6. If no memory exists, state is initialized from `this.terrain.relief` if available.
-7. A subscription is established to `editorService.terrainHistoryChanged` to trigger `onChanged()` upon history changes.
-8. If the initial tab is "chunks", the tool is set to "chunks" and `publish()` is called.
+1. `TerrainInspectorStateService` is instantiated and receives `EditorService`.
+2. `init(terrain, onChanged)` is called, setting `this.terrain`.
+3. A `ReliefMask` is retrieved or created for `this.terrain` and fitted to its resolution.
+4. Heightmap state is loaded if a source exists for `this.terrain`.
+5. State is loaded from the module-level `memory` WeakMap if available; otherwise, it initializes from `this.terrain.relief`.
+6. A subscription is established to `editorService.terrainHistoryChanged` to update `this.layer` on undo.
+7. If `this.tab` is "chunks", `publish()` is called to update the editor tool.
 
-### Job Execution Flow
-1. `runJob(kind, steps)` is called, creating a `FrameJob` handle.
-2. The `job` state is set to track the running job, and `onChanged()` is called.
-3. `TerrainLock.hold(this.terrain, handle)` is awaited, blocking until the job completes or is cancelled.
-4. In the `finally` block, `this.job` is reset to `null`, and `onChanged()` is called.
+### State Persistence Flow
+1. `destroy()` is called to clean up subscriptions.
+2. The current state (`this.tab`, `this.brush`, etc.) is serialized and stored in the module-level `memory` WeakMap keyed by `this.terrain`.
+3. If the terrain tool is still active, `this.editorService.terrainTool.next(null)` is called to clear the tool.
 
-### State Publication Flow
-1. `publish()` is called when the tool or state changes significantly.
-2. It constructs a state object containing the current `tool`, `terrain`, `brush`, `layer`, etc.
-3. This object is passed to `editorService.terrainTool.next()`, updating the editor's view of the inspector state.
+### Long Job Execution Flow
+1. `runJob(kind, steps)` is called, setting `this.job` to track the job state.
+2. A `FrameJob` is created, which updates `this.job.progress` and calls `this.onChanged()` periodically (every 200ms) to trigger UI updates.
+3. `TerrainLock.hold(this.terrain, handle)` is awaited, which blocks until the job completes or is cancelled.
+4. In `finally`, `this.job` is reset to `null` and `this.onChanged()` is called.
+
+### Viewport State Publication Flow
+1. Any state change (e.g., `setTab`, `setBrushValue`, `toggleMask`) calls `this.publish()`.
+2. `publish()` emits an object containing the current state (`this.tool`, `this.brush`, etc.) through `this.editorService.terrainTool`.
 
 ## Changing it
-### Modifying Initial State Loading
-1. Modify the logic within `init()` where `memory.get(this.terrain)` is checked.
-2. Adjust how state is initialized from `this.terrain.relief` if memory is absent.
-3. Ensure that any new state fields added to `InspectorMemory` are also handled in the initialization logic.
+### Modifying Terrain Chunk Generation Logic
+1. Update `addOrGrowChunk(cx, cz)` to change how `this.terrain.growChunk` is called or how `this.erosion` is applied.
+2. Ensure any changes to `this.terrain.relief` or `this.reliefOptions()` are reflected in the UI by calling `this.notifySceneEdited()` or `this.onChanged()`.
 
 ### Implementing a New Terrain Tool
-1. Define the new tool state structure (e.g., `NewToolState`) mirroring `ShapeToolState` or `MaskToolState`.
-2. Add a new property to `TerrainInspectorStateService` to hold this state.
-3. Update `setTool(tool)` to handle the new tool type.
-4. Update `publish()` to include the new tool state in the emitted object.
+1. Define a new `TerrainTool` implementation in `terrain-edit.behaviour.ts`.
+2. Update `setTool(tool)` to handle the new tool type.
+3. Implement logic in `publish()` to correctly serialize the new tool's state into the emitted object.
 
-### Changing how terrain chunks are added
-1. Modify the `addOrGrowChunk(cx, cz)` method.
-2. If changing the logic, ensure that the dependency on `this.erosion` is correctly handled (e.g., if the new logic bypasses erosion, remove the `if (er?.onGrow) er.apply([grown])` block).
+### Changing Initial Heightmap Defaults
+1. Modify the `hmOptions` object initialization within `init()` or update the default values in `HeightmapTerrainOptions` in `heightmap-terrain.ts`.
+2. Ensure `init()` correctly reads these new defaults if no loaded heightmap exists.
 
 ## Contracts & pitfalls
-- The `WeakMap`s (`memory` and `masks`) rely on the `TerrainBehaviour` instance remaining stable for the lifetime of the inspector session; if the terrain object is replaced without destroying the service, state will be lost or corrupted.
-- `init()` relies on `this.terrain.settings.resolution` being available when creating a `ReliefMask`.
-- `runJob()` requires the caller to handle the `await` and must ensure `cancelJob()` is called if the job is interrupted externally to prevent resource leaks.
-- `publish()` must be called after any state change that affects the viewport, otherwise the editor will display stale data.
+- The module-level `memory` WeakMap relies on the `TerrainBehaviour` instance remaining stable for state retrieval.
+- `init()` assumes `this.terrain.settings.resolution` is valid when creating `ReliefMask`.
+- `publish()` relies on `editorService.terrainTool` being a writable stream that consumers are listening to.
+- `runJob` requires `TerrainLock.hold` to manage concurrency; failure to respect the lock will lead to inconsistent terrain state.
+- `destroy()` must be called to prevent memory leaks from the `historySub` subscription.
 
 ## Configuration
 No configuration.

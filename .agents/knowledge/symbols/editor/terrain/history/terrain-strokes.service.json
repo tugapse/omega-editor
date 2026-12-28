@@ -1,0 +1,198 @@
+{
+  "source_path": "/editor/terrain/history/terrain-strokes.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#LARGE",
+      "label": "Constant",
+      "name": "LARGE",
+      "parent": "",
+      "signature": "const LARGE = 64 * 129 * 129",
+      "description": "Defines a threshold value used to determine if a terrain's history limit should be set to a smaller, preserved value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#KEPT_WHEN_LARGE",
+      "label": "Constant",
+      "name": "KEPT_WHEN_LARGE",
+      "parent": "",
+      "signature": "const KEPT_WHEN_LARGE = 24",
+      "description": "Defines a smaller history limit value that is used for terrains when the scene size exceeds the LARGE threshold.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#tr",
+      "label": "Constant",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.scene_history')",
+      "description": "A localized translation function scoped to 'editor.scene_history' used for generating history entry labels.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#TerrainStrokesService",
+      "label": "Class",
+      "name": "TerrainStrokesService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class TerrainStrokesService {",
+      "description": "Service that manages the recording and playback of terrain modifications (strokes) within the scene's history, synchronizing terrain state changes with the global scene history.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#TerrainStrokesService.constructor",
+      "label": "Constructor",
+      "name": "TerrainStrokesService.constructor",
+      "parent": "TerrainStrokesService",
+      "signature": "constructor() {",
+      "description": "Initializes the service by injecting necessary dependencies such as EditorService, SceneHistoryService, and SceneTreeService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject.EditorService",
+        "inject.SceneHistoryService",
+        "inject.EntityEditsService",
+        "inject.SceneTreeService"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#TerrainStrokesService.start",
+      "label": "Method",
+      "name": "TerrainStrokesService.start",
+      "parent": "TerrainStrokesService",
+      "signature": "start(): void {",
+      "description": "Starts listening for user input events ('pointerdown', 'keydown') and scene updates to trigger terrain stroke recording. It first stops any existing listeners to ensure a clean state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Adds event listeners to the window and subscribes to editor.onSceneUpdated.",
+      "calls": [
+        "this.stop",
+        "this.editor.onSceneUpdated.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#TerrainStrokesService.stop",
+      "label": "Method",
+      "name": "TerrainStrokesService.stop",
+      "parent": "TerrainStrokesService",
+      "signature": "stop(): void {",
+      "description": "Stops all active event listeners and clears the map tracking known terrain behaviors, effectively resetting the service's tracking state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes all registered event listeners and clears the internal 'known' map.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#TerrainStrokesService.busy",
+      "label": "Method",
+      "name": "TerrainStrokesService.busy",
+      "parent": "TerrainStrokesService",
+      "signature": "private get busy(): boolean {",
+      "description": "Determines if any terrain in the scene is currently undergoing a modification or has an open history state, indicating that the system is busy processing a stroke.",
+      "params": {},
+      "returns": "true if any tracked terrain is busy, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TerrainLock.isBusy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#TerrainStrokesService.find",
+      "label": "Method",
+      "name": "TerrainStrokesService.find",
+      "parent": "TerrainStrokesService",
+      "signature": "private find(): void {",
+      "description": "Scans the current scene objects to identify terrain behaviors and updates the service's internal state. It clears the known terrains if the current scene differs from the tracked scene, and for each terrain, it updates its history limit and sets up a recording callback.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the internal 'scene' and 'known' maps, and sets up history recording hooks on terrain objects.",
+      "calls": [
+        "this.editor.scene",
+        "this.known.get",
+        "this.known.set",
+        "this.history.canUndo",
+        "this.history.canRedo",
+        "terrain.takeOver",
+        "this.record",
+        "this.history.extendLast",
+        "this.history.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#TerrainStrokesService.record",
+      "label": "Method",
+      "name": "TerrainStrokesService.record",
+      "parent": "TerrainStrokesService",
+      "signature": "private record(uuid: string, name: string): void {",
+      "description": "Records a terrain stroke by flushing pending edits to determine if changes occurred. It then creates a HistoryEntry and extends or records it into the scene's history based on whether any changes were flushed.",
+      "params": {
+        "uuid": "The unique identifier of the terrain entity",
+        "name": "The name of the terrain entity"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the scene history by adding a new entry.",
+      "calls": [
+        "this.edits.flush",
+        "this.history.extendLast",
+        "this.history.record",
+        "this.step"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/terrain/history/terrain-strokes.service.ts#TerrainStrokesService.step",
+      "label": "Method",
+      "name": "TerrainStrokesService.step",
+      "parent": "TerrainStrokesService",
+      "signature": "private step(uuid: string, way: 'undo' | 'redo'): void {",
+      "description": "Executes an undo or redo action for a specific terrain entity. It retrieves the entity, verifies that the terrain supports the requested action, and then emits necessary events to update the UI and scene state.",
+      "params": {
+        "uuid": "The unique identifier of the terrain entity",
+        "way": "The direction of the step ('undo' or 'redo')"
+      },
+      "returns": "",
+      "raises": [
+        "Error when the terrain no longer has the requested stroke action"
+      ],
+      "side_effects": "Emits events via the tree service and editor service, and updates the scene state.",
+      "calls": [
+        "this.editor.scene.getEntitieByUuid",
+        "entity.getBehaviour",
+        "this.tree.onEntitySelected.emit",
+        "this.editor.terrainHistoryChanged.emit",
+        "this.editor.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

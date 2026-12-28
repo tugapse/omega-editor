@@ -1,0 +1,52 @@
+{
+  "source_path": "/app/routing/play-on-open.ts",
+  "symbols": [
+    {
+      "id": "app/routing/play-on-open.ts#PlayOnOpen",
+      "label": "Class",
+      "name": "PlayOnOpen",
+      "parent": "",
+      "signature": "export class PlayOnOpen {",
+      "description": "Utility class that provides a static method to check if a navigation event explicitly requested that the associated editor scene be played upon opening. It checks the navigation state to determine if the 'playOnOpen' flag was set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/routing/play-on-open.ts#PlayOnOpen.STATE",
+      "label": "Constant",
+      "name": "STATE",
+      "parent": "PlayOnOpen",
+      "signature": "static readonly STATE = { playOnOpen: true } as const;",
+      "description": "A constant object used to define the state structure for requesting scene playback upon navigation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "app/routing/play-on-open.ts#PlayOnOpen.isAsked",
+      "label": "Method",
+      "name": "PlayOnOpen.isAsked",
+      "parent": "PlayOnOpen",
+      "signature": "static isAsked(router: Router): boolean",
+      "description": "Checks if the current navigation requested that the editor scene be played upon opening. It returns false if there is no navigation, if it is the first navigation in the session, or if the navigation was not triggered imperatively. Otherwise, it checks the navigation extras state for the 'playOnOpen' flag.",
+      "params": {
+        "router": "The Angular Router instance managing the navigation state"
+      },
+      "returns": "A boolean indicating whether the navigation asked for scene playback.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "Router.currentNavigation",
+        "Router.navigated"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

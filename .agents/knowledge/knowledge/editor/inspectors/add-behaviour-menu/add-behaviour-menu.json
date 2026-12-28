@@ -6,9 +6,14 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component renders a searchable, positioned dropdown menu designed to allow users to select available behaviours within an editor context. It manages complex DOM interactions, such as portaling the menu to document.body to prevent clipping issues, and handles user input events like external clicks and Escape key presses for proper dismissal. Filtering logic dynamically updates based on search queries against behaviour names, descriptions, and types."
+    "semantic_summary": "This component renders a searchable, positioned menu for selecting behaviours within an editor context. It manages its visibility, dynamically positions itself relative to the viewport using portal logic, and filters available behaviours based on user input. It emits events upon selection or closure, handling DOM interactions like clicks outside and Escape key presses to maintain UI integrity."
   },
   "graph_edges": [
+    {
+      "source": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts",
+      "target": "/editor/shared/search-text.ts",
+      "relation": "imports"
+    },
     {
       "source": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts",
       "target": "/i18n/i18n.ts",
@@ -17,9 +22,7 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [
-      "omega-game-engine"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

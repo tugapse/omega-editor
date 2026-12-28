@@ -1,0 +1,71 @@
+{
+  "source_path": "/editor/viewport/scene-editor/volume-icons.ts",
+  "symbols": [
+    {
+      "id": "src/editor/viewport/scene-editor/volume-icons.ts#VolumeIcons",
+      "label": "Class",
+      "name": "VolumeIcons",
+      "parent": "",
+      "signature": "export class VolumeIcons {",
+      "description": "Utility class providing static methods for rendering and querying the visual representation of PostProcessVolume entities within the Scene editor viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/scene-editor/volume-icons.ts#VolumeIcons.has",
+      "label": "Method",
+      "name": "VolumeIcons.has",
+      "parent": "VolumeIcons",
+      "signature": "static has(entity: SceneEntity): boolean",
+      "description": "Checks if a given SceneEntity possesses a PostProcessVolume behaviour by checking the result of entity.getBehaviour(PostProcessVolume).",
+      "params": {
+        "entity": "The entity to check for the volume behaviour"
+      },
+      "returns": "a boolean indicating presence",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/scene-editor/volume-icons.ts#VolumeIcons.reach",
+      "label": "Method",
+      "name": "VolumeIcons.reach",
+      "parent": "VolumeIcons",
+      "signature": "static reach(entity: SceneEntity): { points: vec3[]; faint: boolean }[]",
+      "description": "Calculates the world-space bounding box points for a PostProcessVolume entity. It returns an empty array if the volume is null or global. Otherwise, it generates lines using ColliderLines.of, transforms the points using the entity's modelMatrix, and flags if the volume is inactive.",
+      "params": {
+        "entity": "The entity whose volume reach is being calculated"
+      },
+      "returns": "an array of objects, each containing points (vec3[]) and a faint flag (boolean)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "entity.getBehaviour",
+        "ColliderLines.of",
+        "vec3.transformMat4"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/viewport/scene-editor/volume-icons.ts#VolumeIcons.drawGlyph",
+      "label": "Method",
+      "name": "VolumeIcons.drawGlyph",
+      "parent": "VolumeIcons",
+      "signature": "static drawGlyph(ctx: CanvasRenderingContext2D): void",
+      "description": "Draws the volume icon glyph onto a canvas context. It sets specific fill and stroke styles, draws four vertical lines representing corners, and draws a filled circle at the origin.",
+      "params": {
+        "ctx": "The 2D rendering context to draw upon"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the provided CanvasRenderingContext2D state (fillStyle, strokeStyle, lineWidth)",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

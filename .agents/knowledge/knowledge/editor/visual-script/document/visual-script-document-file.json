@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "VisualScriptDocumentFile",
+    "source_path": "/editor/visual-script/document/visual-script-document-file.ts",
+    "doc_path": "/editor/visual-script/document/visual-script-document-file.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is responsible for the serialization and deserialization of proprietary `.vscript` documents, which encode visual script graphs. It manages the parsing of raw document data into structured graph components like nodes, links, and variables. It enforces strict data contracts during reading and formats the graph for writing via the EditorDocuments service. The component validates variable types against a predefined set and handles data cleaning during deserialization."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/visual-script/document/visual-script-document-file.ts",
+      "target": "/editor/assets/documents/editor-document.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/visual-script/document/visual-script-document-file.ts",
+      "target": "/editor/assets/explorer/asset-kinds.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@editor/assets/documents/editor-document",
+      "@editor/assets/explorer/asset-kinds"
+    ],
+    "has_side_effects": false
+  }
+}

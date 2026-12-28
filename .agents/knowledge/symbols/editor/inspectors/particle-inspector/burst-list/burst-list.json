@@ -1,0 +1,136 @@
+{
+  "source_path": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts#BurstList",
+      "label": "Class",
+      "name": "BurstList",
+      "parent": "",
+      "signature": "export class BurstList {",
+      "description": "Component responsible for rendering and managing the list of particle bursts associated with a particle system within the editor interface. It manages adding, removing, and updating individual burst properties.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal 'bursts' array and emits 'sceneEdited' events on the injected EditorService.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts#BurstList.tr",
+      "label": "Property",
+      "name": "BurstList.tr",
+      "parent": "BurstList",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string resource obtained from the scoped i18n function for the particle burst list context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts#BurstList.editor",
+      "label": "Property",
+      "name": "BurstList.editor",
+      "parent": "BurstList",
+      "signature": "private readonly editor = inject(EditorService);",
+      "description": "Injected instance of EditorService, used to notify the editor when the particle burst list state is modified.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts#BurstList.bursts",
+      "label": "Property",
+      "name": "BurstList.bursts",
+      "parent": "BurstList",
+      "signature": "readonly bursts = input.required<ParticleBurst[]>();",
+      "description": "Required input property that provides the array of ParticleBurst objects managed by this component. This array is read and mutated by the component's methods.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts#BurstList.add",
+      "label": "Method",
+      "name": "BurstList.add",
+      "parent": "BurstList",
+      "signature": "protected add(): void",
+      "description": "Adds a new default ParticleBurst object to the list of bursts. It initializes the new burst with default values (time: 0, count: 30, cycles: 1, interval: 0.5) and notifies the editor of the change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'bursts' array by pushing a new element and emits 'sceneEdited'.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts#BurstList.remove",
+      "label": "Method",
+      "name": "BurstList.remove",
+      "parent": "BurstList",
+      "signature": "protected remove(index: number): void",
+      "description": "Removes the particle burst located at the specified index from the list. After removal, it notifies the editor of the state change.",
+      "params": {
+        "index": "The zero-based index of the burst to be removed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'bursts' array using splice and emits 'sceneEdited'.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts#BurstList.setCount",
+      "label": "Method",
+      "name": "BurstList.setCount",
+      "parent": "BurstList",
+      "signature": "protected setCount(burst: ParticleBurst, count: ParticleValue): void",
+      "description": "Updates the 'count' property of a specific ParticleBurst object with a new ParticleValue. This action triggers a scene update notification.",
+      "params": {
+        "burst": "The ParticleBurst object whose count is to be updated",
+        "count": "The new ParticleValue for the burst count"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the 'count' property of the provided burst object and emits 'sceneEdited'.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/burst-list/burst-list.ts#BurstList.set",
+      "label": "Method",
+      "name": "BurstList.set",
+      "parent": "BurstList",
+      "signature": "protected set(burst: ParticleBurst, key: 'time' | 'cycles' | 'interval', input: HTMLInputElement): void",
+      "description": "Updates a specified property ('time', 'cycles', or 'interval') of a ParticleBurst object based on input from an HTMLInputElement. It validates the input, applies constraints (cycles >= 1, time/interval >= 0), and updates the input element's displayed value.",
+      "params": {
+        "burst": "The ParticleBurst object whose property is being set",
+        "key": "The property key to modify ('time', 'cycles', or 'interval')",
+        "input": "The HTMLInputElement containing the current value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the specified property of the burst object and updates the value of the input element. It emits 'sceneEdited'.",
+      "calls": [
+        "EditorService.sceneEdited.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

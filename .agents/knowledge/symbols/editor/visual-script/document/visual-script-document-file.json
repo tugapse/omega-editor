@@ -1,0 +1,176 @@
+{
+  "source_path": "/editor/visual-script/document/visual-script-document-file.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VALID_VAR_TYPES",
+      "label": "Constant",
+      "name": "VALID_VAR_TYPES",
+      "parent": "",
+      "signature": "const VALID_VAR_TYPES = new Set<ScriptVariable['type']>(['boolean', 'number', 'string', 'vec2', 'vec3', 'color', 'entity']);",
+      "description": "A Set containing all supported variable types recognized by the visual script document format. It dictates which types are considered valid during deserialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile",
+      "label": "Class",
+      "name": "VisualScriptDocumentFile",
+      "parent": "",
+      "signature": "export class VisualScriptDocumentFile {",
+      "description": "Handles the serialization and deserialization of .vscript documents, which represent visual script graphs. It provides static methods to read from and write to the document format.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile.format",
+      "label": "Method",
+      "name": "VisualScriptDocumentFile.format",
+      "parent": "VisualScriptDocumentFile",
+      "signature": "private static format(): AssetKinds.ofType('vscript').document!;",
+      "description": "Returns the specific document format identifier associated with the 'vscript' asset kind, which is used by the editor document system for I/O operations.",
+      "params": {},
+      "returns": "the document format object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile.write",
+      "label": "Method",
+      "name": "VisualScriptDocumentFile.write",
+      "parent": "VisualScriptDocumentFile",
+      "signature": "static write(graph: VisualScriptGraph): string",
+      "description": "Serializes a given VisualScriptGraph instance into a string representation conforming to the .vscript document format. It delegates the actual writing to EditorDocuments.write.",
+      "params": {
+        "graph": "the VisualScriptGraph instance to serialize"
+      },
+      "returns": "the serialized document string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile.read",
+      "label": "Method",
+      "name": "VisualScriptDocumentFile.read",
+      "parent": "VisualScriptDocumentFile",
+      "signature": "static read(text: string): VisualScriptGraph",
+      "description": "Reads a raw string containing .vscript document data and parses it into a structured VisualScriptGraph object. It first uses EditorDocuments.read to get the raw data structure.",
+      "params": {
+        "text": "the raw string content of the .vscript file"
+      },
+      "returns": "the parsed VisualScriptGraph object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "EditorDocuments.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile.from",
+      "label": "Method",
+      "name": "VisualScriptDocumentFile.from",
+      "parent": "VisualScriptDocumentFile",
+      "signature": "static from(raw: any): VisualScriptGraph",
+      "description": "Parses a raw, unstructured object (obtained from document reading) into a fully structured VisualScriptGraph. It processes variables, nodes, links, and groups, applying validation and transformation logic.",
+      "params": {
+        "raw": "the raw data object containing document components"
+      },
+      "returns": "the constructed VisualScriptGraph object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "VisualScriptDocumentFile.variables",
+        "VisualScriptDocumentFile.values",
+        "VisualScriptDocumentFile.groups",
+        "VisualScriptDocumentFile.cleanValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile.variables",
+      "label": "Method",
+      "name": "VisualScriptDocumentFile.variables",
+      "parent": "VisualScriptDocumentFile",
+      "signature": "private static variables(raw: unknown): ScriptVariable[]",
+      "description": "Extracts and transforms raw variable definitions from the input object into an array of ScriptVariable objects. It validates types against VALID_VAR_TYPES, defaults missing values, and cleans up range and space properties.",
+      "params": {
+        "raw": "the raw object containing variable definitions"
+      },
+      "returns": "an array of ScriptVariable objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "VisualScriptDocumentFile.cleanValue",
+        "defaultValueFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile.groups",
+      "label": "Method",
+      "name": "VisualScriptDocumentFile.groups",
+      "parent": "VisualScriptDocumentFile",
+      "signature": "private static groups(raw: unknown, byId: ReadonlyMap<string, VsNode>): GraphGroup[]",
+      "description": "Processes raw group definitions, filtering nodes to ensure they exist within the parsed node map (byId). It constructs GraphGroup objects, ensuring node IDs are unique within each group.",
+      "params": {
+        "raw": "the raw object containing group definitions",
+        "byId": "a map linking node IDs to their VsNode objects"
+      },
+      "returns": "an array of GraphGroup objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "cleanTitle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile.values",
+      "label": "Method",
+      "name": "VisualScriptDocumentFile.values",
+      "parent": "VisualScriptDocumentFile",
+      "signature": "private static values(raw: unknown): Record<string, VsValue>",
+      "description": "Transforms a raw object containing node values into a typed record of VsValue objects. It iterates over the raw object and uses cleanValue to validate and clean each value.",
+      "params": {
+        "raw": "the raw object containing node values"
+      },
+      "returns": "a record mapping keys to VsValue objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "VisualScriptDocumentFile.cleanValue"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/document/visual-script-document-file.ts#VisualScriptDocumentFile.cleanValue",
+      "label": "Method",
+      "name": "VisualScriptDocumentFile.cleanValue",
+      "parent": "VisualScriptDocumentFile",
+      "signature": "private static cleanValue(value: unknown): VsValue | undefined",
+      "description": "Validates and cleans a raw value during deserialization. It accepts strings and booleans directly, or arrays containing 1 to 4 finite numbers. Any other type is discarded by returning undefined.",
+      "params": {
+        "value": "the raw value to check"
+      },
+      "returns": "the cleaned VsValue, or undefined if the value is invalid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

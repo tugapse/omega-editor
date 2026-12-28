@@ -1,0 +1,38 @@
+{
+  "component": {
+    "name": "visual-script-files.service.ts",
+    "source_path": "/editor/visual-script/files/visual-script-files.service.ts",
+    "doc_path": "/editor/visual-script/files/visual-script-files.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages the complete lifecycle of Visual Script (.vscript) assets within a project, encompassing reading, creation, and saving of these assets. It provides core functionality to compile .vscript graphs into TypeScript code and synchronize corresponding debug output files. It heavily relies on AssetService for file I/O and uses ScriptPaths and AssetKinds for path and type resolution."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/visual-script/files/visual-script-files.service.ts",
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/visual-script/files/visual-script-files.service.ts",
+      "target": "/code-editor/script-paths.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/visual-script/files/visual-script-files.service.ts",
+      "target": "/editor/assets/explorer/asset-kinds.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/visual-script/files/visual-script-files.service.ts",
+      "target": "/editor/assets/explorer/asset-paths.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

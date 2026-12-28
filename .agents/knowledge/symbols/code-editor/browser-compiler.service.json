@@ -2,12 +2,12 @@
   "source_path": "/code-editor/browser-compiler.service.ts",
   "symbols": [
     {
-      "id": "/code-editor/browser-compiler.service.ts#BundleProblem",
+      "id": "/src/code-editor/browser-compiler.service.ts#BundleProblem",
       "label": "Interface",
       "name": "BundleProblem",
       "parent": "",
       "signature": "interface BundleProblem { path: string | null; line: number; column: number; text: string; }",
-      "description": "Represents a specific problem, such as an error or warning, reported by esbuild, containing location and textual details.",
+      "description": "Represents a specific problem, such as an error or warning, reported by esbuild, detailing its location and message.",
       "params": {
         "path": "The file path where the problem occurred",
         "line": "The line number of the problem",
@@ -21,12 +21,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/code-editor/browser-compiler.service.ts#BundleResult",
+      "id": "/src/code-editor/browser-compiler.service.ts#BundleResult",
       "label": "Interface",
       "name": "BundleResult",
       "parent": "",
       "signature": "interface BundleResult { code: string | null; errors: BundleProblem[]; warnings: BundleProblem[]; }",
-      "description": "Contains the final output of the bundling process, including the compiled code, and arrays of reported errors and warnings.",
+      "description": "Contains the final output of the bundling process, including the compiled code, and arrays of any reported errors and warnings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,12 +35,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/code-editor/browser-compiler.service.ts#BrowserCompilerService",
+      "id": "/src/code-editor/browser-compiler.service.ts#Esbuild",
+      "label": "Type",
+      "name": "Esbuild",
+      "parent": "",
+      "signature": "type Esbuild = typeof import('esbuild-wasm');",
+      "description": "A type alias representing the imported esbuild-wasm module interface.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/browser-compiler.service.ts#BrowserCompilerService",
       "label": "Class",
       "name": "BrowserCompilerService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class BrowserCompilerService { private esbuild: Promise<Esbuild> | null = null; }",
-      "description": "Service that manages the loading and execution of esbuild-wasm to compile project scripts into a single browser bundle. It handles the lazy loading and initialization of the wasm bundler.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class BrowserCompilerService {",
+      "description": "Service that manages the loading and execution of esbuild-wasm to compile project scripts into a single browser bundle. It handles lazy loading and caching of the esbuild instance.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,24 +63,39 @@
       "docstring_drift": ""
     },
     {
-      "id": "/code-editor/browser-compiler.service.ts#BrowserCompilerService.bundle",
+      "id": "/src/code-editor/browser-compiler.service.ts#BrowserCompilerService.esbuild",
+      "label": "Property",
+      "name": "BrowserCompilerService.esbuild",
+      "parent": "BrowserCompilerService",
+      "signature": "private esbuild: Promise<Esbuild> | null = null;",
+      "description": "Holds the promise for the lazily loaded and initialized esbuild-wasm instance. It is set to null if loading fails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/browser-compiler.service.ts#BrowserCompilerService.bundle",
       "label": "Method",
       "name": "BrowserCompilerService.bundle",
       "parent": "BrowserCompilerService",
-      "signature": "async bundle(files: Map<string, string>, entry: string, options: { production?: boolean } = {}): Promise<BundleResult>",
-      "description": "Bundles the provided script files into a single output bundle using esbuild-wasm. It ensures the esbuild instance is loaded first, then executes the build with specified configuration, conditionally applying minification based on the production flag.",
+      "signature": "async bundle(files: Map<string, string>, entry: string, options: { production?: boolean; sourcemap?: 'inline' } = {}): Promise<BundleResult>",
+      "description": "Bundles the provided script files into a single output bundle using esbuild-wasm. It first ensures the esbuild instance is loaded and then calls esbuild.build with specific configurations, applying plugins for script registration and engine export.",
       "params": {
-        "files": "A Map where keys are script paths relative to Scripts/ and values are their content",
-        "entry": "The script that exports the project's Game",
-        "options": "Configuration object, where 'production' being true enables minification flags."
+        "files": "A Map where keys are script paths relative to Scripts/ and values are their content.",
+        "entry": "The script that exports the project's Game.",
+        "options": "Configuration object specifying optional production mode or sourcemap type."
       },
       "returns": "A Promise resolving to the BundleResult containing the compiled code and any reported issues.",
       "raises": [
-        "Throws the original error if it is not an array containing errors."
+        "Throws the error if esbuild throws and the error does not contain an array of errors."
       ],
-      "side_effects": "Mutates the state by potentially triggering the loading and initialization of the esbuild-wasm instance via this.load()",
+      "side_effects": "Executes the esbuild build process, which may involve internal state changes within the esbuild instance.",
       "calls": [
         "BrowserCompilerService.load",
+        "esbuild.build",
         "ScriptBundling.scriptsPlugin",
         "ScriptRegistration.withEntry",
         "ScriptBundling.enginePlugin"
@@ -74,17 +103,21 @@
       "docstring_drift": ""
     },
     {
-      "id": "/code-editor/browser-compiler.service.ts#BrowserCompilerService.load",
+      "id": "/src/code-editor/browser-compiler.service.ts#BrowserCompilerService.load",
       "label": "Method",
       "name": "BrowserCompilerService.load",
       "parent": "BrowserCompilerService",
       "signature": "private load(): Promise<Esbuild>",
-      "description": "Lazily loads and initializes the esbuild-wasm instance. If the instance is not yet loaded, it initiates an import of 'esbuild-wasm', initializes it pointing to the WASM asset URL, and sets up a worker.",
+      "description": "Lazily loads and initializes the esbuild-wasm instance if it has not been loaded previously. If loading fails, it resets the internal state to null to allow for retries.",
       "params": {},
       "returns": "A Promise that resolves to the initialized Esbuild instance.",
       "raises": [],
-      "side_effects": "Sets the internal 'this.esbuild' promise, and catches errors to reset 'this.esbuild' to null upon failure.",
-      "calls": [],
+      "side_effects": "Initiates an asynchronous import of 'esbuild-wasm' and calls esbuild.initialize, which involves network/WASM loading.",
+      "calls": [
+        "import('esbuild-wasm')",
+        "esbuild.initialize",
+        "AppUrl.to"
+      ],
       "docstring_drift": ""
     }
   ]

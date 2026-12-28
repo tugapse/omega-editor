@@ -1,0 +1,73 @@
+{
+  "source_path": "/editor/scene/entities/particle-entities.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/particle-entities.ts#SKY",
+      "label": "Constant",
+      "name": "SKY",
+      "parent": "",
+      "signature": "const SKY = 8;",
+      "description": "Represents the distance in meters from which rain and snow fall, relative to the camera's view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/particle-entities.ts#ParticleEntities",
+      "label": "Class",
+      "name": "ParticleEntities",
+      "parent": "",
+      "signature": "export class ParticleEntities {",
+      "description": "Provides static methods for creating and manipulating particle system entities within the scene editor, handling nested particle effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/particle-entities.ts#ParticleEntities.create",
+      "label": "Method",
+      "name": "ParticleEntities.create",
+      "parent": "ParticleEntities",
+      "signature": "static create(gl: WebGL2RenderingContext, name: string, preset: SubPreset & Pick<ParticlePreset, 'others'>, flat: boolean): SceneEntity",
+      "description": "Creates a SceneEntity that functions as a particle system. It instantiates the entity, configures a ParticleSystemBehaviour using the provided preset, and recursively creates child entities based on the preset's 'others' array. It then configures sub-emitters for these children.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering.",
+        "name": "The name to assign to the entity.",
+        "preset": "A SubPreset that must contain an 'others' array if nested particles are expected.",
+        "flat": "A boolean determining how presets are applied."
+      },
+      "returns": "The fully constructed SceneEntity.",
+      "raises": [],
+      "side_effects": "Instantiates SceneEntity and ParticleSystemBehaviour; modifies entity and system state by adding behaviours and sub-emitters.",
+      "calls": [
+        "SceneEntity.instanciate",
+        "ParticlePresets.apply",
+        "ParticleDefaults.subEmitter",
+        "ParticleValues.constant"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/particle-entities.ts#ParticleEntities.lift",
+      "label": "Method",
+      "name": "ParticleEntities.lift",
+      "parent": "ParticleEntities",
+      "signature": "static lift(system: ParticleSystemBehaviour): number",
+      "description": "Determines if a particle system should be considered 'lifted' from the sky based on its shape width and starting speed. It returns the constant SKY value if the width is 20 or greater AND the start speed is negative; otherwise, it returns 0.",
+      "params": {
+        "system": "The ParticleSystemBehaviour instance to check."
+      },
+      "returns": "The constant SKY value (8) if the lift condition is met, or 0 otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

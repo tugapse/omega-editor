@@ -1,48 +1,62 @@
 # ScriptBuildService (`src/code-editor/script-build.service.ts`)
 
-This service manages the compilation and saving of project scripts, ensuring that builds run sequentially and that the editor state is updated upon successful compilation.
+This service manages the compilation and saving of project scripts, running builds asynchronously and handling both standard and visual scripts.
 
 ## Look here to
-- How to trigger a script build for a specific project ID?
-- Where is the logic to handle sequential builds when multiple builds are requested?
-- How to compile scripts when the project has no existing compiled scripts (e.g., from a template)?
-- What is the process for publishing the compiled bundle back into the asset code service?
+- trigger a build for a specific project ID, ensuring builds run sequentially
+- determine if a project has any scripts or compiled visual scripts available
+- find the logic for how visual script code is merged with standard scripts during compilation
+- see how compilation errors are reported to the console during a missing build
+- check the condition under which the active project's build count is incremented
 
 ## Not here
-- The definition or structure of a `ScriptFile` is in `src/code-editor/asset-code.service.ts`.
-- The logic for reading scripts from a project is in `src/code-editor/asset-code.service.ts`.
-- The mechanism for updating the active project ID is in `editor/core/editor-state.service.ts`.
+- The definition of `ScriptFile` or `CompiledVisualScript` structures (see `asset-code.service.ts` and `visual-script-files.service.ts`).
+- The actual bundling logic or compiler configuration (handled by `BrowserCompilerService`).
+- How the editor loads the compiled scripts after a successful build (handled by `EditorStateService`).
 
 ## How it works
-### Building sequentially
-1. The `build(projectId)` method chains the requested build onto the `this.last` promise.
-2. `this.last` is updated to the new build promise, and the catch handler ensures that if any build fails, the next build starts cleanly (by setting `this.last` to resolve to `null`).
-3. The `run(projectId)` method is executed, which calls `this.compile` using scripts read via `this.code.readScripts(projectId)`.
-4. If compilation succeeds (`!problem`) AND the active project in `this.editorState` matches `projectId`, `this.editorState.scriptBuilds.update` is called to increment the build count.
-5. The `compile` method gathers all script contents into a `Map` keyed by path.
-6. It calls `this.compiler.bundle(files, ENTRY_SCRIPT)` to get the compiled `code` and any `errors`.
-7. If errors exist, the first error is returned; otherwise, `this.code.publishBundle(projectId, code)` saves the result, and `null` is returned.
+### Building a project sequentially
+1. Call `build(projectId)` which queues the request onto `this.last`.
+2. The queued promise executes `run(projectId)`.
+3. `run(projectId)` reads current scripts via `this.code.readScripts(projectId)` and visual scripts via `this.visualScripts.readCompiledScripts(projectId)` concurrently.
+4. `run(projectId)` calls `compile(projectId, scripts, vscripts)`.
+5. If `compile` returns no problem, and the active project matches `projectId`, `this.editorState.scriptBuilds.update` increments the count.
+6. The result (a `BundleProblem` or `null`) is returned.
 
-### Building missing scripts
-1. `buildMissing(projectId)` first calls `this.code.readScripts(projectId)` to fetch scripts.
-2. If scripts exist, `this.compile` is called.
-3. If `compile` returns a `problem`, the error is logged to the console using `SCRIPTS_DIR` and the problem details.
-4. The method returns `true` if no problem occurred, `false` otherwise.
+### Building a project with no existing scripts
+1. Call `buildMissing(projectId)`.
+2. Read scripts and visual scripts concurrently using `this.code.readScripts(projectId)` and `this.visualScripts.readCompiledScripts(projectId)`.
+3. If scripts or vscripts exist, call `compile(projectId, scripts, vscripts)`.
+4. If `compile` returns a problem, it is logged to the console via `console.error`.
+5. Returns `true` if no problem occurred, `false` otherwise.
+
+### Compiling scripts and visual scripts
+1. Create a map `files` from standard `ScriptFile`s.
+2. Iterate through `CompiledVisualScript`s (`vscripts`):
+    a. If `vs.code` is null, return an immediate compilation error for the visual script.
+    b. If `vs.path` already exists in `files`, return a conflict error.
+    c. Otherwise, add the visual script code to `files`.
+3. Check `this.editorSettings.settings.visualScripting?.emitDebugScripts` to determine if debug scripts should be emitted.
+4. Call `this.compiler.bundle(files, ENTRY_SCRIPT, debug ? { sourcemap: 'inline' } : {})` to get `code` and `errors`.
+5. If `code` is null or `errors` exist, return the first error found.
+6. If successful, call `this.code.publishBundle(projectId, code)`.
+7. If debug mode was active, call `this.visualScripts.syncDebugScripts(projectId, vscripts, true)`.
+8. Return `null` on success.
 
 ## Changing it
-### Modifying the sequential build queue behavior
-1. Adjust the logic within `build(projectId)` to change how `this.last` is updated or how the promise chain is handled.
-2. If changing the failure handling, ensure the `catch` block in `build` correctly sets `this.last` to allow subsequent builds to proceed.
+### Changing the build queuing behavior
+1. Modify the logic within `build(projectId)` to change how `this.last` is updated or how the promise chain is constructed.
+2. Ensure any downstream consumers relying on sequential execution are aware of the change.
 
-### Changing the entry point for compilation
-1. Modify `run(projectId)` to use a different script reading mechanism if `this.code.readScripts(projectId)` is insufficient for the new requirement.
-2. If changing the condition for updating `scriptBuilds`, modify the check: `this.editorState.activeProject()?.id === projectId` within `run`.
+### Altering the conflict detection between scripts and visual scripts
+1. Modify the loop within `compile` that checks `if (files.has(vs.path))`.
+2. If the conflict logic changes, ensure `ScriptFile` paths and `CompiledVisualScript` paths are consistent across all related services.
 
 ## Contracts & pitfalls
-- Builds are strictly sequential; an older build request will never overwrite a newer one due to the `this.last` promise chaining.
-- If `compile` returns an error, the previously compiled version of the scripts remains active; the error is returned, but no new bundle is published.
-- The `buildMissing` flow relies on `console.error` for reporting compilation failures when no editor interaction is expected.
-- The increment of `scriptBuilds` only occurs if the project being built matches the currently active project in `editorState`.
+- Builds are strictly sequential; an older build request will never overwrite a newer one due to the use of `this.last`.
+- If `compile` returns a problem, the previously compiled version of the scripts remains active.
+- Visual scripts without code (`vs.code === null`) cause an immediate failure during compilation.
+- Visual scripts whose paths conflict with existing standard scripts cause an immediate failure during compilation.
 
 ## Configuration
 No configuration.

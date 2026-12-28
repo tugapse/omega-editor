@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "ClipReload",
+    "source_path": "/editor/animation/clip-reload.ts",
+    "doc_path": "/editor/animation/clip-reload.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility class, ClipReload, manages the process of reloading animation clips for an Animator instance while safeguarding the current pose of the animated model. It ensures sequential execution for a given Animator using a WeakMap to prevent concurrent state corruption. The core logic involves temporarily disabling 'playOnStart', fetching necessary animation resources from URIs, and then calling the Animator's reload method within a try...finally block to restore the original state."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/animation/clip-reload.ts",
+      "target": "/editor/animation/clip-reload.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

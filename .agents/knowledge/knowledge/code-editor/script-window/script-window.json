@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "ScriptWindow",
+    "name": "script-window",
     "source_path": "/code-editor/script-window/script-window.ts",
     "doc_path": "/code-editor/script-window/script-window.json",
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the lifecycle and UI presentation of a single script file within a dedicated editor window. It handles initialization by loading necessary scripts and typings via AssetCodeService and MonacoService. Its core logic involves tracking content changes to manage a 'dirty' state, and orchestrating saving and compilation checks using ScriptBuildService upon modification. Cleanup ensures proper disposal of Monaco editor instances and retained models upon destruction."
+    "semantic_summary": "This component manages the lifecycle of an individual script editor window, handling loading, editing, saving, and compilation for a specific script file within a project. It orchestrates reading script content, engine typings, and visual script data to initialize the Monaco editor instance. The component enforces state management for dirty status and handles resource cleanup upon destruction, ensuring unsaved changes are managed according to defined contracts."
   },
   "graph_edges": [
     {
@@ -21,8 +21,8 @@
     },
     {
       "source": "/code-editor/script-window/script-window.ts",
-      "target": "/code-editor/script-window/script-window.json",
-      "relation": "depends_on"
+      "target": "/editor/visual-script/files/visual-script-files.service.ts",
+      "relation": "imports"
     },
     {
       "source": "/code-editor/script-window/script-window.ts",

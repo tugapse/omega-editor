@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "EditorShortcutsService",
+    "name": "editor-shortcuts.service.ts",
     "source_path": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
     "doc_path": "/editor/shell/shortcuts-window/editor-shortcuts.service.json",
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing and intercepting global keyboard shortcuts within the editor environment when the user focus is outside specific UI elements. It listens for 'keydown' events on the document, applying complex logic to determine if the event should trigger an action based on the current application state, view mode, and focused elements. It handles both non-modifier key bindings and Ctrl/Meta combinations for core editing functions like Undo, Redo, Copy, and Paste."
+    "semantic_summary": "This service is responsible for managing and dispatching global keyboard shortcuts within the editor application. It listens for keydown events on the document, applying complex logic to determine if the shortcut applies based on the current application state, view mode, and focus target. It handles direct actions like copy/paste and context-specific actions like Inspector undo/redo, ensuring proper event propagation control."
   },
   "graph_edges": [
     {
@@ -26,13 +26,18 @@
     },
     {
       "source": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
+      "target": "/editor/scene/history/field-typing.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
       "target": "/editor/core/editor.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shell/shortcuts-window/editor-shortcuts.service.ts",
-      "target": "/editor/shell/shortcuts-window/window.service.json",
-      "relation": "imports"
+      "target": "/editor/shell/shortcuts-window/editor-shortcuts.service.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

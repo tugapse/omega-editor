@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module provides static methods to calculate and apply precise placement coordinates for new entities relative to the editor camera. Its core function, `place`, determines a target point on the scene geometry by utilizing raycasting and terrain height checks. It manages vertical offsets (lift) for different entity types like Cameras or Water, ensuring entities rest correctly on the scene surface."
+    "semantic_summary": "This component manages the precise placement of new entities within the editor scene relative to the active camera view. It calculates the optimal world position by raycasting against terrain and determining the necessary vertical lift based on the entity's type. Its primary role is to ensure entities are correctly positioned on the ground or at a specified height in front of the viewer, handling rotation for readability."
   },
   "graph_edges": [
     {
@@ -23,9 +23,8 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "gl-matrix",
-      "omega-game-engine"
+      "gl-matrix"
     ],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

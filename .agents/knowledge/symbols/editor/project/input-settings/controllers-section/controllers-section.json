@@ -1,0 +1,155 @@
+{
+  "source_path": "/editor/project/input-settings/controllers-section/controllers-section.ts",
+  "symbols": [
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection",
+      "label": "Class",
+      "name": "ControllersSection",
+      "parent": "",
+      "signature": "export class ControllersSection {",
+      "description": "Component that manages the display and pairing logic for connected game controllers, specifically handling Joy-Con interactions. It checks for pairing capability upon initialization and provides methods to initiate the pairing process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls Input.reconnectControllers() in the constructor if pairing is possible, which may cause side effects.",
+      "calls": [
+        "Input.reconnectControllers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.tr",
+      "label": "Property",
+      "name": "ControllersSection.tr",
+      "parent": "ControllersSection",
+      "signature": "protected readonly tr = tr;",
+      "description": "A localized string translation function obtained via scoped('editor.project.input_settings') that is used to translate grip names.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.names",
+      "label": "Property",
+      "name": "ControllersSection.names",
+      "parent": "ControllersSection",
+      "signature": "protected readonly names = InputNames;",
+      "description": "A reference to the InputNames object, which presumably holds definitions related to controller input names.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.players",
+      "label": "Property",
+      "name": "ControllersSection.players",
+      "parent": "ControllersSection",
+      "signature": "protected readonly players = INPUT_PLAYERS;",
+      "description": "A reference to the INPUT_PLAYERS constant, which contains definitions related to available players.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.monitor",
+      "label": "Property",
+      "name": "ControllersSection.monitor",
+      "parent": "ControllersSection",
+      "signature": "protected readonly monitor = inject(ControllerMonitor);",
+      "description": "An injected instance of ControllerMonitor, responsible for monitoring controller states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.canPair",
+      "label": "Property",
+      "name": "ControllersSection.canPair",
+      "parent": "ControllersSection",
+      "signature": "protected readonly canPair = Input.controllers.webHidSupported && Input.controllers.secureContext;",
+      "description": "A boolean flag indicating if direct Joy-Con pairing is possible, which is true only if both webHidSupported and secureContext are true within Input.controllers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.failed",
+      "label": "Property",
+      "name": "ControllersSection.failed",
+      "parent": "ControllersSection",
+      "signature": "protected readonly failed = signal(false);",
+      "description": "A signal that tracks whether the controller pairing process has failed, initialized to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.constructor",
+      "label": "Constructor",
+      "name": "ControllersSection.constructor",
+      "parent": "ControllersSection",
+      "signature": "constructor() {",
+      "description": "Initializes the component by checking if pairing is possible. If it is, it attempts to reconnect existing controllers, logging a warning if the initial connection attempt fails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls Input.reconnectControllers() and logs a warning to console if the promise rejects.",
+      "calls": [
+        "Input.reconnectControllers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.pair",
+      "label": "Method",
+      "name": "ControllersSection.pair",
+      "parent": "ControllersSection",
+      "signature": "protected async pair(): Promise<void> {",
+      "description": "Attempts to initiate the controller pairing process. It first resets the failure state to false, then calls Input.pairControllers(). If successful, it completes; otherwise, it logs an error and sets the failure state to true.",
+      "params": {},
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal 'failed' signal state.",
+      "calls": [
+        "Input.pairControllers"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/controllers-section/controllers-section.ts#ControllersSection.grip",
+      "label": "Method",
+      "name": "ControllersSection.grip",
+      "parent": "ControllersSection",
+      "signature": "protected grip(grip: string | null): string {",
+      "description": "Translates a controller grip name string into a localized key. It replaces hyphens in the input string (or uses 'pro' if input is null) with underscores before looking up the translation using the scoped localization function.",
+      "params": {
+        "grip": "The grip name string, or null if not provided"
+      },
+      "returns": "the localized string key",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

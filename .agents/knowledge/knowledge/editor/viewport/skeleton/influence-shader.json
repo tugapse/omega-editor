@@ -1,0 +1,23 @@
+{
+  "component": {
+    "name": "influence-shader.ts",
+    "source_path": "/editor/viewport/skeleton/influence-shader.ts",
+    "doc_path": "/editor/viewport/skeleton/influence-shader.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines two GLSL shaders, INFLUENCE_VS and INFLUENCE_FS, responsible for rendering skinned meshes. The vertex shader calculates the total skin matrix by accumulating weighted joint matrices from a texture, determining the vertex's own and carried influence factors. The fragment shader then uses these factors to color the mesh, mixing a base carried color with a heat-mapped color based on the 'own' influence factor."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/viewport/skeleton/influence-shader.ts",
+      "target": "/editor/viewport/skeleton/influence-shader.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,57 +1,61 @@
-# Canvas (`src/editor/viewport/canvas/canvas.ts`)
+# Canvas (`editor/viewport/canvas/canvas.ts`)
 
-This component manages the WebGL canvas, orchestrates the game engine lifecycle, handles rendering loops, and tracks performance statistics for the editor viewport.
+This file manages the WebGL canvas, controls the game engine lifecycle, handles rendering loops, and tracks performance statistics for the editor viewport.
 
 ## Look here to
-- determine when the WebGL2 rendering context is successfully available
-- understand how the canvas size is calculated based on the current view mode and stage dimensions
-- find the entry point for the main rendering loop (`render` method)
-- modify the logic that determines if rendering should occur (`shouldRender` method)
-- adjust the timing for Angular change detection after input events (`tickAngularAfterInput` method)
+- How do I trigger a full WebGL context re-initialization?
+- Where is the logic to determine if a frame should be rendered based on editor state?
+- How can I modify the canvas size based on the current editor view mode?
+- What controls the timing and frequency of the frame rendering loop?
+- Where are the hooks to inject custom rendering logic before or after the engine draws?
 
 ## Not here
-- The definition of the `EngineStats` interface: found within this file.
+- The definition of the `EngineStats` structure: see the interface within this file.
 - The implementation details of the `EditorService` or `EditorSettingsService`: see [editor/core/editor.service.md](/editor/core/editor.service.md) or [editor/core/editor.settings.md](/editor/core/editor.settings.md).
-- The logic for drawing the UI elements: handled by [editor/ui/stage/ui-stage.service.md](/editor/ui/stage/ui-stage.service.md).
+- The logic for calculating the aspect ratio based on game view settings: see [editor/viewport/camera/game-view.md](/editor/viewport/camera/game-view.md).
 
 ## How it works
 ### Initialization and Setup
-1. The constructor subscribes to `editorService.onCanvasRequestResize` to trigger `resizeCanvas(true)` and sets up an `effect` to call `fitStage()` whenever `editorService.viewMode()` or `editorService.gameAspect()` changes.
-2. `ngAfterViewInit` calls `initWebGL()` to get the WebGL2 context, sets up input listeners (mouse, keyboard) outside Angular's zone, observes the stage for resizing, and starts the `requestAnimationFrame` loop by calling `render()`.
-3. `initWebGL()` attempts to get the "webgl2" context; if successful, it emits `onGlContextCreated` and calls `resizeCanvas()`.
-4. `setupWindowEvents()` registers listeners for window resize, contextmenu prevention, and mouse/wheel events on the canvas element.
+1. The `constructor` subscribes to `editorService.onCanvasRequestResize` to call `resizeCanvas(true)` and subscribes to `editorService.onCanvasRequestReset` to call `disposeWebGL()` followed by `initWebGL()`.
+2. `ngAfterViewInit` calls `initWebGL()` to acquire the WebGL2 context, sets up event listeners for input (running outside Angular zone), observes the stage for resizing, and starts the main loop via `requestAnimationFrame(this.render.bind(this))`.
+3. `initWebGL` attempts to get the "webgl2" context from the canvas element, emits `onGlContextCreated` on success, and calls `resizeCanvas()`.
 
 ### Main Rendering Loop
-1. `render(timestamp)` is the entry point, called by `requestAnimationFrame`. It first calls `trackBrowserOverhead()`.
-2. It checks `shouldRender()` to determine if rendering is necessary. If not, it calls `loopNextFrame()` and exits.
-3. If rendering proceeds, `editorService.prepareFrame()` is called, followed by `editorService.gameEngine?.update(delta)` to advance game logic.
-4. If the frame interval condition (`timeSinceLastDraw >= this.frameInterval`) is met, `executeRenderPass()` is called to draw the scene and editor elements.
-5. Statistics are accumulated during the render pass, and if a second has passed since the last stat emission, `emitAndResetStats(timestamp)` is called to emit the `stats` event.
-6. Finally, `tickAngularAfterInput()` runs, followed by `loopNextFrame()` to schedule the next frame.
+1. `render(timestamp)` is called by `requestAnimationFrame`.
+2. It first calls `trackBrowserOverhead()`.
+3. It checks `shouldRender()` to determine if rendering should proceed; if not, it calls `loopNextFrame()` and returns.
+4. If rendering proceeds, `editorService.prepareFrame()` is called.
+5. The engine update runs: `this.engineInput?.update(engine, delta, !!this.editorService.scene?.isRunning)`.
+6. If `work === "draw"` and the frame time meets `this.frameInterval`, `executeRenderPass()` is called to draw the scene and editor layers.
+7. Statistics are accumulated, and if one second has passed since `lastFpsUpdateTime`, `emitAndResetStats(timestamp)` is called.
+8. Finally, `tickAngularAfterInput()` runs, followed by `loopNextFrame()` to schedule the next frame.
 
-### Canvas Sizing Flow
-1. `ResizeObserver` on the stage triggers `ngZone.run(() => this.fitStage())` when the stage size changes.
-2. `fitStage()` determines the required canvas size based on `viewMode()` and `editorService.gameAspect()`. If the size changes, it updates `this.canvasSize`, calls `cdr.detectChanges()`, and then calls `resizeCanvas(true)`.
-3. `resizeCanvas(force)` reads the current client dimensions of the canvas element, updates the HTML attributes, calls `pace.wake()`, and sets the WebGL viewport.
+### Frame Drawing
+1. `executeRenderPass()` checks if `this.gl` and `this.canvasElement` exist.
+2. It polls and begins the `GpuTimer`, clears the canvas using `this.editorSettings.settings.viewportClearColor` or `this.defaultClearColor`.
+3. It checks `this.viewMode()`: if "ui", it calls `this.uiStage.draw(this.gl)`; otherwise, it calls `this.editorService.gameEngine?.render()` after emitting `onBeforeRender`.
+4. It records CPU time for rendering and editor tasks, ends the `GpuTimer`, and returns the measured times.
 
 ## Changing it
-### Changing the target FPS
-1. Modify `this.targetFps` within the `Canvas` class definition.
-2. This will automatically change the `frameInterval` used in `render()`.
+### Adjusting Frame Rate Target
+1. Modify `this.targetFps` within `Canvas`.
+2. Update `this.frameInterval` calculation if necessary, though it is derived from `this.targetFps`.
 
-### Altering the rendering logic (UI vs Game)
-1. Modify the conditional logic inside `executeRenderPass()` to change when `this.uiStage.draw(this.gl)` or `this.editorService.gameEngine?.render()` is called.
-2. Ensure that any changes to the rendering path are reflected in the timing measurements used in `emitAndResetStats()`.
+### Changing Canvas Sizing Logic
+1. Modify `fitStage()` to use a different aspect ratio calculation or logic flow when determining `this.canvasSize`.
+2. Ensure `this.cdr.detectChanges()` is called if the size change needs to propagate immediately to the UI.
+3. Call `this.editorService.requestCanvasResize()` after updating `this.canvasSize` to notify the core editor.
 
-### Modifying input handling timing
-1. Adjust `Canvas.ANGULAR_TICK_MS` or `Canvas.ANGULAR_TICK_AFTER_MS` to change the throttling behavior of `tickAngularAfterInput()`.
-2. If changing these values affects the perceived responsiveness, ensure the associated tests in the repository are updated.
+### Modifying Render Pass Content
+1. Modify `executeRenderPass()` to change the drawing logic inside the `if` block (e.g., changing what is drawn when `this.viewMode() === "ui"`).
+2. If changing the clear color, update the fallback logic in `executeRenderPass()` to use a different default color.
 
 ## Contracts & pitfalls
-- The component relies on `editorService.gameEngine` being initialized and available before the first frame render.
-- `fitStage()` relies on `GAME_ASPECTS` containing the correct ratio for the active `editorService.gameAspect()`.
-- `executeRenderPass()` assumes that if `viewMode()` is "ui", the `uiStage.draw(this.gl)` call is safe to execute.
-- The frame timing calculations in `emitAndResetStats` are based on accumulated values; sudden, large spikes in frame time will be averaged out over the next second.
+- The rendering loop relies on `this.editorService.gameEngine` being available and functional before `ngAfterViewInit` completes.
+- `shouldRender()` dictates when rendering occurs; if `this.editorService.gameEngine?.isTabActive` is false, no rendering happens, even if the canvas is visible.
+- Input handling for mouse/wheel events is intentionally run outside Angular's zone to prevent performance degradation, relying on `tickAngularAfterInput()` to periodically re-enter the zone for UI updates.
+- `fitStage()` relies on `GAME_ASPECTS` and `this.editorService.gameAspect()` being correctly set to determine the required canvas shape.
+- The `GpuTimer` must be initialized correctly (`this.gpuTimer ??= new GpuTimer(this.gl)`) before being used in `executeRenderPass()`.
 
 ## Configuration
 No configuration.

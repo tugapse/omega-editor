@@ -1,0 +1,173 @@
+{
+  "source_path": "/editor/visual-script/nodes/physics-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#targetExpr",
+      "label": "Function",
+      "name": "targetExpr",
+      "parent": "",
+      "signature": "function targetExpr(ctx: VsEmitContext): string",
+      "description": "Determines the entity context for physics operations. It returns the entity ID if the context is explicitly linked to an entity; otherwise, it defaults to the parent entity.",
+      "params": {
+        "ctx": "The execution context containing input and linking information"
+      },
+      "returns": "A string representing the entity context identifier",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#PHYSICS_NODES",
+      "label": "Constant",
+      "name": "PHYSICS_NODES",
+      "parent": "",
+      "signature": "export const PHYSICS_NODES: readonly VsNodeDef[] =",
+      "description": "Holds the array of definitions for all physics operation nodes available in the visual scripting system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#PHYSICS_NODES[0]",
+      "label": "Object",
+      "name": "physics.get_velocity",
+      "parent": "PHYSICS_NODES",
+      "signature": "type: 'physics.get_velocity', category: 'physics', labelKey: 'node.physics_get_velocity', inputs: [{ id: 'entity', labelKey: 'port.entity', type: 'entity' }], outputs: [{ id: 'velocity', labelKey: 'port.velocity', type: 'vec3' }], eval(ctx) { ... }",
+      "description": "Evaluates the linear velocity of a specified entity. It imports the RigidBodyBehaviour and returns the entity's linear velocity, defaulting to [0, 0, 0] if the behaviour or entity is unavailable.",
+      "params": {
+        "entity": "The entity whose velocity is to be retrieved"
+      },
+      "returns": "An array representing the entity's linear velocity vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#PHYSICS_NODES[1]",
+      "label": "Object",
+      "name": "physics.set_velocity",
+      "parent": "PHYSICS_NODES",
+      "signature": "type: 'physics.set_velocity', category: 'physics', labelKey: 'node.physics_set_velocity', inputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }, { id: 'entity', labelKey: 'port.entity', type: 'entity' }, { id: 'velocity', labelKey: 'port.velocity', type: 'vec3', default: [0, 0, 0] }], outputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }], exec(ctx) { ... }",
+      "description": "Executes a command to set the linear velocity of a target entity. It imports RigidBodyBehaviour, modifies the entity's velocity using the provided vector, and emits an execution signal.",
+      "params": {
+        "exec": "The execution context for signaling",
+        "entity": "The entity whose velocity is to be set",
+        "velocity": "The desired linear velocity vector, defaults to [0, 0, 0]"
+      },
+      "returns": "The execution context signal",
+      "raises": [],
+      "side_effects": "Mutates the target entity's linear velocity state",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#PHYSICS_NODES[2]",
+      "label": "Object",
+      "name": "physics.get_angular_velocity",
+      "parent": "PHYSICS_NODES",
+      "signature": "type: 'physics.get_angular_velocity', category: 'physics', labelKey: 'node.physics_get_angular_velocity', inputs: [{ id: 'entity', labelKey: 'port.entity', type: 'entity' }], outputs: [{ id: 'velocity', labelKey: 'port.velocity', type: 'vec3' }], eval(ctx) { ... }",
+      "description": "Evaluates the angular velocity of a specified entity. It imports the RigidBodyBehaviour and returns the entity's angular velocity, defaulting to [0, 0, 0] if the behaviour or entity is unavailable.",
+      "params": {
+        "entity": "The entity whose angular velocity is to be retrieved"
+      },
+      "returns": "An array representing the entity's angular velocity vector",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#PHYSICS_NODES[3]",
+      "label": "Object",
+      "name": "physics.set_angular_velocity",
+      "parent": "PHYSICS_NODES",
+      "signature": "type: 'physics.set_angular_velocity', category: 'physics', labelKey: 'node.physics_set_angular_velocity', inputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }, { id: 'entity', labelKey: 'port.entity', type: 'entity' }, { id: 'velocity', labelKey: 'port.velocity', type: 'vec3', default: [0, 0, 0] }], outputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }], exec(ctx) { ... }",
+      "description": "Executes a command to set the angular velocity of a target entity. It imports RigidBodyBehaviour, modifies the entity's angular velocity using the provided vector, and emits an execution signal.",
+      "params": {
+        "exec": "The execution context for signaling",
+        "entity": "The entity whose angular velocity is to be set",
+        "velocity": "The desired angular velocity vector, defaults to [0, 0, 0]"
+      },
+      "returns": "The execution context signal",
+      "raises": [],
+      "side_effects": "Mutates the target entity's angular velocity state",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#PHYSICS_NODES[4]",
+      "label": "Object",
+      "name": "physics.apply_impulse",
+      "parent": "PHYSICS_NODES",
+      "signature": "type: 'physics.apply_impulse', category: 'physics', labelKey: 'node.physics_apply_impulse', inputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }, { id: 'entity', labelKey: 'port.entity', type: 'entity' }, { id: 'impulse', labelKey: 'port.impulse', type: 'vec3', default: [0, 5, 0] }], outputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }], exec(ctx) { ... }",
+      "description": "Executes a command to apply a linear impulse to a target entity. It imports RigidBodyBehaviour, applies the impulse using the provided vector, and emits an execution signal.",
+      "params": {
+        "exec": "The execution context for signaling",
+        "entity": "The entity to receive the impulse",
+        "impulse": "The impulse vector to apply, defaults to [0, 5, 0]"
+      },
+      "returns": "The execution context signal",
+      "raises": [],
+      "side_effects": "Mutates the target entity's velocity state",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#PHYSICS_NODES[5]",
+      "label": "Object",
+      "name": "physics.apply_torque_impulse",
+      "parent": "PHYSICS_NODES",
+      "signature": "type: 'physics.apply_torque_impulse', category: 'physics', labelKey: 'node.physics_apply_torque_impulse', inputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }, { id: 'entity', labelKey: 'port.entity', type: 'entity' }, { id: 'impulse', labelKey: 'port.impulse', type: 'vec3', default: [0, 1, 0] }], outputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }], exec(ctx) { ... }",
+      "description": "Executes a command to apply a torque impulse to a target entity. It imports RigidBodyBehaviour, applies the torque impulse using the provided vector, and emits an execution signal.",
+      "params": {
+        "exec": "The execution context for signaling",
+        "entity": "The entity to receive the torque impulse",
+        "impulse": "The torque impulse vector to apply, defaults to [0, 1, 0]"
+      },
+      "returns": "The execution context signal",
+      "raises": [],
+      "side_effects": "Mutates the target entity's rotational state",
+      "calls": [
+        "targetExpr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/physics-nodes.ts#PHYSICS_NODES[6]",
+      "label": "Object",
+      "name": "physics.raycast",
+      "parent": "PHYSICS_NODES",
+      "signature": "type: 'physics.raycast', category: 'physics', labelKey: 'node.physics_raycast', inputs: [{ id: 'exec', labelKey: 'port.exec', type: 'exec' }, { id: 'origin', labelKey: 'port.origin', type: 'vec3', default: [0, 0, 0] }, { id: 'direction', labelKey: 'port.direction', type: 'vec3', default: [0, -1, 0] }, { id: 'maxDistance', labelKey: 'port.max_distance', type: 'number', default: [100] }, { id: 'ignoreSelf', labelKey: 'port.ignore_self', type: 'boolean', default: true }], outputs: [{ id: 'hit', labelKey: 'port.hit', type: 'exec' }, { id: 'miss', labelKey: 'port.miss', type: 'exec' }, { id: 'entity', labelKey: 'port.entity', type: 'entity' }, { id: 'point', labelKey: 'port.point', type: 'vec3' }, { id: 'normal', labelKey: 'port.normal', type: 'vec3' }, { id: 'distance', labelKey: 'port.distance', type: 'number' }], exec(ctx) { ... }",
+      "description": "Performs a raycast query against the physics world. It imports PhysicsWorld, calculates the hit/miss status, and emits corresponding execution signals based on the raycast result.",
+      "params": {
+        "exec": "The execution context for signaling",
+        "origin": "The starting point of the ray",
+        "direction": "The direction vector of the ray",
+        "maxDistance": "The maximum distance the ray can travel, defaults to 100",
+        "ignoreSelf": "A boolean indicating whether the ray should ignore the entity itself, defaults to true"
+      },
+      "returns": "Executes signals ('hit' or 'miss') and sets output values for entity, point, normal, distance",
+      "raises": [],
+      "side_effects": "Reads from the PhysicsWorld state and emits execution signals",
+      "calls": [
+        "PhysicsWorld.main.raycast"
+      ],
+      "docstring_drift": "The documentation notes that the input 'ignoreSelf' is used to modify the parent context check, but the code hardcodes the ignore self parameter to true in the raycast call itself, using the input only to construct the ignore check for the context."
+    }
+  ]
+}

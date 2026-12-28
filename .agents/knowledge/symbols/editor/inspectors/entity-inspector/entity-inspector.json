@@ -2,12 +2,12 @@
   "source_path": "/editor/inspectors/entity-inspector/entity-inspector.ts",
   "symbols": [
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#TERRAIN_PARTS",
-      "label": "Variable",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#TERRAIN_PARTS",
+      "label": "Constant",
       "name": "TERRAIN_PARTS",
       "parent": "",
       "signature": "const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, TerrainPebblesBehaviour, TerrainOutcropsBehaviour, TerrainErosionBehaviour];",
-      "description": "A constant array containing all behaviour classes that represent terrain parts, which are managed by the terrain inspector.",
+      "description": "A list containing all behaviours that belong to a terrain and are managed by its specific inspector.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector",
       "label": "Class",
       "name": "EntityInspector",
       "parent": "ObjectInspector",
       "signature": "export class EntityInspector extends ObjectInspector {",
-      "description": "Inspector component responsible for displaying and allowing modification of properties and behaviours of a selected SceneEntity within the editor. It manages entity-specific logic like prefab linking and terrain part handling.",
+      "description": "Inspector component responsible for displaying and allowing modification of properties and behaviours of a selected SceneEntity within the editor. It handles entity-specific logic such as prefab linking and terrain part management.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#onDefaultChange",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onDefaultChange",
       "label": "Method",
       "name": "EntityInspector.onDefaultChange",
       "parent": "EntityInspector",
       "signature": "onDefaultChange() {",
-      "description": "Throws an error indicating that the default change handler has not been implemented for this specific inspector component.",
+      "description": "Throws an error because the default change handler is not implemented for this inspector.",
       "params": {},
       "returns": "",
       "raises": [
@@ -46,12 +46,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#excludeProperties",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.excludeProperties",
       "label": "Property",
       "name": "EntityInspector.excludeProperties",
       "parent": "EntityInspector",
       "signature": "@Input() excludeProperties = [ 'name', 'active', 'updateInEditor', 'transient', 'entityType', 'show', 'tag', 'destroyed', 'behaviours', 'scene', 'gl', 'prefabUri', 'prefabIds', 'prefabOverrides', 'prefabHash' ];",
-      "description": "An input property that holds an array of property keys that should be explicitly excluded from being displayed in the inspector.",
+      "description": "A list of property keys that should be excluded from the inspector display.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -60,121 +60,21 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#explorer",
-      "label": "Property",
-      "name": "EntityInspector.explorer",
-      "parent": "EntityInspector",
-      "signature": "private explorer = inject(AssetsExplorerService);",
-      "description": "Injected service used to interact with the Asset Explorer, allowing navigation and file lookups.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#editorState",
-      "label": "Property",
-      "name": "EntityInspector.editorState",
-      "parent": "EntityInspector",
-      "signature": "private editorState = inject(EditorStateService);",
-      "description": "Injected service providing access to the global editor state, such as the current active tab.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#links",
-      "label": "Property",
-      "name": "EntityInspector.links",
-      "parent": "EntityInspector",
-      "signature": "private links = inject(PrefabLinkService);",
-      "description": "Injected service responsible for managing prefab linking operations, including applying and reverting overrides.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#cdrPrefab",
-      "label": "Property",
-      "name": "EntityInspector.cdrPrefab",
-      "parent": "EntityInspector",
-      "signature": "private cdrPrefab = inject(ChangeDetectorRef);",
-      "description": "Injected ChangeDetectorRef used to manually trigger change detection updates in the component.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#prefabOverrideCount",
-      "label": "Property",
-      "name": "EntityInspector.prefabOverrideCount",
-      "parent": "EntityInspector",
-      "signature": "prefabOverrideCount: number | null = null;",
-      "description": "Stores the calculated count of prefab overrides for the selected instance, or null if not yet counted.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#prefabBusy",
-      "label": "Property",
-      "name": "EntityInspector.prefabBusy",
-      "parent": "EntityInspector",
-      "signature": "prefabBusy = false;",
-      "description": "A boolean flag indicating whether a prefab operation is currently in progress.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#countedFor",
-      "label": "Property",
-      "name": "EntityInspector.countedFor",
-      "parent": "EntityInspector",
-      "signature": "private countedFor: SceneEntity | null = null;",
-      "description": "Tracks the root entity instance for which the override count has already been calculated to prevent redundant API calls.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#instanceRoot",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.instanceRoot",
       "label": "Property",
       "name": "EntityInspector.instanceRoot",
       "parent": "EntityInspector",
       "signature": "get instanceRoot(): SceneEntity | null {",
-      "description": "Retrieves the root entity instance associated with the current entity if it is part of a prefab. It uses PrefabInstances.rootOf to find this root.",
+      "description": "Gets the root entity instance associated with the current entity, if it is part of a prefab.",
       "params": {},
       "returns": "The instance root, or null if not linked.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "PrefabInstances.rootOf"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#prefabRoot",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.prefabRoot",
       "label": "Property",
       "name": "EntityInspector.prefabRoot",
       "parent": "EntityInspector",
@@ -188,12 +88,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isLinked",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isLinked",
       "label": "Property",
       "name": "EntityInspector.isLinked",
       "parent": "EntityInspector",
       "signature": "get isLinked(): boolean {",
-      "description": "Checks if the current entity is part of a prefab instance by verifying if an instance root exists.",
+      "description": "Checks if the current entity is part of a prefab instance.",
       "params": {},
       "returns": "True if the entity has an instance root.",
       "raises": [],
@@ -202,144 +102,144 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#prefabFile",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.prefabFile",
       "label": "Property",
       "name": "EntityInspector.prefabFile",
       "parent": "EntityInspector",
       "signature": "get prefabFile(): FileEntry | null {",
-      "description": "Retrieves the FileEntry for the prefab associated with this entity by extracting the URI from the prefab root and searching the Asset Explorer.",
+      "description": "Retrieves the FileEntry for the prefab associated with this entity from the Asset Explorer.",
       "params": {},
       "returns": "The corresponding file entry, or null.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.explorer.findFile"
+        "AssetsExplorerService.findFile"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#countOverrides",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.countOverrides",
       "label": "Method",
       "name": "EntityInspector.countOverrides",
       "parent": "EntityInspector",
       "signature": "countOverrides(): void {",
-      "description": "Counts the overrides for the selected prefab instance. It ensures the count is calculated only once per instance root by checking the `countedFor` state before calling the PrefabLinkService.",
+      "description": "Counts the overrides for the selected prefab instance, ensuring the count is only calculated once per instance root. It calls links.overrideCount on the instance root and updates prefabOverrideCount upon resolution.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.links.overrideCount"
+        "PrefabLinkService.overrideCount"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#showPrefab",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.showPrefab",
       "label": "Method",
       "name": "EntityInspector.showPrefab",
       "parent": "EntityInspector",
       "signature": "showPrefab(): void {",
-      "description": "Navigates the Asset Explorer to the prefab's folder and selects the prefab file associated with the entity, then sets the editor state footer tab to 'assets'.",
+      "description": "Navigates the Asset Explorer to the prefab's folder and selects the prefab file if a prefab file exists for the current entity.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "modifies the state of AssetsExplorerService and EditorStateService",
       "calls": [
-        "this.explorer.navigate",
-        "this.explorer.select",
-        "this.editorState.footerTab.set"
+        "AssetsExplorerService.navigate",
+        "AssetsExplorerService.select",
+        "EditorStateService.footerTab.set"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#selectInstanceRoot",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.selectInstanceRoot",
       "label": "Method",
       "name": "EntityInspector.selectInstanceRoot",
       "parent": "EntityInspector",
       "signature": "selectInstanceRoot(): void {",
-      "description": "Emits an event via the scene tree service to select the entity's instance root in the scene tree view.",
+      "description": "Emits an event to select the instance root in the scene tree if an instance root exists.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "emits an event via SceneTreeService",
       "calls": [
-        "this.sceneTreeService.onEntitySelected.emit"
+        "SceneTreeService.onEntitySelected.emit"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#revertPrefab",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.revertPrefab",
       "label": "Method",
       "name": "EntityInspector.revertPrefab",
       "parent": "EntityInspector",
       "signature": "async revertPrefab(): Promise<void> {",
-      "description": "Reverts the current entity's overrides back to the original prefab definition by calling the links service, ensuring the operation is managed by the internal 'run' method.",
+      "description": "Reverts the current entity's overrides back to the original prefab definition by calling links.revert on the instance root, managing the busy state asynchronously.",
       "params": {},
       "returns": "A promise that resolves when the reversion is complete.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.run"
+        "EntityInspector.run"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#applyToPrefab",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.applyToPrefab",
       "label": "Method",
       "name": "EntityInspector.applyToPrefab",
       "parent": "EntityInspector",
       "signature": "async applyToPrefab(): Promise<void> {",
-      "description": "Applies the current entity's overrides to the original prefab definition by calling the links service, managed by the internal 'run' method.",
+      "description": "Applies the current entity's overrides to the original prefab definition by calling links.applyToPrefab on the instance root, managing the busy state asynchronously.",
       "params": {},
       "returns": "A promise that resolves when the application is complete.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.run"
+        "EntityInspector.run"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#unlinkPrefab",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.unlinkPrefab",
       "label": "Method",
       "name": "EntityInspector.unlinkPrefab",
       "parent": "EntityInspector",
       "signature": "unlinkPrefab(): void {",
-      "description": "Unlinks the entity from its prefab source, preserving the current instance state, and resets the tracking variable `countedFor`.",
+      "description": "Unlinks the entity from its prefab source, preserving the current instance state by calling links.unlink on the prefab root.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.links.unlink"
+        "PrefabLinkService.unlink"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#run",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.run",
       "label": "Method",
       "name": "EntityInspector.run",
       "parent": "EntityInspector",
       "signature": "private async run(action: () => Promise<unknown>): Promise<void> {",
-      "description": "Executes an asynchronous action related to prefab operations. It manages the `prefabBusy` state, executes the provided action, and reports any errors via the Asset Explorer service.",
+      "description": "Executes an asynchronous action related to prefab operations. It sets a busy state, executes the action, and handles errors by notifying the user via AssetsExplorerService upon failure.",
       "params": {
         "action": "The asynchronous function to execute"
       },
       "returns": "A promise that resolves when the action is finished.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates prefabBusy, calls AssetsExplorerService.notify",
       "calls": [
-        "this.explorer.notify"
+        "AssetsExplorerService.notify"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#prepareProperties",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.prepareProperties",
       "label": "Method",
       "name": "EntityInspector.prepareProperties",
       "parent": "EntityInspector",
       "signature": "private prepareProperties(entity: SceneEntity) {",
-      "description": "Prepares the list of properties to be displayed in the inspector. It retrieves keys from EntitySections and filters the entity's keys to include only valid, non-section properties, which are then mapped to ITargetProperty objects.",
+      "description": "Prepares the list of properties to be displayed in the inspector by iterating over the entity's keys, filtering them using isPropertyValid, and mapping valid keys to ITargetProperty objects.",
       "params": {
         "entity": "The entity whose properties are to be inspected"
       },
@@ -348,18 +248,18 @@
       "side_effects": "",
       "calls": [
         "EntitySections.keys",
-        "this.isPropertyValid",
-        "this.mapProperty"
+        "EntityInspector.isPropertyValid",
+        "EntityInspector.mapProperty"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#targetEntity",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.targetEntity",
       "label": "Property",
       "name": "EntityInspector.targetEntity",
       "parent": "EntityInspector",
       "signature": "@Input() set targetEntity(entity: SceneEntity) {",
-      "description": "Sets the target entity for the inspector. This triggers a reset of prefab tracking, determines if the entity is a 'Scene', prepares the list of properties to show, and sets the internal entity reference.",
+      "description": "Sets the target entity for the inspector. When set, it resets prefab tracking, determines if the entity is a Scene, and calls prepareProperties to populate the display list.",
       "params": {
         "entity": "The entity to inspect"
       },
@@ -367,101 +267,101 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.prepareProperties"
+        "EntityInspector.prepareProperties"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#constructor",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.constructor",
       "label": "Constructor",
-      "name": "EntityInspector",
+      "name": "EntityInspector.constructor",
       "parent": "EntityInspector",
       "signature": "constructor() {",
-      "description": "Initializes the inspector by adding specific properties to the exclusion list, such as 'isRunning' and 'aspectRatio', to control what is displayed.",
+      "description": "Initializes internal mappings for enums and sets default properties that should be excluded from the inspector display.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates excludeProperties",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#onNameChanged",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onNameChanged",
       "label": "Method",
       "name": "EntityInspector.onNameChanged",
       "parent": "EntityInspector",
       "signature": "onNameChanged(value: any): void {",
-      "description": "Handles changes to the entity's name property by updating the entity object directly, provided the entity exists and the value is not an Event.",
+      "description": "Handles changes to the entity's name property by setting the new value on the entity and subsequently updating the scene.",
       "params": {
         "value": "The new name value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates this.entity.name",
       "calls": [
-        "this.updateScene"
+        "EntityInspector.updateScene"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#onTagChanged",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onTagChanged",
       "label": "Method",
       "name": "EntityInspector.onTagChanged",
       "parent": "EntityInspector",
       "signature": "onTagChanged(value: any): void {",
-      "description": "Handles changes to the entity's tag property by updating the entity object directly, provided the entity exists.",
+      "description": "Handles changes to the entity's tag property by setting the new tag value on the entity.",
       "params": {
         "value": "The new tag value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates this.entity.tag",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#onValueChanged",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onValueChanged",
       "label": "Method",
       "name": "EntityInspector.onValueChanged",
       "parent": "EntityInspector",
       "signature": "override onValueChanged(entityProperty: any, value: string | number | boolean): void {",
-      "description": "Overrides the standard value change handler. It updates both the entity's property and the property model with the new value, and requests a canvas resize after ensuring the entity and value are valid.",
+      "description": "Overrides the standard value change handler to apply changes directly to the entity and property model. It requests a canvas resize after updating the entity's property value.",
       "params": {
         "entityProperty": "Metadata about the entity property being changed",
         "value": "The new value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates this.entity[entityProperty.key] and entityProperty.property[entityProperty.key]",
       "calls": [
-        "this.editorService.requestCanvasResize"
+        "EditorService.requestCanvasResize"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#onColorChanged",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onColorChanged",
       "label": "Method",
       "name": "EntityInspector.onColorChanged",
       "parent": "EntityInspector",
       "signature": "override onColorChanged(entityProperty: ITargetObject, value: Color): void {",
-      "description": "Overrides the standard color change handler. It updates the entity's property with the new color value, provided the entity exists.",
+      "description": "Overrides the standard color change handler to apply the new color value directly to the entity's property.",
       "params": {
         "entityProperty": "Metadata about the entity property",
         "value": "The new color value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates this.entity[entityProperty.key]",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#mapProperty",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.mapProperty",
       "label": "Method",
       "name": "EntityInspector.mapProperty",
       "parent": "EntityInspector",
       "signature": "private mapProperty(entity: SceneEntity, key: string): ITargetProperty {",
-      "description": "Maps a raw entity property key to a structured ITargetProperty object for display. It determines the property type (enum or other) and constructs the target property object using the entity's value.",
+      "description": "Maps a raw entity property key to a structured ITargetProperty object for display in the inspector. It determines the property type (enum or otherwise) and structures the necessary metadata.",
       "params": {
         "entity": "The entity containing the property",
         "key": "The key of the property"
@@ -473,12 +373,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isPropertyValid",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isPropertyValid",
       "label": "Method",
       "name": "EntityInspector.isPropertyValid",
       "parent": "EntityInspector",
       "signature": "protected override isPropertyValid(key: string): boolean {",
-      "description": "Determines if a property key is valid for display in the inspector. It checks that the property is not private and is not present in the configured exclusion list.",
+      "description": "Determines if a property key is valid for display in the inspector by checking if it is not private and is not present in the exclusion list.",
       "params": {
         "key": "The property key to validate"
       },
@@ -489,30 +389,30 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#onAddBehaviourRequested",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onAddBehaviourRequested",
       "label": "Method",
       "name": "EntityInspector.onAddBehaviourRequested",
       "parent": "EntityInspector",
       "signature": "onAddBehaviourRequested(event: MouseEvent) {",
-      "description": "Opens the 'Add Behaviour' menu when clicked. It calculates the menu's position relative to the click event and populates the available behaviours using the BehaviourCreatorService.",
+      "description": "Opens the \"Add Behaviour\" menu when clicked on the inspector. It calculates the menu position relative to the click event and populates the list of available behaviours from the BehaviourCreatorService.",
       "params": {
         "event": "The mouse event object"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "mutates menuX, menuY, isAddBehaviourMenuOpen, availableBehaviours",
       "calls": [
-        "this.behaviourCreator.kinds"
+        "BehaviourCreatorService.kinds"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isPhysics",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isPhysics",
       "label": "Method",
       "name": "EntityInspector.isPhysics",
       "parent": "EntityInspector",
       "signature": "isPhysics(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a given behaviour instance is physics-related by determining if it is an instance of ColliderBehaviour or RigidBodyBehaviour.",
+      "description": "Checks if a given behaviour instance is related to physics by checking if it is an instance of ColliderBehaviour or RigidBodyBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -523,12 +423,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isSprite",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isSprite",
       "label": "Method",
       "name": "EntityInspector.isSprite",
       "parent": "EntityInspector",
       "signature": "isSprite(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is a sprite by verifying if it is an instance of SpriteRendererBehaviour.",
+      "description": "Checks if a behaviour is a sprite renderer by checking if it is an instance of SpriteRendererBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -539,12 +439,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isSpriteAnimator",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isSpriteAnimator",
       "label": "Method",
       "name": "EntityInspector.isSpriteAnimator",
       "parent": "EntityInspector",
       "signature": "isSpriteAnimator(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is a sprite animator by verifying if it is an instance of SpriteAnimatorBehaviour.",
+      "description": "Checks if a behaviour is a sprite animator by checking if it is an instance of SpriteAnimatorBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -555,12 +455,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isTilemap",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isTilemap",
       "label": "Method",
       "name": "EntityInspector.isTilemap",
       "parent": "EntityInspector",
       "signature": "isTilemap(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is a tilemap by verifying if it is an instance of TilemapBehaviour.",
+      "description": "Checks if a behaviour is a tilemap by checking if it is an instance of TilemapBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -571,12 +471,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isSpriteShape",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isSpriteShape",
       "label": "Method",
       "name": "EntityInspector.isSpriteShape",
       "parent": "EntityInspector",
       "signature": "isSpriteShape(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is a sprite shape by verifying if it is an instance of SpriteShapeBehaviour.",
+      "description": "Checks if a behaviour is a sprite shape by checking if it is an instance of SpriteShapeBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -587,12 +487,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isWater",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isWater",
       "label": "Method",
       "name": "EntityInspector.isWater",
       "parent": "EntityInspector",
       "signature": "isWater(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is water by verifying if it is an instance of WaterBehaviour.",
+      "description": "Checks if a behaviour is a water effect by checking if it is an instance of WaterBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -603,12 +503,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isWaterVolume",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isWaterVolume",
       "label": "Method",
       "name": "EntityInspector.isWaterVolume",
       "parent": "EntityInspector",
       "signature": "isWaterVolume(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is a water volume by verifying if it is an instance of WaterVolumeBehaviour.",
+      "description": "Checks if a behaviour is a water volume by checking if it is an instance of WaterVolumeBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -619,12 +519,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isSky",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isSky",
       "label": "Method",
       "name": "EntityInspector.isSky",
       "parent": "EntityInspector",
       "signature": "isSky(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is the sky by verifying if it is an instance of SkyboxRenderer.",
+      "description": "Checks if a behaviour is the sky renderer by checking if it is an instance of SkyboxRenderer.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -635,12 +535,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isDayCycle",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isDayCycle",
       "label": "Method",
       "name": "EntityInspector.isDayCycle",
       "parent": "EntityInspector",
       "signature": "isDayCycle(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is the day cycle by verifying if it is an instance of SunBehaviour.",
+      "description": "Checks if a behaviour is the day cycle by checking if it is an instance of SunBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -651,12 +551,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isProbe",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isProbe",
       "label": "Method",
       "name": "EntityInspector.isProbe",
       "parent": "EntityInspector",
       "signature": "isProbe(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is a reflection probe by verifying if it is an instance of ReflectionProbe.",
+      "description": "Checks if a behaviour is a reflection probe by checking if it is an instance of ReflectionProbe.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -667,54 +567,86 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isUi",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isVolume",
+      "label": "Method",
+      "name": "EntityInspector.isVolume",
+      "parent": "EntityInspector",
+      "signature": "isVolume(behaviour: EntityBehaviour): boolean {",
+      "description": "Checks if a behaviour is a post-process volume by checking if it is an instance of PostProcessVolume.",
+      "params": {
+        "behaviour": "The behaviour to check"
+      },
+      "returns": "True if the behaviour is a volume.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isParticles",
+      "label": "Method",
+      "name": "EntityInspector.isParticles",
+      "parent": "EntityInspector",
+      "signature": "isParticles(behaviour: EntityBehaviour): boolean {",
+      "description": "Checks if a behaviour is a particle system by checking if it is an instance of ParticleSystemBehaviour.",
+      "params": {
+        "behaviour": "The behaviour to check"
+      },
+      "returns": "True if the behaviour is a particle system.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isUi",
       "label": "Property",
       "name": "EntityInspector.isUi",
       "parent": "EntityInspector",
       "signature": "readonly isUi = UiInspector.shows;",
-      "description": "A read-only property indicating whether a behaviour is related to the UI inspector.",
+      "description": "A boolean indicating whether a behaviour is of the interface or text type, which has its own dedicated inspector.",
       "params": {},
-      "returns": "A boolean value derived from UiInspector.shows.",
+      "returns": "The value of UiInspector.shows.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isRenderer",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isRenderer",
       "label": "Property",
       "name": "EntityInspector.isRenderer",
       "parent": "EntityInspector",
       "signature": "readonly isRenderer = RendererInspector.shows;",
-      "description": "A read-only property indicating whether a behaviour is related to the renderer inspector.",
+      "description": "A boolean indicating whether a behaviour draws a mesh, which has the renderer's inspector.",
       "params": {},
-      "returns": "A boolean value derived from RendererInspector.shows.",
+      "returns": "The value of RendererInspector.shows.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isEngineBehaviour",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isEngineBehaviour",
       "label": "Property",
       "name": "EntityInspector.isEngineBehaviour",
       "parent": "EntityInspector",
       "signature": "readonly isEngineBehaviour = EngineBehaviourInspector.shows;",
-      "description": "A read-only property indicating whether a behaviour is one of the engine's simple ones that share a common inspector.",
+      "description": "A boolean indicating whether a behaviour is one of the engine's simple ones, which share a common inspector.",
       "params": {},
-      "returns": "A boolean value derived from EngineBehaviourInspector.shows.",
+      "returns": "The value of EngineBehaviourInspector.shows.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isAudio",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isAudio",
       "label": "Method",
       "name": "EntityInspector.isAudio",
       "parent": "EntityInspector",
       "signature": "isAudio(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour emits sound or listens by verifying if it is an instance of AudioEmitterBehaviour or AudioListenerBehaviour.",
+      "description": "Checks if a behaviour is related to audio by checking if it is an instance of AudioEmitterBehaviour or AudioListenerBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -725,12 +657,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isTerrain",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isTerrain",
       "label": "Method",
       "name": "EntityInspector.isTerrain",
       "parent": "EntityInspector",
       "signature": "isTerrain(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a given behaviour instance is a terrain behaviour by verifying if it is an instance of TerrainBehaviour.",
+      "description": "Checks if a given behaviour instance is a terrain behaviour by checking if it is an instance of TerrainBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -741,12 +673,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/entity-inspector/entity-inspector.ts#isTerrainPart",
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.isTerrainPart",
       "label": "Method",
       "name": "EntityInspector.isTerrainPart",
       "parent": "EntityInspector",
       "signature": "isTerrainPart(behaviour: EntityBehaviour): boolean {",
-      "description": "Checks if a behaviour is a terrain part (like grass or pebbles) and confirms that the entity possesses a TerrainBehaviour by checking the entity's behaviour list.",
+      "description": "Checks if a behaviour is a terrain part (like grass or pebbles) and verifies that the entity possesses a TerrainBehaviour.",
       "params": {
         "behaviour": "The behaviour to check"
       },
@@ -754,6 +686,62 @@
       "raises": [],
       "side_effects": "",
       "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onBehaviourSelected",
+      "label": "Method",
+      "name": "EntityInspector.onBehaviourSelected",
+      "parent": "EntityInspector",
+      "signature": "onBehaviourSelected(behaviour: ClassMetadata) {",
+      "description": "Adds a new behaviour instance to the entity based on the selected metadata by calling behaviourCreator.add.",
+      "params": {
+        "behaviour": "The metadata of the behaviour to add"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.entity",
+      "calls": [
+        "BehaviourCreatorService.add"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onEnumChange",
+      "label": "Method",
+      "name": "EntityInspector.onEnumChange",
+      "parent": "EntityInspector",
+      "signature": "override onEnumChange(key: string, menuItem: DropdownItem) {",
+      "description": "Handles changes to an enum property value by setting the new value on the entity and requesting a canvas resize.",
+      "params": {
+        "key": "The property key",
+        "menuItem": "The selected dropdown item"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.entity[key]",
+      "calls": [
+        "EditorService.requestCanvasResize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/entity-inspector/entity-inspector.ts#EntityInspector.onDefaultChanged",
+      "label": "Method",
+      "name": "EntityInspector.onDefaultChanged",
+      "parent": "EntityInspector",
+      "signature": "onDefaultChanged(item: ITargetProperty, value: string | number | boolean | NumberRange | Color) {",
+      "description": "Handles changes to a default property value by applying the new value to the entity and requesting a canvas resize.",
+      "params": {
+        "item": "Metadata about the property being changed",
+        "value": "The new value"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.entity[item.key]",
+      "calls": [
+        "EditorService.requestCanvasResize"
+      ],
       "docstring_drift": ""
     }
   ]

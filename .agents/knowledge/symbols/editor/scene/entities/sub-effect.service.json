@@ -1,0 +1,58 @@
+{
+  "source_path": "/editor/scene/entities/sub-effect.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/scene/entities/sub-effect.service.ts#SubEffectService",
+      "label": "Class",
+      "name": "SubEffectService",
+      "parent": "",
+      "signature": "export class SubEffectService {",
+      "description": "Service that manages the creation and interaction of particle sub-effects under existing particle systems within the editor scene.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/sub-effect.service.ts#SubEffectService.names",
+      "label": "Method",
+      "name": "SubEffectService.names",
+      "parent": "SubEffectService",
+      "signature": "static names(system: ParticleSystemBehaviour): string[]",
+      "description": "Returns an array of unique names for entities under a system that possess the ParticleSystemBehaviour. It filters the system's descendants to find those matching the behaviour and extracts their names.",
+      "params": {
+        "system": "The ParticleSystemBehaviour instance whose descendants are being checked"
+      },
+      "returns": "An array of strings containing the names of matching entities",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/scene/entities/sub-effect.service.ts#SubEffectService.make",
+      "label": "Method",
+      "name": "SubEffectService.make",
+      "parent": "SubEffectService",
+      "signature": "async make(system: ParticleSystemBehaviour, row: ParticleSubEmitter): Promise<void>",
+      "description": "Creates a small particle burst under a specified particle system for a given row. It checks for scene and parent existence, generates a unique name, emits a sceneEdited event, flushes edits, creates the entity using a preset, sets its space and parent transform, and records the operation in the history.",
+      "params": {
+        "system": "The ParticleSystemBehaviour instance under which the sub-effect will be created",
+        "row": "The ParticleSubEmitter instance associated with the row"
+      },
+      "returns": "A Promise that resolves when the sub-effect has been successfully created and recorded",
+      "raises": [],
+      "side_effects": "Mutates the row entity property, emits sceneEdited event, flushes entity edits, adds entity to scene, modifies entity transform, records operation history.",
+      "calls": [
+        "EntityTree.uniqueName",
+        "this.editor.sceneEdited.emit",
+        "this.edits.flush",
+        "ParticleEntities.create",
+        "this.ops.added"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

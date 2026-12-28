@@ -1,59 +1,61 @@
 # SceneIcons (`src/editor/viewport/scene-editor/scene-icons.ts`)
 
-This file manages the visual representation (icons and reach indicators) of various scene entities—like lights, cameras, and probes—drawn over the main scene view.
+This file manages the rendering of visual icons representing various entities (lights, cameras, probes, etc.) overlaid on the 3D scene view within the editor viewport.
 
 ## Look here to
-- How to check if a specific screen coordinate (x, y) hits any visible scene icon.
-- Where to find the logic for drawing the reach indicators (frustum, light cones, etc.) for selected entities.
-- How to determine which entities qualify to display an icon in the Scene view.
-- What parameters control the visual size and selection state of the icons.
+- How to determine if a specific screen coordinate (x, y) hits an icon in the scene.
+- Where to find the logic for drawing the reach indicators (frustum, light cones, ranges) for selected entities.
+- How to register which entity types (Camera, Light, AudioIcons, etc.) are eligible to display an icon.
+- How to project world-space entity positions into screen-space coordinates for drawing.
 
 ## Not here
-- The definition or implementation of the `TerrainOverlay` itself ([editor/terrain/tools/terrain-overlay.md](/editor/terrain/tools/terrain-overlay.md)).
-- The main application loop or scene initialization ([main.md](/main.md)).
-- The specific glyph drawing logic for Audio or Probe icons (handled by imported modules).
+- The definition of the 3D scene entities themselves (e.g., `SceneEntity`, `Camera`).
+- The logic for rendering the terrain overlay, which is handled by `TerrainOverlay` ([editor/terrain/tools/terrain-overlay.md](/editor/terrain/tools/terrain-overlay.md)).
+- The specific glyph drawing logic for sub-components like audio or particle systems (e.g., `AudioIcons`).
 
 ## How it works
-### Rendering Icons per Frame
-1. `update(scene)` is called: It initializes `this.icons` to empty.
-2. It filters `scene?.objects` to find entities satisfying `SceneIcons.has`.
-3. If entities exist, it calls `this.overlay.begin()` to get the 2D context (`ctx`).
-4. It calculates the mouse hover state using `SceneIcons.at` on the projected icons.
-5. If `this.selected` is set and is in the scene, `this.drawReach` is called to draw visual indicators for that entity.
-6. Entities are placed using `this.placeAll(entities)`, which projects world positions to screen space and populates `this.icons`.
-7. The icons are sorted by distance from the main camera's eye (farthest first).
-8. The sorted icons are iterated, and `this.drawIcon` is called for each, passing selection and hover states.
+### Updating Icons
+1. `update(scene)` is called, which first clears existing icons.
+2. It filters the scene's objects to find entities that implement `SceneIcons.has`.
+3. If entities exist, `this.overlay.begin()` is called to start the 2D drawing context.
+4. `this.placeAll(entities)` projects all eligible entities into screen space, populating `this.icons`.
+5. The mouse hover position is checked against the placed icons using `SceneIcons.at`.
+6. If an entity is selected, `this.drawReach` is called to draw its visual indicators.
+7. The icons are sorted by distance from the main camera's eye (farthest first) and then drawn using `this.drawIcon`.
 
-### Querying an Icon at Screen Position
-1. `entityAt(x, y)` checks if `this.shown` is true.
-2. If shown, it calls the static method `SceneIcons.at(this.icons, x, y)` to find the nearest entity within `ICON_HIT_RADIUS`.
+### Querying Icon Location
+1. `entityAt(x, y)` is called, which checks if icons are shown (`this.shown`).
+2. If shown, it delegates the hit test to the static method `SceneIcons.at(this.icons, x, y)`.
 
-### Drawing Reach Indicators
-1. `drawReach(ctx, entity, eye)` is called for the selected entity.
-2. Based on `entity` type (`Camera`, `DirectionalLight`, `SpotLight`, `PointLight`), specific drawing logic is executed:
-    - For `Camera`, `SceneIcons.frustumCorners` calculates the view corners, and lines are drawn using `this.line` and `this.polyline`.
-    - For `DirectionalLight`, rays are drawn based on the light's direction and transform vectors.
-    - For `SpotLight` and `PointLight`, ring/cone shapes are constructed using `this.polyline` and lines are drawn from the entity position.
-3. Reach indicators from `AudioIcons` and `ProbeIcons` are drawn last using `this.polyline`.
+### Drawing a Single Icon
+1. `drawIcon` is called for each icon.
+2. It determines if the icon is selected or hovered to set line/fill styles.
+3. It draws a base circle/ring using `ctx.arc`.
+4. It checks the entity type (`instanceof`) and calls the appropriate static drawing method (`SceneIcons.cameraGlyph`, `SceneIcons.lightGlyph`, or delegates to sub-icon modules).
+
+### Drawing Entity Reach
+1. `drawReach` is called when an entity is selected.
+2. It checks the entity type:
+    - If `Camera`, it calculates and draws the frustum corners using `SceneIcons.frustumCorners` and draws lines connecting them.
+    - If `DirectionalLight`, it draws parallel rays originating from the entity position.
+    - If `SpotLight`, it draws a conical ring and lines from the entity to points on the ring.
+    - If `PointLight`, it draws multiple rings in orthogonal planes around the entity.
+3. It iterates over reach data from sub-icon modules (`AudioIcons`, `ProbeIcons`, etc.) and draws them using `this.polyline`.
 
 ## Changing it
-### Adjusting Icon Hit Detection Radius
-1. Modify the constant `ICON_HIT_RADIUS` at the top of the file.
-2. If the change affects performance, review the implementation of `SceneIcons.at` to ensure the squared distance check remains efficient.
+### Modifying Icon Hit Detection Radius
+1. Change the constant `ICON_HIT_RADIUS` at the top of the file.
+2. Verify that `SceneIcons.at` correctly uses this constant for distance checks.
 
-### Changing Icon Drawing Appearance
-1. Modify the color constants (`SELECTED`, `LINE`, `REACH`, etc.) or the `GLYPH_SCALE` constant.
-2. If changing the glyph appearance for a specific type (e.g., `Camera`), modify the corresponding static drawing method (`SceneIcons.cameraGlyph`).
-
-### Modifying Reach Indicator Geometry
-1. To change how a `SpotLight` reach is drawn, modify the logic inside `drawReach` when `entity instanceof SpotLight`.
-2. If the projection of the reach needs to be more robust against camera clipping, modify the `this.polyline` method to adjust its clipping logic.
+### Changing Icon Drawing Style
+1. Modify the color constants (`SELECTED`, `LINE`, `REACH`, etc.) or the drawing logic inside `drawIcon` and `SceneIcons.lightGlyph`.
+2. Ensure that if styles change, the corresponding logic in `drawReach` (e.g., line thickness) is updated if necessary.
 
 ## Contracts & pitfalls
-- The `update` method relies on `Camera.mainCamera` existing and having a valid `transform.worldPosition` (`eye`) to correctly calculate reach indicators.
-- `this.icons` must be fully populated by `placeAll` before `entityAt` or `drawReach` can function correctly in the same frame.
-- The sorting in `update` (farthest first) ensures that icons drawn later appear on top of icons drawn earlier.
-- `this.overlay.project` must return valid screen coordinates for icons to appear within the viewport boundaries defined by `CanvasViewport.rendererWidth` and `CanvasViewport.rendererHeight`.
+- The `update` method relies on `Camera.mainCamera` existing to calculate the eye position for distance sorting and reach drawing.
+- Icon drawing order is strictly enforced by sorting icons by distance (farthest first) to ensure near icons render on top.
+- The `polyline` method assumes that if a world point projection (`this.overlay.project(p)`) returns null, the segment should be treated as if the drawing started/ended there, which might clip lines unexpectedly.
+- `SceneIcons.at` uses a squared distance check (`d <= bestD`) which is efficient but relies on the `ICON_HIT_RADIUS` being accurate for the intended hit detection.
 
 ## Configuration
 No configuration.

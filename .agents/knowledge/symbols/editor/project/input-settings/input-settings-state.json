@@ -1,0 +1,56 @@
+{
+  "source_path": "/editor/project/input-settings/input-settings-state.ts",
+  "symbols": [
+    {
+      "id": "/editor/project/input-settings/input-settings-state.ts#InputSettingsState",
+      "label": "Class",
+      "name": "InputSettingsState",
+      "parent": "",
+      "signature": "export class InputSettingsState {",
+      "description": "Manages the reactive state of the project's input configuration, allowing UI components to read and update the settings. It injects ProjectSettingsService to interact with the project's settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-state.ts#InputSettingsState.config",
+      "label": "Property",
+      "name": "InputSettingsState.config",
+      "parent": "InputSettingsState",
+      "signature": "readonly config = computed(() => this.project.settings().input);",
+      "description": "Reads the current input map configuration for the project by calling the settings method on the injected ProjectSettingsService. This property is reactive.",
+      "params": {},
+      "returns": "the current InputMapConfig",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ProjectSettingsService.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/project/input-settings/input-settings-state.ts#InputSettingsState.set",
+      "label": "Method",
+      "name": "InputSettingsState.set",
+      "parent": "InputSettingsState",
+      "signature": "set(next: InputMapConfig): boolean",
+      "description": "Updates the project's input configuration with a new value. It first checks if the provided configuration is strictly equal to the current state; if they are equal, no change is registered. If they differ, it calls ProjectSettingsService.change to persist the update and returns true.",
+      "params": {
+        "next": "The desired new input configuration"
+      },
+      "returns": "true if the configuration was changed and persisted, false otherwise",
+      "raises": [],
+      "side_effects": "mutates the project state via ProjectSettingsService.change",
+      "calls": [
+        "ProjectSettingsService.settings",
+        "ProjectSettingsService.change"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

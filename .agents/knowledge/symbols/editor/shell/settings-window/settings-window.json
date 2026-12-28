@@ -7,7 +7,7 @@
       "name": "SectionGroup",
       "parent": "",
       "signature": "interface SectionGroup { label: string; sections: { id: SettingsSectionId; label: string; icon: string }[]; }",
-      "description": "Defines a grouping structure for settings sections within the window. It holds a label for the group and an array of specific sections belonging to that group.",
+      "description": "Defines a grouping structure for settings sections within the window. It holds a display label and an array of specific settings sections.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,47 +20,45 @@
       "label": "Class",
       "name": "SettingsWindow",
       "parent": "",
-      "signature": "export class SettingsWindow {",
-      "description": "Aggregates and displays all settings for the editor, project, and engine within a single window structure. It initializes by injecting the SettingsSection service to determine the currently active section and defines the layout via the 'groups' array.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "reads the current active settings section from the injected SettingsSection service.",
-      "calls": [
-        "SettingsSection.current"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/settings-window/settings-window.ts#SettingsWindow.constructor",
-      "label": "Constructor",
-      "name": "SettingsWindow.constructor",
-      "parent": "SettingsWindow",
-      "signature": "export class SettingsWindow {",
-      "description": "Initializes the SettingsWindow component by injecting the SettingsSection service to retrieve the current active settings section and sets up the predefined layout groups.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "injects SettingsSection and initializes the 'section' and 'groups' properties.",
-      "calls": [
-        "SettingsSection.current"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shell/settings-window/settings-window.ts#tr",
-      "label": "Variable",
-      "name": "tr",
-      "parent": "",
-      "signature": "const tr = scoped('editor.settings_window');",
-      "description": "A translation function scoped to 'editor.settings_window', used to retrieve localized strings for labels and titles within the settings window.",
+      "signature": "@Component({ selector: 'editor-settings-window', imports: [EngineQualityWindow, InputSettingsPage, McpTokensSection, ProjectSettingsWindow, ProjectSoundWindow, ViewportCameraSection, VisualScriptingSection], templateUrl: './settings-window.html', styleUrls: ['./settings-window.scss'], changeDetection: ChangeDetectionStrategy.OnPush }) export class SettingsWindow { ... }",
+      "description": "Aggregates and displays all configuration settings for the editor, including editor, project, and engine-specific options. It dictates the UI layout by defining static groups of settings sections.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "scoped"
+        "inject(SettingsSection).current"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/settings-window.ts#SettingsWindow.section",
+      "label": "Property",
+      "name": "SettingsWindow.section",
+      "parent": "SettingsWindow",
+      "signature": "protected readonly section = inject(SettingsSection).current;",
+      "description": "Holds a reference to the currently active settings section, retrieved by injecting the SettingsSection service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "inject(SettingsSection)"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shell/settings-window/settings-window.ts#SettingsWindow.groups",
+      "label": "Property",
+      "name": "SettingsWindow.groups",
+      "parent": "SettingsWindow",
+      "signature": "protected readonly groups: SectionGroup[] = [ ... ];",
+      "description": "Defines the static structure that dictates the UI layout of the settings window. It is an array of SectionGroup objects containing editor, project, and engine settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

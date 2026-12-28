@@ -2,16 +2,13 @@
   "source_path": "/editor/animation/model/animatable-fields.ts",
   "symbols": [
     {
-      "id": "/editor/animation/model/animatable-fields.ts#AnimatableField",
+      "id": "/src/editor/animation/model/animatable-fields.ts#AnimatableField",
       "label": "Type",
       "name": "AnimatableField",
       "parent": "",
       "signature": "export interface AnimatableField { component: string; property: string; }",
-      "description": "Defines a property that is eligible for animation on a specific entity component.",
-      "params": {
-        "component": "The name of the component the property belongs to",
-        "property": "The name of the property itself"
-      },
+      "description": "Defines the structure for a property that is eligible for animation tracking, specifying which component it belongs to and the property name.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -19,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/animation/model/animatable-fields.ts#NOT_ANIMATED",
+      "id": "/src/editor/animation/model/animatable-fields.ts#NOT_ANIMATED",
       "label": "Constant",
       "name": "NOT_ANIMATED",
       "parent": "",
-      "signature": "const NOT_ANIMATED = new Set([...])",
-      "description": "A set containing names of properties that are explicitly excluded from being tracked or animated by the system.",
+      "signature": "const NOT_ANIMATED = new Set([ 'renderLayer', 'drawPrimitiveType', 'cullFace', 'dephMode', 'faceWinding', 'blendMode', 'statsGroup', 'entityType', 'playInEditor', 'updateInEditor', 'transient', 'destroyed', 'isMain', 'cameraType', 'show', 'columns', 'rows', 'space', 'type', 'seed', 'maxParticles', ]);",
+      "description": "A set containing names of properties that are explicitly excluded from animation tracking, regardless of their type or location.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -33,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/animation/model/animatable-fields.ts#LEFT_OUT",
+      "id": "/src/editor/animation/model/animatable-fields.ts#LEFT_OUT",
       "label": "Constant",
       "name": "LEFT_OUT",
       "parent": "",
-      "signature": "const LEFT_OUT = new Set([...])",
-      "description": "A set containing class names of behaviors whose internal state or logic is considered outside the scope of editor animation tracking.",
+      "signature": "const LEFT_OUT = new Set(['Animator', 'SpriteAnimatorBehaviour']);",
+      "description": "A set containing the class names of behaviours that are entirely ignored during the field discovery process for animation tracking.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -47,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/animation/model/animatable-fields.ts#DEPTH",
+      "id": "/src/editor/animation/model/animatable-fields.ts#DEPTH",
       "label": "Constant",
       "name": "DEPTH",
       "parent": "",
       "signature": "const DEPTH = 2;",
-      "description": "Defines the maximum recursion depth allowed when traversing nested plain objects during property inspection.",
+      "description": "A constant defining the maximum recursion depth allowed when traversing nested plain objects to find animatable properties.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -61,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/animation/model/animatable-fields.ts#AnimatableFields",
+      "id": "/src/editor/animation/model/animatable-fields.ts#AnimatableFields",
       "label": "Class",
       "name": "AnimatableFields",
       "parent": "",
-      "signature": "export class AnimatableFields { ... }",
-      "description": "Service that provides methods to determine all properties on an entity, its components, and its behaviors that are candidates for animation.",
+      "signature": "export class AnimatableFields {",
+      "description": "Service that determines which properties on an entity, its components, or its behaviours are eligible for animation tracking within the editor.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -75,16 +72,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/animation/model/animatable-fields.ts#AnimatableFields.of",
+      "id": "/src/editor/animation/model/animatable-fields.ts#AnimatableFields.of",
       "label": "Method",
       "name": "AnimatableFields.of",
       "parent": "AnimatableFields",
       "signature": "static of(entity: SceneEntity): AnimatableField[]",
-      "description": "Gathers all animatable fields for a given entity. It starts by collecting fixed fields from the TRANSFORM_COMPONENT, then recursively finds properties on the entity itself, and finally processes all valid behaviors attached to the entity.",
+      "description": "Builds and returns a complete list of all animatable fields for a given SceneEntity. It initializes the list with standard transform properties, finds properties on the entity itself, and recursively checks behaviours while filtering out excluded behaviours.",
       "params": {
-        "entity": "The SceneEntity whose properties are being inspected"
+        "entity": "The SceneEntity for which to find animatable fields"
       },
-      "returns": "An array of AnimatableField objects representing all animatable properties.",
+      "returns": "An array of AnimatableField objects containing all animatable properties.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -94,42 +91,39 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/animation/model/animatable-fields.ts#AnimatableFields.ofBehaviour",
+      "id": "/src/editor/animation/model/animatable-fields.ts#AnimatableFields.ofBehaviour",
       "label": "Method",
       "name": "AnimatableFields.ofBehaviour",
       "parent": "AnimatableFields",
       "signature": "private static ofBehaviour(behaviour: EntityBehaviour): AnimatableField[]",
-      "description": "Retrieves animatable fields specifically from an EntityBehaviour. It inspects the behaviour's inspector specification, checks for saved fields, traverses the behaviour object, and recursively checks properties within its shader material if present.",
+      "description": "Retrieves and maps animatable properties from a specific EntityBehaviour. It filters names based on inspector visibility and enum status, recursively finds properties within the behaviour object, and additionally checks for properties within the behaviour's shader material if present.",
       "params": {
         "behaviour": "The EntityBehaviour instance to inspect"
       },
-      "returns": "An array of AnimatableField objects found within the behaviour.",
+      "returns": "An array of AnimatableField objects representing the behaviour's animatable properties.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "getInspectorSpec",
-        "AnimatableFields.within"
+        "getInspectorSpec"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/animation/model/animatable-fields.ts#AnimatableFields.within",
+      "id": "/src/editor/animation/model/animatable-fields.ts#AnimatableFields.within",
       "label": "Method",
       "name": "AnimatableFields.within",
       "parent": "AnimatableFields",
       "signature": "private static within(holder: object, names: readonly string[], depth = DEPTH): string[]",
-      "description": "Recursively traverses an object to find specified properties that are candidates for animation. It skips properties starting with '_', those listed in NOT_ANIMATED, or those in _serializationIgnoreKeys. If a value is a TrackBinding and not a string, it is considered animatable. If the value is a plain object and depth allows, it recurses, building dot-notation paths.",
+      "description": "Traverses specified names within a holder object to find animatable properties. It skips properties marked as internal or excluded, checks for TrackBinding values, and recursively searches plain objects up to the defined depth, prefixing nested properties.",
       "params": {
         "holder": "The object being traversed",
-        "names": "The list of property names to look for",
+        "names": "The list of property names to check",
         "depth": "The current recursion depth, defaults to DEPTH"
       },
-      "returns": "An array of dot-notation strings representing the paths to animatable properties.",
+      "returns": "An array of dot-notation strings representing the names of animatable properties found.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "TrackBinding.valueOf"
-      ],
+      "calls": [],
       "docstring_drift": ""
     }
   ]

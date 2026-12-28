@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "CaptureButton",
+    "source_path": "/editor/project/input-settings/capture-button/capture-button.ts",
+    "doc_path": "/editor/project/input-settings/capture-button/capture-button.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements a UI button designed to enter a listening state, awaiting a specific input event (key, controller, or any). It manages the input capture lifecycle by toggling a state, initializing an InputCapture instance based on the required input type, and emitting the captured binding upon successful detection. Crucially, it ensures resource cleanup by cancelling the active capture upon component destruction to prevent memory leaks."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/input-settings/capture-button/capture-button.ts",
+      "target": "/runtime/input-settings.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/input-settings/capture-button/capture-button.ts",
+      "target": "/i18n/i18n.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/project/input-settings/capture-button/capture-button.ts",
+      "target": "/editor/project/input-settings/capture-button/input-capture.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

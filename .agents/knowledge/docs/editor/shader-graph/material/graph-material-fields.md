@@ -1,51 +1,53 @@
 # GraphMaterialFields (`src/editor/shader-graph/material/graph-material-fields.ts`)
 
-This component renders the inspector fields for a `GraphMaterial`, displaying its properties and allowing direct modification of numerical and texture values.
+This component manages the visual representation and interaction logic for a `GraphMaterial` within the inspector, handling property values and texture assignments.
 
 ## Look here to
-- How do I trigger a reload of the material properties if the underlying graph changes?
-- Where is the logic to open the associated `.shadergraph` file for editing?
-- How should I update the numerical values for a specific `GraphProperty`?
-- What is the mechanism for acquiring and releasing `Texture` resources when setting a texture slot?
+- How to trigger a reload of the material properties when the underlying graph changes.
+- Where to find the path to the associated `.shadergraph` file for a given `GraphMaterial`.
+- How to programmatically set a numeric or hex value for a specific `GraphProperty` on the material.
+- What logic handles acquiring and releasing `Texture` resources when setting a texture slot.
+- How to open the `ShaderGraphWindow` from within the inspector component.
 
 ## Not here
-- The definition of a `GraphMaterial` or `GraphProperty`: defined in `omega-game-engine`.
-- The mechanism for finding files in the project: handled by `AssetsExplorerService` ([editor/assets/explorer/assets-explorer.service.md]).
-- The definition of texture choices: found in `TextureChoice` from ([editor/assets/texture-refs.md]).
+- The definition of `GraphMaterial` or `GraphProperty`: these are imported from `omega-game-engine`.
+- The implementation of texture resource acquisition: handled by `Resources.for(this.editor.gl).textures.acquire`.
+- The core logic for scene updates: emitted via `this.editor.onSceneUpdated.emit(this.editor.scene)`.
 
 ## How it works
-### Initializing Material Properties
+### Initializing Material Fields
 1. The component initializes by calling `ngOnChanges()`.
 2. `ngOnChanges()` calls `this.material().loadGraph()`.
-3. If loading succeeds, `this.properties` is set to the returned `graph.properties`.
-4. If loading fails, `this.failed` is set to `true`.
+3. If successful, the resulting `graph.properties` populate `this.properties`.
+4. If loading fails, `this.failed` is set to true.
 
-### Opening the Graph Editor
-1. `graphFile()` determines the path to the `.shadergraph` file by transforming the material's `graphUri` using `AssetsExplorerService.findFile()`.
-2. If a file is found, `openGraph()` calls `ShaderGraphWindow.open()` using the `WindowService` and the project ID from `AssetsExplorerService.projectId()`.
+### Opening the Shader Graph Editor
+1. `openGraph()` is called, which first determines the file path using `graphFile()`.
+2. `graphFile()` derives the asset ID from `this.material().graphUri`, finds the compiled file using `this.explorer.findFile(id)`, and then searches for the corresponding `.shadergraph` file using `this.explorer.files()`.
+3. If both the file and project context exist, `ShaderGraphWindow.open()` is called via `this.windows`.
 
 ### Setting Texture Values
-1. `setTexture()` checks the static `GraphMaterialFields.held` map to retrieve or create a map of held resources for the material.
-2. It releases any existing resource handle for the property name.
-3. If `choice` is null, the texture is removed from the material, and `this.changed()` is called.
-4. If `choice` is provided, `Resources.for(this.editor.gl).textures.acquire()` is called to get a handle.
-5. Upon success, the handle is stored, the material's texture is updated, and `this.changed()` is called.
+1. `setTexture(p, choice)` is called.
+2. It retrieves or creates a `Map` of held resources for the material using `GraphMaterialFields.held`.
+3. It releases any existing resource handle for that property name (`slots.get(p.name)?.release()`).
+4. If `choice` is null, the texture is removed from the material, and `this.changed()` is called.
+5. If `choice` is present, it attempts to acquire a resource handle using `Resources.for(this.editor.gl).textures.acquire()`.
+6. Upon success, the handle is stored, and `material.textures[p.name]` is updated, followed by calling `this.changed()`.
 
 ## Changing it
-### Modifying Numerical Property Values
-1. Call `setNumber(p, index, raw)` to update a number.
-2. Ensure the input `raw` string can be converted to a finite number before updating the material via `this.set(p, next)`.
+### Modifying how the associated graph file is located
+1. Modify `graphFile()` to change how the asset ID is derived from `this.material().graphUri`.
+2. If the asset ID derivation changes, ensure the logic for replacing `.shader.json` with `.shadergraph` remains correct for the new asset naming convention.
 
-### Changing Texture Assignments
-1. To change a texture, call `setTexture(p, newChoice)`.
-2. If replacing a texture, the old resource handle must be released via `slots.get(p.name)?.release()` before acquiring the new one.
-3. If setting to null, ensure `delete material.textures[p.name]` is executed before calling `this.changed()`.
+### Changing the texture resource lifecycle
+1. Modify `setTexture()` to change the resource acquisition mechanism (e.g., using a different resource manager instead of `Resources.for(this.editor.gl).textures.acquire`).
+2. Ensure that the resource release logic (`slots.get(p.name)?.release()`) is correctly called before any new acquisition attempt.
 
 ## Contracts & pitfalls
-- The component relies on `GraphMaterial.loadGraph()` succeeding to populate `this.properties`. Failure sets `this.failed` to true.
-- Texture resource management relies on the static `GraphMaterialFields.held` WeakMap; ensure resources are correctly released when slots are replaced or cleared.
-- Changes to values trigger `this.changed()`, which increments `this.version` and emits `onSceneUpdated` via `EditorService`.
-- Numerical updates must pass validation (`Number.isFinite(n)`) within `setNumber`.
+- `GraphMaterialFields` relies on `this.material()` providing valid data via `loadGraph()` during `ngOnChanges()`; failure sets `this.failed` to true.
+- The static `WeakMap` (`GraphMaterialFields.held`) must be managed correctly to ensure resources are released when the material instance is no longer relevant.
+- Numeric input conversion in `setNumber()` requires the input `raw` string to be a finite number; otherwise, the change is silently ignored.
+- Texture setting relies on `choice.uri` being present or defaulting to `MISSING_TEXTURE_URI`.
 
 ## Configuration
 No configuration.

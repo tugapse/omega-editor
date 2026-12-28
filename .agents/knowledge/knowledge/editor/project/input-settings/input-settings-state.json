@@ -1,0 +1,26 @@
+{
+  "component": {
+    "name": "InputSettingsState",
+    "source_path": "/editor/project/input-settings/input-settings-state.ts",
+    "doc_path": "/editor/project/input-settings/input-settings-state.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the reactive state for project input configurations within the editor. It utilizes dependency injection to access the ProjectSettingsService, exposing a computed property for reading the current input map. The primary method, `set`, handles updates by comparing the new configuration against the current state; if different, it triggers a persistence change via the service and returns true, indicating a modification occurred."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/project/input-settings/input-settings-state.ts",
+      "target": "/editor/project/input-settings/input-settings-state.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

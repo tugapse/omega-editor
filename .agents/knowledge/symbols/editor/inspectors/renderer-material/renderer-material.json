@@ -1,0 +1,123 @@
+{
+  "source_path": "/editor/inspectors/renderer-material/renderer-material.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/renderer-material/renderer-material.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.inspectors.renderer_material');",
+      "description": "Stores the localized string resource for the renderer material inspector component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "scoped"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/renderer-material/renderer-material.ts#RendererMaterial",
+      "label": "Class",
+      "name": "RendererMaterial",
+      "parent": "",
+      "signature": "export class RendererMaterial {",
+      "description": "Component responsible for rendering the inspector view for a mesh's material, displaying asset bars, material settings, and shader graph details based on the provided MeshRendererBehaviour.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/renderer-material/renderer-material.ts#RendererMaterial.tr",
+      "label": "Property",
+      "name": "RendererMaterial.tr",
+      "parent": "RendererMaterial",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string resource used by the component for internationalization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/renderer-material/renderer-material.ts#RendererMaterial.renderer",
+      "label": "Property",
+      "name": "RendererMaterial.renderer",
+      "parent": "RendererMaterial",
+      "signature": "@Input({ required: true }) renderer!: MeshRendererBehaviour;",
+      "description": "Receives the MeshRendererBehaviour instance, which contains the material and shader information needed for rendering the inspector.",
+      "params": {
+        "renderer": "The MeshRendererBehaviour instance"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/renderer-material/renderer-material.ts#RendererMaterial.shownAbove",
+      "label": "Property",
+      "name": "RendererMaterial.shownAbove",
+      "parent": "RendererMaterial",
+      "signature": "protected readonly shownAbove = ['material'];",
+      "description": "Defines which material settings are shown in this inspector view versus elsewhere, specifically listing 'material'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/renderer-material/renderer-material.ts#RendererMaterial.hasKnownMaterial",
+      "label": "Method",
+      "name": "RendererMaterial.hasKnownMaterial",
+      "parent": "RendererMaterial",
+      "signature": "protected get hasKnownMaterial(): boolean {",
+      "description": "Checks if the material associated with the renderer is a known engine material by verifying the existence of the shader and checking MaterialSettings.shows(shader).",
+      "params": {},
+      "returns": "true if the shader exists and MaterialSettings.shows(shader) returns true, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "MaterialSettings.shows"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/renderer-material/renderer-material.ts#RendererMaterial.graphNeedsTransparent",
+      "label": "Method",
+      "name": "RendererMaterial.graphNeedsTransparent",
+      "parent": "RendererMaterial",
+      "signature": "protected get graphNeedsTransparent(): boolean {",
+      "description": "Determines if the material graph needs to read the scene by checking if the graph reads the scene and if the renderer's render layer is not set to TRANSPARENT.",
+      "params": {},
+      "returns": "true if the graph reads the scene and the render layer is not TRANSPARENT, otherwise false.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/renderer-material/renderer-material.ts#RendererMaterial.graphMaterial",
+      "label": "Method",
+      "name": "RendererMaterial.graphMaterial",
+      "parent": "RendererMaterial",
+      "signature": "protected get graphMaterial(): GraphMaterial | null {",
+      "description": "Retrieves the material if it is an instance of GraphMaterial; otherwise, it returns null. It checks the renderer's shader for a material property.",
+      "params": {},
+      "returns": "The GraphMaterial instance if present, or null.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

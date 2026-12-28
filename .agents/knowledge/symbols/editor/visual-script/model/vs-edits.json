@@ -1,0 +1,252 @@
+{
+  "source_path": "/editor/visual-script/model/vs-edits.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#VsConnectRefusal",
+      "label": "Type",
+      "name": "VsConnectRefusal",
+      "parent": "",
+      "signature": "export type VsConnectRefusal = 'same_node' | 'cycle' | 'types' | 'unknown';",
+      "description": "Defines the possible refusal reasons when attempting to connect ports in the visual script graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#addVsNode",
+      "label": "Function",
+      "name": "addVsNode",
+      "parent": "",
+      "signature": "export function addVsNode(graph: VisualScriptGraph, type: string, x: number, y: number, initialValues?: Record<string, VsValue>): { graph: VisualScriptGraph; id: string } | null",
+      "description": "Adds a new node to the graph, returning null if the node type is marked as single and already exists. It generates a fresh ID and initializes node values, defaulting the 'variable' key if the type is 'var.get' or 'var.set' and variables are present.",
+      "params": {
+        "graph": "The current VisualScriptGraph instance.",
+        "type": "The type string of the node to add.",
+        "x": "The x-coordinate for the node.",
+        "y": "The y-coordinate for the node.",
+        "initialValues": "Optional initial values for the node's properties."
+      },
+      "returns": "An object containing the updated graph and the new node's ID, or null if the addition is rejected.",
+      "raises": [],
+      "side_effects": "Mutates the graph state by adding a new node.",
+      "calls": [
+        "VsNodeRegistry.get",
+        "freshId"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#moveVsNodes",
+      "label": "Function",
+      "name": "moveVsNodes",
+      "parent": "",
+      "signature": "export function moveVsNodes(graph: VisualScriptGraph, ids: ReadonlySet<string>, dx: number, dy: number): VisualScriptGraph",
+      "description": "Returns a new graph instance where the nodes specified by the provided IDs have been moved by the offset (dx, dy).",
+      "params": {
+        "graph": "The original VisualScriptGraph.",
+        "ids": "A set of node IDs to be moved.",
+        "dx": "The change in the x-coordinate.",
+        "dy": "The change in the y-coordinate."
+      },
+      "returns": "A new VisualScriptGraph with the updated node positions.",
+      "raises": [],
+      "side_effects": "Creates a new graph instance with modified node coordinates.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#removeVsNodes",
+      "label": "Function",
+      "name": "removeVsNodes",
+      "parent": "",
+      "signature": "export function removeVsNodes(graph: VisualScriptGraph, ids: ReadonlySet<string>): VisualScriptGraph",
+      "description": "Removes nodes specified by the IDs, and consequently filters out any links connected to those nodes and any groups containing them.",
+      "params": {
+        "graph": "The original VisualScriptGraph.",
+        "ids": "A set of node IDs to be removed."
+      },
+      "returns": "A new VisualScriptGraph with the specified nodes and associated elements removed.",
+      "raises": [],
+      "side_effects": "Creates a new graph instance with filtered nodes, links, and groups.",
+      "calls": [
+        "groupsWithout"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#connectVsPorts",
+      "label": "Function",
+      "name": "connectVsPorts",
+      "parent": "",
+      "signature": "export function connectVsPorts(graph: VisualScriptGraph, from: PortRef, to: PortRef): { graph: VisualScriptGraph } | { refused: VsConnectRefusal }",
+      "description": "Attempts to connect an output port to an input port, enforcing specific data flow (1 out -> N in) or execution flow (1 out -> 1 in) rules. It checks for node identity, type compatibility, and cycle existence before creating a new link.",
+      "params": {
+        "graph": "The current VisualScriptGraph.",
+        "from": "The PortRef representing the output port.",
+        "to": "The PortRef representing the input port."
+      },
+      "returns": "Either an object containing the updated graph, or an object indicating a refusal reason ('same_node', 'cycle', 'types', 'unknown').",
+      "raises": [],
+      "side_effects": "Creates a new graph instance, potentially adding a new link.",
+      "calls": [
+        "VsNodeRegistry.forNode",
+        "canConnectTypes",
+        "isExecType",
+        "wouldCycleInLinks"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#disconnectVsInput",
+      "label": "Function",
+      "name": "disconnectVsInput",
+      "parent": "",
+      "signature": "export function disconnectVsInput(graph: VisualScriptGraph, to: PortRef): VisualScriptGraph",
+      "description": "Returns a new graph instance with all links that terminate at the specified input port removed.",
+      "params": {
+        "graph": "The original VisualScriptGraph.",
+        "to": "The PortRef of the input port to disconnect from."
+      },
+      "returns": "A new VisualScriptGraph with the specified links removed.",
+      "raises": [],
+      "side_effects": "Creates a new graph instance with filtered links.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#disconnectVsOutput",
+      "label": "Function",
+      "name": "disconnectVsOutput",
+      "parent": "",
+      "signature": "export function disconnectVsOutput(graph: VisualScriptGraph, from: PortRef): VisualScriptGraph",
+      "description": "Returns a new graph instance with all links originating from the specified output port removed.",
+      "params": {
+        "graph": "The original VisualScriptGraph.",
+        "from": "The PortRef of the output port to disconnect from."
+      },
+      "returns": "A new VisualScriptGraph with the specified links removed.",
+      "raises": [],
+      "side_effects": "Creates a new graph instance with filtered links.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#setVsNodeValue",
+      "label": "Function",
+      "name": "setVsNodeValue",
+      "parent": "",
+      "signature": "export function setVsNodeValue(graph: VisualScriptGraph, nodeId: string, key: string, value: VsValue): VisualScriptGraph",
+      "description": "Returns a new graph instance with a specific value or setting updated on the specified node. It creates a copy of the node's values object to ensure immutability.",
+      "params": {
+        "graph": "The original VisualScriptGraph.",
+        "nodeId": "The ID of the node whose value is to be changed.",
+        "key": "The property key to update on the node.",
+        "value": "The new value to set for the key."
+      },
+      "returns": "A new VisualScriptGraph with the updated node values.",
+      "raises": [],
+      "side_effects": "Creates a new graph instance with a modified node.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#addVsVariable",
+      "label": "Function",
+      "name": "addVsVariable",
+      "parent": "",
+      "signature": "export function addVsVariable(graph: VisualScriptGraph, type: ScriptVariable['type'] = 'number', exposed = true): { graph: VisualScriptGraph; id: string }",
+      "description": "Adds a new variable to the script, generating a unique ID. It determines a default name, ensuring uniqueness, and sets the default value based on the provided type using defaultValueFor.",
+      "params": {
+        "graph": "The current VisualScriptGraph.",
+        "type": "The data type of the new variable (default: 'number').",
+        "exposed": "Whether the variable should be exposed externally (default: true)."
+      },
+      "returns": "An object containing the updated graph and the new variable's ID.",
+      "raises": [],
+      "side_effects": "Mutates the graph state by adding a new variable.",
+      "calls": [
+        "freshId",
+        "defaultValueFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#updateVsVariable",
+      "label": "Function",
+      "name": "updateVsVariable",
+      "parent": "",
+      "signature": "export function updateVsVariable(graph: VisualScriptGraph, id: string, patch: Partial<Omit<ScriptVariable, 'id'>>): VisualScriptGraph",
+      "description": "Returns a new graph instance with fields of an existing variable updated according to the provided patch. If the 'type' is changed in the patch, the 'defaultValue' is automatically reset using defaultValueFor.",
+      "params": {
+        "graph": "The original VisualScriptGraph.",
+        "id": "The ID of the variable to update.",
+        "patch": "A partial object containing fields to update on the variable."
+      },
+      "returns": "A new VisualScriptGraph with the updated variable.",
+      "raises": [],
+      "side_effects": "Creates a new graph instance with a modified variable.",
+      "calls": [
+        "defaultValueFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#removeVsVariable",
+      "label": "Function",
+      "name": "removeVsVariable",
+      "parent": "",
+      "signature": "export function removeVsVariable(graph: VisualScriptGraph, id: string): VisualScriptGraph",
+      "description": "Returns a new graph instance with the specified variable removed from the list of variables.",
+      "params": {
+        "graph": "The original VisualScriptGraph.",
+        "id": "The ID of the variable to remove."
+      },
+      "returns": "A new VisualScriptGraph with the variable removed.",
+      "raises": [],
+      "side_effects": "Creates a new graph instance with filtered variables.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#copyVsNodes",
+      "label": "Function",
+      "name": "copyVsNodes",
+      "parent": "",
+      "signature": "export function copyVsNodes(graph: VisualScriptGraph, ids: ReadonlySet<string>): VsClip",
+      "description": "Copies selected nodes (excluding single event nodes) and their associated internal links and groups into a VsClip object. It filters nodes based on the provided IDs and ensures only non-single nodes are included.",
+      "params": {
+        "graph": "The original VisualScriptGraph.",
+        "ids": "A set of node IDs to be copied."
+      },
+      "returns": "A VsClip object containing the copied nodes, links, and groups.",
+      "raises": [],
+      "side_effects": "Creates a new VsClip object based on the graph's contents.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-edits.ts#pasteVsClip",
+      "label": "Function",
+      "name": "pasteVsClip",
+      "parent": "",
+      "signature": "export function pasteVsClip(graph: VisualScriptGraph, clip: VsClip, dx: number, dy: number): { graph: VisualScriptGraph; ids: string[] }",
+      "description": "Pastes a clipboard slice onto the graph, generating fresh, unique IDs for all nodes, links, and groups while applying a coordinate offset (dx, dy). It maps old IDs to new IDs to maintain structural integrity.",
+      "params": {
+        "graph": "The target VisualScriptGraph.",
+        "clip": "The VsClip containing the data to be pasted.",
+        "dx": "The x-coordinate offset for pasted elements.",
+        "dy": "The y-coordinate offset for pasted elements."
+      },
+      "returns": "An object containing the new VisualScriptGraph and an array of the IDs of the newly created nodes.",
+      "raises": [],
+      "side_effects": "Mutates the graph state by appending nodes, links, and groups, and creates new IDs.",
+      "calls": [
+        "freshId"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

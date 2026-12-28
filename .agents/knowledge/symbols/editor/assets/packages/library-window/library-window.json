@@ -1,0 +1,269 @@
+{
+  "source_path": "/editor/assets/packages/library-window/library-window.ts",
+  "symbols": [
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.packages.library_window');",
+      "description": "A localized string accessor initialized with the scope 'editor.packages.library_window', used throughout the component for displaying user-facing text.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow",
+      "label": "Class",
+      "name": "PackageLibraryWindow",
+      "parent": "",
+      "signature": "export class PackageLibraryWindow implements OnInit {",
+      "description": "Component that manages the user interface for viewing, installing, and managing available packages within the editor environment. It handles package filtering, installation workflows, and deletion prompts.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.tr",
+      "label": "Property",
+      "name": "tr",
+      "parent": "PackageLibraryWindow",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the localized string accessor instance for the component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.library",
+      "label": "Property",
+      "name": "library",
+      "parent": "PackageLibraryWindow",
+      "signature": "protected readonly library = inject(PackageLibraryService);",
+      "description": "Injected instance of PackageLibraryService, which provides the core logic for fetching, installing, and managing package data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.explorer",
+      "label": "Property",
+      "name": "explorer",
+      "parent": "PackageLibraryWindow",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injected instance of AssetsExplorerService, used to prompt the user for confirmations during package operations like deletion or updates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.toast",
+      "label": "Property",
+      "name": "toast",
+      "parent": "PackageLibraryWindow",
+      "signature": "private readonly toast = inject(ToastService);",
+      "description": "Injected instance of ToastService, responsible for displaying transient success or error messages to the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.query",
+      "label": "Property",
+      "name": "query",
+      "parent": "PackageLibraryWindow",
+      "signature": "protected readonly query = signal('');",
+      "description": "A signal holding the current search query entered by the user, which drives the package filtering logic.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.installing",
+      "label": "Property",
+      "name": "installing",
+      "parent": "PackageLibraryWindow",
+      "signature": "protected readonly installing = signal<string | null>(null);",
+      "description": "A signal tracking the ID of the package currently undergoing an installation process, preventing concurrent operations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.shown",
+      "label": "Property",
+      "name": "shown",
+      "parent": "PackageLibraryWindow",
+      "signature": "protected readonly shown = computed(() => {",
+      "description": "A computed signal that filters the list of all available packages based on the current search query. It returns only packages whose name or description contains every word from the query (case-insensitive).",
+      "params": {},
+      "returns": "an array of PackageResponse objects matching the query",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PackageLibraryService.packages",
+        "String.toLowerCase",
+        "String.includes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.open",
+      "label": "Method",
+      "name": "PackageLibraryWindow.open",
+      "parent": "",
+      "signature": "static open(windows: WindowService): void",
+      "description": "Opens the package library window programmatically by calling the WindowService. It configures the window with specific metadata like title and icon.",
+      "params": {
+        "windows": "The WindowService instance used to open the window"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "opens a new window via WindowService",
+      "calls": [
+        "WindowService.openOnce"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.ngOnInit",
+      "label": "Method",
+      "name": "PackageLibraryWindow.ngOnInit",
+      "parent": "PackageLibraryWindow",
+      "signature": "ngOnInit(): void",
+      "description": "Executes upon component initialization. It triggers a refresh of the package data by calling the library service.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "PackageLibraryService.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.install",
+      "label": "Method",
+      "name": "PackageLibraryWindow.install",
+      "parent": "PackageLibraryWindow",
+      "signature": "protected async install(item: PackageResponse): Promise<void>",
+      "description": "Initiates the installation process for a given package. It first confirms the action with the user; if confirmed, it sets the installing state, attempts the installation via the library service, and displays a toast notification based on the outcome.",
+      "params": {
+        "item": "The PackageResponse object representing the package to be installed"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "mutates the installing signal, calls ToastService, calls PackageLibraryService.install",
+      "calls": [
+        "PackageLibraryWindow.confirmed",
+        "PackageLibraryService.install",
+        "ToastService.show",
+        "ToastService.error"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.delete",
+      "label": "Method",
+      "name": "PackageLibraryWindow.delete",
+      "parent": "PackageLibraryWindow",
+      "signature": "protected async delete(item: PackageResponse): Promise<void>",
+      "description": "Deletes a specified package after obtaining user confirmation. It prompts the user via AssetsExplorerService.ask() and then attempts the deletion via the library service, catching any errors to display a failure toast.",
+      "params": {
+        "item": "The PackageResponse object representing the package to be deleted"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "calls AssetsExplorerService.ask, calls PackageLibraryService.delete, calls ToastService.error",
+      "calls": [
+        "AssetsExplorerService.ask",
+        "PackageLibraryService.delete",
+        "PackageLibraryWindow.attempt"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.describe",
+      "label": "Method",
+      "name": "PackageLibraryWindow.describe",
+      "parent": "PackageLibraryWindow",
+      "signature": "protected describe(item: PackageResponse, { name, description }: { name: string; description: string }): Promise<void>",
+      "description": "Describes a package by calling the library service. This method wraps the call in an attempt block to ensure that any failure results in a user-facing error toast.",
+      "params": {
+        "item": "The PackageResponse object for the package",
+        "{name, description}": "An object containing the package's name and description"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "calls ToastService.error upon failure",
+      "calls": [
+        "PackageLibraryWindow.attempt",
+        "PackageLibraryService.describe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.confirmed",
+      "label": "Method",
+      "name": "PackageLibraryWindow.confirmed",
+      "parent": "PackageLibraryWindow",
+      "signature": "private async confirmed(item: PackageResponse): Promise<boolean>",
+      "description": "Determines if user confirmation is required for a package operation. It checks the package's state; if 'outdated', it prompts for an update confirmation. If the package belongs to the source project, it prompts to add it to the source. Otherwise, it returns true immediately.",
+      "params": {
+        "item": "The PackageResponse object being acted upon"
+      },
+      "returns": "true if the operation can proceed without further confirmation, false otherwise",
+      "raises": [],
+      "side_effects": "calls AssetsExplorerService.ask",
+      "calls": [
+        "PackageLibraryService.state",
+        "AssetsExplorerService.ask",
+        "PackageLibraryService.projectId"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/assets/packages/library-window/library-window.ts#PackageLibraryWindow.attempt",
+      "label": "Method",
+      "name": "PackageLibraryWindow.attempt",
+      "parent": "PackageLibraryWindow",
+      "signature": "private async attempt(action: () => Promise<void>, failure: string): Promise<void>",
+      "description": "Executes a potentially failing asynchronous action. If the action completes successfully, it resolves; if it throws an error, it catches the error and displays a failure toast message using the provided localized string.",
+      "params": {
+        "action": "A function that returns a Promise<void>",
+        "failure": "A localized string to display if the action fails"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "calls ToastService.error upon failure",
+      "calls": [
+        "ToastService.error"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

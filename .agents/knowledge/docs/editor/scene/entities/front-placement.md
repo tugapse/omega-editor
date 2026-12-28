@@ -1,64 +1,64 @@
-# FrontPlacement (`src/editor/scene/entities/front-placement.ts`)
+# FrontPlacement (`editor/scene/entities/front-placement.ts`)
 
-This file provides static methods to calculate a precise placement point for a new entity directly in front of the editor camera, ensuring it rests correctly on the scene geometry.
+This file manages the logic for placing new entities relative to the editor camera, ensuring they appear in front of the view and correctly positioned on the terrain or in the air.
 
 ## Look here to
-- How do I place a new entity in front of the camera so it sits on the terrain?
-- Where is the logic for determining the correct height offset for different entity types (e.g., Camera, Light, Water)?
-- How is the placement point calculated when the camera is in ORTHOGRAPHIC mode?
-- How can I check if an entity is part of another entity hierarchy?
+- How to position a new entity relative to the current camera view?
+- What determines the vertical offset (lift) for different types of entities (e.g., lights, particles)?
+- How to find the precise point on the terrain where the camera is currently looking?
+- How to adjust an entity's rotation so it faces the camera when placed?
 
 ## Not here
-- The raycasting implementation itself: detailed in [editor/assets/explorer/scene-raycast.md](/editor/assets/explorer/scene-raycast.md).
-- The 2D viewport pivot calculation: detailed in [editor/viewport/camera/viewport-2d.ts](/editor/viewport/camera/viewport-2d.md).
-- The definition of scene entities or behaviors: these are imported from `omega-game-engine`.
+- The definition of the scene structure or entity types: See `omega-game-engine`.
+- The raycasting implementation details: See [editor/assets/explorer/scene-raycast.md](/editor/assets/explorer/scene-raycast.md).
+- The logic for 2D viewport pivot calculations: See [editor/viewport/camera/viewport-2d.md](/editor/viewport/camera/viewport-2d.md).
 
 ## How it works
 ### Placing an entity in front of the camera
-1. `FrontPlacement.place(entity, scene, camera)` is called.
-2. It filters out entities that are part of the `entity` being placed using `FrontPlacement.isPartOf`.
-3. It calls `FrontPlacement.spot(others, camera)` to determine the target `point` and `onGround` status.
-4. If `onGround` is true, it calculates the vertical `lift` using `FrontPlacement.lift(entity)`.
-5. The entity's world position is set using `entity.transform.setWorldPosition(point[0], point[1] + lift, point[2])`.
-6. If `FrontPlacement.isRead(entity)` is true, it calculates and sets the entity's local rotation based on the camera's eye position relative to the placement point.
-7. Finally, `entity.transform.updateMatrices()` is called.
+1. Filter scene objects to exclude those already parented to the entity being placed using `FrontPlacement.isPartOf`.
+2. Determine the placement coordinates and ground status by calling `FrontPlacement.spot` on the filtered objects and the camera.
+3. Calculate the necessary vertical lift using `FrontPlacement.lift` based on the entity type.
+4. Set the entity's world position using the calculated point and lift.
+5. If the entity is readable (`FrontPlacement.isRead`), calculate the required yaw rotation based on the camera's position relative to the placement point and set the entity's local rotation.
+6. Update the entity's transformation matrices.
 
 ### Determining the placement spot
-1. `FrontPlacement.spot(objects, camera)` retrieves the camera's world position (`eye`) and forward direction.
-2. If `camera.cameraType` is `CameraType.ORTHOGRAPHIC`, it returns a pivot point without ground detection.
-3. If not orthographic, it calculates the maximum `reach` based on `REACH` or camera height.
-4. It performs a raycast using `SceneRaycast.scene` against the provided `objects`.
-5. If a hit occurs within `reach`, it checks for terrain height using `FrontPlacement.terrainTop` and adjusts the hit point's Y coordinate if necessary.
-6. If no hit, it calculates a point at `AIR_DISTANCE` along the forward vector. If terrain is found there, it adjusts the point's Y.
-7. As a fallback, it checks for a point directly below the camera's current position along the forward vector.
+1. Get the camera's world position (`eye`) and forward direction.
+2. If the camera is `CameraType.ORTHOGRAPHIC`, return a 2D pivot point without ground detection.
+3. For other types, calculate the maximum reach based on `REACH` or camera height multiplied by `REACH_HEIGHTS`.
+4. Perform a scene raycast using `SceneRaycast.scene` against the scene objects.
+5. If a hit occurs within reach, determine the terrain top at the hit point using `FrontPlacement.terrainTop`. If a higher top exists, update the hit point's Y coordinate. Return the hit point and `onGround: true`.
+6. If no hit occurs, calculate a point along the forward vector at `AIR_DISTANCE`. Check for terrain top there; if found, adjust the point's Y and return.
+7. As a fallback, calculate a point along the forward vector based on the inverse of the forward vector's Y component, if positive and within reach, returning it as grounded.
+8. Otherwise, return the calculated point and `onGround: false`.
 
-### Finding the highest terrain at a point
-1. `FrontPlacement.terrainTop(objects, point)` iterates over all objects.
-2. For each object, it attempts to get the height at the given (X, Z) coordinates using `e.getBehaviour(TerrainBehaviour)?.heightAt`.
-3. It returns the maximum height found, or `undefined` if no object provides a height.
+### Calculating terrain height at a point
+1. Map over all scene objects, attempting to get the height at the given point using `e.getBehaviour(TerrainBehaviour)?.heightAt`.
+2. Filter out any undefined heights.
+3. Return the maximum of the collected heights, or `undefined` if no terrains were found.
 
-### Calculating entity lift height
-1. `FrontPlacement.lift(entity)` checks for specific entity types:
-    - If `entity` is `Camera`, `Light`, or `FrontPlacement.isRead(entity)` is true, it returns `STAND_HEIGHT`.
-    - If the entity has `WaterBehaviour`, it returns `WATER_DEPTH`.
-    - If the entity has `ReflectionProbe`, it returns half of its local scale on the Y-axis.
-    - Otherwise, it calculates the lowest vertex of the entity's mesh in world space using its model matrix and returns the negative of that lowest Y value.
+### Calculating entity lift
+1. Check for specific entity types: if it's a `Camera`, `Light`, or has a global `PostProcessVolume`, return `STAND_HEIGHT`.
+2. If it has a `WaterBehaviour`, return `WATER_DEPTH`.
+3. If it has a `ReflectionProbe` or a non-global `PostProcessVolume`, return half of its local scale on the Y-axis.
+4. If it has a `ParticleSystemBehaviour`, delegate lift calculation to `ParticleEntities.lift`.
+5. If it has a `RendererBehaviour` with vertices, calculate the lowest vertex's Y coordinate in world space using the model matrix and return the negative of that lowest value.
+6. Otherwise, return 0.
 
 ## Changing it
 ### Adjusting the maximum placement distance
-1. Modify the constant `REACH` at the top of the file to change the maximum distance for raycasting.
-2. Modify the constant `AIR_DISTANCE` to change the default distance when no terrain is hit.
-3. Modify `REACH_HEIGHTS` if the reach should scale differently based on camera height.
+1. Modify the constant `AIR_DISTANCE` to change the default distance entities are placed when no terrain is hit.
+2. If the change affects how far entities are placed, review the logic in `FrontPlacement.spot` to ensure the new distance interacts correctly with `REACH`.
 
-### Changing the default height for specific entities
-1. Modify the constant `STAND_HEIGHT` to change the default vertical offset for entities like Cameras and Lights.
-2. Modify the constant `WATER_DEPTH` to change the offset for entities with `WaterBehaviour`.
+### Changing the default standing height for specific components
+1. Modify the constant `STAND_HEIGHT` to change the default vertical offset for cameras, lights, and global post-process volumes.
+2. If you need a different height for a specific entity type (e.g., a specific type of volume), modify the conditional logic within `FrontPlacement.lift`.
 
 ## Contracts & pitfalls
-- The `FrontPlacement.spot` logic relies on `SceneRaycast.scene` accurately reporting the hit point and whether it is within the calculated `reach`.
-- `FrontPlacement.terrainTop` assumes that if `TerrainBehaviour` is present, `heightAt(x, z)` returns a meaningful height relative to the scene origin.
-- The `lift` calculation for generic meshes assumes the mesh's vertices are correctly defined relative to the entity's local coordinate system and that the model matrix correctly transforms them.
-- The rotation calculation in `FrontPlacement.place` assumes the camera's forward vector is aligned with the desired rotation axis (Y-axis rotation).
+- The `FrontPlacement.spot` function relies on `SceneRaycast.scene` returning a valid hit object when geometry is present.
+- The `FrontPlacement.terrainTop` assumes that `TerrainBehaviour.heightAt` provides a consistent height value for the given 2D coordinates.
+- The lift calculation for `RendererBehaviour` relies on the entity's `modelMatrix` being correctly updated before `FrontPlacement.place` is called.
+- `FrontPlacement.isPartOf` traverses up the parent chain; if parent relationships are inconsistent, placement might fail or place entities incorrectly.
 
 ## Configuration
 No configuration.

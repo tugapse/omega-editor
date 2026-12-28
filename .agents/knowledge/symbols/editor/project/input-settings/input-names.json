@@ -1,0 +1,101 @@
+{
+  "source_path": "/editor/project/input-settings/input-names.ts",
+  "symbols": [
+    {
+      "id": "src/editor/project/input-settings/input-names.ts#KEYS",
+      "label": "Constant",
+      "name": "KEYS",
+      "parent": "",
+      "signature": "const KEYS: Record<string, string> = { ' ': 'key.space', space: 'key.space', escape: 'key.escape', enter: 'key.enter', shift: 'key.shift', control: 'key.control', alt: 'key.alt', tab: 'key.tab', backspace: 'key.backspace', delete: 'key.delete' };",
+      "description": "A map storing predefined keyboard key strings and their corresponding localization keys for translation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/input-names.ts#ARROWS",
+      "label": "Constant",
+      "name": "ARROWS",
+      "parent": "",
+      "signature": "const ARROWS: Record<string, string> = { arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→' };",
+      "description": "A map storing directional arrow key names and their corresponding Unicode symbols.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/input-names.ts#InputNames",
+      "label": "Class",
+      "name": "InputNames",
+      "parent": "",
+      "signature": "export class InputNames {",
+      "description": "Class that provides static methods to resolve human-readable strings for keyboard keys, mouse buttons, and controller buttons based on input identifiers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/input-names.ts#InputNames.key",
+      "label": "Method",
+      "name": "InputNames.key",
+      "parent": "InputNames",
+      "signature": "static key(key: string): string",
+      "description": "Resolves a human-readable string for a given keyboard key. It first converts the input key to lowercase, checks for a direct match in the KEYS map, and if not found, checks the ARROWS map; otherwise, it defaults to capitalizing the first letter of the input string.",
+      "params": {
+        "key": "The keyboard key string to resolve"
+      },
+      "returns": "the translated string, or a capitalized version of the input string if no specific mapping is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/input-names.ts#InputNames.mouseButton",
+      "label": "Method",
+      "name": "InputNames.mouseButton",
+      "parent": "InputNames",
+      "signature": "static mouseButton(button: number): string",
+      "description": "Resolves the display name for a numeric mouse button ID by constructing a translation key in the format 'mouse.button_N' and using the translation function.",
+      "params": {
+        "button": "The numeric ID of the mouse button"
+      },
+      "returns": "the translated string corresponding to the mouse button ID",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/project/input-settings/input-names.ts#InputNames.controllerButton",
+      "label": "Method",
+      "name": "InputNames.controllerButton",
+      "parent": "InputNames",
+      "signature": "static controllerButton(button: CanonicalButtonName): string",
+      "description": "Transforms a CanonicalButtonName by replacing uppercase letters with '_lowercase' and then uses the translation function to retrieve the corresponding display string for the controller button.",
+      "params": {
+        "button": "The CanonicalButtonName from the game engine"
+      },
+      "returns": "the translated string for the controller button",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "tr"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

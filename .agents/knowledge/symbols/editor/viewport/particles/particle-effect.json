@@ -1,0 +1,41 @@
+{
+  "source_path": "/editor/viewport/particles/particle-effect.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/particles/particle-effect.ts#ParticleEffect",
+      "label": "Class",
+      "name": "ParticleEffect",
+      "parent": "",
+      "signature": "export class ParticleEffect {",
+      "description": "Utility class that provides a static method to retrieve all ParticleSystemBehaviour instances associated with a given SceneEntity and its ancestors in the scene hierarchy.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-effect.ts#ParticleEffect.of",
+      "label": "Method",
+      "name": "ParticleEffect.of",
+      "parent": "ParticleEffect",
+      "signature": "static of(entity: SceneEntity | null | undefined): ParticleSystemBehaviour[]",
+      "description": "Retrieves all ParticleSystemBehaviour instances related to an entity and its ancestors. It first checks if the input entity has the behaviour; if not, it returns an empty array. It then traverses up the entity hierarchy to find the highest ancestor possessing the behaviour, which is stored in 'top'. Finally, it returns an array starting with the 'top' entity, followed by all its descendants, flattened to include all ParticleSystemBehaviour instances found on those entities.",
+      "params": {
+        "entity": "The SceneEntity to check for particle effects, which can be null or undefined."
+      },
+      "returns": "An array of ParticleSystemBehaviour instances.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "entity.getBehaviour",
+        "entity.transform.parent?.parentEntity",
+        "e.getBehaviour",
+        "top.descendants",
+        "e.behaviours.filter"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "source_path": "/app/api/services/package.service.ts",
+  "symbols": [
+    {
+      "id": "/app/api/services/package.service.ts#PackageService",
+      "label": "Class",
+      "name": "PackageService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class PackageService {",
+      "description": "Service that manages all API interactions related to packages, including listing, creating, publishing, and installing packages within a user library or project context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.list",
+      "label": "Method",
+      "name": "PackageService.list",
+      "parent": "PackageService",
+      "signature": "list(): Observable<PackageResponse[]>",
+      "description": "Retrieves an array of available packages from the user's library by executing an HTTP GET request to the configured package endpoint.",
+      "params": {},
+      "returns": "Observable containing an array of PackageResponse objects",
+      "raises": [],
+      "side_effects": "makes an HTTP GET request to the API",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.create",
+      "label": "Method",
+      "name": "PackageService.create",
+      "parent": "PackageService",
+      "signature": "create(payload: CreatePackageRequest): Observable<PackageResponse>",
+      "description": "Creates a new package by executing an HTTP POST request to the package endpoint using the provided creation payload.",
+      "params": {
+        "payload": "The payload containing data for the new package"
+      },
+      "returns": "Observable containing the newly created PackageResponse",
+      "raises": [],
+      "side_effects": "makes an HTTP POST request to the API",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.publish",
+      "label": "Method",
+      "name": "PackageService.publish",
+      "parent": "PackageService",
+      "signature": "publish(packageId: string, payload: PackageContentsRequest): Observable<PackageResponse>",
+      "description": "Publishes the contents of a specific package by executing an HTTP PUT request to the package's contents endpoint with the provided payload.",
+      "params": {
+        "packageId": "The ID of the package to publish",
+        "payload": "The payload containing package contents data"
+      },
+      "returns": "Observable containing the updated PackageResponse",
+      "raises": [],
+      "side_effects": "makes an HTTP PUT request to the API",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.describe",
+      "label": "Method",
+      "name": "PackageService.describe",
+      "parent": "PackageService",
+      "signature": "describe(packageId: string, payload: { name?: string; description?: string }): Observable<PackageResponse>",
+      "description": "Updates the metadata (name or description) of an existing package by executing an HTTP PATCH request to the package endpoint.",
+      "params": {
+        "packageId": "The ID of the package to describe",
+        "payload": "An object containing optional name or description updates"
+      },
+      "returns": "Observable containing the updated PackageResponse",
+      "raises": [],
+      "side_effects": "makes an HTTP PATCH request to the API",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.delete",
+      "label": "Method",
+      "name": "PackageService.delete",
+      "parent": "PackageService",
+      "signature": "delete(packageId: string): Observable<MessageResponse>",
+      "description": "Removes a package from the user's library by executing an HTTP DELETE request to the package's specific endpoint.",
+      "params": {
+        "packageId": "The ID of the package to delete"
+      },
+      "returns": "Observable containing the API response message upon deletion",
+      "raises": [],
+      "side_effects": "makes an HTTP DELETE request to the API",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.picture",
+      "label": "Method",
+      "name": "PackageService.picture",
+      "parent": "PackageService",
+      "signature": "picture(packageId: string): Observable<Blob>",
+      "description": "Fetches the thumbnail image for a given package by executing an HTTP GET request to the package's thumbnail endpoint, expecting a Blob response.",
+      "params": {
+        "packageId": "The ID of the package whose thumbnail is requested"
+      },
+      "returns": "Observable containing the image data as a Blob",
+      "raises": [],
+      "side_effects": "makes an HTTP GET request to the API",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.savePicture",
+      "label": "Method",
+      "name": "PackageService.savePicture",
+      "parent": "PackageService",
+      "signature": "savePicture(packageId: string, image: Blob): Observable<PackageResponse>",
+      "description": "Stores a package's picture by executing an HTTP PUT request to the thumbnail endpoint, setting the Content-Type header based on the input Blob's type.",
+      "params": {
+        "packageId": "The ID of the package to save the picture for",
+        "image": "The Blob object containing the image data"
+      },
+      "returns": "Observable containing the updated PackageResponse",
+      "raises": [],
+      "side_effects": "makes an HTTP PUT request to the API and sets the Content-Type header",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.installed",
+      "label": "Method",
+      "name": "PackageService.installed",
+      "parent": "PackageService",
+      "signature": "installed(projectId: string): Observable<PackageInstallResponse[]>",
+      "description": "Retrieves an array of packages currently installed within a specified project by executing an HTTP GET request to the project's packages endpoint.",
+      "params": {
+        "projectId": "The ID of the project to check installed packages for"
+      },
+      "returns": "Observable containing an array of PackageInstallResponse objects",
+      "raises": [],
+      "side_effects": "makes an HTTP GET request to the API",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/api/services/package.service.ts#PackageService.install",
+      "label": "Method",
+      "name": "PackageService.install",
+      "parent": "PackageService",
+      "signature": "install(projectId: string, packageId: string): Observable<PackageInstallResult>",
+      "description": "Installs or updates a package within a project by executing an HTTP POST request to the project's package endpoint, sending a null body.",
+      "params": {
+        "projectId": "The ID of the project",
+        "packageId": "The ID of the package to install or update"
+      },
+      "returns": "Observable containing the installation result",
+      "raises": [],
+      "side_effects": "makes an HTTP POST request to the API",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

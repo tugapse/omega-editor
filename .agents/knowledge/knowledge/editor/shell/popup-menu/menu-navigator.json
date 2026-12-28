@@ -6,9 +6,14 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the state and navigation logic for a hierarchical menu structure, supporting both mouse pointer interaction and keyboard input across nested submenus. It maintains the current focus ('lit') and the state of open submenus ('open'). The logic handles complex transitions like hover-triggered delays, directional key navigation, and descending into child menus based on node usability. It relies on MenuNode definitions for structure and usability checks."
+    "semantic_summary": "This component implements the core logic for navigating a hierarchical, multi-level menu structure, supporting both pointer (hover) and keyboard input. It manages the state of which rows are highlighted ('lit') and which submenus are currently open. The class handles complex flow control for opening, closing, and traversing nested menus based on user interaction events."
   },
   "graph_edges": [
+    {
+      "source": "/editor/shell/popup-menu/menu-navigator.ts",
+      "target": "/editor/shared/search-text.ts",
+      "relation": "imports"
+    },
     {
       "source": "/editor/shell/popup-menu/menu-navigator.ts",
       "target": "/editor/shell/context-menu/context-menu.model.ts",

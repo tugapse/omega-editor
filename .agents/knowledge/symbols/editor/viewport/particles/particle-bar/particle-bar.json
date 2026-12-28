@@ -1,0 +1,247 @@
+{
+  "source_path": "/editor/viewport/particles/particle-bar/particle-bar.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.viewport.particles.particle_bar');",
+      "description": "A translation function scoped to the 'editor.viewport.particles.particle_bar' namespace, used to retrieve localized strings for UI elements like status messages.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#PACE",
+      "label": "Constant",
+      "name": "PACE",
+      "parent": "",
+      "signature": "const PACE = 100;",
+      "description": "Defines the interval time in milliseconds (100ms) at which the particle bar's update loop calls the `show` method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar",
+      "label": "Class",
+      "name": "ParticleBar",
+      "parent": "",
+      "signature": "export class ParticleBar {",
+      "description": "Component that manages the UI controls for playing, seeking, and configuring particle effects within the viewport. It synchronizes its state with the ParticlePreviewService and runs an update loop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up an interval timer that calls `show()` periodically and clears it upon destruction.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.tr",
+      "label": "Property",
+      "name": "ParticleBar.tr",
+      "parent": "ParticleBar",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation function used by the component to display localized status messages.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.preview",
+      "label": "Property",
+      "name": "ParticleBar.preview",
+      "parent": "ParticleBar",
+      "signature": "protected readonly preview = inject(ParticlePreviewService);",
+      "description": "An injected instance of ParticlePreviewService, which provides access to the currently selected particle system and controls its state (playing, seeking, speed).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.speeds",
+      "label": "Property",
+      "name": "ParticleBar.speeds",
+      "parent": "ParticleBar",
+      "signature": "protected readonly speeds = [0.1, 0.25, 0.5, 1, 2];",
+      "description": "A fixed array containing predefined speed multipliers for particle effects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.slider",
+      "label": "Property",
+      "name": "ParticleBar.slider",
+      "parent": "ParticleBar",
+      "signature": "private readonly slider = viewChild.required<ElementRef<HTMLInputElement>>('slider');",
+      "description": "A reference to the HTML input element used as the time slider, retrieved via viewChild.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.time",
+      "label": "Property",
+      "name": "ParticleBar.time",
+      "parent": "ParticleBar",
+      "signature": "private readonly time = viewChild.required<ElementRef<HTMLElement>>('time');",
+      "description": "A reference to the HTML element used to display the current playback time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.count",
+      "label": "Property",
+      "name": "ParticleBar.count",
+      "parent": "ParticleBar",
+      "signature": "private readonly count = viewChild.required<ElementRef<HTMLElement>>('count');",
+      "description": "A reference to the HTML element used to display the current particle count status.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.dragging",
+      "label": "Property",
+      "name": "ParticleBar.dragging",
+      "parent": "ParticleBar",
+      "signature": "private dragging = false;",
+      "description": "A boolean flag indicating whether the user is currently interacting with the slider element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.constructor",
+      "label": "Constructor",
+      "name": "ParticleBar.constructor",
+      "parent": "ParticleBar",
+      "signature": "constructor() {",
+      "description": "Initializes the component by injecting NgZone and DestroyRef. It schedules a function to run outside Angular's zone via `afterNextRender` to set up a periodic update loop using `setInterval` (at PACE frequency). It immediately calls `show()` upon construction.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets up a recurring timer that calls `this.show()` every 100ms and registers a cleanup function to clear this interval when the component is destroyed.",
+      "calls": [
+        "NgZone.runOutsideAngular",
+        "setInterval",
+        "DestroyRef.onDestroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.toggle",
+      "label": "Method",
+      "name": "ParticleBar.toggle",
+      "parent": "ParticleBar",
+      "signature": "protected toggle(): void {",
+      "description": "Toggles the playing state of the currently selected particle effect by calling `setPlaying` on the ParticlePreviewService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticlePreviewService.setPlaying"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.seek",
+      "label": "Method",
+      "name": "ParticleBar.seek",
+      "parent": "ParticleBar",
+      "signature": "protected seek(input: HTMLInputElement): void {",
+      "description": "Initiates seeking by setting the internal `dragging` flag to true and instructing the ParticlePreviewService to seek to the value provided by the input element.",
+      "params": {
+        "input": "The HTML input element representing the slider"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the `dragging` state to true.",
+      "calls": [
+        "ParticlePreviewService.seek"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.release",
+      "label": "Method",
+      "name": "ParticleBar.release",
+      "parent": "ParticleBar",
+      "signature": "protected release(): void {",
+      "description": "Stops the seeking process by setting the internal `dragging` flag back to false.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the `dragging` state to false.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.setSpeed",
+      "label": "Method",
+      "name": "ParticleBar.setSpeed",
+      "parent": "ParticleBar",
+      "signature": "protected setSpeed(typed: string): void {",
+      "description": "Sets the speed of the particle effect by converting the provided string input into a number and passing it to the ParticlePreviewService.",
+      "params": {
+        "typed": "The string representation of the desired speed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ParticlePreviewService.setSpeed"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/particles/particle-bar/particle-bar.ts#ParticleBar.show",
+      "label": "Method",
+      "name": "ParticleBar.show",
+      "parent": "ParticleBar",
+      "signature": "private show(): void {",
+      "description": "Updates the UI state by retrieving the selected particle system. If a system exists, it calculates the slider's maximum value based on the system's duration and loop status. It then updates the slider's value (or uses the system's playTime if not dragging), updates the time display to one decimal place, and updates the particle count display using the translation function.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the native elements referenced by `this.slider`, `this.time`, and `this.count` by setting their properties/text content.",
+      "calls": [
+        "ParticlePreviewService.selected",
+        "this.time().nativeElement.textContent",
+        "this.count().nativeElement.textContent"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

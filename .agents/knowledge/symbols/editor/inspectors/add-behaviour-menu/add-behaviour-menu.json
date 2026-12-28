@@ -7,11 +7,11 @@
       "name": "AddBehaviourMenuComponent",
       "parent": "",
       "signature": "export class AddBehaviourMenuComponent implements OnDestroy",
-      "description": "Component that renders a searchable, positioned dropdown menu allowing users to select available behaviours for an editor context. It manages menu positioning, filters behaviours based on search input, and handles closing the menu upon external clicks or Escape key presses.",
+      "description": "Component that renders a searchable, positioned menu allowing users to select available behaviours for an editor context. It manages its visibility and interaction lifecycle, ensuring the menu is appended to document.body to prevent clipping issues.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Mutates the DOM by appending/detaching the menu element to document.body.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -21,7 +21,7 @@
       "name": "AddBehaviourMenuComponent.behaviours",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@Input() behaviours: ClassMetadata[] = []",
-      "description": "Receives the list of available behaviours that the component will display in the menu.",
+      "description": "Receives the list of available behaviours that the menu will display. This list is used as the source for filtering and selection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "AddBehaviourMenuComponent.isOpen",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@Input() isOpen = false",
-      "description": "Controls the visibility state of the menu component.",
+      "description": "Controls the visibility state of the menu; if true, the menu is active and interactive.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,7 +49,7 @@
       "name": "AddBehaviourMenuComponent.menuX",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@Input() menuX = 0",
-      "description": "Sets the desired X coordinate for positioning the menu.",
+      "description": "Receives the desired initial X coordinate for positioning the menu.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,7 +63,7 @@
       "name": "AddBehaviourMenuComponent.menuY",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@Input() menuY = 0",
-      "description": "Sets the desired Y coordinate for positioning the menu.",
+      "description": "Receives the desired initial Y coordinate for positioning the menu.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,14 +77,12 @@
       "name": "AddBehaviourMenuComponent.searchPlaceholder",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@Input() searchPlaceholder = tr('label.search_placeholder')",
-      "description": "Provides the placeholder text for the search input field, retrieved from internationalization strings.",
+      "description": "Receives the placeholder text to be displayed in the search input field, which is resolved using the scoped internationalization service.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "scoped.scoped"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -93,14 +91,12 @@
       "name": "AddBehaviourMenuComponent.emptyText",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@Input() emptyText = tr('label.empty_text')",
-      "description": "Provides the text displayed when no behaviours match the search query, retrieved from internationalization strings.",
+      "description": "Receives the text to display when no behaviours match the current search query, resolved via internationalization.",
       "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "scoped.scoped"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -109,7 +105,7 @@
       "name": "AddBehaviourMenuComponent.behaviourSelected",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@Output() behaviourSelected = new EventEmitter<ClassMetadata>()",
-      "description": "Emits an event when a behaviour is successfully selected from the menu.",
+      "description": "Emits an event containing the selected behaviour object when a user chooses one from the menu.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -136,7 +132,7 @@
       "label": "Variable",
       "name": "AddBehaviourMenuComponent.searchQuery",
       "parent": "AddBehaviourMenuComponent",
-      "signature": "searchQuery = ''",
+      "signature": "",
       "description": "Stores the current text entered by the user into the search input field.",
       "params": {},
       "returns": "",
@@ -151,7 +147,7 @@
       "name": "AddBehaviourMenuComponent.menuEl",
       "parent": "AddBehaviourMenuComponent",
       "signature": "private menuEl: HTMLElement | null = null",
-      "description": "Holds a reference to the DOM element representing the menu container.",
+      "description": "Holds a reference to the menu element, which is managed by the menuContainer setter.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -165,7 +161,7 @@
       "name": "AddBehaviourMenuComponent.searchInputEl",
       "parent": "AddBehaviourMenuComponent",
       "signature": "private searchInputEl: HTMLInputElement | null = null",
-      "description": "Holds a reference to the DOM element representing the search input field.",
+      "description": "Holds a reference to the search input element, used for programmatic focusing.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -179,7 +175,7 @@
       "name": "AddBehaviourMenuComponent.focusFrame",
       "parent": "AddBehaviourMenuComponent",
       "signature": "private focusFrame = 0",
-      "description": "Stores the ID returned by requestAnimationFrame used for focusing the search input.",
+      "description": "Stores the ID returned by requestAnimationFrame to manage the focus scheduling.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -188,48 +184,46 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.menuContainer",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#menuContainer",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.menuContainer",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@ViewChild('menuContainer') set menuContainer(ref: ElementRef<HTMLElement> | undefined)",
-      "description": "Manages the menu element's placement in the DOM. It ensures the menu is appended to document.body if it is not already there, preventing clipping issues from parent elements.",
+      "description": "Manages the menu element's DOM placement. It ensures the menu element is appended to document.body if it is not already there, preventing clipping issues from parent containers.",
       "params": {
-        "ref": "Reference to the menu container element"
+        "ref": "Reference to the menu container element."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the DOM by appending or detaching the menu element from document.body",
-      "calls": [
-        "AddBehaviourMenuComponent.detachMenuEl"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.searchInput",
-      "label": "Method",
-      "name": "AddBehaviourMenuComponent.searchInput",
-      "parent": "AddBehaviourMenuComponent",
-      "signature": "@ViewChild('searchInput') set searchInput(ref: ElementRef<HTMLInputElement> | undefined)",
-      "description": "Sets up the search input element reference and schedules a focus action using requestAnimationFrame to ensure the input is focused upon component readiness.",
-      "params": {
-        "ref": "Reference to the search input element"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Calls requestAnimationFrame to focus the input element",
+      "side_effects": "Mutates the DOM by appending or detaching the menu element from document.body.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.constructor",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#searchInput",
+      "label": "Method",
+      "name": "AddBehaviourMenuComponent.searchInput",
+      "parent": "AddBehaviourMenuComponent",
+      "signature": "@ViewChild('searchInput') set searchInput(ref: ElementRef<HTMLInputElement> | undefined)",
+      "description": "Sets a reference to the search input element and schedules a focus call using requestAnimationFrame to ensure the element is ready before focusing.",
+      "params": {
+        "ref": "Reference to the search input element."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#constructor",
       "label": "Constructor",
       "name": "AddBehaviourMenuComponent.constructor",
       "parent": "AddBehaviourMenuComponent",
       "signature": "constructor(private elementRef: ElementRef)",
       "description": "Initializes the component by storing a reference to its host element.",
       "params": {
-        "elementRef": "Reference to the host element"
+        "elementRef": "Reference to the host element."
       },
       "returns": "",
       "raises": [],
@@ -238,157 +232,157 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.ngOnDestroy",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#ngOnDestroy",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.ngOnDestroy",
       "parent": "AddBehaviourMenuComponent",
       "signature": "ngOnDestroy(): void",
-      "description": "Cleans up resources when the component is destroyed, specifically canceling any pending animation frames and detaching the menu element from the DOM.",
+      "description": "Cleans up resources when the component is destroyed by cancelling any pending animation frames and detaching the menu element from the DOM.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the DOM by detaching the menu element",
-      "calls": [
-        "AddBehaviourMenuComponent.detachMenuEl"
-      ],
+      "side_effects": "Mutates the DOM by detaching the menu element.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.clampedX",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#clampedX",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.clampedX",
       "parent": "AddBehaviourMenuComponent",
       "signature": "get clampedX(): number",
-      "description": "Calculates the final X position for the menu, ensuring it respects viewport boundaries defined by VIEWPORT_MARGIN and MENU_WIDTH.",
+      "description": "Calculates the final X position for the menu, ensuring it remains within the viewport boundaries defined by MENU_WIDTH and VIEWPORT_MARGIN.",
       "params": {},
-      "returns": "The calculated X coordinate",
+      "returns": "The calculated X coordinate.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Reads window.innerWidth.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.clampedY",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#clampedY",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.clampedY",
       "parent": "AddBehaviourMenuComponent",
       "signature": "get clampedY(): number",
-      "description": "Calculates the final Y position for the menu, ensuring it respects viewport boundaries defined by VIEWPORT_MARGIN and MENU_MAX_HEIGHT.",
+      "description": "Calculates the final Y position for the menu, ensuring it remains within the viewport boundaries defined by MENU_MAX_HEIGHT and VIEWPORT_MARGIN.",
       "params": {},
-      "returns": "The calculated Y coordinate",
+      "returns": "The calculated Y coordinate.",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Reads window.innerHeight.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.filteredBehaviours",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#filteredBehaviours",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.filteredBehaviours",
       "parent": "AddBehaviourMenuComponent",
       "signature": "get filteredBehaviours(): ClassMetadata[]",
-      "description": "Filters the component's list of behaviours based on the current value of searchQuery. It returns all behaviours if the search query is empty, otherwise it filters based on matching the query in the behaviour's name, description, or type.",
+      "description": "Filters the component's list of behaviours based on the current value of searchQuery. It returns all behaviours if the search query is empty.",
       "params": {},
-      "returns": "An array of ClassMetadata objects that match the search criteria",
+      "returns": "An array of ClassMetadata objects matching the search criteria.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SearchText.matches"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#onSearch",
+      "label": "Method",
+      "name": "AddBehaviourMenuComponent.onSearch",
+      "parent": "AddBehaviourMenuComponent",
+      "signature": "onSearch(event: Event): void",
+      "description": "Updates the internal searchQuery state whenever the user types into the search input field by extracting the value from the event target.",
+      "params": {
+        "event": "The DOM event triggered by the input change."
+      },
+      "returns": "",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.onSearch",
-      "label": "Method",
-      "name": "AddBehaviourMenuComponent.onSearch",
-      "parent": "AddBehaviourMenuComponent",
-      "signature": "onSearch(event: Event): void",
-      "description": "Updates the internal searchQuery state whenever the search input element emits an input event. It extracts the current value from the event target.",
-      "params": {
-        "event": "The DOM event triggered by the input change"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "Mutates the internal searchQuery state",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.onDocumentClick",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#onDocumentClick",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.onDocumentClick",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@HostListener('document:click', ['$event']) onDocumentClick(event: MouseEvent): void",
-      "description": "Listens for clicks on the entire document. If the menu is open, it checks if the click target is outside both the menu element and the component's host element; if so, it calls the close method.",
+      "description": "Listens for clicks on the entire document. If the menu is open and the click target is outside both the menu element and the component's host element, it triggers the menu to close.",
       "params": {
-        "event": "The mouse click event"
+        "event": "The mouse click event."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "May call AddBehaviourMenuComponent.close()",
+      "side_effects": "",
       "calls": [
         "AddBehaviourMenuComponent.close"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.onEscape",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#onEscape",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.onEscape",
       "parent": "AddBehaviourMenuComponent",
       "signature": "@HostListener('document:keydown.escape') onEscape(): void",
-      "description": "Listens for the Escape key being pressed on the document. If the menu is currently open, it triggers the close action.",
+      "description": "Listens for the Escape key press on the document. If the menu is currently open, it calls the close method.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "May call AddBehaviourMenuComponent.close()",
+      "side_effects": "",
       "calls": [
         "AddBehaviourMenuComponent.close"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.selectBehaviour",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#selectBehaviour",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.selectBehaviour",
       "parent": "AddBehaviourMenuComponent",
       "signature": "selectBehaviour(behaviour: ClassMetadata, event: MouseEvent): void",
-      "description": "Handles the selection of a behaviour. It prevents the event from propagating, emits the behaviourSelected event with the chosen behaviour, and then closes the menu.",
+      "description": "Handles the user selection of a behaviour. It stops event propagation, emits the behaviourSelected event with the chosen object, and then closes the menu.",
       "params": {
-        "behaviour": "The ClassMetadata object selected by the user",
-        "event": "The mouse event that triggered the selection"
+        "behaviour": "The behaviour object selected by the user.",
+        "event": "The mouse event that triggered the selection."
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Emits behaviourSelected and closeMenu events",
+      "side_effects": "Emits behaviourSelected and closeMenu events.",
       "calls": [
         "AddBehaviourMenuComponent.close"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.close",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#close",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.close",
       "parent": "AddBehaviourMenuComponent",
       "signature": "private close(): void",
-      "description": "Resets the internal searchQuery to an empty string and emits the closeMenu event to notify external listeners that the menu is closing.",
+      "description": "Resets the internal search query to an empty string and emits the closeMenu event to notify external listeners.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Emits closeMenu event",
+      "side_effects": "Emits closeMenu event.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#AddBehaviourMenuComponent.detachMenuEl",
+      "id": "/editor/inspectors/add-behaviour-menu/add-behaviour-menu.ts#detachMenuEl",
       "label": "Method",
       "name": "AddBehaviourMenuComponent.detachMenuEl",
       "parent": "AddBehaviourMenuComponent",
       "signature": "private detachMenuEl(): void",
-      "description": "Removes the menu element from document.body if it has been appended there, ensuring proper cleanup.",
+      "description": "Removes the menu element from document.body if it was previously appended there, ensuring proper cleanup.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the DOM by removing the menu element from document.body",
+      "side_effects": "Mutates the DOM by removing the menu element from document.body.",
       "calls": [],
       "docstring_drift": ""
     }

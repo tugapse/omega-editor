@@ -1,0 +1,89 @@
+{
+  "source_path": "/editor/animation/clip-reload.ts",
+  "symbols": [
+    {
+      "id": "src/editor/animation/clip-reload.ts#ClipReload",
+      "label": "Class",
+      "name": "ClipReload",
+      "parent": "",
+      "signature": "export class ClipReload {",
+      "description": "Static utility class designed to reload an Animator's animation clips while attempting to preserve the current pose of the animated model. It manages concurrent reload operations to prevent state corruption during the process.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/clip-reload.ts#ClipReload.waiting",
+      "label": "Variable",
+      "name": "ClipReload.waiting",
+      "parent": "ClipReload",
+      "signature": "private static readonly waiting = new WeakMap<Animator, Promise<void>>();",
+      "description": "A private WeakMap used to track pending reload operations for each Animator instance. This prevents multiple reload operations from running concurrently on the same Animator.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/clip-reload.ts#ClipReload.of",
+      "label": "Method",
+      "name": "ClipReload.of",
+      "parent": "ClipReload",
+      "signature": "static of(animator: Animator): Promise<void>",
+      "description": "Initiates the clip reload process for a specified Animator. It checks the internal waiting map to ensure only one reload is pending, queuing subsequent calls if necessary before proceeding to the 'still' method.",
+      "params": {
+        "animator": "The Animator instance for which the clips need to be reloaded"
+      },
+      "returns": "A Promise that resolves when the reload process is complete",
+      "raises": [],
+      "side_effects": "modifies the internal waiting map to track the operation",
+      "calls": [
+        "ClipReload.still"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/clip-reload.ts#ClipReload.still",
+      "label": "Method",
+      "name": "ClipReload.still",
+      "parent": "ClipReload",
+      "signature": "private static async still(animator: Animator): Promise<void>",
+      "description": "Executes the core logic for reloading the Animator's clips while preserving the current pose. It first concurrently fetches all required animation URIs, temporarily disables `playOnStart`, calls `animator.reloadClips()`, and ensures `playOnStart` is restored in a finally block.",
+      "params": {
+        "animator": "The Animator instance to be reloaded"
+      },
+      "returns": "A Promise that resolves when the reload is finished",
+      "raises": [],
+      "side_effects": "mutates animator.playOnStart, calls animator.reloadClips()",
+      "calls": [
+        "ClipReload.fetch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/animation/clip-reload.ts#ClipReload.fetch",
+      "label": "Method",
+      "name": "ClipReload.fetch",
+      "parent": "ClipReload",
+      "signature": "private static async fetch(uri: string): Promise<unknown>",
+      "description": "Retrieves the animation resource corresponding to a given URI string. It parses the URI using ModelPartUri.parse; if the parsed part is an animation kind, it fetches the model; otherwise, it fetches the animation directly.",
+      "params": {
+        "uri": "The URI string pointing to the resource"
+      },
+      "returns": "The fetched resource (Model or Animation)",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ModelPartUri.parse",
+        "Resources.for().getModel",
+        "Resources.for().getAnimation"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

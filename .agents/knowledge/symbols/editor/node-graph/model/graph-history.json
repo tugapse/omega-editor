@@ -1,0 +1,114 @@
+{
+  "source_path": "/editor/node-graph/model/graph-history.ts",
+  "symbols": [
+    {
+      "id": "/editor/node-graph/model/graph-history.ts#GraphHistory",
+      "label": "Class",
+      "name": "GraphHistory",
+      "parent": "",
+      "signature": "export class GraphHistory<T> {",
+      "description": "Manages the history stack for an editable graph, supporting undo and redo operations by storing full state snapshots. It implements logic to merge rapid, sequential state changes if they share the same key and occur within a specified time window.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-history.ts#GraphHistory.constructor",
+      "label": "Constructor",
+      "name": "GraphHistory",
+      "parent": "GraphHistory",
+      "signature": "constructor(private readonly limit = 100, private readonly mergeMs = 600) {}",
+      "description": "Initializes the history manager with a specified maximum number of snapshots and a time threshold for merging sequential changes.",
+      "params": {
+        "limit": "The maximum number of state snapshots to keep (default 100)",
+        "mergeMs": "The time in milliseconds within which sequential changes with the same key are merged (default 600)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-history.ts#GraphHistory.push",
+      "label": "Method",
+      "name": "GraphHistory.push",
+      "parent": "GraphHistory",
+      "signature": "push(before: T, key: string | null = null, now = Date.now()): void",
+      "description": "Records the state immediately preceding a change. It checks if the provided key matches the last recorded key and if the time difference is less than mergeMs; if both are true, the snapshot is discarded to merge rapid changes. Otherwise, it records the state and clears the redo stack.",
+      "params": {
+        "before": "The state the change starts from",
+        "key": "A key used to identify related changes; if null, a new distinct state is always recorded",
+        "now": "The current time in milliseconds, used for testing purposes (defaults to Date.now())"
+      },
+      "returns": "void",
+      "raises": [],
+      "side_effects": "Mutates the internal state by pushing to 'done' or discarding the push if a merge occurs; resets the 'undone' stack.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-history.ts#GraphHistory.undo",
+      "label": "Method",
+      "name": "GraphHistory.undo",
+      "parent": "GraphHistory",
+      "signature": "undo(current: T): T | null",
+      "description": "Reverts the graph state to a previous snapshot. It retrieves the last state from the done stack, pushes the current state onto the undone stack, and resets the lastKey. Returns the state to revert to, or null if no history exists.",
+      "params": {
+        "current": "The current state of the graph"
+      },
+      "returns": "The state to revert to, or null if no history is available",
+      "raises": [],
+      "side_effects": "Mutates the internal state by popping from 'done' and pushing to 'undone'; resets 'lastKey'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-history.ts#GraphHistory.redo",
+      "label": "Method",
+      "name": "GraphHistory.redo",
+      "parent": "GraphHistory",
+      "signature": "redo(current: T): T | null",
+      "description": "Advances the graph state to a subsequent snapshot. It retrieves the last state from the undone stack, pushes the current state onto the done stack, and resets the lastKey. Returns the state to advance to, or null if no redo history exists.",
+      "params": {
+        "current": "The current state of the graph"
+      },
+      "returns": "The state to advance to, or null if no redo history is available",
+      "raises": [],
+      "side_effects": "Mutates the internal state by popping from 'undone' and pushing to 'done'; resets 'lastKey'.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-history.ts#GraphHistory.canUndo",
+      "label": "Property",
+      "name": "GraphHistory.canUndo",
+      "parent": "GraphHistory",
+      "signature": "get canUndo(): boolean",
+      "description": "Checks if there are any recorded states available to revert to via the undo operation.",
+      "params": {},
+      "returns": "True if the done history stack is not empty, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-history.ts#GraphHistory.canRedo",
+      "label": "Property",
+      "name": "GraphHistory.canRedo",
+      "parent": "GraphHistory",
+      "signature": "get canRedo(): boolean",
+      "description": "Checks if there are any states available to advance to via the redo operation.",
+      "params": {},
+      "returns": "True if the undone history stack is not empty, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

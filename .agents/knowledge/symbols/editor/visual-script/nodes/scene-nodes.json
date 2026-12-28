@@ -1,0 +1,81 @@
+{
+  "source_path": "/editor/visual-script/nodes/scene-nodes.ts",
+  "symbols": [
+    {
+      "id": "src/editor/visual-script/nodes/scene-nodes.ts#SCENE_NODES",
+      "label": "Constant",
+      "name": "SCENE_NODES",
+      "parent": "",
+      "signature": "export const SCENE_NODES: readonly VsNodeDef[] =",
+      "description": "A static array containing definitions for all available visual script nodes related to scene querying and entity retrieval. Each entry specifies the node's type, inputs, outputs, and the runtime evaluation logic.",
+      "params": {},
+      "returns": "an array of VsNodeDef objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/scene-nodes.ts#SCENE_NODES[0]",
+      "label": "Object",
+      "name": "scene.find_by_tag",
+      "parent": "SCENE_NODES",
+      "signature": "...",
+      "description": "Defines a node that queries the scene for entities matching a specific tag. It takes a tag string as input and outputs a list of matching entities.",
+      "params": {
+        "tag": "The tag string used to filter entities in the scene"
+      },
+      "returns": "an object containing the 'entities' output, which is an expression to be evaluated later",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/scene-nodes.ts#SCENE_NODES[1]",
+      "label": "Object",
+      "name": "scene.find_behaviour",
+      "parent": "SCENE_NODES",
+      "signature": "...",
+      "description": "Defines a node that finds a specific behaviour within the scene objects based on a provided name. It searches both by class name and constructor name.",
+      "params": {
+        "name": "The name of the behaviour to find"
+      },
+      "returns": "an object containing the 'behaviour' output, which is an expression to be evaluated later",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/scene-nodes.ts#SCENE_NODES[2]",
+      "label": "Object",
+      "name": "scene.find_behaviours",
+      "parent": "SCENE_NODES",
+      "signature": "...",
+      "description": "Defines a node that finds all behaviours in the scene objects matching a specific name. It filters objects based on class name or constructor name.",
+      "params": {
+        "name": "The name of the behaviour to find"
+      },
+      "returns": "an object containing the 'behaviours' output, which is an expression to be evaluated later",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/visual-script/nodes/scene-nodes.ts#SCENE_NODES[3]",
+      "label": "Object",
+      "name": "scene.get_main_camera",
+      "parent": "SCENE_NODES",
+      "signature": "...",
+      "description": "Defines a node that retrieves the main camera from the scene objects. It first attempts to find an object explicitly marked as main, falling back to finding any object named 'Camera'.",
+      "params": {},
+      "returns": "an object containing the 'camera' output, which is an expression to be evaluated later",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

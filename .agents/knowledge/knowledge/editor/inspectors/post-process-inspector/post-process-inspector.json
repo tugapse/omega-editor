@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "PostProcessInspector",
+    "source_path": "/editor/inspectors/post-process-inspector/post-process-inspector.ts",
+    "doc_path": "/editor/inspectors/post-process-inspector/post-process-inspector.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as an Angular inspector for managing the settings and effects of a PostProcessVolume within the editor UI. It handles initialization by binding to a volume and validating its color table texture upon input. Key responsibilities include applying visual presets via ReadyLooks, saving texture data, and determining rendering quality based on engine settings."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/inspectors/post-process-inspector/post-process-inspector.ts",
+      "target": "/editor/inspectors/behaviour-panel/behaviour-panel.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/post-process-inspector/post-process-inspector.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/post-process-inspector/post-process-inspector.ts",
+      "target": "/shared/file-download.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/post-process-inspector/post-process-inspector.ts",
+      "target": "/editor/assets/texture-refs.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/inspectors/post-process-inspector/post-process-inspector.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

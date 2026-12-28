@@ -1,0 +1,52 @@
+{
+  "source_path": "/editor/scene/entities/particle-meshes.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/particle-meshes.ts#ParticleMeshes",
+      "label": "Class",
+      "name": "ParticleMeshes",
+      "parent": "",
+      "signature": "export class ParticleMeshes {",
+      "description": "A utility class providing static methods to generate normalized MeshData objects from predefined primitive definitions for particle rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/particle-meshes.ts#ParticleMeshes.all",
+      "label": "Constant",
+      "name": "all",
+      "parent": "ParticleMeshes",
+      "signature": "static readonly all: readonly PrimitiveDefinition[] = PRIMITIVES;",
+      "description": "A static read-only array containing all available primitive definitions available for use in particle rendering.",
+      "params": {},
+      "returns": "an array of PrimitiveDefinition objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/particle-meshes.ts#ParticleMeshes.make",
+      "label": "Method",
+      "name": "ParticleMeshes.make",
+      "parent": "ParticleMeshes",
+      "signature": "static make(primitive: PrimitiveDefinition): MeshData",
+      "description": "Generates a normalized MeshData object from a given PrimitiveDefinition. It calculates the bounding box of the primitive's vertices, normalizes all vertices by translating them to the center and scaling by the maximum extent ('across'), and then constructs a new MeshData instance using the transformed vertex data.",
+      "params": {
+        "primitive": "The PrimitiveDefinition from which to generate the mesh data"
+      },
+      "returns": "a new MeshData instance containing normalized vertex, normal, UV, and index data",
+      "raises": [],
+      "side_effects": "mutates the input primitive's vertex array by normalizing its coordinates",
+      "calls": [
+        "primitive.meshData",
+        "new MeshData"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

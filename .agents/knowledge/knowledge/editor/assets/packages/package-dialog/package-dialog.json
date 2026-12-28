@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "PackageDialog",
+    "source_path": "/editor/assets/packages/package-dialog/package-dialog.ts",
+    "doc_path": "/editor/assets/packages/package-dialog/package-dialog.json",
+    "type": "component"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the UI dialog for creating or updating a software package definition based on selected project assets. It manages the lifecycle from initialization, where it refreshes the library and loads contents, through submission, where it calls the library service to save the package. It handles user interaction, including saving, error reporting, and closing via the Escape key."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/packages/package-dialog/package-dialog.ts",
+      "target": "/app/api/models/package.models.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/packages/package-dialog/package-dialog.ts",
+      "target": "/shared/error-text.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/packages/package-dialog/package-dialog.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -3,35 +3,45 @@
     "name": "GraphMaterialFields",
     "source_path": "/editor/shader-graph/material/graph-material-fields.ts",
     "doc_path": "/editor/shader-graph/material/graph-material-fields.json",
-    "type": "component"
+    "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the inspector view for a GraphMaterial, responsible for rendering and managing its associated properties. It handles the lifecycle of material properties by loading graph data upon initialization via ngOnChanges. Key responsibilities include opening the associated shader graph editor, managing numerical value updates, and handling the acquisition and release of texture resources via a static WeakMap cache."
+    "semantic_summary": "This component manages the UI representation and interaction logic for a GraphMaterial within an editor inspector. It handles loading material properties from a graph, programmatically setting numeric and texture values, and managing the lifecycle of associated texture resources. It interacts heavily with the editor's asset explorer and window services to facilitate graph editing and material updates."
   },
   "graph_edges": [
     {
       "source": "/editor/shader-graph/material/graph-material-fields.ts",
-      "target": "/editor/core/editor.service.ts",
+      "target": "/editor/core/editor.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shader-graph/material/graph-material-fields.ts",
-      "target": "/editor/shell/window/window.service.ts",
+      "target": "/editor/shell/window/window.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shader-graph/material/graph-material-fields.ts",
-      "target": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shader-graph/material/graph-material-fields.ts",
-      "target": "/editor/assets/texture-refs.ts",
+      "target": "/editor/assets/texture-refs.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shader-graph/material/graph-material-fields.ts",
-      "target": "/editor/inspectors/texture-slot/texture-slot.ts",
+      "target": "/editor/inspectors/texture-slot/texture-slot.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/material/graph-material-fields.ts",
+      "target": "/editor/shared/color-hex.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/material/graph-material-fields.ts",
+      "target": "/editor/shell/window/window.json",
       "relation": "imports"
     }
   ],

@@ -1,0 +1,252 @@
+{
+  "source_path": "/editor/scene/entities/particle-presets.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#ParticlePreset",
+      "label": "Interface",
+      "name": "ParticlePreset",
+      "parent": "",
+      "signature": "export interface ParticlePreset { key: string; icon: string; set(p: ParticleSystemBehaviour): void; others?: readonly { preset: SubPreset; when: ParticleMoment; count: number; speed?: number; color?: boolean }[]; }",
+      "description": "Defines a reusable configuration for a particle effect. It holds a key, an icon identifier, and a 'set' method responsible for applying specific particle properties to a system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#SubPreset",
+      "label": "Type",
+      "name": "SubPreset",
+      "parent": "",
+      "signature": "export type SubPreset = Pick<ParticlePreset, 'key' | 'set'>;",
+      "description": "A type alias representing a partial preset, specifically containing only the 'key' and 'set' function from ParticlePreset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#shape",
+      "label": "Function",
+      "name": "shape",
+      "parent": "",
+      "signature": "const shape = (p: ParticleSystemBehaviour, set: Partial<Shape>) => void Object.assign(p.shape, set);",
+      "description": "Applies specific shape configurations to a particle system behaviour object by merging the provided partial settings into the system's shape property.",
+      "params": {
+        "p": "The particle system behaviour object to modify",
+        "set": "A partial object containing shape settings to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates p.shape",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#forces",
+      "label": "Function",
+      "name": "forces",
+      "parent": "",
+      "signature": "const forces = (p: ParticleSystemBehaviour, set: Partial<Forces>) => void Object.assign(p.forces, set);",
+      "description": "Applies specific force configurations to a particle system behaviour object by merging the provided partial settings into the system's forces property.",
+      "params": {
+        "p": "The particle system behaviour object to modify",
+        "set": "A partial object containing force settings to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates p.forces",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#colors",
+      "label": "Function",
+      "name": "colors",
+      "parent": "",
+      "signature": "const colors = (p: ParticleSystemBehaviour, ...stops: [number, number, number, number, number][]) => { p.colorOverLife = { enabled: true, gradient: stops.flat() }; };",
+      "description": "Configures the color gradient over the particle's life cycle. It takes multiple color stops, each defined by [when, red, green, blue, opacity], and sets the system's colorOverLife property.",
+      "params": {
+        "p": "The particle system behaviour object to modify",
+        "stops": "An array of color stops defining the gradient"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates p.colorOverLife",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#wind",
+      "label": "Function",
+      "name": "wind",
+      "parent": "",
+      "signature": "const wind = (p: ParticleSystemBehaviour, strength: number, size: number) => { p.noise = { ...p.noise, enabled: true, strength, size }; };",
+      "description": "Applies wind simulation properties to the particle system. It enables noise simulation and sets the specified strength and size parameters on the system's noise configuration.",
+      "params": {
+        "p": "The particle system behaviour object to modify",
+        "strength": "The strength of the wind effect",
+        "size": "The size parameter for the wind noise"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates p.noise",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#burst",
+      "label": "Function",
+      "name": "burst",
+      "parent": "",
+      "signature": "const burst = (p: ParticleSystemBehaviour, count: number) => { p.loop = false; p.duration = 1; p.emission = { rate: constant(0), perMetre: 0, bursts: [{ time: 0, count: constant(count), cycles: 1, interval: 0.5 }] }; };",
+      "description": "Configures the particle system for a single, immediate burst emission. It sets the loop to false, duration to 1, and configures the emission to fire a specified count at time 0.",
+      "params": {
+        "p": "The particle system behaviour object to modify",
+        "count": "The number of particles to emit in the burst"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates p.loop, p.duration, and p.emission",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#weather",
+      "label": "Function",
+      "name": "weather",
+      "parent": "",
+      "signature": "const weather = (p: ParticleSystemBehaviour, perSecond: number, seconds: number) => { p.prewarm = true; p.space = ParticleSpace.World; p.maxParticles = Math.ceil(perSecond * seconds * 1.1); p.emission.rate = constant(perSecond); p.start.life = constant(seconds); p.start.speed = constant(0); shape(p, { type: ParticleShapeType.Box, width: 20, height: 0.5, depth: 20 }); };",
+      "description": "Sets up a particle system for a wide, falling effect, simulating weather. It sets the space to World, prewarms, calculates max particles based on rate and duration, and applies a box shape.",
+      "params": {
+        "p": "The particle system behaviour object to modify",
+        "perSecond": "The emission rate per second",
+        "seconds": "The total duration of the effect in seconds"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates p.prewarm, p.space, p.maxParticles, p.emission.rate, p.start.life, p.start.speed, and p.shape",
+      "calls": [
+        "shape"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#model",
+      "label": "Function",
+      "name": "model",
+      "parent": "",
+      "signature": "const model = (p: ParticleSystemBehaviour, primitive: number, material: Partial<Pick<LitMaterial, 'roughness' | 'metallic'>>) => { p.kind = ParticleKind.Model; p.useMeshData(ParticleMeshes.make(ParticleMeshes.all[primitive])); Object.assign(p.shader!.material as LitMaterial, material); for (const axis of ['X', 'Y', 'Z'] as const) { p.start[`turn${axis}`] = range(0, 360); p.start[`spin${axis}`] = range(-360, 360); } };",
+      "description": "Configures the particle system to render a specific 3D mesh model. It sets the kind to Model, loads the mesh data corresponding to the primitive index, and applies optional material properties. It also initializes rotation and spin ranges for X, Y, and Z axes.",
+      "params": {
+        "p": "The particle system behaviour object to modify",
+        "primitive": "An index referencing a mesh in ParticleMeshes.all",
+        "material": "Partial material properties to apply to the shader"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates p.kind, p.useMeshData, and p.start properties",
+      "calls": [
+        "ParticleMeshes.make"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#streaks",
+      "label": "Function",
+      "name": "streaks",
+      "parent": "",
+      "signature": "const streaks = (p: ParticleSystemBehaviour, life: number) => void Object.assign(p.trails, { enabled: true, life, additive: true, brightness: 2 });",
+      "description": "Enables and configures particle trails for the system. It sets the trails to be enabled, assigns a specified life, and sets them to be additive with a brightness of 2.",
+      "params": {
+        "p": "The particle system behaviour object to modify",
+        "life": "The duration for which trails should be visible"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates p.trails",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#SUB_PRESETS",
+      "label": "Variable",
+      "name": "SUB_PRESETS",
+      "parent": "",
+      "signature": "export const SUB_PRESETS = { burst: { key: 'particles_burst', set: (p) => { p.start.life = range(0.4, 0.8); p.start.speed = range(1, 2.5); p.start.size = range(0.04, 0.08); shape(p, { type: ParticleShapeType.Sphere, radius: 0.02 }); forces(p, { gravity: 1 }); colors(p, [0, 1, 1, 1, 1], [0.6, 1, 1, 1, 1], [1, 1, 1, 1, 0]); }, }, stars: { key: 'particles_burst', set: (p) => { p.blending = ParticleBlending.Additive; p.brightness = 3; p.space = ParticleSpace.World; p.maxParticles = 2000; p.start.life = range(0.9, 1.5); p.start.speed = range(4, 5); p.start.size = constant(0.1); shape(p, { type: ParticleShapeType.Sphere, radius: 0.05 }); forces(p, { gravity: 0.4, drag: 1 }); colors(p, [0, 1, 1, 1, 1], [0.5, 1, 1, 1, 1], [1, 1, 1, 1, 0]); streaks(p, 0.35); }, } } satisfies Record<string, SubPreset>;",
+      "description": "A collection of predefined sub-presets that can be used to configure particle systems. Each entry contains a key and a 'set' function to apply specific particle behaviors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "shape",
+        "forces",
+        "colors",
+        "streaks"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#PARTICLE_PRESETS",
+      "label": "Variable",
+      "name": "PARTICLE_PRESETS",
+      "parent": "",
+      "signature": "export const PARTICLE_PRESETS: readonly ParticlePreset[] = [ { key: 'particles', icon: 'fa-braille', set: () => {} }, { key: 'particles_smoke', icon: 'fa-smog', set: (p) => { p.prewarm = true; p.start.life = range(3, 5); p.start.speed = range(0.6, 1); p.start.size = range(0.8, 1.4); p.start.color = new Color(0.8, 0.8, 0.83, 0.45); p.lit = true; p.softness = 0.6; wind(p, 0.5, 1.5); p.sizeOverLife = { enabled: true, size: curve([[0, 0.2], [1, 1]], 2) }; colors(p, [0, 1, 1, 1, 0], [0.2, 1, 1, 1, 1], [1, 1, 1, 1, 0]); }, }, { key: 'particles_fire', icon: 'fa-fire', set: (p) => { p.prewarm = true; p.brightness = 1.4; p.emission.rate = constant(70); p.start.life = range(0.6, 1.2); p.start.speed = range(1, 2); p.start.size = range(0.4, 0.8); shape(p, { radius: 0.4 }); p.softness = 0.3; wind(p, 0.6, 0.6); p.sizeOverLife = { enabled: true, size: curve([[0, 1], [1, 0.1]]) }; colors(p, [0, 1, 0.75, 0.25, 0], [0.15, 1, 0.55, 0.12, 0.7], [0.6, 0.9, 0.2, 0.04, 0.5], [1, 0.4, 0.04, 0, 0]); }, }, { key: 'particles_sparks', icon: 'fa-star-of-life', set: (p) => { p.blending = ParticleBlending.Additive; p.brightness = 4; p.emission.rate = constant(150); p.start.life = range(0.8, 1.6); p.start.speed = range(4, 7); p.facing = ParticleFacing.Motion; p.stretch = 0.03; p.start.size = range(0.04, 0.09); p.start.color = new Color(1, 0.7, 0.3, 1); p.start.color2 = new Color(1, 0.35, 0.15, 1); p.start.twoColors = true; shape(p, { radius: 0.05, angle: 20 }); forces(p, { gravity: 1 }); }, }, { key: 'particles_explosion', icon: 'fa-burst', set: (p) => { burst(p, 120); p.brightness = 1.6; p.start.life = range(0.4, 1); p.start.speed = range(3, 9); p.start.size = range(0.4, 1.1); shape(p, { type: ParticleShapeType.Sphere, radius: 0.3 }); forces(p, { drag: 4 }); p.softness = 0.5; p.sizeOverLife = { enabled: true, size: curve([[0, 0.5], [0.2, 1], [1, 0]]) }; colors(p, [0, 1, 0.8, 0.4, 1], [0.3, 1, 0.45, 0.08, 0.8], [1, 0.3, 0.06, 0.02, 0]); }, }, { key: 'particles_fireworks', icon: 'fa-explosion', set: (p) => { p.blending = ParticleBlending.Additive; p.brightness = 3; p.space = ParticleSpace.World; p.emission.rate = constant(0.8); p.emission.bursts = [{ time: 0, count: constant(1), cycles: 1, interval: 0.5 }]; p.start.life = range(1.1, 1.5); p.start.speed = range(8, 10); p.start.size = constant(0.2); p.start.color = new Color(1, 0.45, 0.2, 1); p.start.color2 = new Color(0.3, 0.6, 1, 1); p.start.twoColors = true; shape(p, { angle: 10 }); forces(p, { gravity: 0.3 }); streaks(p, 0.5); }, others: [{ preset: SUB_PRESETS.stars, when: ParticleMoment.Death, count: 90, speed: 0.2, color: true }], }, { key: 'particles_dust', icon: 'fa-wind', set: (p) => { p.prewarm = true; p.duration = 8; p.emission.rate = constant(12); p.start.life = range(5, 9); p.start.speed = range(0.05, 0.2); p.start.size = range(0.02, 0.06); p.start.color = new Color(1, 0.95, 0.85, 0.6); shape(p, { type: ParticleShapeType.Box, width: 6, height: 3, depth: 6, randomness: 1 }); wind(p, 0.25, 1.5); colors(p, [0, 1, 1, 1, 0], [0.3, 1, 1, 1, 1], [0.7, 1, 1, 1, 1], [1, 1, 1, 1, 0]); }, }, { key: 'particles_rain', icon: 'fa-cloud-rain', set: (p) => { weather(p, 900, 0.8); p.forces.push.y = -4; p.start.speed = constant(-9); p.facing = ParticleFacing.Motion; p.stretch = 0.035; p.start.size = constant(0.02); p.start.color = new Color(0.75, 0.85, 1, 0.45); }, }, { key: 'particles_snow', icon: 'fa-snowflake', set: (p) => { weather(p, 150, 7); p.start.speed = range(-1.6, -0.9); p.start.size = range(0.06, 0.14); shape(p, { randomness: 0.25 }); wind(p, 0.6, 3); colors(p, [0, 1, 1, 1, 0], [0.1, 1, 1, 1, 1], [0.9, 1, 1, 1, 1], [1, 1, 1, 1, 0]); }, }, { key: 'particles_sparkles', icon: 'fa-wand-sparkles', set: (p) => { p.prewarm = true; p.blending = ParticleBlending.Additive; p.brightness = 3; p.emission.rate = constant(30); p.start.life = range(0.6, 1.4); p.start.speed = range(0.1, 0.4); p.start.size = range(0.08, 0.22); p.start.color = new Color(1, 0.85, 0.4, 1); p.start.color2 = new Color(0.6, 0.8, 1, 1); p.start.twoColors = true; shape(p, { type: ParticleShapeType.Sphere, radius: 0.8 }); p.sizeOverLife = { enabled: true, size: curve([[0, 0], [0.5, 1], [1, 0]]) }; }, }, { key: 'particles_debris', icon: 'fa-cubes-stacked', set: (p) => { burst(p, 50); model(p, CUBE, { roughness: 1 }); p.start.life = range(1, 1.8); p.start.speed = range(3, 7); p.start.size = range(0.08, 0.3); p.start.color = new Color(0.5, 0.45, 0.4, 1); p.start.color2 = new Color(0.75, 0.7, 0.62, 1); p.start.twoColors = true; shape(p, { type: ParticleShapeType.Hemisphere, radius: 0.3 }); forces(p, { gravity: 1 }); Object.assign(p.collision, { enabled: true, bounce: 0.35, friction: 0.3 }); p.sizeOverLife = { enabled: true, size: curve([[0, 1], [0.7, 1], [1, 0]]) }; }, }, { key: 'particles_coins', icon: 'fa-coins', set: (p) => { model(p, CYLINDER, { roughness: 0.35, metallic: 0.6 }); p.scale = { x: 1, y: 0.12, z: 1 }; p.emission.rate = constant(20); p.start.life = constant(1.6); p.start.speed = range(5, 7); p.start.size = constant(0.35); p.start.color = new Color(1, 0.76, 0.25, 1); shape(p, { angle: 14 }); forces(p, { gravity: 1 }); } }",
+      "description": "An array containing all predefined particle presets available in the system. Each element is an object conforming to ParticlePreset, allowing systems to be initialized with specific visual and physical characteristics.",
+      "params": {},
+      "returns": "readonly ParticlePreset[]",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "burst",
+        "model",
+        "wind",
+        "shape",
+        "forces"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#ParticlePresets",
+      "label": "Class",
+      "name": "ParticlePresets",
+      "parent": "",
+      "signature": "export class ParticlePresets { static apply(system: ParticleSystemBehaviour, preset: SubPreset, flat = false): void { Object.assign(system, ParticleDefaults.settings()); preset.set(system); system.shape.flat = flat; if (!flat) return; system.lit = false; system.softness = 0; system.sorting = ParticleSorting.NewestOnTop; } }",
+      "description": "Service that provides static methods to apply predefined particle presets to a particle system behaviour. It initializes the system with defaults and then applies the specific configuration from the chosen preset.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates system properties based on preset and 'flat' flag",
+      "calls": [
+        "ParticleDefaults.settings"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/scene/entities/particle-presets.ts#ParticlePresets.apply",
+      "label": "Method",
+      "name": "ParticlePresets.apply",
+      "parent": "ParticlePresets",
+      "signature": "static apply(system: ParticleSystemBehaviour, preset: SubPreset, flat = false): void",
+      "description": "Applies a specific particle preset to a particle system. It first initializes the system using global defaults, then executes the preset's setter function. If the 'flat' flag is true, it further enforces 2D constraints by setting lit to false and softness to 0.",
+      "params": {
+        "system": "The particle system behaviour object to configure",
+        "preset": "The SubPreset containing the configuration to apply",
+        "flat": "Boolean flag indicating if the system should be constrained to 2D plane (default false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates system properties",
+      "calls": [
+        "ParticleDefaults.settings",
+        "preset.set"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

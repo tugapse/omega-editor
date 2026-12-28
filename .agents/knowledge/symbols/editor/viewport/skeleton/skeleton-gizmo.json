@@ -1,0 +1,295 @@
+{
+  "source_path": "/editor/viewport/skeleton/skeleton-gizmo.ts",
+  "symbols": [
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#tr",
+      "label": "Function",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.viewport.skeleton.skeleton_gizmo');",
+      "description": "Creates a scoped translation function using the provided scope key, allowing localized string retrieval.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#JOINT_RADIUS",
+      "label": "Constant",
+      "name": "JOINT_RADIUS",
+      "parent": "",
+      "signature": "const JOINT_RADIUS = 5;",
+      "description": "Defines the maximum radius for a joint visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#MIN_JOINT_RADIUS",
+      "label": "Constant",
+      "name": "MIN_JOINT_RADIUS",
+      "parent": "",
+      "signature": "const MIN_JOINT_RADIUS = 1.5;",
+      "description": "Defines the minimum radius for a joint visualization, used as a floor for scaling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#HIT_RADIUS",
+      "label": "Constant",
+      "name": "HIT_RADIUS",
+      "parent": "",
+      "signature": "const HIT_RADIUS = 11;",
+      "description": "Specifies the radius in renderer pixels required for a mouse click to register against a joint.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#BONE",
+      "label": "Constant",
+      "name": "BONE",
+      "parent": "",
+      "signature": "const BONE = 'rgba(190, 220, 255, 0.32)';",
+      "description": "Defines the default color for drawing a bone segment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#BONE_LINE",
+      "label": "Constant",
+      "name": "BONE_LINE",
+      "parent": "",
+      "signature": "const BONE_LINE = 'rgba(190, 220, 255, 0.85)';",
+      "description": "Defines the line style color for a default bone segment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SELECTED",
+      "label": "Constant",
+      "name": "SELECTED",
+      "parent": "",
+      "signature": "const SELECTED = 'rgba(255, 170, 60, 0.6)';",
+      "description": "Defines the fill color for a selected joint.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SELECTED_LINE",
+      "label": "Constant",
+      "name": "SELECTED_LINE",
+      "parent": "",
+      "signature": "const SELECTED_LINE = 'rgba(255, 170, 60, 1)';",
+      "description": "Defines the line style color for a selected bone or joint.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#JOINT",
+      "label": "Constant",
+      "name": "JOINT",
+      "parent": "",
+      "signature": "const JOINT = 'rgba(20, 22, 30, 0.85)';",
+      "description": "Defines the default fill color for a joint.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo",
+      "label": "Class",
+      "name": "SkeletonGizmo",
+      "parent": "",
+      "signature": "export class SkeletonGizmo {",
+      "description": "Service that renders the visual representation of a character's skeleton (bones and joints) within the viewport, handling mouse interaction for selection, and calculating joint sizes based on bone lengths.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo.constructor",
+      "label": "Constructor",
+      "name": "SkeletonGizmo.constructor",
+      "parent": "SkeletonGizmo",
+      "signature": "constructor(gl: WebGL2RenderingContext)",
+      "description": "Initializes the gizmo by creating a TerrainOverlay instance using the provided WebGL2RenderingContext.",
+      "params": {
+        "gl": "The WebGL2RenderingContext used for rendering."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "creates a TerrainOverlay instance",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo.boneAt",
+      "label": "Method",
+      "name": "SkeletonGizmo.boneAt",
+      "parent": "SkeletonGizmo",
+      "signature": "boneAt(x: number, y: number): SceneEntity | null",
+      "description": "Determines which bone corresponds to a given screen coordinate (x, y) by checking the list of joints against a specified hit radius.",
+      "params": {
+        "x": "The x-coordinate of the click in renderer pixels.",
+        "y": "The y-coordinate of the click in renderer pixels."
+      },
+      "returns": "The SceneEntity representing the bone under the mouse, or null if no bone is hit.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SceneIcons.at"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo.update",
+      "label": "Method",
+      "name": "SkeletonGizmo.update",
+      "parent": "SkeletonGizmo",
+      "signature": "update(skeleton: PoseSkeleton | null, selected: SceneEntity | null): void",
+      "description": "Renders the skeleton for the current frame. It projects bones to screen space, calculates joint radii based on bone lengths, checks for mouse interaction, and draws all components.",
+      "params": {
+        "skeleton": "The PoseSkeleton object containing bone data, or null if no skeleton is present.",
+        "selected": "The SceneEntity currently selected in the viewport."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.joints and this.hovered; calls this.overlay.begin() if skeleton is present.",
+      "calls": [
+        "this.overlay.begin",
+        "this.overlay.project",
+        "SkeletonGizmo.bone",
+        "this.boneAt",
+        "SkeletonGizmo.jointRadius",
+        "ctx.arc",
+        "this.label"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo.clear",
+      "label": "Method",
+      "name": "SkeletonGizmo.clear",
+      "parent": "SkeletonGizmo",
+      "signature": "clear(): void",
+      "description": "Resets the internal state of the gizmo by clearing the list of joints and resetting the hovered entity. It also calls overlay.begin() if the gizmo was previously shown.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Resets this.joints and this.hovered; calls this.overlay.begin() if this.shown is true.",
+      "calls": [
+        "this.overlay.begin"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo.destroy",
+      "label": "Method",
+      "name": "SkeletonGizmo.destroy",
+      "parent": "SkeletonGizmo",
+      "signature": "destroy(): void",
+      "description": "Cleans up resources associated with the gizmo by calling the destroy method on the internal TerrainOverlay.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls this.overlay.destroy()",
+      "calls": [
+        "this.overlay.destroy"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo.jointRadius",
+      "label": "Method",
+      "name": "SkeletonGizmo.jointRadius",
+      "parent": "SkeletonGizmo",
+      "signature": "static jointRadius(lengths: readonly number[]): number",
+      "description": "Calculates an appropriate joint radius based on the median bone length among all visible bones. It ensures the radius stays within predefined minimum and maximum bounds.",
+      "params": {
+        "lengths": "An array containing the calculated lengths of all visible bones."
+      },
+      "returns": "The calculated joint radius, clamped between MIN_JOINT_RADIUS and JOINT_RADIUS.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo._label",
+      "label": "Method",
+      "name": "SkeletonGizmo._label",
+      "parent": "SkeletonGizmo",
+      "signature": "private label(ctx: CanvasRenderingContext2D, skeleton: PoseSkeleton, { entity, x, y }: PlacedIcon): void",
+      "description": "Draws the bone's name next to its joint. It checks if the bone influences a mesh; if so, it displays the entity's name, otherwise, it displays a default 'no mesh' label.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "skeleton": "The PoseSkeleton object.",
+        "entity": "The entity associated with the joint.",
+        "x": "The x-coordinate of the joint.",
+        "y": "The y-coordinate of the joint."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws text and a rounded rectangle onto the provided 2D context.",
+      "calls": [
+        "BoneInfluence.movesMesh",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/viewport/skeleton/skeleton-gizmo.ts#SkeletonGizmo._bone",
+      "label": "Method",
+      "name": "SkeletonGizmo._bone",
+      "parent": "SkeletonGizmo",
+      "signature": "private static bone(ctx: CanvasRenderingContext2D, from: [number, number], to: [number, number], selected: boolean): void",
+      "description": "Draws a single bone segment between two screen coordinates. The bone's appearance (color and line style) changes based on whether the associated entity is currently selected.",
+      "params": {
+        "ctx": "The 2D rendering context.",
+        "from": "The starting screen coordinate [x, y] of the bone.",
+        "to": "The ending screen coordinate [x, y] of the bone.",
+        "selected": "A boolean indicating if the bone is currently selected."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Draws a filled and stroked quadrilateral shape onto the provided 2D context.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

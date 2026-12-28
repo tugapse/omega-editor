@@ -1,0 +1,149 @@
+{
+  "source_path": "/editor/node-graph/canvas/canvas-menu.ts",
+  "symbols": [
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#MenuItem",
+      "label": "Type",
+      "name": "MenuItem",
+      "parent": "",
+      "signature": "export interface MenuItem { id: string; label: string; icon: string; keys?: string; }",
+      "description": "Defines the structure for a single item within the canvas context menu. It holds identifying information, display text, an icon reference, and an optional keyboard shortcut hint.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu",
+      "label": "Class",
+      "name": "CanvasMenu",
+      "parent": "",
+      "signature": "export class CanvasMenu implements AfterViewInit, OnDestroy { ... }",
+      "description": "A component responsible for rendering the right-click context menu on the canvas. It calculates the menu's position relative to the click event, ensuring it remains within the canvas boundaries, and handles user interactions like selection and dismissal.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal signals (area, size) based on element and parent dimensions; emits events upon user interaction.",
+      "calls": [
+        "placeInside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu.x",
+      "label": "Property",
+      "name": "CanvasMenu.x",
+      "parent": "CanvasMenu",
+      "signature": "readonly x = input(0);",
+      "description": "Provides the initial X coordinate where the context menu should be displayed.",
+      "params": {},
+      "returns": "the input X coordinate",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu.y",
+      "label": "Property",
+      "name": "CanvasMenu.y",
+      "parent": "CanvasMenu",
+      "signature": "readonly y = input(0);",
+      "description": "Provides the initial Y coordinate where the context menu should be displayed.",
+      "params": {},
+      "returns": "the input Y coordinate",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu.items",
+      "label": "Property",
+      "name": "CanvasMenu.items",
+      "parent": "CanvasMenu",
+      "signature": "readonly items = input.required<readonly MenuItem[]>();",
+      "description": "Accepts an array of MenuItem objects that define the content and appearance of the context menu.",
+      "params": {},
+      "returns": "the array of MenuItem objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu.pick",
+      "label": "Property",
+      "name": "CanvasMenu.pick",
+      "parent": "CanvasMenu",
+      "signature": "readonly pick = output<string>();",
+      "description": "Emits the ID of the menu item that was selected by the user.",
+      "params": {},
+      "returns": "the ID of the selected item",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu.close",
+      "label": "Property",
+      "name": "CanvasMenu.close",
+      "parent": "CanvasMenu",
+      "signature": "readonly close = output<void>();",
+      "description": "Emits an event signal when the menu is closed, typically triggered by pressing the Escape key.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu.place",
+      "label": "Method",
+      "name": "CanvasMenu.place",
+      "parent": "CanvasMenu",
+      "signature": "protected readonly place = computed<Place>(() => { ... });",
+      "description": "Computes the final position (Place) for the menu. It checks if the parent area is defined; if so, it calls placeInside to clamp the menu's position using the input coordinates and current size against the parent's area. Otherwise, it uses the raw input coordinates.",
+      "params": {},
+      "returns": "the calculated Place object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "placeInside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu.ngAfterViewInit",
+      "label": "Method",
+      "name": "CanvasMenu.ngAfterViewInit",
+      "parent": "CanvasMenu",
+      "signature": "ngAfterViewInit(): void { ... }",
+      "description": "Initializes the component by measuring the host element and its parent to set initial area and size signals. It then sets up a ResizeObserver on both elements to track dimension changes and focuses the first button element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches a ResizeObserver to the host element and its parent; focuses the first button element.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/node-graph/canvas/canvas-menu.ts#CanvasMenu.ngOnDestroy",
+      "label": "Method",
+      "name": "CanvasMenu.ngOnDestroy",
+      "parent": "CanvasMenu",
+      "signature": "ngOnDestroy(): void { ... }",
+      "description": "Cleans up resources by disconnecting the ResizeObserver when the component is destroyed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Disconnects the ResizeObserver.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

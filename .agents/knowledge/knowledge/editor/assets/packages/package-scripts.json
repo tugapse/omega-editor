@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "package-scripts",
+    "source_path": "/editor/assets/packages/package-scripts.ts",
+    "doc_path": "/editor/assets/packages/package-scripts.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides static methods for analyzing script source code to extract structural metadata. It handles determining script dependencies using import regexes, extracting registered class names from text blocks, and mapping class names back to their originating script paths. It also offers functionality to resolve a virtual path back to a relative script path, acting as a central metadata analysis layer for the project structure."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/assets/packages/package-scripts.ts",
+      "target": "/code-editor/script-bundling.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/packages/package-scripts.ts",
+      "target": "/code-editor/script-metadata-source.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/assets/packages/package-scripts.ts",
+      "target": "/code-editor/script-paths.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

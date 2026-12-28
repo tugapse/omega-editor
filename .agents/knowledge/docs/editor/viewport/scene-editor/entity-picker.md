@@ -1,62 +1,67 @@
 # EntityPicker (`src/editor/viewport/scene-editor/entity-picker.ts`)
 
-This class implements entity picking functionality by rendering the scene with entity indices encoded in color, reading back the pixel data asynchronously to determine which entity is under the mouse.
+This file implements the `EntityPicker` behaviour, which allows selecting a specific entity in the scene by rendering the scene once with entity indices encoded as color and reading back the pixel data asynchronously.
 
 ## Look here to
-- How to change the entity selection logic when the mouse is clicked.
-- Where to modify the criteria for skipping entities during the picking pass (e.g., locked or hidden entities).
-- How to adjust the timeout for dropping a mouse press if the picking pass is delayed.
-- Where to hook custom logic to handle selection based on canvas coordinates before rendering.
+- How to change the entity selection logic when the mouse is clicked on an icon overlay.
+- Where to modify the criteria for which entities are included in the picking pass (`skip` function).
+- How to adjust the timeout before a recorded mouse press is dropped if no selection occurs.
+- Where to change the texture size used for the picking pass rendering.
 
 ## Not here
-- The core logic for managing the scene tree and entity selection events is in [editor/scene/tree/scene-tree.service.md](/editor/scene/tree/scene-tree.service.md).
-- The definition of scene entities and their transforms is found in [editor/scene/tree/scene-tree.md](/editor/scene/tree/scene-tree.md).
-- The main application entry point and overall setup is in [main.md](/main.md).
+- The core logic for managing the scene graph and entity selection events is in [editor/scene/tree/scene-tree.service.md](/editor/scene/tree/scene-tree.service.md).
+- The definition of the scene structure and entity properties is in [editor/scene/tree/scene-tree.md](/editor/scene/tree/scene-tree.md).
+- The main application entry point and initialization flow is in [main.md](/main.md).
 
 ## How it works
-### Mouse Down Event Capture
-1. `onMouseDown` captures the mouse click coordinates (`press`) when the left button (button 0) is pressed, recording the position and time.
+### Initialization and Event Setup
+1. The `EntityPicker` constructor initializes a `renderTexture` and sets up a `Shader` using `ShaderSources.frag.entity_picker`.
+2. It subscribes to `sceneTreeService?.onEntitySelected` to track the `current` selected entity.
+3. It attaches the `onMouseDown` handler to the canvas to record the initial click position (`this.press`).
 
-### Draw Loop Execution and Pixel Reading
-1. `draw` is called every frame.
-2. It first attempts to read pixel data using `reader?.poll()`. If data is returned, `applyPick` is called using the decoded entity ID.
-3. If no pixel data is available, it checks if a `press` event exists.
-4. If `press` exists, it checks if the `boundingBehaviour?.mouseClaimed` or if the press is older than 500ms; if so, `press` is cleared and the function returns.
-5. It checks `iconAt?.(press.x, press.y)`: if an icon is present, `press` is cleared, and if selection is permitted and the icon is different from `this.current`, `sceneTreeService.onEntitySelected.emit(icon)` is called.
-6. If no icon is present, it calls `renderAndGetSelected(press.x, press.y)` to initiate the picking pass. If this returns true, `press` is cleared.
+### Main Draw Loop Execution
+1. `draw()` first polls `this.reader?.poll()` for pixel data; if data exists, `applyPick` is called with the decoded entity ID.
+2. If `this.press` exists, it checks if the `boundingBehaviour?.mouseClaimed` or if the press is older than 500ms; if so, `this.press` is dropped.
+3. It checks `this.iconAt?.(press.x, press.y)`: if an icon is found, `this.press` is dropped, and if selection is permitted and the icon is different from `this.current`, `sceneTreeService.onEntitySelected.emit(icon)` is called.
+4. If no icon is found, `renderAndGetSelected(press.x, press.y)` is called to initiate the rendering pass and attempt selection.
 
-### Initiating the Picking Pass
-1. `renderAndGetSelected` checks for shader availability and initializes `AsyncPixelReader` if necessary.
-2. It calls `refreshTexture()` to ensure the rendering texture matches current viewport dimensions.
-3. It sets up WebGL state (enabling depth test, disabling blending/culling).
-4. It retrieves the list of objects (`obs`) from the parent scene.
-5. It filters these objects using `PickOrder.of` to create `pickable` items, skipping hidden or locked entities, and ignoring instanced meshes for transient objects.
-6. It iterates over `pickable`, adjusting depth functions (`gl.depthFunc`) based on the item's `flat` property, and calls `drawPick` for each item.
-7. After drawing, it sets the shader uniform `u_entity_id` to 0.
-8. Finally, it requests the pixel data at the mouse coordinates using `this.reader.request(x, this.height - y)` and ends the pass.
+### Rendering and Pixel Reading Flow
+1. `renderAndGetSelected()` checks for shader availability and initializes `AsyncPixelReader` if necessary.
+2. It refreshes the `renderTexture` if viewport dimensions mismatch `CanvasViewport.rendererWidth`/`CanvasViewport.rendererHeight`.
+3. It sets up the rendering context (enabling depth test, disabling blending/culling).
+4. It populates `this.pickedFrom` with a copy of the scene objects (`obs.slice()`).
+5. It iterates over `PickOrder.of(obs, ...)` to build a list of pickable items, respecting visibility and entity types (skipping instanced meshes and particles).
+6. For each pickable item, `drawPick` is called, which draws the item using the entity ID encoded in the color buffer.
+7. After drawing all items, `this.reader.request(x, this.height - y)` requests the pixel data at the mouse coordinates.
+8. `endPass()` concludes the rendering operation.
 
-### Processing Pixel Data
-1. `applyPick` receives the decoded entity ID.
-2. It checks if the gizmo claimed the click (`boundingBehaviour?.mouseClaimed`); if so, it returns immediately.
-3. It sets `this.selectedEntityId` to the ID.
-4. It checks `canSelectEntity()`. If permitted, it determines the `selectedEntity` by indexing into `this.pickedFrom`.
-5. It applies logic to potentially select the parent entity if the selected entity is transient, and then checks if the entity is part of a prefab instance to ensure the root instance is selected if applicable.
-6. If the resulting `selectedEntity` is different from `this.current`, it emits the selection via `sceneTreeService.onEntitySelected.emit(selectedEntity)`.
+### Entity ID Processing Flow
+1. `applyPick(id)` is called when pixel data is available.
+2. It checks if `boundingBehaviour?.mouseClaimed` to ignore picks if a gizmo claimed the click.
+3. It sets `this.selectedEntityId = id`.
+4. It retrieves the potential entity from `this.pickedFrom` using the ID (adjusted for 1-based indexing).
+5. It applies logic to potentially select the parent entity if the picked entity is transient, or the root instance if the entity is part of a prefab instance.
+6. Finally, it emits the determined `selectedEntity` via `sceneTreeService.onEntitySelected.emit(selectedEntity)` if it differs from the `this.current` selection.
 
 ## Changing it
-### Changing the Picking Pass Filtering Logic
-1. Modify the predicate function passed to `PickOrder.of` inside `renderAndGetSelected` to change which entities are considered pickable.
-2. If you need to change how transient entities are handled during picking, modify the logic inside `applyPick` where `selectedEntity?.transient` is checked.
+### Modifying Entity Selection Criteria
+1. Modify the `skip` function passed to `PickOrder.of` within `renderAndGetSelected` to change which entities are ignored during the picking pass.
+2. If the entity type logic needs refinement (e.g., how terrain chunks are handled), adjust the conditional checks inside `PickOrder.of`.
 
-### Modifying Selection Permissions
-1. Adjust the logic within `canSelectEntity` to change the conditions under which entity selection is allowed (e.g., changing the required key state or checking `sceneTreeService`).
+### Changing Icon Selection Priority
+1. Modify the logic inside `draw()` where `this.iconAt?.(press.x, press.y)` is checked.
+2. Adjust the condition `this.canSelectEntity() && icon !== this.current` to change when an icon selection overrides the rendering pass.
+
+### Changing Texture Resolution
+1. Update the hardcoded dimensions in the `constructor` when creating `this.renderTexture` if the default 1024x1024 is insufficient.
+2. Ensure `refreshTexture` correctly reads `CanvasViewport.rendererWidth` and `CanvasViewport.rendererHeight` if these values are expected to change dynamically.
 
 ## Contracts & pitfalls
-- The entity ID read from the pixel is 24-bit, with red being the low byte used for encoding.
-- The selection process relies on `this.pickedFrom` containing a slice of the scene objects (`obs.slice()`) at the time `renderAndGetSelected` is called.
-- The selection logic in `applyPick` has specific precedence: icon selection > terrain chunk selection > prefab instance root selection.
-- The `setMatrices` method forces `u_worldMatrix` to match `u_modelMatrix` to ensure consistency with the vertex shader.
-- The `AsyncPixelReader` must be properly initialized and destroyed via `destroy()` to prevent resource leaks.
+- The entity ID returned by the pixel reader is 24-bit, where red holds the low byte (the entity index).
+- The `applyPick` logic assumes that if `id > 0`, the entity exists at `this.pickedFrom[id - 1]`.
+- The selection logic prioritizes icons over mesh picking, and mesh picking is superseded by gizmo claims (`boundingBehaviour?.mouseClaimed`).
+- The selection process relies on `this.current` being correctly updated by the `sceneTreeService` subscription.
+- `setMatrices` requires that the shader uses `ShaderUniformsEnum.U_MODEL_MATRIX` and expects the model matrix to be set for both `U_MODEL_MATRIX` and `"u_worldMatrix"`.
 
 ## Configuration
 No configuration.

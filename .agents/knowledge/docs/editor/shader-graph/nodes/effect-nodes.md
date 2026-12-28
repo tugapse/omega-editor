@@ -1,50 +1,50 @@
 # Effect Nodes (`src/editor/shader-graph/nodes/effect-nodes.ts`)
 
-This file defines several pre-built, ready-made shader effect nodes (Fresnel, Noise, Tiling, Panner, Gradient) used within the shader graph system.
+This file defines several pre-built shader effect nodes (Fresnel, Noise, Tiling, Panner, Gradient) used within the shader graph system.
 
 ## Look here to
-- Define a new built-in effect node type for the shader graph
-- Modify the GLSL implementation of the noise function
-- Change the default parameters for the Fresnel effect node
-- Adjust the blending modes or gradient stops for the `GRADIENT` node
-- Implement a new UV manipulation effect node
+- Implement a new standard visual effect node (e.g., a distortion node).
+- Modify the mathematical behavior of the `sgNoise` function used in the `NOISE` node.
+- Change the default blending mode or color stops for the `GRADIENT` node.
+- Adjust the input requirements or output types for the `FRESNEL` node.
+- Change how UV coordinates are manipulated by the `TILING` or `PANNER` nodes.
 
 ## Not here
-- The definition of a generic node structure: `NodeDef` (from `./node-definition`).
-- The structure of gradient definitions: `DEFAULT_GRADIENT` and `gradientStops` (from `../model/gradient`).
-- How literal values are represented: `floatLiteral` and `literal` (from `../model/port-types`).
+- The definition of a generic node structure: found in [./node-definition](/editor/shader-graph/nodes/node-definition.md).
+- The definition of gradient stops and default gradient values: found in [editor/shared/gradient-field/gradient.md](/editor/shared/gradient-field/gradient.md).
+- The types for port definitions: found in [../model/port-types](/editor/model/port-types.md).
 
 ## How it works
 ### Defining Effect Nodes
-1. The file defines several constant `NodeDef` objects: `FRESNEL`, `NOISE`, `TILING`, `PANNER`, and `GRADIENT`.
-2. Each node definition specifies its `type`, `category`, input/output ports, and an `emit` function.
-3. The `emit` function contains the logic to generate the shader code snippet for that specific effect.
-4. The final export, `EFFECT_NODES`, is an array containing all these defined node structures.
+1. The file defines five constant `NodeDef` objects: `FRESNEL`, `NOISE`, `TILING`, `PANNER`, and `GRADIENT`.
+2. Each node definition specifies its `type`, `category`, `labelKey`, required `inputs`, and resulting `outputs`.
+3. The `emit` function for each node executes the shader logic, using context inputs (`ctx.input(...)`) to construct the GLSL expression for the output.
+4. The `GRADIENT` node has a complex `emit` logic that iterates over gradient stops, conditionally generating GLSL mix or step operations based on the `blend` setting.
+5. Finally, all defined nodes are exported in the `EFFECT_NODES` array.
 
 ### Gradient Calculation Flow
-1. The `GRADIENT` node receives a float input `t`.
-2. The `emit` function retrieves the configured gradient stops via `ctx.setting('stops')`.
-3. It calculates the necessary stops using `gradientStops()`.
-4. It initializes the output color (`color`) using the first stop's color.
-5. It iterates through subsequent stops, calculating a mixing factor `k` based on whether `blend` is set to 'steps' or 'linear'.
-6. It updates the output color iteratively using `ctx.line()` with `mix()` operations.
+1. The `GRADIENT` node receives an input `t` (float).
+2. It retrieves the configured gradient stops via `ctx.setting('stops')`.
+3. It calculates the necessary steps based on the `blend` setting ('linear' or 'steps').
+4. It initializes the output color using the first stop's color.
+5. It loops through subsequent stops, generating GLSL lines (`ctx.line(...)`) to mix the current color with the next stop's color based on the calculated interpolation factor (`k`).
 
 ## Changing it
-### Adding a new UV manipulation node
-1. Define a new constant object following the structure of `TILING` or `PANNER`, ensuring it has `type`, `category`, inputs, outputs, and an `emit` function.
-2. Implement the desired shader logic within the `emit` function, using `ctx.input()` to access upstream values.
-3. Add the new node definition to the `EFFECT_NODES` array export.
+### Adding a new effect node
+1. Define a new constant `NodeDef` object following the structure of `FRESNEL`, `NOISE`, etc.
+2. Implement the node's specific logic within its `emit` function, utilizing `ctx.input()` for inputs and `ctx.declare()` or `ctx.temp()` for intermediate shader values.
+3. Add the new node definition to the `EFFECT_NODES` export array.
 
-### Modifying the Noise GLSL implementation
-1. Locate the `NOISE_GLSL` constant string at the top of the file.
-2. Edit the GLSL code within this string to change the hash function or noise calculation.
-3. Ensure the `NOISE` node's `emit` function correctly calls the modified noise function.
+### Modifying the Gradient Blending Logic
+1. Locate the `GRADIENT` node definition.
+2. Change the conditional logic inside the `GRADIENT.emit` function where `k` is calculated, specifically altering the logic for `steps` vs. linear interpolation.
+3. If changing the available blend modes, update the `options` array within the `GRADIENT` node definition.
 
 ## Contracts & pitfalls
-- The `GRADIENT` node relies on `ctx.setting('stops')` being either an array or defaulting to `DEFAULT_GRADIENT` when accessed.
-- The `GRADIENT` node's blending logic assumes `Math.max(b.at - a.at, 1e-5)` will not result in division by zero when calculating the linear interpolation factor `k`.
-- Input ports for `NOISE` and `TILING` implicitly expect `i.uv` to be available in the context.
-- The `FRESNEL` node expects `i.normal` and `i.viewDir` to be available in the context for its calculation.
+- The `FRESNEL` node assumes `i.normal` and `i.viewDir` are available in the context (`ctx`) for its `emit` function.
+- The `NOISE` node relies on the global GLSL function `sgHash` being declared within its context via `ctx.declare('noise', NOISE_GLSL)`.
+- The `GRADIENT` node's `emit` function relies on `gradientStops` correctly processing the input stops array, falling back to `DEFAULT_GRADIENT` if the input is not an array.
+- The `GRADIENT` node's calculation for `k` uses `Math.max(b.at - a.at, 1e-5)` to prevent division by zero.
 
 ## Configuration
 No configuration.

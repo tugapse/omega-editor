@@ -1,0 +1,137 @@
+{
+  "source_path": "/editor/inspectors/particle-inspector/particle-fields.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#loops",
+      "label": "Function",
+      "name": "loops",
+      "parent": "",
+      "signature": "const loops = (p: SettingsTarget) => !!p.get('loop');",
+      "description": "Checks if the 'loop' setting is enabled for the given settings target. It returns true if the 'loop' value is truthy, and false otherwise.",
+      "params": {
+        "p": "The SettingsTarget object containing current settings"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#shaped",
+      "label": "Function",
+      "name": "shaped",
+      "parent": "",
+      "signature": "const shaped = (...types: ParticleShapeType[]) => (p: SettingsTarget) => types.includes(p.get('shape.type') as ParticleShapeType);",
+      "description": "Creates a predicate function that checks if the 'shape.type' in the settings target matches any of the provided ParticleShapeType values. This is used to conditionally display fields based on the selected shape.",
+      "params": {
+        "types": "A variable number of ParticleShapeType enums to check against"
+      },
+      "returns": "A function that takes a SettingsTarget and returns a boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#windy",
+      "label": "Function",
+      "name": "windy",
+      "parent": "",
+      "signature": "const windy = (p: SettingsTarget) => !!p.get('noise.enabled');",
+      "description": "Checks if the 'noise.enabled' setting is true for the given settings target. It returns true if noise generation is enabled, and false otherwise.",
+      "params": {
+        "p": "The SettingsTarget object containing current settings"
+      },
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#TIME_SECTIONS",
+      "label": "Constant",
+      "name": "TIME_SECTIONS",
+      "parent": "",
+      "signature": "export const TIME_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Defines the structured configuration sections related to particle system timing and looping behavior. This array contains fields for duration, loop state, prewarming, delay, speed, play-on-start, destruction conditions, maximum particles, space type, and seed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#START_SECTIONS",
+      "label": "Constant",
+      "name": "START_SECTIONS",
+      "parent": "",
+      "signature": "export const START_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Defines the structured configuration sections for initial particle properties. This includes settings for starting life, speed, size, base color, opacity, and optional second color/opacity if two-color support is enabled. It also conditionally adds rotation and spin fields based on the particle shape type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#EMISSION_SECTIONS",
+      "label": "Constant",
+      "name": "EMISSION_SECTIONS",
+      "parent": "",
+      "signature": "export const EMISSION_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Defines the configuration section for particle emission rates. It contains fields for the emission rate per second and the emission amount per meter.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#SHAPE_SECTIONS",
+      "label": "Constant",
+      "name": "SHAPE_SECTIONS",
+      "parent": "",
+      "signature": "export const SHAPE_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Defines the configuration section for particle shape parameters. It starts with a choice field to select the shape type (Point, Sphere, etc.). It then conditionally exposes parameters like radius, angle, width, height, and depth based on the selected shape, and includes a toggle for surface rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#MOTION_SECTIONS",
+      "label": "Constant",
+      "name": "MOTION_SECTIONS",
+      "parent": "",
+      "signature": "export const MOTION_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Defines the configuration section for particle motion forces. It includes fields for gravity and push vectors, drag, and toggles for noise. It conditionally exposes noise strength, size, and speed parameters only when noise is enabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/particle-inspector/particle-fields.ts#LIFE_SECTIONS",
+      "label": "Constant",
+      "name": "LIFE_SECTIONS",
+      "parent": "",
+      "signature": "export const LIFE_SECTIONS: readonly SettingSection[] = [ ... ]",
+      "description": "Defines the configuration section for particle properties that change over their lifespan. It includes toggles and fields for defining size changes over life and color gradients over life, which are only visible when their respective features are enabled.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

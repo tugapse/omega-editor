@@ -1,0 +1,124 @@
+{
+  "source_path": "/editor/visual-script/nodes/vs-node-registry.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/nodes/vs-node-registry.ts#VS_NODE_CATEGORIES",
+      "label": "Constant",
+      "name": "VS_NODE_CATEGORIES",
+      "parent": "",
+      "signature": "export const VS_NODE_CATEGORIES: readonly VsNodeCategory[] = [ 'event', 'flow', 'variable', 'math', 'logic', 'vector', 'string', 'list', 'transform', 'entity', 'scene', 'behaviour', 'physics', 'audio', 'particles', 'animation', 'ui', 'material', 'input', 'debug', ];",
+      "description": "Defines the fixed order in which Visual Scripting node categories appear in the visual editor palette.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-registry.ts#ALL",
+      "label": "Constant",
+      "name": "ALL",
+      "parent": "",
+      "signature": "const ALL: readonly VsNodeDef[] = [ ...EVENT_NODES, ...FLOW_NODES, ...VARIABLE_NODES, ...MATH_NODES, ...LOGIC_NODES, ...VECTOR_NODES, ...STRING_NODES, ...LIST_NODES, ...TRANSFORM_NODES, ...ENTITY_NODES, ...SCENE_NODES, ...BEHAVIOUR_NODES, ...PHYSICS_NODES, ...AUDIO_NODES, ...PARTICLE_NODES, ...ANIMATION_NODES, ...UI_NODES, ...MATERIAL_NODES, ...INPUT_NODES, ...DEBUG_NODES, ];",
+      "description": "Aggregates all node definitions from various imported node collections into a single, comprehensive array.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-registry.ts#BY_TYPE",
+      "label": "Constant",
+      "name": "BY_TYPE",
+      "parent": "",
+      "signature": "const BY_TYPE = new Map(ALL.map((d) => [d.type, d]));",
+      "description": "Creates a Map structure that indexes all node definitions by their unique type string for fast lookups.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-registry.ts#VsNodeRegistry",
+      "label": "Class",
+      "name": "VsNodeRegistry",
+      "parent": "",
+      "signature": "export class VsNodeRegistry {",
+      "description": "Registry that maintains and provides lookup mechanisms for all built-in Visual Scripting node definitions and categories.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-registry.ts#VsNodeRegistry.all",
+      "label": "Method",
+      "name": "VsNodeRegistry.all",
+      "parent": "VsNodeRegistry",
+      "signature": "static all(): readonly VsNodeDef[] {",
+      "description": "Returns the complete, aggregated array containing every built-in Visual Script node definition available in the system.",
+      "params": {},
+      "returns": "the array of all VsNodeDef objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-registry.ts#VsNodeRegistry.get",
+      "label": "Method",
+      "name": "VsNodeRegistry.get",
+      "parent": "VsNodeRegistry",
+      "signature": "static get(type: string): VsNodeDef | undefined {",
+      "description": "Retrieves a specific node definition from the registry using its unique type string, leveraging the pre-built type map.",
+      "params": {
+        "type": "The string identifier of the node type to look up"
+      },
+      "returns": "the VsNodeDef matching the provided type, or undefined if no match is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-registry.ts#VsNodeRegistry.forNode",
+      "label": "Method",
+      "name": "VsNodeRegistry.forNode",
+      "parent": "VsNodeRegistry",
+      "signature": "static forNode(node: VsNode, graph: VisualScriptGraph): VsNodeDef | undefined {",
+      "description": "Determines the appropriate node definition for a given node instance within a graph. It first looks up the base definition by type, and if the definition supports specialization, it executes the specialization function to return a specialized definition.",
+      "params": {
+        "node": "The VsNode instance whose definition is required",
+        "graph": "The VisualScriptGraph context for specialization"
+      },
+      "returns": "the specialized or base VsNodeDef, or undefined if the type is not found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/nodes/vs-node-registry.ts#VsNodeRegistry.inCategory",
+      "label": "Method",
+      "name": "VsNodeRegistry.inCategory",
+      "parent": "VsNodeRegistry",
+      "signature": "static inCategory(category: VsNodeCategory): VsNodeDef[] {",
+      "description": "Filters the entire collection of all node definitions, returning only those definitions that belong to the specified category.",
+      "params": {
+        "category": "The VsNodeCategory to filter by"
+      },
+      "returns": "an array of VsNodeDef objects belonging to the specified category",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

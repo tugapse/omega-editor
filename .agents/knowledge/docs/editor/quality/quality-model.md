@@ -1,41 +1,42 @@
-# QualityModel (`src/editor/quality/quality-model.ts`)
+# Quality Model (`src/editor/quality/quality-model.ts`)
 
-This file defines the structure and available presets for scene quality settings used within the editor, including rendering parameters and terrain multipliers.
+This file defines the structure and available presets for scene quality settings used within the editor, including render quality levels and specific parameter multipliers.
 
 ## Look here to
-- find the list of available rendering quality presets (Low, Medium, High, Ultra)
-- determine which numerical settings can be applied as multipliers to scene properties
-- understand the complete set of configurable parameters for a scene's quality (`SceneQuality`)
-- check the type definitions for quality settings and multipliers
+- How to define or change the available rendering quality presets (Low, Medium, High, Ultra).
+- What numerical settings can be applied to a scene via the `SceneQuality` interface.
+- Which specific scene parameters can be controlled using the `MULTIPLIER_KEYS`.
+- Where to find the translation keys used for quality preset labels.
 
 ## Not here
-- The implementation logic for applying these quality settings to the rendering pipeline (check the engine core).
-- The translation strings used for preset labels (check [i18n/i18n.md](/i18n/i18n.md)).
+- The actual implementation logic for applying these quality settings to the rendering pipeline (references `omega-game-engine`).
+- The mechanism for loading or saving scene quality configurations (not present in this file).
 
 ## How it works
 ### Defining Quality Presets
-1. The `QUALITIES` array is defined, listing presets by their `RenderQuality` ID and a localized `label`.
-2. The `label` for Medium, High, and Ultra presets is resolved using the translation function `tr` from the scoped internationalization instance.
+1. The `QUALITIES` array is defined, mapping `RenderQuality` enums (from `omega-game-engine`) to human-readable labels.
+2. Labels for 'Medium', 'High', and 'Ultra' are resolved using the translation function `tr` from `scoped('editor.quality.quality_model')` which relies on `i18n/i18n.ts`.
 
-### Defining Multiplier Keys
-1. The `MULTIPLIER_KEYS` array is defined, listing specific scene settings that can be scaled by a multiplier.
-2. `MultiplierKey` and `SceneQualityKey` types are derived from this list to enforce type safety across the system.
+### Defining Multipliers
+1. The `MULTIPLIER_KEYS` array lists specific scene settings (e.g., 'renderScale', 'shadowDistance') that can be used as multipliers.
+2. The type `MultiplierKey` is derived from this array to enforce type safety when accessing these keys.
 
-Definitions only: no runtime flow. This file primarily exports constant arrays and interfaces that define the data structure for quality settings.
+Definitions only: no runtime flow. This file primarily exports constant data structures and interfaces that define the contract for quality settings.
 
 ## Changing it
-### Adding a new rendering quality preset
-1. Add a new entry to the `QUALITIES` array, specifying the `RenderQuality` ID and providing a translation key.
-2. Ensure the corresponding translation key is added to the localization files managed by [i18n/i18n.md](/i18n/i18n.md).
+### Adding a new Render Quality Preset
+1. Add a new entry to the `QUALITIES` array, specifying a new `RenderQuality` enum value and its desired label.
+2. If the label requires translation, ensure the corresponding key is added to the localization system (via `i18n/i18n.ts`).
 
-### Adding a new configurable multiplier
-1. Append the new setting name to the `MULTIPLIER_KEYS` array.
-2. Update the `MultiplierKey` type alias if necessary, though this is usually handled by the `as const` array structure.
+### Adding a new Scene Quality Parameter
+1. Add the new parameter name to the `SceneQuality` interface.
+2. If the new parameter is intended to be used as a multiplier, add its key to the `MULTIPLIER_KEYS` array.
+3. Update the `SceneValue` type if the new parameter introduces a type not covered by `number | boolean | 'mixed' | undefined`.
 
 ## Contracts & pitfalls
-- The `SceneQuality` interface defines the contract for all quality settings; any consuming code must adhere to these keys.
-- The `lodBias`, `triplanar`, `grassRadius`, `grassDensity`, and `treeDensity` fields in `SceneQuality` can accept `number | 'mixed' | undefined`.
-- `MULTIPLIER_KEYS` dictates which settings can be modified via a multiplier; settings not in this array cannot be scaled this way.
+- The `QUALITIES` array relies on `RenderQuality` from `omega-game-engine` being correctly defined and available.
+- `MULTIPLIER_KEYS` must only contain keys that correspond to actual settable properties within the `SceneQuality` interface for consistency.
+- The `SceneQuality` interface defines the contract for all quality settings; any consumer relying on this interface must respect the types (`number`, `boolean`, `'mixed'`, `undefined`).
 
 ## Configuration
 No configuration.

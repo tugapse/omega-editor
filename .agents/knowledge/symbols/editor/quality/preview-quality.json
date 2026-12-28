@@ -7,7 +7,7 @@
       "name": "PreviewQuality",
       "parent": "",
       "signature": "export class PreviewQuality {",
-      "description": "A utility class providing static methods for calculating, cleaning, matching, and migrating quality settings overrides used in the editor's preview rendering pipeline.",
+      "description": "Service that manages the calculation, comparison, and migration of quality settings used for editor previews, deriving overrides from defined quality presets.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "PreviewQuality.preset",
       "parent": "PreviewQuality",
       "signature": "static preset(q: RenderQuality): QualityOverrides",
-      "description": "Calculates a set of preview overrides based on a specific RenderQuality preset. It computes ratios between the preset's values and the values from RenderQuality.High, then cleans the resulting object to remove undefined values.",
+      "description": "Calculates a set of preview overrides based on a specific RenderQuality preset. It computes ratios between the preset's values and the RenderQuality.High preset's values, returning undefined if the ratio is effectively 1, and then cleans the resulting object.",
       "params": {
         "q": "The RenderQuality preset to base the overrides on"
       },
@@ -29,7 +29,8 @@
       "raises": [],
       "side_effects": "",
       "calls": [
-        "QualityValue.round"
+        "QualityValue.round",
+        "PreviewQuality.clean"
       ],
       "docstring_drift": ""
     },
@@ -39,7 +40,7 @@
       "name": "PreviewQuality.clean",
       "parent": "PreviewQuality",
       "signature": "static clean(o: QualityOverrides): QualityOverrides",
-      "description": "Cleans an overrides object by iterating over its entries and constructing a new object that contains only key-value pairs where the value is neither undefined nor null.",
+      "description": "Cleans an overrides object by iterating over its entries and constructing a new object that excludes any keys whose corresponding values are undefined or null.",
       "params": {
         "o": "The QualityOverrides object to clean"
       },
@@ -55,7 +56,7 @@
       "name": "PreviewQuality.matching",
       "parent": "PreviewQuality",
       "signature": "static matching(o: QualityOverrides): RenderQuality | null",
-      "description": "Determines which RenderQuality preset matches the given set of overrides. It first cleans the input overrides, then iterates through all known quality IDs, generating a preset for each and checking if every shared key has matching values using QualityValue.same().",
+      "description": "Determines which RenderQuality preset matches the provided set of overrides. It first cleans the input overrides, then iterates through all defined qualities, generating and comparing preset overrides against the input using QualityValue.same().",
       "params": {
         "o": "The QualityOverrides object to check against presets"
       },
@@ -75,7 +76,7 @@
       "name": "PreviewQuality.migrate",
       "parent": "PreviewQuality",
       "signature": "static migrate(old: { renderScale?: number; dynamicResolution?: boolean; terrainDetailDistance?: number } | undefined): QualityOverrides",
-      "description": "Migrates quality settings from an older viewport quality structure to the new QualityOverrides format. It omits specific defaults (renderScale=1, dynamicResolution=false, terrainDetailDistance=150) from the resulting object before cleaning it.",
+      "description": "Migrates quality settings from an older viewport quality structure to the current QualityOverrides format. It returns an empty object if no old object is provided, otherwise it constructs a new object, omitting values that match default states (renderScale=1, dynamicResolution=false, terrainDetailDistance=150), and cleans the result.",
       "params": {
         "old": "The old viewport quality object, which may be undefined"
       },

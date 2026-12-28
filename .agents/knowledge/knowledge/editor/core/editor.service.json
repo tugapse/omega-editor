@@ -6,97 +6,82 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service acts as the central orchestrator for the editor environment, managing the entire lifecycle from rendering context initialization to scene loading and engine runtime management. It controls camera state, handles view mode switching between 2D and 3D, and provides interfaces for interacting with project settings and asset loading. Its primary role is to bridge the editor UI/logic with the underlying game engine instance."
+    "semantic_summary": "This service is the central orchestrator for the editor environment, managing the core state, rendering context, and interaction logic. It handles complex workflows such as scene loading, dynamic camera manipulation (switching between 2D/3D views), and the lifecycle management of the embedded game engine. It synchronizes editor behavior with user settings and provides interfaces for view control and rendering frame preparation."
   },
   "graph_edges": [
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/editor/core/editor-settings.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/editor/project/project-settings.service.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/editor/assets/editor-resource-loader.service.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/app/api/api-url.token.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/app/api/services/auth.service.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/code-editor/asset-code.service.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/code-editor/script-build.service.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/core/editor.service.ts",
-      "target": "/editor/scene/entities/entity-tree.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/core/editor.service.ts",
-      "target": "/editor/viewport/camera/camera-focus.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/core/editor.service.ts",
-      "target": "/editor/viewport/camera/editor-views.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/editor/viewport/camera/game-view.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/editor/viewport/camera/viewport-2d-controller.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/editor/viewport/scene-editor/editor-camera-behaviour.ts",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
-      "target": "/editor/viewport/scene-editor/transform-space.enum.ts",
-      "relation": "depends_on"
+      "target": "/editor/viewport/camera/camera-focus.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
-      "target": "/editor/sprites/tile-paint-state.ts",
-      "relation": "depends_on"
+      "target": "/editor/scene/entities/entity-tree.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
-      "target": "/editor/sprites/shape-edit-state.ts",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/editor/core/editor.service.ts",
-      "target": "/editor/terrain/tools/terrain-edit.behaviour.ts",
-      "relation": "depends_on"
+      "target": "/editor/viewport/camera/editor-views.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/core/editor.service.ts",
       "target": "/runtime/game-camera.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/core/editor.service.ts",
+      "target": "/editor/scene/entities/entity-tree.ts",
       "relation": "depends_on"
     }
   ],

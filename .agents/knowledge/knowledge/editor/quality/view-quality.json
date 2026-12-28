@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the rendering quality settings for the editor's viewport, implementing a strict hierarchy of quality sources. It prioritizes an active editing override, falls back to the currently loaded game profile, and finally defaults to a static editor preview setting. Its methods control the application of these settings, ensuring the viewport reflects the correct quality state upon changes or session termination."
+    "semantic_summary": "This component manages the rendering quality settings for the editor viewport, implementing a strict hierarchy of quality overrides. It prioritizes settings from an actively edited profile, falling back to the editor's explicit preview settings, and finally to the active game profile. The class controls state transitions via methods like setPreview and edit, ensuring the global engine quality reflects the current active view mode."
   },
   "graph_edges": [
     {

@@ -1,0 +1,281 @@
+{
+  "source_path": "/editor/visual-script/model/vs-types.ts",
+  "symbols": [
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VsDataType",
+      "label": "Type",
+      "name": "VsDataType",
+      "parent": "",
+      "signature": "export type VsDataType = 'boolean' | 'number' | 'string' | 'vec2' | 'vec3' | 'color' | 'entity' | 'behaviour' | 'list' | 'any';",
+      "description": "Defines the set of primitive and complex data types that can flow along data wires and be stored in script variables within the visual scripting system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VsPortType",
+      "label": "Type",
+      "name": "VsPortType",
+      "parent": "",
+      "signature": "export type VsPortType = 'exec' | VsDataType;",
+      "description": "Represents every possible port type in the visual script, extending VsDataType to include the special execution flow type ('exec').",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VsValue",
+      "label": "Type",
+      "name": "VsValue",
+      "parent": "",
+      "signature": "export type VsValue = number[] | string | boolean;",
+      "description": "Specifies the structure for inline values that can be set on a node port, variable, or used as a default value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VariableRange",
+      "label": "Interface",
+      "name": "VariableRange",
+      "parent": "",
+      "signature": "export interface VariableRange { min: number; max: number; step?: number; }",
+      "description": "Defines the constraints for a numeric variable exposed in the Inspector, specifying its minimum, maximum, and optional step size.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#ScriptVariable",
+      "label": "Interface",
+      "name": "ScriptVariable",
+      "parent": "",
+      "signature": "export interface ScriptVariable { id: string; name: string; type: Exclude<VsDataType, 'any' | 'behaviour' | 'list'>; exposed: boolean; defaultValue: VsValue; header?: string; tooltip?: string; range?: VariableRange; space?: number; readOnly?: boolean; hidden?: boolean; }",
+      "description": "Represents a variable declared within a visual script, holding metadata such as its name, type, exposure status, and default value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VisualScriptGraph",
+      "label": "Interface",
+      "name": "VisualScriptGraph",
+      "parent": "",
+      "signature": "export interface VisualScriptGraph extends NodeGraph<VsValue> { className?: string; menuPath?: string; description?: string; variables: ScriptVariable[]; }",
+      "description": "Represents the entire visual script document, extending NodeGraph and containing metadata like a class name, menu path, and an array of declared variables.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VsNode",
+      "label": "Type",
+      "name": "VsNode",
+      "parent": "",
+      "signature": "export type VsNode = GraphNode<VsValue>;",
+      "description": "A type alias representing a GraphNode where the value type is constrained to VsValue.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VsClip",
+      "label": "Type",
+      "name": "VsClip",
+      "parent": "",
+      "signature": "export type VsClip = GraphClip<VsValue>;",
+      "description": "A type alias representing a GraphClip where the value type is constrained to VsValue.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VS_PORT_COLORS",
+      "label": "Constant",
+      "name": "VS_PORT_COLORS",
+      "parent": "",
+      "signature": "export const VS_PORT_COLORS: Record<VsPortType, string> = { ... };",
+      "description": "A mapping object that provides specific visual colors (hex codes) for every defined VsPortType, used for rendering ports and links.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#VS_CATEGORY_COLORS",
+      "label": "Constant",
+      "name": "VS_CATEGORY_COLORS",
+      "parent": "",
+      "signature": "export const VS_CATEGORY_COLORS: Record<string, string> = { ... };",
+      "description": "A mapping object that provides accent colors for different node categories within the visual scripting editor.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#isExecType",
+      "label": "Function",
+      "name": "isExecType",
+      "parent": "",
+      "signature": "export function isExecType(type: VsPortType): boolean",
+      "description": "Checks if a given port type is specifically designated as an execution flow port ('exec').",
+      "params": {
+        "type": "The VsPortType to check."
+      },
+      "returns": "boolean indicating if the type is 'exec'",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#canConnectTypes",
+      "label": "Function",
+      "name": "canConnectTypes",
+      "parent": "",
+      "signature": "export function canConnectTypes(from: VsPortType, to: VsPortType): boolean",
+      "description": "Determines if a port originating from 'from' can logically connect to a port designated as 'to', handling execution flow and 'any' type compatibility rules.",
+      "params": {
+        "from": "The VsPortType of the source port.",
+        "to": "The VsPortType of the target port."
+      },
+      "returns": "boolean indicating if connection is valid",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#defaultValueFor",
+      "label": "Function",
+      "name": "defaultValueFor",
+      "parent": "",
+      "signature": "export function defaultValueFor(type: VsDataType): VsValue",
+      "description": "Returns the default inline value appropriate for a given VsDataType, such as false for boolean or an empty string for string.",
+      "params": {
+        "type": "The VsDataType for which to determine the default value."
+      },
+      "returns": "The default VsValue for the specified type",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#isValidIdentifier",
+      "label": "Function",
+      "name": "isValidIdentifier",
+      "parent": "",
+      "signature": "export function isValidIdentifier(name: string): boolean",
+      "description": "Validates if a given string adheres to standard JavaScript/TypeScript identifier naming conventions and is not a reserved keyword.",
+      "params": {
+        "name": "The string name to validate."
+      },
+      "returns": "boolean indicating if the name is a valid identifier",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#tsLiteral",
+      "label": "Function",
+      "name": "tsLiteral",
+      "parent": "",
+      "signature": "export function tsLiteral(type: VsPortType, value: VsValue | undefined): string",
+      "description": "Generates a string representation of a value formatted as a TypeScript literal, correctly handling types like boolean, number, string, and vectors.",
+      "params": {
+        "type": "The VsPortType defining the expected type.",
+        "value": "The VsValue associated with the port, which may be undefined."
+      },
+      "returns": "A string representing the value in TypeScript literal format",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "num"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#num",
+      "label": "Function",
+      "name": "num",
+      "parent": "",
+      "signature": "function num(v: unknown, fallback = 0): string",
+      "description": "Converts an unknown value to a string representation of a finite number, falling back to a specified default if conversion fails.",
+      "params": {
+        "v": "The unknown value to convert.",
+        "fallback": "The default value to use if the input is not a finite number (default 0)."
+      },
+      "returns": "A string representation of the number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#castTsExpr",
+      "label": "Function",
+      "name": "castTsExpr",
+      "parent": "",
+      "signature": "export function castTsExpr(expr: string, from: VsPortType, to: VsPortType): string",
+      "description": "Wraps an expression string in String() if the target port type is 'string', otherwise returns the expression unchanged, respecting type compatibility.",
+      "params": {
+        "expr": "The expression string to be cast.",
+        "from": "The VsPortType of the source expression.",
+        "to": "The VsPortType of the target port."
+      },
+      "returns": "The expression string, potentially wrapped in String()",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/visual-script/model/vs-types.ts#formatVsValue",
+      "label": "Function",
+      "name": "formatVsValue",
+      "parent": "",
+      "signature": "export function formatVsValue(type: VsPortType, value: VsValue | undefined): string",
+      "description": "Generates a short, readable string hint for a node port, omitting hints for execution flow or complex types, and formatting numbers as integers or two decimal places.",
+      "params": {
+        "type": "The VsPortType of the port.",
+        "value": "The inline value associated with the port, which may be undefined."
+      },
+      "returns": "A short string hint for the port, or an empty string if the type is complex or flow-related",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

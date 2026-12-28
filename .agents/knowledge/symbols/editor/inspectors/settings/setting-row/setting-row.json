@@ -7,7 +7,7 @@
       "name": "SettingRow",
       "parent": "",
       "signature": "export class SettingRow {",
-      "description": "Component that renders a single setting row within an inspector panel. It handles the display and modification of a specific property value on a target entity or behaviour.",
+      "description": "Component that renders a single setting row within an inspector panel. It manages the display and interaction logic for various types of editable settings based on provided input fields and targets.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,9 +21,9 @@
       "name": "SettingRow.animated",
       "parent": "SettingRow",
       "signature": "protected animated(): boolean",
-      "description": "Determines if the setting row should have the 'animated' class by checking the AnimationPreviewService. If the preview is active, it checks if the target's behaviour or entity is being animated based on the field's attribute.",
+      "description": "Determines if the component should be visually animated. It checks the AnimationPreviewService to see if preview is active, and if so, checks the target's behaviour or entity to determine the correct context for animation checks.",
       "params": {},
-      "returns": "boolean indicating if the row is currently animated",
+      "returns": "boolean indicating if the component should be animated",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -38,14 +38,14 @@
       "name": "SettingRow.setNumber",
       "parent": "SettingRow",
       "signature": "setNumber(field: SettingNumber, event: Event): void",
-      "description": "Reads the input value from the event target, converts it to a finite number, and persists this value onto the target object using the field's attribute key.",
+      "description": "Processes an input event for a numeric setting. It parses the input value to a finite number and updates the target object using the field's associated property.",
       "params": {
-        "field": "The setting definition for numeric values",
-        "event": "The DOM event triggered by user interaction"
+        "field": "The numeric setting definition",
+        "event": "The input event"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the target object state",
+      "side_effects": "",
       "calls": [
         "SettingsTarget.set"
       ],
@@ -57,18 +57,19 @@
       "name": "SettingRow.setAmount",
       "parent": "SettingRow",
       "signature": "setAmount(field: SettingAmount, event: Event): void",
-      "description": "Parses the input value using SettingFields.parse, respecting the field's minimum constraint. If parsing is successful, it sets the value on the target. It then updates the input element's displayed value to reflect the rounded current value retrieved from the target.",
+      "description": "Handles input events for amount settings. It parses the input value using SettingFields.parse against the field's minimum, updates the target if parsing succeeds, and then updates the input element's value to reflect the rounded current value from the target.",
       "params": {
-        "field": "The setting definition for amount values",
-        "event": "The DOM event triggered by user interaction"
+        "field": "The amount setting definition",
+        "event": "The input event"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the target object state and updates the input element's value",
+      "side_effects": "mutates the input element's value",
       "calls": [
         "SettingFields.parse",
         "SettingsTarget.set",
-        "SettingFields.round"
+        "SettingFields.round",
+        "SettingsTarget.get"
       ],
       "docstring_drift": ""
     },
@@ -78,15 +79,15 @@
       "name": "SettingRow.setPart",
       "parent": "SettingRow",
       "signature": "setPart(field: SettingVector, part: string, event: Event): void",
-      "description": "Parses the input value from the event target and, if successful, calls the target's setPart method to update a specific part of the target's value.",
+      "description": "Updates a specific part of a vector setting based on an input event. It parses the input value and calls the target's setPart method if parsing is successful.",
       "params": {
-        "field": "The setting definition for vector values",
-        "part": "The specific part key within the vector structure",
-        "event": "The DOM event triggered by user interaction"
+        "field": "The vector setting definition",
+        "part": "The specific part of the vector to update",
+        "event": "The input event"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the target object state",
+      "side_effects": "",
       "calls": [
         "SettingFields.parse",
         "SettingsTarget.setPart"
@@ -99,16 +100,35 @@
       "name": "SettingRow.setChoice",
       "parent": "SettingRow",
       "signature": "setChoice(field: SettingChoice, event: Event): void",
-      "description": "Applies the selected value from the HTML select element to the target object by utilizing SettingFields.choose.",
+      "description": "Handles selection changes for choice settings. It uses SettingFields.choose to apply the selected value from the HTML select element to the target object.",
       "params": {
-        "field": "The setting definition for choice values",
-        "event": "The DOM event triggered by user interaction"
+        "field": "The choice setting definition",
+        "event": "The input event"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the target object state",
+      "side_effects": "",
       "calls": [
         "SettingFields.choose"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/settings/setting-row/setting-row.ts#SettingRow.setWhole",
+      "label": "Method",
+      "name": "SettingRow.setWhole",
+      "parent": "SettingRow",
+      "signature": "protected setWhole(value: ParticleValue | number[]): void",
+      "description": "Sets a whole value for a setting, such as a dragged curve or added stop. It updates the target object and emits a sceneEdited event to notify the editor of the change.",
+      "params": {
+        "value": "The whole value, which can be a ParticleValue or number array"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "emits editor.sceneEdited event",
+      "calls": [
+        "SettingsTarget.set",
+        "EditorService.sceneEdited.emit"
       ],
       "docstring_drift": ""
     },
@@ -118,12 +138,12 @@
       "name": "SettingRow.part",
       "parent": "SettingRow",
       "signature": "protected part(field: SettingVector, part: string): number",
-      "description": "Retrieves a specific part value from the target object associated with the field's attribute, rounding the result before returning it.",
+      "description": "Retrieves and rounds a specific part of a vector setting from the target object. It assumes the retrieved value is a record containing the specified part.",
       "params": {
-        "field": "The setting definition for vector values",
-        "part": "The specific part key to retrieve"
+        "field": "The vector setting definition",
+        "part": "The specific part of the vector to retrieve"
       },
-      "returns": "the rounded numeric value of the specified part",
+      "returns": "The rounded value of the specified part",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -138,11 +158,11 @@
       "name": "SettingRow.name",
       "parent": "SettingRow",
       "signature": "protected name(option: SettingOption): string",
-      "description": "Determines the display name for a setting option. It returns the translated label if available, otherwise it uses the option's text or its string representation of its value.",
+      "description": "Determines the display name for a setting option. It uses the translation service if a label is present, otherwise it defaults to the option's text or string representation of its value.",
       "params": {
-        "option": "The setting option object"
+        "option": "The setting option definition"
       },
-      "returns": "the localized or default string name of the option",
+      "returns": "The localized or default name string",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -156,14 +176,14 @@
       "name": "SettingRow.setColor",
       "parent": "SettingRow",
       "signature": "setColor(field: SettingColor, event: Event): void",
-      "description": "Applies the hex value entered in the input element to the target object using SettingFields.setHex.",
+      "description": "Processes an input event for a color setting. It uses SettingFields.setHex to apply the hex value from the input element to the target object.",
       "params": {
-        "field": "The setting definition for color values",
-        "event": "The DOM event triggered by user interaction"
+        "field": "The color setting definition",
+        "event": "The input event"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the target object state",
+      "side_effects": "",
       "calls": [
         "SettingFields.setHex"
       ],

@@ -7,7 +7,7 @@
       "name": "HomeNotice",
       "parent": "",
       "signature": "export interface HomeNotice { text: string; type: 'info' | 'error'; }",
-      "description": "Defines the structure for a notification displayed to the user, containing the message text and its type ('info' or 'error').",
+      "description": "Defines the structure for a notification displayed to the user, containing the message text and its type.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "HomeDialog",
       "parent": "",
       "signature": "export type HomeDialog = { kind: 'new'; template?: string } | { kind: 'delete'; project: ProjectResponse } | { kind: 'build'; project: ProjectResponse } | { kind: 'settings'; project: ProjectResponse };",
-      "description": "Defines the structure for a dialog that can be opened over the hub, specifying its kind (new, delete, build, or settings) and associated project data if applicable.",
+      "description": "Defines the structure for a dialog that can be opened over the hub, differentiating between creation, deletion, building, or settings modification.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "HomePrefs",
       "parent": "",
       "signature": "interface HomePrefs { sort?: ProjectSort; view?: ProjectView; }",
-      "description": "Holds the user's preferences for the home view, specifically storing the current sorting method and view mode.",
+      "description": "Holds the user's preferences for the home view, such as the current sorting method and view mode.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -48,8 +48,8 @@
       "label": "Class",
       "name": "HomeService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class HomeService { ... }",
-      "description": "Service that manages the state and business logic for the projects hub, handling project listings, filtering, sorting, creation, updates, and scene management. Pages consume this service to render the UI.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class HomeService {",
+      "description": "Service that manages the state and business logic for the projects hub, handling listing, creation, updating, and navigation related to user projects.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,7 +77,7 @@
       "name": "HomeService.loading",
       "parent": "HomeService",
       "signature": "readonly loading = signal(false);",
-      "description": "A signal indicating whether any loading operation is currently in progress within the service.",
+      "description": "A signal indicating whether any loading operation within the service is currently in progress.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -91,7 +91,7 @@
       "name": "HomeService.loadError",
       "parent": "HomeService",
       "signature": "readonly loadError = signal<string | null>(null);",
-      "description": "A signal that stores an error message if the project loading process encounters a failure.",
+      "description": "A signal that stores an error message if the process of loading projects fails.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -119,7 +119,7 @@
       "name": "HomeService.notice",
       "parent": "HomeService",
       "signature": "readonly notice = signal<HomeNotice | null>(null);",
-      "description": "The signal responsible for holding the current user notification being displayed.",
+      "description": "The signal that holds the current user notification being displayed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -133,7 +133,7 @@
       "name": "HomeService.dialog",
       "parent": "HomeService",
       "signature": "readonly dialog = signal<HomeDialog | null>(null);",
-      "description": "The signal that manages the current state of any open dialog within the hub.",
+      "description": "The signal that manages the current state of any open dialog box.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -147,7 +147,7 @@
       "name": "HomeService.query",
       "parent": "HomeService",
       "signature": "readonly query = signal('');",
-      "description": "The signal that stores the current string used for searching projects.",
+      "description": "The signal that holds the current search query string entered by the user.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -161,7 +161,7 @@
       "name": "HomeService.sort",
       "parent": "HomeService",
       "signature": "readonly sort = signal<ProjectSort>(HomeService.readPrefs().sort ?? 'recent');",
-      "description": "The signal that holds the current sorting method applied to the project list, defaulting to 'recent' if no preference is found.",
+      "description": "The signal that tracks the current sorting method applied to the project list, defaulting to 'recent' if no preference is found.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -175,7 +175,7 @@
       "name": "HomeService.view",
       "parent": "HomeService",
       "signature": "readonly view = signal<ProjectView>(HomeService.readPrefs().view ?? 'grid');",
-      "description": "The signal that stores the current view mode for the project list, defaulting to 'grid' if no preference is found.",
+      "description": "The signal that tracks the current view mode for the project list, defaulting to 'grid' if no preference is found.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -189,7 +189,7 @@
       "name": "HomeService.showArchived",
       "parent": "HomeService",
       "signature": "readonly showArchived = signal(false);",
-      "description": "A signal that determines whether archived projects should be included in the visible list.",
+      "description": "A signal indicating whether archived projects should be included in the visible list.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -203,7 +203,7 @@
       "name": "HomeService.visible",
       "parent": "HomeService",
       "signature": "readonly visible = computed(() => ProjectList.sort(ProjectList.filter(this.projects(), this.query(), this.showArchived()), this.sort()));",
-      "description": "Computes and returns the list of projects that are currently visible, after filtering based on the query and archived status, and then sorting according to the current sort preference.",
+      "description": "Computes and returns the list of projects that are filtered, sorted, and visible based on the current state signals.",
       "params": {},
       "returns": "ProjectResponse[]",
       "raises": [],
@@ -220,7 +220,7 @@
       "name": "HomeService.archivedCount",
       "parent": "HomeService",
       "signature": "readonly archivedCount = computed(() => this.projects().filter(ProjectList.isArchived).length);",
-      "description": "Computes and returns the total count of projects that are currently marked as archived within the service's state.",
+      "description": "Computes and returns the total count of projects that are currently marked as archived.",
       "params": {},
       "returns": "number",
       "raises": [],
@@ -236,7 +236,7 @@
       "name": "HomeService.activeCount",
       "parent": "HomeService",
       "signature": "readonly activeCount = computed(() => this.projects().length - this.archivedCount());",
-      "description": "Computes and returns the total count of active projects by subtracting the count of archived projects from the total number of projects.",
+      "description": "Computes and returns the total count of projects that are currently active (not archived).",
       "params": {},
       "returns": "number",
       "raises": [],
@@ -252,7 +252,7 @@
       "name": "HomeService.continueList",
       "parent": "HomeService",
       "signature": "readonly continueList = computed(() => ProjectList.toContinue(this.projects()));",
-      "description": "Computes and returns a list of projects that possess scenes, indicating they can be continued from.",
+      "description": "Computes and returns a list of projects that possess scenes and can therefore be continued from.",
       "params": {},
       "returns": "ProjectResponse[]",
       "raises": [],
@@ -268,13 +268,14 @@
       "name": "HomeService.load",
       "parent": "HomeService",
       "signature": "async load(): Promise<void>",
-      "description": "Loads the complete list of projects from the API. It sets the loading state to true, clears any previous load errors, fetches the projects, and sets the loading state to false upon completion or failure.",
+      "description": "Loads the complete list of projects from the API, setting the loading state to true before the call and setting it to false upon completion or failure.",
       "params": {},
       "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "mutates internal state (loading, loadError, projects)",
+      "side_effects": "updates internal state signals (loading, loadError, projects)",
       "calls": [
-        "ProjectService.listProjects"
+        "ProjectService.listProjects",
+        "ErrorText.of"
       ],
       "docstring_drift": ""
     },
@@ -284,11 +285,11 @@
       "name": "HomeService.loadTemplates",
       "parent": "HomeService",
       "signature": "async loadTemplates(): Promise<void>",
-      "description": "Loads the list of available project templates from the API, but only if the templates signal is currently empty. It logs an error if the API call fails.",
+      "description": "Loads the list of available project templates from the API, but execution continues even if the loading fails, only logging the error.",
       "params": {},
       "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "updates internal state signals (templates)",
       "calls": [
         "ProjectService.listTemplates"
       ],
@@ -300,11 +301,11 @@
       "name": "HomeService.find",
       "parent": "HomeService",
       "signature": "find(id: string | null | undefined): ProjectResponse | undefined",
-      "description": "Finds and returns a specific project from the service's current list based on the provided project ID. Returns undefined if the ID is null, undefined, or no matching project is found.",
+      "description": "Searches through the currently loaded projects to find and return a specific project matching the provided ID.",
       "params": {
         "id": "The ID of the project to find"
       },
-      "returns": "ProjectResponse | undefined",
+      "returns": "The found ProjectResponse, or undefined if the ID is null/undefined or not found",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -316,7 +317,7 @@
       "name": "HomeService.setSort",
       "parent": "HomeService",
       "signature": "setSort(sort: ProjectSort): void",
-      "description": "Sets the project list's sorting preference to the provided method and subsequently saves this preference to local storage.",
+      "description": "Sets the project list sorting preference to the specified method and persists this preference to local storage.",
       "params": {
         "sort": "The desired sorting method"
       },
@@ -334,7 +335,7 @@
       "name": "HomeService.setView",
       "parent": "HomeService",
       "signature": "setView(view: ProjectView): void",
-      "description": "Sets the project list's view mode to the specified mode and saves this preference to local storage.",
+      "description": "Sets the project list view preference to the specified mode and persists this preference to local storage.",
       "params": {
         "view": "The desired view mode"
       },
@@ -352,23 +353,22 @@
       "name": "HomeService.create",
       "parent": "HomeService",
       "signature": "async create(name: string, template: string, description?: string, dimension?: ProjectDimension): Promise<ProjectResponse>",
-      "description": "Creates a new project via the API using the provided name and template. If a dimension is specified, it attempts to read existing settings and write new ones based on the dimension before appending the new project to the local state and notifying the user.",
+      "description": "Creates a new project via the API using the provided name and template; optionally reads and writes project settings if a dimension is specified, then adds the new project to the local list.",
       "params": {
         "name": "The name for the new project",
         "template": "The template identifier to use",
         "description": "Optional description for the project",
         "dimension": "2D or 3D: written to its settings, which its scenes and the editor follow"
       },
-      "returns": "Promise<ProjectResponse>",
-      "raises": [
-        "Error when API creation fails"
-      ],
-      "side_effects": "mutates local state (projects)",
+      "returns": "Promise<ProjectResponse> resolving with the newly created project",
+      "raises": "Error if the API call to createProject fails",
+      "side_effects": "mutates local state (projects), calls API, notifies user",
       "calls": [
         "ProjectService.createProject",
         "ProjectSettingsStore.read",
+        "ProjectSettingsData.forNewProject",
         "ProjectSettingsStore.write",
-        "tr"
+        "HomeService.notify"
       ],
       "docstring_drift": ""
     },
@@ -378,18 +378,18 @@
       "name": "HomeService.update",
       "parent": "HomeService",
       "signature": "async update(project: ProjectResponse, changes: UpdateProjectRequest): Promise<boolean>",
-      "description": "Updates an existing project by sending the provided changes to the API. If successful, it replaces the local project state with the saved version; otherwise, it notifies the user of the failure.",
+      "description": "Updates an existing project by sending the provided changes to the API; if successful, it replaces the local state with the saved version and returns true, otherwise it fails and notifies the user.",
       "params": {
         "project": "The project object to update",
         "changes": "An object containing the fields to change"
       },
-      "returns": "Promise<boolean>",
+      "returns": "Promise<boolean> indicating success or failure",
       "raises": [],
-      "side_effects": "mutates local state (projects)",
+      "side_effects": "mutates local state (projects), calls API, notifies user",
       "calls": [
         "ProjectService.updateProject",
         "HomeService.replace",
-        "tr"
+        "HomeService.fail"
       ],
       "docstring_drift": ""
     },
@@ -399,17 +399,17 @@
       "name": "HomeService.setArchived",
       "parent": "HomeService",
       "signature": "async setArchived(project: ProjectResponse, archived: boolean): Promise<void>",
-      "description": "Changes the archived status of a project by calling the update method. If the update succeeds, it notifies the user and updates the visibility of the archived projects filter if no projects remain archived.",
+      "description": "Changes the archived status of a project by calling the update method; if the update succeeds, it notifies the user and updates the visibility of the archive filter if necessary.",
       "params": {
         "project": "The project to modify",
         "archived": "True to archive, false to unarchive"
       },
       "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "mutates local state (projects, showArchived)",
+      "side_effects": "mutates local state (projects), calls API, notifies user",
       "calls": [
         "HomeService.update",
-        "tr"
+        "HomeService.notify"
       ],
       "docstring_drift": ""
     },
@@ -419,7 +419,7 @@
       "name": "HomeService.setStartScene",
       "parent": "HomeService",
       "signature": "async setStartScene(project: ProjectResponse, sceneId: string | null, sceneName?: string): Promise<void>",
-      "description": "Sets the scene that should be opened when the project is launched by updating the project's settings via the API. It notifies the user upon successful setting or if no start scene is set.",
+      "description": "Sets the scene that should be opened upon project launch by updating the project's settings via the API; notifies the user of the change.",
       "params": {
         "project": "The project whose start scene is being set",
         "sceneId": "The ID of the scene to set as the start scene, or null to clear it",
@@ -427,10 +427,10 @@
       },
       "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "mutates local state (projects)",
+      "side_effects": "mutates local state (projects), calls API, notifies user",
       "calls": [
         "HomeService.update",
-        "tr"
+        "HomeService.notify"
       ],
       "docstring_drift": ""
     },
@@ -440,15 +440,16 @@
       "name": "HomeService.refresh",
       "parent": "HomeService",
       "signature": "async refresh(project: ProjectResponse): Promise<void>",
-      "description": "Refreshes a single project by fetching its latest data from the API and replacing the existing local record.",
+      "description": "Refreshes a single project by fetching its latest data from the API and replacing the local state with the retrieved version.",
       "params": {
         "project": "The project to refresh"
       },
       "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "mutates local state (projects)",
+      "side_effects": "mutates local state (projects), calls API",
       "calls": [
-        "ProjectService.getProjectById"
+        "ProjectService.getProjectById",
+        "HomeService.replace"
       ],
       "docstring_drift": ""
     },
@@ -458,7 +459,7 @@
       "name": "HomeService.replace",
       "parent": "HomeService",
       "signature": "private replace(saved: ProjectResponse): void",
-      "description": "Replaces an existing project record within the local state array with a newly saved version received from the API.",
+      "description": "Replaces an existing project within the local state array with a newly saved version received from the API.",
       "params": {
         "saved": "The project object returned from the API save operation"
       },
@@ -474,16 +475,17 @@
       "name": "HomeService.remove",
       "parent": "HomeService",
       "signature": "async remove(project: ProjectResponse): Promise<boolean>",
-      "description": "Permanently deletes a project and all its associated files from the system via the API. Returns true if deletion is successful, false otherwise.",
+      "description": "Permanently deletes a project and all its associated files via the API; if successful, it removes the project from the local list and notifies the user.",
       "params": {
         "project": "The project to delete"
       },
-      "returns": "Promise<boolean>",
+      "returns": "Promise<boolean> indicating success or failure",
       "raises": [],
-      "side_effects": "mutates local state (projects)",
+      "side_effects": "mutates local state (projects), calls API, notifies user",
       "calls": [
         "ProjectService.deleteProject",
-        "tr"
+        "HomeService.notify",
+        "HomeService.fail"
       ],
       "docstring_drift": ""
     },
@@ -493,19 +495,20 @@
       "name": "HomeService.duplicate",
       "parent": "HomeService",
       "signature": "async duplicate(project: ProjectResponse): Promise<ProjectResponse | null>",
-      "description": "Creates a duplicate of a specified project by calling the API. It generates a unique name if necessary, shows a loading overlay, and returns the new copy or null if duplication fails.",
+      "description": "Creates a duplicate copy of a project, ensuring a unique name is generated using ProjectNames; it shows a loading overlay during the process.",
       "params": {
         "project": "The project to duplicate"
       },
-      "returns": "Promise<ProjectResponse | null>",
+      "returns": "Promise<ProjectResponse | null> resolving to the new copy or null on failure",
       "raises": [],
-      "side_effects": "mutates local state (projects)",
+      "side_effects": "mutates local state (projects), calls API, shows loading overlay",
       "calls": [
         "ProjectNames.freeCopy",
-        "ProjectService.duplicateProject",
         "LoadingService.show",
-        "LoadingService.hide",
-        "tr"
+        "ProjectService.duplicateProject",
+        "HomeService.notify",
+        "HomeService.fail",
+        "LoadingService.hide"
       ],
       "docstring_drift": ""
     },
@@ -515,19 +518,20 @@
       "name": "HomeService.exportZip",
       "parent": "HomeService",
       "signature": "async exportZip(project: ProjectResponse): Promise<void>",
-      "description": "Exports the entire project as a ZIP file by calling the API. It shows a loading overlay, triggers the file download, and notifies the user of the export status.",
+      "description": "Exports the entire project as a ZIP file by calling the API, then triggers a browser download of the resulting blob, while showing a loading indicator.",
       "params": {
         "project": "The project to export"
       },
       "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "triggers file download",
+      "side_effects": "triggers file download, shows loading overlay",
       "calls": [
+        "LoadingService.show",
         "ProjectService.exportProject",
         "FileDownloadService.save",
-        "LoadingService.show",
-        "LoadingService.hide",
-        "tr"
+        "HomeService.notify",
+        "HomeService.fail",
+        "LoadingService.hide"
       ],
       "docstring_drift": ""
     },
@@ -537,19 +541,24 @@
       "name": "HomeService.importZip",
       "parent": "HomeService",
       "signature": "async importZip(file: File): Promise<void>",
-      "description": "Imports a project from a user-selected local ZIP file. It validates the file extension, shows a loading overlay, imports the project via the API, handles potential name collisions by renaming, and then opens the project page.",
+      "description": "Imports a project from a local ZIP file, first validating the extension; if successful, it handles potential name conflicts by renaming the imported project before adding it to the list and navigating to its page.",
       "params": {
         "file": "The ZIP file selected by the user"
       },
       "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "mutates local state (projects)",
+      "side_effects": "mutates local state (projects), calls API, navigates router, shows loading overlay",
       "calls": [
-        "ProjectService.importProject",
+        "HomeService.notify",
         "ProjectNames.freeCopy",
+        "ProjectService.importProject",
         "ProjectService.updateProject",
-        "tr",
-        "HomeService.openProjectPage"
+        "HomeService.projects.update",
+        "HomeService.notify",
+        "HomeService.openProjectPage",
+        "HomeService.fail",
+        "LoadingService.show",
+        "LoadingService.hide"
       ],
       "docstring_drift": ""
     },
@@ -559,13 +568,13 @@
       "name": "HomeService.openProjectPage",
       "parent": "HomeService",
       "signature": "openProjectPage(project: ProjectResponse): void",
-      "description": "Navigates the router to the main home page view associated with the specified project ID.",
+      "description": "Navigates the router to the specific home page view corresponding to the given project ID.",
       "params": {
         "project": "The project to open"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "navigates router",
+      "side_effects": "mutates router state",
       "calls": [
         "Router.navigate"
       ],
@@ -577,13 +586,13 @@
       "name": "HomeService.openCodeEditor",
       "parent": "HomeService",
       "signature": "openCodeEditor(project: ProjectResponse): void",
-      "description": "Navigates the router to the code editor view associated with the specified project ID.",
+      "description": "Navigates the router to the code editor view for the specified project.",
       "params": {
         "project": "The project to open"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "navigates router",
+      "side_effects": "mutates router state",
       "calls": [
         "Router.navigate"
       ],
@@ -595,14 +604,14 @@
       "name": "HomeService.openScene",
       "parent": "HomeService",
       "signature": "openScene(project: ProjectResponse, sceneId: string): void",
-      "description": "Navigates the router to the editor view for a specific scene within a given project.",
+      "description": "Navigates the router to the editor view, targeting a specific scene within the given project.",
       "params": {
         "project": "The project containing the scene",
         "sceneId": "The ID of the scene to open"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "navigates router",
+      "side_effects": "mutates router state",
       "calls": [
         "Router.navigate"
       ],
@@ -614,18 +623,40 @@
       "name": "HomeService.openInEditor",
       "parent": "HomeService",
       "signature": "async openInEditor(project: ProjectResponse): Promise<void>",
-      "description": "Opens the editor for a project by first listing all its scenes. It then determines which scene to open, either by using a pre-determined scene or by creating a default one if none exists, before navigating the router.",
+      "description": "Opens the editor for a project by first listing all its scenes, then determining the scene to open using ProjectList logic, falling back to creating a default scene if necessary, and finally navigating the router.",
       "params": {
         "project": "The project to open in the editor"
       },
       "returns": "Promise<void>",
       "raises": [],
-      "side_effects": "navigates router",
+      "side_effects": "mutates router state, calls API",
       "calls": [
         "HomeService.listScenes",
         "ProjectList.sceneToOpen",
         "HomeService.createScene",
-        "HomeService.openScene"
+        "HomeService.openScene",
+        "HomeService.fail"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/components/home/home.service.ts#HomeService.play",
+      "label": "Method",
+      "name": "HomeService.play",
+      "parent": "HomeService",
+      "signature": "async play(project: ProjectResponse): Promise<void>",
+      "description": "Initiates playing a project by listing its scenes and determining the main scene; if a main scene exists, it navigates to the editor state with a specific state flag; otherwise, it calls openInEditor.",
+      "params": {
+        "project": "The project to play"
+      },
+      "returns": "Promise<void>",
+      "raises": [],
+      "side_effects": "mutates router state, calls API",
+      "calls": [
+        "HomeService.listScenes",
+        "ProjectList.mainScene",
+        "HomeService.openInEditor",
+        "Router.navigate"
       ],
       "docstring_drift": ""
     },
@@ -635,13 +666,13 @@
       "name": "HomeService.listScenes",
       "parent": "HomeService",
       "signature": "async listScenes(project: ProjectResponse): Promise<AssetResponse[]>",
-      "description": "Lists all scenes associated with a given project by querying the asset service for assets of type 'Scene' within the project's scope.",
+      "description": "Lists all scenes associated with a given project by querying the assets service for assets of type Scene.",
       "params": {
         "project": "The project whose scenes are to be listed"
       },
-      "returns": "Promise<AssetResponse[]>",
+      "returns": "Promise<AssetResponse[]> containing scene assets",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "calls API",
       "calls": [
         "AssetService.listAssets"
       ],
@@ -653,22 +684,21 @@
       "name": "HomeService.createScene",
       "parent": "HomeService",
       "signature": "async createScene(project: ProjectResponse, name: string, existing: AssetResponse[]): Promise<AssetResponse>",
-      "description": "Creates a new, empty scene file within the project's scenes folder. It generates a unique filename, reads current project settings, creates a File object from default scene data, and uploads this asset to the designated scenes folder.",
+      "description": "Creates a new, empty scene file within the project's scenes folder; it generates a unique name, reads current project settings, creates a JSON blob using DefaultScene, and uploads it as a new scene asset.",
       "params": {
         "project": "The project where the scene will be created",
         "name": "The desired name for the new scene",
         "existing": "An array of existing scenes to check for name conflicts"
       },
-      "returns": "Promise<AssetResponse>",
+      "returns": "Promise<AssetResponse> resolving to the newly created scene asset",
       "raises": [],
-      "side_effects": "writes asset to storage",
+      "side_effects": "mutates file system/asset storage",
       "calls": [
         "ProjectNames.sceneDisplay",
         "ProjectNames.sceneFile",
         "ProjectNames.freeCopy",
         "ProjectSettingsStore.read",
         "DefaultScene.file",
-        "File",
         "AssetService.uploadAsset"
       ],
       "docstring_drift": ""
@@ -679,19 +709,18 @@
       "name": "HomeService.renameScene",
       "parent": "HomeService",
       "signature": "async renameScene(project: ProjectResponse, scene: AssetResponse, name: string): Promise<AssetResponse>",
-      "description": "Renames an existing scene asset within its project's folder by updating its virtual path via the asset service. It uses 'fail' on conflict.",
+      "description": "Renames an existing scene asset within its folder by updating its virtual path via the assets service, failing if a conflict occurs.",
       "params": {
         "project": "The project containing the scene",
         "scene": "The scene asset to rename",
         "name": "The new name for the scene"
       },
-      "returns": "Promise<AssetResponse>",
-      "raises": [
-        "Error when API renaming fails"
-      ],
-      "side_effects": "mutates asset metadata",
+      "returns": "Promise<AssetResponse> resolving to the updated scene asset",
+      "raises": "Error if renaming fails due to conflict",
+      "side_effects": "mutates asset storage",
       "calls": [
         "HomeService.folderOf",
+        "ProjectNames.sceneFile",
         "AssetService.updateAsset"
       ],
       "docstring_drift": ""
@@ -702,19 +731,20 @@
       "name": "HomeService.duplicateScene",
       "parent": "HomeService",
       "signature": "async duplicateScene(project: ProjectResponse, scene: AssetResponse, all: AssetResponse[]): Promise<AssetResponse>",
-      "description": "Creates a duplicate of an existing scene asset. It determines a unique name based on existing assets in the same folder, retrieves the raw content of the original scene, and uploads it as a new asset.",
+      "description": "Creates a duplicate of an existing scene asset, ensuring a unique name by checking against all assets in the project's folder, and uploads the content as a new scene.",
       "params": {
         "project": "The project containing the scene",
         "scene": "The scene asset to duplicate",
         "all": "All assets in the project to check for name conflicts"
       },
-      "returns": "Promise<AssetResponse>",
+      "returns": "Promise<AssetResponse> resolving to the newly created duplicate scene",
       "raises": [],
-      "side_effects": "writes asset to storage",
+      "side_effects": "mutates asset storage",
       "calls": [
         "HomeService.folderOf",
         "ProjectNames.sceneDisplay",
         "ProjectNames.freeCopy",
+        "ProjectNames.sceneFile",
         "AssetService.getRawAssetContent",
         "AssetService.uploadAsset"
       ],
@@ -726,33 +756,8 @@
       "name": "HomeService.trashScene",
       "parent": "HomeService",
       "signature": "async trashScene(project: ProjectResponse, scene: AssetResponse): Promise<void>",
-      "description": "Moves a scene asset to the project's trash bin by calling the asset service's delete method.",
+      "description": "Moves a scene asset to the project's trash bin by calling the delete asset API method.",
       "params": {
         "project": "The project containing the scene",
         "scene": "The scene asset to trash"
-      },
-      "returns": "Promise<void>",
-      "raises": [],
-      "side_effects": "deletes asset",
-      "calls": [
-        "AssetService.deleteAsset"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/app/components/home/home.service.ts#HomeService.notify",
-      "label": "Method",
-      "name": "HomeService.notify",
-      "parent": "HomeService",
-      "signature": "notify(text: string, type: HomeNotice['type'] = 'info'): void",
-      "description": "Displays a temporary notification to the user by setting the notice signal. It clears any existing timer and sets a new one to automatically clear the notification after a duration determined by its type.",
-      "params": {
-        "text": "The message to display",
-        "type": "The type of notification ('info' or 'error'), defaults to 'info'"
-      },
-      "returns": "",
-      "raises": [],
-      "side_effects": "mutates internal state (notice)",
-      "calls": [],
-      "docstring_drift": ""
-    }]}
+      }}]}

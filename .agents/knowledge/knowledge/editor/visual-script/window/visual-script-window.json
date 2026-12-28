@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "VisualScriptWindow",
+    "source_path": "/editor/visual-script/window/visual-script-window.ts",
+    "doc_path": "/editor/visual-script/window/visual-script-window.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the primary controller for the Visual Scripting UI, managing the entire editor window lifecycle. It integrates the node graph canvas, variable panels, and code preview, handling operations like loading, saving, and compiling the visual script graph. It manages state transitions, responds to user input like keyboard shortcuts, and controls the emission of debug scripts via editor settings."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/visual-script/window/visual-script-window.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/visual-script/window/visual-script-window.ts",
+      "target": "/editor/core/editor.settings.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/visual-script/window/visual-script-window.ts",
+      "target": "/editor/shell/window/window.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/visual-script/window/visual-script-window.ts",
+      "target": "/code-editor/script-build.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/visual-script/window/visual-script-window.ts",
+      "target": "/editor/visual-script/window/visual-script-window.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

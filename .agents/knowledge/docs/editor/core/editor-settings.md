@@ -1,48 +1,54 @@
 # EditorSettings (`src/editor/core/editor-settings.ts`)
 
-This file defines the complete, persistent configuration structure for the editor environment, including viewport camera controls, workspace layout, and rendering quality overrides.
+This file defines the complete structure and default values for all configurable settings within the editor environment, including viewport behavior, workspace layout, and rendering quality overrides.
 
 ## Look here to
-- How do I change the default camera movement speed or rotation sensitivity?
-- Where is the configuration for the editor's workspace layout (e.g., showing side panels)?
-- How do I load or save the entire editor configuration state?
-- What are the default values for the viewport camera settings?
-- How is the `preview` quality configuration handled during serialization/deserialization?
+- find the default values for viewport camera parameters like `moveSpeed` or `rotationSpeed`
+- determine how to persist or load the entire editor configuration using `EditorSettings`
+- modify the default state of the editor's workspace layout (e.g., `showLeftpanel`)
+- change the default rendering behavior for the scene view, such as enabling `isOrbit` or `isPostEffectsVisible`
+- adjust the default snap settings used by gizmos by modifying `DEFAULT_SNAP` or `SnapSettings`
 
 ## Not here
-- The specific implementation details of `JsonSerializable` or `Color` types are defined elsewhere.
-- The logic for applying camera movement based on input is handled by the viewport system, which uses `ViewportCameraSettings`.
-- The definitions for `DEFAULT_SNAP` are located in [editor/viewport/gizmos/drag/gizmo-snap.md](/editor/viewport/gizmos/drag/gizmo-snap.md).
+- The specific implementation details of how settings are serialized to JSON: handled by `JsonSerializable` interface.
+- The definition of specific colors used in the editor: defined in `omega-game-engine`'s `Colors`.
+- The logic for how gizmo snapping is calculated: found in [editor/viewport/gizmos/drag/gizmo-snap.md](/editor/viewport/gizmos/drag/gizmo-snap.md).
+- The logic for preview quality overrides: found in [editor/quality/preview-quality.md](/editor/quality/preview-quality.md).
 
 ## How it works
 ### Instantiating EditorSettings
-1. An instance of `EditorSettings` is created, calling `super("EditorSettings")`.
+1. An instance of `EditorSettings` is created via the constructor, which calls `super("EditorSettings")`.
 2. Default colors (`gridColor`, `selectedBoundingBoxColor`, `hoveredBoundingBoxColor`, `viewportClearColor`) are initialized using `Colors`.
-3. The `viewportCamera` is initialized using `DEFAULT_VIEWPORT_CAMERA`.
-4. The `snap` settings are initialized using `DEFAULT_SNAP`.
+3. All nested configuration objects (`viewportCamera`, `snap`, etc.) are initialized using their respective default constants (`DEFAULT_VIEWPORT_CAMERA`, `DEFAULT_SNAP`).
 
 ### Serializing Settings to JSON
-1. The `toJsonObject()` method is called, which calls `this.serializeAutomatically()`.
-2. The `preview` object is processed by `PreviewQuality.clean()` before being included in the final `JsonSerializedData`.
+1. The `toJsonObject()` method is called on an instance.
+2. It calls `this.serializeAutomatically()` to get the base serialization.
+3. It then explicitly cleans the `preview` object using `PreviewQuality.clean(this.preview)` before returning the final `JsonSerializedData`.
 
-### Deserializing JSON to Settings
-1. The `fromJson()` method is called, which first calls `super.fromJson(jsonObject)`.
-2. The `preview` object is conditionally loaded: if present and an object, it is cleaned via `PreviewQuality.clean()`; otherwise, it is migrated from `viewportQuality` using `PreviewQuality.migrate()`.
-3. The `snap` settings are cleaned using `GizmoSnap.clean()` on the loaded `jsonObject["snap"]`.
+### Deserializing Settings from JSON
+1. The `fromJson(jsonObject)` method is called.
+2. It first calls `super.fromJson(jsonObject)` to handle base deserialization.
+3. It destructures the `preview` and `viewportQuality` from the input `jsonObject`.
+4. It calls `this.deserializeAutomatically(rest)` to populate standard fields.
+5. It applies specific fallbacks for older settings: `this.viewport.isOrbit ??= true`, `this.viewport.isSkeletonVisible ??= true`, etc.
+6. It cleans and applies the `snap` settings using `GizmoSnap.clean(jsonObject["snap"])`.
+7. It sets `this.preview` by checking for an object in the input; if present, it cleans it; otherwise, it uses `PreviewQuality.migrate(viewportQuality)`.
 
 ## Changing it
-### Adjusting Viewport Camera Defaults
-1. Modify the `DEFAULT_VIEWPORT_CAMERA` constant to change base values like `moveSpeed` or `rotationSpeed`.
-2. If you wish to change the default color for the viewport background, modify the `constructor` initialization for `this.viewportClearColor`.
+### Adjusting Default Camera Movement
+1. Modify the `DEFAULT_VIEWPORT_CAMERA` constant in this file to change base values like `moveSpeed` or `rotationSpeed`.
+2. If the change needs to be applied to an existing configuration, ensure the calling code uses the default settings or explicitly loads the new defaults.
 
-### Modifying Workspace Layout Defaults
-1. Change boolean flags like `showLeftpanel` or `showRightpanel` within the `workspace` object definition.
-2. Update the default value for `footerTab` within the `workspace` object definition.
+### Enabling Debug Script Emission in Visual Scripting
+1. Change the `emitDebugScripts` property within the `visualScripting` object to `true`.
+2. This change is only local to the editor and does not affect saved scene data.
 
 ## Contracts & pitfalls
-- The `EditorSettings` class relies on `JsonSerializable` for persistence; ensure all custom fields are handled correctly by `serializeAutomatically`/`deserializeAutomatically`.
-- The `preview` setting must be handled carefully during loading: if `preview` is missing in the JSON, it falls back to migration from `viewportQuality` via `PreviewQuality.migrate()`.
-- The `snap` settings must be passed through `GizmoSnap.clean()` during deserialization to ensure they conform to the expected structure.
+- The `EditorSettings` class relies on `JsonSerializable` to correctly handle persistence; modifications must respect the serialization contract.
+- The `fromJson` method uses nullish coalescing (`??=`) for `viewport` properties, meaning if a setting was missing in older JSON, it defaults to `true` for `isOrbit`, `isSkeletonVisible`, and `isPostEffectsVisible`.
+- The `preview` setting is treated specially during serialization/deserialization, requiring calls to `PreviewQuality.clean` or `PreviewQuality.migrate` to maintain correctness.
+- The `viewportCamera` is initialized using a spread of `DEFAULT_VIEWPORT_CAMERA`, meaning any changes to the default constant will affect new instances unless explicitly overridden.
 
 ## Configuration
 No configuration.

@@ -1,0 +1,149 @@
+{
+  "source_path": "/editor/node-graph/model/graph-groups.ts",
+  "symbols": [
+    {
+      "id": "/editor/node-graph/model/graph-groups.ts#GROUP_TITLE_MAX",
+      "label": "Constant",
+      "name": "GROUP_TITLE_MAX",
+      "parent": "",
+      "signature": "export const GROUP_TITLE_MAX = 80;",
+      "description": "Defines the maximum allowed length for a group title.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-groups.ts#groupsWithout",
+      "label": "Function",
+      "name": "groupsWithout",
+      "parent": "",
+      "signature": "export function groupsWithout(groups: readonly GraphGroup[] | undefined, ids: ReadonlySet<string>): GraphGroup[]",
+      "description": "Filters a list of graph groups, removing any group that contains nodes whose IDs are present in the provided set. It also drops any resulting groups that become empty after filtering.",
+      "params": {
+        "groups": "The array of graph groups to process, or undefined.",
+        "ids": "A set of node IDs to exclude from the groups."
+      },
+      "returns": "A new array containing only the groups that still contain nodes after filtering.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-groups.ts#withGroups",
+      "label": "Function",
+      "name": "withGroups",
+      "parent": "",
+      "signature": "function withGroups<T extends NodeGraph<any>>(graph: T, groups: GraphGroup[]): T",
+      "description": "Constructs a new graph object by replacing its existing group list with the provided array of groups. If the provided groups array is empty, the group property is omitted from the resulting graph.",
+      "params": {
+        "graph": "The original node graph object.",
+        "groups": "The new array of graph groups to assign to the graph."
+      },
+      "returns": "A new graph object with the updated or cleared group list.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-groups.ts#groupNodes",
+      "label": "Function",
+      "name": "groupNodes",
+      "parent": "",
+      "signature": "export function groupNodes<T extends NodeGraph<any>>(graph: T, ids: ReadonlySet<string>, title: string): { graph: T; id: string } | null",
+      "description": "Creates a new graph group containing specified nodes, removing those nodes from any previous groups they belonged to. It generates a unique ID for the new group and returns the modified graph along with the new group's ID, or null if none of the provided node IDs exist in the graph.",
+      "params": {
+        "graph": "The current node graph object.",
+        "ids": "A set of node IDs to be placed into the new group.",
+        "title": "The title for the new group."
+      },
+      "returns": "An object containing the modified graph and the new group's ID, or null if no matching nodes were found.",
+      "raises": [],
+      "side_effects": "mutates the graph structure by creating new group and updating node group memberships.",
+      "calls": [
+        "groupsWithout",
+        "freshId",
+        "withGroups",
+        "cleanTitle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-groups.ts#ungroup",
+      "label": "Function",
+      "name": "ungroup",
+      "parent": "",
+      "signature": "export function ungroup<T extends NodeGraph<any>>(graph: T, groupId: string): T",
+      "description": "Removes a specified group from the graph. The nodes within the removed group remain in their positions within the graph structure.",
+      "params": {
+        "graph": "The current node graph object.",
+        "groupId": "The ID of the group to be removed."
+      },
+      "returns": "A new graph object with the specified group removed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "withGroups"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-groups.ts#renameGroup",
+      "label": "Function",
+      "name": "renameGroup",
+      "parent": "",
+      "signature": "export function renameGroup<T extends NodeGraph<any>>(graph: T, groupId: string, title: string): T",
+      "description": "Updates the title of an existing group identified by its ID. The new title is sanitized before being applied to the group.",
+      "params": {
+        "graph": "The current node graph object.",
+        "groupId": "The ID of the group to be renamed.",
+        "title": "The new title for the group."
+      },
+      "returns": "A new graph object with the specified group renamed.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "withGroups",
+        "cleanTitle"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-groups.ts#groupOf",
+      "label": "Function",
+      "name": "groupOf",
+      "parent": "",
+      "signature": "export function groupOf(graph: NodeGraph<any>, nodeId: string): GraphGroup | null",
+      "description": "Searches through the graph's groups to find the specific group that contains the given node ID. It returns null if the node is not found in any group.",
+      "params": {
+        "graph": "The node graph object to search within.",
+        "nodeId": "The ID of the node whose group is being sought."
+      },
+      "returns": "The GraphGroup object if found, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/node-graph/model/graph-groups.ts#cleanTitle",
+      "label": "Function",
+      "name": "cleanTitle",
+      "parent": "",
+      "signature": "export function cleanTitle(title: string): string",
+      "description": "Sanitizes a provided title string by replacing multiple whitespace characters with a single space, trimming leading/trailing whitespace, and truncating the result to the maximum allowed length defined by GROUP_TITLE_MAX.",
+      "params": {
+        "title": "The raw title string to be cleaned."
+      },
+      "returns": "The sanitized and length-capped title string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "source_path": "/editor/shared/search-text.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shared/search-text.ts#SearchText",
+      "label": "Class",
+      "name": "SearchText",
+      "parent": "",
+      "signature": "export class SearchText {",
+      "description": "Utility class that provides static methods for performing case-insensitive and accent-insensitive text matching against a list of strings. It normalizes text by removing accents and converting to lowercase to ensure robust comparison.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/search-text.ts#SearchText.plain",
+      "label": "Method",
+      "name": "SearchText.plain",
+      "parent": "SearchText",
+      "signature": "static plain(text: string): string",
+      "description": "Normalizes an input string to remove all case and accent variations. It converts the text to NFD, removes all combining marks, and converts the result to lowercase.",
+      "params": {
+        "text": "The input string to be normalized"
+      },
+      "returns": "The text normalized to lowercase without accents",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shared/search-text.ts#SearchText.matches",
+      "label": "Method",
+      "name": "SearchText.matches",
+      "parent": "SearchText",
+      "signature": "static matches(query: string, ...texts: (string | undefined)[]): boolean",
+      "description": "Checks if any of the provided texts contain the search query, ignoring case and accents. If the normalized query is empty after trimming, it immediately returns true, indicating a match against all texts.",
+      "params": {
+        "query": "The search string to look for",
+        "texts": "An array of texts (which may be undefined) to check against"
+      },
+      "returns": "True if any text matches the query, or if the query is empty; false otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "SearchText.plain"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}
