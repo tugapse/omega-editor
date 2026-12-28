@@ -9,7 +9,7 @@
 
 ### Fixed
 
-- Scenes with shadows run faster in Firefox, which waited for the graphics card in every frame (omega-game-engine 9.11.0).
+- Scenes with shadows run faster in Firefox, which waited for the graphics card in every frame (omega-game-engine 9.12.0).
 
 ## 0.34.1 (2026-12-28)
 
