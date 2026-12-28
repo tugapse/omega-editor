@@ -2,10 +2,15 @@
  * @fileoverview Shader graphs on the scene's objects: giving one to a mesh,
  * and drawing the scene's materials again after their graph was saved.
  */
+import { signal } from '@angular/core';
 import {
   CompiledShaderGraph, GraphMaterial, GraphShader, GraphUnlitShader, MeshRendererBehaviour, Resources, Scene, SceneEntity, Shader,
 } from 'omega-game-engine';
 import { HistoryEntry } from '@editor/scene/history/scene-history.service';
+
+const refreshed = signal(0);
+/** Grows each time a graph was saved and the scene's materials took it: what shows a material's graph reads it again. */
+export const shaderGraphsRefreshed = refreshed.asReadonly();
 
 /** The graph shader for a mode. */
 function shaderFor(gl: WebGL2RenderingContext, material: GraphMaterial, compiled: CompiledShaderGraph): Shader {
@@ -63,5 +68,6 @@ export async function refreshShaderGraph(gl: WebGL2RenderingContext, scene: Scen
       count++;
     }
   }
+  refreshed.update((n) => n + 1);
   return count;
 }

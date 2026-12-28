@@ -1,6 +1,7 @@
 import { nodeDescription, nodeLabel } from '../nodes/node-description';
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { Place, placeInside } from './palette-place';
+import { searchNodes } from './palette-search';
 import { NodeRegistry, NODE_CATEGORIES } from '../nodes/node-registry';
 import { NodeDef } from '../nodes/node-definition';
 import { tr } from '../shader-graph.i18n';
@@ -48,18 +49,16 @@ export class NodePalette implements AfterViewInit, OnDestroy {
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
 
   protected readonly rows = computed<PaletteRow[]>(() => {
-    const q = this.query().trim().toLowerCase();
-    const rows: PaletteRow[] = [];
-    for (const category of NODE_CATEGORIES) {
-      const nodes = NodeRegistry.inCategory(category)
-        .filter((d) => !this.unavailable().has(d.type))
-        .map((def) => ({ kind: 'node' as const, def, label: nodeLabel(def), hint: nodeDescription(def) }))
-        .filter((r) => !q || r.label.toLowerCase().includes(q) || r.def.type.includes(q));
-      if (!nodes.length) continue;
-      if (!q) rows.push({ kind: 'category', label: tr(`category.${category}`) });
-      rows.push(...nodes);
-    }
-    return rows;
+    const row = (def: NodeDef) => ({ kind: 'node' as const, def, label: nodeLabel(def), hint: nodeDescription(def) });
+    const offered = NODE_CATEGORIES.map((category) => ({
+      category, defs: NodeRegistry.inCategory(category).filter((d) => !this.unavailable().has(d.type)),
+    }));
+    const query = this.query().trim();
+    if (query) return searchNodes(offered.flatMap((c) => c.defs), query).map(row);
+    return offered.filter((c) => c.defs.length).flatMap(({ category, defs }) => [
+      { kind: 'category' as const, label: tr(`category.${category}`) },
+      ...defs.map(row),
+    ]);
   });
 
   protected readonly nodes = computed(() => this.rows().filter((r): r is Extract<PaletteRow, { kind: 'node' }> => r.kind === 'node'));

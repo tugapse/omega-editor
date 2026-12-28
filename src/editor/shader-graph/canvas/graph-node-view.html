@@ -1,12 +1,14 @@
-<div class="header" [style.height.px]="headerHeight" (pointerdown)="grabHeader($event)">
-  <span class="title">{{ title() }}</span>
-  @if (preview()) {
-    <button type="button" class="fold" (pointerdown)="pressFold($event)"
-      [attr.title]="tr(collapsed() ? 'button.show_preview' : 'button.hide_preview')">
-      <i class="fa" [class.fa-chevron-down]="collapsed()" [class.fa-chevron-up]="!collapsed()"></i>
-    </button>
-  }
-</div>
+@if (!small()) {
+  <div class="header" [style.height.px]="headerHeight" (pointerdown)="grabHeader($event)">
+    <span class="title">{{ title() }}</span>
+    @if (preview()) {
+      <button type="button" class="fold" (pointerdown)="pressFold($event)"
+        [attr.title]="tr(collapsed() ? 'button.show_preview' : 'button.hide_preview')">
+        <i class="fa" [class.fa-chevron-down]="collapsed()" [class.fa-chevron-up]="!collapsed()"></i>
+      </button>
+    }
+  </div>
+}
 <div class="rows" (pointerdown)="grabHeader($event)">
   <div class="side inputs">
     @for (port of inputs(); track port.id) {

@@ -5,7 +5,7 @@
  */
 
 /** What flows along a link. Colours are vec4s. */
-export type PortType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'texture';
+export type PortType = 'float' | 'vec2' | 'vec3' | 'vec4' | 'texture' | 'cubemap';
 
 /** A value a node keeps: numbers (an input left unlinked, a setting) or text (a name, a texture URI, a choice). */
 export type NodeValue = number[] | string;

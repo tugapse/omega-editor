@@ -4,6 +4,7 @@ import { PrefabInstances } from 'omega-game-engine';
 import { FileEntry } from '@editor/assets/explorer/asset-paths';
 import { EditorStateService } from '@editor/core/editor-state.service';
 import { BehaviourCreatorService } from '@editor/scene/entities/behaviour-creator.service';
+import { isTerrainPart } from '@editor/scene/entities/terrain-parts';
 import { Component, Input, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 
@@ -15,11 +16,6 @@ import {
   NumberRange,
   ClassMetadata,
   TerrainBehaviour,
-  TerrainVegetationBehaviour,
-  TerrainGrassBehaviour,
-  TerrainPebblesBehaviour,
-  TerrainOutcropsBehaviour,
-  TerrainErosionBehaviour,
   ColliderBehaviour,
   RigidBodyBehaviour,
   AudioEmitterBehaviour,
@@ -69,9 +65,6 @@ import { RendererInspector } from '@editor/inspectors/renderer-inspector/rendere
 import { scoped } from '../../../i18n/i18n';
 
 const tr = scoped('editor.inspectors.entity_inspector');
-
-/** Behaviours that belong to a terrain and are handled by its inspector. */
-const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, TerrainPebblesBehaviour, TerrainOutcropsBehaviour, TerrainErosionBehaviour];
 
 /**
  * @description Inspector component responsible for displaying and allowing modification of properties
@@ -487,7 +480,7 @@ export class EntityInspector extends ObjectInspector {
    * @returns {boolean} True if the behaviour is a terrain part and the entity has a TerrainBehaviour.
    */
   isTerrainPart(behaviour: EntityBehaviour): boolean {
-    return TERRAIN_PARTS.some((type) => behaviour instanceof type) && !!this.entity?.getBehaviour(TerrainBehaviour);
+    return isTerrainPart(this.entity, behaviour);
   }
 
   /**

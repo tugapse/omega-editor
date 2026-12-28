@@ -1,5 +1,10 @@
 /** The guide's pictures: the project and the scene each one is taken in, and how to get there. */
+import { readFileSync } from 'node:fs';
+import { pageFile } from '../pages.mjs';
 import { sleep } from './browser.mjs';
+
+/** The script a page shows whole, so that its picture is of what the reader copies. */
+const scriptOf = (page) => /```ts\n(import [\s\S]*?)```/.exec(readFileSync(pageFile('en-EN', page), 'utf8'))[1];
 
 export const SHOTS = [
   {
@@ -15,6 +20,7 @@ export const SHOTS = [
     name: 'editor', template: 'golf', scene: 'Hole 1',
     async take(editor) {
       await editor.select('Golfer');
+      await editor.unfold();
       await editor.asset();
       return editor.picture();
     },
@@ -27,6 +33,7 @@ export const SHOTS = [
     name: 'inspector', template: 'golf', scene: 'Hole 1',
     async take(editor) {
       await editor.select('Sun');
+      await editor.unfold();
       return editor.picture('editor-inpector', 480);
     },
   },
@@ -66,6 +73,7 @@ export const SHOTS = [
     async take(editor) {
       await editor.expand('Course');
       await editor.select('Terrain');
+      await editor.unfold();
       return editor.picture();
     },
   },
@@ -73,6 +81,7 @@ export const SHOTS = [
     name: 'animation', template: 'golf', scene: 'Hole 1',
     async take(editor) {
       await editor.select('Golfer');
+      await editor.unfold();
       await editor.panel('Animation');
       await editor.choose('editor-model-clip-picker select');
       return editor.picture();
@@ -83,6 +92,7 @@ export const SHOTS = [
     async take(editor) {
       await editor.asset();
       await editor.select('Ground');
+      await editor.unfold();
       return editor.picture();
     },
   },
@@ -91,6 +101,7 @@ export const SHOTS = [
     async take(editor) {
       await editor.asset();
       await editor.select('Player');
+      await editor.unfold();
       return editor.picture();
     },
   },
@@ -108,6 +119,17 @@ export const SHOTS = [
       await editor.asset('Scripts', 'PlayerController.ts');
       await sleep(3000);
       return editor.picture('editor-window .window');
+    },
+  },
+  {
+    // A template without scripts: one that has them is compiled only the first time it is opened.
+    name: 'decorators', template: 'shader-graph-examples', scene: 'Shader Graph Examples', size: [1440, 1600],
+    scripts: { 'Guard.ts': () => scriptOf('code/decorators') },
+    async take(editor) {
+      await editor.select('Mossy Rock');
+      await editor.addBehaviour('Guard');
+      await editor.unfold();
+      return editor.picture('editor-behaviour-inspector');
     },
   },
 ];

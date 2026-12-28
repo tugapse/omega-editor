@@ -1133,3 +1133,726 @@ Mostrar a pré-visualização
 
 @[button.hide_preview]
 Esconder a pré-visualização
+
+@[category.logic]
+Lógica
+
+@[category.uv]
+UV
+
+@[category.color]
+Cor
+
+@[category.shape]
+Formas
+
+@[error.graph_only]
+Este nó só funciona no próprio grafo, não dentro de um subgrafo.
+
+@[port.base]
+Base
+
+@[port.blend]
+Mistura
+
+@[port.opacity]
+Opacidade
+
+@[port.columns]
+Colunas
+
+@[port.rows]
+Linhas
+
+@[port.condition]
+Condição
+
+@[port.when_true]
+Se verdadeiro
+
+@[port.when_false]
+Se falso
+
+@[port.corner_radius]
+Raio dos cantos
+
+@[port.depth]
+Profundidade
+
+@[port.layers]
+Camadas
+
+@[port.finer]
+Mais fino por camada
+
+@[port.fainter]
+Mais fraco por camada
+
+@[port.frame]
+Fotograma
+
+@[port.frames_per_second]
+Fotogramas por segundo
+
+@[port.height]
+Altura
+
+@[port.height_texture]
+Textura de altura
+
+@[port.hsv]
+HSV
+
+@[port.hue_shift]
+Desvio
+
+@[port.level]
+Nível
+
+@[port.radius]
+Raio
+
+@[port.radius_scale]
+Escala do raio
+
+@[port.turns]
+Voltas
+
+@[port.refraction_index]
+Índice de refração
+
+@[port.shape]
+Forma
+
+@[port.sides]
+Lados
+
+@[port.size]
+Tamanho
+
+@[port.softness]
+Suavidade
+
+@[port.steps]
+Degraus
+
+@[port.tangent]
+Tangente
+
+@[port.texel]
+Tamanho do píxel
+
+@[port.tiles]
+Quadrados
+
+@[setting.blend_mode]
+Modo
+
+@[setting.color]
+Cor
+
+@[setting.color_name]
+Nome da cor
+
+@[setting.texture]
+Textura
+
+@[setting.texture_name]
+Nome da textura
+
+@[setting.compare]
+Comparar
+
+@[setting.space_from]
+De
+
+@[setting.space_to]
+Para
+
+@[setting.transform_kind]
+Tipo
+
+@[setting.vertex_normals]
+Normais
+
+@[setting.vertex_space]
+Espaço
+
+@[option.normals_auto]
+Automáticas
+
+@[option.normals_mesh]
+Da malha
+
+@[option.space_object]
+Objeto
+
+@[option.space_world]
+Mundo
+
+@[option.space_view]
+Vista
+
+@[option.space_tangent]
+Tangente
+
+@[option.transform_point]
+Posição
+
+@[option.transform_direction]
+Direção
+
+@[option.transform_normal]
+Normal
+
+@[option.compare_greater]
+A > B
+
+@[option.compare_greater_equal]
+A ≥ B
+
+@[option.compare_less]
+A < B
+
+@[option.compare_less_equal]
+A ≤ B
+
+@[option.compare_equal]
+A = B
+
+@[option.compare_not_equal]
+A ≠ B
+
+@[option.mix_normal]
+Normal
+
+@[option.mix_multiply]
+Multiplicar
+
+@[option.mix_screen]
+Ecrã
+
+@[option.mix_overlay]
+Sobrepor
+
+@[option.mix_add]
+Somar
+
+@[option.mix_subtract]
+Subtrair
+
+@[option.mix_darken]
+Escurecer
+
+@[option.mix_lighten]
+Clarear
+
+@[option.mix_difference]
+Diferença
+
+@[keywords.math_multiply]
+tingir, misturar cor e textura, tint
+
+@[keywords.math_lerp]
+misturar, mistura, mix, blend, lerp
+
+@[node.output_vertex]
+Vértices
+
+@[info.output_vertex]
+Dá forma à malha: Posição substitui o sítio de cada vértice, Desvio soma-se a ele, e Normal e Tangente rodam-no. As normais automáticas seguem a superfície movida, e a sombra também se move. O alcance diz quantos metros se move no máximo.
+
+@[keywords.output_vertex]
+vertex shader, deslocamento, deformar, vértice
+
+@[node.vertex_to_pixel]
+Vértice para píxel
+
+@[info.vertex_to_pixel]
+Calcula a entrada uma vez por vértice e mistura-a ao longo do triângulo. Mais leve do que por píxel, e uma forma de guardar um valor de antes de os vértices se moverem.
+
+@[keywords.vertex_to_pixel]
+interpolar, interpolador, varying
+
+@[node.reroute]
+Desvio de ligação
+
+@[info.reroute]
+Um ponto por onde passa uma ligação, para a levar à volta de outros nós. O valor não muda. Não leva texturas.
+
+@[keywords.reroute]
+reencaminhar, ponto, organizar, reroute
+
+@[node.logic_compare]
+Comparar
+
+@[info.logic_compare]
+Compara dois números: 1 quando é verdade, 0 quando não é. Alimenta o Escolher, ou serve de máscara.
+
+@[keywords.logic_compare]
+maior, menor, igual, se
+
+@[node.logic_branch]
+Escolher
+
+@[info.logic_branch]
+Dá um valor quando a condição é 1 e o outro quando é 0. Ambos são sempre calculados.
+
+@[keywords.logic_branch]
+se, senão, condição, branch, if
+
+@[node.logic_and]
+E
+
+@[info.logic_and]
+1 quando ambos são 1.
+
+@[node.logic_or]
+Ou
+
+@[info.logic_or]
+1 quando pelo menos um é 1.
+
+@[node.logic_not]
+Não
+
+@[info.logic_not]
+Transforma 1 em 0 e 0 em 1.
+
+@[node.math_modulo]
+Resto
+
+@[info.math_modulo]
+O que sobra de X dividido por B: conta e recomeça a cada B.
+
+@[node.math_sqrt]
+Raiz quadrada
+
+@[info.math_sqrt]
+A raiz quadrada. Números negativos dão 0.
+
+@[node.math_round]
+Arredondar
+
+@[info.math_round]
+O número inteiro mais próximo.
+
+@[node.math_ceil]
+Arredondar para cima
+
+@[info.math_ceil]
+O número inteiro acima.
+
+@[node.math_truncate]
+Truncar
+
+@[info.math_truncate]
+Corta as casas decimais: 1,7 dá 1 e -1,7 dá -1.
+
+@[node.math_log]
+Logaritmo
+
+@[info.math_log]
+O logaritmo natural, o inverso da exponencial.
+
+@[node.math_tangent]
+Tangente (ângulo)
+
+@[info.math_tangent]
+A tangente de um ângulo em radianos.
+
+@[node.math_arcsine]
+Arco seno
+
+@[info.math_arcsine]
+O ângulo, em radianos, cujo seno é X.
+
+@[node.math_arccosine]
+Arco cosseno
+
+@[info.math_arccosine]
+O ângulo, em radianos, cujo cosseno é X. Com um produto interno, o ângulo entre duas direções.
+
+@[node.math_arctangent2]
+Arco tangente 2
+
+@[info.math_arctangent2]
+O ângulo, em radianos, do ponto X, Y à volta da origem: de -π a π.
+
+@[node.math_distance]
+Distância
+
+@[info.math_distance]
+A distância entre A e B.
+
+@[node.math_ddx]
+DDX
+
+@[info.math_ddx]
+Quanto o valor muda até ao píxel seguinte na horizontal do ecrã.
+
+@[node.math_ddy]
+DDY
+
+@[info.math_ddy]
+Quanto o valor muda até ao píxel seguinte na vertical do ecrã.
+
+@[node.math_fwidth]
+Fwidth
+
+@[info.math_fwidth]
+Quanto o valor muda entre píxeis vizinhos, nos dois sentidos. Como suavidade de um Smoothstep, dá arestas nítidas sem serrilhado a qualquer distância.
+
+@[node.vector_transform]
+Transformar
+
+@[info.vector_transform]
+Leva uma posição, uma direção ou uma normal de um espaço para outro: o do próprio objeto, o mundo, a vista da câmara ou as tangentes da superfície.
+
+@[keywords.vector_transform]
+espaço, matriz, objeto, mundo, vista, tangente
+
+@[node.vector_refract]
+Refratar
+
+@[info.vector_refract]
+Dobra uma direção ao entrar noutra matéria. 1,33 é água e 1,5 é vidro. Sem ligação, dobra a vista.
+
+@[node.input_object_position]
+Posição no objeto
+
+@[info.input_object_position]
+Onde está o píxel no espaço do próprio objeto, antes de o grafo o mover. Não muda quando o objeto anda, roda ou cresce.
+
+@[node.input_object_normal]
+Normal no objeto
+
+@[info.input_object_normal]
+Para onde a superfície está virada no espaço do próprio objeto.
+
+@[node.input_tangent]
+Tangente
+
+@[info.input_tangent]
+A direção no mundo em que o uv anda para a direita. A malha precisa de tangentes.
+
+@[node.input_bitangent]
+Bitangente
+
+@[info.input_bitangent]
+A direção no mundo em que o uv anda para cima. A malha precisa de tangentes.
+
+@[node.input_vertex_color]
+Cor do vértice
+
+@[info.input_vertex_color]
+A cor pintada nos vértices da malha, como num ficheiro GLB. R, G, B e Alfa são os números do próprio ficheiro, para máscaras. Branco quando a malha não tem.
+
+@[node.input_uv2]
+Segundo UV
+
+@[info.input_uv2]
+O segundo conjunto de coordenadas de textura da malha, como num ficheiro GLB. O primeiro quando não há outro.
+
+@[node.input_vertex_index]
+Índice do vértice
+
+@[info.input_vertex_index]
+O número do vértice na malha. Nos píxeis é o de um dos vértices do triângulo: use-o nos vértices.
+
+@[node.input_instance_index]
+Índice da instância
+
+@[info.input_instance_index]
+O número da cópia quando muitas são desenhadas juntas, 0 caso contrário. Dá a cada uma a sua variação.
+
+@[node.uv_polar]
+Coordenadas polares
+
+@[info.uv_polar]
+A distância ao centro em X e o ângulo à volta dele em Y. Para anéis, raios e portais.
+
+@[node.uv_twirl]
+Redemoinho
+
+@[info.uv_twirl]
+Torce o uv à volta de um centro, mais quanto mais longe dele.
+
+@[node.uv_flipbook]
+Folha de fotogramas
+
+@[info.uv_flipbook]
+Uma imagem de uma folha com várias, a partir da primeira linha do uv. A velocidade passa-as; com velocidade 0, o Fotograma escolhe uma.
+
+@[keywords.uv_flipbook]
+sprites, animação, atlas, flipbook
+
+@[node.uv_parallax]
+Paralaxe
+
+@[info.uv_parallax]
+Desloca o uv segundo uma textura de altura (branco é alto) para a superfície parecer funda. Use o resultado nas texturas do material. A malha precisa de tangentes.
+
+@[node.texture_tinted]
+Textura com cor
+
+@[info.texture_tinted]
+Uma textura multiplicada por uma cor, ambas definidas por cada material no inspetor: a superfície habitual num só nó.
+
+@[keywords.texture_tinted]
+tingir, misturar cor e textura, tint
+
+@[node.texture_sample_level]
+Ler nível da textura
+
+@[info.texture_sample_level]
+Lê uma textura num nível escolhido: 0 é o mais nítido, e cada um a seguir tem metade do tamanho. Também funciona nos vértices.
+
+@[keywords.texture_sample_level]
+lod, mipmap, desfocar
+
+@[node.texture_triplanar]
+Triplanar
+
+@[info.texture_triplanar]
+Aplica uma textura a partir de três lados pela posição, por isso não precisa de uv nem estica. Para rochas, falésias e terreno.
+
+@[node.texture_panorama]
+Ler panorama
+
+@[info.texture_panorama]
+Lê uma imagem de 360° segundo uma direção. Sem ligação, é o que a superfície refletiria. Desfoque escolhe um nível mais pequeno.
+
+@[keywords.texture_panorama]
+ambiente, reflexo, hdri, 360
+
+@[node.texture_size]
+Tamanho da textura
+
+@[info.texture_size]
+Quantos píxeis tem uma textura na largura e na altura, e o tamanho de um no uv.
+
+@[node.texture_normal_blend]
+Misturar normais
+
+@[info.texture_normal_blend]
+Junta duas normais, como uma grande e um detalhe fino.
+
+@[keywords.texture_normal_blend]
+juntar, combinar, detalhe
+
+@[node.texture_normal_from_height]
+Normal a partir da altura
+
+@[info.texture_normal_from_height]
+Faz a normal de uma superfície elevada por um número, como um ruído. A força é quantos metros sobe o 1.
+
+@[keywords.texture_normal_from_height]
+relevo, bump
+
+@[node.color_blend]
+Misturar cores
+
+@[info.color_blend]
+Põe uma cor ou textura sobre outra como as camadas de um editor de imagem: multiplicar, ecrã, sobrepor e outros. A opacidade é quanto se vê.
+
+@[keywords.color_blend]
+mistura, tingir, combinar, camada, cor e textura, mix, tint, blend
+
+@[node.color_hue]
+Matiz
+
+@[info.color_hue]
+Roda a cor na roda das cores: 0,5 é a oposta e 1 volta ao início.
+
+@[node.color_saturation]
+Saturação
+
+@[info.color_saturation]
+A força da cor: 0 é cinzento, 1 deixa-a como está, mais torna-a mais viva.
+
+@[keywords.color_saturation]
+cinzento, dessaturar
+
+@[node.color_contrast]
+Contraste
+
+@[info.color_contrast]
+Afasta a cor do cinzento médio: 1 deixa-a como está, menos fica mais baça, mais fica mais dura.
+
+@[node.color_posterize]
+Posterizar
+
+@[info.color_posterize]
+Corta um valor ou uma cor suave em poucos degraus, como num desenho animado.
+
+@[keywords.color_posterize]
+cartoon, faixas, degraus, toon
+
+@[node.color_dither]
+Pontilhado
+
+@[info.color_dither]
+Transforma um valor entre 0 e 1 num padrão de pontos, 0 ou 1. Como alfa de um material recortado, desvanece sem transparência.
+
+@[keywords.color_dither]
+desvanecer, padrão, dither
+
+@[node.color_rgb_to_hsv]
+RGB para HSV
+
+@[info.color_rgb_to_hsv]
+Separa uma cor em matiz, saturação e valor, cada um de 0 a 1.
+
+@[node.color_hsv_to_rgb]
+HSV para RGB
+
+@[info.color_hsv_to_rgb]
+Faz uma cor a partir de matiz, saturação e valor, cada um de 0 a 1.
+
+@[node.shape_checkerboard]
+Xadrez
+
+@[info.shape_checkerboard]
+Quadrados que alternam entre dois valores ou cores.
+
+@[keywords.shape_checkerboard]
+quadrados, tabuleiro
+
+@[node.shape_circle]
+Círculo
+
+@[info.shape_circle]
+Um disco no uv: 1 dentro e 0 fora. A distância é até à borda, negativa dentro, para anéis e contornos.
+
+@[node.shape_rectangle]
+Retângulo
+
+@[info.shape_rectangle]
+Um retângulo no uv, com cantos redondos se quiser: 1 dentro e 0 fora.
+
+@[node.shape_polygon]
+Polígono
+
+@[info.shape_polygon]
+Uma forma de lados iguais no uv, do triângulo para cima: 1 dentro e 0 fora.
+
+@[node.effect_noise_3d]
+Ruído 3D
+
+@[info.effect_noise_3d]
+Ruído suave no espaço, de 0 a 1. Feito a partir da posição, não tem costuras em nenhuma malha. Some tempo à posição para o mover.
+
+@[node.effect_layered_noise]
+Ruído em camadas
+
+@[info.effect_layered_noise]
+Várias camadas de ruído 3D, cada uma mais fina e mais fraca: nuvens, fumo, rocha. Até 8 camadas.
+
+@[keywords.effect_layered_noise]
+fbm, fractal, oitavas, nuvens
+
+@[node.effect_cells_3d]
+Células 3D
+
+@[info.effect_cells_3d]
+Células no espaço: a distância ao ponto mais próximo, e um número próprio de cada célula. A fase move os pontos.
+
+@[keywords.effect_cells_3d]
+voronoi, worley, celular
+
+@[node.constant_vec4]
+Vetor 4
+
+@[info.constant_vec4]
+Quatro números fixos.
+
+@[node.property_slider]
+Propriedade deslizante
+
+@[info.property_slider]
+Um número que cada material deste grafo define com um controlo deslizante entre dois limites. Dê-lhe um nome.
+
+@[node.property_bool]
+Propriedade interruptor
+
+@[info.property_bool]
+Um interruptor que cada material deste grafo pode ligar (1) ou desligar (0). Alimenta o Escolher, ou multiplica o que liga.
+
+@[node.global_vec2]
+Vetor 2 global
+
+@[info.global_vec2]
+Dois números que o jogo define uma vez para todos os grafos que os leem: ShaderGlobals.set('nome', [x, y]) num script. Até lá o grafo usa o valor por omissão.
+
+@[node.global_vec4]
+Vetor 4 global
+
+@[info.global_vec4]
+Quatro números que o jogo define uma vez para todos os grafos que os leem: ShaderGlobals.set('nome', [x, y, z, w]) num script. Até lá o grafo usa o valor por omissão.
+
+@[port.cubemap]
+Cubemap
+
+@[setting.cubemap_side]
+Lado
+
+@[option.no_cubemap]
+Nenhum
+
+@[option.side_direction]
+Pela direção
+
+@[option.side_front]
+Frente (−Z)
+
+@[option.side_right]
+Direita (+X)
+
+@[option.side_back]
+Trás (+Z)
+
+@[option.side_left]
+Esquerda (−X)
+
+@[option.side_top]
+Cima (+Y)
+
+@[option.side_bottom]
+Baixo (−Y)
+
+@[error.cubemap_not_linked]
+Ligue um cubemap a este nó.
+
+@[node.property_cubemap]
+Propriedade cubemap
+
+@[info.property_cubemap]
+Um cubemap que cada material deste grafo pode escolher no inspetor. Crie um no explorador de recursos com Novo ▸ Cubemap.
+
+@[node.texture_cubemap]
+Ler cubemap
+
+@[info.texture_cubemap]
+Lê um cubemap segundo uma direção do mundo; sem ligação, é o que a superfície refletiria. Lado lê antes um só lado, pelo uv: frente é −Z, direita +X, trás +Z, esquerda −X, cima +Y e baixo −Y. Desfoque escolhe um nível mais pequeno.
+
+@[keywords.texture_cubemap]
+cubo, skybox, ambiente, reflexo, lado, face
+
+@[port.object_position]
+Posição
+
+@[port.object_normal]
+Normal
+
+@[port.bitangent]
+Bitangente
+
+@[port.uv2]
+UV 2
+
+@[port.vertex_index]
+Índice
+
+@[port.instance_index]
+Índice

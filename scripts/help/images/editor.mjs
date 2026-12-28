@@ -57,6 +57,22 @@ export class Editor {
     await sleep(800);
   }
 
+  /** Adds a behaviour to the entity selected, by its name. */
+  async addBehaviour(name) {
+    await this.click('.behaviours-header-container app-icon');
+    await this.click('.menu-container .menu-item-name', name);
+    await sleep(1000);
+  }
+
+  /** Opens the behaviours of the entity selected: the inspector starts with them closed. */
+  async unfold() {
+    await this.browser.run(() => {
+      const panels = document.querySelectorAll('editor-behaviour-panel > editor-inpector-toggle-panel, editor-terrain-inspector > editor-inpector-toggle-panel');
+      for (const panel of panels) if (panel.querySelector('.container').classList.contains('collapsed')) panel.querySelector('.chevron').click();
+    });
+    await sleep(600);
+  }
+
   /** Shows what is inside an entity. */
   expand(entity) {
     return this.browser.run((name) => {

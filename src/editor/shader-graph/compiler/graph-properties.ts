@@ -1,6 +1,6 @@
-import { GraphProperty, GraphPropertyType } from 'omega-game-engine';
+import { GraphProperty, GraphPropertyControl, GraphPropertyType } from 'omega-game-engine';
 import { NodeValue, PortType } from '../model/graph-types';
-import { glslType, portSize } from '../model/port-types';
+import { glslType, isSampler, portSize } from '../model/port-types';
 
 /** The uniform name for a property name: "Tint Color" → "p_tint_color". */
 export function uniformName(name: string, taken: ReadonlySet<string>): string {
@@ -12,8 +12,8 @@ export function uniformName(name: string, taken: ReadonlySet<string>): string {
 
 /** A property's default, made to fit its type. */
 export function propertyDefault(kind: PortType | 'color', value: NodeValue): number[] | string {
-  if (kind === 'texture') return typeof value === 'string' ? value : '';
-  const size = kind === 'color' ? 4 : portSize(kind);
+  if (isSampler(kind)) return typeof value === 'string' ? value : '';
+  const size = kind === 'color' ? 4 : portSize(kind as PortType);
   const numbers = Array.isArray(value) ? value : [];
   return Array.from({ length: size }, (_, i) => (Number.isFinite(numbers[i]) ? numbers[i]! : kind === 'color' ? 1 : 0));
 }
@@ -27,12 +27,15 @@ export class PropertyTable {
    * The uniform of a property, made the first time its name is seen.
    * @returns The uniform, or null when the name already has another type.
    */
-  use(name: string, kind: PortType | 'color', value: NodeValue): string | null {
+  use(name: string, kind: PortType | 'color', value: NodeValue, control?: GraphPropertyControl): string | null {
     const known = this.byName.get(name);
-    if (known) return known.type === kind ? known.uniform : null;
+    if (known) {
+      if (control) known.control ??= control;
+      return known.type === kind ? known.uniform : null;
+    }
     const uniform = uniformName(name, this.uniforms);
     this.uniforms.add(uniform);
-    this.byName.set(name, { name, uniform, type: kind as GraphPropertyType, default: propertyDefault(kind, value) });
+    this.byName.set(name, { name, uniform, type: kind as GraphPropertyType, default: propertyDefault(kind, value), ...(control ? { control } : {}) });
     return uniform;
   }
 

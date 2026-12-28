@@ -4,7 +4,7 @@
  * What the graph computes is exactly what a game computes; only the lights
  * are simpler.
  */
-import { CompiledShaderGraph, fillGraphTemplate, graphInputSource, graphVertexSource } from 'omega-game-engine';
+import { CompiledShaderGraph, fillGraphTemplate, graphInputDefines, graphInputSource, graphVertexSource } from 'omega-game-engine';
 
 /**
  * The preview's vertex shader; with the graph's vertex stage when it moves
@@ -14,26 +14,55 @@ import { CompiledShaderGraph, fillGraphTemplate, graphInputSource, graphVertexSo
 export function previewVertex(graph?: CompiledShaderGraph | null): string {
   const moves = !!graph?.vertex;
   return `#version 300 es
-layout(location = 0) in vec3 a_position;
+${graph ? graphInputDefines(graph) : ''}layout(location = 0) in vec3 a_position;
 layout(location = 1) in vec3 a_normal;
 layout(location = 2) in vec2 a_uv;
 layout(location = 3) in vec3 a_tangent;
 layout(location = 4) in vec3 a_bitangent;
 uniform mat4 u_viewProj;
-${moves ? 'uniform float u_time;\nvec3 graphVertexOffset(vec3 position, vec3 normal, vec2 uv);' : ''}
+uniform mat4 u_viewMatrix;
+const mat4 u_worldMatrix = mat4(1.0);
+${moves ? 'uniform float u_time;\nvoid graphVertex(inout vec3 position, inout vec3 normal, inout vec3 tangent, inout vec3 bitangent, vec2 uv, vec3 objectPosition, vec3 objectNormal);' : ''}
+// The shapes have no colours nor a second uv: white, and the first.
+#ifdef GRAPH_COLOR
+out vec4 v_vertexColor;
+#endif
+#ifdef GRAPH_UV2
+out vec2 v_uv2;
+#endif
+#ifdef GRAPH_OBJECT
+out vec3 v_objectPosition;
+out vec3 v_objectNormal;
+#endif
+#ifdef GRAPH_IDS
+flat out vec2 v_graphIds;
+#endif
 out vec2 v_uv;
 out vec3 v_normal;
 out vec3 v_position;
 out vec3 v_tangent;
 out vec3 v_bitangent;
 void main() {
-  vec3 position = a_position;
-${moves ? '  position += graphVertexOffset(position, normalize(a_normal), a_uv);' : ''}
+  vec3 position = a_position, normal = a_normal, tangent = a_tangent, bitangent = a_bitangent;
+#ifdef GRAPH_COLOR
+  v_vertexColor = vec4(1.0);
+#endif
+#ifdef GRAPH_UV2
+  v_uv2 = a_uv;
+#endif
+#ifdef GRAPH_OBJECT
+  v_objectPosition = a_position;
+  v_objectNormal = a_normal;
+#endif
+#ifdef GRAPH_IDS
+  v_graphIds = vec2(float(gl_VertexID), float(gl_InstanceID));
+#endif
+${moves ? '  graphVertex(position, normal, tangent, bitangent, a_uv, a_position, a_normal);' : ''}
   v_uv = a_uv;
-  v_normal = a_normal;
+  v_normal = normal;
   v_position = position;
-  v_tangent = a_tangent;
-  v_bitangent = a_bitangent;
+  v_tangent = tangent;
+  v_bitangent = bitangent;
   gl_Position = u_viewProj * vec4(position, 1.0);
 }
 ${moves ? graphVertexSource(graph!) : ''}`;
@@ -47,10 +76,13 @@ export const PREVIEW_VERTEX = previewVertex(null);
  * object at the origin, a fixed sun and a sky. Same functions, same meaning.
  */
 const PREVIEW_SCENE = `uniform mat4 u_viewProj;
+uniform mat4 u_viewMatrix;
 uniform float u_aspect;
 #define PREVIEW_SUN normalize(vec3(0.5, 0.8, 0.35))
 #define PREVIEW_SUN_COLOR vec3(1.0, 0.96, 0.88)
 vec3 previewSky(vec3 n) { return mix(vec3(0.18, 0.17, 0.16), vec3(0.35, 0.42, 0.55), n.y * 0.5 + 0.5); }
+mat4 graphObjectMatrix() { return mat4(1.0); }
+mat4 graphViewMatrix() { return u_viewMatrix; }
 vec3 graphObjectPosition() { return vec3(0.0); }
 vec3 graphObjectScale() { return vec3(1.0); }
 vec2 graphScreenUv(vec3 position) {

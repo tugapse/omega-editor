@@ -20,7 +20,9 @@ An entity does nothing by itself. Behaviours give it something to be or to do: a
 2. Under {{editor.inspectors.entity_inspector.title.behaviours}}, choose the button to add one.
 3. Search for it by name, and pick it.
 
-Each behaviour has its own section. Turn off {{editor.inspectors.behaviour_panel.label.active}} to try the scene without it, or remove it with {{editor.inspectors.behaviour_panel.button.remove}}.
+Each behaviour has its own section. Turn off {{editor.inspectors.behaviour_panel.label.active}} to try the scene without it, or remove it with {{editor.inspectors.behaviour_panel.button.remove}}. Sections start closed. The arrow at the end of a title opens and closes the section, and each entity keeps its sections as you left them.
+
+The two arrows before the switch move a behaviour up or down. They also run in that order, from the top.
 
 ## Link to another entity
 

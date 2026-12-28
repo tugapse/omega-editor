@@ -1,0 +1,26 @@
+<div class="toolbar">
+  <button type="button" (click)="save()" [disabled]="status() !== 'ready'" [attr.title]="tr('title.save_shortcut')">
+    <i class="fa-solid fa-floppy-disk"></i> {{ tr('button.save') }}@if (dirty()) {<span class="dot"></span>}
+  </button>
+  @if (failed()) {
+    <span class="error">{{ failed() }}</span>
+  } @else if (status() !== 'loading' && missing()) {
+    <span class="missing">{{ tr('status.missing_sides', { sides: missing() }) }}</span>
+  }
+</div>
+@switch (status()) {
+  @case ('loading') { <p class="message">{{ tr('status.loading') }}</p> }
+  @case ('failed') { <p class="message error">{{ tr('error.load_failed', { path: file().path }) }}</p> }
+  @default {
+    <div class="body">
+      <div class="unfolded">
+        @for (side of sides; track side) {
+          <editor-cubemap-side-tile [class]="side" [side]="side" [uri]="images()[side] ?? ''" [picture]="pictures()[side] ?? ''"
+            (picked)="choose(side, $event)" (shown)="view()?.lookAt(side)"></editor-cubemap-side-tile>
+        }
+        <p class="hint">{{ tr('info.sides') }}</p>
+      </div>
+      <editor-cubemap-view [pictures]="pictures()"></editor-cubemap-view>
+    </div>
+  }
+}

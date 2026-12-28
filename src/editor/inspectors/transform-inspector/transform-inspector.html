@@ -1,6 +1,7 @@
 <editor-inpector-toggle-panel
   [title]="tr('title.transform')"
-  [collapsed]="collapsed"
+  [collapsed]="folds.folded(transform.uuid)"
+  (toggle)="folds.set(transform.uuid, $event)"
   [isChild]="true"
 >
   <div class="header-content" header-content>

@@ -52,11 +52,10 @@
 }
 
 .form {
-  width: 330px;
   flex: none;
+  max-width: calc(100% - 540px); // The resizer's keep: the code and the other side stay in view.
   padding: 8px 10px;
   overflow-y: auto;
-  border-right: var(--editor-panel-border);
 }
 
 .code {
@@ -78,17 +77,17 @@
 }
 
 .side {
-  width: 280px;
   flex: none;
+  max-width: calc(100% - 540px); // The resizer's keep: the code and the other side stay in view.
   display: flex;
   flex-direction: column;
-  border-left: var(--editor-panel-border);
   min-height: 0;
   overflow-y: auto;
   > .field, > h4, > p, > ul { margin-left: 10px; margin-right: 10px; }
 }
 
-.preview { height: 230px; flex: none; border-bottom: var(--editor-panel-border); margin-bottom: 8px; }
+.preview { flex: none; max-height: calc(100% - 100px); }
+.preview-bar { margin-bottom: 8px; }
 
 h4 { margin: 12px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.6; }
 

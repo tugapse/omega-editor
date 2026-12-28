@@ -26,13 +26,14 @@ override update(elapsed: number): void {
 
 Every public field of the script, such as `speed`, shows in the inspector. Each entity can have its own value, saved with the scene. Fields that start with `_` do not show.
 
-To shape how a field looks, write one of these above it. Type `@` in the code editor to see them all.
+To shape how a field looks, write a [decorator](decorators.md) above it. These are the most used; type `@` in the code editor to see them all.
 
 | Write | To |
 | --- | --- |
 | `@range(0, 10, 0.1)` | Show a slider |
 | `@header("Movement")` | Start a section with a title |
 | `@tooltip("…")` | Explain the field when the mouse is over it |
+| `@entity` | Choose an entity of the scene |
 | `@hidden` | Keep it out of the inspector |
 
 ## When each part runs

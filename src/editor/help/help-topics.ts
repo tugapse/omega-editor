@@ -38,6 +38,7 @@ export const HELP_TOPICS: Readonly<Record<string, string>> = {
   'editor-material-settings': 'content/materials',
   'editor-texture-inspector': 'content/materials',
   'editor-shader-graph-window': 'content/shader-graph',
+  'editor-cubemap-window': 'content/materials',
   'editor-user-node-window': 'content/shader-graph',
   'editor-terrain-inspector': 'content/terrain',
   'editor-new-terrain-dialog': 'content/terrain',

@@ -13,10 +13,13 @@ function math(name: string, inputs: PortDef[], glsl: (ctx: EmitContext) => strin
 
 const one = (port: PortDef, value: number[]): PortDef => ({ ...port, default: value });
 
+/** How much a value changes from one pixel to the next: only pixels have neighbours. */
+const derivative = (name: string, fn: string): NodeDef => ({ ...math(name, [X], (c) => `${fn}(${c.input('x')})`), pixelOnly: true });
+
 export const MATH_NODES: readonly NodeDef[] = [
   math('add', [A, B], (c) => `(${c.input('a')} + ${c.input('b')})`),
   math('subtract', [A, B], (c) => `(${c.input('a')} - ${c.input('b')})`),
-  math('multiply', [one(A, [1]), one(B, [1])], (c) => `(${c.input('a')} * ${c.input('b')})`),
+  { ...math('multiply', [one(A, [1]), one(B, [1])], (c) => `(${c.input('a')} * ${c.input('b')})`), keywords: true },
   math('divide', [A, one(B, [1])], (c) => `(${c.input('a')} / ${c.input('b')})`),
   math('one_minus', [X], (c) => `(1.0 - ${c.input('x')})`),
   math('power', [X, one(B, [2])], (c) => `pow(max(${c.input('x')}, 0.0), ${c.input('b')})`),
@@ -31,8 +34,11 @@ export const MATH_NODES: readonly NodeDef[] = [
   math('saturate', [X], (c) => `clamp(${c.input('x')}, 0.0, 1.0)`),
   math('min', [A, B], (c) => `min(${c.input('a')}, ${c.input('b')})`),
   math('max', [A, B], (c) => `max(${c.input('a')}, ${c.input('b')})`),
-  math('lerp', [A, one(B, [1]), { id: 't', labelKey: 'port.t', type: 'dynamic', default: [0.5] }],
-    (c) => `mix(${c.input('a')}, ${c.input('b')}, ${c.input('t')})`),
+  {
+    ...math('lerp', [A, one(B, [1]), { id: 't', labelKey: 'port.t', type: 'dynamic', default: [0.5] }],
+      (c) => `mix(${c.input('a')}, ${c.input('b')}, ${c.input('t')})`),
+    keywords: true,
+  },
   math('clamp', [X, { id: 'min', labelKey: 'port.min', type: 'dynamic', default: [0] }, { id: 'max', labelKey: 'port.max', type: 'dynamic', default: [1] }],
     (c) => `clamp(${c.input('x')}, ${c.input('min')}, ${c.input('max')})`),
   math('smoothstep', [{ id: 'edge0', labelKey: 'port.edge0', type: 'dynamic', default: [0] }, { id: 'edge1', labelKey: 'port.edge1', type: 'dynamic', default: [1] }, X],
@@ -46,5 +52,19 @@ export const MATH_NODES: readonly NodeDef[] = [
   ], (c) => `mix(${c.input('out_min')}, ${c.input('out_max')}, (${c.input('x')} - ${c.input('in_min')}) / max(${c.input('in_max')} - ${c.input('in_min')}, 0.00001))`),
   math('dot', [A, B], (c) => `dot(${c.input('a')}, ${c.input('b')})`, FLOAT_OUT),
   math('length', [X], (c) => `length(${c.input('x')})`, FLOAT_OUT),
+  math('modulo', [X, one(B, [1])], (c) => `mod(${c.input('x')}, ${c.input('b')})`),
+  math('sqrt', [X], (c) => `sqrt(max(${c.input('x')}, 0.0))`),
+  math('round', [X], (c) => `floor(${c.input('x')} + 0.5)`),
+  math('ceil', [X], (c) => `ceil(${c.input('x')})`),
+  math('truncate', [X], (c) => `trunc(${c.input('x')})`),
+  math('log', [one(X, [1])], (c) => `log(max(${c.input('x')}, 0.000001))`),
+  math('tangent', [X], (c) => `tan(${c.input('x')})`),
+  math('arcsine', [X], (c) => `asin(clamp(${c.input('x')}, -1.0, 1.0))`),
+  math('arccosine', [X], (c) => `acos(clamp(${c.input('x')}, -1.0, 1.0))`),
+  math('arctangent2', [{ id: 'y', labelKey: 'port.y', type: 'dynamic', default: [0] }, one(X, [1])], (c) => `atan(${c.input('y')}, ${c.input('x')})`),
+  math('distance', [A, B], (c) => `distance(${c.input('a')}, ${c.input('b')})`, FLOAT_OUT),
+  derivative('ddx', 'dFdx'),
+  derivative('ddy', 'dFdy'),
+  derivative('fwidth', 'fwidth'),
   math('step', [{ id: 'edge', labelKey: 'port.edge', type: 'dynamic', default: [0.5] }, X], (c) => `step(${c.input('edge')}, ${c.input('x')})`),
 ];

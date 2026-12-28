@@ -116,8 +116,13 @@ export function inlineSubgraph(type: string, graph: ShaderGraph, outer: EmitCont
       temp: (t, expr) => outer.temp(t, expr),
       line: (statement) => outer.line(statement),
       declare: (key, glsl) => outer.declare(key, glsl),
-      property: (name, t, value) => outer.property(name, t, value),
+      property: (name, t, value, control) => outer.property(name, t, value, control),
       global: (name, t, value) => outer.global(name, t, value),
+      reads: (input) => outer.reads(input),
+      interpolate: (t) => {
+        problems.push({ code: 'graph_only' });
+        return `${t}(0.0)`;
+      },
     },
   };
   const results: Record<string, string> = {};

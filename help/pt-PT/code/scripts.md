@@ -26,13 +26,14 @@ override update(elapsed: number): void {
 
 Cada campo público do script, como `speed`, aparece no inspetor. Cada entidade pode ter o seu valor, guardado com a cena. Os campos que começam por `_` não aparecem.
 
-Para mudares o aspeto de um campo, escreve um destes por cima. Escreve `@` no editor de código para os veres todos.
+Para mudares o aspeto de um campo, escreve um [decorator](decorators.md) por cima. Estes são os mais usados; escreve `@` no editor de código para os veres todos.
 
 | Escreve | Para |
 | --- | --- |
 | `@range(0, 10, 0.1)` | Mostrar uma barra deslizante |
 | `@header("Movement")` | Começar uma secção com título |
 | `@tooltip("…")` | Explicar o campo quando o rato está por cima |
+| `@entity` | Escolher uma entidade da cena |
 | `@hidden` | Não o mostrar no inspetor |
 
 ## Quando corre cada parte

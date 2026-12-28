@@ -39,6 +39,16 @@ Open {{editor.inspectors.texture_sampling.button.sampling}} on the texture.
 - **Blurred pixel art:** choose a pixelated {{editor.inspectors.texture_sampling.label.filter}}.
 - **A line at the edge, or a repeated picture:** change {{editor.inspectors.texture_sampling.label.wrap}}. {{editor.inspectors.texture_sampling.option.repeat}} tiles it, and {{editor.inspectors.texture_sampling.option.clamp}} does not.
 
+## Cubemaps
+
+A cubemap is six images around a point: a sky, or a room to reflect.
+
+1. In Assets, press {{editor.asset_explorer.assets_explorer.button.new_menu_label}} and choose {{editor.asset_explorer.assets_explorer.list.new_cubemap}}. Its window opens.
+2. Put an image on each side. Every side says its name and the axis of the world it is towards: standing in the middle and facing {{editor.cubemap.side.front}} (−Z), {{editor.cubemap.side.right}} (+X) is on your right.
+3. Drag the view beside them to look around, and check that the edges meet. Then press {{editor.cubemap.button.save}}.
+
+Use it as the picture of the sky, or in a [shader graph](shader-graph.md) with {{editor.shader_graph.node.texture_cubemap}}. A side without an image is black. Images should be square, png, jpg or webp.
+
 ## Good to know
 
 - For effects that ordinary settings cannot give, such as water, shields or moving patterns, make a [shader graph](shader-graph.md).

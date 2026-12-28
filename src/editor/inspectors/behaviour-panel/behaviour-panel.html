@@ -1,5 +1,18 @@
-<editor-inpector-toggle-panel [title]="heading" [rightAlign]="true" [collapsed]="collapsed">
+<editor-inpector-toggle-panel [title]="heading" [rightAlign]="true" [collapsed]="folds.folded(behaviour.uuid)"
+  (toggle)="folds.set(behaviour.uuid, $event)">
   <div class="header-content" header-content>
+    @let up = order.canMove(behaviour, -1);
+    @let down = order.canMove(behaviour, 1);
+    @if (up || down) {
+      <span class="move">
+        <button type="button" [disabled]="!up" [title]="tr('button.move_up')" [attr.aria-label]="tr('button.move_up')" (click)="order.move(behaviour, -1, heading)">
+          <i class="fa-solid fa-arrow-up"></i>
+        </button>
+        <button type="button" [disabled]="!down" [title]="tr('button.move_down')" [attr.aria-label]="tr('button.move_down')" (click)="order.move(behaviour, 1, heading)">
+          <i class="fa-solid fa-arrow-down"></i>
+        </button>
+      </span>
+    }
     <input type="checkbox" [checked]="behaviour.active" (change)="behaviour.active = !behaviour.active" [title]="tr('label.active')" [attr.aria-label]="tr('label.active')">
     <app-icon class="icon" iconName="fa-trash" [title]="tr('button.remove')" (click)="remove()"></app-icon>
   </div>

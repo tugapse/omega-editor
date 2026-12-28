@@ -48,20 +48,33 @@ function cube(): PreviewMesh {
     { n: [0, 0, 1], t: [1, 0, 0], b: [0, 1, 0] }, { n: [0, 0, -1], t: [-1, 0, 0], b: [0, 1, 0] },
   ];
   for (const f of faces) {
-    const base = v.length / PREVIEW_STRIDE;
-    for (const [u, w] of [[0, 0], [1, 0], [1, 1], [0, 1]] as const) {
-      const p: V3 = [0, 1, 2].map((i) => (f.n[i]! + f.t[i]! * (u * 2 - 1) + f.b[i]! * (w * 2 - 1)) * 0.8) as V3;
+    grid(v, idx, (u, w) => {
+      const p = [0, 1, 2].map((i) => (f.n[i]! + f.t[i]! * (u * 2 - 1) + f.b[i]! * (w * 2 - 1)) * 0.8) as V3;
       push(v, p, f.n, [u, w], f.t, f.b);
-    }
-    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    });
   }
   return { vertices: new Float32Array(v), indices: new Uint16Array(idx) };
 }
 
+/** Squares along each side of a flat face: enough for a graph to bend it. */
+const FACE_STEPS = 32;
+
+/** A flat face as a grid of vertices, each put in by its place across and up (0 to 1). */
+function grid(v: number[], idx: number[], put: (u: number, w: number) => void): void {
+  const base = v.length / PREVIEW_STRIDE, row = FACE_STEPS + 1;
+  for (let y = 0; y < row; y++) for (let x = 0; x < row; x++) put(x / FACE_STEPS, y / FACE_STEPS);
+  for (let y = 0; y < FACE_STEPS; y++) {
+    for (let x = 0; x < FACE_STEPS; x++) {
+      const a = base + y * row + x;
+      idx.push(a, a + 1, a + row + 1, a, a + row + 1, a + row);
+    }
+  }
+}
+
 function plane(): PreviewMesh {
-  const v: number[] = [];
-  for (const [u, w] of [[0, 0], [1, 0], [1, 1], [0, 1]] as const) push(v, [(u * 2 - 1) * 1.2, (w * 2 - 1) * 1.2, 0], [0, 0, 1], [u, w], [1, 0, 0], [0, 1, 0]);
-  return { vertices: new Float32Array(v), indices: new Uint16Array([0, 1, 2, 0, 2, 3]) };
+  const v: number[] = [], idx: number[] = [];
+  grid(v, idx, (u, w) => push(v, [(u * 2 - 1) * 1.2, (w * 2 - 1) * 1.2, 0], [0, 0, 1], [u, w], [1, 0, 0], [0, 1, 0]));
+  return { vertices: new Float32Array(v), indices: new Uint16Array(idx) };
 }
 
 /** A shape's mesh. */

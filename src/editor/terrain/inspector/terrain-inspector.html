@@ -1,4 +1,4 @@
-<editor-inpector-toggle-panel [title]="tr('title.terrain')" [collapsed]="false">
+<editor-inpector-toggle-panel [title]="tr('title.terrain')" [collapsed]="folds.folded(terrain.uuid)" (toggle)="folds.set(terrain.uuid, $event)">
   <nav class="tabs">
     @for (t of tabs; track t.id) {
       <button type="button" [class.on]="state.tab === t.id" (click)="state.setTab(t.id)">{{ tr(t.labelKey) }}</button>

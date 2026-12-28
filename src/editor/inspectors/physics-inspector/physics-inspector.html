@@ -1,9 +1,4 @@
-<editor-inpector-toggle-panel [title]="title" [rightAlign]="true" [collapsed]="false">
-  <div class="header-content" header-content>
-    <input type="checkbox" [checked]="behaviour.active" (change)="toggleActive()" [title]="tr('label.active')">
-    <app-icon class="icon" iconName="fa-trash" (click)="remove()"></app-icon>
-  </div>
-
+<editor-behaviour-panel [behaviour]="behaviour" [heading]="title">
   @if (collider; as c) {
     <label class="row">{{ tr('label.shape') }}
       <select (change)="setShape($event)">
@@ -68,4 +63,4 @@
       <div class="actions"><button (click)="addCollider()">{{ tr('button.add_collider') }}</button></div>
     }
   }
-</editor-inpector-toggle-panel>
+</editor-behaviour-panel>

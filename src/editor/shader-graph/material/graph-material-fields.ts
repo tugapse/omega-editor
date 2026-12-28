@@ -1,13 +1,15 @@
-import { ChangeDetectionStrategy, Component, OnChanges, inject, input, signal } from '@angular/core';
-import { GraphMaterial, GraphProperty, ResourceHandle, Resources, Texture } from 'omega-game-engine';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { GraphMaterial, GraphProperty, GraphPropertyControl, ResourceHandle, Resources, Texture } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
 import { WindowService } from '@editor/shell/window/window.service';
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
 import { MISSING_TEXTURE_URI, TextureChoice } from '@editor/assets/texture-refs';
+import { AssetSlot } from '@editor/inspectors/asset-slot/asset-slot';
 import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { ShaderGraphWindow } from '../window/shader-graph-window';
 import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
 import { colorToHex, hexToColor } from '@editor/shared/color-hex';
+import { shaderGraphsRefreshed } from '../scene/shader-graph-scene';
 import { tr } from '../shader-graph.i18n';
 
 /**
@@ -16,12 +18,12 @@ import { tr } from '../shader-graph.i18n';
  */
 @Component({
   selector: 'editor-graph-material-fields',
-  imports: [TextureSlot],
+  imports: [TextureSlot, AssetSlot],
   templateUrl: './graph-material-fields.html',
   styleUrl: './graph-material-fields.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GraphMaterialFields implements OnChanges {
+export class GraphMaterialFields {
   protected readonly tr = tr;
   private readonly editor = inject(EditorService);
   private readonly windows = inject(WindowService);
@@ -37,12 +39,26 @@ export class GraphMaterialFields implements OnChanges {
   /** The textures this inspector holds for each material slot, released when replaced. */
   private static held = new WeakMap<GraphMaterial, Map<string, ResourceHandle<Texture>>>();
 
-  ngOnChanges(): void {
-    this.failed.set(false);
-    this.material().loadGraph().then(
-      (graph) => this.properties.set(graph.properties),
-      () => this.failed.set(true),
-    );
+  constructor() {
+    // Again when the material changes, and when its graph is saved with other properties.
+    effect(() => {
+      const material = this.material();
+      shaderGraphsRefreshed();
+      this.failed.set(false);
+      material.loadGraph().then(
+        (graph) => {
+          if (material !== this.material()) return;
+          this.properties.set(graph.properties);
+          this.version.update((v) => v + 1);
+        },
+        () => this.failed.set(true),
+      );
+    });
+  }
+
+  /** The ends of a property shown as a slider. */
+  protected sliderOf(p: GraphProperty): Extract<GraphPropertyControl, { kind: 'slider' }> | null {
+    return p.control?.kind === 'slider' ? p.control : null;
   }
 
   /** The .shadergraph file beside the material's compiled graph, if the project has it. */
@@ -92,12 +108,25 @@ export class GraphMaterialFields implements OnChanges {
 
   protected hasOwn(p: GraphProperty): boolean {
     this.version();
+    if (p.type === 'cubemap') return !!this.material().cubemaps[p.name];
     return p.type === 'texture' ? !!this.material().textures[p.name] : !!this.material().values[p.name];
   }
 
   protected textureOf(p: GraphProperty): Texture | null {
     this.version();
     return this.material().textures[p.name] ?? null;
+  }
+
+  protected cubemapOf(p: GraphProperty): string {
+    this.version();
+    return this.material().cubemaps[p.name] ?? '';
+  }
+
+  protected setCubemap(p: GraphProperty, uri: string): void {
+    const { cubemaps } = this.material();
+    if (uri) cubemaps[p.name] = uri;
+    else delete cubemaps[p.name];
+    this.changed();
   }
 
   protected async setTexture(p: GraphProperty, choice: TextureChoice | null): Promise<void> {

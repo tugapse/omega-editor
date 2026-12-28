@@ -17,9 +17,9 @@ export interface NodeOrder {
  * The nodes the root reads, directly or not, in an order where every node
  * comes after those it reads. Nodes the root does not reach are left out.
  * @param graph The graph.
- * @param rootId The node to start from (the output).
+ * @param rootIds The nodes to start from (the outputs).
  */
-export function orderFrom(graph: ShaderGraph, rootId: string): NodeOrder {
+export function orderFrom(graph: ShaderGraph, ...rootIds: string[]): NodeOrder {
   const byId = new Map(graph.nodes.map((n) => [n.id, n]));
   const sources = new Map<string, string[]>();
   for (const l of graph.links) {
@@ -46,7 +46,7 @@ export function orderFrom(graph: ShaderGraph, rootId: string): NodeOrder {
     const node = byId.get(id);
     if (node) order.push(node);
   };
-  visit(rootId);
+  rootIds.forEach(visit);
   return cycle.length ? { order: [], cycle } : { order, cycle };
 }
 
