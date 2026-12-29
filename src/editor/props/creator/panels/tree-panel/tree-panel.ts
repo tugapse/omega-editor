@@ -4,8 +4,9 @@ import { RangeFillDirective } from '@editor/shared/directives/range-fill.directi
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { MAX_TREE_NODES } from '@editor/props/prop-document-file';
 import { TREE_PRESETS } from '@editor/props/generators/tree/tree-presets';
-import { DEFAULT_LEAVES, DEFAULT_TWIGS, TreeLeafShape, TreeNode, TreeRecipe } from '@editor/props/prop-types';
+import { DEFAULT_LEAVES, DEFAULT_TWIGS, TREE_LEAF_SHAPES, TreeLeafShape, TreeNode, TreeRecipe } from '@editor/props/prop-types';
 import { tr } from '../../prop-creator.utils';
+import { CrownPanel } from './crown-panel/crown-panel';
 import { FoliagePanel } from './foliage-panel/foliage-panel';
 import { TreeNodeEditor } from './tree-node-editor/tree-node-editor';
 
@@ -18,7 +19,7 @@ type TreeColour = 'barkColor' | 'barkDark' | 'leafColor' | 'leafColor2';
  */
 @Component({
   selector: 'editor-prop-tree-panel',
-  imports: [ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, TreeNodeEditor, FoliagePanel],
+  imports: [ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, TreeNodeEditor, CrownPanel, FoliagePanel],
   templateUrl: './tree-panel.html',
   styleUrls: ['../panels.scss', './tree-panel.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,6 +27,7 @@ type TreeColour = 'barkColor' | 'barkDark' | 'leafColor' | 'leafColor2';
 export class TreePanel {
   protected readonly tr = tr;
   protected readonly presets = TREE_PRESETS;
+  protected readonly leafShapes = TREE_LEAF_SHAPES;
   readonly recipe = input.required<TreeRecipe>();
   /** The prop's texture as it is, to show its leaves. */
   readonly texture = input<ImageData | null>(null);

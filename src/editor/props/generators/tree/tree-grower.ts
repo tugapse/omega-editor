@@ -2,12 +2,15 @@
  * The skeleton of a tree: the recipe's functions run in order, trunk first.
  * Each branch function grows branches on every branch the function before
  * made; a leaf function puts leaves on them. Always grown at full detail, so
- * every level of detail is the same tree (coarser levels skip points). Pure.
+ * every level of detail is the same tree (coarser levels skip points). With a
+ * crown to fill, the natural grower takes over. Pure.
  */
 import { TreeBranchNode, TreeLeafNode, TreeRecipe, TreeTrunkNode } from '../../prop-types';
 import { V3 } from './tree-math';
 import { TreeRandom } from './tree-random';
 import { TreeCurves } from './tree-curves';
+import { NaturalGrower } from './natural-grower';
+import { TreeBranch, TreeBranches, TreeLeaf, TreeSkeleton } from './tree-skeleton';
 import { Vec } from './vec';
 
 /** Segments per tree height of length: the trunk, and branches (they are thinner, so fewer show). */
@@ -15,41 +18,6 @@ const TRUNK_SEGMENTS = 24;
 const BRANCH_SEGMENTS_PER_HEIGHT = 14;
 const MAX_BRANCHES = 4000;
 const MAX_LEAVES = 6000;
-
-/** One branch (or the trunk) as a line of points with a radius at each. */
-export interface TreeBranch {
-  points: V3[];
-  radii: number[];
-  /** Wind level at each point: how far it sways. */
-  wind: number[];
-  /** Wind phase shared by the branch and what grows on it. */
-  phase: number;
-  /** Length in tree heights. */
-  length: number;
-  /** 0 for the trunk. */
-  level: number;
-  /** Roots: extra width at each point and how many lobes (trunk only). */
-  flare?: { amount: number[]; count: number; turn: number };
-}
-
-/** A leaf (a card or a clump) where it grows. */
-export interface TreeLeaf {
-  at: V3;
-  /** The direction of the branch there. */
-  along: V3;
-  size: number;
-  wind: number;
-  phase: number;
-  /** 0…1, fixed per leaf: which levels of detail keep it. */
-  rank: number;
-  /** A turn of its own, radians. */
-  turn: number;
-}
-
-export interface TreeSkeleton {
-  branches: TreeBranch[];
-  leaves: TreeLeaf[];
-}
 
 /** Grows a tree's skeleton: its trunk, branches and leaves. */
 export class TreeGrower {
@@ -63,6 +31,7 @@ export class TreeGrower {
     const rnd = TreeRandom.seeded(seed);
     const trunkNode = recipe.nodes[0]?.kind === 'trunk' ? recipe.nodes[0] : null;
     if (!trunkNode) return { branches: [], leaves: [] };
+    if (recipe.crown.shape !== 'free') return NaturalGrower.grow(recipe, rnd);
     const trunk = TreeGrower.trunk(trunkNode, rnd);
     const branches = [trunk];
     const leaves: TreeLeaf[] = [];
@@ -78,21 +47,6 @@ export class TreeGrower {
       if (!current.length) break;
     }
     return { branches, leaves };
-  }
-
-  /** The point, radius, wind and direction of a branch at t (0 foot, 1 tip). */
-  static branchAt(b: TreeBranch, t: number): { at: V3; radius: number; wind: number; along: V3 } {
-    const last = b.points.length - 1;
-    const f = Math.min(Math.max(t, 0), 1) * last;
-    const i = Math.min(Math.floor(f), last - 1);
-    const k = f - i;
-    const along = Vec.normalize(Vec.add(b.points[i + 1] ?? b.points[i], Vec.scale(b.points[i], -1)));
-    return {
-      at: Vec.lerp(b.points[i], b.points[i + 1] ?? b.points[i], k),
-      radius: b.radii[i] + ((b.radii[i + 1] ?? b.radii[i]) - b.radii[i]) * k,
-      wind: b.wind[i] + ((b.wind[i + 1] ?? b.wind[i]) - b.wind[i]) * k,
-      along,
-    };
   }
 
   private static trunk(node: TreeTrunkNode, rnd: () => number): TreeBranch {
@@ -134,7 +88,7 @@ export class TreeGrower {
       for (let i = 0; i < count && out.length < room; i++) {
         const t = from + (to - from) * Math.min(Math.max((i + 0.5 + (rnd() - 0.5) * 0.7) / count, 0), 1);
         turn += spin + (rnd() - 0.5) * 0.4;
-        const base = TreeGrower.branchAt(parent, t);
+        const base = TreeBranches.at(parent, t);
         const [u, v] = Vec.basis(base.along);
         const side = Vec.add(Vec.scale(u, Math.cos(turn)), Vec.scale(v, Math.sin(turn)));
         const tilt = angle * (0.85 + rnd() * 0.3);
@@ -173,7 +127,7 @@ export class TreeGrower {
       const count = Math.max(1, Math.round(node.count * (parent.level === 0 ? 1 : parent.length / longest)));
       for (let i = 0; i < count && out.length < room; i++) {
         const t = node.start + (1 - node.start) * Math.min((i + rnd()) / count, 1);
-        const base = TreeGrower.branchAt(parent, t);
+        const base = TreeBranches.at(parent, t);
         const size = node.size * (0.75 + rnd() * 0.5);
         out.push({
           at: Vec.add(base.at, Vec.scale(TreeGrower.jitter(rnd), size * 0.25)),

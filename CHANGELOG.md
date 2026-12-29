@@ -7,6 +7,12 @@
 - **Gizmos of scripts**: a script draws helpers in the Scene view, such as a range or a path, with `onDrawGizmos` (always) and `onDrawGizmosSelected` (while its entity, or one it is inside of, is selected). A button in the viewport's toolbar hides them. The game does not take their code.
 - A mesh's **Drawing** settings have four more: whether it shows its colour (off, it only hides what is behind it), its order among transparent ones, and its depth offset, which keeps faces in the same place from flickering.
 - Interfaces that stand in the world are picked with a click in the Scene view, and assets can be dropped on them.
+- **Realistic trees** in the Prop Creator:
+  - A **Crown** gives the tree its outline: round, oval, dome, cone, column or umbrella, with its width, where it starts and how uneven it is. The branches grow to its edge and end in leaves.
+  - The trunk can part into several **leaders**, and branches can grow flat, as a fir's.
+  - **Sprays**, a new kind of leaves: twigs full of leaves that bend and hang, each with its own shade.
+  - The bark is cracked in plates, and bark and leaves have relief that takes the light.
+  - The broadleaf, conifer and birch to start from are made with all of it. Trees saved before keep their shape.
 
 ### Fixed
 

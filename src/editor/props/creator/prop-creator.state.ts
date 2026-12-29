@@ -267,8 +267,10 @@ export class PropCreatorState implements OnDestroy {
   /** The prop's textures from what is loaded. */
   private compose(doc: PropDocument): PropTextures {
     const sources = this.givenSources();
+    const generator = PropGenerators.get(doc.generator);
     return TextureComposer.compose(
-      () => PropGenerators.get(doc.generator).texture(doc.recipe as never, doc.seed, sources), this.parts(), doc.material, this.images(),
+      () => generator.texture(doc.recipe as never, doc.seed, sources), this.parts(), doc.material, this.images(),
+      generator.relief && (() => generator.relief!(doc.recipe as never, doc.seed)),
     );
   }
 

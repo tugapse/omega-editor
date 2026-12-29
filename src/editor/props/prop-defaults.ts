@@ -50,7 +50,7 @@ export class PropDefaults {
       variants: grass ? 4 : category === 'tree' ? 2 : 3,
       material: { parts: {}, size: 512 },
       collision: { kind: category === 'stone' ? 'sphere' : category === 'tree' ? 'trunk' : 'none', minSize: category === 'stone' ? 0.6 : 0 },
-      lod: { levels: 2, distances: [big ? 60 : grass ? 15 : category === 'tree' ? 80 : 25] },
+      lod: category === 'tree' ? { levels: 3, distances: [30, 80] } : { levels: 2, distances: [big ? 60 : grass ? 15 : 25] },
       shadows: !grass,
     };
   }

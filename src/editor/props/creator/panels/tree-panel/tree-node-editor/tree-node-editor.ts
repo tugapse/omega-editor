@@ -13,6 +13,8 @@ interface NodeSlider {
   step: number;
   /** "percent", "degrees" or a number of decimals. */
   format: 'percent' | 'degrees' | number;
+  /** Only while the crown has a shape. */
+  shaped?: true;
 }
 
 /** The sliders of each kind of function, in the order they show. */
@@ -24,9 +26,12 @@ const SLIDERS: Record<TreeNode['kind'], NodeSlider[]> = {
     { key: 'flare', min: 0, max: 2, step: 0.05, format: 'percent' },
     { key: 'rootHeight', min: 0, max: 0.4, step: 0.01, format: 'percent' },
     { key: 'flareCount', min: 0, max: 12, step: 1, format: 0 },
+    { key: 'fork', min: 0, max: 5, step: 1, format: 0, shaped: true },
+    { key: 'forkHeight', min: 0.05, max: 0.9, step: 0.01, format: 'percent', shaped: true },
+    { key: 'forkSpread', min: 0, max: 80, step: 1, format: 'degrees', shaped: true },
   ],
   branch: [
-    { key: 'count', min: 0, max: 60, step: 1, format: 0 },
+    { key: 'count', min: 0, max: 120, step: 1, format: 0 },
     { key: 'start', min: 0, max: 1, step: 0.01, format: 'percent' },
     { key: 'end', min: 0, max: 1, step: 0.01, format: 'percent' },
     { key: 'length', min: 0.02, max: 1.5, step: 0.01, format: 'percent' },
@@ -35,6 +40,7 @@ const SLIDERS: Record<TreeNode['kind'], NodeSlider[]> = {
     { key: 'randomness', min: 0, max: 1, step: 0.01, format: 'percent' },
     { key: 'gravity', min: -1, max: 1, step: 0.01, format: 2 },
     { key: 'spin', min: 0, max: 360, step: 0.5, format: 'degrees' },
+    { key: 'flatness', min: 0, max: 1, step: 0.01, format: 'percent', shaped: true },
   ],
   leaf: [
     { key: 'count', min: 0, max: 60, step: 1, format: 0 },
@@ -54,9 +60,11 @@ const SLIDERS: Record<TreeNode['kind'], NodeSlider[]> = {
 export class TreeNodeEditor {
   protected readonly tr = tr;
   readonly node = input.required<TreeNode>();
+  /** The tree's crown has a shape to fill. */
+  readonly shaped = input(false);
   readonly changed = output<TreeNode>();
 
-  protected readonly sliders = computed(() => SLIDERS[this.node().kind]);
+  protected readonly sliders = computed(() => SLIDERS[this.node().kind].filter((s) => this.shaped() || !s.shaped));
 
   protected value(key: string): number {
     return (this.node() as unknown as Record<string, number>)[key];

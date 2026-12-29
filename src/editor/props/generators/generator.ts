@@ -41,6 +41,8 @@ export interface PropGenerator<G extends GeneratorId = GeneratorId> {
   extra(recipe: GeneratorRecipes[G], request: GeometryRequest, mesh: RawMesh): ExtraFn;
   /** The generated albedo. */
   texture(recipe: GeneratorRecipes[G], seed: number, sources: ModelSources): TexturePixels;
+  /** The relief of the generated albedo as a normal map laid out like it, at any size. */
+  relief?(recipe: GeneratorRecipes[G], seed: number): TexturePixels;
   /** The parts images can be given to, and where each is in the texture `texture` makes. */
   parts(recipe: GeneratorRecipes[G], sources: ModelSources): TexturePart[];
   /** Trunk radius and how deep it is planted, in prop units, from the measured height (and the finest meshes). */

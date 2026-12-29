@@ -1,7 +1,7 @@
 import { VERTEX_FLOATS, VERTEX_LAYOUT } from 'src/editor/props/format/prop-vertices';
 import { PropGenerators } from 'src/editor/props/generators/prop-generators';
 import { ModelSource } from 'src/editor/props/models/model-reader';
-import { DEFAULT_MODEL_RECIPE, PropDocument } from 'src/editor/props/prop-types';
+import { DEFAULT_MODEL_RECIPE, PropDocument, TreeRecipe } from 'src/editor/props/prop-types';
 import { TexturePart, TextureParts } from 'src/editor/props/textures/texture-parts';
 import { TexturePixels } from 'src/editor/props/textures/texture-noise';
 import { PropDefaults } from 'src/editor/props/prop-defaults';
@@ -68,9 +68,24 @@ describe('prop textures from images', () => {
     expect(at(none.normal!, 0.2, 0.5)[2]).toBeGreaterThan(250);
   });
 
+  it('has the relief a generator makes, until the part it is of gets an image', () => {
+    const doc = PropDefaults.create('tree'), base = generated(doc);
+    const relief = halves(32, [200, 128, 200, 255], [200, 128, 200, 255]);
+    const made = (parts: PropDocument['material']['parts']) => TextureComposer.compose(base, part(doc), { ...doc.material, parts }, new Map([['asset://b', halves(64, RED, BLUE)], ['asset://n', halves(64, [128, 220, 200, 255], [128, 220, 200, 255])]]), () => relief).normal;
+    const image = { strength: 1, flipGreen: false };
+    expect(made({})).toBe(relief);
+    expect(made({ bark: { ...image, albedo: 'asset://b' } })).toBeNull();
+    // Another part's normal map goes over a copy.
+    const both = made({ leaves: { ...image, normal: 'asset://n' } })!;
+    expect(at(both, 0.2, 0.5)[0]).toBe(200);
+    expect(at(both, 0.75, 0.5)[1]).toBeGreaterThan(150);
+    expect(at(relief, 0.75, 0.5)[1]).toBe(128);
+  });
+
   it('cuts holes in leaf cards, and shows the generated leaves through them on clumps', () => {
     const doc = PropDefaults.create('tree');
     doc.material.parts = { leaves: { albedo: 'asset://l', strength: 1, flipGreen: false } };
+    (doc.recipe as TreeRecipe).leafShape = 'clumps';
     const images = new Map([['asset://l', halves(32, CLEAR, RED)]]);
     const clumps = TextureComposer.compose(generated(doc), part(doc), doc.material, images);
     expect(clumps.cutout).toBeFalse();

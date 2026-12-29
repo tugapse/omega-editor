@@ -55,6 +55,29 @@ export class TextureNoise {
     return sum / total;
   }
 
+  /**
+   * Cells of uneven shape, repeating every `across` cells along u and `up` along v.
+   * @returns `edge`: how far the point is from the border with the next cell (0 on it, in cells); `id`: 0…1, the cell's own.
+   */
+  static cells(u: number, v: number, across: number, up: number, seed: number): { edge: number; id: number } {
+    const x = u * across, y = v * up, x0 = Math.floor(x), y0 = Math.floor(y);
+    const wrap = (i: number, period: number): number => ((i % period) + period) % period;
+    let near = Infinity, next = Infinity, id = 0;
+    for (let j = -1; j <= 1; j++) {
+      for (let i = -1; i <= 1; i++) {
+        const cx = wrap(x0 + i, across), cy = wrap(y0 + j, up);
+        const px = x0 + i + 0.1 + 0.8 * TextureNoise.hash(cx, cy, seed), py = y0 + j + 0.1 + 0.8 * TextureNoise.hash(cx, cy, seed + 1);
+        const d = Math.hypot(px - x, py - y);
+        if (d < near) {
+          next = near;
+          near = d;
+          id = TextureNoise.hash(cx, cy, seed + 2);
+        } else if (d < next) next = d;
+      }
+    }
+    return { edge: next - near, id };
+  }
+
   private static smooth(t: number): number {
     return t * t * (3 - 2 * t);
   }
