@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
+import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { MAX_TREE_NODES } from '@editor/props/prop-document-file';
 import { TREE_PRESETS } from '@editor/props/generators/tree/tree-presets';
@@ -17,7 +18,7 @@ type TreeColour = 'barkColor' | 'barkDark' | 'leafColor' | 'leafColor2';
  */
 @Component({
   selector: 'editor-prop-tree-panel',
-  imports: [ColorFieldDirective, InpectorTogglePanel, TreeNodeEditor, FoliagePanel],
+  imports: [ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, TreeNodeEditor, FoliagePanel],
   templateUrl: './tree-panel.html',
   styleUrls: ['../panels.scss', './tree-panel.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +86,11 @@ export class TreePanel {
 
   protected setShape(e: Event): void {
     this.changed.emit({ leafShape: (e.target as HTMLSelectElement).value as TreeLeafShape });
+  }
+
+  protected setBark(key: 'barkRepeat' | 'barkStretch', e: Event): void {
+    const v = Number((e.target as HTMLInputElement).value);
+    if (Number.isFinite(v)) this.changed.emit({ [key]: v });
   }
 
   protected setColour(key: TreeColour, e: Event): void {

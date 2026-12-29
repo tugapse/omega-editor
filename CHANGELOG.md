@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- **Bark of generated trees**: it was stretched once round and once up every branch, whatever its size. It now keeps its proportions and repeats up the branches, thin ones take fewer turns of it, and the generated bark joins itself without a seam. The Prop Creator has two settings for it: how many times it goes round the trunk, and its height. Trees saved before change when they are saved again.
 - The selection box appears around a model that is still loading, as after undoing a deletion.
 
 ### Changed

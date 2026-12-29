@@ -226,6 +226,10 @@ export interface TreeRecipe {
   nodes: TreeNode[];
   leafShape: TreeLeafShape;
   foliage: Foliage;
+  /** Times the bark's texture goes round the foot of the trunk; thinner branches take fewer. */
+  barkRepeat: number;
+  /** Height of the bark's texture over its width, on the tree. */
+  barkStretch: number;
   barkColor: string;
   barkDark: string;
   leafColor: string;
@@ -358,6 +362,8 @@ export const DEFAULT_TREE_RECIPE: TreeRecipe = {
   nodes: [DEFAULT_TRUNK, DEFAULT_BRANCH, DEFAULT_TWIGS, DEFAULT_LEAVES],
   leafShape: 'clumps',
   foliage: DEFAULT_FOLIAGE,
+  barkRepeat: 2,
+  barkStretch: 1,
   barkColor: '#6b5442',
   barkDark: '#3a2c22',
   leafColor: '#4f7a2e',

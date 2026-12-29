@@ -21,7 +21,8 @@ import { TreePanel } from 'src/editor/props/creator/panels/tree-panel/tree-panel
 class Host {
   readonly recipe = signal<TreeRecipe>(structuredClone(DEFAULT_TREE_RECIPE));
   readonly generators: GeneratorId[] = [];
-  readonly parts = new TreeGenerator().parts(DEFAULT_TREE_RECIPE);
+  // The bark repeats by the recipe; a part that repeats by itself has a slider.
+  readonly parts = new TreeGenerator().parts(DEFAULT_TREE_RECIPE).map((p) => (p.id === 'bark' ? { ...p, repeat: 'both' as const } : p));
   readonly material = signal<PropMaterial>({ size: 512, parts: { bark: { normal: 'asset://n', strength: 1, flipGreen: false } } });
 
   patch(p: Partial<TreeRecipe>): void {

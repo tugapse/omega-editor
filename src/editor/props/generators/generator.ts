@@ -24,6 +24,8 @@ export interface PropGenerator<G extends GeneratorId = GeneratorId> {
   id: G;
   /** Categories that can use it. */
   categories: readonly PropCategory[];
+  /** Its uvs go past the top and bottom of the texture, which repeats there. */
+  repeatsUp?: boolean;
   /** Thin surfaces seen from both sides (blades, leaves): the engine draws them without culling. */
   doubleSided(recipe: GeneratorRecipes[G]): boolean;
   /** Alpha below which the albedo is cut out (leaf cards); absent: opaque. */

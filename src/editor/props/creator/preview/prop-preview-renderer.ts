@@ -168,21 +168,23 @@ export class PropPreviewRenderer {
   /**
    * Uses an image as the albedo.
    * @param image Its pixels.
+   * @param repeatsUp Repeat it past its top and bottom.
    */
-  setTexture(image: ImageData): void {
-    this.upload(this.texture, image);
+  setTexture(image: ImageData, repeatsUp = false): void {
+    this.upload(this.texture, image, repeatsUp);
   }
 
   /**
    * Lights the prop with a normal map.
    * @param image Its pixels, or null for none.
+   * @param repeatsUp Repeat it past its top and bottom.
    */
-  setNormal(image: ImageData | null): void {
+  setNormal(image: ImageData | null, repeatsUp = false): void {
     this.hasNormal = !!image;
-    if (image) this.upload(this.normalTexture, image);
+    if (image) this.upload(this.normalTexture, image, repeatsUp);
   }
 
-  private upload(texture: WebGLTexture, image: ImageData): void {
+  private upload(texture: WebGLTexture, image: ImageData, repeatsUp: boolean): void {
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -192,7 +194,7 @@ export class PropPreviewRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeatsUp ? gl.REPEAT : gl.CLAMP_TO_EDGE);
   }
 
   /**

@@ -93,6 +93,12 @@ export class PropCreatorState implements OnDestroy {
     return doc ? PropBake.alphaCutoff(doc, this.cutout()) : 0;
   });
 
+  /** Whether the textures repeat past their top and bottom. */
+  readonly repeatsUp = computed(() => {
+    const doc = this.doc();
+    return doc ? !!PropGenerators.get(doc.generator).repeatsUp : false;
+  });
+
   /** The albedo the preview draws with. */
   readonly texture = signal<ImageData | null>(null);
   /** The normal map the preview draws with, or null for none. */

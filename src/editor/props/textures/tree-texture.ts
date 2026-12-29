@@ -1,12 +1,14 @@
 /**
- * The generated tree atlas: bark on the left half (streaks running up the
- * trunk), leaves on the right. For clumps the leaf half is leafy noise
+ * The generated tree atlas: bark on the left half (a tile that
+ * joins itself), leaves on the right. For clumps the leaf half is leafy noise
  * (with leaves drawn on it when the recipe asks); for cards it is a cluster of leaves on transparent ground, cut out by alpha. Pure.
  */
 import { TreeRecipe } from '../prop-types';
 import { TexturePixels, TextureNoise } from './texture-noise';
 import { TextureColor } from './texture-color';
+import { BarkTexture } from './bark-texture';
 import { FoliagePainter } from './foliage-painter';
+import { BARK_GUTTER } from '../generators/tree/bark-uvs';
 
 export const TREE_TILE = 256;
 
@@ -25,11 +27,9 @@ export class TreeTexture {
     const leaf = TextureColor.parse(recipe.leafColor), leaf2 = TextureColor.parse(recipe.leafColor2);
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        const u = x / size, v = y / size;
-        // Ridges run along v (up the branch): noise stretched along it.
-        const ridge = TextureNoise.fbm(u, v * 0.15, 6, 4, seed);
-        const groove = 1 - Math.min(Math.abs(TextureNoise.tile(u, v * 0.1, 10, seed + 5) - 0.5) * 7, 1);
-        const t = Math.min(Math.max(0.2 + ridge * 0.9 - groove * 0.45, 0), 1);
+        // The gutters at the sides go on with the tile's other side (the noise repeats).
+        const u = (x / size - BARK_GUTTER) / (1 - 2 * BARK_GUTTER);
+        const t = BarkTexture.shade(u, y / size, seed);
         TreeTexture.put(pixels, (y * width + x) * 4, TreeTexture.mix(dark, bark, t), 255);
       }
     }
