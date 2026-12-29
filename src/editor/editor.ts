@@ -55,7 +55,6 @@ import { WindowService } from "@editor/shell/window/window.service";
 import { EditorMainMenu } from "@editor/shell/editor-main-menu/editor-main-menu";
 import { NewTerrainDialog } from "@editor/terrain/creation/new-terrain-dialog/new-terrain-dialog";
 import { HeightmapTerrainDialog } from "@editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog";
-import { PropCreatorComponent } from "@editor/props/creator/prop-creator.component";
 import {
   QualityProfiles,
   Scene,
@@ -148,7 +147,6 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     EngineStatsComponent,
     WorkspaceComponent,
     EditorMainMenu,
-    PropCreatorComponent,
     Canvas,
     ParticleBar,
     EditorFooterPanelComponent,
@@ -1494,11 +1492,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       )
     )
       return;
-    if (
-      this.editorState.centralView() === "code" ||
-      this.editorState.centralView() === "prop"
-    )
-      return;
+    if (this.editorState.centralView() === "code") return;
     // The game has the keys while it plays: running (Shift) and jumping (Space).
     if (this.playing && !this.isPaused && el?.tagName === "CANVAS") return;
     event.preventDefault();
@@ -1524,8 +1518,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (
       !this.inspectorSelectedEntity ||
       this.outOfSceneView ||
-      this.editorState.centralView() === "code" ||
-      this.editorState.centralView() === "prop"
+      this.editorState.centralView() === "code"
     )
       return;
     event.preventDefault();
@@ -1544,10 +1537,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       event.key.toLowerCase() !== "s"
     )
       return;
-    // The Prop Creator saves its prop itself, and so do windows marked data-saves-itself (the shader graph).
-    if (this.editorState.centralView() === "prop") return;
     // The code editor has its own Save, and the scene is not on screen.
     if (this.editorState.centralView() === "code") return;
+    // Windows with a file of their own save it themselves (a shader graph, a prop).
     if ((event.target as Element | null)?.closest?.("[data-saves-itself]")) return;
     event.preventDefault();
     if ((event.target as HTMLElement | null)?.tagName === "CANVAS")

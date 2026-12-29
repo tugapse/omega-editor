@@ -1,20 +1,16 @@
 <header class="bar">
-  <button class="back" (click)="close()" [title]="tr('title.back_to_scene')"><i class="fa-solid fa-arrow-left"></i> {{ tr('button.back') }}</button>
-  <i class="fa-solid fa-tree"></i>
-  <span class="name">{{ name() || tr('label.prop_creator') }}</span>
-  @if (state.doc()) {
-    <span class="category">{{ categoryLabel() }}</span>
-  }
-  @if (state.dirty()) {
-    <span class="dirty" [title]="tr('title.unsaved')">●</span>
-  }
-  <span class="spacer"></span>
-  @if (state.message(); as m) {
-    <span class="message" [class.error]="m.error">{{ m.text }}</span>
-  }
   <button class="save" (click)="state.save()" [disabled]="!state.doc() || state.busy()" [title]="tr('title.save')">
     <i class="fa-solid fa-floppy-disk"></i> {{ tr('button.save') }}
   </button>
+  @if (state.dirty()) {
+    <span class="dirty" [title]="tr('title.unsaved')">●</span>
+  }
+  @if (state.doc()) {
+    <span class="category">{{ categoryLabel() }}</span>
+  }
+  @if (state.message(); as m) {
+    <span class="message" [class.error]="m.error">{{ m.text }}</span>
+  }
 </header>
 
 @if (state.doc(); as doc) {
@@ -75,8 +71,9 @@
   <div class="empty">
     @if (state.busy()) {
       <p>{{ tr('status.loading') }}</p>
-    } @else {
-      <p>{{ tr('info.nothing_open') }}</p>
     }
   </div>
+}
+@if (state.saving(); as saving) {
+  <editor-prop-saving-box [progress]="saving" (closed)="state.tellSave(null)"></editor-prop-saving-box>
 }
