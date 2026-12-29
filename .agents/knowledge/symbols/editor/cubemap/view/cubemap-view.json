@@ -1,0 +1,248 @@
+{
+  "source_path": "/editor/cubemap/view/cubemap-view.ts",
+  "symbols": [
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#SIZE",
+      "label": "Constant",
+      "name": "SIZE",
+      "parent": "",
+      "signature": "const SIZE = 600;",
+      "description": "A fixed constant defining the rendering size for the cubemap view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#PERSPECTIVE",
+      "label": "Constant",
+      "name": "PERSPECTIVE",
+      "parent": "",
+      "signature": "const PERSPECTIVE = 190;",
+      "description": "A fixed constant defining the perspective for the cubemap view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView",
+      "label": "Class",
+      "name": "CubemapView",
+      "parent": "",
+      "signature": "export class CubemapView {",
+      "description": "Component that renders an interactive cubemap view, allowing the user to look around by dragging the mouse, and displays side names and associated images.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.tr",
+      "label": "Property",
+      "name": "CubemapView.tr",
+      "parent": "CubemapView",
+      "signature": "protected readonly tr = tr;",
+      "description": "Holds the translation function imported from '../cubemap.i18n' for internationalization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.pictures",
+      "label": "Property",
+      "name": "CubemapView.pictures",
+      "parent": "CubemapView",
+      "signature": "readonly pictures = input.required<Partial<Record<CubemapSide, string>>>();",
+      "description": "Input property that provides a partial record mapping CubemapSide IDs to their image source strings. This input is required.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.size",
+      "label": "Property",
+      "name": "CubemapView.size",
+      "parent": "CubemapView",
+      "signature": "protected readonly size = SIZE;",
+      "description": "Stores the fixed rendering size constant (SIZE) used by the view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.perspective",
+      "label": "Property",
+      "name": "CubemapView.perspective",
+      "parent": "CubemapView",
+      "signature": "protected readonly perspective = PERSPECTIVE;",
+      "description": "Stores the fixed perspective constant (PERSPECTIVE) used by the view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.sides",
+      "label": "Property",
+      "name": "CubemapView.sides",
+      "parent": "CubemapView",
+      "signature": "protected readonly sides = CUBEMAP_SIDES.map((side) => ({ id: side.id, name: sideName(side.id), transform: sideTransform(side, SIZE) }));",
+      "description": "Pre-calculates and stores an array of side objects, mapping each CubemapSide ID to its name and calculated transform.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sideName",
+        "sideTransform"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.look",
+      "label": "Property",
+      "name": "CubemapView.look",
+      "parent": "CubemapView",
+      "signature": "protected readonly look = signal<CubeLook>({ yaw: 0, pitch: 0 });",
+      "description": "A signal that holds the current viewing state, initialized to zero yaw and pitch.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.turned",
+      "label": "Property",
+      "name": "CubemapView.turned",
+      "parent": "CubemapView",
+      "signature": "protected readonly turned = computed(() => lookTransform(this.look(), PERSPECTIVE));",
+      "description": "A computed signal that calculates the view transform based on the current viewing state (look signal) and the defined perspective.",
+      "params": {},
+      "returns": "the view transform",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "lookTransform"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.ahead",
+      "label": "Property",
+      "name": "CubemapView.ahead",
+      "parent": "CubemapView",
+      "signature": "protected readonly ahead = computed(() => sideName(sideTowards(lookDirection(this.look())).id));",
+      "description": "A computed signal that determines the name of the cubemap side currently facing the view direction derived from the look signal.",
+      "params": {},
+      "returns": "the name of the facing side",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "lookDirection",
+        "sideTowards",
+        "sideName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.held",
+      "label": "Property",
+      "name": "CubemapView.held",
+      "parent": "CubemapView",
+      "signature": "private held: { id: number; x: number; y: number } | null = null;",
+      "description": "Internal state tracking the pointer ID and coordinates when a drag interaction is active.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.lookAt",
+      "label": "Method",
+      "name": "CubemapView.lookAt",
+      "parent": "CubemapView",
+      "signature": "lookAt(id: CubemapSide): void",
+      "description": "Programmatically updates the viewing direction to face a specific cubemap side ID by setting the look signal.",
+      "params": {
+        "id": "The ID of the CubemapSide to look at"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "lookAtSide"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.press",
+      "label": "Method",
+      "name": "CubemapView.press",
+      "parent": "CubemapView",
+      "signature": "protected press(event: PointerEvent): void",
+      "description": "Captures a pointer event to initiate a drag interaction, setting the internal held state and capturing the pointer.",
+      "params": {
+        "event": "The PointerEvent captured on the component"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets this.held, calls setPointerCapture on the element",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.move",
+      "label": "Method",
+      "name": "CubemapView.move",
+      "parent": "CubemapView",
+      "signature": "protected move(event: PointerEvent): void",
+      "description": "Calculates the change in mouse position (delta) during a drag event. If the event matches the held pointer, it updates the look signal by adjusting yaw based on dx and pitch based on dy, clamping pitch between -90 and 90.",
+      "params": {
+        "event": "The PointerEvent during movement"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates this.held, updates the look signal",
+      "calls": [
+        "look.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cubemap-view.ts#CubemapView.release",
+      "label": "Method",
+      "name": "CubemapView.release",
+      "parent": "CubemapView",
+      "signature": "protected release(): void",
+      "description": "Ends the drag interaction by setting the internal held state to null.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "sets this.held to null",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

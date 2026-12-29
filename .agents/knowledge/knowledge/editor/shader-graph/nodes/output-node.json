@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the surface output node for a shader graph, managing which material properties are exposed to the final output. It dictates shader code generation by iterating over defined fields, conditionally emitting lines based on the node's 'mode' ('lit' or 'unlit') and 'fog' settings. The `emit` function handles preprocessor directives like `#define GRAPH_NO_FOG` and generates assignments to the output structure, ensuring only relevant fields are processed."
+    "semantic_summary": "This component defines the 'output.surface' node, which controls how shader graph results map to material surface properties within the engine. It manages the emission of shader code based on selected rendering modes ('lit' or 'unlit') and input connections. The node exposes various material fields like baseColor and alpha, while also handling specific shader directives like GRAPH_NO_FOG based on configuration settings. It serves as the final interface between the graph logic and the rendering pipeline."
   },
   "graph_edges": [
     {

@@ -1,63 +1,62 @@
 # MeshSlot (`src/editor/inspectors/mesh-slot/mesh-slot.ts`)
 
-This component manages the selection of a mesh for a renderer, allowing selection either via a direct URI input or by browsing available models and their constituent meshes.
+This component manages the selection of a mesh for a renderer, allowing selection either via a pre-set URI, a primitive's inherent mesh, or by browsing models from the project's assets.
 
 ## Look here to
-- How to trigger the mesh selection dropdown/panel?
-- Where is the logic for loading all available models in the project?
-- How to handle dropping a model asset onto the mesh slot?
-- What are the inputs (`meshUri`, `hasOwnMesh`) that control the slot's display state?
-- How to programmatically select a specific mesh URI?
+- How do I trigger the model browsing list for a mesh slot?
+- Where is the logic to handle dropping an asset onto the mesh slot?
+- How can I change the display name when a mesh URI is present?
+- What is the flow when a model has only one mesh versus multiple meshes?
+- How is the list of available models populated from the project assets?
 
 ## Not here
-- The definition of `DraggedAsset` or `OMEGA_ASSET_DRAG_TYPE`: found in [editor/assets/texture-refs.md](/editor/assets/texture-refs.md).
-- The service responsible for listing project assets: [AssetService](/app/api/services/asset.service.md).
-- The active project ID retrieval logic: [EditorStateService](/editor/core/editor-state.service.md).
+- Asset listing logic: Handled by the asset service ([app/api/services/asset.service.md]).
+- Dragging asset type definition: Defined in ([editor/assets/texture-refs.md]).
+- Active project context: Sourced from ([editor/core/editor-state.service.md]).
+- Core editor context: Provided by ([editor/core/editor.service.md]).
 
 ## How it works
 ### Initializing the Slot
 1. The component initializes by injecting `AssetService`, `EditorStateService`, and `EditorService`.
-2. The `displayName` getter determines the displayed text based on whether `meshUri` is set or if `hasOwnMesh` is true.
-3. The `isEmpty` getter checks if both `meshUri` and `hasOwnMesh` are false.
+2. The `displayName` getter determines the displayed name based on whether `meshUri` or `hasOwnMesh` is set.
 
-### Opening the Selector Panel
-1. Calling `toggle(event)` stops propagation, checks if already open, resets search/error states, and sets `isOpen` to true.
-2. If opening, `loadModels()` is called to populate the initial list of models.
+### Opening the Mesh Selection List
+1. Calling `toggle(event)` stops propagation, checks if already open, resets search/error states, and calls `loadModels()`.
+2. `loadModels()` retrieves the active project ID from `EditorStateService` and calls `AssetService.listAssets(projectId)` to fetch assets.
+3. Upon successful asset retrieval, it filters for models, populates `MeshSlot.modelNames`, and sets the component's `models` signal.
 
-### Loading Models
-1. `loadModels()` retrieves the `projectId` from `EditorStateService.activeProject()`.
-2. It calls `assets.listAssets(projectId)` to get all assets for the project.
-3. It filters these assets to find models (`MeshChoices.isModel(a)`), maps them to `ModelChoice` objects, and updates the static `MeshSlot.modelNames` map and the component's `models` signal.
-
-### Selecting a Model and Viewing Meshes
-1. `pickModel(model)` is called when a model is selected from the list.
-2. It calls `Resources.for(this.editor.gl).getModel(model.uri)` to fetch the model data.
-3. If successful, it creates `MeshChoice` objects, updates the static `MeshSlot.meshNames` map, and checks if the model has exactly one mesh.
-4. If one mesh, it calls `choose()` immediately. If multiple, it sets `openModel` and populates `meshes`, keeping the panel open.
-5. If fetching fails, it sets an error state via `tr('error.model_unreadable', ...)`.
+### Selecting a Model
+1. Calling `pickModel(model, event)` sets `isLoading` to true.
+2. It attempts to fetch the model data using `Resources.for(this.editor.gl).getModel(model.uri)`.
+3. If successful, it creates `MeshChoice` objects, updates `MeshSlot.modelNames` and `MeshSlot.meshNames`, and checks the count of resulting meshes.
+4. If one mesh exists, it calls `choose()` immediately.
+5. If multiple meshes exist, it sets the `meshes` signal, sets `openModel` to the selected model, and keeps the list open.
+6. If an error occurs during model reading, it sets the `error` signal.
 
 ### Selecting a Mesh
-1. `choose(mesh)` is called to finalize selection.
-2. It emits the `mesh.uri` via `meshSelected` and closes the panel (`isOpen.set(false)`).
+1. Calling `choose(mesh, event)` closes the slot (`isOpen.set(false)`) and emits the `meshSelected` event with the mesh's URI.
 
-### Drag and Drop
-1. `onDragOver(event)` checks if the dragged item type matches `OMEGA_ASSET_DRAG_TYPE` and sets `isDragOver` to true.
-2. `onDrop(event)` retrieves the raw data, parses it into a `DraggedAsset`, and if it is a model, calls `pickModel` using the asset's URI.
+### Dropping an Asset
+1. `onDragOver` and `onDragLeave` manage the `isDragOver` state based on `OMEGA_ASSET_DRAG_TYPE`.
+2. `onDrop(event)` retrieves the raw data using `OMEGA_ASSET_DRAG_TYPE`, parses it as `DraggedAsset`, and validates if it is a model file using `MeshChoices.isModel()`.
+3. If valid, it calls `pickModel` using the asset's URI.
 
 ## Changing it
-### Modifying Model Loading Behavior
-1. Update `loadModels()` to change how `assets.listAssets(projectId)` is called or how the resulting assets are filtered.
-2. If changing filtering logic, ensure the mapping to `ModelChoice` remains compatible with `MeshChoices.isModel(a)`.
+### Changing the Model Loading Source
+1. Modify `loadModels()` to use a different source for project assets instead of `this.assets.listAssets(projectId)`.
+2. Ensure the new source provides data structure compatible with `index.assets` containing assets with `id` and `filename`.
+3. Update the filtering logic within `loadModels()` to correctly identify models based on the new source's metadata.
 
-### Changing Mesh Selection Flow
-1. Modify `pickModel()` to alter the logic when `meshes.length === 1` vs. `meshes.length > 1`.
-2. If changing the single-mesh behavior, ensure `this.choose(meshes[0])` correctly emits the URI.
+### Altering Mesh Selection Behavior
+1. Modify `pickModel()` to change the condition under which `choose()` is called (e.g., changing from `meshes.length === 1` to a different threshold).
+2. If the selection logic changes, update the associated UI logic in `mesh-slot.html` to reflect the new state transitions.
+3. Verify that `MeshSlot.remember` correctly updates the static name maps for subsequent operations.
 
 ## Contracts & pitfalls
-- The component relies on `Resources.for(this.editor.gl).getModel(model.uri)` succeeding for model selection; failure results in an error state being displayed.
-- The static maps (`modelNames`, `meshNames`) are used across instances via `MeshSlot.remember()`; ensure consistency if multiple instances interact with the same data.
-- The `onDrop` handler strictly requires the dropped asset to be a model file, otherwise it logs a warning and exits.
-- The `meshSelected` output expects a string URI corresponding to a mesh.
+- The component relies on `Resources.for(this.editor.gl)` successfully resolving the model data; failure results in an error state being shown.
+- Static name maps (`modelNames`, `meshNames`) must be updated via `MeshSlot.remember` after any successful model load or mesh selection to ensure display names are correct across the application.
+- The `onDrop` handler strictly requires the dropped data to be parseable as `DraggedAsset` and validated as a model file via `MeshChoices.isModel()`.
+- The component uses `ChangeDetectionStrategy.Eager`, meaning state changes from signals will trigger immediate updates, which is expected behavior for this inspector.
 
 ## Configuration
 No configuration.

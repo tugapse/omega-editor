@@ -1,0 +1,378 @@
+{
+  "source_path": "/editor/cubemap/cubemap-window.ts",
+  "symbols": [
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#Status",
+      "label": "Type",
+      "name": "Status",
+      "parent": "",
+      "signature": "type Status = 'loading' | 'ready' | 'saving' | 'failed';",
+      "description": "Defines the possible states for the cubemap window's operational status.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow",
+      "label": "Class",
+      "name": "CubemapWindow",
+      "parent": "",
+      "signature": "export class CubemapWindow implements OnInit, OnDestroy {",
+      "description": "Manages the display, loading, editing, and saving lifecycle of a single cubemap file within the editor window. It handles initialization, user interaction for saving, and image loading from URIs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state (images, status, urls) and interacts with external services for file loading/saving.",
+      "calls": [
+        "CubemapFilesService.load",
+        "CubemapFile.write",
+        "CubemapWindow.show",
+        "CubemapFilesService.save",
+        "URL.createObjectURL",
+        "URL.revokeObjectURL"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.projectId",
+      "label": "Property",
+      "name": "CubemapWindow.projectId",
+      "parent": "CubemapWindow",
+      "signature": "readonly projectId = input.required<string>();",
+      "description": "Provides the unique identifier for the project context in which the cubemap window operates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.file",
+      "label": "Property",
+      "name": "CubemapWindow.file",
+      "parent": "CubemapWindow",
+      "signature": "readonly file = input.required<CubemapFileRef>();",
+      "description": "Provides a reference to the specific cubemap file being managed by this window instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.sides",
+      "label": "Property",
+      "name": "CubemapWindow.sides",
+      "parent": "CubemapWindow",
+      "signature": "protected readonly sides = CUBEMAP_SIDES.map((s) => s.id);",
+      "description": "Stores an array of IDs corresponding to all possible sides of a cubemap, derived from the engine's definition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.view",
+      "label": "Property",
+      "name": "CubemapWindow.view",
+      "parent": "CubemapWindow",
+      "signature": "protected readonly view = viewChild(CubemapView);",
+      "description": "Holds a reference to the associated CubemapView component instance, allowing interaction with the visual representation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.status",
+      "label": "Property",
+      "name": "CubemapWindow.status",
+      "parent": "CubemapWindow",
+      "signature": "protected readonly status = signal<Status>('loading');",
+      "description": "A signal tracking the current operational state of the cubemap window, initialized to 'loading'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.failed",
+      "label": "Property",
+      "name": "CubemapWindow.failed",
+      "parent": "CubemapWindow",
+      "signature": "protected readonly failed = signal('');",
+      "description": "A signal that stores an error message if the cubemap loading or saving process fails.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.images",
+      "label": "Property",
+      "name": "CubemapWindow.images",
+      "parent": "CubemapWindow",
+      "signature": "protected readonly images = signal<CubemapImages>({});",
+      "description": "A signal holding the current collection of image URIs associated with each side of the cubemap.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.urls",
+      "label": "Property",
+      "name": "CubemapWindow.urls",
+      "parent": "CubemapWindow",
+      "signature": "private readonly urls = signal<ReadonlyMap<string, string>>(new Map());",
+      "description": "A private signal that maps image URIs to their corresponding object URLs, used for display.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.asked",
+      "label": "Property",
+      "name": "CubemapWindow.asked",
+      "parent": "CubemapWindow",
+      "signature": "private readonly asked = new Set<string>();",
+      "description": "A private set tracking URIs that are currently in the process of being loaded to prevent redundant requests.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.saved",
+      "label": "Property",
+      "name": "CubemapWindow.saved",
+      "parent": "CubemapWindow",
+      "signature": "private readonly saved = signal('');",
+      "description": "A signal storing the string representation of the last successfully saved state of the cubemap.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.closed",
+      "label": "Property",
+      "name": "CubemapWindow.closed",
+      "parent": "CubemapWindow",
+      "signature": "private closed = false;",
+      "description": "A private boolean flag indicating whether the window has been marked as closed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.dirty",
+      "label": "Property",
+      "name": "CubemapWindow.dirty",
+      "parent": "CubemapWindow",
+      "signature": "protected readonly dirty = computed(() => this.status() !== 'loading' && CubemapFile.write(this.images()) !== this.saved());",
+      "description": "Computes whether the current state of the cubemap differs from the last saved state, provided the window is not in the initial loading phase.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "CubemapFile.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.pictures",
+      "label": "Property",
+      "name": "CubemapWindow.pictures",
+      "parent": "CubemapWindow",
+      "signature": "protected readonly pictures = computed(() => {",
+      "description": "Generates an object mapping each cubemap side to its corresponding image URL, using the stored URLs if available.",
+      "params": {},
+      "returns": "Partial<Record<CubemapSide, string>>",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.missing",
+      "label": "Property",
+      "name": "CubemapWindow.missing",
+      "parent": "CubemapWindow",
+      "signature": "protected readonly missing = computed(() => this.sides.filter((s) => !this.images()[s]).map(sideName).join(', '));",
+      "description": "Computes a comma-separated string listing the names of cubemap sides that currently lack an assigned image.",
+      "params": {},
+      "returns": "string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.open",
+      "label": "Method",
+      "name": "CubemapWindow.open",
+      "parent": "",
+      "signature": "static open(windows: WindowService, projectId: string, file: CubemapFileRef): void",
+      "description": "Opens the cubemap window or brings it to the front if it is already open. It uses the WindowService to manage the window instance based on project and file ID.",
+      "params": {
+        "windows": "The WindowService instance responsible for managing open windows",
+        "projectId": "The ID of the current project",
+        "file": "The reference to the cubemap file to be displayed"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with WindowService to open/focus a window.",
+      "calls": [
+        "WindowService.openOnceWhere"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.ngOnInit",
+      "label": "Method",
+      "name": "CubemapWindow.ngOnInit",
+      "parent": "CubemapWindow",
+      "signature": "async ngOnInit(): Promise<void>",
+      "description": "Initializes the window component. It attempts to load the cubemap images using the files service, sets the initial saved state, and then triggers the loading of each required image URI.",
+      "params": {},
+      "returns": "A promise that resolves when initialization is complete",
+      "raises": [],
+      "side_effects": "Calls CubemapFilesService.load, updates internal state (images, status, saved), and calls show() for each URI.",
+      "calls": [
+        "CubemapFilesService.load",
+        "CubemapWindow.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.ngOnDestroy",
+      "label": "Method",
+      "name": "CubemapWindow.ngOnDestroy",
+      "parent": "CubemapWindow",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources when the component is destroyed. It sets the closed flag and revokes all object URLs held in the internal map to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Revokes object URLs via URL.revokeObjectURL.",
+      "calls": [
+        "URL.revokeObjectURL"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.canClose",
+      "label": "Method",
+      "name": "CubemapWindow.canClose",
+      "parent": "CubemapWindow",
+      "signature": "canClose(): boolean",
+      "description": "Determines if the window can be closed. It returns false if there are unsaved changes (dirty) unless the user explicitly confirms discarding those changes via a confirmation dialog.",
+      "params": {},
+      "returns": "boolean",
+      "raises": [],
+      "side_effects": "Interacts with the browser's confirm() function.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.choose",
+      "label": "Method",
+      "name": "CubemapWindow.choose",
+      "parent": "CubemapWindow",
+      "signature": "protected choose(side: CubemapSide, uri: string): void",
+      "description": "Updates the image URI for a specific cubemap side. If a new URI is provided, it triggers the loading of that image and updates the view to look at the chosen side.",
+      "params": {
+        "side": "The specific CubemapSide being modified",
+        "uri": "The new URI string for the side"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal images state and potentially triggers image loading via show().",
+      "calls": [
+        "CubemapWindow.show"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.save",
+      "label": "Method",
+      "name": "CubemapWindow.save",
+      "parent": "CubemapWindow",
+      "signature": "protected async save(): Promise<void>",
+      "description": "Saves the current state of the cubemap. It first checks if the window is ready; if so, it sets the status to 'saving', calls the files service to persist the data, and updates the saved state upon success or failure.",
+      "params": {},
+      "returns": "A promise that resolves when the save operation is complete",
+      "raises": [],
+      "side_effects": "Mutates status and failed state; calls CubemapFilesService.save.",
+      "calls": [
+        "CubemapFilesService.save",
+        "CubemapFile.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.onKey",
+      "label": "Method",
+      "name": "CubemapWindow.onKey",
+      "parent": "CubemapWindow",
+      "signature": "protected onKey(event: KeyboardEvent): void",
+      "description": "Handles keyboard events, specifically triggering the save operation when Ctrl+S or Cmd+S is pressed. It prevents the default browser actions for this key combination.",
+      "params": {
+        "event": "The KeyboardEvent object captured by the host binding"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls CubemapWindow.save() and prevents default/stop propagation.",
+      "calls": [
+        "CubemapWindow.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-window.ts#CubemapWindow.show",
+      "label": "Method",
+      "name": "CubemapWindow.show",
+      "parent": "CubemapWindow",
+      "signature": "private async show(uri: string): Promise<void>",
+      "description": "Loads an image from a given URI if it hasn't been asked for before. It creates an object URL, stores it, and updates the view to look at the corresponding side if successful.",
+      "params": {
+        "uri": "The URI string of the image to load"
+      },
+      "returns": "A promise that resolves when the image loading attempt is finished",
+      "raises": [],
+      "side_effects": "Calls CubemapFilesService.image, creates an object URL, updates internal state (urls, asked), and calls view().lookAt().",
+      "calls": [
+        "CubemapFilesService.image",
+        "CubemapWindow.view.lookAt"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

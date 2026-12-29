@@ -6,12 +6,22 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the UI window responsible for editing a user-defined shader node within a shader graph environment. It orchestrates the loading, live preview calculation, and persistence of the node's state. It handles user interactions like saving (Ctrl+S) and managing the GL context for real-time compilation error checking. The component relies on various services to manage file I/O and window presentation."
+    "semantic_summary": "This component manages the entire UI lifecycle for displaying and editing a user-defined node within a shader graph environment. It handles data loading via `UserNodesService`, state management (loading, ready, saving), and preview generation using WebGL context. Its primary role is to provide an interactive window interface for users to modify node parameters and trigger compilation previews."
   },
   "graph_edges": [
     {
       "source": "/editor/shader-graph/user-nodes/window/user-node-window.ts",
+      "target": "/editor/shell/docking/workspace-layout.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/user-nodes/window/user-node-window.ts",
       "target": "/editor/shell/window/window.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/user-nodes/window/user-node-window.ts",
+      "target": "/editor/shell/workspace/pane-resizer.json",
       "relation": "imports"
     }
   ],

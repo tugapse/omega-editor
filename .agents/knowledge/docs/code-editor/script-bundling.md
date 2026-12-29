@@ -1,48 +1,53 @@
 # ScriptBundling (`src/code-editor/script-bundling.ts`)
 
-This file manages the integration of custom script loading and engine mocking into the esbuild compilation process, defining how external scripts and the global game engine are resolved during bundling.
+This file manages the integration of project scripts and the global game engine into a single bundle using esbuild plugins, handling module resolution and dependency mocking.
 
 ## Look here to
-- How to configure esbuild to resolve local script imports using a provided map of file contents.
-- Where to find the logic for resolving relative script paths, including checking for `.ts`, `.js`, and `index.ts`.
-- How to inject the global `omega-game-engine` object into the bundle as if it were a standard module import.
-- What the specific names are for the engine exports (`omega-game-engine`) and scripts (`omega-scripts`).
+- How to resolve a script path when an import specifier is given?
+- How to configure esbuild to load scripts from a provided map of file contents?
+- What are the names used for the engine exports when mocking the global engine?
+- How to translate esbuild errors into `BundleProblem` objects?
+- Where is the logic for determining which functions are exported from the global engine?
 
 ## Not here
-- The definition of the global engine exports, which are read from `(window as any)[ENGINE_MODULE]` (see `main.md` for engine setup).
-- The specific error messages used during bundling, which are localized via `scoped('code_editor.browser_compiler')` (see `i18n/i18n.md`).
-- The core logic for the editor's main entry point initialization (see `main.md`).
+- The definition of the `Plugin` type or `Message` type (from `esbuild-wasm`).
+- The specific implementation of path manipulation (handled by `ScriptPaths` in `./script-paths`).
+- The global engine object itself (which is expected to be set in `main.ts` and accessed via `window`).
 
 ## How it works
 ### Script Resolution Flow
-1. The `ScriptBundling.scriptsPlugin` is initialized with a `files` Map containing all script contents.
-2. When esbuild encounters an import, `build.onResolve` intercepts it.
-3. If the import is the `ENGINE_MODULE`, it is skipped by the script plugin.
-4. If the import is the entry point, it checks the `files` Map; if missing, it reports an error using `tr('error.missing_entry_script')`.
-5. If the import is a local file (`.`), `ScriptBundling.resolve` is called to find the path by traversing the import structure and checking candidates (`path`, `path.ts`, `path.js`, `path/index.ts`).
-6. If resolved, the plugin returns the path and sets the namespace to `NS_SCRIPTS`.
-7. `build.onLoad` then uses the `files` Map to supply the content for any module loaded under the `NS_SCRIPTS` namespace.
+1. `ScriptBundling.scriptsPlugin` is called with a `files` Map.
+2. Inside the plugin's `setup`, `build.onResolve` intercepts imports.
+3. If the path is not `omega-game-engine`, it checks if the kind is `entry-point`. If so, it checks `files` for the path; otherwise, it reports a missing entry script error.
+4. If the path starts with '.', `ScriptBundling.resolve` is called to find the fully resolved path by traversing the file structure relative to the importer.
+5. If `ScriptBundling.resolve` returns a path, the resolver returns `{ path: resolved, namespace: NS_SCRIPTS }`; otherwise, it reports a script not found error.
+6. `build.onLoad` intercepts requests for namespace `omega-scripts` and loads the content directly from the `files` Map, using 'js' or 'ts' loader based on the file extension.
 
 ### Engine Mocking Flow
-1. The `ScriptBundling.enginePlugin` is initialized with `exportNames` derived from the global engine.
-2. When esbuild encounters an import matching `/^omega-game-engine$/`, `build.onResolve` directs it to the `NS_ENGINE` namespace.
-3. `build.onLoad` for the `NS_ENGINE` namespace executes a loader function that reads the global `window[ENGINE_MODULE]`, constructs a module content string exporting the provided `exportNames`, and returns this content.
+1. `ScriptBundling.enginePlugin` is called with `exportNames`.
+2. Inside the plugin's `setup`, `build.onResolve` intercepts imports matching `/^omega-game-engine$/` and resolves them to the namespace `omega-engine-global`.
+3. `build.onLoad` intercepts requests for namespace `omega-engine-global`.
+4. It constructs content by reading the global `window['omega-game-engine']`, logging an error if missing, and dynamically exporting each name provided in `exportNames` from the global object.
+
+### Error Translation Flow
+1. `ScriptBundling.problem` takes an `esbuild-wasm` `Message`.
+2. It calls `ScriptBundling.scriptPath` to clean the file path by removing the `omega-scripts:` prefix if present.
+3. It maps the message location to a `BundleProblem` structure.
 
 ## Changing it
 ### Modifying Script Resolution Logic
-1. Update `ScriptBundling.resolve` if new file extensions or alternative index file patterns need to be supported.
-2. Ensure the `files` Map passed to `ScriptBundling.scriptsPlugin` contains all necessary script contents.
-3. If path traversal logic needs adjustment (e.g., handling different root directories), modify the path manipulation within `ScriptBundling.resolve`.
+1. Modify `ScriptBundling.resolve` to change how path segments are processed (e.g., changing how `..` is handled).
+2. Update the logic in `ScriptBundling.scriptsPlugin`'s `onResolve` if the conditions for entry-point or unsupported imports need adjustment.
 
 ### Changing Engine Export Names
-1. Update the list of names passed to `ScriptBundling.enginePlugin` when creating the plugin instance.
-2. Verify that the names provided match the actual keys exported by the global object referenced by `ENGINE_MODULE` in `main.ts`.
+1. Modify `ScriptBundling.engineExportNames` to change how engine exports are identified (e.g., changing the regex or filtering logic).
+2. Ensure the list of names passed to `ScriptBundling.enginePlugin` reflects the new criteria.
 
 ## Contracts & pitfalls
-- The `ScriptBundling.resolve` function assumes that paths provided in the `files` Map are consistent with the structure implied by the `importer` path.
-- The `enginePlugin` relies on `window[ENGINE_MODULE]` existing on the global scope when the bundle runs.
-- The `scriptPath` method assumes the namespace prefix is exactly `${NS_SCRIPTS}:`.
-- The `engineExportNames` function filters out the 'default' export and only accepts standard identifier characters (`/^[A-Za-z_$][\w$]*$/`).
+- `ScriptBundling.resolve` assumes that paths provided in `files` are relative to the project root structure implied by `ScriptPaths`.
+- The `enginePlugin` relies on `window[ENGINE_MODULE]` being present and correctly structured when the bundle runs.
+- `ScriptBundling.problem` assumes that `message.location` will contain valid data or that default values (1, 0) are acceptable for missing location data.
+- The `scriptPath` method assumes that any file path prefixed with `omega-scripts:` is a script managed by this bundler.
 
 ## Configuration
 No configuration.

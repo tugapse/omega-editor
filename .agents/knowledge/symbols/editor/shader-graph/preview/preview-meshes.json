@@ -2,12 +2,12 @@
   "source_path": "/editor/shader-graph/preview/preview-meshes.ts",
   "symbols": [
     {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#PreviewShape",
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#PreviewShape",
       "label": "Type",
       "name": "PreviewShape",
       "parent": "",
       "signature": "export type PreviewShape = 'sphere' | 'cube' | 'plane';",
-      "description": "Defines the possible geometric shapes that can be used for preview meshes, which a graph reads to determine the mesh type.",
+      "description": "Defines the possible geometric shapes that can be used for preview meshes in the shader graph editor.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#PreviewMesh",
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#PreviewMesh",
       "label": "Interface",
       "name": "PreviewMesh",
       "parent": "",
       "signature": "export interface PreviewMesh { vertices: Float32Array; indices: Uint16Array; }",
-      "description": "Represents a complete geometric mesh structure containing vertex data and index data for rendering.",
+      "description": "Represents the geometric data structure for a preview mesh, containing vertex positions and triangle indices.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#PREVIEW_STRIDE",
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#PREVIEW_STRIDE",
       "label": "Constant",
       "name": "PREVIEW_STRIDE",
       "parent": "",
       "signature": "export const PREVIEW_STRIDE = 14;",
-      "description": "Specifies the total number of floats required per vertex in the mesh data structure, covering position (3), normal (3), UV (2), tangent (3), and bitangent (3).",
+      "description": "A constant defining the number of floating-point values used to describe a single vertex (position, normal, uv, tangent, bitangent).",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,52 +44,38 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#V3",
-      "label": "Type",
-      "name": "V3",
-      "parent": "",
-      "signature": "type V3 = [number, number, number];",
-      "description": "A type alias representing a 3-dimensional vector, typically used for positions, normals, or tangents.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#push",
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#push",
       "label": "Function",
       "name": "push",
       "parent": "",
       "signature": "function push(out: number[], p: V3, n: V3, uv: [number, number], t: V3, b: V3): void",
-      "description": "Aggregates vertex data (position, normal, UV, tangent, bitangent) into a single output array by appending the components sequentially.",
+      "description": "Aggregates vertex attributes (position, normal, UV, tangent, bitangent) into the provided output array.",
       "params": {
-        "out": "The array where vertex data is being accumulated",
-        "p": "The position vector (V3)",
-        "n": "The normal vector (V3)",
-        "uv": "The UV coordinate pair ([number, number])",
-        "t": "The tangent vector (V3)",
-        "b": "The bitangent vector (V3)"
+        "out": "The array where vertex data is accumulated",
+        "p": "Vertex position (3 floats)",
+        "n": "Vertex normal (3 floats)",
+        "uv": "Vertex UV coordinates (2 floats)",
+        "t": "Vertex tangent (3 floats)",
+        "b": "Vertex bitangent (3 floats)"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "mutates the 'out' array by appending data",
+      "side_effects": "mutates the 'out' array by appending 14 floats",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#sphere",
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#sphere",
       "label": "Function",
       "name": "sphere",
       "parent": "",
       "signature": "function sphere(rings = 32, segments = 48): PreviewMesh",
-      "description": "Generates the geometric data for a sphere mesh by iterating over specified rings and segments. It calculates vertex positions, normals, UVs, tangents, and bitangents, and then generates triangle indices from the resulting vertices.",
+      "description": "Generates a sphere preview mesh by iterating through rings and segments to calculate vertex positions, normals, UVs, tangents, and bitangents. It constructs the index data by iterating over the resulting grid structure.",
       "params": {
-        "rings": "The number of rings used to define the sphere's latitude (default 32)",
-        "segments": "The number of segments used to define the sphere's longitude (default 48)"
+        "rings": "Number of rings defining the sphere resolution (default 32)",
+        "segments": "Number of segments defining the sphere resolution (default 48)"
       },
-      "returns": "A PreviewMesh object containing the vertex and index data for the sphere.",
+      "returns": "A PreviewMesh containing the vertices and indices of the generated sphere",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -98,48 +84,68 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#cube",
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#cube",
       "label": "Function",
       "name": "cube",
       "parent": "",
       "signature": "function cube(): PreviewMesh",
-      "description": "Generates the geometric data for a cube mesh by iterating over six predefined faces. For each face, it calculates four vertices based on the face's normal, tangent, and bitangent vectors, and then forms two triangles per face.",
+      "description": "Constructs a cube preview mesh by iterating over a predefined set of 6 faces. For each face, it calls the grid function to generate vertices across a 2D grid, calculating the 3D position based on the face's base vectors.",
       "params": {},
-      "returns": "A PreviewMesh object containing the vertex and index data for the cube.",
+      "returns": "A PreviewMesh containing the vertices and indices of the generated cube",
       "raises": [],
       "side_effects": "",
       "calls": [
+        "grid",
         "push"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#plane",
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#grid",
+      "label": "Function",
+      "name": "grid",
+      "parent": "",
+      "signature": "function grid(v: number[], idx: number[], put: (u: number, w: number) => void): void",
+      "description": "Generates the vertex and index data for a flat face mesh. It iterates over a grid defined by FACE_STEPS, calling the provided 'put' callback for each grid point to populate vertex data, and then generates triangle indices for the resulting grid.",
+      "params": {
+        "v": "The array to accumulate vertex data",
+        "idx": "The array to accumulate index data",
+        "put": "A callback function that calculates and pushes vertex data for a given normalized UV coordinate (u, w)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates 'v' and 'idx' by adding vertices and indices",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#plane",
       "label": "Function",
       "name": "plane",
       "parent": "",
       "signature": "function plane(): PreviewMesh",
-      "description": "Generates the geometric data for a unit plane mesh by calculating four corner vertices based on UV coordinates. It uses a fixed set of indices to form two triangles.",
+      "description": "Generates a plane preview mesh by calling the grid function. It uses a specific callback that calculates vertex positions based on normalized UV coordinates and sets the normal to [0, 0, 1].",
       "params": {},
-      "returns": "A PreviewMesh object containing the vertex and index data for the plane.",
+      "returns": "A PreviewMesh containing the vertices and indices of the generated plane",
       "raises": [],
       "side_effects": "",
       "calls": [
+        "grid",
         "push"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/preview/preview-meshes.ts#previewMesh",
+      "id": "src/editor/shader-graph/preview/preview-meshes.ts#previewMesh",
       "label": "Function",
       "name": "previewMesh",
       "parent": "",
       "signature": "export function previewMesh(shape: PreviewShape): PreviewMesh",
-      "description": "Acts as a dispatcher to generate the appropriate preview mesh based on the provided shape identifier. It calls the specific generation function (sphere, cube, or plane) corresponding to the input shape.",
+      "description": "Acts as a dispatcher function that selects and calls the appropriate mesh generation function (cube, plane, or sphere) based on the provided shape type.",
       "params": {
-        "shape": "The shape identifier, which must be one of 'sphere', 'cube', or 'plane'."
+        "shape": "The type of shape to generate ('sphere', 'cube', or 'plane')"
       },
-      "returns": "A PreviewMesh object corresponding to the requested shape.",
+      "returns": "The generated PreviewMesh corresponding to the input shape",
       "raises": [],
       "side_effects": "",
       "calls": [

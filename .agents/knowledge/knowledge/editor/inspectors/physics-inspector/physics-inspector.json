@@ -6,27 +6,22 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the inspector UI and logic handler for physics behaviours, managing both ColliderBehaviour and RigidBodyBehaviour instances. It provides specialized methods for editing collider properties like shape, size, and offset, and for fitting a collider precisely to an entity's mesh bounding box. It also manages rigid body properties such as mass and body type, coordinating scene updates via EditorService upon modifications or additions."
+    "semantic_summary": "This component acts as the UI inspector for physics behaviors, managing both ColliderBehaviour and RigidBodyBehaviour properties. It handles complex logic for modifying collider shapes, ensuring size consistency when changing shapes, and fitting colliders precisely to entity mesh bounds. It also provides interfaces for setting rigid body physical properties like mass and body type, coordinating updates via the EditorService."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
-      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "target": "/editor/inspectors/behaviour-panel/behaviour-panel.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
-      "target": "/editor/core/editor.service.ts",
+      "target": "/editor/core/editor.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
-      "target": "/app/services/confirmation.service.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/physics-inspector/physics-inspector.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     }
   ],

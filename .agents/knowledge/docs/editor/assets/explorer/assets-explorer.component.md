@@ -1,74 +1,71 @@
 # AssetsExplorerComponent (`src/editor/assets/explorer/assets-explorer.component.ts`)
 
-This component manages the entire Asset Explorer interface, handling file browsing, selection, context menus, drag-and-drop operations, and asset lifecycle actions like importing and creating new assets.
+This component manages the Asset Explorer UI, providing navigation, asset viewing (tree/grid), context menus, and handling interactions like drag-and-drop and asset importing.
 
 ## Look here to
-- How to change the default actions available when clicking the explorer background.
-- Where to implement logic for importing models into prefabs from the explorer.
-- How to handle asset placement into the scene from the explorer context menu.
-- Where to hook into asset creation workflows (e.g., new folder, new script).
-- How to modify the behavior when an asset is opened (e.g., opening a shader graph vs. a script).
-- How to control the transition between the docked footer view and a floating window.
+- Determine if this component is the correct place to handle asset browsing logic.
+- Understand the workflow for opening different asset types (e.g., scene, shadergraph, prefab).
+- Find where the logic for importing models into prefabs resides.
+- See how asset selection and summary information are calculated for the details bar.
+- Implement changes to context menu actions (e.g., adding a new menu item).
+- Modify how assets are created via the context menu or toolbar.
 
 ## Not here
-- The specific logic for reading dropped files is in `src/editor/assets/explorer/dropped-files-reader.ts`.
-- The core asset management and state tracking are handled by `app/api/services/asset.service.ts`.
-- The UI components like the grid or tree views are defined in `./components/asset-grid/asset-grid.ts` and `./components/asset-tree/asset-tree.ts`.
-- Script settings persistence is managed by `src/editor/script-settings.service.ts`.
+- The core logic for asset data manipulation and state management is in `AssetsExplorerService` ([src/editor/assets/explorer/assets-explorer.service.md]).
+- The UI components for displaying assets are in `AssetTreeComponent` and `AssetGridComponent` ([src/editor/assets/explorer/components/asset-tree/asset-tree.md], [src/editor/assets/explorer/components/asset-grid/asset-grid.md]).
+- The actual file/asset operations (like downloading or moving) are delegated to `AssetService` ([app/api/services/asset.service.md]).
 
 ## How it works
-### Initialization and State Observation
-1. The component initializes by setting up reactive effects that monitor the `AssetsExplorerService` state.
-2. An effect watches `svc.uploadAsked()`: if true, it calls `openUpload()` after resetting the flag.
-3. A second effect watches `selectedFile()`: if a file is selected and not deleted, it calls `svc.loadUsages(file)` to populate usage data.
-4. A third effect watches `svc.projectId()`: if the project ID changes, it calls `thumbs.clear()` to invalidate old thumbnails.
+### Asset Interaction Flow (Click/Double-Click)
+1. User clicks/double-clicks an `AssetEntry`.
+2. `onItemClick` selects the entry and, if it's a file, sets the asset in `EditorStateService`.
+3. `open(entry)` is called:
+    - If the entry is a folder, `AssetsExplorerService.navigate(entry.path)` is called.
+    - If the entry is a file, a `switch` statement routes the action based on `AssetKinds.ofType(entry.type).open`:
+        - For 'scene', 'prefab', it calls `AssetsExplorerService.openScene(entry)`.
+        - For 'code', it calls `AssetsExplorerService.openScriptWindow(entry)`.
+        - For 'shadergraph', it calls `openShaderGraph({ id: entry.id, path: entry.path })`.
+        - For 'shadernode', it calls `openShaderNode({ id: entry.id, path: entry.path })`, which may open `ShaderGraphWindow` or `UserNodeWindow`.
+        - For 'prop', it calls `AssetsExplorerService.openProp(entry)`.
+        - If no specific handler matches, it checks `AssetPlacementService.isPlaceable(entry)` and calls `placeInScene(entry)` or defaults to `AssetsExplorerService.download(entry)`.
 
-### Asset Opening Flow
-1. A user interacts with an asset entry, triggering `onItemClick` or `open(entry)`.
-2. If the entry is a folder, `svc.navigate(entry.path)` is called.
-3. If the entry is a file, a switch statement determines the action based on `AssetKinds.ofType(entry.type).open`:
-    - For 'scene' or 'prefab', `svc.openScene(entry)` is called.
-    - For 'code', `svc.openScriptWindow(entry)` is called.
-    - For 'shadergraph', `openShaderGraph({ id: entry.id, path: entry.path })` is called, which opens `ShaderGraphWindow`.
-    - For 'shadernode', `openShaderNode({ id: entry.id, path: entry.path })` is called, which checks if the node has a graph and opens `ShaderGraphWindow` or `UserNodeWindow`.
-    - If no specific handler matches and `AssetPlacementService.isPlaceable(entry)` is true, `placeInScene(entry)` is called.
-    - Otherwise, `svc.download(entry)` is called.
-
-### Context Menu Flow
-1. Clicking an item triggers `openItemMenu`, which gathers targets and calls `showMenu`.
-2. Clicking the background triggers `openBackgroundMenu`, which gathers background actions and calls `showMenu`.
-3. `showMenu` sets the component's `menu` signal with coordinates, actions, and targets.
-4. Selecting an action calls `onMenuPick(id)`, which executes the corresponding logic (e.g., `open`, `place`, `newFolder`).
+### Model Import Flow
+1. User triggers import (e.g., via context menu 'importModel').
+2. `importModels(models)` is called, setting `importBusy` and initializing `importReports`.
+3. `ModelImportService.importModels(models)` is awaited.
+4. Upon success, `importReports` is updated, and `AssetsExplorerService.refresh()` is called.
+5. If a single model is imported, `reimport` can be called to re-run the import with specific settings.
 
 ### Drag and Drop Flow
-1. Dragging starts by calling `onItemDragStart`, which sets up `AssetDrag` data.
-2. Dropping onto a folder calls `onDropOnFolder`:
-    - If the dragged item is an entity, `createPrefabFromEntity` is called.
-    - If the dragged items are files, `openUpload` is called.
-    - If the dragged items are entries, `svc.move(entries, folder)` is called.
-3. Dropping onto the root area calls `onRootDrop`, which handles entity placement or file uploads.
+1. **Dropping Files:** `onDropOnFolder` or `onRootDrop` is triggered.
+    - If files are dropped, `DroppedFilesReader.read(event.dataTransfer)` reads them.
+    - `openUpload` is called, which subscribes to the upload dialog.
+    - If the upload summary contains importable models, `importModels` is called.
+2. **Dropping Entities:** If an entity ID is present in the drag event, `createPrefabFromEntity(entityId, folder)` is called, which uses `AnimationPreviewService.atRest` to generate the prefab data and uploads it via `AssetService`.
 
 ## Changing it
-### Changing the default context menu options
-1. Modify the `backgroundActions()` method to add or remove items from the list returned by `tr('menu.new_folder')`, etc.
-2. If a new action is needed, implement the corresponding logic in `onMenuPick(id)` and ensure the necessary state/services are available.
+### Changing the logic for opening a specific asset type
+1. Locate the `switch` statement inside the `open(entry: AssetEntry)` method.
+2. Add a new `case` matching the asset type.
+3. Implement the necessary logic, potentially calling a new method or service function.
+4. Ensure the new asset type is correctly registered in `AssetKinds` (if applicable) and that the corresponding menu action is defined in `backgroundActions()` or `itemActions()`.
 
-### Modifying asset opening behavior for a specific type
-1. Locate the `switch (AssetKinds.ofType(entry.type).open)` block within `open(entry)`.
-2. Change the case for the target asset type (e.g., 'animation') to call a different service method or window opener.
-3. If a new type needs handling, add a new case and ensure the corresponding logic is implemented in `onMenuPick` if it's context-menu driven.
+### Modifying Model Import Behavior
+1. Adjust the initial state setup in `importModels(models)` to change how `importReports` are initialized.
+2. Modify the `reimport` method to change how `ModelImportService.importModel` is called or how the resulting report is merged into `importReports`.
+3. To change the default placement behavior after import, modify `placeImported(report: ModelImportReport)`.
 
-### Implementing custom logic for model import
-1. Implement the desired logic within `importModels(models: FileEntry[])` or `reimport({ report, settings })`.
-2. If the logic requires UI feedback, update the state signals like `importReports` or `importBusy`.
-3. Ensure `svc.refresh()` is called after successful operations to update the view.
+### Altering Context Menu Options
+1. Modify `itemActions(targets: AssetEntry[])` to add or remove menu items based on asset properties (e.g., checking for `file.type === 'shadergraph'`).
+2. If adding a new action, implement the corresponding handler in `onMenuPick(id: string)`.
+3. If the action requires a new UI element, update `backgroundActions()` or `itemActions()` accordingly.
 
 ## Contracts & pitfalls
-- The component relies heavily on the `AssetsExplorerService` (`svc`) to maintain the single source of truth for the project state (selection, navigation, trash status).
-- Context menu actions are highly dependent on the `AssetEntry` properties (e.g., `entry.kind`, `entry.type`, `entry.missing`) to determine available options.
-- `open(entry)` assumes that if `AssetPlacementService.isPlaceable(entry)` is true, placement should be attempted before downloading.
-- `openShaderNode` requires a valid `project` ID from `svc.projectId()` to function correctly.
-- The `onDropOnFolder` logic assumes that if `AssetDrag.entityId(event)` is present, the drop is intended for prefab creation.
+- The component relies heavily on `AssetsExplorerService` to maintain the authoritative state of the asset system (`svc.selectedEntries()`, `svc.currentFolder()`, etc.). Changes to service behavior must be mirrored here.
+- `open(entry)` relies on `AssetKinds.ofType(entry.type).open` to correctly route asset opening; modifying asset types requires updating this mapping.
+- `onItemClick` assumes that if `entry.kind === 'file'`, the asset should be set in `EditorStateService` using `entry.id`, `entry.name`, etc.
+- Drag and drop relies on `AssetDrag` utility to correctly identify entities or files from the event data.
+- `openShaderNode` requires a valid `project` ID from `AssetsExplorerService.projectId()`.
 
 ## Configuration
 No configuration.

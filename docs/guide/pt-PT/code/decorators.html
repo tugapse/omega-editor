@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decorators · Guia do editor</title>
+  <meta name="description" content="Um decorator é uma palavra que começa por @, escrita por cima de um campo de um script. Muda a forma como esse campo aparece no inspetor: uma barra deslizante em vez de um número, um título, um espaço para uma entidade. O script funciona da mesma maneira com ele ou sem ele.">
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../help.css?v=e2fcfd48d8">
+  <script src="../../help.js?v=e2fcfd48d8" defer></script>
+</head>
+<body data-search="../search.json?v=e2fcfd48d8" data-no-results="Nada encontrado.">
+  <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
+  <header>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
+    <a class="brand" href="../start/first-project.html">Ω <span>Guia do editor</span></a>
+    <div class="search" role="search">
+      <input type="search" placeholder="Procurar no guia" aria-label="Procurar no guia" autocomplete="off">
+      <div class="results" hidden></div>
+    </div>
+    <nav class="languages"><a href="../../en-EN/code/decorators.html" hreflang="en-EN" data-language="en-EN">EN</a></nav>
+  </header>
+  <nav class="contents" id="contents">
+      <h2>Começar</h2>
+      <ul>
+        <li><a href="../start/first-project.html">Criar um projeto</a></li>
+        <li><a href="../start/first-scene.html">Construir a tua primeira cena</a></li>
+        <li><a href="../start/play-and-build.html">Jogar e exportar o teu jogo</a></li>
+      </ul>
+      <h2>O espaço de trabalho</h2>
+      <ul>
+        <li><a href="../workspace/windows-and-panels.html">Janelas e painéis</a></li>
+        <li><a href="../workspace/shortcuts.html">Atalhos de teclado</a></li>
+        <li><a href="../workspace/settings.html">Definições</a></li>
+      </ul>
+      <h2>Construir uma cena</h2>
+      <ul>
+        <li><a href="../scene/scene-tree.html">A árvore da cena</a></li>
+        <li><a href="../scene/viewport.html">O viewport</a></li>
+        <li><a href="../scene/inspector.html">O inspetor</a></li>
+        <li><a href="../scene/cameras-and-lights.html">Câmaras e luzes</a></li>
+        <li><a href="../scene/particles.html">Partículas</a></li>
+        <li><a href="../scene/sky-and-water.html">Céu, hora do dia e água</a></li>
+        <li><a href="../scene/physics.html">Física</a></li>
+        <li><a href="../scene/prefabs.html">Prefabs</a></li>
+      </ul>
+      <h2>Conteúdos</h2>
+      <ul>
+        <li><a href="../content/asset-explorer.html">Os ficheiros e o Explorador de Recursos</a></li>
+        <li><a href="../content/packages.html">Pacotes: usar os teus ficheiros noutros projetos</a></li>
+        <li><a href="../content/materials.html">Materiais e texturas</a></li>
+        <li><a href="../content/shader-graph.html">Shader graphs</a></li>
+        <li><a href="../content/terrain.html">Terreno</a></li>
+        <li><a href="../content/terrain-details.html">Relva, árvores e rochas tuas</a></li>
+      </ul>
+      <h2>Animação e som</h2>
+      <ul>
+        <li><a href="../animation/animation-panel.html">Animar com chaves</a></li>
+        <li><a href="../animation/poses.html">Pôr uma personagem em pose</a></li>
+        <li><a href="../animation/animator-controller.html">Mudar entre animações</a></li>
+        <li><a href="../animation/sound.html">Som e música</a></li>
+      </ul>
+      <h2>2D e interface</h2>
+      <ul>
+        <li><a href="../two-d/sprites.html">Sprites</a></li>
+        <li><a href="../two-d/tilemaps.html">Mapas de mosaicos</a></li>
+        <li><a href="../two-d/interface.html">Menus e texto no ecrã</a></li>
+      </ul>
+      <h2>Código</h2>
+      <ul>
+        <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/decorators.html" aria-current="page">Decorators</a></li>
+        <li><a href="../code/input.html">Teclas e comandos</a></li>
+        <li><a href="../code/code-editor.html">O editor de código</a></li>
+        <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
+      </ul>
+      <h2>Exemplos</h2>
+      <ul>
+        <li><a href="../examples/coins.html">Moedas e pontuação</a></li>
+        <li><a href="../examples/door.html">Uma porta que abre</a></li>
+        <li><a href="../examples/moving-platform.html">Uma plataforma que sobe e desce</a></li>
+        <li><a href="../examples/start-menu.html">Um menu inicial</a></li>
+      </ul>
+  </nav>
+  <main>
+    
+    <article>
+<h1>Decorators</h1>
+<p>Um decorator é uma palavra que começa por <code>@</code>, escrita por cima de um campo de um <a href="scripts.html">script</a>. Muda a forma como esse campo aparece no inspetor: uma barra deslizante em vez de um número, um título, um espaço para uma entidade. O script funciona da mesma maneira com ele ou sem ele.</p>
+<p><a class="picture" href="../../images/decorators.webp" target="_blank"><img src="../../images/decorators.webp" alt="Os campos de um script no inspetor, com decorators" loading="lazy"></a></p>
+<h2 id="add-one"><a class="anchor" href="#add-one">Acrescentar um</a></h2>
+<ol>
+<li>Abre o script no <a href="code-editor.html">editor de código</a>.</li>
+<li>Numa linha nova por cima do campo, escreve <code>@</code>. Uma lista mostra todos os decorators e o que cada um faz.</li>
+<li>Escolhe um. O editor de código também o acrescenta ao <code>import</code> no topo do script.</li>
+<li>Muda o que está entre parênteses e carrega em <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+</ol>
+<p>Um campo pode ter vários, uns por cima dos outros.</p>
+<h2 id="numbers"><a class="anchor" href="#numbers">Números</a></h2>
+<table>
+<thead>
+<tr>
+<th>Escreve</th>
+<th>Para</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@range(0, 10, 0.1)</code></td>
+<td>Mostrar uma barra deslizante: o valor mais baixo, o mais alto e o passo. O passo pode ficar de fora</td>
+</tr>
+<tr>
+<td><code>@min(0)</code></td>
+<td>Nunca aceitar menos do que isto</td>
+</tr>
+<tr>
+<td><code>@max(60)</code></td>
+<td>Nunca aceitar mais do que isto</td>
+</tr>
+<tr>
+<td><code>@unit(&quot;m/s&quot;)</code></td>
+<td>Mostrar a unidade ao lado do número</td>
+</tr>
+</tbody></table>
+<h2 id="choices-and-links"><a class="anchor" href="#choices-and-links">Escolhas e ligações</a></h2>
+<table>
+<thead>
+<tr>
+<th>Escreve</th>
+<th>Para</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@enumOf(Mood)</code></td>
+<td>Escolher numa lista com os nomes de um <code>enum</code></td>
+</tr>
+<tr>
+<td><code>@entity</code></td>
+<td>Mostrar um espaço para uma entidade da cena. Larga lá uma da árvore da cena, ou clica para procurar</td>
+</tr>
+<tr>
+<td><code>@entity(Lamp)</code></td>
+<td>O mesmo, só para entidades que têm o comportamento <code>Lamp</code></td>
+</tr>
+<tr>
+<td><code>@prefab</code></td>
+<td>Mostrar um espaço para um prefab. Larga lá um do explorador de recursos, ou clica para procurar</td>
+</tr>
+</tbody></table>
+<p>Um campo com <code>@entity</code> é um <code>SceneEntity | null</code> que começa em <code>null</code>. Um com <code>@prefab</code> é um texto que começa em <code>&quot;&quot;</code>.</p>
+<h2 id="texts-and-order"><a class="anchor" href="#texts-and-order">Textos e ordem</a></h2>
+<table>
+<thead>
+<tr>
+<th>Escreve</th>
+<th>Para</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@header(&quot;Movement&quot;)</code></td>
+<td>Começar uma secção com título. Os campos de baixo ficam nela, até ao título seguinte</td>
+</tr>
+<tr>
+<td><code>@label(&quot;Rest&quot;)</code></td>
+<td>Mostrar outro nome para o campo</td>
+</tr>
+<tr>
+<td><code>@tooltip(&quot;…&quot;)</code></td>
+<td>Explicar o campo quando o rato está por cima do nome</td>
+</tr>
+<tr>
+<td><code>@description(&quot;…&quot;)</code></td>
+<td>Escrever um parágrafo curto antes do campo. Por cima da classe, fica no topo do comportamento</td>
+</tr>
+<tr>
+<td><code>@space()</code></td>
+<td>Deixar um intervalo antes do campo. Escreve um número entre parênteses para um maior</td>
+</tr>
+<tr>
+<td><code>@order(0)</code></td>
+<td>Subir o campo na sua secção: o número mais baixo fica primeiro</td>
+</tr>
+</tbody></table>
+<h2 id="hide-or-lock"><a class="anchor" href="#hide-or-lock">Esconder ou bloquear</a></h2>
+<table>
+<thead>
+<tr>
+<th>Escreve</th>
+<th>Para</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@readOnly</code></td>
+<td>Mostrar o valor, sem deixar que alguém o mude no inspetor</td>
+</tr>
+<tr>
+<td><code>@hidden</code></td>
+<td>Não mostrar o campo no inspetor. Continua a ser guardado com a cena</td>
+</tr>
+</tbody></table>
+<h2 id="example-a-guard"><a class="anchor" href="#example-a-guard">Exemplo: um guarda</a></h2>
+<p>Este script usa-os a todos, e é o da imagem.</p>
+<pre><code class="language-ts">import {
+    ClassMetadata, ClassType, SceneEntity, ScriptBehaviour,
+    description, entity, enumOf, header, hidden, label, max, min, order,
+    prefab, range, readOnly, space, tooltip, unit,
+} from &quot;omega-game-engine&quot;;
+
+enum Mood { Calm, Alert, Angry }
+
+@description(&quot;Walks around, and shoots who comes close.&quot;)
+export class Guard extends ScriptBehaviour {
+
+    static metadata: ClassMetadata = {
+        name: &quot;Guard&quot;,
+        type: ClassType.EntityBehaviour,
+        path: &quot;Scripts&quot;,
+        description: &quot;&quot;,
+    };
+
+    @header(&quot;Movement&quot;)
+    @range(0, 10, 0.1)
+    @unit(&quot;m/s&quot;)
+    @tooltip(&quot;How fast it walks&quot;)
+    speed = 3;
+
+    @label(&quot;Rest&quot;)
+    @min(0)
+    @max(60)
+    @unit(&quot;s&quot;)
+    restTime = 2;
+
+    @header(&quot;Behaviour&quot;)
+    @enumOf(Mood)
+    mood = Mood.Calm;
+
+    @space()
+    @description(&quot;Who to look for.&quot;)
+    @entity
+    target: SceneEntity | null = null;
+
+    @prefab
+    arrow = &quot;&quot;;
+
+    @order(0)
+    title = &quot;Night guard&quot;;
+
+    @readOnly
+    arrowsShot = 0;
+
+    @hidden
+    lastSeen = 0;
+}
+</code></pre>
+<h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
+<ul>
+<li>Uns têm parênteses e outros não: escreve <code>@hidden</code>, mas <code>@space()</code>.</li>
+<li>Um campo cujo nome começa por <code>_</code> também não aparece, mas não é guardado. Usa <code>@hidden</code> para o que a cena tem de recordar.</li>
+<li>Os limites só contam no inspetor. O script pode dar qualquer valor ao campo com o jogo a correr.</li>
+<li><code>@range</code>, <code>@min</code>, <code>@max</code> e <code>@unit</code> são para números. Num campo de outro tipo, o editor de código marca um erro.</li>
+</ul>
+    </article>
+    <nav class="around"><a class="previous" href="../code/scripts.html"><small>Anterior</small>Scripts</a><a class="next" href="../code/input.html"><small>Seguinte</small>Teclas e comandos</a></nav>
+  </main>
+  <aside>
+    <h2>Nesta página</h2>
+    <ul><li><a href="#add-one">Acrescentar um</a></li><li><a href="#numbers">Números</a></li><li><a href="#choices-and-links">Escolhas e ligações</a></li><li><a href="#texts-and-order">Textos e ordem</a></li><li><a href="#hide-or-lock">Esconder ou bloquear</a></li><li><a href="#example-a-guard">Exemplo: um guarda</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+  </aside>
+</body>
+</html>

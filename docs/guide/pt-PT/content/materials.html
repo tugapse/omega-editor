@@ -6,10 +6,10 @@
   <title>Materiais e texturas · Guia do editor</title>
   <meta name="description" content="Um material decide o aspeto de uma superfície: a cor, se é áspera ou brilhante, e as imagens que tem. Está no inspetor, na secção do que desenha a entidade.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=44d0599107">
-  <script src="../../help.js?v=44d0599107" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=e2fcfd48d8">
+  <script src="../../help.js?v=e2fcfd48d8" defer></script>
 </head>
-<body data-search="../search.json?v=44d0599107" data-no-results="Nada encontrado.">
+<body data-search="../search.json?v=e2fcfd48d8" data-no-results="Nada encontrado.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
@@ -69,6 +69,7 @@
       <h2>Código</h2>
       <ul>
         <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/decorators.html">Decorators</a></li>
         <li><a href="../code/input.html">Teclas e comandos</a></li>
         <li><a href="../code/code-editor.html">O editor de código</a></li>
         <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
@@ -140,6 +141,14 @@
 <li><strong>Pixel art desfocada:</strong> escolhe um <b class="ui">Filtro</b> pixelizado.</li>
 <li><strong>Uma linha na margem, ou uma imagem repetida:</strong> muda <b class="ui">Para lá da margem</b>. <b class="ui">Repete</b> repete o mosaico, e <b class="ui">Estica a margem</b> não o faz.</li>
 </ul>
+<h2 id="cubemaps"><a class="anchor" href="#cubemaps">Cubemaps</a></h2>
+<p>Um cubemap são seis imagens à volta de um ponto: um céu, ou uma sala para refletir.</p>
+<ol>
+<li>Nos recursos, carrega em <b class="ui">Novo</b> e escolhe <b class="ui">Cubemap</b>. A janela dele abre.</li>
+<li>Põe uma imagem em cada lado. Cada lado diz o seu nome e o eixo do mundo para onde está virado: no meio e de cara para <b class="ui">Frente</b> (−Z), <b class="ui">Direita</b> (+X) fica à tua direita.</li>
+<li>Arrasta a vista ao lado para olhar em volta, e confirma que as margens se tocam. Depois carrega em <b class="ui">Guardar</b>.</li>
+</ol>
+<p>Usa-o como imagem do céu, ou num <a href="shader-graph.html">shader graph</a> com <b class="ui">Ler cubemap</b>. Um lado sem imagem fica preto. As imagens devem ser quadradas, em png, jpg ou webp.</p>
 <h2 id="good-to-know"><a class="anchor" href="#good-to-know">Bom saber</a></h2>
 <ul>
 <li>Para efeitos que as definições normais não dão, como água, escudos ou padrões em movimento, cria um <a href="shader-graph.html">shader graph</a>.</li>
@@ -150,7 +159,7 @@
   </main>
   <aside>
     <h2>Nesta página</h2>
-    <ul><li><a href="#change-how-something-looks">Mudar o aspeto de uma coisa</a></li><li><a href="#share-a-material">Partilhar um material</a></li><li><a href="#leaves-torn-cloth-and-glass">Folhas, tecido rasgado e vidro</a></li><li><a href="#textures-that-look-wrong">Texturas com mau aspeto</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
+    <ul><li><a href="#change-how-something-looks">Mudar o aspeto de uma coisa</a></li><li><a href="#share-a-material">Partilhar um material</a></li><li><a href="#leaves-torn-cloth-and-glass">Folhas, tecido rasgado e vidro</a></li><li><a href="#textures-that-look-wrong">Texturas com mau aspeto</a></li><li><a href="#cubemaps">Cubemaps</a></li><li><a href="#good-to-know">Bom saber</a></li></ul>
   </aside>
 </body>
 </html>

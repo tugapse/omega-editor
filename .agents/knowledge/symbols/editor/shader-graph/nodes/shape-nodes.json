@@ -1,0 +1,107 @@
+{
+  "source_path": "/editor/shader-graph/nodes/shape-nodes.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/nodes/shape-nodes.ts#UV",
+      "label": "Property",
+      "name": "UV",
+      "parent": "",
+      "signature": "const UV: PortDef = { id: 'uv', labelKey: 'port.uv', type: 'vec2', implicit: 'i.uv' };",
+      "description": "Defines the UV coordinate port, which is implicitly available as 'i.uv' in the context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/shape-nodes.ts#CENTER",
+      "label": "Property",
+      "name": "CENTER",
+      "parent": "",
+      "signature": "const CENTER: PortDef = { id: 'center', labelKey: 'port.center', type: 'vec2', default: [0.5, 0.5] };",
+      "description": "Defines the center point port for a shape, defaulting to [0.5, 0.5].",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/shape-nodes.ts#SOFTNESS",
+      "label": "Property",
+      "name": "SOFTNESS",
+      "parent": "",
+      "signature": "const SOFTNESS: PortDef = { id: 'softness', labelKey: 'port.softness', type: 'float', default: [0.01] };",
+      "description": "Defines the softness parameter port for a shape, defaulting to 0.01.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/shape-nodes.ts#shape",
+      "label": "Function",
+      "name": "shape",
+      "parent": "",
+      "signature": "function shape(name: string, inputs: PortDef[], distance: (ctx: EmitContext, p: string) => string): NodeDef",
+      "description": "Constructs a generic shape node definition. It sets up inputs including UV, center, and softness, and defines the emit logic which calculates the distance from the shape's edge using the provided distance function.",
+      "params": {
+        "name": "The name identifier for the shape.",
+        "inputs": "An array of PortDef objects representing additional inputs for the shape.",
+        "distance": "A function that takes the EmitContext and the point vector (p) and returns a GLSL expression string representing the distance."
+      },
+      "returns": "A NodeDef object representing the configured shape node.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/shape-nodes.ts#RADIUS",
+      "label": "Property",
+      "name": "RADIUS",
+      "parent": "",
+      "signature": "const RADIUS: PortDef = { id: 'radius', labelKey: 'port.radius', type: 'float', default: [0.4] };",
+      "description": "Defines a radius port for shapes, defaulting to 0.4.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/shape-nodes.ts#CHECKERBOARD",
+      "label": "Variable",
+      "name": "CHECKERBOARD",
+      "parent": "",
+      "signature": "const CHECKERBOARD: NodeDef = { ... }",
+      "description": "Defines the checkerboard shape node. Its emit function calculates cell coordinates based on UV and tiles, returning a value based on whether the sum of cell coordinates is less than 0.5, using inputs 'a' and 'b'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/shape-nodes.ts#SHAPE_NODES",
+      "label": "Constant",
+      "name": "SHAPE_NODES",
+      "parent": "",
+      "signature": "export const SHAPE_NODES: readonly NodeDef[] = [ ... ]",
+      "description": "An exported array containing pre-configured NodeDef instances for various shape nodes, including checkerboard, circle, rectangle, and polygon.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

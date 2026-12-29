@@ -1,54 +1,46 @@
-# SkyInspector (`editor/inspectors/sky-inspector/sky-inspector.ts`)
+# SkyInspector (`src/editor/inspectors/sky-inspector/sky-inspector.ts`)
 
-This component manages the visual properties of a skybox renderer, controlling aspects like color, atmosphere, and panorama imagery via an inspector interface.
+This component manages the configuration interface for a `SkyboxRenderer`, allowing users to adjust visual properties like colors, atmosphere settings, and panorama pictures.
 
 ## Look here to
-- How do I change which settings fields are displayed for the `skyFields` property?
-- Where should I modify the logic for switching between 'atmosphere', 'colors', and 'picture' modes?
-- How is the initial state of the skybox panorama (`_picture`) determined when the `sky` input is set?
-- What conditions determine if the sun setting should be hidden in the inspector?
+- How to change the default picture URI when setting the sky input.
+- Where to modify the logic determining if the sun should be visible in the inspector.
+- How to implement a new configuration section for the sky inspector.
+- How the `mode` property switches between 'atmosphere', 'colors', and 'picture' views.
+- Where to hook into preset application logic for the sky.
 
 ## Not here
-- The definition of the skybox renderer itself: `omega-game-engine`'s `SkyboxRenderer`.
-- The structure of the settings fields: `SettingFields` from `../settings/setting-fields`.
-- The implementation of the behavior panel: `BehaviourPanel` from `@editor/inspectors/behaviour-panel/behaviour-panel`.
+- The definition of the sky's visual properties (e.g., `SKY_FIELDS`, `SKY_SECTIONS`): defined in `./sky-fields`.
+- The implementation of the `SkyboxRenderer` itself: provided by `omega-game-engine`.
+- The logic for applying settings to the sky target: handled by `this.target.apply()`.
 
 ## How it works
-### Initializing Sky Target
-1. The `sky` input (`SkyboxRenderer`) is received.
-2. `this.target` is initialized using `new SkyTarget(sky)`.
-3. `this._waitsForPicture` is reset to `false`.
-4. `this._picture` is set to `sky.material.panorama`.
+### Initialization and Input Binding
+1. The component initializes by setting `this.target` using the provided `sky` (`SkyboxRenderer`) input, and capturing the initial panorama into `this._picture`.
+2. The `sky` setter updates `this.target` and resets internal state flags (`_waitsForPicture`, `_picture`).
 
-### Setting Sky Mode
-1. `setMode(event)` is called when the mode selector changes.
-2. The new `mode` is extracted from the event target.
-3. `this._picture` is updated using the current material panorama or the stored `this._picture`.
-4. `material.atmosphere` and `material.panorama` are set based on whether the new `mode` is 'atmosphere' or 'picture'.
-5. `this._waitsForPicture` is set to `true` if the mode is 'picture'.
-6. `this.target.apply()` is called to apply changes to the skybox.
+### Mode Switching
+1. The `mode` getter determines the active view, defaulting to `this.target.mode` unless `_waitsForPicture` is true and `this.target.mode` is 'colors', in which case it returns 'picture'.
+2. `setMode` is called when the mode selector changes: it updates `material.atmosphere` and `material.panorama` based on the selected `mode`, updates `_waitsForPicture`, and calls `this.target.apply()`.
 
-### Setting Picture URI
-1. `setPicture(uri)` is called to update the panorama.
-2. `this._picture` is set to `uri`.
-3. `this.sky.material.panorama` is set to `uri`.
-4. `this._waitsForPicture` is set to `true`.
+### Picture Setting
+1. `setPicture` updates `this._picture` and sets `this.sky.material.panorama` to the provided URI, setting `_waitsForPicture` to true.
+2. `usePreset` updates `this._picture` (if not already set) and calls `SkyPresets.use(this.target, preset)` to apply preset configurations.
 
 ## Changing it
-### Changing the available sky modes
-1. Modify the `this.modes` array within `SkyInspector` to include new `SkyMode` options.
-2. Update the logic in `setMode(event)` to handle the new mode's specific material property adjustments.
-3. Ensure `SKY_SECTIONS` and `SKY_FIELDS` (in `./sky-fields`) are updated if the new mode introduces new settings.
+### Adding a new SkySection
+1. Define the new section structure in `./sky-fields` (e.g., add to `SKY_SECTIONS`).
+2. Update `SKY_FIELDS` in `./sky-fields` to include the new fields for that section.
+3. If the new section requires specific visibility logic, modify `canHide` or `fieldsOf` in this file.
 
-### Modifying which settings are visible
-1. Adjust the `SKY_FIELDS` array in `./sky-fields` to change the default fields available for a given mode.
-2. Modify the condition in `skyFields` getter to alter the filtering logic, specifically concerning `material.horizonColor` or `this.target.sun`.
+### Changing the default picture URI on input
+1. Modify the `sky` setter in this file to change how `this._picture` is initialized when a new `SkyboxRenderer` is passed in.
 
 ## Contracts & pitfalls
 - The `sky` input must be provided (`required: true`).
-- The `mode` getter relies on `this._waitsForPicture` being correctly set by `setPicture` or `setMode`.
-- The `skyFields` getter filters out `material.horizonColor` if `this.target.sun` is falsy, which might hide necessary controls if the sun is not yet initialized.
-- `setMode` relies on the event target being an `HTMLSelectElement`.
+- The `mode` getter relies on `_waitsForPicture` being correctly set by `setPicture` or `setMode` to accurately reflect the current state.
+- `setMode` relies on the HTML element being a `<select>` element to correctly cast `event.target`.
+- `SkyPresets.use` is responsible for applying the preset logic to `this.target`, and this file only orchestrates the call.
 
 ## Configuration
 No configuration.

@@ -1,50 +1,51 @@
 # Node Layout Geometry (`src/editor/shader-graph/canvas/node-layout.ts`)
 
-This file calculates the geometric positions and bounding boxes for nodes, ports, and groups within a ShaderGraph canvas, accounting for node visibility and preview rendering.
+This file calculates the geometric layout, dimensions, and port positions for nodes and groups within a ShaderGraph, accounting for specific node types like Preview nodes and Reroute nodes.
 
 ## Look here to
-- determine the correct height for a `GraphNode` based on its inputs, outputs, and preview state
-- find the exact canvas coordinates for a specific `PortRef` on a node
-- calculate the overall bounding box for the entire `ShaderGraph`
-- determine which nodes fall inside a given bounding box (`Box`)
-- understand how the height calculation differs for a `PreviewNode`
-- see how input visibility is filtered based on node settings (e.g., 'mode')
+- determine the width of a specific node, considering if it is a Reroute node.
+- calculate the precise pixel coordinates for a port dot on a node, given a `PortRef`.
+- find the bounding box (`Box`) that encompasses all nodes within a `GraphGroup`.
+- calculate the total bounding box for the entire `ShaderGraph` instance.
+- understand how the height of a node is determined based on its inputs, outputs, and preview status.
 
 ## Not here
-- The definition of `GraphNode`, `ShaderGraph`, or `PortRef` structures ([../model/graph-types.md]).
-- The logic for determining if a node is a preview node or if it is collapsed ([../nodes/preview-node.md]).
-- The core geometry primitives like `Box` or `linkPath` ([../../node-graph/canvas/geometry.md]).
+- The definition of node types or their properties: found in `../nodes/node-definition`.
+- The logic determining if a node is a Reroute node: found in `../nodes/reroute-node`.
+- The logic for collapsing a Preview node: found in `../nodes/preview-node`.
+- The core geometry functions like `nodeBoxOf` or `graphBoundsOf`: found in `../../node-graph/canvas/geometry`.
 
 ## How it works
 ### Calculating Node Height
-1. `nodeHeight(node)` is called to determine the vertical space required for a node.
-2. It first calls `visibleInputs(node, def)` to count visible inputs, then checks `def.outputs.length`, taking the maximum with 1 to ensure a minimum height.
-3. It checks if the node is a preview node and not collapsed using `isPreviewNode(node)` and `previewCollapsed(node)` to determine if a `PREVIEW_SIZE` offset is added.
-4. The final height is calculated as `HEADER_HEIGHT + rows * ROW_HEIGHT + NODE_PADDING + picture`.
+1. Determine the number of visible inputs and outputs for the node using `visibleInputs`.
+2. Calculate the required number of rows: `Math.max(visibleInputs.length, def.outputs.length, 1)`.
+3. Determine the picture size contribution: `PREVIEW_SIZE + NODE_PADDING` if the node is a Preview node and is not collapsed, otherwise 0.
+4. The final height is calculated as: `HEADER_HEIGHT + rows * ROW_HEIGHT + NODE_PADDING + picture`.
 
-### Determining Port Position
-1. `portPosition(graph, ref, side)` locates the node associated with the `PortRef`.
-2. It retrieves the node's definition (`def`) via `NodeRegistry.forNode(node)`.
-3. It filters ports to use either `visibleInputs` (for 'in') or `def.outputs` (for 'out').
-4. It finds the port's index within the filtered list.
-5. The position is calculated relative to the node's `x` and `y`, adjusted by `NODE_WIDTH` if the side is 'out'.
+### Calculating Port Position
+1. Find the specific `node` instance in the `graph.nodes` array using `ref.node`.
+2. Retrieve the node's definition (`def`) using `NodeRegistry.forNode(node)`.
+3. Determine the relevant ports (inputs or outputs) using `visibleInputs` or `def.outputs` based on the `side` ('in' or 'out').
+4. Find the index of the target port (`ref.port`) within the determined ports array.
+5. Calculate the position: `x` is based on the node's position and whether it is an output; `y` is based on the node's position, header height, and the port's index multiplied by `ROW_HEIGHT`.
 
 ### Calculating Graph Bounds
-1. `graphBounds(graph)` calls `graphBoundsOf(graph, nodeHeight)` to wrap all nodes based on their calculated heights.
+1. Call `graphBoundsOf(graph, nodeHeight, nodeWidth)` to get the overall bounding box for the graph.
 
 ## Changing it
-### Adjusting Node Height Calculation
-1. Modify the logic within `nodeHeight(node)` to change how `rows` is determined (e.g., prioritizing outputs over inputs).
-2. If changing the height affects visual layout, ensure that any consumers of `nodeHeight` (like `graphBounds` or `groupBox`) are aware of the change.
+### Adjusting Reroute Node Dimensions
+1. Modify the `REROUTE` constant object to change `width` or `height`.
+2. If changing dimensions, verify that `nodeWidth` and `nodeHeight` correctly use the new values when calculating geometry.
 
-### Modifying Port Positioning Logic
-1. Change the coordinate calculation within `portPosition(graph, ref, side)` to shift the port's X or Y offset.
-2. If the change affects how ports are rendered, verify that the geometry primitives in `../../node-graph/canvas/geometry.md` are compatible with the new coordinate system.
+### Modifying Preview Node Sizing
+1. Change the `PREVIEW_SIZE` constant to alter the visual size of the preview image.
+2. Ensure that `nodeHeight` correctly incorporates this change when the node is not collapsed.
 
 ## Contracts & pitfalls
-- `nodeHeight` relies on `NodeRegistry.forNode(node)` successfully finding a definition; if the registry lookup fails, a minimum height of 1 row is used.
-- `portPosition` returns `null` if the node or its definition cannot be found, which must be handled by callers expecting coordinates.
-- The calculation of `visibleInputs` depends on the 'mode' setting being correctly present and parsed in the node's definition.
+- `visibleInputs` relies on the `mode` setting being correctly present and accessible via `settingOf(node, def, 'mode')` for the node's definition.
+- `nodeHeight` assumes that if `NodeRegistry.forNode(node)` returns null, the height should default to a minimum of 1 row.
+- `portPosition` returns `null` if the node or its definition cannot be found, or if the requested port ID does not exist on the node for the given side.
+- The geometry functions (`nodeBoxOf`, `graphBoundsOf`, etc.) are external dependencies that must correctly interpret the dimensions returned by `nodeWidth` and `nodeHeight`.
 
 ## Configuration
 No configuration.

@@ -6,9 +6,15 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This module provides a centralized registry and lookup mechanism for context-sensitive editor help documentation. It maps UI component selectors and HTML tag names to documentation paths, enabling the application to resolve help pages dynamically based on DOM hierarchy or Angular component types. It includes functions for bottom-up DOM traversal and component reflection to identify the most specific applicable documentation topic."
+    "semantic_summary": "This module serves as a centralized mapping service, defining the `HELP_TOPICS` constant which links specific editor element local names (DOM tags) and Angular component selectors to corresponding help documentation paths. It provides two core functions, `helpPageAt` and `helpPageOf`, to resolve the correct help page based on a DOM element's hierarchy or a component's type metadata. Its primary architectural role is to enforce a precedence rule, ensuring the most specific element in the DOM dictates the returned help topic."
   },
-  "graph_edges": [],
+  "graph_edges": [
+    {
+      "source": "/editor/help/help-topics.ts",
+      "target": "/editor/help/help-topics.json",
+      "relation": "imports"
+    }
+  ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [

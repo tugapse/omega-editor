@@ -6,10 +6,10 @@
   <title>Scripts · Guia do editor</title>
   <meta name="description" content="Um script é um comportamento escrito por ti, em TypeScript. Usa um para as regras do teu jogo: como anda o jogador, o que faz uma moeda, quando abre uma porta.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=44d0599107">
-  <script src="../../help.js?v=44d0599107" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=e2fcfd48d8">
+  <script src="../../help.js?v=e2fcfd48d8" defer></script>
 </head>
-<body data-search="../search.json?v=44d0599107" data-no-results="Nada encontrado.">
+<body data-search="../search.json?v=e2fcfd48d8" data-no-results="Nada encontrado.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Índice">☰</button>
@@ -69,6 +69,7 @@
       <h2>Código</h2>
       <ul>
         <li><a href="../code/scripts.html" aria-current="page">Scripts</a></li>
+        <li><a href="../code/decorators.html">Decorators</a></li>
         <li><a href="../code/input.html">Teclas e comandos</a></li>
         <li><a href="../code/code-editor.html">O editor de código</a></li>
         <li><a href="../code/ai-assistants.html">Trabalhar com um assistente de IA</a></li>
@@ -106,7 +107,7 @@ override update(elapsed: number): void {
 <p><code>elapsed</code> é o tempo desde o último fotograma, em segundos. Multiplica por ele, e a velocidade é a mesma em todos os computadores.</p>
 <h2 id="settings-in-the-inspector"><a class="anchor" href="#settings-in-the-inspector">Definições no inspetor</a></h2>
 <p>Cada campo público do script, como <code>speed</code>, aparece no inspetor. Cada entidade pode ter o seu valor, guardado com a cena. Os campos que começam por <code>_</code> não aparecem.</p>
-<p>Para mudares o aspeto de um campo, escreve um destes por cima. Escreve <code>@</code> no editor de código para os veres todos.</p>
+<p>Para mudares o aspeto de um campo, escreve um <a href="decorators.html">decorator</a> por cima. Estes são os mais usados; escreve <code>@</code> no editor de código para os veres todos.</p>
 <table>
 <thead>
 <tr>
@@ -125,6 +126,10 @@ override update(elapsed: number): void {
 <tr>
 <td><code>@tooltip(&quot;…&quot;)</code></td>
 <td>Explicar o campo quando o rato está por cima</td>
+</tr>
+<tr>
+<td><code>@entity</code></td>
+<td>Escolher uma entidade da cena</td>
 </tr>
 <tr>
 <td><code>@hidden</code></td>
@@ -146,7 +151,7 @@ override update(elapsed: number): void {
 <li>Como fazer coisas com código, com exemplos em inglês: <b class="ui">Ajuda</b> ▸ <b class="ui">Guia do motor</b>. Tudo o que há para usar: <b class="ui">Ajuda</b> ▸ <b class="ui">Documentação do motor</b>.</li>
 </ul>
     </article>
-    <nav class="around"><a class="previous" href="../two-d/interface.html"><small>Anterior</small>Menus e texto no ecrã</a><a class="next" href="../code/input.html"><small>Seguinte</small>Teclas e comandos</a></nav>
+    <nav class="around"><a class="previous" href="../two-d/interface.html"><small>Anterior</small>Menus e texto no ecrã</a><a class="next" href="../code/decorators.html"><small>Seguinte</small>Decorators</a></nav>
   </main>
   <aside>
     <h2>Nesta página</h2>

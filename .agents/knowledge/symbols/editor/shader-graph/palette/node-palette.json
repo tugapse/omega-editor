@@ -7,7 +7,7 @@
       "name": "PaletteRow",
       "parent": "",
       "signature": "type PaletteRow = { kind: 'category'; label: string } | { kind: 'node'; def: NodeDef; label: string; hint: string };",
-      "description": "Defines the structure for an item displayed in the palette, which can be either a category header or a specific node definition.",
+      "description": "A type representing a single row displayed in the palette, which can either be a category title or a specific node definition.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,13 +21,14 @@
       "name": "NodePalette",
       "parent": "",
       "signature": "export class NodePalette implements AfterViewInit, OnDestroy {",
-      "description": "Manages the display, filtering, and selection logic for available nodes within the shader graph palette interface. It observes its container size and handles user input for node selection.",
+      "description": "Component that manages the display, filtering, and selection logic for available nodes within the shader graph palette interface. It measures its container and handles user interactions like searching and picking nodes.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates internal signals based on view and input changes; triggers output events upon selection or closing.",
+      "side_effects": "Reads DOM dimensions via ResizeObserver; emits events on node selection or palette closing.",
       "calls": [
-        "NodeRegistry.inCategory"
+        "Place.placeInside",
+        "searchNodes"
       ],
       "docstring_drift": ""
     },
@@ -37,7 +38,7 @@
       "name": "NodePalette.tr",
       "parent": "NodePalette",
       "signature": "protected readonly tr = tr;",
-      "description": "Provides access to the translation service object imported from '../shader-graph.i18n' for localized string retrieval.",
+      "description": "A reference to the internationalization translation function, used to localize category labels.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -51,7 +52,7 @@
       "name": "NodePalette.x",
       "parent": "NodePalette",
       "signature": "readonly x = input(0);",
-      "description": "Input signal representing the X coordinate where the palette was opened.",
+      "description": "Input property defining the initial X coordinate where the palette should be positioned.",
       "params": {
         "x": "The initial X coordinate"
       },
@@ -67,7 +68,7 @@
       "name": "NodePalette.y",
       "parent": "NodePalette",
       "signature": "readonly y = input(0);",
-      "description": "Input signal representing the Y coordinate where the palette was opened.",
+      "description": "Input property defining the initial Y coordinate where the palette should be positioned.",
       "params": {
         "y": "The initial Y coordinate"
       },
@@ -83,9 +84,9 @@
       "name": "NodePalette.unavailable",
       "parent": "NodePalette",
       "signature": "readonly unavailable = input<ReadonlySet<string>>(new Set());",
-      "description": "Input signal providing a set of node types that are currently unavailable for selection.",
+      "description": "Input set containing types of nodes that should be hidden from the palette.",
       "params": {
-        "unavailable": "A set of node types that cannot be added."
+        "unavailable": "A set of node types that are unavailable"
       },
       "returns": "",
       "raises": [],
@@ -99,7 +100,7 @@
       "name": "NodePalette.pick",
       "parent": "NodePalette",
       "signature": "readonly pick = output<string>();",
-      "description": "Output event that emits the type string of the selected node when the user presses Enter.",
+      "description": "Output event emitted when a node is selected by the user, carrying the node's type.",
       "params": {},
       "returns": "the type string of the selected node",
       "raises": [],
@@ -113,7 +114,7 @@
       "name": "NodePalette.close",
       "parent": "NodePalette",
       "signature": "readonly close = output<void>();",
-      "description": "Output event that signals the palette to close, typically when the Escape key is pressed.",
+      "description": "Output event emitted when the palette is closed, typically via the Escape key.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -127,7 +128,7 @@
       "name": "NodePalette.host",
       "parent": "NodePalette",
       "signature": "private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);",
-      "description": "Injected reference to the host DOM element of the component, used for size measurement and focus management.",
+      "description": "Injected reference to the host DOM element of the component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -141,11 +142,11 @@
       "name": "NodePalette.area",
       "parent": "NodePalette",
       "signature": "private readonly area = signal<{ width: number; height: number } | null>(null);",
-      "description": "Internal signal storing the measured width and height of the parent container element.",
+      "description": "A signal holding the measured dimensions (width and height) of the parent container area.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Reads DOM dimensions via ResizeObserver.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -155,7 +156,7 @@
       "name": "NodePalette.size",
       "parent": "NodePalette",
       "signature": "private readonly size = signal({ width: 220, height: 340 });",
-      "description": "Internal signal holding the default or current dimensions of the palette itself.",
+      "description": "A signal holding the intrinsic size of the palette element.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -169,39 +170,39 @@
       "name": "NodePalette.observer",
       "parent": "NodePalette",
       "signature": "private observer: ResizeObserver | null = null;",
-      "description": "Holds the instance of the ResizeObserver used to track changes in the palette's container and itself.",
+      "description": "Holds the ResizeObserver instance used to track changes in the palette's container and itself.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Manages DOM observation.",
       "calls": [],
       "docstring_drift": ""
     },
     {
       "id": "/editor/shader-graph/palette/node-palette.ts#NodePalette.place",
-      "label": "Method",
+      "label": "Property",
       "name": "NodePalette.place",
       "parent": "NodePalette",
       "signature": "protected readonly place = computed<Place>(() => {",
-      "description": "Calculates the screen position (Place) for the palette. It uses the measured area to determine if the palette should be placed entirely inside the container bounds; otherwise, it defaults to the initial input coordinates.",
+      "description": "Calculates the absolute screen coordinates for the palette. It uses the measured area to determine if the palette should be placed entirely inside the bounds, otherwise, it uses the initial input coordinates.",
       "params": {},
-      "returns": "the calculated Place object",
+      "returns": "an object conforming to the Place type, specifying {x, y} coordinates",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "placeInside"
+        "Place.placeInside"
       ],
       "docstring_drift": ""
     },
     {
       "id": "/editor/shader-graph/palette/node-palette.ts#NodePalette.maxHeight",
-      "label": "Method",
+      "label": "Property",
       "name": "NodePalette.maxHeight",
       "parent": "NodePalette",
       "signature": "protected readonly maxHeight = computed(() => Math.max(120, Math.min(340, (this.area()?.height ?? 352) - 12)));",
-      "description": "Determines the maximum allowed height for the palette. It calculates this by taking the minimum of 340 and the area's height minus 12, ensuring the result is at least 120.",
+      "description": "Determines the maximum allowed height for the palette. This value is constrained to be at least 120, at most 340, and cannot exceed the area's height minus a fixed offset of 12.",
       "params": {},
-      "returns": "the maximum height value",
+      "returns": "a number representing the maximum height",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -213,7 +214,7 @@
       "name": "NodePalette.query",
       "parent": "NodePalette",
       "signature": "protected readonly query = signal('');",
-      "description": "Internal signal that stores the current text input from the user for filtering nodes.",
+      "description": "A signal that holds the current text input from the search field, which drives the filtering logic.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -227,7 +228,7 @@
       "name": "NodePalette.active",
       "parent": "NodePalette",
       "signature": "protected readonly active = signal(0);",
-      "description": "Internal signal tracking the index of the currently selected node within the filtered list.",
+      "description": "A signal tracking the index of the currently active row (node or category) in the displayed list.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -241,7 +242,7 @@
       "name": "NodePalette.search",
       "parent": "NodePalette",
       "signature": "private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');",
-      "description": "A required view child reference to the HTML input element used for searching nodes.",
+      "description": "A required reference to the HTML input element used for searching nodes, obtained via viewChild.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -251,29 +252,30 @@
     },
     {
       "id": "/editor/shader-graph/palette/node-palette.ts#NodePalette.rows",
-      "label": "Method",
+      "label": "Property",
       "name": "NodePalette.rows",
       "parent": "NodePalette",
       "signature": "protected readonly rows = computed<PaletteRow[]>(() => {",
-      "description": "Generates the complete list of rows to be displayed in the palette. It iterates over all defined categories, retrieves available nodes from the registry, filters them based on the 'unavailable' set and the current search query, and constructs the appropriate category/node row objects.",
+      "description": "Computes the array of rows to be displayed in the palette. If the search query is non-empty, it filters all registered nodes based on the query. Otherwise, it lists categories followed by all available nodes within those categories.",
       "params": {},
       "returns": "an array of PaletteRow objects",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "NodeRegistry.inCategory"
+        "NodeRegistry.inCategory",
+        "searchNodes"
       ],
       "docstring_drift": ""
     },
     {
       "id": "/editor/shader-graph/palette/node-palette.ts#NodePalette.nodes",
-      "label": "Method",
+      "label": "Property",
       "name": "NodePalette.nodes",
       "parent": "NodePalette",
       "signature": "protected readonly nodes = computed(() => this.rows().filter((r): r is Extract<PaletteRow, { kind: 'node' }> => r.kind === 'node'));",
-      "description": "Filters the generated rows to return only the entries that represent actual nodes, excluding category headers.",
+      "description": "Filters the computed rows to return only those entries that represent actual nodes, excluding category headers.",
       "params": {},
-      "returns": "an array of node-type PaletteRow objects",
+      "returns": "an array of PaletteRow objects where kind is 'node'",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -285,11 +287,11 @@
       "name": "NodePalette.ngAfterViewInit",
       "parent": "NodePalette",
       "signature": "ngAfterViewInit(): void {",
-      "description": "Initializes the palette by measuring its own size and its parent container's size. It sets up a ResizeObserver to continuously monitor these dimensions and focuses the internal search input.",
+      "description": "Initializes the component by measuring its own size and its parent container's size using a ResizeObserver. It then attaches the observer to both elements and focuses the search input field.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Sets up a ResizeObserver on the host element and its parent; focuses the search input element.",
+      "side_effects": "Sets up and observes DOM elements for size changes; focuses the search input.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -303,7 +305,7 @@
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Disposes of the ResizeObserver instance.",
+      "side_effects": "Disconnects the ResizeObserver.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -313,13 +315,13 @@
       "name": "NodePalette.onInput",
       "parent": "NodePalette",
       "signature": "protected onInput(value: string): void {",
-      "description": "Updates the internal search query signal with the provided value and resets the active selection index to 0 to start searching from the top.",
+      "description": "Updates the internal search query signal with the provided value and immediately resets the active selection index to 0.",
       "params": {
         "value": "The new text input value"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal query and active signals.",
+      "side_effects": "Mutates the internal query signal and active index signal.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -329,16 +331,14 @@
       "name": "NodePalette.onKey",
       "parent": "NodePalette",
       "signature": "protected onKey(event: KeyboardEvent): void {",
-      "description": "Handles keyboard events for navigation and selection within the palette. It allows moving up/down through nodes, selecting a node by pressing Enter (emitting its type), or closing the palette by pressing Escape.",
+      "description": "Handles keyboard events within the palette. It adjusts the active index using arrow keys, emits the 'pick' event with the active node's type upon pressing Enter, or emits the 'close' event upon pressing Escape. It prevents default browser actions for these keys.",
       "params": {
         "event": "The keyboard event object"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Emits the 'pick' or 'close' output events; updates the active index signal.",
-      "calls": [
-        "this.nodes()"
-      ],
+      "side_effects": "Emits output events ('pick' or 'close'); prevents default browser event propagation.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -347,11 +347,11 @@
       "name": "NodePalette.isActive",
       "parent": "NodePalette",
       "signature": "protected isActive(def: NodeDef): boolean {",
-      "description": "Checks if a given node definition matches the node currently highlighted by the active index.",
+      "description": "Checks if a given node definition matches the node currently selected by the active index.",
       "params": {
-        "def": "The node definition to check against"
+        "def": "The NodeDef to check against the active selection"
       },
-      "returns": "true if the node matches the active selection, false otherwise",
+      "returns": "boolean indicating if the definition is active",
       "raises": [],
       "side_effects": "",
       "calls": [],

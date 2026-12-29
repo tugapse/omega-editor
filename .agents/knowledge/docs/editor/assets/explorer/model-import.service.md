@@ -1,47 +1,50 @@
 # ModelImportService (`src/editor/assets/explorer/model-import.service.ts`)
 
-This service handles the logic for importing 3D model files (like FBX, DAE, OBJ) into the editor as prefab assets, managing both creation and updating of these assets.
+This service handles the process of reading 3D model files (like FBX, GLB) and converting them into usable prefab assets within the editor environment.
 
 ## Look here to
-- How to enable or disable automatic prefab creation upon model upload (`autoImport`).
-- How to find an existing prefab associated with a model file (`prefabFor`).
-- The complete flow for importing a single model, including handling existing prefabs (`importModel`).
-- How to resolve texture paths from a model import against existing project assets (`resolveProjectImage`).
+- How to check if a file name matches an importable 3D model extension?
+- How to find an existing prefab associated with a model file?
+- What steps are needed to import a single model, including updating existing prefabs?
+- Where is the logic for resolving texture paths against project assets?
+- How to enable or disable automatic prefab creation upon model upload?
 
 ## Not here
-- The definition of the model import settings structure (`PrefabImportSettings` from `omega-game-engine`).
-- The core logic for reading raw asset content from the backend (`AssetService` in [app/api/services/asset.service.md]).
-- The state of the editor or the GPU context (`EditorService` in [editor/core/editor.service.md]).
-- The definition of the model file entry structure (`FileEntry` from `./asset-paths`).
+- The definition of a model import report structure: found in the `ModelImportReport` interface within this file.
+- The implementation of asset reading/writing: handled by `AssetService` ([app/api/services/asset.service.md]).
+- The core editor state management: provided by `EditorService` ([editor/core/editor.service.md]).
+- Internationalization strings: managed by `i18n` ([i18n/i18n.md]).
 
 ## How it works
-### Importing a single model
-1. Check for open project and editor GL context; if missing, return an error report.
+### Importing one model
+1. Check if a project ID and editor GL context are available; if not, return an error report.
 2. Call `prefabFor(model)` to check for an existing prefab.
-3. If an existing prefab is found, attempt to read its data using `readPrefab(existing)`. If reading fails, import with defaults and overwrite.
-4. Call `Prefabs.fromModel(gl, ...)` using the model data and current settings (`s`).
-5. If `existing` prefab was found, use `PrefabIdMatch.keepIds` to create the new prefab structure, then update the existing asset content via `api.updateRawAssetContent`.
-6. If no existing prefab, create a new JSON asset via `api.uploadAsset` and record its new ID/path.
-7. Aggregate results (meshCount, missingTextures, etc.) into the `ModelImportReport`.
+3. If an existing prefab is found, call `readPrefab(existing)` to get its data; if this fails, proceed with defaults.
+4. Construct the import settings (`s`), prioritizing provided settings or existing prefab settings.
+5. Call `Prefabs.fromModel(gl, ...)` using the model data and settings to generate the prefab result.
+6. If `existing` prefab was found, call `PrefabIdMatch.keepIds(previous, result.prefab)` to maintain scene references, then update the existing asset via `api.updateRawAssetContent`.
+7. If no existing prefab, create a new file by serializing the prefab data and calling `api.uploadAsset`.
+8. Populate the `ModelImportReport` with results from `result` (mesh/material/clip counts, missing textures).
+9. Return the final `ModelImportReport`.
 
 ### Importing multiple models
-1. Iterate through the provided array of `models`.
+1. Iterate over the input `models` array.
 2. For each model, sequentially call `importModel(model)` and collect the resulting `ModelImportReport`.
 
 ## Changing it
-### Changing the auto-import persistence key
-1. Modify the `AUTO_IMPORT_KEY` constant if a different local storage key is required.
-2. Update any UI components that read or write this setting to use the new key.
+### Modifying the autoImport toggle behavior
+1. Change the logic within `get autoImport` or `set autoImport` in `ModelImportService`.
+2. Ensure any consuming component respects the `localStorage` key `omega.assetExplorer.autoImportModels`.
 
-### Altering the model file extension pattern
-1. Modify the `IMPORTABLE_MODEL` regex constant to include or exclude specific file extensions.
-2. Update any code that calls `ModelImportService.isImportable(name)` to reflect the change.
+### Changing how existing prefabs are updated
+1. Modify the logic inside `importModel` where `existing` is true.
+2. Adjust how `previous` prefab settings are merged into `report.settings` when `settings` is not provided.
 
 ## Contracts & pitfalls
-- The `importModel` function relies on `this.editor.gl` being available; if it is null, the import fails early.
-- If an existing prefab is found but `readPrefab` fails, the system defaults to importing with empty settings and overwrites the old prefab, which might lose custom settings.
-- `prefabFor` prioritizes finding a prefab file adjacent to the model file, falling back to the first usage found if the exact path match fails.
-- The `resolveProjectImage` function assumes that if multiple assets match the base name, the one whose path ends with the texture path tail is the preferred match.
+- The `importModel` function requires an active project ID and an initialized GL context (`this.editor.gl`) to proceed; otherwise, it fails early.
+- `readPrefab` throws if no project is open or if the asset content is not valid JSON/PrefabData.
+- When updating an existing prefab, `PrefabIdMatch.keepIds` is used to ensure scene instances retain their references, which must be respected.
+- The `resolveProjectImage` function assumes that if multiple files match the base name, the one whose path ends with the texture path suffix is the best match.
 
 ## Configuration
 No configuration.

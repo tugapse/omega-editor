@@ -6,10 +6,10 @@
   <title>Packages: use your files in other projects · Editor Guide</title>
   <meta name="description" content="A package is a set of files from a project: scripts, materials, pictures, prefabs, or all of them together. It goes to your library, and you can add it to any of your projects. Only you see your library.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=d3153b5d53">
-  <script src="../../help.js?v=d3153b5d53" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=48344a0167">
+  <script src="../../help.js?v=48344a0167" defer></script>
 </head>
-<body data-search="../search.json?v=d3153b5d53" data-no-results="Nothing found.">
+<body data-search="../search.json?v=48344a0167" data-no-results="Nothing found.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
@@ -69,6 +69,7 @@
       <h2>Code</h2>
       <ul>
         <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/decorators.html">Decorators</a></li>
         <li><a href="../code/input.html">Keys and controllers</a></li>
         <li><a href="../code/code-editor.html">The code editor</a></li>
         <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
@@ -99,13 +100,16 @@
 <li>Open the project, and choose <b class="ui">Packages</b> in the bar of the Asset Explorer.</li>
 <li>Choose <b class="ui">Add to project</b> on the package.</li>
 </ol>
-<p>The files go to a folder with the name of the package, inside <strong>Packages</strong>. Its scripts go to <strong>Scripts/Packages</strong>, because scripts only work inside <strong>Scripts</strong>. The editor compiles them, and you can use them at once. No file of your project is replaced.</p>
+<p>The files go to a folder with the name of the package, inside <strong>Packages</strong>. Its scripts go to <strong>Scripts/Packages</strong>. The editor compiles them, and you can use them at once. No file of your project is replaced.</p>
+<p>Scripts work in <strong>Packages</strong> too, so you can keep them beside the other files of the package. Your scripts can import them, and you can open and change them like your own.</p>
 <h2 id="change-a-package"><a class="anchor" href="#change-a-package">Change a package</a></h2>
 <p>A package does not change when you change the project it came from. To save the changes, make the package again with the same name: it becomes its next version.</p>
 <p>Projects that have the package keep the version they have. In each one, open the library and choose <b class="ui">Update</b> when you want the new version.</p>
 <h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
 <ul>
 <li>An update replaces the files of the package in that project, and the changes you made to them there are lost. Files you moved or renamed are updated where they are now.</li>
+<li>A game takes only what it uses of a package: the scripts that a scene, a prefab or another script needs, and their files.</li>
+<li>If your project and a package have a behaviour of the same name, yours is used.</li>
 <li>The settings of the project, its quality profiles and <strong>main.ts</strong> never go in a package: each project has its own.</li>
 <li>If you delete a package from the library, the projects that have it keep their files. You cannot undo it.</li>
 </ul>

@@ -6,34 +6,40 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the lifecycle of an individual script editor window, handling loading, editing, saving, and compilation for a specific script file within a project. It orchestrates reading script content, engine typings, and visual script data to initialize the Monaco editor instance. The component enforces state management for dirty status and handles resource cleanup upon destruction, ensuring unsaved changes are managed according to defined contracts."
+    "semantic_summary": "This component manages the lifecycle and interaction for a single script file displayed in a dedicated editor window. It handles loading project scripts and typings, initializing the Monaco editor, and managing state transitions like 'loading', 'ready', and 'saving'. Its primary responsibilities include persisting changes via `AssetCodeService` and triggering compilation checks using `ScriptBuildService` upon user save events."
   },
   "graph_edges": [
     {
       "source": "/code-editor/script-window/script-window.ts",
-      "target": "/editor/shell/window/window.service.ts",
+      "target": "/editor/shell/window/window.service.json",
       "relation": "imports"
     },
     {
       "source": "/code-editor/script-window/script-window.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     },
     {
       "source": "/code-editor/script-window/script-window.ts",
-      "target": "/editor/visual-script/files/visual-script-files.service.ts",
+      "target": "/editor/visual-script/files/visual-script-files.service.json",
       "relation": "imports"
     },
     {
       "source": "/code-editor/script-window/script-window.ts",
       "target": "/code-editor/script-window/script-window.json",
-      "relation": "depends_on"
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-window/script-window.ts",
+      "target": "/code-editor/script-window/script-window.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "@angular/core"
+      "@angular/core",
+      "monaco-editor"
     ],
     "has_side_effects": true
   }

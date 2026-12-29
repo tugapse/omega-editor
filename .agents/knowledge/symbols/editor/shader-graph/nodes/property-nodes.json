@@ -7,7 +7,7 @@
       "name": "PropertyKind",
       "parent": "",
       "signature": "type PropertyKind = PortType | 'color';",
-      "description": "Defines the possible kinds for a property node, which can be a PortType or the string 'color'.",
+      "description": "Defines the set of possible kinds for shader properties, encompassing standard port types and 'color'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,27 +21,63 @@
       "name": "property",
       "parent": "",
       "signature": "function property(kind: PropertyKind, value: NodeValue): NodeDef",
-      "description": "Generates a NodeDef structure for a standard material property node. It determines the output PortType based on the kind and constructs settings including a name field and a default value. The emit function checks for a name; if present, it calls ctx.property to resolve the value; otherwise, it emits a problem.",
+      "description": "Generates a NodeDef for a standard material property. It constructs an output port and sets up input settings for a name and a default value. The emit function checks for a name; if missing, it emits a problem and returns a zero/default value. If named, it retrieves the actual value using ctx.property, falling back to a zero/default if retrieval fails.",
       "params": {
-        "kind": "The type of the property (e.g., 'float', 'color').",
+        "kind": "The kind of the property (e.g., 'float', 'vec4', 'texture').",
         "value": "The default value for the property."
       },
       "returns": "A NodeDef object representing the property node.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ctx.problem",
         "ctx.property"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/nodes/property-nodes.ts#GlobalKind",
-      "label": "Type",
-      "name": "GlobalKind",
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#controlled",
+      "label": "Function",
+      "name": "controlled",
       "parent": "",
-      "signature": "type GlobalKind = 'float' | 'vec3' | 'color';",
-      "description": "Defines the possible kinds for a global shader value node, restricted to 'float', 'vec3', or 'color'.",
+      "signature": "function controlled(name: 'bool' | 'slider', value: SettingDef, extra: readonly SettingDef[], control: (ctx: EmitContext) => GraphPropertyControl): NodeDef",
+      "description": "Generates a NodeDef for a property whose value is controlled by an external mechanism like a switch or slider. It sets up inputs for a name and value settings. The emit function checks for a name; if missing, it emits a problem and returns '0.0'. If named, it retrieves the value using ctx.property, incorporating the control function's result, falling back to '0.0' if retrieval fails.",
+      "params": {
+        "name": "The type of control ('bool' or 'slider').",
+        "value": "The setting definition for the value.",
+        "extra": "Additional setting definitions.",
+        "control": "A function that takes an EmitContext and returns a GraphPropertyControl."
+      },
+      "returns": "A NodeDef object representing the controlled property node.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.property"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#numberOf",
+      "label": "Function",
+      "name": "numberOf",
+      "parent": "",
+      "signature": "const numberOf = (value: NodeValue): number => (Array.isArray(value) ? value[0] ?? 0 : 0)",
+      "description": "Extracts the first element from a NodeValue if it is an array; otherwise, it returns 0. This is used to determine min/max values for slider controls.",
+      "params": {
+        "value": "The NodeValue to inspect."
+      },
+      "returns": "The first element of the array, or 0 if not an array or if the first element is null/undefined.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#SWITCH",
+      "label": "Constant",
+      "name": "SWITCH",
+      "parent": "",
+      "signature": "const SWITCH = controlled('bool', { id: 'value', labelKey: 'setting.default', kind: 'switch', default: [1] }, [], () => ({ kind: 'switch' }));",
+      "description": "A pre-configured NodeDef for a boolean property controlled by a switch mechanism, defaulting to a value of [1].",
       "params": {},
       "returns": "",
       "raises": [],
@@ -50,21 +86,36 @@
       "docstring_drift": ""
     },
     {
+      "id": "/editor/shader-graph/nodes/property-nodes.ts#SLIDER",
+      "label": "Constant",
+      "name": "SLIDER",
+      "parent": "",
+      "signature": "const SLIDER = controlled('slider', { id: 'value', labelKey: 'setting.default', kind: 'number', default: [0.5] }, [ { id: 'min', labelKey: 'port.min', kind: 'number', default: [0] }, { id: 'max', labelKey: 'port.max', kind: 'number', default: [1] }], (ctx) => { const ends = [numberOf(ctx.setting('min')), numberOf(ctx.setting('max'))]; return { kind: 'slider', min: Math.min(...ends), max: Math.max(...ends) }; });",
+      "description": "A pre-configured NodeDef for a property controlled by a slider mechanism, defaulting to 0.5. It allows setting min and max bounds dynamically via settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "numberOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
       "id": "/editor/shader-graph/nodes/property-nodes.ts#global",
       "label": "Function",
       "name": "global",
       "parent": "",
       "signature": "function global(kind: GlobalKind, value: number[]): NodeDef",
-      "description": "Generates a NodeDef structure for a global shader value node. It determines the output PortType and constructs settings including a name field and a default value. The emit function checks for a name; if present, it calls ctx.global to resolve the value; otherwise, it emits a problem.",
+      "description": "Generates a NodeDef for a shader-wide constant that is set by the game engine. It sets up inputs for a name and a default value. The emit function checks for a name; if missing, it emits a problem and returns a zero/default value. If named, it retrieves the global value using ctx.global, falling back to a zero/default if retrieval fails.",
       "params": {
-        "kind": "The type of the global value ('float', 'vec3', or 'color').",
-        "value": "The default value for the global property."
+        "kind": "The kind of the global value ('float', 'vec2', 'vec3', 'vec4', 'color').",
+        "value": "The default value for the global constant."
       },
-      "returns": "A NodeDef object representing the global node.",
+      "returns": "A NodeDef object representing the global property node.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ctx.problem",
         "ctx.global"
       ],
       "docstring_drift": ""
@@ -74,8 +125,8 @@
       "label": "Constant",
       "name": "PROPERTY_NODES",
       "parent": "",
-      "signature": "export const PROPERTY_NODES: readonly NodeDef[] = [ ... ]",
-      "description": "An exported, immutable array containing the predefined set of available property and global node definitions for the shader graph.",
+      "signature": "export const PROPERTY_NODES: readonly NodeDef[] = [ property('float', [0]), SLIDER, SWITCH, property('vec2', [0, 0]), property('vec3', [0, 0, 0]), property('vec4', [0, 0, 0, 0]), property('color', [1, 1, 1, 1]), property('texture', 'builtin://white'), property('cubemap', ''), global('float', [0]), global('vec2', [0, 0]), global('vec3', [0, 0, 0]), global('vec4', [0, 0, 0, 0]), global('color', [1, 1, 1, 1]) ];",
+      "description": "An exported array containing predefined NodeDef instances for common material properties and global shader constants, such as float, vec2, vec3, vec4, color, texture, and cubemap.",
       "params": {},
       "returns": "",
       "raises": [],

@@ -1,32 +1,32 @@
 {
   "component": {
-    "name": "script-build.service.ts",
+    "name": "ScriptBuildService",
     "source_path": "/code-editor/script-build.service.ts",
     "doc_path": "/code-editor/script-build.service.json",
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing the entire build lifecycle of project scripts, ensuring that builds are executed sequentially via a promise chain. It orchestrates reading standard and visual scripts, compiling them using a dedicated compiler service, and publishing the resulting bundle. It handles both standard builds and initial builds where no scripts exist, reporting compilation errors to the console when necessary."
+    "semantic_summary": "This service is responsible for managing the automated compilation and persistence of project scripts, operating independently of the main editor UI. It orchestrates the reading of both source code and visual scripts, checks for compilation conflicts, and utilizes a bundler to generate final assets. It ensures build operations run sequentially via a promise chain to maintain build integrity."
   },
   "graph_edges": [
     {
       "source": "/code-editor/script-build.service.ts",
+      "target": "/code-editor/script-build.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/code-editor/script-build.service.ts",
       "target": "/editor/core/editor-state.service.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/code-editor/script-build.service.ts",
       "target": "/editor/core/editor.settings.json",
-      "relation": "depends_on"
+      "relation": "imports"
     },
     {
       "source": "/code-editor/script-build.service.ts",
       "target": "/editor/visual-script/files/visual-script-files.service.json",
-      "relation": "depends_on"
-    },
-    {
-      "source": "/code-editor/script-build.service.ts",
-      "target": "/code-editor/script-build.service.json",
       "relation": "imports"
     }
   ],

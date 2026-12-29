@@ -1,55 +1,54 @@
-# NodePalette (`src/editor/shader-graph/palette/node-palette.ts`)
+# NodePalette (`editor/shader-graph/palette/node-palette.ts`)
 
 This component manages the display, filtering, and selection logic for available nodes within the shader graph palette interface.
 
 ## Look here to
-- How to change the default size of the palette when it is initialized.
-- Where to modify the logic for filtering nodes based on the search query.
-- How to control which nodes are available for selection via the `unavailable` input.
-- How to adjust the boundary constraints for the palette's height relative to its container area.
-- How to trigger the selection of a node via the `pick` output.
+- How to change the initial size or positioning of the palette when it opens.
+- Where to modify the filtering logic when a user types into the search input.
+- How to register or unregister nodes to affect what appears in the palette.
+- How to handle the palette closing via the Escape key.
+- How to adjust the maximum height constraint based on the containing area.
 
 ## Not here
-- The definition of a node type: found in `../nodes/node-definition`.
-- The list of all node categories: found in `../nodes/node-registry`.
-- The translation strings used for category labels: found in `../shader-graph.i18n`.
+- The definition of individual nodes: found in `../nodes/node-definition`.
+- The list of all available node categories: found in `../nodes/node-registry` (NODE_CATEGORIES).
+- The specific logic for searching nodes: found in `./palette-search`.
+- The internationalization strings used for category labels: found in `../shader-graph.i18n` (tr).
 
 ## How it works
 ### Initializing and Sizing
 1. The component initializes by measuring its parent container and itself using `ngAfterViewInit`.
-2. A `ResizeObserver` is set up to continuously update the internal `area` signal based on parent/element size changes.
-3. The `place` computed signal determines the palette's screen position, respecting the bounds of the measured `area` if available.
-4. The `maxHeight` computed signal calculates the maximum allowed height, ensuring it does not exceed the area's height minus a fixed offset (12).
+2. A `ResizeObserver` is set up to continuously update the `area` signal if the parent or the palette element resizes.
+3. The `place` computed property determines the absolute screen coordinates for the palette, respecting the bounds of the `area` if available.
+4. The `maxHeight` computed property calculates the maximum allowed height for the palette, ensuring it does not exceed the area's height minus a fixed offset.
 
-### Generating Node Rows
-1. The `rows` computed signal iterates over all categories defined in `NODE_CATEGORIES`.
-2. For each category, it retrieves all associated nodes from `NodeRegistry.inCategory(category)`.
-3. Nodes are filtered to exclude any types present in the `unavailable` input set.
-4. Nodes are further filtered based on the current `query` signal, matching against the node label or type.
-5. If the query is empty, a category row is added before the nodes for that category.
+### Displaying Nodes
+1. The `rows` computed property determines the content displayed.
+2. If the `query` signal is non-empty, it calls `searchNodes` on all registered nodes, filtering the results based on the input text.
+3. If the `query` is empty, it iterates through `NODE_CATEGORIES`, listing categories first, followed by all available nodes within that category (unless they are in the `unavailable` set).
+4. The `nodes` computed property filters the `rows` to only return entries where `kind` is 'node'.
 
 ### User Interaction Flow
-1. User input updates the `query` signal via `onInput`, which resets the selection index (`active`) to 0.
-2. Key presses are handled by `onKey`:
-    - `ArrowDown`/`ArrowUp` updates the `active` index, wrapping around the available nodes.
-    - `Enter` retrieves the node corresponding to the `active` index and emits its type via `pick`.
-    - `Escape` emits a signal via `close`.
+1. User input into the search field updates the `query` signal via `onInput`, resetting the selection to the first item (`active.set(0)`).
+2. Keyboard events are captured by `onKey`:
+    - Arrow keys adjust the `active` index within the list of nodes.
+    - Pressing 'Enter' emits the `pick` output containing the `type` of the currently active node's definition (`row.def.type`).
+    - Pressing 'Escape' emits the `close` output.
 
 ## Changing it
-### Adjusting Node Filtering Logic
-1. Modify the filtering logic within the `rows` computed signal.
-2. If you need to change how the search query interacts with node types, adjust the condition: `r.def.type.includes(q)`.
-3. If you need to change which nodes are considered available, modify the check against `this.unavailable()`.
+### Modifying Node Availability
+1. Update the `unavailable` input set passed to the component instance.
+2. Ensure the calling code correctly populates this set with node types that should be hidden.
 
-### Changing Palette Positioning Behavior
-1. Modify the `place` computed signal to alter how the palette is positioned relative to the `area`.
-2. If you want the palette to ignore the container bounds, change the logic inside `place` to always return `{ x: this.x(), y: this.y() }`.
+### Changing Node Display Order
+1. Modify the structure of `NODE_CATEGORIES` in `../nodes/node-registry`.
+2. If custom ordering is needed beyond category grouping, modify the logic inside the `rows` computed property.
 
 ## Contracts & pitfalls
-- The component relies on the existence of a DOM element with the template reference variable `search` for input focus in `ngAfterViewInit`.
-- The `place` computed signal assumes that if `area` is null, the palette should be placed exactly at the input coordinates (`this.x()`, `this.y()`).
-- The `maxHeight` calculation uses a hardcoded fallback height of 352 if `area` is null.
-- The `onKey` handler relies on `this.nodes().length` being accurate for correct modulo arithmetic during navigation.
+- The palette relies on the parent element providing a valid DOM structure for `ResizeObserver` to function correctly.
+- The `place` computed property assumes that if `area` is null, the palette should be positioned exactly at `(this.x(), this.y())` without boundary checking.
+- The `onKey` handler assumes that `this.nodes()` will contain at least one element if navigation keys are pressed, otherwise, it handles the modulo arithmetic safely.
+- The component relies on `NodeRegistry.inCategory(category)` returning definitions that match the expected structure for `NodeDef`.
 
 ## Configuration
 No configuration.

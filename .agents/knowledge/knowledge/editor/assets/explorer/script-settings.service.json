@@ -6,38 +6,39 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is responsible for managing the persistence and retrieval of metadata embedded within script files. It determines if an asset qualifies as a script by checking specific path and type criteria. It handles reading metadata from file content via ScriptMetadataSource and persisting updates by interacting with AssetService to modify raw asset content."
+    "semantic_summary": "This service is responsible for managing the persistence and retrieval of metadata embedded within script files. It determines if an asset qualifies as a script by checking file type and path against defined script locations. It provides methods to load metadata from file content and save updated metadata back into the asset's raw content via AssetService."
   },
   "graph_edges": [
     {
       "source": "/editor/assets/explorer/script-settings.service.ts",
-      "target": "/app/api/services/asset.service.json",
-      "relation": "depends_on"
+      "target": "/app/api/services/asset.service.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/script-settings.service.ts",
-      "target": "/editor/core/script-registry.service.json",
-      "relation": "depends_on"
+      "target": "/editor/core/script-registry.service.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/script-settings.service.ts",
-      "target": "/code-editor/script-metadata-source.json",
-      "relation": "depends_on"
+      "target": "/code-editor/script-metadata-literal.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/script-settings.service.ts",
-      "target": "/code-editor/script-metadata-literal.json",
-      "relation": "depends_on"
+      "target": "/code-editor/script-metadata-source.ts",
+      "relation": "imports"
     },
     {
       "source": "/editor/assets/explorer/script-settings.service.ts",
-      "target": "/code-editor/script-paths.json",
-      "relation": "depends_on"
+      "target": "/code-editor/script-paths.ts",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "omega-game-engine",
       "rxjs"
     ],
     "has_side_effects": true

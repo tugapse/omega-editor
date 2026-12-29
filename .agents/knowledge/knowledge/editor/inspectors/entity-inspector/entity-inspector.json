@@ -6,144 +6,55 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary inspector for a SceneEntity, managing the display and modification of its properties and attached behaviors within the editor UI. It handles complex logic related to prefab instances, including counting overrides and applying/reverting changes to the source prefab. It orchestrates property preparation by filtering entity keys and delegates specific UI rendering to various specialized inspector components."
+    "semantic_summary": "This component serves as the primary interface for viewing and modifying the properties and attached behaviors of a SceneEntity within the editor environment. It manages entity state changes, handles property preparation by filtering and mapping entity keys, and implements logic for prefab override tracking. It orchestrates interactions with services like AssetExplorerService and PrefabLinkService to manage instance-level modifications against prefab definitions."
   },
   "graph_edges": [
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/assets/explorer/assets-explorer.service.ts",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/assets/explorer/prefab-link.service.ts",
+      "target": "/editor/assets/explorer/prefab-link.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/core/editor-state.service.ts",
+      "target": "/editor/core/editor-state.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/scene/entities/behaviour-creator.service.ts",
+      "target": "/editor/scene/entities/behaviour-creator.service.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.ts",
+      "target": "/editor/scene/entities/terrain-parts.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/entity-settings/entity-sections.ts",
+      "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/entity-settings/entity-settings.ts",
+      "target": "/editor/inspectors/entity-settings/entity-sections.json",
       "relation": "imports"
     },
     {
       "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/controls/text-input-inspector/text-input-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/terrain/inspector/terrain-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/engine-behaviour-inspector/engine-behaviour-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/particle-inspector/particle-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/post-process-inspector/post-process-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/reflection-probe-inspector/reflection-probe-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/sky-inspector/sky-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/sprite-inspector/sprite-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/sprite-animator-inspector/sprite-animator-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/tilemap-inspector/tilemap-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/sprite-shape-inspector/sprite-shape-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/water-inspector/water-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/water-inspector/water-volume-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/ui-inspector/ui-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/editor/inspectors/renderer-inspector/renderer-inspector.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/app/components/dropdown/dropdown.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/app/components/icon/icon.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/app/components/toggle/toggle.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/inspectors/entity-inspector/entity-inspector.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/editor/inspectors/entity-settings/entity-settings.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "omega-game-engine"
+      "omega-game-engine",
+      "@angular/core"
     ],
     "has_side_effects": true
   }

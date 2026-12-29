@@ -1,0 +1,103 @@
+{
+  "source_path": "/code-editor/auto-import/auto-import-provider.ts",
+  "symbols": [
+    {
+      "id": "/src/code-editor/auto-import/auto-import-provider.ts#ImportDetails",
+      "label": "Type",
+      "name": "ImportDetails",
+      "parent": "",
+      "signature": "interface ImportDetails { signature: string; documentation: string; changes: { span: { start: number; length: number }; newText: string }[]; }",
+      "description": "Defines the structure containing detailed information about an imported name, including its signature, documentation, and the necessary code changes to perform the import.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/auto-import/auto-import-provider.ts#AutoImportWorker",
+      "label": "Interface",
+      "name": "AutoImportWorker",
+      "parent": "",
+      "signature": "interface AutoImportWorker { importableNames(file: string, offset: number): Promise<ImportableName[]>; importOf(file: string, offset: number, entry: ImportableName, format: object): Promise<ImportDetails | null>; }",
+      "description": "Represents the interface for the TypeScript worker augmented with auto-import functionality, providing methods to fetch importable names and detailed import information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/auto-import/auto-import-provider.ts#autoImportWorkerUrl",
+      "label": "Function",
+      "name": "autoImportWorkerUrl",
+      "parent": "",
+      "signature": "export function autoImportWorkerUrl(): string",
+      "description": "Constructs and returns the full URL path pointing to the auto-import worker script, utilizing the application's base URL configuration.",
+      "params": {},
+      "returns": "the URL string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AppUrl.to"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/auto-import/auto-import-provider.ts#registerAutoImport",
+      "label": "Function",
+      "name": "registerAutoImport",
+      "parent": "",
+      "signature": "export function registerAutoImport(monaco: any): void",
+      "description": "Registers a completion item provider for the 'typescript' language in Monaco Editor. This provider handles suggesting importable names and resolving suggestions into full import details.",
+      "params": {
+        "monaco": "The Monaco Editor instance"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "workerFor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/auto-import/auto-import-provider.ts#workerFor",
+      "label": "Function",
+      "name": "workerFor",
+      "parent": "",
+      "signature": "async function workerFor(monaco: any, model: any): Promise<AutoImportWorker>",
+      "description": "Obtains and initializes the specialized TypeScript worker instance for a given Monaco model. It retrieves the standard TypeScript worker and then invokes it with the model's URI.",
+      "params": {
+        "monaco": "The Monaco Editor instance",
+        "model": "The Monaco model instance"
+      },
+      "returns": "a Promise resolving to an AutoImportWorker instance",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "monaco.languages.typescript.getTypeScriptWorker"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/auto-import/auto-import-provider.ts#kindOf",
+      "label": "Function",
+      "name": "kindOf",
+      "parent": "",
+      "signature": "function kindOf(monaco: any, kind: string): number",
+      "description": "Maps a string representation of a name kind (like 'class' or 'function') provided by the worker to its corresponding numeric constant within Monaco's CompletionItemKind enum.",
+      "params": {
+        "monaco": "The Monaco Editor instance",
+        "kind": "The string name of the kind"
+      },
+      "returns": "a number representing the kind",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

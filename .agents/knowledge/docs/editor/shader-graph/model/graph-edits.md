@@ -1,83 +1,78 @@
 # Graph Edits (`src/editor/shader-graph/model/graph-edits.ts`)
 
-This file provides pure functional operations for modifying a `ShaderGraph`, ensuring that each edit returns a new graph instance while preserving the original for history tracking.
+This file provides pure functions for performing immutable modifications on a `ShaderGraph`, such as adding, moving, removing nodes, connecting/disconnecting ports, and cloning/pasting graph segments.
 
 ## Look here to
-- How do I add a new node of a specific type to the graph?
-- What is the correct way to move a set of nodes by an offset?
-- How should I remove nodes while ensuring single-output nodes are preserved?
-- How do I establish a connection between two ports, handling type checking and cycle detection?
-- Where can I find the function to copy a subset of nodes and their internal links?
-- How do I paste a saved `GraphClip` into the current graph, ensuring new unique IDs are generated?
+- implement a feature to add a new node type to an existing graph
+- change how node positions are updated when moving nodes using `moveNodes`
+- modify the logic for determining if a connection is valid using `connect`
+- implement a way to copy a subset of nodes and links into a `GraphClip`
+- adjust the behavior when `removeNodes` encounters nodes that are marked as permanent
+- alter the ID generation sequence when pasting a clip using `pasteClip`
 
 ## Not here
-- The definition of a node's type or its properties: defined in `./graph-types`.
-- The logic for determining if two ports can connect: handled by `canConnect` in `./port-types`.
-- The logic for detecting graph cycles: implemented in `wouldCycle` in `../compiler/graph-order`.
-- The registry mapping node types to definitions: managed by `NodeRegistry` in `../nodes/node-registry`.
+- The definition of a node or graph structure: found in `./graph-types`.
+- The logic for determining if two ports can connect: found in `./port-types` (`canConnect`).
+- The registry lookup for node definitions: found in `../nodes/node-registry` (`NodeRegistry`).
+- The algorithm to detect cycles in the graph: found in `../compiler/graph-order` (`wouldCycle`).
 
 ## How it works
 ### Adding a Node
-1. Call `addNode(graph, type, x, y)`.
-2. It checks `NodeRegistry.get(type)` for definition existence and if the type is single and already present in `graph.nodes`.
-3. If valid, a new unique ID is generated using `freshId`.
-4. A new `GraphNode` is created, and a new `ShaderGraph` is returned containing the added node.
-5. If invalid, `null` is returned.
+1. Check `NodeRegistry.get(type)` to get the definition.
+2. If the definition is missing or if the type is marked as single and the graph already has one, return `null`.
+3. Generate a new unique ID using `freshId('n', graph.nodes.map((n) => n.id))`.
+4. Create a new `GraphNode` instance.
+5. Return a new `ShaderGraph` containing the added node and the node's ID.
 
 ### Moving Nodes
-1. Call `moveNodes(graph, ids, dx, dy)`.
-2. It iterates over `graph.nodes`, updating the `x` and `y` coordinates for any node whose ID is present in the input `ids` set.
-3. A new `ShaderGraph` with updated nodes is returned.
+1. Iterate over `graph.nodes`.
+2. For each node whose ID is in the provided `ids` set, create a new node instance with coordinates offset by `dx` and `dy` (rounded).
+3. Return a new `ShaderGraph` with the updated nodes.
 
 ### Removing Nodes
-1. Call `removeNodes(graph, ids)`.
-2. It filters the input `ids` to determine which nodes (`gone`) are eligible for removal (i.e., not marked as 'single' in `NodeRegistry`).
-3. It uses `groupsWithout` to filter out groups containing any removed nodes.
-4. It returns a new `ShaderGraph` containing only nodes and links not associated with the removed IDs, and optionally includes the filtered groups.
+1. Filter the input `ids` to create a `gone` set, excluding nodes whose types are marked as permanent in `NodeRegistry`.
+2. Use `groupsWithout(graph.groups, gone)` to filter out groups containing removed nodes.
+3. Filter `graph.nodes` to exclude nodes in `gone`.
+4. Filter `graph.links` to exclude links where either the `from` or `to` node is in `gone`.
+5. Return a new `ShaderGraph` containing the filtered nodes, links, and optionally, the filtered groups.
 
 ### Connecting Ports
-1. Call `connect(graph, from, to, types)`.
-2. It finds the corresponding `fromPort` and `toPort` using `NodeRegistry.forNode`. If either is missing, it returns `{ refused: 'unknown' }`.
-3. It checks if `from.node === to.node` (returns `{ refused: 'same_node' }`).
-4. It resolves port types, checking if `canConnect(fromType, toType)` is true (returns `{ refused: 'types' }` if false).
-5. It checks for cycles using `wouldCycle(others, from.node, to.node)` (returns `{ refused: 'cycle' }` if true).
-6. If all checks pass, a new unique `GraphLink` is created, and a new `ShaderGraph` is returned with the added link.
-
-### Copying Nodes
-1. Call `copyNodes(graph, ids)`.
-2. It filters `graph.nodes` to include only nodes whose IDs are in `ids` and which are not single-output nodes.
-3. It filters `graph.links` to include only links where both the source and target nodes are in the selected set.
-4. It filters `graph.groups` to include only groups where all constituent nodes are in the selected set.
-5. A `GraphClip` containing the filtered nodes, links, and groups is returned.
+1. Locate the `fromNode` and `toNode` using the provided `PortRef`s.
+2. Retrieve the specific `fromPort` and `toPort` using `NodeRegistry.forNode`.
+3. Check for immediate refusals: if ports are missing, return `{ refused: 'unknown' }`. If nodes are the same, return `{ refused: 'same_node' }`.
+4. Determine `fromType` and `toType`, handling dynamic ports by looking up types in the provided `types` map.
+5. Check connectivity using `canConnect(fromType, toType)`; if false, return `{ refused: 'types' }`.
+6. Create a copy of the graph, removing any existing link targeting `toPort`.
+7. Check for cycles using `wouldCycle(others, from.node, to.node)`; if true, return `{ refused: 'cycle' }`.
+8. Generate a new unique link ID using `freshId('l', graph.links.map((l) => l.id))`.
+9. Return a new `ShaderGraph` containing the added link.
 
 ### Pasting a Clip
-1. Call `pasteClip(graph, clip, dx, dy)`.
-2. It generates a mapping (`rename`) from old IDs to new, unique IDs for all nodes in the `clip`.
-3. It creates new nodes, assigning them new IDs and applying the offset (`dx`, `dy`).
-4. It iterates over `clip.links`, creating new links, mapping the old node IDs in `from` and `to` to their new IDs using `rename`.
-5. It iterates over `clip.groups`, creating new groups, mapping the node IDs within them to their new IDs.
-6. A new `ShaderGraph` is returned containing the original nodes/links/groups plus the newly pasted elements, along with an array of the new node IDs.
+1. Identify all existing node IDs in the current graph (`taken`).
+2. Map each node in the `clip` to a new node, generating a unique ID using `freshId('n', [...taken, ...rename.values()])` and applying the offset (`dx`, `dy`).
+3. Map each link in the `clip` to a new link, generating a unique ID using `freshId('l', linkIds)` and mapping the old node IDs to the new IDs using the `rename` map.
+4. Map each group in the `clip` to a new group, generating a unique ID using `freshId('g', groupIds)` and mapping node IDs.
+5. Combine the new nodes, links, and groups with the existing graph state.
+6. Return the new `ShaderGraph` and an array of the newly created node IDs.
 
 ## Changing it
-### Adding a new node type to the graph
-1. Register the new node type definition in `NodeRegistry` (external to this file).
-2. Ensure the new node type adheres to the constraints checked in `addNode` (e.g., if it's a single output, ensure the logic handles it correctly).
-3. If the new node type has specific initial values, update the logic within `addNode` or provide a helper function if necessary.
+### Modifying Node Removal Logic
+1. Change the condition inside `removeNodes` that filters `gone` nodes to alter which nodes are considered "removable."
+2. Ensure that any downstream logic relying on the `gone` set respects the new filtering criteria.
 
-### Modifying node movement behavior
-1. Change the rounding behavior in `moveNodes` (e.g., change `Math.round` to `Math.floor` or remove it).
-2. Ensure that any consuming systems relying on coordinate precision are updated to match the new rounding scheme.
+### Changing Connection Validation
+1. Modify the `canConnect` function (in `./port-types`) or adjust how `fromType` or `toType` are resolved within `connect` if the port typing logic needs updating.
+2. If changing dynamic port resolution, ensure the `types` map passed to `connect` is correctly populated by the caller.
 
-### Altering link creation constraints
-1. Modify the logic within `connect` to change how port types are resolved (e.g., changing the default fallback type from `'float'` to something else).
-2. If the cycle detection logic needs to be bypassed or modified, the implementation of `wouldCycle` in `../compiler/graph-order` must be changed, as this file only calls it.
+### Altering Clip Pasting Behavior
+1. Adjust the ID generation logic within `pasteClip` by modifying the arguments passed to `freshId` to change the seeding sequence.
+2. If the offset calculation needs to change, modify the addition of `dx` and `dy` in the node mapping step.
 
 ## Contracts & pitfalls
-- All functions return a new `ShaderGraph` or a specific result type, adhering to functional immutability.
-- `addNode` returns `null` if the node type is single and already exists; this is a hard constraint on graph state.
-- `connect` relies on `NodeRegistry.forNode` succeeding; if a node ID in `from` or `to` does not exist in the graph, the connection fails with `{ refused: 'unknown' }`.
-- `pasteClip` relies on `freshId` to generate globally unique IDs across the entire graph state, which is critical for subsequent operations.
-- `removeNodes` explicitly preserves single-output nodes, which must be respected by any upstream logic that relies on the graph structure.
+- All modification functions (`addNode`, `moveNodes`, `removeNodes`, `connect`, `disconnect`, `setValue`, `copyNodes`, `pasteClip`) are pure; they must return a new `ShaderGraph` instance and never mutate the input graph.
+- `connect` relies on the caller providing a complete and accurate `types` map for dynamic ports; failure to do so defaults to 'float' for the 'to' port if the port is dynamic.
+- `removeNodes` explicitly preserves nodes whose types are marked as permanent in `NodeRegistry`.
+- `pasteClip` relies on `freshId` to generate unique IDs across all operations; collision handling is managed by the ID generation sequence.
 
 ## Configuration
 No configuration.

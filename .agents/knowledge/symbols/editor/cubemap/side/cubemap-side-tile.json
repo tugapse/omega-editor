@@ -1,0 +1,219 @@
+{
+  "source_path": "/editor/cubemap/side/cubemap-side-tile.ts",
+  "symbols": [
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile",
+      "label": "Class",
+      "name": "CubemapSideTile",
+      "parent": "",
+      "signature": "export class CubemapSideTile {",
+      "description": "Component that renders a single tile representing one side of a cubemap. It manages visual display, handles drag-and-drop asset assignment, and emits events when selected or dropped.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.tr",
+      "label": "Property",
+      "name": "CubemapSideTile.tr",
+      "parent": "CubemapSideTile",
+      "signature": "protected readonly tr = tr;",
+      "description": "A reference to the translation function imported from '../cubemap.i18n' used for internationalization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.explorer",
+      "label": "Property",
+      "name": "CubemapSideTile.explorer",
+      "parent": "CubemapSideTile",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injected instance of AssetsExplorerService, used to notify the explorer about errors during asset dropping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.side",
+      "label": "Property",
+      "name": "CubemapSideTile.side",
+      "parent": "CubemapSideTile",
+      "signature": "readonly side = input.required<CubemapSide>();",
+      "description": "Input defining the specific type of the cubemap side (e.g., front, back). This input is required.",
+      "params": {
+        "side": "The cubemap side type, required."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.uri",
+      "label": "Property",
+      "name": "CubemapSideTile.uri",
+      "parent": "CubemapSideTile",
+      "signature": "readonly uri = input('');",
+      "description": "Input providing the URI for the image that should be displayed on this tile. Defaults to an empty string.",
+      "params": {
+        "uri": "Image URI, defaults to empty string."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.picture",
+      "label": "Property",
+      "name": "CubemapSideTile.picture",
+      "parent": "CubemapSideTile",
+      "signature": "readonly picture = input('');",
+      "description": "Input specifying the source from which the image should be displayed. Defaults to an empty string.",
+      "params": {
+        "picture": "Source for image display, defaults to empty string."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.picked",
+      "label": "Property",
+      "name": "CubemapSideTile.picked",
+      "parent": "CubemapSideTile",
+      "signature": "readonly picked = output<string>();",
+      "description": "Output event emitted when an asset's URI is successfully picked (dropped) onto this tile.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.shown",
+      "label": "Property",
+      "name": "CubemapSideTile.shown",
+      "parent": "CubemapSideTile",
+      "signature": "readonly shown = output<void>();",
+      "description": "Output event emitted when the tile's name or image is pressed, indicating the view should turn to it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.name",
+      "label": "Property",
+      "name": "CubemapSideTile.name",
+      "parent": "CubemapSideTile",
+      "signature": "protected readonly name = computed(() => sideName(this.side()));",
+      "description": "Computes and returns the display name for the tile by calling sideName with the tile's side input.",
+      "params": {},
+      "returns": "the computed name string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sideName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.over",
+      "label": "Property",
+      "name": "CubemapSideTile.over",
+      "parent": "CubemapSideTile",
+      "signature": "protected readonly over = signal(false);",
+      "description": "A signal tracking whether the tile is currently being hovered over by the mouse.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.stretched",
+      "label": "Property",
+      "name": "CubemapSideTile.stretched",
+      "parent": "CubemapSideTile",
+      "signature": "protected readonly stretched = signal(false);",
+      "description": "A signal tracking whether the displayed image has a non-square aspect ratio (i.e., it is stretched).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.measure",
+      "label": "Method",
+      "name": "CubemapSideTile.measure",
+      "parent": "CubemapSideTile",
+      "signature": "protected measure(image: HTMLImageElement): void",
+      "description": "Determines if the provided image element is stretched by comparing its natural width and height. It updates the internal 'stretched' signal accordingly.",
+      "params": {
+        "image": "The HTMLImageElement whose aspect ratio is to be measured."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'stretched' signal state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.dragOver",
+      "label": "Method",
+      "name": "CubemapSideTile.dragOver",
+      "parent": "CubemapSideTile",
+      "signature": "protected dragOver(event: DragEvent): void",
+      "description": "Handles the drag over event on the tile. It checks if the event data includes the OMEGA_ASSET_DRAG_TYPE; if so, it prevents the default browser behavior and sets the tile's 'over' signal to true.",
+      "params": {
+        "event": "The DragEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'over' signal state, prevents default browser behavior",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/side/cubemap-side-tile.ts#CubemapSideTile.drop",
+      "label": "Method",
+      "name": "CubemapSideTile.drop",
+      "parent": "CubemapSideTile",
+      "signature": "protected drop(event: DragEvent): void",
+      "description": "Handles the drop event on the tile. It first sets 'over' to false, extracts the asset from the event, and if an asset exists and the drop was not prevented, it checks if the slot accepts an 'image'. If accepted, it emits the asset's URI; otherwise, it notifies the explorer service of an error.",
+      "params": {
+        "event": "The DragEvent object."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the 'over' signal state, potentially calls explorer.notify",
+      "calls": [
+        "AssetDrag.asset",
+        "slotTakes",
+        "this.explorer.notify"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

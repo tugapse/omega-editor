@@ -1,43 +1,44 @@
 # Output Node (`src/editor/shader-graph/nodes/output-node.ts`)
 
-This file defines the structure and behavior of the surface output node within the shader graph, dictating which material properties are exposed and how the shader code is generated based on node settings.
+This file defines the structure and behavior of the 'output.surface' node, which dictates how the results of a shader graph are mapped to the engine's material surface properties.
 
 ## Look here to
-- How do I change which material properties are exposed as inputs on the output node?
-- Where is the logic to conditionally define `#define GRAPH_NO_FOG` based on node settings?
-- What are the default values for the `mode` and `fog` settings on the output node?
-- How is the shader code generated for the output node using `ctx.line()`?
+- Define which material fields are exposed by the output node (e.g., baseColor, alpha).
+- Change the default rendering mode ('lit' vs 'unlit') for the graph output.
+- Modify how the graph interacts with scene fog based on the 'fog' setting.
+- Alter the vertex offset behavior by changing the 'vertex_reach' setting.
+- Understand how the node emits shader code based on input connections and selected modes.
 
 ## Not here
-- The definition of `NodeDef` or `PortDef`: found in `./node-definition`.
-- The specific types for inputs like `vec3` or `float`: defined in `./node-definition`.
+- The definition of a generic node or port structure: found in [./node-definition.ts](/src/editor/shader-graph/nodes/node-definition.md).
+- The specific implementation of how the engine reads the resulting `GraphOutput` fields: referenced in the comment for 'vertex_offset'.
 
 ## How it works
-### Generating Shader Code
-1. The `OUTPUT_NODE.emit` function is called with a context (`ctx`).
-2. It reads the `mode` setting from `ctx`.
-3. If `mode` is `'lit'` and the `fog` setting is `'off'`, it calls `ctx.declare('graph_no_fog', '#define GRAPH_NO_FOG')`.
-4. It iterates over `OUTPUT_FIELDS`.
-5. For each field, it skips if it has no `field` name, if the input is not provided via `ctx.given(f.id)`, or if the field's `modes` do not include the current `mode`.
-6. If conditions are met, it generates the line `o.${f.field} = ${ctx.input(f.id)};` using `ctx.line()`.
-7. If the field ID is `'lit_color'`, it calls `ctx.declare('graph_lit_color', '#define GRAPH_LIT_COLOR')`.
-8. The function returns an empty object `{}`.
+### Emitting Shader Code
+1. The `emit` function is called with a context (`ctx`).
+2. It reads the selected `mode` from `ctx.setting('mode')`.
+3. If `mode` is 'lit' and `ctx.setting('fog')` is 'off', it declares `#define GRAPH_NO_FOG`.
+4. It iterates through `OUTPUT_FIELDS`:
+    a. If the field has no name (`!f.field`) or no input value (`!ctx.given(f.id)`) or the mode doesn't match the field's allowed modes, it skips.
+    b. It emits the assignment `o.${f.field} = ${ctx.input(f.id)};`.
+    c. If the field is 'lit_color', it declares `#define GRAPH_LIT_COLOR`.
+5. It returns an empty object `{}`.
 
 ## Changing it
-### Modifying exposed material properties
-1. Modify the `OUTPUT_FIELDS` array in `src/editor/shader-graph/nodes/output-node.ts`.
-2. Add or remove an object defining the desired `field`, `type`, and `labelKey`.
-3. Ensure the `field` name matches a valid field in the engine's `GraphOutput`.
+### Adding a new material output field
+1. Add a new entry to the `OUTPUT_FIELDS` array, specifying `id`, `field`, `labelKey`, and `type`.
+2. If the new field is mode-dependent, ensure it is added to the `modes` array in the definition.
+3. If the new field requires special shader code emission logic (like `lit_color`), modify the `emit` function accordingly.
 
-### Changing the default behavior for fog
-1. Modify the `default` value for the `fog` setting within `OUTPUT_NODE.settings`.
-2. If changing the logic, modify the conditional check inside `OUTPUT_NODE.emit` where `ctx.setting('fog') === 'off'` is evaluated.
+### Changing the default rendering mode
+1. Modify the `default` value within the 'mode' setting definition in `OUTPUT_NODE`.
+2. Update the options in the 'mode' setting if new modes are introduced.
 
 ## Contracts & pitfalls
-- The `field` property in `OUTPUT_FIELDS` must correspond exactly to a field in the engine's `GraphOutput` structure.
-- The `mode` setting must be one of `'lit'` or `'unlit'` for the conditional logic in `emit` to behave as expected.
-- The `vertex_offset` field has an empty `field` string and is explicitly noted as being read by the vertex stage, not written to `GraphOutput`.
-- The `emit` function relies on `ctx.given(f.id)` to determine if an input is connected; if not connected, the field is skipped.
+- The `emit` function relies on `ctx.given(f.id)` to determine if an input value is present; if this check is bypassed, the resulting shader code may be incomplete.
+- The 'vertex_offset' field is explicitly noted as being read by the vertex stage and not written to `GraphOutput`.
+- The `emit` function relies on the string comparison of `ctx.setting('mode')` against 'lit' and 'unlit'.
+- The `default` for 'vertex_reach' is an array `[1]`, which must be respected if the engine expects an array for this setting.
 
 ## Configuration
 No configuration.

@@ -6,23 +6,40 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the UI presentation and interaction logic for displaying settings and unlinked input values associated with a selected node within a shader graph editor. It reads the current graph state to determine available settings and filters inputs based on linkage and type. It provides methods to update node values, change the selected node, and handle specific property types like numbers and hex colors."
+    "semantic_summary": "This component manages the display and manipulation of settings and unlinked input values for a selected node within a shader graph editor. It initializes by injecting state and asset services to compute available cubemaps and node definitions. Its primary role is to expose methods for programmatically setting node values (like numbers, hex colors, or dynamic sizes) based on the node's definition and current state."
   },
   "graph_edges": [
     {
       "source": "/editor/shader-graph/properties/node-properties.ts",
-      "target": "/editor/shared/gradient-field/gradient-field.json",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/properties/node-properties.ts",
+      "target": "/editor/assets/texture-refs.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/properties/node-properties.ts",
+      "target": "/editor/inspectors/asset-slot/asset-slot-kinds.json",
       "relation": "imports"
     },
     {
       "source": "/editor/shader-graph/properties/node-properties.ts",
       "target": "/editor/shared/color-hex.json",
       "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/properties/node-properties.ts",
+      "target": "/editor/shared/gradient-field/gradient-field.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
-    "has_side_effects": true
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": false
   }
 }
