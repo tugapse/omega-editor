@@ -7,6 +7,8 @@
 - **Gizmos of scripts**: a script draws helpers in the Scene view, such as a range or a path, with `onDrawGizmos` (always) and `onDrawGizmosSelected` (while its entity, or one it is inside of, is selected). A button in the viewport's toolbar hides them. The game does not take their code.
 - A mesh's **Drawing** settings have four more: whether it shows its colour (off, it only hides what is behind it), its order among transparent ones, and its depth offset, which keeps faces in the same place from flickering.
 - Interfaces that stand in the world are picked with a click in the Scene view, and assets can be dropped on them.
+- **Prefabs of terrain details**: a tree or a stone of the Prop Creator becomes a prefab, with a button there or from its menu in the Asset Explorer, to use away from terrains. It has its levels of detail, wind and collision, and each copy can have another of its variants.
+- Saving a prop changes the ones already in the open scene, on terrains and in prefabs, without opening it again.
 - **Realistic trees** in the Prop Creator:
   - A **Crown** gives the tree its outline: round, oval, dome, cone, column or umbrella, with its width, where it starts and how uneven it is. The branches grow to its edge and end in leaves.
   - The trunk can part into several **leaders**, and branches can grow flat, as a fir's.

@@ -35,6 +35,12 @@ Start from a kind such as {{editor.prop_creator.label.preset_meadow}} or {{edito
 
 You can also limit it to some slopes, heights and layers.
 
+## Use it away from a terrain
+
+Choose {{editor.prop_creator.button.make_prefab}} at the top of the {{editor.prop_creator.label.prop_creator}}, or in the menu of the file in the Asset Explorer. The prefab is made beside it, as big as on a terrain and with its collision. Drag it into the scene as any other [prefab](../scene/prefabs.md). In the inspector of a copy you can pick its {{editor.inspectors.engine_behaviour_inspector.label.variant}} and its {{editor.inspectors.engine_behaviour_inspector.label.wind_strength}}.
+
+When you save the detail again, the copies in the scene and those on terrains change with it.
+
 ## Good to know
 
 - Once a section has details of yours, they take the place of the built-in look. Untick them all to have it back.

@@ -35,6 +35,12 @@ Começa por um tipo como {{editor.prop_creator.label.preset_meadow}} ou {{editor
 
 Também podes limitá-lo a certas inclinações, alturas e camadas.
 
+## Usar fora de um terreno
+
+Escolhe {{editor.prop_creator.button.make_prefab}} no topo do {{editor.prop_creator.label.prop_creator}}, ou no menu do ficheiro no Explorador de Assets. O prefab é criado ao lado, com o tamanho que tem num terreno e com a sua colisão. Arrasta-o para a cena como qualquer outro [prefab](../scene/prefabs.md). No inspetor de uma cópia podes escolher a {{editor.inspectors.engine_behaviour_inspector.label.variant}} e a {{editor.inspectors.engine_behaviour_inspector.label.wind_strength}}.
+
+Quando voltas a guardar o detalhe, as cópias na cena e as dos terrenos mudam com ele.
+
 ## Bom saber
 
 - Assim que uma secção tem detalhes teus, eles substituem o aspeto de origem. Desmarca-os todos para o teres de volta.

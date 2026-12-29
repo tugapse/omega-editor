@@ -42,6 +42,8 @@ import { ImagePreview } from './components/image-preview/image-preview';
 import { ScriptSettings, ScriptSettingsService } from './script-settings.service';
 import { ScriptMetadata } from 'src/code-editor/script-metadata-literal';
 import { ScriptPaths } from 'src/code-editor/script-paths';
+import { PropPrefabService } from '@editor/props/prefab/prop-prefab.service';
+import { PropFile } from '@editor/props/creator/prop-files.service';
 import { GraphMaterial, LitMaterial, PrefabImportSettings, Prefabs } from 'omega-game-engine';
 import { MaterialFilesService } from '@editor/materials/material-files.service';
 import { ShaderGraphFilesService } from '@editor/shader-graph/files/shader-graph-files.service';
@@ -134,6 +136,7 @@ export class AssetsExplorerComponent implements OnDestroy {
   private readonly animation = inject(AnimationSession);
   private readonly animationPreview = inject(AnimationPreviewService);
   private imports = inject(ModelImportService);
+  private readonly propPrefabs = inject(PropPrefabService);
   private api = inject(AssetService);
   private scripts = inject(ScriptSettingsService);
 
@@ -755,6 +758,7 @@ export class AssetsExplorerComponent implements OnDestroy {
     if (file?.type === 'shadergraph') {
       actions.push({ id: 'newMaterialFromGraph', label: tr('menu.new_material_from_graph'), icon: 'fa-palette' });
     }
+    if (file?.type === 'prop') actions.push({ id: 'prefabOfProp', label: tr('menu.create_prefab'), icon: 'fa-cube' });
     if (file && ModelImportService.isImportable(file.name)) {
       actions.push({ id: 'importModel', label: tr('menu.import_as_prefab'), icon: 'fa-cubes' });
     }
@@ -909,6 +913,9 @@ export class AssetsExplorerComponent implements OnDestroy {
       case 'refresh':
         await this.svc.refresh();
         break;
+      case 'prefabOfProp':
+        if (first?.kind === 'file') await this.prefabOfProp({ id: first.id, path: first.path });
+        break;
       case 'importModel':
         if (first?.kind === 'file') await this.importModels([first]);
         break;
@@ -1000,6 +1007,21 @@ export class AssetsExplorerComponent implements OnDestroy {
   /** Makes a lit material file in the current folder (or the materials' folder). */
   private async newMaterial(): Promise<void> {
     await this.makeMaterial(this.svc.currentFolder(), tr('list.new_material'), new LitMaterial());
+  }
+
+  /** Makes a prefab of a terrain detail, beside it. */
+  private async prefabOfProp(file: PropFile): Promise<void> {
+    const projectId = this.svc.projectId();
+    if (!projectId) return;
+    try {
+      const made = await this.propPrefabs.create(projectId, file);
+      if (!made) return this.svc.notify(tr('error.prop_not_baked', { name: file.path.split('/').pop() ?? file.path }), 'error');
+      await this.svc.refresh();
+      this.svc.select(made.id);
+      this.svc.notify(tr('status.prefab_created', { path: made.path }));
+    } catch (err) {
+      this.svc.notify(ErrorText.of(err, tr('error.prefab_not_created', { name: file.path })), 'error');
+    }
   }
 
   /** Makes a material file drawn by a shader graph, beside the graph. */

@@ -2,6 +2,9 @@
   <button class="save" (click)="state.save()" [disabled]="!state.doc() || state.busy()" [title]="tr('title.save')">
     <i class="fa-solid fa-floppy-disk"></i> {{ tr('button.save') }}
   </button>
+  <button (click)="state.makePrefab()" [disabled]="!state.doc() || state.busy()" [title]="tr('title.make_prefab')">
+    <i class="fa-solid fa-cube"></i> {{ tr('button.make_prefab') }}
+  </button>
   @if (state.dirty()) {
     <span class="dirty" [title]="tr('title.unsaved')">●</span>
   }
