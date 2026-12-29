@@ -23,7 +23,7 @@ export class ScriptSourceMask {
         blank(end < 0 ? source.length : end + 2);
       } else if (c === '"' || c === "'" || c === '`') {
         blank(ScriptSourceMask.closing(source, i, c));
-      } else if (c === '/' && /(^|[(,=:[!&|?{};]|\breturn)\s*$/.test(out)) {
+      } else if (c === '/' && /(^|[(,=:[!&|?{};]|=>|\breturn)\s*$/.test(out)) {
         blank(ScriptSourceMask.closing(source, i, '/'));
       } else {
         out += c;
@@ -50,10 +50,27 @@ export class ScriptSourceMask {
 
   /** The position after the quote that ends what starts at `start` (a line's end, for all but templates). */
   private static closing(source: string, start: number, quote: string): number {
+    let inSet = false;
     for (let i = start + 1; i < source.length; i++) {
       if (source[i] === '\\') i++;
-      else if (source[i] === quote) return i + 1;
+      else if (quote === '`' && source[i] === '$' && source[i + 1] === '{') i = ScriptSourceMask.closingExpression(source, i + 1) - 1;
+      // In a regular expression, a slash inside [] does not end it.
+      else if (quote === '/' && source[i] === '[') inSet = true;
+      else if (quote === '/' && source[i] === ']') inSet = false;
+      else if (source[i] === quote && !inSet) return i + 1;
       else if (source[i] === '\n' && quote !== '`') return i;
+    }
+    return source.length;
+  }
+
+  /** The position after the brace that closes a template's `${` whose brace is at `open`: it may have templates inside. */
+  private static closingExpression(source: string, open: number): number {
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      const c = source[i];
+      if (c === '"' || c === "'" || c === '`') i = ScriptSourceMask.closing(source, i, c) - 1;
+      else if (c === '{') depth++;
+      else if (c === '}' && --depth === 0) return i + 1;
     }
     return source.length;
   }

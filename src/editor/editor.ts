@@ -35,6 +35,7 @@ import { TilePaintTool } from "@editor/sprites/tile-paint-tool";
 import { ParticleShapeTool } from '@editor/viewport/particles/particle-shape-tool';
 import { ShapeEditTool } from "@editor/sprites/shape-edit-tool";
 import { ColliderGizmo } from "@editor/viewport/scene-editor/collider-gizmo";
+import { ScriptGizmos } from "@editor/viewport/scene-editor/script-gizmos";
 import { EngineQualityService } from "@editor/quality/engine-quality.service";
 import { AssetsExplorerComponent } from "@editor/assets/explorer/assets-explorer.component";
 import { Canvas, EngineStats } from "@editor/viewport/canvas/canvas";
@@ -220,6 +221,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   protected colliderGizmo?: ColliderGizmo;
   protected sceneIcons?: SceneIcons;
   protected skeletonView?: SkeletonView;
+  /** What the project's scripts draw in the Scene view. */
+  protected scriptGizmos?: ScriptGizmos;
   protected cameraPreview?: CameraPreview;
   /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
   private physics: PhysicsWorld | null = null;
@@ -945,6 +948,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
     this.skeletonView?.destroy();
+    this.scriptGizmos?.destroy();
     this.particlePreview.stop();
     this.sceneIcons?.destroy();
     this.cameraPreview?.destroy();
@@ -1307,8 +1311,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.cameraPreview?.end();
     // The Game view shows the game alone.
     if (this.outOfSceneView) return;
-    // Before the gizmo, which clears the depth.
+    // Before the gizmo of the selection, which clears the depth.
     this.skeletonView?.paint();
+    if (this.editorSettings.settings.viewport.isGizmosVisible) this.scriptGizmos?.draw(this.scene, this.inspectorSelectedEntity ?? null);
+    else this.scriptGizmos?.clear();
     if (!this.toolHasMouse) {
       this.gizmosBehaviour?.draw();
       if (this.particleShapeTool?.mouseClaimed) this.editorPickerBehaviour?.dropPress();
@@ -1410,6 +1416,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.sceneIcons = new SceneIcons(this.gl);
     this.skeletonView?.destroy();
     this.skeletonView = new SkeletonView(this.gl);
+    this.scriptGizmos?.destroy();
+    this.scriptGizmos = new ScriptGizmos(this.gl);
     this.gizmosBehaviour.place = (bone, position) => this.poseTools.pull(bone, position);
     this.gizmosBehaviour.clicked = ({ x, y }) => {
       const bone = this.skeletonView?.boneAt(x, y);
@@ -1730,6 +1738,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.colliderGizmo?.update();
       this.sceneIcons?.clear();
       this.skeletonView?.clear();
+      this.scriptGizmos?.clear();
     } else {
       this.colliderGizmo?.setTarget(this.inspectorSelectedEntity ?? null);
     }

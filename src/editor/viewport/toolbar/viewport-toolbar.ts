@@ -82,6 +82,16 @@ export class ViewportToolbar {
     return this.settings.settings.viewport.isPostEffectsVisible;
   }
 
+  /** Whether the Scene view shows what scripts draw. */
+  protected get gizmosVisible(): boolean {
+    return this.settings.settings.viewport.isGizmosVisible;
+  }
+
+  protected toggleGizmos(): void {
+    this.settings.settings.viewport.isGizmosVisible = !this.gizmosVisible;
+    this.settings.saveSettings();
+  }
+
   protected toggleEffects(): void {
     this.settings.settings.viewport.isPostEffectsVisible = !this.effectsVisible;
     this.settings.saveSettings();

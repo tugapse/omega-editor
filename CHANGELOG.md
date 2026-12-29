@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Gizmos of scripts**: a script draws helpers in the Scene view, such as a range or a path, with `onDrawGizmos` (always) and `onDrawGizmosSelected` (while its entity, or one it is inside of, is selected). A button in the viewport's toolbar hides them. The game does not take their code.
 - A mesh's **Drawing** settings have four more: whether it shows its colour (off, it only hides what is behind it), its order among transparent ones, and its depth offset, which keeps faces in the same place from flickering.
 - Interfaces that stand in the world are picked with a click in the Scene view, and assets can be dropped on them.
 
