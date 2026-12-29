@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.38.0 (2026-12-29)
+
+### Added
+
+- Scripts work in `Packages/` too, wherever they are inside: they open in the code editor, compile with the project's, and can import and be imported. A project that had them before compiles them when it is opened.
+
+### Changed
+
+- A game takes only the scripts it uses of its packages: those of a behaviour in its scenes and prefabs, and those another script imports or names. If the project and a package have a behaviour of the same name, the project's is used.
+
 ## 0.37.0 (2026-12-28)
 
 ### Added

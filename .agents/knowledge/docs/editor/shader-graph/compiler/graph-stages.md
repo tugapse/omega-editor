@@ -1,45 +1,46 @@
-# Graph Stages Compiler (`src/editor/shader-graph/compiler/graph-stages.ts`)
+# Shader Graph Compiler Stages (`src/editor/shader-graph/compiler/graph-stages.ts`)
 
-This file determines which nodes in a shader graph execute during the vertex stage versus the fragment stage based on how their outputs are consumed.
+This file determines which nodes in a shader graph execute during the vertex stage versus the fragment (pixel) stage based on how their outputs are used.
 
 ## Look here to
 - determine which nodes run for each vertex versus each pixel in a shader graph
-- find the set of nodes that feed into a specific output node
-- check if a node definition requires pixel-level execution (scene, lighting, etc.)
-- understand the difference between `VERTEX_PORT` and other output ports
+- find the `VERTEX_PORT` used for vertex output offsets
+- calculate the `GraphStages` (vertex and fragment node sets) for a given surface output
+- check if a `NodeDef` is restricted to pixel-level operations like scene or lighting reads
+- locate the specific vertex node of a graph using `vertexNodeOf`
 
 ## Not here
-- The definition of a `ShaderGraph` or `NodeDef` structure ([../model/graph-types.md](/src/editor/shader-graph/model/graph-types.md) and [../nodes/node-definition.md](/src/editor/shader-graph/nodes/node-definition.md)).
-- The logic for traversing the graph structure itself, other than the `upstream` helper.
+- the definition of a `ShaderGraph` or `NodeDef` structure ([../model/graph-types.md] or [../nodes/node-definition.md] if they were in the manifest)
+- the specific logic for node execution or compilation itself
+- the definition of `INTERPOLATE_NODE_TYPE` or `VERTEX_NODE_TYPE`
 
 ## How it works
-### Determining Vertex and Fragment Stages
-1. `stagesOf` is called with a `graph` and an `outputId`.
-2. It filters `graph.links` to find all links (`into`) pointing to the `outputId`.
-3. It identifies nodes feeding the vertex offset by filtering links where `l.to.port === VERTEX_PORT` and calls `upstream` with these source nodes to build the `vertex` set.
-4. It identifies nodes feeding the fragment stage by filtering links where `l.to.port !== VERTEX_PORT` and calls `upstream` with these source nodes to build the `fragment` set.
-5. The `outputId` itself is added to the `fragment` set.
-6. The function returns the `GraphStages` object containing both sets.
+### Calculating Stages for an Output
+1. Identify all links (`into`) targeting the specified `outputId`.
+2. Determine nodes that are "handed" (those of type `INTERPOLATE_NODE_TYPE`).
+3. Calculate the `fragment` set by running `upstream` starting from links whose target port is *not* `VERTEX_PORT`, restricted by the "handed" nodes.
+4. Identify the `moved` vertex node using `vertexNodeOf`.
+5. Calculate the `vertex` set by running `upstream` starting from links targeting `VERTEX_PORT`, plus "handed" nodes that are in the `fragment` set, plus the `moved` node if it exists and is targeted by any link.
+6. Add the `outputId` itself to the `fragment` set.
+7. Return the resulting `{ vertex, fragment }` structure.
 
-### Checking Pixel Execution
-1. `pixelOnly` is called with a `NodeDef`.
-2. It checks if the node's `category` is 'scene' or 'lighting', or if `def.readsScene`, `def.litOnly`, or `def.pixelOnly` are true.
-3. It returns `true` if any of these conditions are met.
+### Determining Pixel-Only Nodes
+1. Call `pixelOnly` on a `NodeDef`.
+2. Check if the `def.category` is 'scene' or 'lighting', or if `def.readsScene`, `def.litOnly`, or `def.pixelOnly` flags are true.
 
 ## Changing it
-### Modifying Vertex/Fragment Stage Assignment
-1. Adjust the logic within `stagesOf` to change how links are filtered based on `l.to.port`.
-2. If changing the definition of `VERTEX_PORT`, update the constant `VERTEX_PORT` definition.
-3. Ensure that any downstream consumers of `GraphStages` are updated to handle the new stage partitioning logic.
+### Modifying Vertex/Fragment Stage Logic
+1. Adjust the criteria within `stagesOf` to change which links contribute to the vertex or fragment sets.
+2. If changing the logic for `upstream`, ensure the `starts` and `stops` parameters correctly capture the required node dependencies.
+3. If changing how the `moved` node is included in the vertex set, update the conditional logic involving `moved` and `graph.links.some(...)`.
 
-### Changing Pixel-Only Node Criteria
-1. Modify the conditions inside `pixelOnly` to include or exclude specific node categories or properties.
-2. Update any documentation or tests that rely on the current definition of pixel-only execution.
+### Changing Pixel-Only Node Categories
+1. Modify the conditions inside `pixelOnly` to include or exclude new categories or flags that should restrict a node to pixel execution.
 
 ## Contracts & pitfalls
-- `upstream` relies on the graph structure being acyclic for predictable traversal, though the implementation uses a `seen` set to prevent infinite loops.
-- `stagesOf` assumes that the `outputId` is a valid node within the `graph`.
-- The `fragment` set always includes the `outputId` itself, regardless of its input ports.
+- `upstream` relies on the graph structure (`graph.links`) being consistent for correct traversal.
+- The calculation in `stagesOf` assumes that the `VERTEX_PORT` correctly separates vertex-specific data from pixel-specific data.
+- The inclusion of the `moved` node in the vertex set depends on whether it has any incoming links, which might be a subtle dependency to verify.
 
 ## Configuration
 No configuration.

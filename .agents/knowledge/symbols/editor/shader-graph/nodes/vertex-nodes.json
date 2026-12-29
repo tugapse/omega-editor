@@ -1,0 +1,125 @@
+{
+  "source_path": "/editor/shader-graph/nodes/vertex-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/vertex-nodes.ts#VERTEX_NODE_TYPE",
+      "label": "Constant",
+      "name": "VERTEX_NODE_TYPE",
+      "parent": "",
+      "signature": "export const VERTEX_NODE_TYPE = 'output.vertex';",
+      "description": "A string constant identifying the type of a vertex output node within the shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/vertex-nodes.ts#INTERPOLATE_NODE_TYPE",
+      "label": "Constant",
+      "name": "INTERPOLATE_NODE_TYPE",
+      "parent": "",
+      "signature": "export const INTERPOLATE_NODE_TYPE = 'utility.vertex_to_pixel';",
+      "description": "A string constant identifying the type of the vertex to pixel interpolation utility node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/vertex-nodes.ts#OBJECT",
+      "label": "Constant",
+      "name": "OBJECT",
+      "parent": "",
+      "signature": "const OBJECT = 'mat3(graphObjectMatrix())';",
+      "description": "A string constant representing the matrix transformation function used to transform vertex data from object space, derived from the graph object matrix.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/vertex-nodes.ts#VERTEX_NODE",
+      "label": "Method",
+      "name": "VERTEX_NODE",
+      "parent": "",
+      "signature": "export const VERTEX_NODE: NodeDef = { ... };",
+      "description": "Defines the vertex output node, which calculates the final transformed vertex position, offset, normal, and tangent based on graph settings and inputs. It determines if object space calculations are needed and applies transformations conditionally.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state/context via ctx.line() by calculating and applying position, offset, normal, and tangent transformations.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/vertex-nodes.ts#VERTEX_NODE.emit",
+      "label": "Method",
+      "name": "VERTEX_NODE.emit",
+      "parent": "VERTEX_NODE",
+      "signature": "emit: (ctx) => { ... }",
+      "description": "Executes the vertex node logic to calculate vertex transformations. It checks the 'space' setting to determine if object space calculations are required. It conditionally calculates position offset, updates offset, and calculates/normalizes normal and tangent based on linkage and space setting.",
+      "params": {
+        "ctx": "The execution context providing settings, inputs, and line emission capabilities."
+      },
+      "returns": "an empty object {}",
+      "raises": [],
+      "side_effects": "Writes transformation lines to the output stream via ctx.line().",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/vertex-nodes.ts#interpolate",
+      "label": "Function",
+      "name": "interpolate",
+      "parent": "",
+      "signature": "const interpolate = (ctx: EmitContext) => ctx.interpolate(ctx.dynamicType, ctx.input('in'));",
+      "description": "Calls the context's interpolation method using the dynamic type and the input value provided to the vertex-to-pixel node.",
+      "params": {
+        "ctx": "The EmitContext object used to access dynamic type and input values."
+      },
+      "returns": "the result returned by ctx.interpolate",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.interpolate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/vertex-nodes.ts#VERTEX_TO_PIXEL",
+      "label": "Method",
+      "name": "VERTEX_TO_PIXEL",
+      "parent": "",
+      "signature": "export const VERTEX_TO_PIXEL: NodeDef = { ... };",
+      "description": "Defines the vertex to pixel utility node, which processes an input value per vertex and prepares it for interpolation to pixel space. It executes the interpolation function on its input.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "interpolate"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/vertex-nodes.ts#VERTEX_NODES",
+      "label": "Constant",
+      "name": "VERTEX_NODES",
+      "parent": "",
+      "signature": "export const VERTEX_NODES: readonly NodeDef[] = [VERTEX_NODE, VERTEX_TO_PIXEL];",
+      "description": "An exported array containing the definitions for all vertex-related nodes available in the shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

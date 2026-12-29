@@ -1,72 +1,60 @@
 # ModelGenerator (`src/editor/props/generators/model-generator.ts`)
 
-This file is responsible for generating geometric and textural data for project models (FBX, COLLADA) based on a recipe, handling placement, scaling, LOD simplification, and texture atlas generation.
+This class is responsible for generating the final game-ready mesh data (FBX, GLB, COLLADA) for project props based on source model files, handling scaling, simplification, and texture atlas integration.
 
 ## Look here to
-- How to adjust the minimum triangle count for simplified model parts (`MIN_TRIANGLES`).
-- Where to modify the placement logic (offset and scale) for models based on their bounding box.
-- How to implement custom per-instance visual effects like wind or tinting via `extra`.
-- How to change the texture atlas generation process for model parts.
-- Where to find the logic for calculating the trunk and sink points from baked meshes.
+- How to change the minimum triangle count for simplified models (MIN_TRIANGLES).
+- Where to modify the placement logic (offset and scale) for models across variants.
+- How to adjust the wind effect calculation for model variants using `extra`.
+- Where to override the default texture atlas generation process.
+- How to control the level of detail (LOD) simplification during geometry generation.
 
 ## Not here
-- The definition of a model part's material ID or its texture coordinates: handled by `TextureParts` and `ModelAtlas`.
-- The raw mesh data structure: defined in `../format/prop-vertices`.
-- The specific logic for mesh simplification: handled by `MeshSimplifier`.
+- The definition of a prop category: defined in `../prop-types`.
+- The specific structure of a loaded model source: defined in `../models/model-reader`.
+- The implementation of mesh simplification: handled by `../models/mesh-simplifier`.
+- The structure of the texture atlas layout: handled by `../models/model-atlas`.
 
 ## How it works
+### Generating Model Parts
+1. `ModelGenerator.models` maps recipe model references to `ModelSource` objects, falling back to `ModelGenerator.empty` if a source is missing.
+2. `ModelAtlas.layout` determines the required texture atlas layout based on the collected models.
+3. `ModelGenerator.texture` uses the layout to generate `TexturePixels` for the atlas.
+4. `ModelGenerator.parts` iterates through models and their materials, using the atlas layout to define the `rect` for each `TexturePart`.
+
 ### Generating Model Geometry
-1. `geometry` is called with a `ModelRecipe` and `GeometryRequest`.
-2. It retrieves the specific `model` variant using `ModelGenerator.models(recipe, request.sources)`.
-3. It determines the placement (`offset`, `scale`) using `this.placements(models)[request.variant]`.
-4. It calculates the LOD scaling factor (`keep`) based on `recipe.reduction` and `request.lod`.
-5. It iterates over `model.parts`, simplifying the mesh if `request.lod > 0` using `MeshSimplifier.simplify`.
-6. It looks up the texture atlas cell using `ModelAtlas.cellKey(request.variant, part.material)`.
-7. It transforms the mesh positions by applying the calculated `offset` and `scale`.
-8. It transforms the UVs using `ModelAtlas.uv` if an atlas is available, otherwise uses the original UVs.
-9. It accumulates positions, normals, UVs, and indices into the `RawMesh` output.
-
-### Generating Model Textures
-1. `texture` is called, which first calls `ModelGenerator.models(recipe, sources)` to get all model sources.
-2. It generates the layout using `ModelAtlas.layout(models)`.
-3. It generates the final pixel data using `ModelAtlas.pixels(layout, models)`, falling back to `this.blank()` if no layout exists.
-
-### Generating Model Parts (Texture Mapping)
-1. `parts` is called, retrieving all `models` via `ModelGenerator.models(recipe, sources)`.
-2. It generates the atlas layout using `ModelAtlas.layout(models)`.
-3. It iterates through each model and its materials, checking the layout for a cell key.
-4. For each valid cell, it creates a `TexturePart` defining the rectangle within the atlas.
+1. `ModelGenerator.geometry` retrieves the specific `ModelSource` for the requested variant.
+2. It calculates the placement (`offset`, `scale`) using `this.placements(models)[request.variant]`.
+3. It determines the LOD scaling factor (`keep`) based on `recipe.reduction` and `request.lod`.
+4. For each part, if `request.lod` is not 0, `MeshSimplifier.simplify` is called using a triangle count derived from `MIN_TRIANGLES` and `keep`.
+5. The mesh positions, normals, and UVs are transformed by applying the calculated `offset` and `scale` before being added to the output `RawMesh`.
+6. UVs are adjusted using `ModelAtlas.uv` if an atlas layout exists.
 
 ### Calculating Model Placement
-1. `placements` iterates over all `models` to find the bounding box (min/max) for each.
-2. It tracks the overall `widest` dimension across all models.
-3. It calculates the necessary `scale` factor (1 / widest) to normalize the largest model to a width of 1.
-4. It calculates the `offset` to center the model on the ground plane (Y=0) and center it on X/Z.
-
-### Calculating Rooting Points
-1. `rooting` iterates over all provided `BakedMesh` objects.
-2. It finds the `trunk` by checking the maximum horizontal distance (hypot) of vertices near the ground level (Y <= height * 0.08).
-3. It sets the `sink` as a fixed fraction of the total height (`height * 0.03`).
+1. `this.placements(models)` iterates over each `ModelSource`.
+2. For each model, it finds the bounding box (min/max positions) across all its parts.
+3. It calculates the `widest` dimension across all models.
+4. The scale factor is set to `1 / widest` (or 1 if widest is 0).
+5. The offset is calculated to center the model on X/Z and place its bottom at Y=0.
 
 ## Changing it
-### Adjusting LOD Simplification Threshold
-1. Modify the constant `MIN_TRIANGLES` in `src/editor/props/generators/model-generator.ts`.
-2. If the change affects how simplification is triggered, ensure `MeshSimplifier` logic in `../models/mesh-simplifier.ts` is compatible with the new minimum.
+### Adjusting Model Scaling Uniformity
+1. Modify the `widest` calculation within `this.placements` to use a different metric than max(X_span, Z_span).
+2. If changing the scale logic, ensure the `scale` returned in the `Placement` interface is correctly applied in `geometry`.
 
-### Changing Model Placement Normalization
-1. Modify the `placements` method in `src/editor/props/generators/model-generator.ts`.
-2. Adjust the bounding box calculation logic if the definition of "widest" needs to change (e.g., focusing only on X or Z).
-3. If the scaling factor needs to be applied differently, update the return value of `placements`.
+### Changing LOD Simplification Thresholds
+1. Modify the constant `MIN_TRIANGLES` to change the minimum triangle count for any material part.
+2. Adjust the calculation `Math.max(MIN_TRIANGLES, Math.round(triangles * keep))` within `geometry` if the relationship between LOD and triangle count needs alteration.
 
-### Modifying Instance Visual Effects (Wind/Tint)
-1. Update the logic inside the `extra` method in `src/editor/props/generators/model-generator.ts`.
-2. If the wind calculation depends on external state, ensure the `request.seed` and `request.variant` are correctly passed to `TextureNoise.hash`.
+### Modifying Wind/Tint Effects
+1. Change the calculation inside `extra` to alter how `up` or `ao` are derived from the mesh height or position.
+2. If the wind phase calculation needs to change, modify the seed derivation: `const seed = request.seed + request.variant * 31;`.
 
 ## Contracts & pitfalls
-- The `geometry` method assumes that if `request.generatedAtlas` is true, the `ModelAtlas.layout(models)` call will succeed in producing a valid layout for UV mapping.
-- The `placements` method assumes that if a model has no finite bounding box (i.e., it's empty), it returns a default zero offset.
-- The `rooting` method relies on the input `BakedMesh` having vertices structured such that `m.vertices[o + 1]` corresponds to the Y-coordinate.
-- The `extra` function relies on `this.topOf(mesh)` returning a value greater than 0 to prevent division by zero when calculating `up`.
+- The `geometry` method assumes that if `request.generatedAtlas` is false, the UVs should use the mesh's native UVs (`[mesh.uvs[i], mesh.uvs[i + 1]]`).
+- The `rooting` method relies on the assumption that the widest point near the ground is accurately represented by the maximum horizontal distance at a height of `height * 0.08`.
+- The `placements` method assumes that if `min[0]` is not finite, the model has no geometry, resulting in a default zero offset.
+- The `extra` function's wind calculation relies on the engine using `up` (normalized height) for wind effects.
 
 ## Configuration
 No configuration.

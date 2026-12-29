@@ -1,0 +1,96 @@
+{
+  "source_path": "/editor/inspectors/behaviour-panel/panel-folds.service.ts",
+  "symbols": [
+    {
+      "id": "src/editor/inspectors/behaviour-panel/panel-folds.service.ts#STORAGE_KEY",
+      "label": "Constant",
+      "name": "STORAGE_KEY",
+      "parent": "",
+      "signature": "const STORAGE_KEY = 'omega.inspectorFolds';",
+      "description": "A constant string used as the key when persisting panel fold state to localStorage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-panel/panel-folds.service.ts#LIMIT",
+      "label": "Constant",
+      "name": "LIMIT",
+      "parent": "",
+      "signature": "const LIMIT = 2000;",
+      "description": "Defines the maximum number of panel fold states that the service will remember. Older entries are forgotten first when this limit is exceeded.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-panel/panel-folds.service.ts#PanelFoldsService",
+      "label": "Class",
+      "name": "PanelFoldsService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class PanelFoldsService {",
+      "description": "Service that manages and persists the open/closed state (folding state) for various behaviour panels within the editor inspector across browser sessions.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-panel/panel-folds.service.ts#PanelFoldsService.folded",
+      "label": "Method",
+      "name": "PanelFoldsService.folded",
+      "parent": "PanelFoldsService",
+      "signature": "folded(id: string): boolean",
+      "description": "Returns whether a specific panel, identified by its ID, is currently folded. If the ID is not found in the stored state, it defaults to true (folded).",
+      "params": {
+        "id": "The unique identifier of the panel."
+      },
+      "returns": "boolean indicating if the panel is folded",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-panel/panel-folds.service.ts#PanelFoldsService.set",
+      "label": "Method",
+      "name": "PanelFoldsService.set",
+      "parent": "PanelFoldsService",
+      "signature": "set(id: string, folded: boolean): void",
+      "description": "Records that a panel, identified by its ID, has been opened or closed. It first reads the current state, updates the map with the new state, truncates the map to respect the defined LIMIT, and then attempts to persist the updated state to localStorage.",
+      "params": {
+        "id": "The unique identifier of the panel.",
+        "folded": "The boolean state indicating if the panel is folded."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal folds signal state and attempts to write to localStorage.",
+      "calls": [
+        "PanelFoldsService.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/inspectors/behaviour-panel/panel-folds.service.ts#PanelFoldsService.read",
+      "label": "Method",
+      "name": "PanelFoldsService.read",
+      "parent": "PanelFoldsService",
+      "signature": "private static read(): Map<string, boolean>",
+      "description": "Reads the panel fold state from localStorage using STORAGE_KEY. It attempts to parse the stored JSON, and if parsing fails or the storage is empty, it returns a new, empty Map. It aggressively filters the retrieved data to ensure it conforms to the expected structure of [string, boolean] arrays.",
+      "params": {},
+      "returns": "A Map<string, boolean> containing the loaded fold states, or an empty Map if loading fails.",
+      "raises": [],
+      "side_effects": "Reads from localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

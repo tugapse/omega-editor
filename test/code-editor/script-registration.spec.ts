@@ -12,10 +12,23 @@ describe('ScriptRegistration', () => {
     expect(code).not.toContain('layout.ts');
   });
 
+  it("imports a package's scripts first, so the project's own win over one of the same name", () => {
+    const code = ScriptRegistration.module(new Map([['Player.ts', player], ['/Packages/Hero/Player.ts', player]]));
+    expect(code).toContain('import * as script0 from "../Packages/Hero/Player.ts";');
+    expect(code).toContain('import * as script1 from "./Player.ts";');
+  });
+
   it('uses the plain engine when there is no main.ts', () => {
     const code = ScriptRegistration.module(new Map([['Player.ts', player]]));
     expect(code).not.toContain('main.ts');
     expect(code).toContain('Game: engine.Engine');
+  });
+
+  it('tells which scripts of Packages/ were compiled', () => {
+    const paths = ['/Packages/Herói 1/Player.ts', '/Packages/Hero/legs.ts'];
+    const code = ScriptRegistration.module(new Map([[paths[0], player], ['main.ts', game]]));
+    expect(ScriptRegistration.hasPackages(code, [paths[0]])).toBeTrue();
+    expect(ScriptRegistration.hasPackages(code, paths)).toBeFalse();
   });
 
   it('adds the entry without touching the scripts given', () => {

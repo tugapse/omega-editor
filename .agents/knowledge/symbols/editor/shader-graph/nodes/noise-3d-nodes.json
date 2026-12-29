@@ -1,0 +1,172 @@
+{
+  "source_path": "/editor/shader-graph/nodes/noise-3d-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#HASH_GLSL",
+      "label": "Constant",
+      "name": "HASH_GLSL",
+      "parent": "",
+      "signature": "",
+      "description": "Defines the GLSL function `sgHash3` which hashes a 3D vector to produce a vec3, used for pseudo-randomness in noise calculations.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#NOISE_GLSL",
+      "label": "Constant",
+      "name": "NOISE_GLSL",
+      "parent": "",
+      "signature": "",
+      "description": "Defines the GLSL function `sgNoise3`, which calculates value noise in 3D space, returning a float value between 0 and 1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#LAYERS_GLSL",
+      "label": "Constant",
+      "name": "LAYERS_GLSL",
+      "parent": "",
+      "signature": "",
+      "description": "Defines the GLSL function `sgLayers3`, which calculates layered noise by summing multiple instances of `sgNoise3` with varying weights and frequencies.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#CELLS_GLSL",
+      "label": "Constant",
+      "name": "CELLS_GLSL",
+      "parent": "",
+      "signature": "",
+      "description": "Defines the GLSL function `sgCells3`, which finds the nearest neighbor cell to a given point in 3D space, returning the distance and a hash value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#POSITION",
+      "label": "Constant",
+      "name": "POSITION",
+      "parent": "",
+      "signature": "const POSITION: PortDef = { id: 'position', labelKey: 'port.position', type: 'vec3', implicit: 'i.position' };",
+      "description": "A PortDef constant representing the input for position data, expected to be a 3D vector.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#scale",
+      "label": "Function",
+      "name": "scale",
+      "parent": "",
+      "signature": "const scale = (value: number): PortDef => ({ id: 'scale', labelKey: 'port.scale', type: 'float', default: [value] });",
+      "description": "Creates a PortDef constant for scaling, allowing a default float value to be set for the input.",
+      "params": {
+        "value": "The default float value for the scale input"
+      },
+      "returns": "A PortDef object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#OUT",
+      "label": "Constant",
+      "name": "OUT",
+      "parent": "",
+      "signature": "const OUT: PortDef = { id: 'out', labelKey: 'port.result', type: 'float' };",
+      "description": "A PortDef constant representing the standard output port, which is expected to be a float.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#NOISE_3D_NODES",
+      "label": "Constant",
+      "name": "NOISE_3D_NODES",
+      "parent": "",
+      "signature": "export const NOISE_3D_NODES: readonly NodeDef[] = [ ... ]",
+      "description": "An array containing definitions for three specific 3D noise nodes: noise_3d, layered_noise, and cells_3d, which are available in the shader graph.",
+      "params": {},
+      "returns": "An array of NodeDef objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#effect.noise_3d",
+      "label": "NodeDef",
+      "name": "effect.noise_3d",
+      "parent": "NOISE_3D_NODES",
+      "signature": "type: 'effect.noise_3d', category: 'effect', labelKey: 'node.effect_noise_3d', inputs: [POSITION, scale(4)], outputs: [OUT], emit: (ctx) => { ... }",
+      "description": "Node configuration for 3D noise generation. It declares `sgHash3` and `sgNoise3` GLSL functions and computes the output by applying the noise function to the scaled input position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.declare('hash_3', HASH_GLSL)",
+        "ctx.declare('noise_3', NOISE_GLSL)"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#effect.layered_noise",
+      "label": "NodeDef",
+      "name": "effect.layered_noise",
+      "parent": "NOISE_3D_NODES",
+      "signature": "type: 'effect.layered_noise', category: 'effect', labelKey: 'node.effect_layered_noise', keywords: true, inputs: [POSITION, scale(2), { id: 'layers', ... }, { id: 'finer', ... }, { id: 'fainter', ... }], outputs: [OUT], emit: (ctx) => { ... }",
+      "description": "Node configuration for layered 3D noise. It declares necessary GLSL functions and computes the output by calling `sgLayers3` with the scaled position and provided layer, finer, and fainter parameters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.declare('hash_3', HASH_GLSL)",
+        "ctx.declare('noise_3', NOISE_GLSL)",
+        "ctx.declare('layers_3', LAYERS_GLSL)"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/noise-3d-nodes.ts#effect.cells_3d",
+      "label": "NodeDef",
+      "name": "effect.cells_3d",
+      "parent": "NOISE_3D_NODES",
+      "signature": "type: 'effect.cells_3d', category: 'effect', labelKey: 'node.effect_cells_3d', keywords: true, inputs: [POSITION, scale(3), { id: 'phase', ... }], outputs: [{ id: 'distance', ... }, { id: 'cell', ... }], emit: (ctx) => { ... }",
+      "description": "Node configuration for 3D cell distance calculation. It declares `sgHash3` and `sgCells3` GLSL functions, computes the result using `sgCells3` into a temporary variable, and returns the distance (x) and cell ID (y) as separate outputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ctx.declare('hash_3', HASH_GLSL)",
+        "ctx.declare('cells_3', CELLS_GLSL)",
+        "ctx.temp('vec2', ...)"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

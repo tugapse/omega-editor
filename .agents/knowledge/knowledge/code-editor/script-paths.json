@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "script-paths",
+    "name": "ScriptPaths",
     "source_path": "/code-editor/script-paths.ts",
     "doc_path": "/code-editor/script-paths.json",
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This utility component, ScriptPaths, manages all path-related logic for user scripts within the code editor environment. It provides methods to validate if an asset is a script, transform virtual paths into relative script paths, and normalize user input into a standardized `.ts` format. Furthermore, it constructs a hierarchical workspace tree from script paths and derives PascalCase class names from file paths for code generation purposes."
+    "semantic_summary": "This component, ScriptPaths, manages path conventions between a virtual file system and project-specific script structures. It provides utility methods to convert paths between virtual and editor formats, determine if an asset belongs to a project script or package, and normalize user input paths. It is crucial for building the code editor's file tree structure and deriving class names from script file paths."
   },
   "graph_edges": [
     {
@@ -16,13 +16,13 @@
     },
     {
       "source": "/code-editor/script-paths.ts",
-      "target": "/i18n/i18n.json",
+      "target": "/code-editor/script-paths.json",
       "relation": "imports"
     },
     {
       "source": "/code-editor/script-paths.ts",
-      "target": "/code-editor/script-paths.json",
-      "relation": "depends_on"
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
     }
   ],
   "metadata": {

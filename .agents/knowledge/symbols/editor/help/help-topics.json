@@ -6,8 +6,8 @@
       "label": "Constant",
       "name": "HELP_TOPICS",
       "parent": "",
-      "signature": "export const HELP_TOPICS: Readonly<Record<string, string>>",
-      "description": "A read-only mapping of UI element tags or Angular component selectors to their corresponding documentation page URLs.",
+      "signature": "export const HELP_TOPICS: Readonly<Record<string, string>> = { ... }",
+      "description": "A static map linking editor element local names (keys) to specific help documentation page paths (values). This map dictates which help page is shown based on the element type or selector.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,11 +21,11 @@
       "name": "helpPageAt",
       "parent": "",
       "signature": "export function helpPageAt(element: Element | null): string | undefined",
-      "description": "Resolves the documentation page path for a given DOM element by traversing up the DOM tree and matching the element's localName against known HELP_TOPICS.",
+      "description": "Retrieves the corresponding help page path for a given DOM element by traversing up its parent elements. It checks the element's local name against the HELP_TOPICS map at each level until a match is found or the top of the DOM is reached.",
       "params": {
-        "element": "The starting DOM element, which may be null."
+        "element": "The starting DOM element, or null if none is provided"
       },
-      "returns": "The documentation path string if a match is found, otherwise undefined.",
+      "returns": "The help page path string if a match is found, or undefined if no match is found during traversal.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -37,14 +37,16 @@
       "name": "helpPageOf",
       "parent": "",
       "signature": "export function helpPageOf(component: Type<unknown>): string | undefined",
-      "description": "Resolves the documentation page path for an Angular component by extracting its selector metadata and looking it up in HELP_TOPICS.",
+      "description": "Retrieves the help page path associated with a specific Angular component type. It uses component reflection to extract the component's selector and looks up that selector in the HELP_TOPICS map.",
       "params": {
-        "component": "The Angular component class type."
+        "component": "The Angular component type instance"
       },
-      "returns": "The documentation path string if the component's selector exists in HELP_TOPICS, otherwise undefined.",
+      "returns": "The help page path string if the component's selector is found in HELP_TOPICS, or undefined otherwise.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "reflectComponentType"
+      ],
       "docstring_drift": ""
     }
   ]

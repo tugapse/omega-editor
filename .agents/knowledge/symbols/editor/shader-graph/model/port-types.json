@@ -2,64 +2,75 @@
   "source_path": "/editor/shader-graph/model/port-types.ts",
   "symbols": [
     {
-      "id": "/editor/shader-graph/model/port-types.ts#portSize",
+      "id": "src/editor/shader-graph/model/port-types.ts#portSize",
       "label": "Function",
       "name": "portSize",
-      "parent": "",
       "signature": "export function portSize(type: PortType): number",
-      "description": "Determines the component count (size) associated with a given PortType. It maps 'float' to 1, 'vec2' to 2, 'vec3' to 3, 'vec4' to 4, and 'texture' to 0.",
+      "description": "Returns the component count associated with a given PortType. It returns 1 for 'float', 2 for 'vec2', 3 for 'vec3', 4 for 'vec4', and 0 for 'texture' or 'cubemap'.",
+      "params": {
+        "type": "The PortType whose size is being determined"
+      },
+      "returns": "The number of components (1-4) or 0 for samplers.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/model/port-types.ts#isSampler",
+      "label": "Function",
+      "name": "isSampler",
+      "signature": "export function isSampler(type: PortType | 'dynamic' | 'color'): boolean",
+      "description": "Checks if a given PortType represents a sampler, specifically checking if it is 'texture' or 'cubemap'.",
       "params": {
         "type": "The PortType to check"
       },
-      "returns": "The number representing the component size of the port type",
+      "returns": "True if the type is a sampler ('texture' or 'cubemap'), otherwise false.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/model/port-types.ts#typeOfSize",
+      "id": "src/editor/shader-graph/model/port-types.ts#typeOfSize",
       "label": "Function",
       "name": "typeOfSize",
-      "parent": "",
       "signature": "export function typeOfSize(size: number): PortType",
-      "description": "Maps a numerical size (1 through 4) back to its corresponding PortType. It clamps the input size between 1 and 4 before performing the mapping.",
+      "description": "Maps a numerical size (1 through 4) back to its corresponding PortType. It clamps the input size between 1 and 4 before mapping.",
       "params": {
-        "size": "The numerical size (1-4) to map back to a type"
+        "size": "The numerical size (1-4) to convert back to a PortType"
       },
-      "returns": "The PortType corresponding to the given size",
+      "returns": "The PortType corresponding to the input size.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/model/port-types.ts#glslType",
+      "id": "src/editor/shader-graph/model/port-types.ts#glslType",
       "label": "Function",
       "name": "glslType",
-      "parent": "",
       "signature": "export function glslType(type: PortType): string",
-      "description": "Converts a PortType into its corresponding GLSL type string. It specifically maps 'texture' to 'sampler2D', returning the PortType string for all other types.",
+      "description": "Translates a PortType into its corresponding GLSL type string. It returns 'sampler2D' for 'texture' and 'samplerCube' for 'cubemap', otherwise returns the type name itself.",
       "params": {
-        "type": "The PortType to convert"
+        "type": "The PortType to convert to a GLSL string"
       },
-      "returns": "The GLSL type string",
+      "returns": "The GLSL type string representation.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/model/port-types.ts#widest",
+      "id": "src/editor/shader-graph/model/port-types.ts#widest",
       "label": "Function",
       "name": "widest",
-      "parent": "",
       "signature": "export function widest(types: readonly PortType[]): PortType",
-      "description": "Determines the widest encompassing PortType from a collection of input types. It finds the maximum size among all input types (ensuring a minimum size of 1) and then maps that size back to a PortType.",
+      "description": "Calculates the maximum component size among an array of PortTypes. It determines the widest type by finding the maximum size and mapping it back using typeOfSize.",
       "params": {
-        "types": "A read-only array of PortTypes"
+        "types": "A readonly array of PortTypes"
       },
-      "returns": "The PortType that encompasses all input types",
+      "returns": "The PortType that corresponds to the widest component size found in the input array.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -68,70 +79,69 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/model/port-types.ts#canConnect",
+      "id": "src/editor/shader-graph/model/port-types.ts#canConnect",
       "label": "Function",
       "name": "canConnect",
-      "parent": "",
       "signature": "export function canConnect(from: PortType, to: PortType): boolean",
-      "description": "Checks if a connection between two ports is valid based on their types. It returns true if both ports are 'texture' or if neither port is 'texture'.",
+      "description": "Determines if a connection between two ports is valid. If either port is a sampler, the types must match exactly; otherwise, any connection is allowed.",
       "params": {
-        "from": "The PortType of the source port",
-        "to": "The PortType of the destination port"
+        "from": "The type of the source port",
+        "to": "The type of the destination port"
       },
-      "returns": "A boolean indicating connection compatibility",
+      "returns": "True if the connection is valid, false otherwise.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "isSampler"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/model/port-types.ts#castExpr",
+      "id": "src/editor/shader-graph/model/port-types.ts#castExpr",
       "label": "Function",
       "name": "castExpr",
-      "parent": "",
       "signature": "export function castExpr(expr: string, from: PortType, to: PortType): string",
-      "description": "Converts a GLSL expression from one PortType to another by applying specific type casting rules. It returns the expression unchanged if the types are the same or if either type is 'texture'. It handles float-to-any, any-to-float, component slicing, and padding for size mismatches.",
+      "description": "Generates a GLSL expression string to convert from one number type to another. It handles component spreading (e.g., float to vec4), truncation (e.g., vec4 to vec3), and padding with zeros or ones based on size differences.",
       "params": {
-        "expr": "The GLSL expression string",
+        "expr": "The existing GLSL expression string",
         "from": "The source PortType",
         "to": "The target PortType"
       },
-      "returns": "The GLSL expression string cast to the target type",
+      "returns": "The GLSL expression string cast to the target type.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "portSize"
+        "portSize",
+        "isSampler"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/model/port-types.ts#floatLiteral",
+      "id": "src/editor/shader-graph/model/port-types.ts#floatLiteral",
       "label": "Function",
       "name": "floatLiteral",
-      "parent": "",
       "signature": "export function floatLiteral(n: number): string",
-      "description": "Generates a GLSL float literal string from a given number. If the number is not finite, it returns '0.0'; otherwise, it formats the number to ensure it includes a decimal point if one is absent.",
+      "description": "Converts a standard JavaScript number into a valid GLSL float literal string. It ensures that integers are formatted with a '.0' suffix if they lack a decimal point.",
       "params": {
-        "n": "The number to convert to a GLSL literal"
+        "n": "The number to convert"
       },
-      "returns": "A string representing the GLSL float literal",
+      "returns": "A string representing the GLSL float literal.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/model/port-types.ts#literal",
+      "id": "src/editor/shader-graph/model/port-types.ts#literal",
       "label": "Function",
       "name": "literal",
-      "parent": "",
       "signature": "export function literal(type: PortType, numbers: readonly number[]): string",
-      "description": "Generates a GLSL literal string for a specified PortType using an array of provided numbers. It determines the required size via portSize, maps each component to a GLSL float literal (defaulting missing numbers to 0), and returns either the single float literal or the type wrapped around comma-separated components.",
+      "description": "Constructs a GLSL literal string for a given PortType and an array of numbers. It uses floatLiteral for each component, defaulting any missing values in the input array to 0.",
       "params": {
         "type": "The PortType for the literal",
-        "numbers": "A read-only array of numbers for the components"
+        "numbers": "The array of numbers representing the components"
       },
-      "returns": "The GLSL literal string",
+      "returns": "A string representing the GLSL literal.",
       "raises": [],
       "side_effects": "",
       "calls": [

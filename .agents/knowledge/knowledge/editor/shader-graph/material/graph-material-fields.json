@@ -3,10 +3,10 @@
     "name": "GraphMaterialFields",
     "source_path": "/editor/shader-graph/material/graph-material-fields.ts",
     "doc_path": "/editor/shader-graph/material/graph-material-fields.json",
-    "type": "controller"
+    "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the UI representation and interaction logic for a GraphMaterial within an editor inspector. It handles loading material properties from a graph, programmatically setting numeric and texture values, and managing the lifecycle of associated texture resources. It interacts heavily with the editor's asset explorer and window services to facilitate graph editing and material updates."
+    "semantic_summary": "This component manages the UI presentation and interaction logic for a GraphMaterial within an editor inspector. It handles loading the material's graph properties via an effect, managing texture resource acquisition and release, and updating numeric or color properties. Its primary role is bridging the visual editor interface with the underlying material graph data structure, ensuring scene updates upon modification."
   },
   "graph_edges": [
     {
@@ -27,6 +27,11 @@
     {
       "source": "/editor/shader-graph/material/graph-material-fields.ts",
       "target": "/editor/assets/texture-refs.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/material/graph-material-fields.ts",
+      "target": "/editor/inspectors/asset-slot/asset-slot.json",
       "relation": "imports"
     },
     {

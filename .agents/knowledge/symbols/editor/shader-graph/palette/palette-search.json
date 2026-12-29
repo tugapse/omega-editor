@@ -1,0 +1,59 @@
+{
+  "source_path": "/editor/shader-graph/palette/palette-search.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/palette/palette-search.ts#searchable",
+      "label": "Function",
+      "name": "searchable",
+      "parent": "",
+      "signature": "export function searchable(text: string): string",
+      "description": "Normalizes input text by converting it to lowercase, removing diacritics, and normalizing it to NFD. This process allows for case-insensitive and accent-insensitive searching.",
+      "params": {
+        "text": "The input string to be normalized"
+      },
+      "returns": "The normalized string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/palette/palette-search.ts#matchOf",
+      "label": "Function",
+      "name": "matchOf",
+      "parent": "",
+      "signature": "export function matchOf(def: NodeDef, query: string): number | null",
+      "description": "Calculates a score representing how well a NodeDef matches a given search query. It returns a score where lower is better, or null if any word in the query fails to match any defined criteria for the node.",
+      "params": {
+        "def": "The NodeDef object to score",
+        "query": "The search query string"
+      },
+      "returns": "The worst matching index (number) or null if no match is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "searchable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/palette/palette-search.ts#searchNodes",
+      "label": "Function",
+      "name": "searchNodes",
+      "parent": "",
+      "signature": "export function searchNodes(defs: readonly NodeDef[], query: string): NodeDef[]",
+      "description": "Filters an array of NodeDef objects based on a search query and returns the matching nodes sorted by relevance. It first maps the definitions to include a calculated match score, filters out non-matches, sorts them ascendingly by score, and returns only the NodeDef objects.",
+      "params": {
+        "defs": "A read-only array of NodeDef objects",
+        "query": "The search query string"
+      },
+      "returns": "An array of NodeDef objects sorted by match score",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "matchOf"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,43 +1,53 @@
-# Node Definition (`src/editor/shader-graph/nodes/node-definition.ts`)
+# Node Definition (`editor/shader-graph/nodes/node-definition.ts`)
 
-This file defines the structural blueprints for nodes within a shader graph, detailing their ports, configurable settings, and the GLSL code they emit during compilation.
+This file defines the structure and interface for a single node within a shader graph, detailing its ports, configurable settings, and the logic (`emit`) used to generate its GLSL code.
 
 ## Look here to
-- What defines the structure of a node, including its inputs and outputs?
-- How are node settings defined, especially for 'select' types?
-- What is the `EmitContext` interface and how is it used to generate GLSL?
-- Where are the different categories of nodes defined (e.g., 'math', 'lighting')?
-- How is the `emit` function used to generate GLSL expressions for node outputs?
+- define a new type of node category for the palette
+- add a new type of setting (e.g., 'boolean' or 'matrix')
+- understand how a node's output GLSL is generated via `emit`
+- specify node properties like `permanent` or `graphOnly`
+- implement node specialization logic using `specialize`
+- define the structure for node inputs and outputs (`PortDef`)
 
 ## Not here
-- The list of all available node types and their specific implementations (this file defines the *definition*, not the instances).
-- The actual graph structure or how nodes are connected (this is handled by `ShaderGraph` in `../model/graph-types`).
-- The mechanism for registering these node definitions (this is handled by the registry mentioned in the file's overview).
+- The registry that lists all available nodes (see the system that uses this definition)
+- The implementation of the shader graph compiler that calls `emit`
+- The definition of `GraphMeshInput` or `GraphPropertyControl` (from `omega-game-engine`)
 
 ## How it works
-### Defining a Node Structure
-1. A `NodeDef` is constructed, specifying its `type`, `category`, `labelKey`, and optional `label`/`description`.
-2. It requires defining `inputs` (`PortDef[]`) and `outputs` (`PortDef[]`), which describe the node's interface.
-3. Optional fields like `settings` (`SettingDef[]`), `single` (boolean), `readsScene` (boolean), and `litOnly` (boolean) further constrain the node's behavior.
-4. The core logic is executed via the `emit(ctx: EmitContext): Record<string, string>` method, which uses the provided context to generate GLSL expressions for each output port.
+### Node Definition Structure
+1. A node is defined by an object conforming to `NodeDef`.
+2. This definition includes metadata like `type`, `category`, and `labelKey`.
+3. It specifies the node's I/O via `inputs` and `outputs` (which are arrays of `PortDef`).
+4. It can optionally contain configurable parameters via `settings` (array of `SettingDef`).
+5. The core logic is executed by calling `emit(ctx: EmitContext)`, which must return a `Record<string, string>` mapping output port IDs to their generated GLSL expressions.
 
-### Node Specialization
-1. If a node requires specialization, the `specialize?(node: GraphNode): NodeDef` function is called, which returns a specialized `NodeDef` based on the runtime `GraphNode` instance.
+### Node Specialization Flow
+1. If a node implements `specialize?(node: GraphNode)`, this function is called.
+2. `specialize` returns a specialized `NodeDef` based on the runtime `GraphNode` instance.
+3. The system then uses this specialized definition to execute `emit`.
 
 ## Changing it
 ### Adding a new Node Category
-1. Add a new string literal to the `NodeCategory` type definition.
-2. Update any relevant UI or registry logic that consumes `NodeCategory` to handle the new type.
+1. Update the `NodeCategory` union type in `node-definition.ts` with the new category string.
+2. Ensure the UI/palette system consuming this definition is updated to recognize the new category.
 
-### Modifying Node Behavior via Emission
-1. Modify the `emit(ctx: EmitContext): Record<string, string>` method on the target `NodeDef`.
-2. Use the methods provided by `EmitContext` (e.g., `ctx.input(port)`, `ctx.setting(id)`) to access inputs, settings, and generate the required GLSL expression for each output port.
+### Modifying Node Input/Output Behavior
+1. Update the `PortDef` interface to include new optional fields if necessary.
+2. Modify the `emit` implementation within the specific node definition to correctly use the new port data when calling `ctx.input(port)` or `ctx.inputType(port)`.
+
+### Implementing Node Specialization
+1. Add the `specialize` function to the `NodeDef` interface if it is not present.
+2. Implement `specialize` in the specific node definition, returning a new `NodeDef` that reflects runtime state.
+3. Ensure the calling system correctly handles the return value of `specialize` before calling `emit`.
 
 ## Contracts & pitfalls
-- The `type` string in `NodeDef` must match the structure expected by the registry; renaming it is forbidden ("never rename one").
-- The `emit` function must return a `Record<string, string>` mapping output port IDs to their GLSL expressions.
-- `EmitContext` methods like `property` and `global` must be used correctly to avoid name collisions reported by the context.
-- `PortDef.type` can be `PortType` or `'dynamic'`, and the behavior of `'dynamic'` depends on the widest dynamic input.
+- The `type` string in `NodeDef` must follow the format `"category.name"` and must never be renamed.
+- The `labelKey` must be consistent across the node definition and the catalog system.
+- The `emit` function must return a map where keys are output port IDs and values are valid GLSL expressions for those outputs.
+- `PortDef.type` can be `PortType` or `'dynamic'`; the compiler must handle the implications of `'dynamic'`.
+- `EmitContext.property` and `EmitContext.global` must be used correctly to register uniforms; failure to do so results in missing uniforms in the compiled shader.
 
 ## Configuration
 No configuration.

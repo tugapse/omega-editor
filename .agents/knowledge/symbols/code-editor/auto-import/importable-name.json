@@ -1,0 +1,85 @@
+{
+  "source_path": "/code-editor/auto-import/importable-name.ts",
+  "symbols": [
+    {
+      "id": "code-editor/auto-import/importable-name.ts#ImportableName",
+      "label": "Type",
+      "name": "ImportableName",
+      "parent": "",
+      "signature": "export interface ImportableName { name: string; kind: string; kindModifiers?: string; source: string; data: { moduleSpecifier?: string }; }",
+      "description": "Represents a name that a script could import, as provided by the auto-import worker. It holds metadata such as its name, TypeScript kind, source location, and module specification.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/auto-import/importable-name.ts#DECORATORS",
+      "label": "Constant",
+      "name": "DECORATORS",
+      "parent": "",
+      "signature": "const DECORATORS = new Set(INSPECTOR_ATTRIBUTE_SNIPPETS.map((s) => s.name));",
+      "description": "A set containing the names of decorators, derived from INSPECTOR_ATTRIBUTE_SNIPPETS. This set is used to filter out names that are decorators when suggesting imports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads INSPECTOR_ATTRIBUTE_SNIPPETS to build the set.",
+      "calls": [
+        "INSPECTOR_ATTRIBUTE_SNIPPETS.map"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/auto-import/importable-name.ts#isOffered",
+      "label": "Function",
+      "name": "isOffered",
+      "parent": "",
+      "signature": "export function isOffered(entry: ImportableName): boolean",
+      "description": "Determines if an ImportableName should be suggested to the user. It returns false if the name is a known decorator, starts with an underscore (indicating private scope), or is explicitly marked as deprecated in its kindModifiers.",
+      "params": {
+        "entry": "The ImportableName object to check"
+      },
+      "returns": "boolean indicating if the name is offered",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/auto-import/importable-name.ts#sourceOf",
+      "label": "Function",
+      "name": "sourceOf",
+      "parent": "",
+      "signature": "export function sourceOf(entry: ImportableName): string",
+      "description": "Returns the module specifier from the entry's data if it is present; otherwise, it falls back to using the entry's source string as the module specifier.",
+      "params": {
+        "entry": "The ImportableName object whose source is being determined"
+      },
+      "returns": "the module specifier string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "code-editor/auto-import/importable-name.ts#sortText",
+      "label": "Function",
+      "name": "sortText",
+      "parent": "",
+      "signature": "export function sortText(entry: ImportableName): string",
+      "description": "Calculates a deterministic sorting rank for an ImportableName based on its source and kind. It assigns rank 0 if the source starts with '.', rank 1 if the kind is 'class' or 'enum', and rank 2 otherwise, returning a prefixed string to enforce this order.",
+      "params": {
+        "entry": "The ImportableName object to be sorted"
+      },
+      "returns": "a string used for deterministic sorting",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "sourceOf"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

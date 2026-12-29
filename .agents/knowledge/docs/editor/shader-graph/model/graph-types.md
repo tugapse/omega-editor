@@ -1,41 +1,42 @@
 # ShaderGraph Model Types (`editor/shader-graph/model/graph-types.ts`)
 
-This file defines the pure data structures used to represent a shader graph as it is stored in the editor's `.shadergraph` document, independent of the compiled engine representation.
+This file defines the pure data structures representing a shader graph as it is stored in the `.shadergraph` document, including nodes, links, and grouping metadata.
 
 ## Look here to
-- define the structure of a single node within the shader graph
-- understand the relationship between nodes and inputs/outputs via links
-- specify the data types that can flow along a connection between ports
-- model a collection of nodes that must move together (GraphGroup)
-- determine the overall structure of a saved shader graph file
+- understand the structure of a `ShaderGraph` object loaded from a file
+- determine the valid data types for connections between ports (`PortType`)
+- see how node settings and unlinked inputs are stored (`NodeValue`)
+- find the definition for a single node within the graph (`GraphNode`)
+- know how to represent a connection between two specific ports (`GraphLink`)
 
 ## Not here
-- the logic for compiling the graph into an engine format (this is handled by the compiler)
-- the registry definitions for node types (e.g., "math.add")
-- the rendering or canvas manipulation logic for positioning nodes
+- The logic for compiling this data into the engine's `CompiledShaderGraph`
+- The specific implementation details of the node registry (e.g., what "math.add" means)
+- The canvas coordinate system logic for positioning nodes
+- The definition of the `GraphNode` type itself (only the structure is here)
 
 ## How it works
-### Defining the ShaderGraph structure
-1. The `ShaderGraph` interface aggregates all components: an array of `GraphNode`s, an array of `GraphLink`s, and an optional array of `GraphGroup`s.
-2. Each `GraphNode` holds its unique `id`, its `type` (referencing a node definition), its canvas position (`x`, `y`), and its configuration/input values (`values`).
-3. `GraphLink` defines data flow by referencing a source (`from: PortRef`) and a destination (`to: PortRef`).
-4. `PortRef` specifies which node (`node`) and which port (`port`) is involved in the link connection.
-5. `GraphGroup` provides a named container (`title`) for a subset of nodes (`nodes: string[]`) that are treated as a unit for editing purposes.
+### Defining the Graph Structure
+1. The `ShaderGraph` interface aggregates the entire graph structure, containing an array of `GraphNode`s, an array of `GraphLink`s, and an optional array of `GraphGroup`s.
+2. `GraphNode` instances hold the node's unique `id`, its `type` (referencing the node registry), its canvas position (`x`, `y`), and its configuration/input values stored in `values`.
+3. `GraphLink` instances define data flow by referencing two specific ports using `PortRef`s (one `from` output, one `to` input).
+4. `GraphGroup`s provide organizational context by listing the `id`s of the nodes they contain.
 
 ## Changing it
-### Adding a new data type to a port
-1. Update the `PortType` union type in `GraphNode` to include the new type.
-2. Ensure any consuming logic (e.g., the compiler) is updated to handle the new type.
+### Modifying Data Flow Types
+1. Update the `PortType` union to include a new data type (e.g., 'color').
+2. Ensure any consuming code that reads `PortType` handles the new type.
+3. If the new type requires different serialization logic, update the corresponding serialization/deserialization logic elsewhere.
 
-### Modifying how node values are stored
-1. Change the definition of `NodeValue` to allow for new types beyond `number[]` or `string`.
-2. Update the `values` field within `GraphNode` to accommodate the new storage format.
+### Adjusting Node Value Storage
+1. Change the allowed types within `NodeValue` (e.g., from `number[] | string` to include `boolean`).
+2. Update the logic that populates the `values` field in `GraphNode` to correctly handle the new type.
 
 ## Contracts & pitfalls
-- `GraphNode.id` must be unique within the graph.
+- `GraphNode.id` must be unique within the `nodes` array of a `ShaderGraph`.
 - A node can belong to at most one `GraphGroup`.
-- `GraphLink` assumes that the target port (`to.port`) has at most one incoming link.
-- `GraphNode.values` must correctly map port/setting IDs to the defined `NodeValue` types.
+- `GraphLink` assumes the target port (`to.port`) is an input port that accepts a single connection.
+- `GraphGroup.nodes` must only contain IDs present in the `ShaderGraph.nodes` array.
 
 ## Configuration
 No configuration.

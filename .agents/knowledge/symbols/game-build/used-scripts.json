@@ -1,0 +1,41 @@
+{
+  "source_path": "/game-build/used-scripts.ts",
+  "symbols": [
+    {
+      "id": "src/game-build/used-scripts.ts#UsedScripts",
+      "label": "Class",
+      "name": "UsedScripts",
+      "parent": "",
+      "signature": "export class UsedScripts {",
+      "description": "Service that determines the complete set of scripts required for a game by analyzing project files, package dependencies, and scene/prefab class names.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/game-build/used-scripts.ts#UsedScripts.of",
+      "label": "Method",
+      "name": "UsedScripts.of",
+      "parent": "UsedScripts",
+      "signature": "static of(files: ReadonlyMap<string, string>, names: ReadonlySet<string>): Map<string, string>",
+      "description": "Calculates the set of scripts used by a game. It initializes with all project files, filters for packaged scripts, and then iteratively adds scripts to a 'used' set based on imports and class name references found in the input 'names' set.",
+      "params": {
+        "files": "A map containing every script of the project, keyed by path.",
+        "names": "A set of class names found in the game's scenes and prefabs."
+      },
+      "returns": "A Map containing only the files from the original input map whose paths were determined to be used.",
+      "raises": [],
+      "side_effects": "Reads script metadata from disk via ScriptMetadataSource.read() for package scripts.",
+      "calls": [
+        "ScriptPaths.isOfPackage",
+        "PackageScripts.byClassName",
+        "ScriptMetadataSource.read",
+        "PackageScripts.imports"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

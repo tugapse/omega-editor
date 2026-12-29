@@ -1,39 +1,46 @@
-# Help Topics Registry (`src/editor/help/help-topics.ts`)
+# Help Topics Mapping (`src/editor/help/help-topics.ts`)
 
-This file maps editor UI components to their corresponding documentation pages, providing a lookup mechanism for context-sensitive help requests throughout the application.
+This file defines a static map (`HELP_TOPICS`) linking editor element names (like `editor-canvas`) to specific help documentation pages (like `scene/viewport`). It also provides utility functions to retrieve the correct help page based on a DOM element or an Angular component type.
 
 ## Look here to
-- associate a newly created UI component with a documentation page
-- debug why F1 (or help triggers) fails to open a relevant manual section for a specific panel
-- change which help page appears when a specific part of the UI is active
-- understand the inheritance logic for context-sensitive help lookups
+- Determine which help page corresponds to a specific editor element name (e.g., `editor-main-menu`).
+- Find the help page associated with an Angular component type instance.
+- Implement logic that traverses the DOM hierarchy to find the relevant help topic for an element.
+- Understand the precedence rule for selecting a help topic when multiple elements are present.
 
 ## Not here
-- Content of the help articles: stored in the documentation system (external to this repository).
-- Build-time validation: `scripts/help.mjs` enforces that all referenced help pages and elements exist.
+- The actual content of the help pages (e.g., `start/first-scene`).
+- The definition of the `Element` or `Type` objects used in `helpPageAt` and `helpPageOf`.
+- The logic for building the application or running the editor (see [main.md](/main.md)).
 
 ## How it works
-### Resolving context-sensitive help
-1. The system calls `helpPageAt` with the current DOM `Element` (e.g., when a user clicks 'Help' on an active UI element).
-2. The function traverses the DOM tree upwards using `parentElement`.
-3. For each parent, it checks `HELP_TOPICS` using the element's `localName` (the HTML tag name).
-4. The first match found (innermost component) is returned, allowing specific sub-components to override general container help.
+### Determining page from DOM element
+1. Call `helpPageAt(element: Element | null)` with a starting DOM element.
+2. The function iterates up the DOM tree using `at = at.parentElement` until `at` is null or a match is found.
+3. For each element encountered, it checks `HELP_TOPICS[at.localName]`.
+4. If a page is found, it is returned immediately; otherwise, the loop continues up the tree.
+5. If the top of the DOM is reached without a match, `undefined` is returned.
 
-### Resolving component-based help
-1. The system calls `helpPageOf` passing the `Type<unknown>` of an Angular component.
-2. It uses `reflectComponentType` to retrieve the component's selector metadata.
-3. The resulting selector is used as a key in `HELP_TOPICS` to fetch the registered help path.
+### Determining page from Component Type
+1. Call `helpPageOf(component: Type<unknown>)` with an Angular component type.
+2. It uses `reflectComponentType(component)` to get component metadata.
+3. It extracts the component's selector from the metadata.
+4. It looks up the selector in `HELP_TOPICS` and returns the corresponding page string, or `undefined` if the selector is not found.
 
 ## Changing it
-### Adding a new UI help mapping
-1. Determine the HTML `localName` (for generic UI) or Angular selector (for components) of the new interface element.
-2. Add a new key-value pair to the `HELP_TOPICS` object.
-3. Ensure the documentation team has created the target page referenced in the value.
-4. Run the build or relevant test script (invoking `scripts/help.mjs`) to verify that the path is valid and not broken.
+### Adding a new element mapping
+1. Identify the element's local name (e.g., `my-new-panel`).
+2. Add a new key-value pair to the `HELP_TOPICS` object, mapping the local name to the desired help page path (e.g., `'my-new-panel': 'new/my-panel-guide'`).
+3. Ensure the target help page path exists in the documentation structure.
+
+### Changing the DOM traversal logic
+1. Modify the loop condition or the way `at.parentElement` is accessed within `helpPageAt`.
+2. Verify that the precedence rule (innermost element wins) remains consistent with the new traversal logic.
 
 ## Contracts & pitfalls
-- **Lookup order**: The `helpPageAt` function implements a bottom-up search; child elements will always override their parents in the hierarchy.
-- **Key naming**: The `localName` and `selector` must match the actual rendered DOM tag or component metadata exactly, or the lookup will return `undefined`.
-- **Build integration**: The `scripts/help.mjs` tool is a hard dependency for CI; failing to provide valid target paths will result in build-time errors.
+- The precedence rule is: "The innermost one wins: a material's settings, before the inspector around them." This is enforced by the iteration order in `helpPageAt`.
+- `scripts/help.mjs` relies on this map existing and being complete; if an element is present but not mapped, the build will stop.
+- `helpPageOf` relies on `reflectComponentType` successfully returning a selector for the provided `Type`.
 
-## No configuration.
+## Configuration
+No configuration.

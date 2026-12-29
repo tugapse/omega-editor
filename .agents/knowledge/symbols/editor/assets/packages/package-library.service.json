@@ -21,7 +21,7 @@
       "name": "SCRIPT_PACKAGES_DIR",
       "parent": "",
       "signature": "export const SCRIPT_PACKAGES_DIR = 'Scripts/Packages';",
-      "description": "Defines the directory path where script files for a package are stored within a project.",
+      "description": "Defines the directory path where script packages are stored within a project.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "PackageState",
       "parent": "",
       "signature": "export type PackageState = 'absent' | 'current' | 'outdated';",
-      "description": "A type alias representing the state of a package within the context of a project.",
+      "description": "A union type representing the possible states of a package within the context of an open project.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -48,8 +48,8 @@
       "label": "Class",
       "name": "PackageLibraryService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class PackageLibraryService {",
-      "description": "Service that manages the local representation of available packages in the library and tracks which packages are installed within the current project.",
+      "signature": "export class PackageLibraryService {",
+      "description": "Service that manages the state of available packages in the library and how they relate to the packages currently installed within the open project.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,11 +63,11 @@
       "name": "PackageLibraryService.constructor",
       "parent": "PackageLibraryService",
       "signature": "constructor() {",
-      "description": "Initializes the service by setting up an effect that reacts to changes in the current project ID, resetting the installs map when the project changes.",
+      "description": "Initializes the service by setting up an effect that monitors changes to the current project ID, resetting the installed package state when the project changes.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal state by resetting the installs map when the project ID changes.",
+      "side_effects": "Mutates the internal state by resetting the installs map when projectId changes.",
       "calls": [],
       "docstring_drift": ""
     },
@@ -77,11 +77,11 @@
       "name": "PackageLibraryService.refresh",
       "parent": "PackageLibraryService",
       "signature": "async refresh(): Promise<void> {",
-      "description": "Refreshes the service state by concurrently fetching all available packages from the library and the packages installed in the current project. It updates the local package and install maps, and then synchronizes package pictures.",
+      "description": "Refreshes the service state by concurrently fetching all available packages from the library and the installed versions for the current project. It updates the internal package and install maps, and then loads package pictures.",
       "params": {},
-      "returns": "a Promise that resolves when the state is updated",
+      "returns": "a Promise that resolves when the refresh operation is complete",
       "raises": [],
-      "side_effects": "Reads the current project ID; updates internal state signals (packages, installs, loading, failed); calls loadPictures.",
+      "side_effects": "Updates internal signals (packages, installs, loading, failed) and calls loadPictures.",
       "calls": [
         "PackageService.list",
         "PackageService.installed",
@@ -99,7 +99,7 @@
       "params": {
         "item": "The package response object to check"
       },
-      "returns": "the package state ('absent', 'outdated', or 'current')",
+      "returns": "the PackageState ('absent', 'current', or 'outdated')",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -111,11 +111,11 @@
       "name": "PackageLibraryService.named",
       "parent": "PackageLibraryService",
       "signature": "named(name: string): PackageResponse | undefined {",
-      "description": "Searches the locally loaded library packages to find a package matching the provided name, ignoring case and whitespace.",
+      "description": "Searches the loaded library packages to find a package whose name matches the provided string, ignoring case and whitespace.",
       "params": {
         "name": "The name of the package to search for"
       },
-      "returns": "the matching PackageResponse, or undefined if not found",
+      "returns": "the matching PackageResponse, or undefined if no package is found",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -127,11 +127,11 @@
       "name": "PackageLibraryService.installedAt",
       "parent": "PackageLibraryService",
       "signature": "installedAt(chosen: readonly AssetEntry[]): PackageResponse | undefined {",
-      "description": "Identifies which library package corresponds to a set of chosen asset entries by checking if the asset paths match any known installation folder paths for that package.",
+      "description": "Identifies which library package corresponds to the project's installed copy, based on a selection of asset entries. It filters chosen assets to find folder paths and checks if any of those paths match the known folders of a package installation.",
       "params": {
         "chosen": "An array of asset entries selected by the user"
       },
-      "returns": "the corresponding PackageResponse, or undefined if no match is found",
+      "returns": "the matching PackageResponse, or undefined if no match is found",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -145,16 +145,17 @@
       "name": "PackageLibraryService.contents",
       "parent": "PackageLibraryService",
       "signature": "contents(chosen: readonly AssetEntry[]): Promise<PackageContents> {",
-      "description": "Gathers the file contents for a package based on selected assets. It combines the selected assets with the folders of the installed package (if applicable) and uses a finder to retrieve the text content of all relevant files.",
+      "description": "Calculates the complete set of files that constitute a package based on user-chosen assets and any folders from the package's installed copy. It constructs a list of entries and uses PackageContentsFinder to locate and fetch the content of these files.",
       "params": {
-        "chosen": "An array of asset entries representing the selection"
+        "chosen": "An array of asset entries representing the chosen assets"
       },
       "returns": "a Promise resolving to the PackageContents object",
       "raises": [],
-      "side_effects": "",
+      "side_effects": "Calls AssetService.getTextAssetContent to fetch file contents.",
       "calls": [
+        "PackageLibraryService.installedAt",
         "PackageLibraryService.foldersOf",
-        "AssetsExplorerService.files",
+        "PackageContentsFinder.find",
         "AssetService.getTextAssetContent"
       ],
       "docstring_drift": ""
@@ -165,15 +166,15 @@
       "name": "PackageLibraryService.save",
       "parent": "PackageLibraryService",
       "signature": "async save(name: string, description: string, files: readonly FileEntry[]): Promise<PackageResponse> {",
-      "description": "Saves the current project's files as a new package or updates an existing one. It first checks for an existing package by name, constructs the content object, calls the appropriate API method (create or publish), and then asynchronously generates and saves a picture before refreshing the local state.",
+      "description": "Saves the current project files either as a new package or as an update to an existing one matching the provided name. It first checks for existence, then calls the appropriate API method (publish or create), and finally attempts to generate a picture and refreshes the local state.",
       "params": {
-        "name": "The name for the package",
+        "name": "The name to assign to the package",
         "description": "A description for the package",
         "files": "An array of file entries representing the package contents"
       },
-      "returns": "the saved PackageResponse object",
+      "returns": "a Promise resolving to the saved PackageResponse",
       "raises": [],
-      "side_effects": "Calls the API to create or publish a package; calls takePicture which performs file system/API interactions; updates local state via refresh.",
+      "side_effects": "Calls PackageService.publish or PackageService.create, calls takePicture, and calls refresh.",
       "calls": [
         "PackageLibraryService.named",
         "PackageService.publish",
@@ -189,18 +190,22 @@
       "name": "PackageLibraryService.install",
       "parent": "PackageLibraryService",
       "signature": "async install(item: PackageResponse): Promise<PackageInstallResult> {",
-      "description": "Installs a package into the current project, wrapping the operation in a synchronization lock. It calls the API to perform the installation, and upon success, refreshes the explorer and the service state, optionally building scripts if the installation returns script data.",
+      "description": "Installs a specified package into the current project, ensuring the operation is synchronized. Upon successful installation, it refreshes the explorer and package library states, and conditionally builds scripts if the package contains scripts or if the explorer detects them.",
       "params": {
         "item": "The package to install"
       },
-      "returns": "a Promise resolving to the PackageInstallResult from the API",
+      "returns": "a Promise resolving to the PackageInstallResult",
       "raises": [],
-      "side_effects": "Mutates the project state via API call; updates explorer and local state signals.",
+      "side_effects": "Calls ProjectSyncService.own, PackageService.install, AssetsExplorerService.refresh, and potentially AssetsExplorerService.buildScripts.",
       "calls": [
         "ProjectSyncService.own",
         "PackageService.install",
         "AssetsExplorerService.refresh",
         "PackageLibraryService.refresh",
+        "PackageLibraryService.foldersOf",
+        "AssetsExplorerService.files",
+        "ScriptPaths.isScript",
+        "AssetPaths.isInside",
         "AssetsExplorerService.buildScripts"
       ],
       "docstring_drift": ""
@@ -211,13 +216,13 @@
       "name": "PackageLibraryService.show",
       "parent": "PackageLibraryService",
       "signature": "show(item: PackageResponse): void {",
-      "description": "Navigates the Asset Explorer to the folder corresponding to a specific installed package. It finds the relevant folder path from the install records and uses the explorer to navigate to it.",
+      "description": "Navigates the Asset Explorer directly to the folder path corresponding to the installed copy of the specified package.",
       "params": {
-        "item": "The package to show"
+        "item": "The package to display"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the view state by calling explorer.navigate.",
+      "side_effects": "Calls AssetsExplorerService.navigate.",
       "calls": [
         "PackageLibraryService.foldersOf",
         "AssetsExplorerService.folderPaths",
@@ -231,7 +236,7 @@
       "name": "PackageLibraryService.describe",
       "parent": "PackageLibraryService",
       "signature": "async describe(item: PackageResponse, name: string, description: string): Promise<void> {",
-      "description": "Updates the metadata (name and description) of a specific package via the API. After the API call succeeds, it refreshes the local service state.",
+      "description": "Updates the metadata (name and description) of a specific package via the API and then refreshes the local service state.",
       "params": {
         "item": "The package to describe",
         "name": "The new name for the package",
@@ -239,7 +244,7 @@
       },
       "returns": "a Promise that resolves when the description is updated",
       "raises": [],
-      "side_effects": "Calls the API to update package metadata; updates local state via refresh.",
+      "side_effects": "Calls PackageService.describe and refreshes the service state.",
       "calls": [
         "PackageService.describe",
         "PackageLibraryService.refresh"
@@ -252,13 +257,13 @@
       "name": "PackageLibraryService.delete",
       "parent": "PackageLibraryService",
       "signature": "async delete(item: PackageResponse): Promise<void> {",
-      "description": "Deletes a specified package from the library via the API. Upon successful deletion, it refreshes the local service state.",
+      "description": "Removes a specified package from the library via the API and subsequently refreshes the service state.",
       "params": {
         "item": "The package to delete"
       },
-      "returns": "a Promise that resolves when deletion is complete",
+      "returns": "a Promise that resolves when the package is deleted",
       "raises": [],
-      "side_effects": "Calls the API to delete the package; updates local state via refresh.",
+      "side_effects": "Calls PackageService.delete and refreshes the service state.",
       "calls": [
         "PackageService.delete",
         "PackageLibraryService.refresh"
@@ -271,11 +276,11 @@
       "name": "PackageLibraryService.foldersOf",
       "parent": "PackageLibraryService",
       "signature": "private static foldersOf(install: PackageInstallResponse | undefined): string[] {",
-      "description": "Constructs an array of expected file system paths for a given package installation record. It returns paths for both the standard package directory and the script package directory.",
+      "description": "Generates an array of expected folder paths for a package installation, considering both the standard package directory and the script package directory.",
       "params": {
-        "install": "The installation record for the package"
+        "install": "The package install response object, or undefined"
       },
-      "returns": "an array of strings representing the expected folder paths",
+      "returns": "an array of strings representing the folder paths",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -287,15 +292,15 @@
       "name": "PackageLibraryService.takePicture",
       "parent": "PackageLibraryService",
       "signature": "private async takePicture(projectId: string, packageId: string, files: readonly FileEntry[]): Promise<void> {",
-      "description": "Generates a package picture from a set of files. It first determines the source (image or thumbnail) using PackagePicture.source, retrieves the raw asset content or thumbnail from the API, generates the picture using PackagePicture.draw, and finally saves the resulting picture via the API.",
+      "description": "Generates a picture for a package by first determining the source (image or thumbnail) from the provided files. It then fetches the raw asset content or thumbnail, draws the picture using PackagePicture, and saves the resulting image via the API.",
       "params": {
         "projectId": "The ID of the project",
         "packageId": "The ID of the package",
-        "files": "An array of file entries used to generate the picture"
+        "files": "An array of file entries used to create the package"
       },
       "returns": "a Promise that resolves when the picture is saved",
       "raises": [],
-      "side_effects": "Calls AssetService methods to fetch asset content; calls PackageService.savePicture to persist the picture.",
+      "side_effects": "Calls AssetService.getRawAssetContent or AssetService.getThumbnail, calls PackagePicture.draw, and calls PackageService.savePicture.",
       "calls": [
         "PackagePicture.source",
         "AssetService.getRawAssetContent",
@@ -311,16 +316,16 @@
       "name": "PackageLibraryService.loadPictures",
       "parent": "PackageLibraryService",
       "signature": "private async loadPictures(packages: readonly PackageResponse[]): Promise<void> {",
-      "description": "Synchronizes the local picture state with the API. It checks which packages have thumbnails available, removes records for packages that are no longer in the library, and fetches pictures for those that are new or have changed thumbnails.",
+      "description": "Synchronizes the local picture cache with the remote state. It checks which pictures are present in the local cache but missing from the current package list, and asynchronously fetches and updates pictures for those that are missing or have changed.",
       "params": {
-        "packages": "The list of all available packages"
+        "packages": "The array of all available package responses"
       },
       "returns": "a Promise that resolves when picture synchronization is complete",
       "raises": [],
-      "side_effects": "Reads the current state of pictures; calls PackageService.picture to fetch remote pictures; updates internal state via setPicture.",
+      "side_effects": "Mutates the internal pictureOf map and the pictures signal by calling setPicture.",
       "calls": [
-        "PackageService.picture",
-        "PackageLibraryService.setPicture"
+        "PackageLibraryService.setPicture",
+        "PackageService.picture"
       ],
       "docstring_drift": ""
     },
@@ -330,14 +335,14 @@
       "name": "PackageLibraryService.setPicture",
       "parent": "PackageLibraryService",
       "signature": "private setPicture(id: string, blob: Blob | null): void {",
-      "description": "Updates the internal map of package pictures. If an old URL exists, it revokes it to prevent memory leaks. It either sets a new blob URL or removes the entry from the tracking map.",
+      "description": "Manages the local picture state for a package ID. If an old object URL exists, it is revoked. It updates the internal pictures signal with the new blob URL or removes the entry if the blob is null.",
       "params": {
         "id": "The package ID",
         "blob": "The Blob object representing the picture, or null if it should be removed"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal pictures signal and pictureOf map; revokes object URLs.",
+      "side_effects": "Revokes old object URLs and updates the internal pictures signal.",
       "calls": [],
       "docstring_drift": ""
     }

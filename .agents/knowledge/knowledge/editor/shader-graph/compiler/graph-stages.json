@@ -6,23 +6,22 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component is responsible for determining which nodes within a shader graph execute during the vertex stage versus the fragment (pixel) stage. It analyzes graph links to partition upstream nodes based on whether they feed into the vertex offset port or other ports. It also provides a utility to check if a node requires pixel-level execution based on its category or specific properties like reading the scene or lighting data."
+    "semantic_summary": "This component is responsible for determining the execution stages (vertex vs. fragment/pixel) for nodes within a shader graph based on how their outputs are consumed. It calculates which nodes run per vertex and which run per pixel by traversing graph links upstream from specific output ports. It also provides a utility to check if a node is restricted to pixel-level operations, such as scene or lighting reads."
   },
   "graph_edges": [
     {
       "source": "/editor/shader-graph/compiler/graph-stages.ts",
-      "target": "/editor/shader-graph/model/graph-types.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shader-graph/compiler/graph-stages.ts",
-      "target": "/editor/shader-graph/nodes/node-definition.ts",
+      "target": "/editor/shader-graph/compiler/graph-stages.json",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "../model/graph-types",
+      "../nodes/node-definition",
+      "../nodes/vertex-nodes"
+    ],
     "has_side_effects": false
   }
 }

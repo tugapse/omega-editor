@@ -1,72 +1,72 @@
 {
   "component": {
-    "name": "GameBuildService",
+    "name": "game-build.service.ts",
     "source_path": "/game-build/game-build.service.ts",
     "doc_path": "/game-build/game-build.service.json",
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "The GameBuildService is a core orchestration service responsible for packaging a web-based game project into a standalone, distributable ZIP archive. It handles the complex workflow of compiling scripts (including visual scripts), resolving asset dependencies through graph analysis, reading project settings, and generating a manifest for the game engine. The service operates within the browser, managing concurrent file downloads, progress reporting, and user-initiated cancellations via AbortSignal to maintain UI responsiveness."
+    "semantic_summary": "This service orchestrates the entire client-side process of compiling a complete, playable game package (ZIP file) from project assets. It manages dependency collection, script compilation, asset downloading, and final packaging using a defined build pipeline. Its primary role is to transform raw project data into a deployable game artifact, handling configuration loading and error propagation throughout the build lifecycle."
   },
   "graph_edges": [
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/app/api/services/asset.service.ts",
+      "target": "/app/api/services/asset.service.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/app/app-url.ts",
+      "target": "/editor/visual-script/files/visual-script-files.service.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/code-editor/asset-code.service.ts",
+      "target": "/code-editor/asset-code.service.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/code-editor/browser-compiler.service.ts",
+      "target": "/code-editor/browser-compiler.service.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/code-editor/script-paths.ts",
+      "target": "/editor/assets/packages/package-scripts.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/editor/project/project-settings-document.ts",
+      "target": "/editor/project/project-settings-document.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/editor/quality/quality-document.ts",
+      "target": "/editor/quality/quality-document.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/editor/visual-script/files/visual-script-files.service.ts",
+      "target": "/i18n/i18n.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/i18n/i18n.ts",
+      "target": "/runtime/loading-settings.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/runtime/loading-settings.ts",
+      "target": "/runtime/project-settings.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/runtime/project-settings.ts",
+      "target": "/runtime/sound-settings-reader.json",
       "relation": "imports"
     },
     {
       "source": "/game-build/game-build.service.ts",
-      "target": "/runtime/sound-settings-reader.ts",
+      "target": "/app/app-url.json",
       "relation": "imports"
     }
   ],
@@ -74,9 +74,7 @@
     "environment_variables": [],
     "external_dependencies": [
       "@angular/common/http",
-      "@angular/core",
-      "rxjs",
-      "omega-game-engine"
+      "rxjs"
     ],
     "has_side_effects": true
   }

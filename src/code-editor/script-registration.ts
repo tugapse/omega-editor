@@ -1,4 +1,4 @@
-import { ENTRY_SCRIPT } from './script-paths';
+import { ENTRY_SCRIPT, ScriptPaths } from './script-paths';
 import { ScriptMetadataSource } from './script-metadata-source';
 
 /** The bundle's entry: made on every build, never saved in the project. */
@@ -23,12 +23,12 @@ export class ScriptRegistration {
   /**
    * The code of the module the bundle starts in. It exports `Game` and
    * `scriptNames`, the names registered from metadata.
-   * @param files The scripts, by path relative to Scripts/.
+   * @param files The scripts, by path as ScriptPaths has it.
    * @param entry The script with the project's `Game`; without it, the game is the plain engine.
    */
   static module(files: ReadonlyMap<string, string>, entry = ENTRY_SCRIPT): string {
-    const described = [...files].filter(([, source]) => ScriptMetadataSource.has(source)).map(([path]) => path).sort();
-    const from = (path: string) => JSON.stringify(`./${path}`);
+    const described = [...files].filter(([, source]) => ScriptMetadataSource.has(source)).map(([path]) => path).sort(ScriptRegistration.packagesFirst);
+    const from = (path: string) => JSON.stringify(path.startsWith('/') ? `..${path}` : `./${path}`);
     return `import * as engine from "omega-game-engine";
 ${files.has(entry) ? `import * as main from ${from(entry)};` : 'const main = { Game: engine.Engine };'}
 ${described.map((path, i) => `import * as script${i} from ${from(path)};`).join('\n')}
@@ -73,6 +73,24 @@ export const Game = Base && class Game extends Base {
 };
 
 export const scriptNames = [...scripts.keys()];
+
+/** The scripts of Packages/ compiled here: see ScriptRegistration.hasPackages. */
+export const packageScripts = ${JSON.stringify([...files.keys()].filter((path) => path.startsWith('/')).map(encodeURIComponent))};
 `;
+  }
+
+  /**
+   * Whether compiled scripts have these ones of Packages/. The editor did not always compile them, and
+   * a folder may have been moved there since.
+   * @param code The compiled scripts.
+   * @param paths Paths as ScriptPaths has them.
+   */
+  static hasPackages(code: string, paths: readonly string[]): boolean {
+    return paths.every((path) => code.includes(encodeURIComponent(path)));
+  }
+
+  /** The last script of a name is the one used: the project's own, before a package's. */
+  private static packagesFirst(a: string, b: string): number {
+    return Number(ScriptPaths.isOfPackage(b)) - Number(ScriptPaths.isOfPackage(a)) || (a < b ? -1 : 1);
   }
 }

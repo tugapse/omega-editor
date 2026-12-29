@@ -2,12 +2,12 @@
   "source_path": "/code-editor/script-registration.ts",
   "symbols": [
     {
-      "id": "src/code-editor/script-registration.ts#REGISTRATION_SCRIPT",
+      "id": "/src/code-editor/script-registration.ts#REGISTRATION_SCRIPT",
       "label": "Constant",
       "name": "REGISTRATION_SCRIPT",
       "parent": "",
       "signature": "export const REGISTRATION_SCRIPT = '__omega_registration__.ts';",
-      "description": "A constant string used to identify the special module that contains the script registration logic during the build process. This value is never saved in the project.",
+      "description": "A constant string representing the name of the registration module that is generated during the build process.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/script-registration.ts#ScriptRegistration",
+      "id": "/src/code-editor/script-registration.ts#ScriptRegistration",
       "label": "Class",
       "name": "ScriptRegistration",
       "parent": "",
       "signature": "export class ScriptRegistration {",
-      "description": "A utility class responsible for managing the discovery and registration of all project scripts into the game engine's dependency system. It facilitates automatic registration by inspecting script metadata.",
+      "description": "A utility class responsible for discovering and registering project scripts by analyzing static metadata present on script classes. It builds the necessary registration bundle.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,65 +30,85 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/script-registration.ts#ScriptRegistration.withEntry",
+      "id": "/src/code-editor/script-registration.ts#ScriptRegistration.withEntry",
       "label": "Method",
       "name": "ScriptRegistration.withEntry",
       "parent": "ScriptRegistration",
       "signature": "static withEntry(files: ReadonlyMap<string, string>, entry = ENTRY_SCRIPT): Map<string, string>",
-      "description": "Constructs a new map containing all provided script files plus a special entry pointing to the generated module code. This method prepares the script map for the build process.",
+      "description": "Constructs a new Map containing the provided script files along with the generated registration module entry. This is used to define the scope of the registration bundle.",
       "params": {
-        "files": "A map containing script paths relative to Scripts/ and their corresponding source paths.",
-        "entry": "The path of the script containing the project's Game implementation, defaulting to ENTRY_SCRIPT."
+        "files": "A map of script files, keyed by path relative to Scripts/.",
+        "entry": "The script that contains the project's Game, defaulting to ENTRY_SCRIPT."
       },
-      "returns": "A new Map<string, string> including the registration script entry.",
+      "returns": "A Map<string, string> including the registration module.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/script-registration.ts#ScriptRegistration.module",
+      "id": "/src/code-editor/script-registration.ts#ScriptRegistration.module",
       "label": "Method",
       "name": "ScriptRegistration.module",
       "parent": "ScriptRegistration",
       "signature": "static module(files: ReadonlyMap<string, string>, entry = ENTRY_SCRIPT): string",
-      "description": "Generates the complete source code string for the module that the bundle starts in. This code imports necessary scripts, scans them for metadata, registers them with the engine, and exports the custom Game class and script names.",
+      "description": "Generates the complete source code string for the module that initializes the script bundle. It filters scripts based on metadata presence and EntityBehaviour inheritance, then constructs the necessary imports and registration logic.",
       "params": {
-        "files": "A map containing script paths relative to Scripts/.",
-        "entry": "The script path containing the project's Game implementation, defaulting to ENTRY_SCRIPT."
+        "files": "The scripts, keyed by path as ScriptPaths has them.",
+        "entry": "The script containing the project's Game; if omitted, the game defaults to the plain engine."
       },
-      "returns": "A string containing the generated module code.",
+      "returns": "A string containing the source code for the module.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ScriptMetadataSource.has",
+        "ScriptRegistration.packagesFirst"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-registration.ts#ScriptRegistration.hasPackages",
+      "label": "Method",
+      "name": "ScriptRegistration.hasPackages",
+      "parent": "ScriptRegistration",
+      "signature": "static hasPackages(code: string, paths: readonly string[]): boolean",
+      "description": "Checks if every path provided in the 'paths' array is included within the 'code' string after applying URL encoding. This is used to verify package inclusion in compiled scripts.",
+      "params": {
+        "code": "The compiled scripts content.",
+        "paths": "An array of paths as defined by ScriptPaths."
+      },
+      "returns": "A boolean indicating if all specified package paths are present in the code.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/script-registration.ts#register",
-      "label": "Function",
-      "name": "register",
-      "parent": "",
-      "signature": "function register(name: string, type: any): void",
-      "description": "Registers a specific script type with the engine's dependency system. It determines whether the script is a RenderBehaviour or EntityBehaviour based on its prototype instance and then calls ObjectInstanciator.addDependency.",
+      "id": "/src/code-editor/script-registration.ts#ScriptRegistration.packagesFirst",
+      "label": "Method",
+      "name": "ScriptRegistration.packagesFirst",
+      "parent": "ScriptRegistration",
+      "signature": "private static packagesFirst(a: string, b: string): number",
+      "description": "Compares two script paths to determine sorting order, prioritizing project scripts over package scripts. It uses ScriptPaths.isOfPackage for this logic.",
       "params": {
-        "name": "The metadata name of the script.",
-        "type": "The script class type to be registered."
+        "a": "The first script path.",
+        "b": "The second script path."
       },
-      "returns": "",
+      "returns": "A number indicating the relative order of the two paths.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "ObjectInstanciator.addDependency"
+        "ScriptPaths.isOfPackage"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/script-registration.ts#Game",
+      "id": "/src/code-editor/script-registration.ts#Game",
       "label": "Class",
       "name": "Game",
       "parent": "",
       "signature": "export const Game = Base && class Game extends Base {",
-      "description": "A custom Game class that extends the base engine Game. It overrides the registerDependencies method to iterate over all discovered scripts and automatically register them using the internal register function.",
+      "description": "Extends the base Game class from the engine to override the dependency registration process. It iterates over all discovered scripts and calls the register function for each one.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -99,14 +119,45 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/code-editor/script-registration.ts#scriptNames",
+      "id": "/src/code-editor/script-registration.ts#Game.registerDependencies",
+      "label": "Method",
+      "name": "Game.registerDependencies",
+      "parent": "Game",
+      "signature": "registerDependencies() {",
+      "description": "Overrides the base Game's dependency registration. It first calls the super implementation and then iterates through all collected script types, calling the register function for each one to hook them into the dependency system.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "super.registerDependencies",
+        "register"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-registration.ts#scriptNames",
       "label": "Constant",
       "name": "scriptNames",
       "parent": "",
       "signature": "export const scriptNames = [...scripts.keys()];",
-      "description": "An exported array containing the names of all scripts that were successfully registered during the module generation process, derived from their metadata names.",
+      "description": "An exported array containing the names of all scripts that were successfully registered from metadata.",
       "params": {},
-      "returns": "An array of strings containing registered script names.",
+      "returns": "An array of strings representing script names.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/script-registration.ts#packageScripts",
+      "label": "Constant",
+      "name": "packageScripts",
+      "parent": "",
+      "signature": "export const packageScripts = ${JSON.stringify([...files.keys()].filter((path) => path.startsWith('/')).map(encodeURIComponent))};",
+      "description": "An exported array containing the URI-encoded paths of scripts identified as belonging to packages.",
+      "params": {},
+      "returns": "An array of encoded path strings.",
       "raises": [],
       "side_effects": "",
       "calls": [],

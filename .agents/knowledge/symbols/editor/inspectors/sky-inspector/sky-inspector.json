@@ -2,12 +2,12 @@
   "source_path": "/editor/inspectors/sky-inspector/sky-inspector.ts",
   "symbols": [
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector",
       "label": "Class",
       "name": "SkyInspector",
       "parent": "",
       "signature": "export class SkyInspector {",
-      "description": "Inspector component responsible for managing the visual properties of a skybox renderer, controlling aspects like color, atmosphere, and panorama imagery via an inspector interface.",
+      "description": "Component that manages the configuration interface for a SkyboxRenderer, allowing users to adjust visual properties like colors, atmosphere settings, and panorama pictures.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.tr",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.tr",
       "label": "Property",
       "name": "SkyInspector.tr",
       "parent": "SkyInspector",
       "signature": "protected readonly tr = tr;",
-      "description": "Holds the localized string translation object for this inspector.",
+      "description": "A localized string reference used for internationalization within the component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.sections",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.sections",
       "label": "Property",
       "name": "SkyInspector.sections",
       "parent": "SkyInspector",
       "signature": "protected readonly sections = SKY_SECTIONS;",
-      "description": "Provides access to the predefined sections of the sky inspector.",
+      "description": "Holds the collection of defined sky sections available for inspection.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.presets",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.presets",
       "label": "Property",
       "name": "SkyInspector.presets",
       "parent": "SkyInspector",
       "signature": "protected readonly presets = SKY_PRESETS;",
-      "description": "Provides access to the predefined sky presets.",
+      "description": "Holds the collection of predefined sky presets.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.modes",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.modes",
       "label": "Property",
       "name": "SkyInspector.modes",
       "parent": "SkyInspector",
       "signature": "protected readonly modes: { value: SkyMode; label: string }[] = [ { value: 'atmosphere', label: 'option.atmosphere' }, { value: 'colors', label: 'option.colors' }, { value: 'picture', label: 'option.picture' } ];",
-      "description": "Defines the available modes for the skybox renderer, including atmosphere, colors, and picture modes.",
+      "description": "Defines the available viewing modes for the sky inspector, mapping SkyMode values to their display labels.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -72,12 +72,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.target",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.target",
       "label": "Property",
       "name": "SkyInspector.target",
       "parent": "SkyInspector",
       "signature": "protected target!: SkyTarget;",
-      "description": "Holds the operational target object for the skybox, initialized upon receiving the sky input.",
+      "description": "Holds the active SkyTarget instance, which manages the state of the sky rendering target.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -86,12 +86,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector._waitsForPicture",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector._waitsForPicture",
       "label": "Property",
       "name": "SkyInspector._waitsForPicture",
       "parent": "SkyInspector",
       "signature": "private _waitsForPicture = false;",
-      "description": "Tracks whether the inspector is currently waiting for a picture URI to be selected or loaded.",
+      "description": "Internal flag indicating whether a panorama picture has been requested but not yet set.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -100,12 +100,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector._picture",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector._picture",
       "label": "Property",
       "name": "SkyInspector._picture",
       "parent": "SkyInspector",
       "signature": "private _picture = '';",
-      "description": "Stores the current picture URI associated with the skybox, retaining the previous picture if a new one is not explicitly set.",
+      "description": "Stores the current panorama URI associated with the sky.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -114,60 +114,58 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.sky",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.sky",
       "label": "Property",
       "name": "SkyInspector.sky",
       "parent": "SkyInspector",
       "signature": "@Input({ required: true }) set sky(sky: SkyboxRenderer) { ... }",
-      "description": "Sets the SkyboxRenderer input, which initializes the internal SkyTarget and sets the initial panorama picture.",
+      "description": "Sets the SkyboxRenderer input, which initializes the internal SkyTarget and captures the initial panorama.",
       "params": {
         "sky": "The SkyboxRenderer instance provided as input"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Initializes SkyTarget, resets _waitsForPicture, and sets _picture from sky.material.panorama",
-      "calls": [
-        "SkyTarget.new"
-      ],
+      "side_effects": "Initializes SkyTarget and resets internal state flags (_waitsForPicture, _picture) upon setting.",
+      "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.sky",
-      "label": "Property",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.get sky",
+      "label": "Method",
       "name": "SkyInspector.sky",
       "parent": "SkyInspector",
       "signature": "get sky(): SkyboxRenderer {",
-      "description": "Returns the SkyboxRenderer instance managed by the internal SkyTarget.",
+      "description": "Returns the SkyboxRenderer instance associated with the current target.",
       "params": {},
-      "returns": "The SkyboxRenderer instance",
+      "returns": "SkyboxRenderer",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.mode",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.get mode",
       "label": "Method",
       "name": "SkyInspector.mode",
       "parent": "SkyInspector",
       "signature": "get mode(): SkyMode {",
-      "description": "Determines the current operational mode of the skybox, overriding to 'picture' if the inspector is waiting for a picture and the target mode is 'colors'.",
+      "description": "Determines the active view mode. It returns 'picture' if a picture was requested and the current target mode is 'colors'; otherwise, it returns the target's current mode.",
       "params": {},
-      "returns": "The current SkyMode",
+      "returns": "SkyMode",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.skyFields",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.skyFields",
       "label": "Method",
       "name": "SkyInspector.skyFields",
       "parent": "SkyInspector",
       "signature": "get skyFields(): SettingField[] {",
-      "description": "Retrieves the list of setting fields applicable to the skybox, filtering out 'material.horizonColor' if the target's sun property is falsy.",
+      "description": "Calculates and returns the list of visible setting fields for the current sky configuration. It filters out the horizon color field if the sun is not present in the target.",
       "params": {},
-      "returns": "An array of SettingField objects",
+      "returns": "SettingField[]",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -176,32 +174,32 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.canHide",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.canHide",
       "label": "Method",
       "name": "SkyInspector.canHide",
       "parent": "SkyInspector",
       "signature": "canHide(section: SkySection): boolean {",
-      "description": "Checks if a specific sky section should be hidden based on the current mode and whether the skybox target has a sun.",
+      "description": "Checks if a specific sky section should be hidden based on the current viewing mode and the presence of the sun in the target.",
       "params": {
-        "section": "The SkySection to check"
+        "section": "The SkySection to check visibility for"
       },
-      "returns": "True if the section should not be hidden, false otherwise",
+      "returns": "boolean",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.fieldsOf",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.fieldsOf",
       "label": "Method",
       "name": "SkyInspector.fieldsOf",
       "parent": "SkyInspector",
       "signature": "fieldsOf(section: SkySection): SettingField[] {",
-      "description": "Returns the set of visible setting fields for a given section, returning an empty array if the section is hidden according to the inspector's logic.",
+      "description": "Returns the applicable setting fields for a given section, filtering out the section if it is marked as hidden by the target's configuration.",
       "params": {
         "section": "The SkySection whose fields are requested"
       },
-      "returns": "An array of SettingField objects",
+      "returns": "SettingField[]",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -210,52 +208,52 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.setMode",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.setMode",
       "label": "Method",
       "name": "SkyInspector.setMode",
       "parent": "SkyInspector",
       "signature": "setMode(event: Event): void {",
-      "description": "Updates the skybox mode based on an event, adjusting material properties (atmosphere/panorama) and setting the internal waiting state, then applies changes to the target.",
+      "description": "Updates the sky's material properties (atmosphere and panorama) based on the selected mode from an event. It updates the internal picture state and applies changes to the target.",
       "params": {
-        "event": "The event object, expected to be an HTMLSelectElement"
+        "event": "The DOM event triggered by the mode selector"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates sky.material properties, updates internal state (_picture, _waitsForPicture), and calls target.apply()",
+      "side_effects": "Mutates the material properties of the sky, updates internal state flags, and calls target.apply().",
       "calls": [
         "this.target.apply"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.setPicture",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.setPicture",
       "label": "Method",
       "name": "SkyInspector.setPicture",
       "parent": "SkyInspector",
       "signature": "setPicture(uri: string): void {",
-      "description": "Updates the skybox's panorama by setting the internal picture URI and updating the sky material's panorama property, setting the waiting flag to true.",
+      "description": "Updates the internal picture URI and sets the sky's material panorama to the provided URI, marking that a picture is now expected.",
       "params": {
-        "uri": "The URI string for the new panorama"
+        "uri": "The URI string for the new panorama picture"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates sky.material.panorama and updates internal state (_picture, _waitsForPicture)",
+      "side_effects": "Mutates the sky's material panorama and sets the internal _waitsForPicture flag to true.",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.usePreset",
+      "id": "/editor/inspectors/sky-inspector/sky-inspector.ts#SkyInspector.usePreset",
       "label": "Method",
       "name": "SkyInspector.usePreset",
       "parent": "SkyInspector",
       "signature": "usePreset(preset: SkyPreset): void {",
-      "description": "Applies a specific sky preset to the skybox, updating the internal picture URI if necessary and calling SkyPresets.use on the target.",
+      "description": "Applies a specified preset configuration to the sky target. It updates the internal picture URI if it hasn't been set previously.",
       "params": {
         "preset": "The SkyPreset object to apply"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates sky.material.panorama and updates internal state (_picture)",
+      "side_effects": "Mutates the sky's material panorama and calls SkyPresets.use to apply configuration.",
       "calls": [
         "SkyPresets.use"
       ],

@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetResponse } from 'src/app/api/models/omega-api.models';
-import { BUNDLE_PATH, ENTRY_SCRIPT, SCRIPTS_DIR, ScriptPaths } from './script-paths';
+import { BUNDLE_PATH, ENTRY_SCRIPT, ScriptPaths } from './script-paths';
+import { ScriptRegistration } from './script-registration';
 import { AppUrl } from 'src/app/app-url';
 import { ScriptTemplates } from './script-templates';
 
-/** A user script: a code asset under Scripts/, with its path relative to that folder. */
+/** A user script: a code asset under Scripts/ or in a package, with its path as ScriptPaths has it. */
 export interface ScriptFile {
   path: string;
   assetId: string;
@@ -66,7 +67,7 @@ export class AssetCodeService {
    * @returns A Promise that resolves to the newly created ScriptFile object.
    */
   async createScript(projectId: string, path: string, content: string): Promise<ScriptFile> {
-    const asset = await this.upload(projectId, SCRIPTS_DIR + path, content, 'text/plain');
+    const asset = await this.upload(projectId, ScriptPaths.toVirtual(path), content, 'text/plain');
     return { path, assetId: asset.id, content };
   }
 
@@ -118,6 +119,18 @@ export class AssetCodeService {
   async findBundleAssetId(projectId: string): Promise<string | null> {
     const index = await firstValueFrom(this.assets.listAssets(projectId));
     return index.assets.find((a) => a.virtualPath === BUNDLE_PATH)?.id ?? null;
+  }
+
+  /**
+   * Whether the compiled scripts lack some script of Packages/.
+   * @param projectId The project.
+   * @param bundleId The asset of the compiled scripts.
+   */
+  async lacksPackages(projectId: string, bundleId: string): Promise<boolean> {
+    const index = await firstValueFrom(this.assets.listAssets(projectId));
+    const paths = index.assets.filter(ScriptPaths.isScript).map((a) => ScriptPaths.fromVirtual(a.virtualPath)).filter((path) => path.startsWith('/'));
+    if (!paths.length) return false;
+    return !ScriptRegistration.hasPackages(await firstValueFrom(this.assets.getTextAssetContent(projectId, bundleId)), paths);
   }
 
   /**

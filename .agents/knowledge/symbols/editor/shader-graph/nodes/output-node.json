@@ -3,11 +3,11 @@
   "symbols": [
     {
       "id": "src/editor/shader-graph/nodes/output-node.ts#OUTPUT_FIELDS",
-      "label": "Variable",
+      "label": "Constant",
       "name": "OUTPUT_FIELDS",
       "parent": "",
-      "signature": "export const OUTPUT_FIELDS: readonly (PortDef & { field: string })[] =",
-      "description": "Defines the list of surface properties that the shader graph outputs can set on the engine's GraphOutput. Each entry specifies the corresponding engine field, its type, and associated metadata.",
+      "signature": "export const OUTPUT_FIELDS: readonly (PortDef & { field: string })[] = [ ... ]",
+      "description": "Defines the structure of the surface output fields that the shader graph can expose to the engine's GraphOutput. Each entry specifies an ID, the corresponding GraphOutput field name, a label key, and the data type.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "LIT",
       "parent": "",
       "signature": "const LIT = ['lit'] as const;",
-      "description": "A constant array containing the string literal 'lit', used to filter fields that are relevant only when the shader mode is 'lit'.",
+      "description": "A constant array containing the string literal 'lit', used to specify fields that are relevant only when the rendering mode is 'lit'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -31,11 +31,11 @@
     },
     {
       "id": "src/editor/shader-graph/nodes/output-node.ts#OUTPUT_NODE",
-      "label": "Variable",
+      "label": "Constant",
       "name": "OUTPUT_NODE",
       "parent": "",
       "signature": "export const OUTPUT_NODE: NodeDef = { ... }",
-      "description": "A configuration object defining the surface output node type within the shader graph. It specifies its inputs, settings, and the logic for emitting shader code.",
+      "description": "A configuration object defining the 'output.surface' node. This node dictates how the results of a shader graph are mapped to the engine's material surface properties, including setting rendering modes and handling fog.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,13 +49,13 @@
       "name": "OUTPUT_NODE.emit",
       "parent": "OUTPUT_NODE",
       "signature": "emit: (ctx) => { ... }",
-      "description": "Generates the shader code for the output node based on the current context settings. It conditionally declares preprocessor macros based on the 'mode' and 'fog' settings, and iterates over defined output fields to generate assignments.",
+      "description": "Emits the necessary shader code based on the current context settings. It checks the selected rendering mode; if 'lit' and fog is 'off', it declares GRAPH_NO_FOG. It then iterates over OUTPUT_FIELDS, emitting assignments for fields where an input value is provided and the mode matches the field's allowed modes. It declares GRAPH_LIT_COLOR if the 'lit_color' field is processed.",
       "params": {
-        "ctx": "The context object used to read settings and generate shader code."
+        "ctx": "The execution context containing settings and input values."
       },
-      "returns": "An empty object {} indicating successful emission.",
+      "returns": "an empty object {}",
       "raises": [],
-      "side_effects": "Declares preprocessor macros using ctx.declare, and generates shader code lines using ctx.line.",
+      "side_effects": "declares preprocessor macros in the shader code based on context settings and input availability.",
       "calls": [
         "ctx.setting",
         "ctx.declare",

@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the critical mapping between symbolic property names within a shader graph and the concrete uniform names required by the underlying GLSL shader. It provides utilities to generate unique, sanitized uniform names and calculates type-appropriate default values for graph properties. The central `PropertyTable` class tracks all registered properties, ensuring uniqueness and providing methods to list properties or generate GLSL uniform declaration strings."
+    "semantic_summary": "This component provides utilities for managing shader graph properties, primarily through the PropertyTable class. It handles the generation of unique, collision-free GLSL uniform names from arbitrary property names. It also calculates appropriate default values for properties based on their defined type, ensuring correct initialization for shader compilation. The PropertyTable manages the registration and retrieval of these properties in a defined order."
   },
   "graph_edges": [
     {
@@ -18,7 +18,9 @@
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "omega-game-engine"
+      "omega-game-engine",
+      "../model/graph-types",
+      "../model/port-types"
     ],
     "has_side_effects": false
   }

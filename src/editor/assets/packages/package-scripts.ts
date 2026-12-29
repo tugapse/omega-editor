@@ -43,7 +43,7 @@ export class PackageScripts {
     return names;
   }
 
-  /** The script's path relative to Scripts/, or null for another file. */
+  /** The script's path as ScriptPaths has it, or null for another file. */
   static pathOf(virtualPath: string): string | null {
     return ScriptPaths.isScript({ virtualPath }) ? ScriptPaths.fromVirtual(virtualPath) : null;
   }

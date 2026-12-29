@@ -6,9 +6,14 @@
     "type": "component"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary shell for terrain inspection within the editor, responsible for managing the tab bar interface and hosting domain-specific state services. It initializes its state service upon component load using the provided terrain behaviour object and ensures proper state cleanup upon destruction. It delegates specific terrain domain visualization to various specialized tab components."
+    "semantic_summary": "This component serves as the primary shell for the terrain inspector, responsible for managing the tab navigation structure and hosting the scoped state service. It initializes the state service upon component load using the provided terrain object and ensures proper cleanup upon destruction. It delegates specific domain rendering to various tab components, defining the fixed set of available inspection domains via its internal 'tabs' array."
   },
   "graph_edges": [
+    {
+      "source": "/editor/terrain/inspector/terrain-inspector.ts",
+      "target": "/editor/inspectors/behaviour-panel/panel-folds.service.json",
+      "relation": "imports"
+    },
     {
       "source": "/editor/terrain/inspector/terrain-inspector.ts",
       "target": "/editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.json",

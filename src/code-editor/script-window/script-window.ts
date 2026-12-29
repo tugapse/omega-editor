@@ -15,7 +15,7 @@ import { VisualScriptFilesService } from '@editor/visual-script/files/visual-scr
 import { AssetCodeService, ScriptFile } from '../asset-code.service';
 import { MonacoService } from '../monaco.service';
 import { ScriptBuildService } from '../script-build.service';
-import { SCRIPTS_DIR } from '../script-paths';
+import { ScriptPaths } from '../script-paths';
 
 const tr = scoped('code_editor.script_window.script_window');
 
@@ -40,7 +40,7 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
 
   /** The project the script belongs to. */
   @Input({ required: true }) projectId!: string;
-  /** The script's path under Scripts/ (e.g. "cars/Car.ts"). */
+  /** The script's path as ScriptPaths has it (e.g. "cars/Car.ts"). */
   @Input({ required: true }) path!: string;
 
   @ViewChild('host', { static: true }) private host!: ElementRef<HTMLElement>;
@@ -65,11 +65,11 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
    * Opens a script in a window, or brings its window to the front.
    * @param windows The editor's windows.
    * @param projectId The project.
-   * @param path The script's path under Scripts/.
+   * @param path The script's path as ScriptPaths has it.
    */
   static open(windows: WindowService, projectId: string, path: string): void {
     windows.openOnceWhere(
-      { component: ScriptWindow, kind: 'script', title: path.split('/').pop() ?? path, iconName: 'fa-code', footer: SCRIPTS_DIR + path, inputs: { projectId, path } },
+      { component: ScriptWindow, kind: 'script', title: path.split('/').pop() ?? path, iconName: 'fa-code', footer: ScriptPaths.toVirtual(path), inputs: { projectId, path } },
       (w) => w.component === ScriptWindow && w.inputs?.['projectId'] === projectId && w.inputs?.['path'] === path,
     );
   }
@@ -95,7 +95,7 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
       return this.show('error', tr('error.could_not_save', { path: this.path }));
     }
     this.dirty.set(false);
-    const typeErrors = await this.monaco.typeErrors(this.held);
+    const typeErrors = await this.monaco.typeErrors(ScriptPaths.toCheck(this.held.map(ScriptPaths.fromVirtual), [this.path]).map(ScriptPaths.toVirtual));
     if (typeErrors.length) {
       const first = typeErrors[0];
       return this.show('error', tr('error.type_errors', { count: typeErrors.length, path: first.path, line: first.line, text: first.text }));
@@ -126,22 +126,22 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
         `declare module 'omega-game-engine' {\n${typings}\n}`,
       );
       this.script = scripts.find((s) => s.path === this.path);
-      if (!this.script) return this.show('error', tr('error.script_missing', { path: this.path }));
+      if (!this.script) return this.show('error', tr('error.script_missing', { path: ScriptPaths.toVirtual(this.path) }));
       for (const s of scripts) {
-        this.monaco.retainModel(SCRIPTS_DIR + s.path, s.content);
-        this.held.push(SCRIPTS_DIR + s.path);
+        this.monaco.retainModel(ScriptPaths.toVirtual(s.path), s.content);
+        this.held.push(ScriptPaths.toVirtual(s.path));
       }
       for (const vs of vscripts) {
         if (!vs.code || scripts.some((s) => s.path === vs.path)) continue;
-        this.monaco.retainModel(SCRIPTS_DIR + vs.path, vs.code);
-        this.held.push(SCRIPTS_DIR + vs.path);
+        this.monaco.retainModel(ScriptPaths.toVirtual(vs.path), vs.code);
+        this.held.push(ScriptPaths.toVirtual(vs.path));
       }
       this.editor = this.monaco.createScriptEditor(
         this.host.nativeElement,
         () => void this.save(),
         (errors) => this.errors.set(errors),
       );
-      const model = this.monaco.createOrGetModel(SCRIPTS_DIR + this.path, this.script.content, 'typescript');
+      const model = this.monaco.createOrGetModel(ScriptPaths.toVirtual(this.path), this.script.content, 'typescript');
       this.editor.setModel(model);
       this.changes = model.onDidChangeContent(() => this.dirty.set(true));
       this.show('ready', '');

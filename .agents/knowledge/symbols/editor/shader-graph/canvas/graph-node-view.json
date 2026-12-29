@@ -2,12 +2,12 @@
   "source_path": "/editor/shader-graph/canvas/graph-node-view.ts",
   "symbols": [
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#PortView",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#PortView",
       "label": "Type",
       "name": "PortView",
       "parent": "",
       "signature": "interface PortView { id: string; label: string; color: string; linked: boolean; hint: string; }",
-      "description": "Represents a visual representation of a port on the node, containing its ID, label, color, linkage status, and any displayed value hint.",
+      "description": "Represents a port as it is displayed by the view, containing identification, styling, and value hints.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -16,17 +16,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#PortPress",
-      "label": "Type",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#PortPress",
+      "label": "Interface",
       "name": "PortPress",
       "parent": "",
       "signature": "export interface PortPress { event: PointerEvent; node: string; port: string; side: 'in' | 'out'; }",
-      "description": "Defines the structure emitted when a user presses a node's port, signaling the canvas manager to initiate or move a link.",
+      "description": "Defines the structure for an event emitted when a user presses a node's port, signaling the canvas to start or move a link.",
       "params": {
-        "event": "The PointerEvent object from the user interaction.",
-        "node": "The ID of the node the port belongs to.",
-        "port": "The ID of the specific port that was pressed.",
-        "side": "Indicates whether the port is an 'in' or 'out' side."
+        "event": "The pointer event object from the user interaction",
+        "node": "The ID of the node the port belongs to",
+        "port": "The ID of the specific port that was pressed",
+        "side": "Indicates whether the port is an input ('in') or output ('out')"
       },
       "returns": "",
       "raises": [],
@@ -35,26 +35,26 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView",
       "label": "Class",
       "name": "GraphNodeView",
       "parent": "",
-      "signature": "@Component({ selector: 'editor-graph-node-view', templateUrl: './graph-node-view.html', styleUrl: './graph-node-view.scss', imports: [NodePreviewView], changeDetection: ChangeDetectionStrategy.OnPush, host: { '[style.left.px]': 'node().x', '[style.top.px]': 'node().y', '[style.width.px]': 'width', '[style.height.px]': 'height()', '[class.selected]': 'selected()', '[class.problem]': '!!problem()', '[attr.title]': 'problem()', '[attr.data-category]': 'def()?.category', '[attr.data-node-id]': 'node().id' }}) export class GraphNodeView {",
-      "description": "Component that renders a single node on the shader graph canvas. It displays the node's header, input/output ports, and any compiler problems, while reporting user interactions like port presses and node grabbing to the canvas manager.",
+      "signature": "@Component({ selector: 'editor-graph-node-view', templateUrl: './graph-node-view.html', styleUrl: './graph-node-view.scss', imports: [NodePreviewView], changeDetection: ChangeDetectionStrategy.OnPush, host: { '[style.left.px]': 'node().x', '[style.top.px]': 'node().y', '[style.width.px]': 'width()', '[class.small]': 'small()', '[style.height.px]': 'height()', '[class.selected]': 'selected()', '[class.problem]': '!!problem()', '[attr.title]': 'problem()', '[attr.data-category]': 'def()?.category', '[attr.data-node-id]': 'node().id' }}) export class GraphNodeView {",
+      "description": "Component that renders a single node on the shader graph canvas, displaying its header, input/output ports, and associated preview information. It reports user interactions like port presses or node grabs to the canvas controller.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates host element styles and attributes based on input values.",
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.tr",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.tr",
       "label": "Property",
       "name": "GraphNodeView.tr",
       "parent": "GraphNodeView",
       "signature": "protected readonly tr = tr;",
-      "description": "Holds a reference to the internationalization translation function imported from '../shader-graph.i18n'.",
+      "description": "A reference to the internationalization translation function used for displaying node labels when definitions are unavailable.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,12 +63,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.node",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.node",
       "label": "Property",
       "name": "GraphNodeView.node",
       "parent": "GraphNodeView",
       "signature": "readonly node = input.required<GraphNode>();",
-      "description": "Provides the required GraphNode object that this view component renders. This object contains all necessary data about the node.",
+      "description": "The required input providing the specific GraphNode instance that this view component is responsible for rendering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -77,12 +77,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.selected",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.selected",
       "label": "Property",
       "name": "GraphNodeView.selected",
       "parent": "GraphNodeView",
       "signature": "readonly selected = input(false);",
-      "description": "A boolean input indicating whether the node is currently selected by the user.",
+      "description": "An optional input boolean indicating whether the node is currently selected by the user.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -91,12 +91,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.problem",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.problem",
       "label": "Property",
       "name": "GraphNodeView.problem",
       "parent": "GraphNodeView",
       "signature": "readonly problem = input<string | null>(null);",
-      "description": "Receives a string detailing any compiler problem found on the node, which is used to visually mark the node.",
+      "description": "An optional input string containing a compiler error or warning message associated with the node.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -105,12 +105,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.linkedInputs",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.linkedInputs",
       "label": "Property",
       "name": "GraphNodeView.linkedInputs",
       "parent": "GraphNodeView",
       "signature": "readonly linkedInputs = input<ReadonlySet<string>>(new Set());",
-      "description": "Provides a set of port IDs that are currently linked to this node's input ports.",
+      "description": "An input set containing the IDs of the node's inputs that are currently connected to another node.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -119,12 +119,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.portTypes",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.portTypes",
       "label": "Property",
       "name": "GraphNodeView.portTypes",
       "parent": "GraphNodeView",
       "signature": "readonly portTypes = input<ReadonlyMap<string, PortType>>(new Map());",
-      "description": "Receives a map containing resolved port types, keyed by a string identifying the node and port.",
+      "description": "An input map that resolves port type strings (like 'node:port') to their corresponding PortType enum values.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -133,12 +133,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.grab",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.grab",
       "label": "Property",
       "name": "GraphNodeView.grab",
       "parent": "GraphNodeView",
       "signature": "readonly grab = output<PointerEvent>();",
-      "description": "Emits a PointerEvent when the node's header is pressed, signaling the canvas to begin grabbing the node for movement.",
+      "description": "An output event emitter that signals when the user grabs the node's header, allowing the canvas to initiate a drag operation.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -147,12 +147,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.portPress",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.portPress",
       "label": "Property",
       "name": "GraphNodeView.portPress",
       "parent": "GraphNodeView",
       "signature": "readonly portPress = output<PortPress>();",
-      "description": "Emits a PortPress structure when a user presses a port, allowing the canvas to initiate or move a link.",
+      "description": "An output event emitter that signals when a user clicks on a specific port, typically to start or move a link.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -161,12 +161,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.fold",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.fold",
       "label": "Property",
       "name": "GraphNodeView.fold",
       "parent": "GraphNodeView",
       "signature": "readonly fold = output<void>();",
-      "description": "Emits an event when a preview node's fold button is pressed.",
+      "description": "An output event emitter that signals when a preview node's fold button is pressed.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -175,26 +175,44 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.width",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.width",
       "label": "Property",
       "name": "GraphNodeView.width",
       "parent": "GraphNodeView",
-      "signature": "protected readonly width = NODE_WIDTH;",
-      "description": "Stores the fixed width of the node as defined by the layout constants.",
+      "signature": "protected readonly width = computed(() => nodeWidth(this.node()));",
+      "description": "Computes the required width of the node by calling the external `nodeWidth` function with the current node data.",
       "params": {},
-      "returns": "",
+      "returns": "the calculated width value",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "nodeWidth"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.headerHeight",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.small",
+      "label": "Property",
+      "name": "GraphNodeView.small",
+      "parent": "GraphNodeView",
+      "signature": "protected readonly small = computed(() => isReroute(this.node()));",
+      "description": "Determines if the node should be rendered as a small reroute dot by checking if the node is a reroute node.",
+      "params": {},
+      "returns": "a boolean indicating if the node is a reroute node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "isReroute"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.headerHeight",
       "label": "Property",
       "name": "GraphNodeView.headerHeight",
       "parent": "GraphNodeView",
       "signature": "protected readonly headerHeight = HEADER_HEIGHT;",
-      "description": "Stores the fixed height allocated for the node's header section.",
+      "description": "A constant representing the fixed height allocated for the node's header area.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -203,12 +221,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.rowHeight",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.rowHeight",
       "label": "Property",
       "name": "GraphNodeView.rowHeight",
       "parent": "GraphNodeView",
       "signature": "protected readonly rowHeight = ROW_HEIGHT;",
-      "description": "Stores the fixed height allocated for each row of ports within the node.",
+      "description": "A constant representing the fixed height allocated for a single row within the node body.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -217,14 +235,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.def",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.def",
       "label": "Property",
       "name": "GraphNodeView.def",
       "parent": "GraphNodeView",
       "signature": "protected readonly def = computed(() => NodeRegistry.forNode(this.node()));",
-      "description": "Computes and provides the node's definition by querying the NodeRegistry using the node object. This definition is used to determine available ports and structure.",
+      "description": "Computes the node's definition by querying the NodeRegistry using the current node instance.",
       "params": {},
-      "returns": "the node's definition (PortDef)",
+      "returns": "the node definition object, or undefined if not found",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -233,26 +251,28 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.height",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.height",
       "label": "Property",
       "name": "GraphNodeView.height",
       "parent": "GraphNodeView",
       "signature": "protected readonly height = computed(() => nodeHeight(this.node()));",
-      "description": "Computes the total required height for the node based on its internal definition and port layout.",
+      "description": "Computes the required height of the node by calling the external `nodeHeight` function with the current node data.",
       "params": {},
-      "returns": "the calculated height",
+      "returns": "the calculated height value",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "nodeHeight"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.preview",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.preview",
       "label": "Property",
       "name": "GraphNodeView.preview",
       "parent": "GraphNodeView",
       "signature": "protected readonly preview = computed(() => isPreviewNode(this.node()));",
-      "description": "Determines if the current node is a preview node by calling the isPreviewNode helper function.",
+      "description": "Determines if the current node is a preview node by calling the external `isPreviewNode` function.",
       "params": {},
       "returns": "a boolean indicating if the node is a preview node",
       "raises": [],
@@ -263,14 +283,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.collapsed",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.collapsed",
       "label": "Property",
       "name": "GraphNodeView.collapsed",
       "parent": "GraphNodeView",
       "signature": "protected readonly collapsed = computed(() => previewCollapsed(this.node()));",
-      "description": "Determines if the preview node is currently collapsed based on the node object.",
+      "description": "Determines if a preview node is currently collapsed based on the node's state.",
       "params": {},
-      "returns": "a boolean indicating if the node is collapsed",
+      "returns": "a boolean indicating if the preview node is collapsed",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -279,14 +299,14 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.title",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.title",
       "label": "Property",
       "name": "GraphNodeView.title",
       "parent": "GraphNodeView",
       "signature": "protected readonly title = computed(() => { const def = this.def(); if (!def) return tr('node.unknown', { type: this.node().type }); const name = def.category === 'property' ? String(this.node().values['name'] ?? '').trim() : ''; return name ? `${nodeLabel(def)}: ${name}` : nodeLabel(def); });",
-      "description": "Computes the display title for the node. If the node definition is missing, it returns a generic unknown title. If the node is a 'property' type, it constructs the title using the node's 'name' value; otherwise, it uses the standard node label.",
+      "description": "Computes the display title for the node. If the node definition is missing, it uses an unknown label. Otherwise, it checks if the node is a property node; if so, it appends the node's name to the label.",
       "params": {},
-      "returns": "the computed title string",
+      "returns": "the constructed node title string",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -297,12 +317,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.inputs",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.inputs",
       "label": "Property",
       "name": "GraphNodeView.inputs",
       "parent": "GraphNodeView",
       "signature": "protected readonly inputs = computed<PortView[]>(() => { const def = this.def(); if (!def) return []; return visibleInputs(this.node(), def).map((p) => this.view(p, 'in')); });",
-      "description": "Computes an array of PortView objects for all visible input ports on the node. It filters visible inputs using the node's definition and then maps them to their visual representation using the view method.",
+      "description": "Computes an array of PortView objects representing all visible input ports for the node. It first retrieves the node definition and then maps visible ports to their view representation.",
       "params": {},
       "returns": "an array of PortView objects",
       "raises": [],
@@ -315,12 +335,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.outputs",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.outputs",
       "label": "Property",
       "name": "GraphNodeView.outputs",
       "parent": "GraphNodeView",
       "signature": "protected readonly outputs = computed<PortView[]>(() => (this.def()?.outputs ?? []).map((p) => this.view(p, 'out')));",
-      "description": "Computes an array of PortView objects for all output ports on the node. It retrieves the outputs from the node's definition, falling back to an empty array if none are defined, and maps them to their visual representation.",
+      "description": "Computes an array of PortView objects representing all output ports for the node. It safely accesses the node's outputs, defaulting to an empty array if none exist, and maps them to their view representation.",
       "params": {},
       "returns": "an array of PortView objects",
       "raises": [],
@@ -332,15 +352,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.view",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.view",
       "label": "Method",
       "name": "GraphNodeView.view",
       "parent": "GraphNodeView",
       "signature": "private view(port: PortDef, side: 'in' | 'out'): PortView",
-      "description": "Generates a PortView object for a given port definition and side. It determines the correct port type, checks if the input is linked, and calculates a value hint if the input is unlinked, not implicit, and not a 'texture' type.",
+      "description": "Generates a PortView object for a given port definition and side ('in' or 'out'). It determines the port's type, checks for linked status, calculates the hint string based on linking and implicit status, and assigns the correct color.",
       "params": {
-        "port": "The PortDef object defining the port.",
-        "side": "Indicates if the port is an 'in' or 'out' side."
+        "port": "The PortDef object describing the port",
+        "side": "Whether the port is an input ('in') or output ('out')"
       },
       "returns": "a PortView object",
       "raises": [],
@@ -348,58 +368,66 @@
       "calls": [
         "this.portTypes",
         "this.linkedInputs",
+        "this.node",
+        "this.node().values",
         "formatValue"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.press",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.press",
       "label": "Method",
       "name": "GraphNodeView.press",
       "parent": "GraphNodeView",
       "signature": "protected press(event: PointerEvent, port: string, side: 'in' | 'out'): void",
-      "description": "Handles a port press event, but only if the event button is the primary mouse button (button 0). It stops propagation and emits a portPress event containing the event details, node ID, port ID, and side.",
+      "description": "Handles a port press event. It checks if the event was triggered by the left mouse button (button 0); if so, it stops propagation and emits a PortPress event containing the event details, node ID, port ID, and side.",
       "params": {
-        "event": "The PointerEvent object.",
-        "port": "The ID of the port that was pressed.",
-        "side": "Indicates whether the port is an 'in' or 'out' side."
+        "event": "The PointerEvent object from the user",
+        "port": "The ID of the port that was pressed",
+        "side": "Whether the port is an input ('in') or output ('out')"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Emits the portPress output event.",
-      "calls": [],
+      "side_effects": "",
+      "calls": [
+        "this.portPress.emit"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.pressFold",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.pressFold",
       "label": "Method",
       "name": "GraphNodeView.pressFold",
       "parent": "GraphNodeView",
       "signature": "protected pressFold(event: PointerEvent): void",
-      "description": "Handles a fold button press event, stopping propagation. It emits the fold output event only if the primary mouse button (button 0) was used.",
+      "description": "Handles a fold button press event. It stops propagation and emits the fold event only if the event button is the left mouse button (button 0).",
       "params": {
-        "event": "The PointerEvent object."
+        "event": "The PointerEvent object from the user"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Emits the fold output event.",
-      "calls": [],
+      "side_effects": "",
+      "calls": [
+        "this.fold.emit"
+      ],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.grabHeader",
+      "id": "/src/editor/shader-graph/canvas/graph-node-view.ts#GraphNodeView.grabHeader",
       "label": "Method",
       "name": "GraphNodeView.grabHeader",
       "parent": "GraphNodeView",
       "signature": "protected grabHeader(event: PointerEvent): void",
-      "description": "Handles a header grab event, stopping propagation. It emits the grab output event only if the primary mouse button (button 0) was used.",
+      "description": "Handles a header grab event. It checks if the event was triggered by the left mouse button (button 0); if so, it stops propagation and emits a grab event.",
       "params": {
-        "event": "The PointerEvent object."
+        "event": "The PointerEvent object from the user"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Emits the grab output event.",
-      "calls": [],
+      "side_effects": "",
+      "calls": [
+        "this.grab.emit"
+      ],
       "docstring_drift": ""
     }
   ]

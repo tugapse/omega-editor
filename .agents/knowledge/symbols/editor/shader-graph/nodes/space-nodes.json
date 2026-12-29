@@ -1,0 +1,164 @@
+{
+  "source_path": "/editor/shader-graph/nodes/space-nodes.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#SPACES",
+      "label": "Constant",
+      "name": "SPACES",
+      "parent": "",
+      "signature": "const SPACES = ['object', 'world', 'view', 'tangent'] as const;",
+      "description": "Defines the set of available coordinate spaces used for vector transformations in the shader graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#Space",
+      "label": "Type",
+      "name": "Space",
+      "parent": "",
+      "signature": "type Space = (typeof SPACES)[number];",
+      "description": "A type alias representing one of the defined coordinate spaces: 'object', 'world', 'view', or 'tangent'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#KINDS",
+      "label": "Constant",
+      "name": "KINDS",
+      "parent": "",
+      "signature": "const KINDS = ['point', 'direction', 'normal'] as const;",
+      "description": "Defines the set of available geometric kinds for vector transformations: 'point', 'direction', or 'normal'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#Kind",
+      "label": "Type",
+      "name": "Kind",
+      "parent": "",
+      "signature": "type Kind = (typeof KINDS)[number];",
+      "description": "A type alias representing one of the defined geometric kinds: 'point', 'direction', or 'normal'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#BASIS",
+      "label": "Constant",
+      "name": "BASIS",
+      "parent": "",
+      "signature": "const BASIS = 'mat3(normalize(i.tangent + vec3(1e-6, 0.0, 0.0)), normalize(i.bitangent + vec3(0.0, 1e-6, 0.0)), i.normal)';",
+      "description": "Represents the surface's axes in world space, used for tangent space transformations. It is constructed using tangent, bitangent, and normal inputs.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#toWorld",
+      "label": "Function",
+      "name": "toWorld",
+      "parent": "",
+      "signature": "function toWorld(space: Space, kind: Kind, v: string): string",
+      "description": "Converts a vector input from a specified coordinate space to world space. It applies matrix transformations based on the target space and vector kind.",
+      "params": {
+        "space": "The source coordinate space ('object', 'view', 'tangent').",
+        "kind": "The geometric kind of the vector ('point', 'direction', 'normal').",
+        "v": "The vector value string to be transformed."
+      },
+      "returns": "A string representing the resulting vector calculation in world space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphObjectMatrix()",
+        "graphViewMatrix()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#fromWorld",
+      "label": "Function",
+      "name": "fromWorld",
+      "parent": "",
+      "signature": "function fromWorld(space: Space, kind: Kind, v: string): string",
+      "description": "Converts a vector input from world space into a specified target coordinate space. It applies inverse matrix transformations based on the target space and vector kind.",
+      "params": {
+        "space": "The target coordinate space ('object', 'view', 'tangent').",
+        "kind": "The geometric kind of the vector ('point', 'direction', 'normal').",
+        "v": "The vector value string in world space."
+      },
+      "returns": "A string representing the resulting vector calculation in the target space.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "graphObjectMatrix()",
+        "graphViewMatrix()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#choice",
+      "label": "Function",
+      "name": "choice",
+      "parent": "",
+      "signature": "function choice<T extends string>(ctx: EmitContext, id: string, all: readonly T[], fallback: T): T",
+      "description": "Selects a value from a predefined list based on the context's setting for a given ID, falling back to a default if the setting is invalid or missing.",
+      "params": {
+        "ctx": "The execution context containing node settings.",
+        "id": "The ID of the setting to check.",
+        "all": "The array of all possible valid values.",
+        "fallback": "The value to use if the setting ID is not found in the list."
+      },
+      "returns": "The selected value of type T.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#spaces",
+      "label": "Variable",
+      "name": "spaces",
+      "parent": "",
+      "signature": "const spaces = SPACES.map((value) => ({ value, labelKey: `option.space_${value}` }));",
+      "description": "Maps the SPACES constant array into an array of objects suitable for use as options in node settings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/nodes/space-nodes.ts#SPACE_NODES",
+      "label": "Constant",
+      "name": "SPACE_NODES",
+      "parent": "",
+      "signature": "export const SPACE_NODES: readonly NodeDef[] = [{...}];",
+      "description": "An array defining the structure and behavior of the vector transformation node. It allows inputs to be converted between different coordinate spaces (object, world, view, tangent) and different geometric kinds (point, direction, normal).",
+      "params": {},
+      "returns": "An array of NodeDef objects.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

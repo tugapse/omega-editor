@@ -1,0 +1,30 @@
+{
+  "component": {
+    "name": "CubemapWindow",
+    "source_path": "/editor/cubemap/cubemap-window.ts",
+    "doc_path": "/editor/cubemap/cubemap-window.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component manages the complete lifecycle for displaying, editing, and persisting a single cubemap asset within the editor environment. It handles initialization by loading image data from URIs, managing the display state, and responding to user input like Ctrl+S to trigger saving. It relies on external services for file persistence and window management, ensuring data integrity through dirty state tracking."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/cubemap/cubemap-window.ts",
+      "target": "/editor/cubemap/cubemap-window.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/cubemap/cubemap-window.ts",
+      "target": "/editor/shell/window/window.service.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "omega-game-engine"
+    ],
+    "has_side_effects": true
+  }
+}

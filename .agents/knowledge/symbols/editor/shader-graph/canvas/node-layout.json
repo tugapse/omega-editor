@@ -7,7 +7,7 @@
       "name": "PREVIEW_SIZE",
       "parent": "",
       "signature": "export const PREVIEW_SIZE = 150;",
-      "description": "Defines the fixed size used for the picture area of a Preview node.",
+      "description": "Defines the fixed pixel size allocated for a preview image when calculating node height.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,12 +21,12 @@
       "name": "visibleInputs",
       "parent": "",
       "signature": "export function visibleInputs(node: GraphNode, def: NodeDef): readonly PortDef[]",
-      "description": "Filters a node's inputs to return only those that are visible based on the node's 'mode' setting. It checks if the node definition contains a 'mode' setting and filters inputs accordingly.",
+      "description": "Filters a node's inputs to return only those that are visible based on the node's current operating mode. It checks the node's definition settings to determine the active mode.",
       "params": {
-        "node": "The GraphNode instance whose inputs are being checked.",
-        "def": "The NodeDef associated with the node."
+        "node": "The node instance whose inputs are being checked",
+        "def": "The node's definition containing input modes"
       },
-      "returns": "An array of PortDef objects representing the visible inputs.",
+      "returns": "a read-only array of PortDef objects representing visible inputs",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -35,21 +35,51 @@
       "docstring_drift": ""
     },
     {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#REROUTE",
+      "label": "Variable",
+      "name": "REROUTE",
+      "parent": "",
+      "signature": "const REROUTE = { width: 44, height: ROW_HEIGHT };",
+      "description": "A constant object defining the fixed width and height dimensions for a Reroute node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/canvas/node-layout.ts#nodeWidth",
+      "label": "Function",
+      "name": "nodeWidth",
+      "parent": "",
+      "signature": "export function nodeWidth(node: GraphNode): number",
+      "description": "Calculates the width of a given node. It returns the specific width defined in the REROUTE constant if the node is a Reroute node; otherwise, it returns the standard NODE_WIDTH.",
+      "params": {
+        "node": "The node instance whose width is being calculated"
+      },
+      "returns": "the calculated width of the node",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
       "id": "/editor/shader-graph/canvas/node-layout.ts#nodeHeight",
       "label": "Function",
       "name": "nodeHeight",
       "parent": "",
       "signature": "export function nodeHeight(node: GraphNode): number",
-      "description": "Calculates the total vertical space required for a given node. It determines the number of rows based on the maximum of visible inputs and outputs, adds padding, and includes an offset if the node is a non-collapsed preview node.",
+      "description": "Calculates the total height required for a node. If the node is a Reroute node, it returns a fixed height. Otherwise, it determines the height based on the maximum number of visible inputs or outputs, adding header, padding, and a preview size contribution if the node is a non-collapsed Preview node.",
       "params": {
-        "node": "The GraphNode instance for which the height is being calculated."
+        "node": "The node instance whose height is being calculated"
       },
-      "returns": "The calculated height of the node in canvas units.",
+      "returns": "the calculated height of the node",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "NodeRegistry.forNode",
         "visibleInputs",
+        "NodeRegistry.forNode",
         "isPreviewNode",
         "previewCollapsed"
       ],
@@ -61,18 +91,20 @@
       "name": "portPosition",
       "parent": "",
       "signature": "export function portPosition(graph: ShaderGraph, ref: PortRef, side: 'in' | 'out'): { x: number; y: number } | null",
-      "description": "Determines the exact canvas coordinates for a specified port reference on a node within the graph. It first finds the node and its definition, then filters ports based on whether the side is 'in' (using visible inputs) or 'out' (using outputs).",
+      "description": "Determines the precise pixel coordinates for a specific port dot on a node within the graph. It finds the node, retrieves its definition, identifies the target port among visible inputs or outputs, and calculates the position relative to the node's origin.",
       "params": {
-        "graph": "The ShaderGraph containing all nodes.",
-        "ref": "The PortRef specifying the node and port ID.",
-        "side": "The side of the port ('in' or 'out')."
+        "graph": "The ShaderGraph instance containing all nodes",
+        "ref": "A PortRef specifying the target node and port ID",
+        "side": "Indicates whether the port is an 'in' or 'out' port"
       },
-      "returns": "An object containing the {x, y} coordinates of the port, or null if the node or its definition cannot be found.",
+      "returns": "an object containing the {x, y} coordinates of the port dot, or null if the node or port cannot be found",
       "raises": [],
       "side_effects": "",
       "calls": [
+        "graph.nodes.find",
         "NodeRegistry.forNode",
-        "visibleInputs"
+        "visibleInputs",
+        "isReroute"
       ],
       "docstring_drift": ""
     },
@@ -82,11 +114,11 @@
       "name": "graphBounds",
       "parent": "",
       "signature": "export function graphBounds(graph: ShaderGraph): Box | null",
-      "description": "Calculates the overall bounding box that encompasses every node within the provided shader graph. It utilizes the graphBoundsOf helper function along with the nodeHeight calculation.",
+      "description": "Calculates the overall bounding box that encompasses all nodes within the provided ShaderGraph. It delegates this calculation to an external geometry function.",
       "params": {
-        "graph": "The ShaderGraph whose bounds are to be calculated."
+        "graph": "The ShaderGraph instance for which bounds are required"
       },
-      "returns": "A Box object representing the total bounds, or null if calculation fails.",
+      "returns": "the bounding box (Box) of the entire graph, or null if calculation fails",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -100,15 +132,17 @@
       "name": "nodeBox",
       "parent": "",
       "signature": "export function nodeBox(node: GraphNode): Box",
-      "description": "Generates the bounding box for a single node. It calls nodeHeight to determine the necessary height before creating the box.",
+      "description": "Generates the bounding box for a single node. It uses the node's calculated width and height to determine its spatial extent.",
       "params": {
-        "node": "The GraphNode instance for which the box is required."
+        "node": "The node instance for which the box is being created"
       },
-      "returns": "A Box object defining the node's boundaries.",
+      "returns": "the bounding box (Box) of the node",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "nodeHeight"
+        "nodeBoxOf",
+        "nodeHeight",
+        "nodeWidth"
       ],
       "docstring_drift": ""
     },
@@ -118,17 +152,18 @@
       "name": "groupBox",
       "parent": "",
       "signature": "export function groupBox(graph: ShaderGraph, group: GraphGroup): Box | null",
-      "description": "Calculates the bounding box for a graph group. This box encompasses all nodes within the group and includes space for the group's title header.",
+      "description": "Calculates the bounding box for a GraphGroup, which includes the area occupied by all its contained nodes plus space for the group's header. It relies on external geometry functions for the calculation.",
       "params": {
-        "graph": "The ShaderGraph containing the group.",
-        "group": "The GraphGroup instance whose bounds are being calculated."
+        "graph": "The ShaderGraph instance containing the group",
+        "group": "The GraphGroup instance whose bounds are being calculated"
       },
-      "returns": "A Box object representing the group's bounds, or null if the calculation fails.",
+      "returns": "the bounding box (Box) of the group, or null if the calculation fails",
       "raises": [],
       "side_effects": "",
       "calls": [
         "groupBoxOf",
-        "nodeHeight"
+        "nodeHeight",
+        "nodeWidth"
       ],
       "docstring_drift": ""
     },
@@ -138,16 +173,18 @@
       "name": "nodesIn",
       "parent": "",
       "signature": "export function nodesIn(graph: ShaderGraph, box: Box): string[]",
-      "description": "Identifies and returns an array of IDs for all nodes that fall within a specified bounding box. It uses the nodesInBox helper function.",
+      "description": "Identifies and returns an array of IDs for all nodes whose bounding boxes intersect with the provided Box. This is used to determine which nodes fall within a specific area.",
       "params": {
-        "graph": "The ShaderGraph containing the nodes.",
-        "box": "The Box defining the area of interest."
+        "graph": "The ShaderGraph instance containing the nodes",
+        "box": "The bounding box to check against"
       },
-      "returns": "An array of string IDs corresponding to the nodes inside the box.",
+      "returns": "an array of string IDs corresponding to the nodes contained within the box",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "nodesInBox"
+        "nodesInBox",
+        "nodeHeight",
+        "nodeWidth"
       ],
       "docstring_drift": ""
     }

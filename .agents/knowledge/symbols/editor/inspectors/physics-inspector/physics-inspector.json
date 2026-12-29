@@ -7,7 +7,7 @@
       "name": "EditableShape",
       "parent": "",
       "signature": "type EditableShape = 'box' | 'sphere' | 'capsule' | 'cylinder';",
-      "description": "Defines the set of shapes that the inspector allows the user to edit, including standard geometric primitives.",
+      "description": "Defines the set of shape types that the physics inspector is capable of editing.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Class",
       "name": "PhysicsInspector",
       "parent": "",
-      "signature": "@Component({ selector: 'editor-physics-inspector', imports: [InpectorTogglePanel, Icon, AxisChecks], templateUrl: './physics-inspector.html', changeDetection: ChangeDetectionStrategy.Eager, styleUrl: './physics-inspector.scss' }) export class PhysicsInspector {",
-      "description": "Manages the UI and logic for inspecting and editing physics properties, differentiating between ColliderBehaviour and RigidBodyBehaviour. It provides accessors and methods to modify shape, size, offset, and physical properties.",
+      "signature": "@Component({ selector: 'editor-physics-inspector', imports: [BehaviourPanel, AxisChecks], templateUrl: './physics-inspector.html', changeDetection: ChangeDetectionStrategy.Eager, styleUrls: ['./physics-inspector.scss'] }) export class PhysicsInspector {",
+      "description": "Component that provides the UI interface for editing physics properties, handling both ColliderBehaviour shapes/dimensions and RigidBodyBehaviour physical characteristics.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#PhysicsInspector.tr",
-      "label": "Property",
-      "name": "PhysicsInspector.tr",
-      "parent": "PhysicsInspector",
-      "signature": "protected readonly tr = tr;",
-      "description": "A localized translation object used throughout the inspector to display user-facing strings.",
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#tr",
+      "label": "Variable",
+      "name": "tr",
+      "parent": "",
+      "signature": "const tr = scoped('editor.inspectors.physics_inspector');",
+      "description": "A translation function scoped to 'editor.inspectors.physics_inspector' used for localized strings.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,12 +44,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#PhysicsInspector.shapes",
-      "label": "Property",
-      "name": "PhysicsInspector.shapes",
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#shapes",
+      "label": "Variable",
+      "name": "shapes",
       "parent": "PhysicsInspector",
-      "signature": "readonly shapes: { id: EditableShape; label: string }[] = [ { id: 'box', label: 'Box' }, { id: 'sphere', label: tr('label.shape_sphere') }, { id: 'capsule', label: tr('label.shape_capsule') }, { id: 'cylinder', label: tr('label.shape_cylinder') }, ];",
-      "description": "An array defining the editable shape types available for colliders, mapping an ID to a display label.",
+      "signature": "readonly shapes: { id: EditableShape; label: string }[] = [ { id: 'box', label: 'Box' }, { id: 'sphere', label: tr('label.shape_sphere') }, { id: 'capsule', label: tr('label.shape_capsule') }, { id: 'cylinder', label: tr('label.shape_cylinder') }, ]",
+      "description": "An array defining the editable shape types for colliders, mapping internal IDs to display labels.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -58,12 +58,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#PhysicsInspector.bodyTypes",
-      "label": "Property",
-      "name": "PhysicsInspector.bodyTypes",
+      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#bodyTypes",
+      "label": "Variable",
+      "name": "bodyTypes",
       "parent": "PhysicsInspector",
-      "signature": "readonly bodyTypes: { id: RigidBodyType; label: string; hint: string }[] = [ { id: RigidBodyType.Dynamic, label: tr('label.body_dynamic'), hint: tr('info.body_dynamic_hint') }, { id: RigidBodyType.Kinematic, label: tr('label.body_kinematic'), hint: tr('info.body_kinematic_hint') }, { id: RigidBodyType.Fixed, label: tr('label.body_fixed'), hint: tr('info.body_fixed_hint') }, ];",
-      "description": "An array defining the editable rigid body types, providing an ID, label, and a helpful hint string for each type.",
+      "signature": "readonly bodyTypes: { id: RigidBodyType; label: string; hint: string }[] = [ { id: RigidBodyType.Dynamic, label: tr('label.body_dynamic'), hint: tr('info.body_dynamic_hint') }, { id: RigidBodyType.Kinematic, label: tr('label.body_kinematic'), hint: tr('info.body_kinematic_hint') }, { id: RigidBodyType.Fixed, label: tr('label.body_fixed'), hint: tr('info.body_fixed_hint') }, ]",
+      "description": "An array defining the editable rigid body types, including labels and hints for UI display.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -74,27 +74,28 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#constructor",
       "label": "Constructor",
-      "name": "PhysicsInspector.constructor",
+      "name": "PhysicsInspector",
       "parent": "PhysicsInspector",
-      "signature": "constructor(private editorService: EditorService, private confirmation: ConfirmationService) {}",
-      "description": "Initializes the inspector by injecting the necessary services: EditorService for scene state access and ConfirmationService for user confirmations.",
+      "signature": "constructor(private editorService: EditorService) {}",
+      "description": "Initializes the PhysicsInspector by injecting the EditorService to gain access to the editor state and scene.",
       "params": {
-        "editorService": "Service providing access to the editor state and scene.",
-        "confirmation": "Service for displaying confirmation dialogs."
+        "editorService": "Service providing access to the editor state and scene"
       },
       "returns": "",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "EditorService.onSceneUpdated.emit"
+      ],
       "docstring_drift": ""
     },
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#collider",
       "label": "Property",
-      "name": "PhysicsInspector.collider",
+      "name": "collider",
       "parent": "PhysicsInspector",
       "signature": "get collider(): ColliderBehaviour | null { return this.behaviour instanceof ColliderBehaviour ? this.behaviour : null; }",
-      "description": "Returns the ColliderBehaviour instance if the currently inspected behaviour is a collider; otherwise, it returns null.",
+      "description": "Returns the ColliderBehaviour instance if the current behaviour is a collider; otherwise, it returns null.",
       "params": {},
       "returns": "The ColliderBehaviour instance, or null if the behaviour is not a collider.",
       "raises": [],
@@ -105,10 +106,10 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#body",
       "label": "Property",
-      "name": "PhysicsInspector.body",
+      "name": "body",
       "parent": "PhysicsInspector",
       "signature": "get body(): RigidBodyBehaviour | null { return this.behaviour instanceof RigidBodyBehaviour ? this.behaviour : null; }",
-      "description": "Returns the RigidBodyBehaviour instance if the currently inspected behaviour is a rigid body; otherwise, it returns null.",
+      "description": "Returns the RigidBodyBehaviour instance if the current behaviour is a rigid body; otherwise, it returns null.",
       "params": {},
       "returns": "The RigidBodyBehaviour instance, or null if the behaviour is not a rigid body.",
       "raises": [],
@@ -119,10 +120,10 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#title",
       "label": "Property",
-      "name": "PhysicsInspector.title",
+      "name": "title",
       "parent": "PhysicsInspector",
       "signature": "get title(): string { return this.collider ? tr('title.collider') : tr('title.rigid_body'); }",
-      "description": "Returns a title string for the inspector, which dynamically changes based on whether the current behaviour is a collider or a rigid body.",
+      "description": "Returns a title string for the inspector, which differs based on whether the current behaviour is a collider or a rigid body.",
       "params": {},
       "returns": "The appropriate title string.",
       "raises": [],
@@ -133,12 +134,12 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#shapeType",
       "label": "Property",
-      "name": "PhysicsInspector.shapeType",
+      "name": "shapeType",
       "parent": "PhysicsInspector",
       "signature": "get shapeType(): string { return this.collider?.shape.type ?? ''; }",
-      "description": "Retrieves the string identifier of the current shape type of the collider.",
+      "description": "Returns the current shape type string of the collider, or an empty string if the collider is null.",
       "params": {},
-      "returns": "The shape type string, or an empty string if no collider is present.",
+      "returns": "The shape type string.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -147,10 +148,10 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#editable",
       "label": "Property",
-      "name": "PhysicsInspector.editable",
+      "name": "editable",
       "parent": "PhysicsInspector",
       "signature": "get editable(): boolean { return this.shapes.some((s) => s.id === this.shapeType); }",
-      "description": "Determines if the current collider's shape type is one of the types defined as editable in the inspector.",
+      "description": "Determines if the current collider's shape type is present in the list of editable shapes.",
       "params": {},
       "returns": "True if the shape type is editable, false otherwise.",
       "raises": [],
@@ -161,12 +162,12 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#dims",
       "label": "Property",
-      "name": "PhysicsInspector.dims",
+      "name": "dims",
       "parent": "PhysicsInspector",
       "signature": "get dims(): { halfExtents?: [number, number, number]; radius?: number; halfHeight?: number } { return (this.collider?.shape ?? {}) as { halfExtents?: [number, number, number]; radius?: number; halfHeight?: number }; }",
-      "description": "Returns the dimensions of the collider's shape, structured based on its type (halfExtents for box, radius/halfHeight for others).",
+      "description": "Returns the dimensions of the collider's shape, structured by type, or an empty object if the collider is null.",
       "params": {},
-      "returns": "An object containing the shape's dimensions.",
+      "returns": "An object containing shape dimensions (halfExtents, radius, or halfHeight).",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -178,7 +179,7 @@
       "name": "PhysicsInspector.setShape",
       "parent": "PhysicsInspector",
       "signature": "setShape(e: Event): void",
-      "description": "Changes the shape of the collider by selecting a new type from the UI event. It first retrieves the current shape dimensions and then creates a new ColliderShape using the specified type while attempting to preserve the original size.",
+      "description": "Changes the shape of the collider by selecting a new type from the UI event. It preserves the current size by calculating the dimensions of the old shape and using them to construct the new shape.",
       "params": {
         "e": "The event triggered by the shape selection change."
       },
@@ -197,7 +198,7 @@
       "name": "PhysicsInspector.setHalfExtent",
       "parent": "PhysicsInspector",
       "signature": "setHalfExtent(axis: 0 | 1 | 2, e: Event): void",
-      "description": "Modifies the half-extent along a specified axis (0, 1, or 2) for a box collider. It ensures the new value is non-negative, setting a minimum floor of 0.001.",
+      "description": "Sets the half-extent along a specified axis (0, 1, or 2) for a box collider. It enforces a minimum value of 0.001 for the new extent.",
       "params": {
         "axis": "The axis (0, 1, or 2) to modify.",
         "e": "The event triggered by the input change."
@@ -214,7 +215,7 @@
       "name": "PhysicsInspector.setRound",
       "parent": "PhysicsInspector",
       "signature": "setRound(key: 'radius' | 'halfHeight', e: Event): void",
-      "description": "Sets the radius or half-height dimension for spherical, capsule, or cylinder shapes. It applies specific logic: for 'sphere', it only updates the radius; for 'capsule'/'cylinder', it updates the corresponding dimension.",
+      "description": "Sets the radius or half-height dimension for spherical, capsule, or cylinder shapes based on the provided key. It enforces minimum values (0.001 for radius, 0 for halfHeight).",
       "params": {
         "key": "The dimension to set ('radius' or 'halfHeight').",
         "e": "The event triggered by the input change."
@@ -231,7 +232,7 @@
       "name": "PhysicsInspector.setOffset",
       "parent": "PhysicsInspector",
       "signature": "setOffset(axis: 0 | 1 | 2, e: Event): void",
-      "description": "Updates the offset of the collider along a specified axis (0, 1, or 2) based on the input event value.",
+      "description": "Sets the offset along a specified axis (0, 1, or 2) for the collider by reading the value from the input event.",
       "params": {
         "axis": "The axis (0, 1, or 2) to modify.",
         "e": "The event triggered by the input change."
@@ -248,7 +249,7 @@
       "name": "PhysicsInspector.setColliderNumber",
       "parent": "PhysicsInspector",
       "signature": "setColliderNumber(key: 'friction' | 'restitution' | 'density' | 'mass', e: Event): void",
-      "description": "Sets a numerical physical property of the collider, such as friction, restitution, density, or mass, ensuring the value is not negative.",
+      "description": "Sets a physical property of the collider (friction, restitution, density, mass) by reading the value from the input event, ensuring the value is non-negative.",
       "params": {
         "key": "The property key to modify.",
         "e": "The event triggered by the input change."
@@ -265,9 +266,9 @@
       "name": "PhysicsInspector.toggleCollider",
       "parent": "PhysicsInspector",
       "signature": "toggleCollider(key: 'sensor' | 'contactEvents'): void",
-      "description": "Toggles a boolean property of the collider, either setting it as a sensor or enabling/disabling contact events.",
+      "description": "Toggles a specified boolean property of the collider, either 'sensor' or 'contactEvents'.",
       "params": {
-        "key": "The boolean property to toggle ('sensor' or 'contactEvents')."
+        "key": "The boolean property key to toggle."
       },
       "returns": "void",
       "raises": [],
@@ -278,12 +279,12 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#mesh",
       "label": "Property",
-      "name": "PhysicsInspector.mesh",
+      "name": "mesh",
       "parent": "PhysicsInspector",
       "signature": "get mesh(): MeshData | null { return this.collider ? PhysicsInspector.meshOf(this.collider) : null; }",
       "description": "Retrieves the MeshData associated with the collider's entity by calling the static meshOf method.",
       "params": {},
-      "returns": "The MeshData object, or null if the collider is not present.",
+      "returns": "The MeshData object, or null if the collider is null.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -297,11 +298,11 @@
       "name": "PhysicsInspector.meshOf",
       "parent": "PhysicsInspector",
       "signature": "static meshOf(c: ColliderBehaviour): MeshData | null { return c.parent?.getBehaviour(MeshRendererBehaviour)?.mesh?.meshData ?? null; }",
-      "description": "Statically retrieves the MeshData from the collider's parent entity's renderer behaviour. It checks if the parent exists and if it possesses a MeshRendererBehaviour with mesh data.",
+      "description": "Statically retrieves the MeshData from the collider's parent entity's renderer behaviour. It assumes the parent entity has a MeshRendererBehaviour attached.",
       "params": {
         "c": "The ColliderBehaviour instance."
       },
-      "returns": "The MeshData object, or null if the data cannot be retrieved.",
+      "returns": "The MeshData object, or null if the data cannot be found.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -313,7 +314,7 @@
       "name": "PhysicsInspector.fitToMesh",
       "parent": "PhysicsInspector",
       "signature": "fitToMesh(): void",
-      "description": "Initiates the process to resize and position the collider's shape to precisely fit the entity's mesh bounding box by calling the private fit method.",
+      "description": "Attempts to resize and position the collider's shape to fit the entity's mesh bounding box by delegating to the private fit method.",
       "params": {},
       "returns": "void",
       "raises": [],
@@ -329,7 +330,7 @@
       "name": "PhysicsInspector.fit",
       "parent": "PhysicsInspector",
       "signature": "private fit(c: ColliderBehaviour): void",
-      "description": "Sizes and positions a collider's shape to fit the entity's mesh bounding box. It first retrieves the MeshData, calculates the bounding box, sets the collider's offset to the bounding box center, and then creates a new shape using shapeOf based on the calculated dimensions.",
+      "description": "Sizes and places a collider's shape around its entity's mesh in local space. It first retrieves the MeshData, calculates the bounding box, sets the offset to the center of the bounds, and then creates a new shape based on the calculated dimensions.",
       "params": {
         "c": "The ColliderBehaviour to fit."
       },
@@ -338,6 +339,7 @@
       "side_effects": "",
       "calls": [
         "PhysicsInspector.meshOf",
+        "MeshData.getBoundingBox",
         "PhysicsInspector.shapeOf"
       ],
       "docstring_drift": ""
@@ -348,7 +350,7 @@
       "name": "PhysicsInspector.size",
       "parent": "PhysicsInspector",
       "signature": "private size(shape: ColliderShape): { x: number; y: number; z: number }",
-      "description": "Converts a ColliderShape's internal dimensions into a standardized {x, y, z} size representation. It handles different shape types by extracting halfExtents, radius, or halfHeight appropriately.",
+      "description": "Converts a collider's internal shape dimensions into a standardized {x, y, z} size representation based on the shape type. It handles box, sphere, capsule, and cylinder shapes.",
       "params": {
         "shape": "The ColliderShape to analyze."
       },
@@ -364,7 +366,7 @@
       "name": "PhysicsInspector.shapeOf",
       "parent": "PhysicsInspector",
       "signature": "private shapeOf(type: EditableShape, x: number, y: number, z: number): ColliderShape",
-      "description": "Creates a new ColliderShape instance based on the provided type and standardized size inputs (x, y, z). It applies internal logic to ensure minimum dimensions are maintained for stability.",
+      "description": "Creates a new ColliderShape instance based on the provided type and standardized size inputs (x, y, z). It ensures minimum size constraints are met for different shape types.",
       "params": {
         "type": "The desired shape type.",
         "x": "The size component for the X axis.",
@@ -379,11 +381,11 @@
     },
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#dynamic",
-      "label": "Constant",
-      "name": "PhysicsInspector.dynamic",
+      "label": "Variable",
+      "name": "dynamic",
       "parent": "PhysicsInspector",
       "signature": "protected readonly dynamic = RigidBodyType.Dynamic;",
-      "description": "A constant representing the Dynamic rigid body type, which is the only type that respects forces and contacts.",
+      "description": "A constant representing the RigidBodyType.Dynamic, used to identify dynamic rigid bodies.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -397,7 +399,7 @@
       "name": "PhysicsInspector.setBodyType",
       "parent": "PhysicsInspector",
       "signature": "setBodyType(e: Event): void",
-      "description": "Updates the rigid body type of the current behaviour based on the selection event from the UI.",
+      "description": "Sets the rigid body type of the current behaviour by reading the selected value from the UI event.",
       "params": {
         "e": "The event triggered by the body type selection change."
       },
@@ -410,12 +412,12 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#bodyHint",
       "label": "Property",
-      "name": "PhysicsInspector.bodyHint",
+      "name": "bodyHint",
       "parent": "PhysicsInspector",
       "signature": "get bodyHint(): string { return this.bodyTypes.find((t) => t.id === this.body?.bodyType)?.hint ?? ''; }",
-      "description": "Retrieves the hint string associated with the current rigid body type, which provides contextual information to the user.",
+      "description": "Returns the hint string associated with the current rigid body type, retrieved from the bodyTypes array.",
       "params": {},
-      "returns": "The hint string for the current body type, or an empty string.",
+      "returns": "The hint string for the current rigid body type.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -427,7 +429,7 @@
       "name": "PhysicsInspector.setBodyNumber",
       "parent": "PhysicsInspector",
       "signature": "setBodyNumber(key: 'mass' | 'linearDamping' | 'angularDamping' | 'gravityScale', e: Event): void",
-      "description": "Sets a numerical property of the rigid body, such as mass, damping coefficients, or gravity scale, using the value from the input event.",
+      "description": "Sets a numerical property of the rigid body (mass, damping, etc.) by reading the value from the input event.",
       "params": {
         "key": "The property key to modify.",
         "e": "The event triggered by the input change."
@@ -444,9 +446,9 @@
       "name": "PhysicsInspector.toggleBody",
       "parent": "PhysicsInspector",
       "signature": "toggleBody(key: 'ccd' | 'canSleep'): void",
-      "description": "Toggles a boolean property of the rigid body, either enabling Continuous Collision Detection (CCD) or allowing the body to sleep.",
+      "description": "Toggles a specified boolean property of the rigid body, either 'ccd' or 'canSleep'.",
       "params": {
-        "key": "The boolean property to toggle ('ccd' or 'canSleep')."
+        "key": "The boolean property key to toggle."
       },
       "returns": "void",
       "raises": [],
@@ -457,12 +459,12 @@
     {
       "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#hasCollider",
       "label": "Property",
-      "name": "PhysicsInspector.hasCollider",
+      "name": "hasCollider",
       "parent": "PhysicsInspector",
       "signature": "get hasCollider(): boolean { const e = this.body?.parent; if (!e) return true; const walk = (x: typeof e): boolean => !!x.getBehaviour(ColliderBehaviour) || x.transform.children.some((t) => !!t.parentEntity && walk(t.parentEntity)); return walk(e); }",
-      "description": "Checks if the entity associated with the rigid body has any attached colliders, either directly or within its children hierarchy.",
+      "description": "Checks if the entity associated with the body has any collider attached, either on itself or any of its children, by recursively traversing the entity hierarchy.",
       "params": {},
-      "returns": "True if the entity has any attached colliders, false otherwise.",
+      "returns": "True if the entity has any attached collider, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -474,44 +476,13 @@
       "name": "PhysicsInspector.addCollider",
       "parent": "PhysicsInspector",
       "signature": "addCollider(): void",
-      "description": "Adds a new ColliderBehaviour instance to the entity associated with the rigid body. It then immediately calls fit() to size the new collider to the entity's mesh and emits an onSceneUpdated event.",
+      "description": "Adds a new ColliderBehaviour instance to the entity associated with the body. It then calls fit() to size and position the new collider to match the entity's mesh, and emits a scene update event.",
       "params": {},
       "returns": "void",
       "raises": [],
-      "side_effects": "Mutates the parent entity by adding a new behaviour; emits an event to notify the system of scene change.",
+      "side_effects": "mutates the entity by adding a ColliderBehaviour, emits onSceneUpdated.",
       "calls": [
         "PhysicsInspector.fit",
-        "EditorService.onSceneUpdated.emit"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#toggleActive",
-      "label": "Method",
-      "name": "PhysicsInspector.toggleActive",
-      "parent": "PhysicsInspector",
-      "signature": "toggleActive(): void",
-      "description": "Toggles the active state of the physics behaviour (ColliderBehaviour or RigidBodyBehaviour) it is currently inspecting.",
-      "params": {},
-      "returns": "void",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/inspectors/physics-inspector/physics-inspector.ts#remove",
-      "label": "Method",
-      "name": "PhysicsInspector.remove",
-      "parent": "PhysicsInspector",
-      "signature": "remove(): void",
-      "description": "Removes the physics behaviour from its parent entity only after the user confirms the action via ConfirmationService. If confirmed, it removes the behaviour and emits a scene update event.",
-      "params": {},
-      "returns": "void",
-      "raises": [],
-      "side_effects": "Mutates the parent entity by removing the behaviour; emits an event to notify the system of scene change.",
-      "calls": [
-        "ConfirmationService.confirm",
         "EditorService.onSceneUpdated.emit"
       ],
       "docstring_drift": ""

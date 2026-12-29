@@ -4,6 +4,7 @@ import { ProjectSyncService } from '@editor/core/project-sync.service';
 import { PackageInstallResponse, PackageInstallResult, PackageResponse } from 'src/app/api/models/package.models';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { PackageService } from 'src/app/api/services/package.service';
+import { ScriptPaths } from 'src/code-editor/script-paths';
 import { AssetEntry, AssetPaths, FileEntry } from '../explorer/asset-paths';
 import { AssetsExplorerService } from '../explorer/assets-explorer.service';
 import { PackageContents, PackageContentsFinder } from './package-contents';
@@ -113,7 +114,9 @@ export class PackageLibraryService {
       const done = await firstValueFrom(this.api.install(project, item.id));
       await Promise.all([this.explorer.refresh(), this.refresh()]);
       this.show(item);
-      if (done.scripts) await this.explorer.buildScripts();
+      const folders = PackageLibraryService.foldersOf(this.installs().get(item.id));
+      const scripts = this.explorer.files().some((f) => ScriptPaths.isScript({ virtualPath: f.path }) && folders.some((folder) => AssetPaths.isInside(f.path, folder)));
+      if (done.scripts || scripts) await this.explorer.buildScripts();
       return done;
     });
   }

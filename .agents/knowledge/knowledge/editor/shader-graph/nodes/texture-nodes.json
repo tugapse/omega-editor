@@ -6,12 +6,12 @@
     "type": "module"
   },
   "vector_memory": {
-    "semantic_summary": "This module defines concrete node implementations for texture sampling and normal map extraction within a shader graph system. It provides definitions for SAMPLE and NORMAL_MAP nodes, handling texture lookups via the textureOf helper function. The nodes manage inputs like texture references and UV coordinates, emitting specific shader outputs based on whether the texture input is linked or not."
+    "semantic_summary": "This module defines various texture sampling and manipulation nodes for a shader graph system, including standard sampling, triplanar mapping, and panorama reading. It encapsulates the logic for how different texture nodes execute within an emit context, handling input validation and GLSL expression generation. Key nodes implemented include SAMPLE, TINTED, TRIPLANAR, and PANORAMA, which manage texture lookups and coordinate transformations."
   },
   "graph_edges": [
     {
       "source": "/editor/shader-graph/nodes/texture-nodes.ts",
-      "target": "/editor/shader-graph/nodes/node-definition.md",
+      "target": "/editor/shader-graph/nodes/texture-nodes.json",
       "relation": "imports"
     }
   ],

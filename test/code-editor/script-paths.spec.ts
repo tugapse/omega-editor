@@ -19,6 +19,28 @@ describe('script-workspace', () => {
     expect(ScriptPaths.fromVirtual('Scripts/a/b.ts')).toBe('a/b.ts');
   });
 
+  it('has the code of packages too, by its path from the root', () => {
+    expect(ScriptPaths.isScript({ virtualPath: 'Packages/Hero/Scripts/Player.ts' })).toBeTrue();
+    expect(ScriptPaths.isScript({ virtualPath: 'Packages/Hero/hero.png' })).toBeFalse();
+    for (const path of ['Scripts/a/b.ts', 'Scripts/Packages/Hero/Player.ts', 'Packages/Hero/Player.ts']) {
+      expect(ScriptPaths.toVirtual(ScriptPaths.fromVirtual(path))).toBe(path);
+    }
+    expect(ScriptPaths.fromVirtual('Packages/Hero/Player.ts')).toBe('/Packages/Hero/Player.ts');
+    expect(ScriptPaths.normalize('/Packages/Hero/Door')).toBe('/Packages/Hero/Door.ts');
+    expect(['/Packages/A/x.ts', 'Packages/A/x.ts', 'x.ts', '/Visual/x.ts'].map(ScriptPaths.isOfPackage)).toEqual([true, true, false, false]);
+  });
+
+  it('checks the types of a package only while it is edited', () => {
+    const paths = ['main.ts', '/Packages/A/x.ts', '/Packages/A/y.ts'];
+    expect(ScriptPaths.toCheck(paths, ['/Packages/A/y.ts'])).toEqual(['main.ts', '/Packages/A/y.ts']);
+  });
+
+  it('shows Packages/ at the end of the tree, apart from a folder of that name in Scripts/', () => {
+    const tree = ScriptPaths.tree(['/Packages/A/x.ts', 'main.ts', 'Packages/B/y.ts']);
+    expect(tree.children!.map((c) => c.relativePath)).toEqual(['Packages', 'main.ts', '/Packages']);
+    expect(tree.children![2].children![0].children![0].relativePath).toBe('/Packages/A/x.ts');
+  });
+
   /**
    * @description Tests the normalization of script paths, handling various formatting issues like casing,
    * whitespace, and path separators.
@@ -65,6 +87,8 @@ describe('ScriptBundling.resolve', () => {
     ['behaviours/player.ts', ''],
     ['behaviours/index.ts', ''],
     ['util/math.js', ''],
+    ['/Packages/Hero/Scripts/Player.ts', ''],
+    ['/Packages/Hero/Scripts/Camera.ts', ''],
   ]);
 
   /**
@@ -83,6 +107,13 @@ describe('ScriptBundling.resolve', () => {
    * @description Tests that the script resolver correctly returns null for missing files or paths that attempt to navigate outside the allowed 'Scripts/' root.
    * @type {import('@jest/globals').Test}
    */
+  it('resolves imports inside a package, and between it and the project', () => {
+    const player = '/Packages/Hero/Scripts/Player.ts';
+    expect(ScriptBundling.resolve(files, player, './Camera')).toBe('/Packages/Hero/Scripts/Camera.ts');
+    expect(ScriptBundling.resolve(files, 'main.ts', '../Packages/Hero/Scripts/Player')).toBe(player);
+    expect(ScriptBundling.resolve(files, player, '../../../Scripts/util/math')).toBe('util/math.js');
+  });
+
   it('rejects missing files and paths above Scripts/', () => {
     expect(ScriptBundling.resolve(files, 'main.ts', './nope')).toBeNull();
     expect(ScriptBundling.resolve(files, 'main.ts', '../outside')).toBeNull();

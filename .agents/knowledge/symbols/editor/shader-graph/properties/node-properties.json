@@ -7,11 +7,8 @@
       "name": "TextureOption",
       "parent": "",
       "signature": "export interface TextureOption { uri: string; name: string; }",
-      "description": "Represents a texture option that can be used as a default value for a property.",
-      "params": {
-        "uri": "The URI identifying the texture.",
-        "name": "The name of the texture."
-      },
+      "description": "Represents a texture that a property may default to, containing its URI and display name.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -24,7 +21,7 @@
       "name": "BUILTINS",
       "parent": "",
       "signature": "const BUILTINS: readonly { uri: string; key: string }[] = [...]",
-      "description": "A constant array containing predefined built-in textures, keyed by their URI and option key.",
+      "description": "A constant array listing the built-in textures available in the system, identified by their URI and key.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -38,12 +35,8 @@
       "name": "InputField",
       "parent": "",
       "signature": "interface InputField { port: PortDef; numbers: number[]; dynamic: boolean; }",
-      "description": "Defines the structure for an input field that is being edited in the properties panel, including its port definition, current values, and dynamic status.",
-      "params": {
-        "port": "The definition of the input port.",
-        "numbers": "The array of numerical values associated with the input.",
-        "dynamic": "A boolean indicating if the input is dynamic in size."
-      },
+      "description": "Defines the structure for an unlinked input that the properties panel is currently editing.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -55,8 +48,8 @@
       "label": "Class",
       "name": "NodeProperties",
       "parent": "",
-      "signature": "@Component({ ... }) export class NodeProperties { ... }",
-      "description": "Component that manages and displays the settings and unlinked input values for a selected node within the shader graph editor. It initializes by reading the selected node state and computes available settings and unlinked inputs.",
+      "signature": "@Component({ selector: 'editor-node-properties', imports: [GradientField], templateUrl: './node-properties.html', styleUrl: './node-properties.scss', changeDetection: ChangeDetectionStrategy.OnPush }) export class NodeProperties {",
+      "description": "Component that manages and displays the settings and unlinked input values for a selected node within the shader graph editor. It computes available assets and handles value updates.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -70,7 +63,7 @@
       "name": "NodeProperties.tr",
       "parent": "NodeProperties",
       "signature": "protected readonly tr = tr;",
-      "description": "Provides access to the internationalization translation function for localized strings.",
+      "description": "A reference to the internationalization translation function used for localized text within the component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -84,7 +77,7 @@
       "name": "NodeProperties.label",
       "parent": "NodeProperties",
       "signature": "protected readonly label = nodeLabel;",
-      "description": "Provides access to the node label definition.",
+      "description": "A reference to the function providing the label for a node.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -98,7 +91,7 @@
       "name": "NodeProperties.description",
       "parent": "NodeProperties",
       "signature": "protected readonly description = nodeDescription;",
-      "description": "Provides access to the node description definition.",
+      "description": "A reference to the function providing the description for a node.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -112,7 +105,7 @@
       "name": "NodeProperties.portName",
       "parent": "NodeProperties",
       "signature": "protected readonly portName = portLabel;",
-      "description": "Provides access to the port label definition.",
+      "description": "A reference to the function providing the label for a port.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -126,7 +119,7 @@
       "name": "NodeProperties.state",
       "parent": "NodeProperties",
       "signature": "protected readonly state = inject(ShaderGraphState);",
-      "description": "Injects and provides access to the global ShaderGraphState instance.",
+      "description": "Injects the ShaderGraphState service, which manages the overall state of the shader graph.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -135,16 +128,48 @@
       "docstring_drift": ""
     },
     {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.explorer",
+      "label": "Property",
+      "name": "NodeProperties.explorer",
+      "parent": "NodeProperties",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injects the AssetsExplorerService, used to access project assets like cubemaps and textures.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.cubemaps",
+      "label": "Property",
+      "name": "NodeProperties.cubemaps",
+      "parent": "NodeProperties",
+      "signature": "protected readonly cubemaps = computed(() => this.explorer.files().filter((f) => slotTakes('cubemap', f)).map((f) => ({ uri: TextureRefs.uri(f.id), name: f.path })));",
+      "description": "Computes a list of all project cubemaps by filtering assets from the explorer service that match the 'cubemap' slot type.",
+      "params": {},
+      "returns": "an array of TextureOption objects",
+      "raises": [],
+      "side_effects": "reads asset file information via AssetsExplorerService",
+      "calls": [
+        "AssetsExplorerService.files",
+        "slotTakes",
+        "TextureRefs.uri"
+      ],
+      "docstring_drift": ""
+    },
+    {
       "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.images",
       "label": "Property",
       "name": "NodeProperties.images",
       "parent": "NodeProperties",
       "signature": "readonly images = input<readonly TextureOption[]>([]);",
-      "description": "Receives an array of texture options via input, which are used for texture settings.",
+      "description": "Accepts an input array of TextureOption objects representing available images for texture settings.",
       "params": {
-        "images": "An array of TextureOption objects."
+        "images": "The array of available texture options"
       },
-      "returns": "",
+      "returns": "readonly TextureOption[]",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -156,12 +181,14 @@
       "name": "NodeProperties.node",
       "parent": "NodeProperties",
       "signature": "protected readonly node = this.state.selectedNode;",
-      "description": "Reads the currently selected node ID from the ShaderGraphState.",
+      "description": "Reads the currently selected node from the state, which determines the context for properties display.",
       "params": {},
-      "returns": "",
+      "returns": "Node",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "ShaderGraphState.selectedNode"
+      ],
       "docstring_drift": ""
     },
     {
@@ -170,9 +197,9 @@
       "name": "NodeProperties.def",
       "parent": "NodeProperties",
       "signature": "protected readonly def = computed(() => { const node = this.node(); return node ? NodeRegistry.forNode(node) ?? null : null; });",
-      "description": "Computes the node's definition by looking up the selected node ID in the NodeRegistry. Returns null if no node is selected or found.",
+      "description": "Computes the node's definition by looking up the node using the currently selected node ID via NodeRegistry.forNode.",
       "params": {},
-      "returns": "The Node definition object, or null if the node is not found.",
+      "returns": "NodeDefinition | null",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -186,9 +213,9 @@
       "name": "NodeProperties.settings",
       "parent": "NodeProperties",
       "signature": "protected readonly settings = computed(() => this.def()?.settings ?? []);",
-      "description": "Computes the list of available settings for the selected node by accessing the settings property of the node's definition.",
+      "description": "Computes the list of settings associated with the node's definition, returning an empty array if the definition is unavailable.",
       "params": {},
-      "returns": "An array of settings definitions.",
+      "returns": "SettingDef[]",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -199,15 +226,16 @@
       "label": "Property",
       "name": "NodeProperties.inputs",
       "parent": "NodeProperties",
-      "signature": "protected readonly inputs = computed<InputField[]>(() => { const node = this.node(), def = this.def(); if (!node || !def) return []; const linked = new Set(this.state.graph().links.filter((l) => l.to.node === node.id).map((l) => l.to.port)); return visibleInputs(node, def) .filter((p) => !linked.has(p.id) && !p.implicit && p.type !== 'texture') .map((port) => { const own = node.values[port.id]; const numbers = Array.isArray(own) ? own : [...(port.default ?? [0])]; return { port, numbers, dynamic: port.type === 'dynamic' }; }); });",
-      "description": "Computes the list of unlinked inputs for the selected node. It filters visible inputs that are not linked to the node, are not implicit, and are not of type 'texture'.",
+      "signature": "protected readonly inputs = computed<InputField[]>(() => { const node = this.node(), def = this.def(); if (!node || !def) return []; const linked = new Set(this.state.graph().links.filter((l) => l.to.node === node.id).map((l) => l.to.port)); return visibleInputs(node, def).filter((p) => !linked.has(p.id) && !p.implicit && !isSampler(p.type)).map((port) => { const own = node.values[port.id]; const numbers = Array.isArray(own) ? own : [...(port.default ?? [0])]; return { port, numbers, dynamic: port.type === 'dynamic' }; }); });",
+      "description": "Computes the list of unlinked inputs that the panel should edit. It filters visible inputs to exclude those that are linked, implicit, or samplers, and maps them to include current values from the node.",
       "params": {},
-      "returns": "An array of InputField objects.",
+      "returns": "InputField[]",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.state.graph().links.filter",
-        "visibleInputs"
+        "ShaderGraphState.graph",
+        "visibleInputs",
+        "isSampler"
       ],
       "docstring_drift": ""
     },
@@ -217,9 +245,9 @@
       "name": "NodeProperties.builtins",
       "parent": "NodeProperties",
       "signature": "protected readonly builtins = BUILTINS;",
-      "description": "Provides access to the constant array of built-in texture options.",
+      "description": "Provides access to the constant array of built-in textures.",
       "params": {},
-      "returns": "The BUILTINS constant array.",
+      "returns": "readonly { uri: string; key: string }[]",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -231,13 +259,13 @@
       "name": "NodeProperties.problems",
       "parent": "NodeProperties",
       "signature": "protected readonly problems = computed(() => this.state.result().problems.map((p) => ({ nodeId: p.nodeId, text: tr(`error.${p.code}`, p.args), })));",
-      "description": "Computes a list of problems associated with the graph, mapping them to displayable error texts using the translation service.",
+      "description": "Computes a list of problems associated with the node, translating error codes using the internationalization service.",
       "params": {},
-      "returns": "An array of objects containing nodeId and translated error text.",
+      "returns": "Array<{ nodeId: string, text: string }>",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.state.result().problems.map",
+        "ShaderGraphState.result",
         "tr"
       ],
       "docstring_drift": ""
@@ -248,11 +276,11 @@
       "name": "NodeProperties.setting",
       "parent": "NodeProperties",
       "signature": "protected setting(def: SettingDef): NodeValue",
-      "description": "Retrieves the current value for a specific setting definition on the selected node by calling the external settingOf function.",
+      "description": "Retrieves the current value for a specific setting definition by querying the node's state.",
       "params": {
-        "def": "The setting definition to retrieve the value for."
+        "def": "The setting definition to retrieve the value for"
       },
-      "returns": "The NodeValue associated with the setting.",
+      "returns": "NodeValue",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -266,14 +294,16 @@
       "name": "NodeProperties.numbers",
       "parent": "NodeProperties",
       "signature": "protected numbers(def: SettingDef): number[]",
-      "description": "Retrieves the value for a setting definition, ensuring it is returned as an array of numbers. If the retrieved value is not an array, it defaults to an empty array.",
+      "description": "Retrieves the current value for a setting and ensures it is returned as an array of numbers; returns an empty array if the value is not an array.",
       "params": {
-        "def": "The setting definition whose values are requested."
+        "def": "The setting definition"
       },
-      "returns": "An array of numbers.",
+      "returns": "number[]",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "NodeProperties.setting"
+      ],
       "docstring_drift": ""
     },
     {
@@ -282,14 +312,16 @@
       "name": "NodeProperties.text",
       "parent": "NodeProperties",
       "signature": "protected text(def: SettingDef): string",
-      "description": "Converts the value of a specific setting definition into its string representation.",
+      "description": "Converts the current value of a setting into its string representation.",
       "params": {
-        "def": "The setting definition whose value is requested."
+        "def": "The setting definition"
       },
-      "returns": "The string representation of the setting's value.",
+      "returns": "string",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "NodeProperties.setting"
+      ],
       "docstring_drift": ""
     },
     {
@@ -298,11 +330,11 @@
       "name": "NodeProperties.hex",
       "parent": "NodeProperties",
       "signature": "protected hex(numbers: readonly number[]): string",
-      "description": "Converts an array of numbers representing a color into its hexadecimal string format using the colorToHex utility.",
+      "description": "Converts an array of numbers (presumably color components) into a hexadecimal color string.",
       "params": {
-        "numbers": "The array of numbers representing the color components."
+        "numbers": "An array of color components"
       },
-      "returns": "The hexadecimal string representation of the color.",
+      "returns": "string",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -316,16 +348,16 @@
       "name": "NodeProperties.set",
       "parent": "NodeProperties",
       "signature": "protected set(key: string, value: NodeValue): void",
-      "description": "Updates a specific setting value on the currently selected node by calling the state's setValue method.",
+      "description": "Updates a specific setting value for the currently selected node by calling the state's setValue method.",
       "params": {
-        "key": "The key of the setting to update.",
-        "value": "The new NodeValue to assign to the setting."
+        "key": "The key of the setting to update",
+        "value": "The new value for the setting"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state by calling state.setValue.",
+      "side_effects": "mutates the global state via ShaderGraphState.setValue",
       "calls": [
-        "this.state.setValue"
+        "ShaderGraphState.setValue"
       ],
       "docstring_drift": ""
     },
@@ -335,18 +367,18 @@
       "name": "NodeProperties.setNumber",
       "parent": "NodeProperties",
       "signature": "protected setNumber(key: string, numbers: readonly number[], index: number, raw: string): void",
-      "description": "Updates a numerical setting on the selected node. It parses the raw string input to a finite number and updates the specified index in the number array, then calls set.",
+      "description": "Updates a specific number within an array setting. It parses the raw string input, checks if the resulting number is finite, and updates the array before calling the general set method.",
       "params": {
-        "key": "The key of the setting to update.",
-        "numbers": "The array of current numerical values.",
-        "index": "The index within the numbers array to update.",
-        "raw": "The raw string input for the number."
+        "key": "The key of the setting",
+        "numbers": "The current array of numbers for the setting",
+        "index": "The index of the number to change",
+        "raw": "The raw string input from the UI"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state by calling state.setValue.",
+      "side_effects": "mutates the state via NodeProperties.set",
       "calls": [
-        "this.set"
+        "NodeProperties.set"
       ],
       "docstring_drift": ""
     },
@@ -356,18 +388,38 @@
       "name": "NodeProperties.setHex",
       "parent": "NodeProperties",
       "signature": "protected setHex(key: string, numbers: readonly number[], hex: string): void",
-      "description": "Updates a hex color setting on the selected node. It converts the hex string to a color value, defaulting the alpha channel to 1 if the input array is shorter than four elements, and then calls set.",
+      "description": "Updates a color setting. It converts the hex string to a color value, using the fourth number in the provided array as the alpha channel if available, and then calls the general set method.",
       "params": {
-        "key": "The key of the setting to update.",
-        "numbers": "The array of numbers, used to determine the alpha channel default.",
-        "hex": "The hex string representation of the color."
+        "key": "The key of the setting",
+        "numbers": "The current array of numbers, used to derive alpha",
+        "hex": "The hex color string input"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state by calling state.setValue.",
+      "side_effects": "mutates the state via NodeProperties.set",
       "calls": [
-        "this.set",
-        "hexToColor"
+        "hexToColor",
+        "NodeProperties.set"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/properties/node-properties.ts#NodeProperties.setColorInput",
+      "label": "Method",
+      "name": "NodeProperties.setColorInput",
+      "parent": "NodeProperties",
+      "signature": "protected setColorInput(field: InputField, hex: string): void",
+      "description": "Sets the value for a color input field. It converts the hex string to a color value, slices the resulting color to match the required number length of the field, and then updates the state.",
+      "params": {
+        "field": "The InputField object representing the port",
+        "hex": "The hex color string input"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the state via NodeProperties.set",
+      "calls": [
+        "hexToColor",
+        "NodeProperties.set"
       ],
       "docstring_drift": ""
     },
@@ -377,16 +429,16 @@
       "name": "NodeProperties.setSize",
       "parent": "NodeProperties",
       "signature": "protected setSize(field: InputField, raw: string): void",
-      "description": "Adjusts the size of a dynamic input field. It parses the raw string input as a size, and then sets the input's value to an array of numbers, defaulting to the first element's value if subsequent values are missing.",
+      "description": "Sets the size of a dynamic input. It parses the raw string to determine the required size, creates an array of default values based on the field's existing numbers, and updates the state.",
       "params": {
-        "field": "The InputField object representing the dynamic input.",
-        "raw": "The raw string representing the desired size."
+        "field": "The InputField object representing the port",
+        "raw": "The raw string input specifying the desired size"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state by calling state.setValue.",
+      "side_effects": "mutates the state via NodeProperties.set",
       "calls": [
-        "this.set"
+        "NodeProperties.set"
       ],
       "docstring_drift": ""
     },
@@ -396,15 +448,15 @@
       "name": "NodeProperties.selectNode",
       "parent": "NodeProperties",
       "signature": "protected selectNode(id: string | null): void",
-      "description": "Changes the currently selected node in the graph state if a valid ID is provided, otherwise performs no action.",
+      "description": "Selects a node in the graph by its ID, optionally preventing selection changes from triggering state updates if the ID is null.",
       "params": {
-        "id": "The ID of the node to select, or null to deselect."
+        "id": "The ID of the node to select, or null"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the state by calling state.select.",
+      "side_effects": "mutates the global state via ShaderGraphState.select",
       "calls": [
-        "this.state.select"
+        "ShaderGraphState.select"
       ],
       "docstring_drift": ""
     }

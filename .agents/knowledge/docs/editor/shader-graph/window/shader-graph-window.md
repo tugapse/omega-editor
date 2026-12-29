@@ -1,64 +1,54 @@
 # ShaderGraphWindow (`src/editor/shader-graph/window/shader-graph-window.ts`)
 
-This component manages the UI and state for displaying and editing either a full shader graph or a subgraph within an editor window.
+This component manages the UI and state lifecycle for displaying either a full shader graph or a subgraph within an editor window.
 
 ## Look here to
-- How do I open a shader graph or subgraph in a new editor window?
-- Where is the logic for saving the graph and triggering a scene update?
-- How can I change the default mode ('unlit' or 'lit') of the output node?
-- What is the flow when loading a subgraph versus a standard graph file?
-- How is the window's ability to close checked when there are unsaved changes?
+- How to open a new shader graph or subgraph window using `ShaderGraphWindow.open`.
+- Where to find the logic for saving the graph, including compilation and scene refresh.
+- How to handle the difference in loading between a full graph and a subgraph (`kind` input).
+- Where to modify the graph's visual mode (lit vs unlit) via `setMode`.
+- What triggers the graph canvas to render its frame (`frame`).
 
 ## Not here
-- The definition of a shader graph file structure: see [editor/shader-graph/window/shader-graph-window.ts](/editor/shader-graph/window/shader-graph-window.md) for `ShaderGraphFile`.
-- The implementation of graph rendering: see [editor/shader-graph/window/shader-graph-window.ts](/editor/shader-graph/window/shader-graph-window.md) for `GraphCanvas`.
-- The service responsible for managing project windows: see [editor/shell/window/window.service.ts](/editor/shell/window/window.service.md).
+- The definition of a `ShaderGraphFile` or `ShaderGraphThumbnails` service logic ([editor/shader-graph/window/shader-graph-window.ts] refers to these services).
+- The specific implementation of graph compilation or scene drawing ([editor/core/editor.service.md] is involved in scene updates).
+- The structure of the underlying graph data itself (managed by `ShaderGraphState`).
 
 ## How it works
-### Opening the Window
-1. Call `ShaderGraphWindow.open(windows, projectId, file, kind)` to initiate the window opening process, which uses `windows.openOnceWhere` from [editor/shell/window/window.service.ts](/editor/shell/window/window.service.md).
-
-### Loading the Graph/Subgraph
-1. `ngAfterViewInit` triggers `load()`.
-2. `load()` first calls `this.userNodes.load(this.projectId(), true)` to load user nodes.
-3. If `kind()` is 'subgraph', it reads the node via `this.userNodes.read()`, sets `subgraphName` and `subgraphDescription`, sets `state.subgraphType`, and calls `this.state.load()` with the node's graph data.
-4. If `kind()` is 'graph', it calls `this.files.load(this.projectId(), this.file())` and passes the result to `this.state.load()`.
-5. On success, `status` is set to 'ready', and `requestAnimationFrame` calls `this.canvas()?.frame()`.
-6. On failure, `status` is set to 'failed'.
-7. After loading, `this.files.images(this.projectId())` is called to populate `this.images`.
+### Initializing the Window
+1. `ShaderGraphWindow.open` is called to instantiate the window, passing `projectId`, `file`, and `kind`.
+2. `ngAfterViewInit` triggers the `load` method.
+3. `load` attempts to load user nodes first (`this.userNodes.load`).
+4. If `kind` is 'subgraph', it reads the `UserNode` data, sets subgraph names/descriptions, and loads the graph state from the node.
+5. If `kind` is 'graph', it loads the graph data directly from `this.files.load`.
+6. Status is set to 'ready', and `requestAnimationFrame` calls `this.canvas()?.frame()`.
+7. Finally, `this.files.images` is called to populate image options.
 
 ### Saving the Graph
-1. `save()` is called, first checking if `status()` is 'ready'.
-2. If `kind()` is 'subgraph', `saveSubgraph()` is called.
-3. If 'graph', it retrieves the current graph and compiled result from `this.state.result()`.
-4. It calls `this.files.save()` to persist the graph and compiled data.
-5. If saving succeeds and compiled data exists, `refreshShaderGraph` is called to redraw materials using the new URI.
-6. If compiled, `this.thumbnails.take()` is called.
-7. `status` is set back to 'ready'.
+1. The `save` method is called (e.g., via Ctrl+S).
+2. If `kind` is 'subgraph', `saveSubgraph` is called, which saves the graph structure into a `UserNode` via `this.userNodes.save`.
+3. If `kind` is 'graph', the current graph and compiled result are passed to `this.files.save`.
+4. If saving succeeds and compilation occurred, `refreshShaderGraph` is called using the editor's GL and scene objects.
 
-### Saving the Subgraph
-1. `saveSubgraph()` constructs a `UserNode` using `UserNodeFile.subgraph()`.
-2. It calls `this.userNodes.save()` to persist the subgraph node.
-3. If successful, `state.markSaved()` is called, and a status notice is shown.
+### Subgraph Saving Flow
+1. `saveSubgraph` constructs a `UserNode` using `UserNodeFile.subgraph`.
+2. It calls `this.userNodes.save` to persist the node data.
+3. If successful, the state is marked saved and a notification is shown.
 
 ## Changing it
-### Modifying Graph Loading Logic
-1. Modify the conditional logic inside `load()` to change how `this.state.load()` is called based on `this.kind()`.
-2. Ensure that if the loading path changes, the necessary data structures are correctly initialized in `ShaderGraphState` or `UserNodesService`.
+### Modifying Graph Loading Behavior
+1. Change the logic inside `load()` to alter how `this.files.load` or `this.userNodes.read` is called based on `this.kind()`.
+2. Ensure any necessary state updates (`this.state.load(...)`) are correctly applied after the data is retrieved.
 
-### Changing Save Behavior for Graphs
-1. Modify the `save()` method to alter the data passed to `this.files.save()` or change the condition under which `refreshShaderGraph` is called.
-2. If changing the save trigger, ensure that `this.state.markSaved()` is called correctly based on the outcome of `this.files.save()`.
-
-### Altering Subgraph Persistence
-1. Change the logic within `saveSubgraph()` to modify how the `UserNode` is constructed via `UserNodeFile.subgraph()`.
-2. Update the success/failure handling in `saveSubgraph()` to reflect any new outcomes from `this.userNodes.save()`.
+### Altering Save Behavior for Graphs
+1. Modify the `save()` method to change the data passed to `this.files.save` or to change the conditions under which `refreshShaderGraph` is called.
+2. If changing compilation dependencies, ensure `this.state.result().compiled` is correctly populated before calling `this.files.save`.
 
 ## Contracts & pitfalls
-- The `canClose()` method relies on `this.state.dirty()` being accurate; unsaved changes will trigger a confirmation dialog using `tr('question.discard_changes', { path: this.file().path })`.
-- The `save()` method requires `status()` to be 'ready' to proceed; otherwise, it returns immediately.
-- When saving a graph, the component relies on `this.state.graph() === graph` to determine if `this.state.markSaved()` should be called.
-- The `loadImage` function must correctly resolve URIs using `this.files.blob(this.projectId(), uri)` for `NodePreviews` to function.
+- The `canClose()` method relies on `this.state.dirty()` being accurate; if state changes occur outside of methods that call `markDirty()`, closing might behave unexpectedly.
+- The `save()` method only proceeds if `this.status()` is 'ready'; premature saving will be ignored.
+- Subgraph saving relies on `UserNodeFile.subgraph` correctly constructing the `UserNode` from the current graph state.
+- The `this.canvas()?.frame()` call in `load()` must be guarded against `this.canvas()` being null, which is handled by the optional chaining but should be noted if canvas initialization fails.
 
 ## Configuration
 No configuration.

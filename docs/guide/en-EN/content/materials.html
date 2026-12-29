@@ -6,10 +6,10 @@
   <title>Materials and textures · Editor Guide</title>
   <meta name="description" content="A material decides how a surface looks: its colour, how rough or shiny it is, and the pictures on it. You find it in the inspector, in the section of whatever draws the entity.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=d3153b5d53">
-  <script src="../../help.js?v=d3153b5d53" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=48344a0167">
+  <script src="../../help.js?v=48344a0167" defer></script>
 </head>
-<body data-search="../search.json?v=d3153b5d53" data-no-results="Nothing found.">
+<body data-search="../search.json?v=48344a0167" data-no-results="Nothing found.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
@@ -69,6 +69,7 @@
       <h2>Code</h2>
       <ul>
         <li><a href="../code/scripts.html">Scripts</a></li>
+        <li><a href="../code/decorators.html">Decorators</a></li>
         <li><a href="../code/input.html">Keys and controllers</a></li>
         <li><a href="../code/code-editor.html">The code editor</a></li>
         <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
@@ -140,6 +141,14 @@
 <li><strong>Blurred pixel art:</strong> choose a pixelated <b class="ui">Filter</b>.</li>
 <li><strong>A line at the edge, or a repeated picture:</strong> change <b class="ui">Beyond the edge</b>. <b class="ui">Repeats</b> tiles it, and <b class="ui">Stretches the edge</b> does not.</li>
 </ul>
+<h2 id="cubemaps"><a class="anchor" href="#cubemaps">Cubemaps</a></h2>
+<p>A cubemap is six images around a point: a sky, or a room to reflect.</p>
+<ol>
+<li>In Assets, press <b class="ui">New</b> and choose <b class="ui">Cubemap</b>. Its window opens.</li>
+<li>Put an image on each side. Every side says its name and the axis of the world it is towards: standing in the middle and facing <b class="ui">Front</b> (−Z), <b class="ui">Right</b> (+X) is on your right.</li>
+<li>Drag the view beside them to look around, and check that the edges meet. Then press <b class="ui">Save</b>.</li>
+</ol>
+<p>Use it as the picture of the sky, or in a <a href="shader-graph.html">shader graph</a> with <b class="ui">Sample cubemap</b>. A side without an image is black. Images should be square, png, jpg or webp.</p>
 <h2 id="good-to-know"><a class="anchor" href="#good-to-know">Good to know</a></h2>
 <ul>
 <li>For effects that ordinary settings cannot give, such as water, shields or moving patterns, make a <a href="shader-graph.html">shader graph</a>.</li>
@@ -150,7 +159,7 @@
   </main>
   <aside>
     <h2>On this page</h2>
-    <ul><li><a href="#change-how-something-looks">Change how something looks</a></li><li><a href="#share-a-material">Share a material</a></li><li><a href="#leaves-torn-cloth-and-glass">Leaves, torn cloth and glass</a></li><li><a href="#textures-that-look-wrong">Textures that look wrong</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
+    <ul><li><a href="#change-how-something-looks">Change how something looks</a></li><li><a href="#share-a-material">Share a material</a></li><li><a href="#leaves-torn-cloth-and-glass">Leaves, torn cloth and glass</a></li><li><a href="#textures-that-look-wrong">Textures that look wrong</a></li><li><a href="#cubemaps">Cubemaps</a></li><li><a href="#good-to-know">Good to know</a></li></ul>
   </aside>
 </body>
 </html>

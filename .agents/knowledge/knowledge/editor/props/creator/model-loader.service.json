@@ -6,22 +6,22 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service is the primary component for loading and parsing 3D model assets, supporting both FBX and COLLADA formats. It orchestrates fetching raw asset bytes, dispatching parsing to specialized readers, and resolving associated texture pixels. It manages the process of converting raw model data into a structured ModelSource, handling embedded and path-referenced textures."
+    "semantic_summary": "This service manages the entire lifecycle of loading 3D models (FBX, GLB, COLLADA) within the editor environment. It orchestrates fetching raw asset bytes, parsing the file format using engine parsers, and subsequently resolving associated texture data. It handles both embedded and external texture lookups, ensuring pixel data is correctly extracted and capped according to defined constraints."
   },
   "graph_edges": [
     {
       "source": "/editor/props/creator/model-loader.service.ts",
-      "target": "/editor/assets/explorer/model-import.service.ts",
+      "target": "/editor/assets/explorer/model-import.service.json",
       "relation": "depends_on"
     },
     {
       "source": "/editor/props/creator/model-loader.service.ts",
-      "target": "/editor/props/models/model-reader.ts",
+      "target": "/editor/props/models/model-reader.json",
       "relation": "depends_on"
     },
     {
       "source": "/editor/props/creator/model-loader.service.ts",
-      "target": "/editor/props/textures/texture-noise.ts",
+      "target": "/editor/props/textures/texture-noise.json",
       "relation": "depends_on"
     }
   ],
@@ -31,6 +31,6 @@
       "omega-game-engine",
       "@angular/core"
     ],
-    "has_side_effects": true
+    "has_side_effects": false
   }
 }

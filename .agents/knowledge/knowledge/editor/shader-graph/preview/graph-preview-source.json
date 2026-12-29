@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "graph-preview-source",
+    "name": "graph-preview-source.ts",
     "source_path": "/editor/shader-graph/preview/graph-preview-source.ts",
     "doc_path": "/editor/shader-graph/preview/graph-preview-source.json",
     "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component defines the GLSL source code templates for rendering a compiled shader graph preview within the engine. It provides two primary functions, `previewVertex` and `previewFragment`, which conditionally generate vertex and fragment shaders based on the graph's configuration. The vertex shader handles optional vertex movement via a time uniform, while the fragment shader constructs the scene, applies lighting (sun/sky), and performs tone mapping for visualization."
+    "semantic_summary": "This component is responsible for generating GLSL shader source code used for previewing a shader graph. It provides two main functions: one for the vertex shader, which conditionally includes graph-specific vertex logic, and one for the fragment shader. The fragment shader embeds a static scene template defining basic lighting (sun and sky) and executes the graph's logic to produce the final color, applying tone mapping."
   },
   "graph_edges": [
     {

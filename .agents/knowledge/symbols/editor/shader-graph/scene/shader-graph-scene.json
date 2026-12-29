@@ -2,12 +2,40 @@
   "source_path": "/editor/shader-graph/scene/shader-graph-scene.ts",
   "symbols": [
     {
-      "id": "/editor/shader-graph/scene/shader-graph-scene.ts#shaderFor",
+      "id": "src/editor/shader-graph/scene/shader-graph-scene.ts#refreshed",
+      "label": "Variable",
+      "name": "refreshed",
+      "parent": "",
+      "signature": "const refreshed = signal(0);",
+      "description": "Tracks the number of times a shader graph has been saved and the scene's materials have re-read it.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/scene/shader-graph-scene.ts#shaderGraphsRefreshed",
+      "label": "Constant",
+      "name": "shaderGraphsRefreshed",
+      "parent": "",
+      "signature": "export const shaderGraphsRefreshed = refreshed.asReadonly();",
+      "description": "Provides a read-only signal representing the total count of shader graph refreshes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/scene/shader-graph-scene.ts#shaderFor",
       "label": "Function",
       "name": "shaderFor",
       "parent": "",
       "signature": "function shaderFor(gl: WebGL2RenderingContext, material: GraphMaterial, compiled: CompiledShaderGraph): Shader",
-      "description": "Determines and constructs the appropriate Shader instance based on the compiled graph's mode. It returns either a GraphUnlitShader or a GraphShader.",
+      "description": "Determines and instantiates the correct Shader type based on the compiled graph's mode. It returns either a GraphUnlitShader or a GraphShader.",
       "params": {
         "gl": "The WebGL2RenderingContext used for shader creation",
         "material": "The GraphMaterial associated with the shader",
@@ -20,15 +48,15 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/scene/shader-graph-scene.ts#use",
+      "id": "src/editor/shader-graph/scene/shader-graph-scene.ts#use",
       "label": "Function",
       "name": "use",
       "parent": "",
       "signature": "async function use(renderer: MeshRendererBehaviour, shader: Shader): Promise<void>",
-      "description": "Applies a specified shader to a renderer and asynchronously waits for the shader to complete its initialization process.",
+      "description": "Applies a given shader to a mesh renderer and waits for the shader to complete its initialization process before resolving.",
       "params": {
-        "renderer": "The MeshRendererBehaviour instance to receive the shader",
-        "shader": "The Shader instance to be applied"
+        "renderer": "The MeshRendererBehaviour to apply the shader to",
+        "shader": "The Shader instance to be used"
       },
       "returns": "A Promise that resolves when the shader is initialized",
       "raises": [],
@@ -37,22 +65,22 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/scene/shader-graph-scene.ts#applyShaderGraph",
+      "id": "src/editor/shader-graph/scene/shader-graph-scene.ts#applyShaderGraph",
       "label": "Function",
       "name": "applyShaderGraph",
       "parent": "",
       "signature": "export async function applyShaderGraph(gl: WebGL2RenderingContext, entity: SceneEntity, uri: string, compiled: CompiledShaderGraph, label: string): Promise<HistoryEntry | null>",
-      "description": "Applies a compiled shader graph to a scene entity's mesh renderer. It captures the entity's original shader state, creates a new GraphMaterial, applies the new shader, and returns a HistoryEntry object allowing for undo/redo operations.",
+      "description": "Applies a shader graph to an entity's mesh renderer, preserving the original material's color if it exists. It returns a HistoryEntry object containing undo and redo functions for state management.",
       "params": {
         "gl": "The WebGL2RenderingContext",
-        "entity": "The SceneEntity to which the shader will be applied",
-        "uri": "The URI of the shader graph",
+        "entity": "The SceneEntity whose mesh is to be modified",
+        "uri": "The URI identifying the shader graph",
         "compiled": "The CompiledShaderGraph data",
         "label": "A descriptive label for the history entry"
       },
-      "returns": "A HistoryEntry object containing undo/redo functions, or null if the entity lacks a mesh renderer or mesh data",
+      "returns": "A HistoryEntry object if the entity has mesh data, or null otherwise",
       "raises": [],
-      "side_effects": "Mutates the entity's renderer shader state; creates a new GraphMaterial",
+      "side_effects": "",
       "calls": [
         "shaderFor",
         "use"
@@ -60,21 +88,21 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/scene/shader-graph-scene.ts#refreshShaderGraph",
+      "id": "src/editor/shader-graph/scene/shader-graph-scene.ts#refreshShaderGraph",
       "label": "Function",
       "name": "refreshShaderGraph",
       "parent": "",
       "signature": "export async function refreshShaderGraph(gl: WebGL2RenderingContext, scene: Scene | undefined, uri: string, compiled: CompiledShaderGraph): Promise<number>",
-      "description": "Iterates through entities in a scene to update materials that reference a specific shader graph URI. It first removes old shader references, then updates the material's graph and rebuilds or applies the new shader if the existing shader type matches the required mode.",
+      "description": "Refreshes all materials in the scene that use a specific shader graph URI by updating their underlying graph data. It removes old shaders from resources, iterates through entities, and rebuilds or reapplies shaders as necessary.",
       "params": {
         "gl": "The WebGL2RenderingContext",
         "scene": "The Scene object, which may be undefined",
         "uri": "The URI of the shader graph to refresh",
         "compiled": "The CompiledShaderGraph data"
       },
-      "returns": "The total count of renderers whose shaders were modified",
+      "returns": "The total count of renderers whose materials were changed",
       "raises": [],
-      "side_effects": "Mutates materials and shaders across entities in the scene; calls Resources.for(gl).shaders.remove(uri)",
+      "side_effects": "Modifies global state by calling Resources.for(gl).shaders.remove(uri) and increments the global 'refreshed' counter.",
       "calls": [
         "shaderFor",
         "use"

@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component provides core utilities for analyzing the dependency structure of a shader graph, specifically focusing on determining valid execution sequences. It implements functions to map links to their input ports and to perform topological sorting using a depth-first search approach. Crucially, it includes logic to detect cycles within the graph structure, which is vital for ensuring a valid compilation order."
+    "semantic_summary": "This utility module provides core graph traversal logic for ShaderGraphs, primarily focusing on topological sorting and cycle detection. It implements the 'orderFrom' function to determine a valid execution sequence for nodes starting from specified root outputs by traversing backward through predecessors. It also exposes 'wouldCycle' to check if adding a new link would introduce a cycle into the existing graph structure."
   },
   "graph_edges": [
     {

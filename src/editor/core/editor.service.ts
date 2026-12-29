@@ -659,7 +659,8 @@ export class EditorService {
     let bundleAssetId: string | null;
     try {
       bundleAssetId = await this.codeService.findBundleAssetId(project.id);
-      if (!bundleAssetId && (await this.scriptBuild.buildMissing(project.id)))
+      const build = !bundleAssetId || (await this.codeService.lacksPackages(project.id, bundleAssetId));
+      if (build && (await this.scriptBuild.buildMissing(project.id)))
         bundleAssetId = await this.codeService.findBundleAssetId(project.id);
     } catch (err) {
       console.error(`Could not read the scripts of project ${project.id}.`, err);

@@ -6,24 +6,33 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component manages the user interface and state lifecycle for displaying and editing shader graphs or subgraphs within an editor window. It handles the complex logic for loading graph data, distinguishing between standard graphs and subgraphs, and managing the saving process. It orchestrates interactions with file services, user node services, and the rendering canvas to ensure data persistence and scene updates upon saving."
+    "semantic_summary": "This component manages the UI and state lifecycle for displaying shader graphs or subgraphs within an editor window. It handles initialization via `open`, loading graph data from files or user nodes based on the graph kind, and managing state changes like mode switching. Its primary responsibilities include saving the graph structure, triggering scene refreshes upon successful compilation, and managing user interaction events like closing and saving."
   },
   "graph_edges": [
     {
       "source": "/editor/shader-graph/window/shader-graph-window.ts",
-      "target": "/editor/shell/window/window.service.ts",
-      "relation": "depends_on"
+      "target": "/editor/shell/window/window.service.json",
+      "relation": "imports"
     },
     {
       "source": "/editor/shader-graph/window/shader-graph-window.ts",
-      "target": "/editor/core/editor.service.ts",
-      "relation": "depends_on"
+      "target": "/editor/shell/workspace/pane-resizer.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/window/shader-graph-window.ts",
+      "target": "/editor/core/editor.service.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/window/shader-graph-window.ts",
+      "target": "/editor/shell/docking/workspace-layout.service.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
-      "rxjs",
       "@angular/core"
     ],
     "has_side_effects": true

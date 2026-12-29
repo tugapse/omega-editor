@@ -1,0 +1,121 @@
+{
+  "source_path": "/editor/shader-graph/nodes/logic-nodes.ts",
+  "symbols": [
+    {
+      "id": "/editor/shader-graph/nodes/logic-nodes.ts#A",
+      "label": "Property",
+      "name": "A",
+      "parent": "",
+      "signature": "const A: PortDef = { id: 'a', labelKey: 'port.a', type: 'float', default: [0] };",
+      "description": "Defines a port named 'a' that accepts a float value, defaulting to 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/logic-nodes.ts#B",
+      "label": "Property",
+      "name": "B",
+      "parent": "",
+      "signature": "const B: PortDef = { id: 'b', labelKey: 'port.b', type: 'float', default: [0] };",
+      "description": "Defines a port named 'b' that accepts a float value, defaulting to 0.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/logic-nodes.ts#OUT",
+      "label": "Property",
+      "name": "OUT",
+      "parent": "",
+      "signature": "const OUT: PortDef = { id: 'out', labelKey: 'port.result', type: 'float' };",
+      "description": "Defines the output port named 'out' which carries a float result.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/logic-nodes.ts#COMPARISONS",
+      "label": "Constant",
+      "name": "COMPARISONS",
+      "parent": "",
+      "signature": "const COMPARISONS: Readonly<Record<string, (a: string, b: string) => string>> = { ... }",
+      "description": "A map containing various comparison functions, where each function takes two input variable names (as strings) and returns a GLSL expression string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/logic-nodes.ts#COMPARE",
+      "label": "Class",
+      "name": "COMPARE",
+      "parent": "",
+      "signature": "const COMPARE: NodeDef = { ... }",
+      "description": "Defines a comparison node that evaluates a relationship between two float inputs (a and b) based on a selected test operator.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/logic-nodes.ts#BRANCH",
+      "label": "Class",
+      "name": "BRANCH",
+      "parent": "",
+      "signature": "const BRANCH: NodeDef = { ... }",
+      "description": "Defines a branching node that outputs one of two values (yes or no) based on whether a condition input exceeds 0.5.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/logic-nodes.ts#gate",
+      "label": "Function",
+      "name": "gate",
+      "parent": "",
+      "signature": "function gate(name: string, inputs: PortDef[], glsl: (a: string, b: string) => string): NodeDef",
+      "description": "Generates a standard logic gate node definition (AND, OR, NOT) by abstracting the creation process. It constructs a node whose emit function uses the provided GLSL logic.",
+      "params": {
+        "name": "The name of the logic gate (e.g., 'and').",
+        "inputs": "The list of input ports for the gate.",
+        "glsl": "A function that generates the GLSL expression string based on input variable names."
+      },
+      "returns": "A NodeDef object representing the generated logic gate.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/logic-nodes.ts#LOGIC_NODES",
+      "label": "Constant",
+      "name": "LOGIC_NODES",
+      "parent": "",
+      "signature": "export const LOGIC_NODES: readonly NodeDef[] = [ ... ]",
+      "description": "An exported array containing all defined logic nodes, including COMPARE, BRANCH, and dynamically generated gates (AND, OR, NOT).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

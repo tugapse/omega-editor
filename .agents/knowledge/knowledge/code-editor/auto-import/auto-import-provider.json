@@ -1,0 +1,25 @@
+{
+  "component": {
+    "name": "auto-import-provider",
+    "source_path": "/code-editor/auto-import/auto-import-provider.ts",
+    "doc_path": "/code-editor/auto-import/auto-import-provider.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component acts as a provider for Monaco Editor's TypeScript language service, specifically implementing auto-import functionality. It registers completion item providers to suggest and automatically import names as the user types. It relies on a background worker to fetch importable names and resolve detailed import information, modifying the code upon user selection."
+  },
+  "graph_edges": [
+    {
+      "source": "/code-editor/auto-import/auto-import-provider.ts",
+      "target": "/app/app-url.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "monaco"
+    ],
+    "has_side_effects": true
+  }
+}

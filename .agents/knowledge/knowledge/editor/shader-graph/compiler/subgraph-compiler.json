@@ -6,47 +6,12 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component is responsible for managing the compilation and inlining of subgraphs, allowing a complex subgraph to operate as a single node within a larger shader graph. It handles cycle detection via an inlining set and determines the execution order necessary for correct GLSL emission. It provides functions to calculate subgraph inputs/outputs and to compile a preview of the subgraph in isolation."
+    "semantic_summary": "This component manages the compilation and introspection of subgraphs, enabling them to function as single, inlined nodes within larger shader graphs. It handles recursive checks to prevent infinite loops, determines external resource requirements like scene reads, and generates necessary GLSL code by inlining the subgraph's logic into the outer context. It also provides functionality to compile a subgraph in isolation for previewing its results."
   },
   "graph_edges": [
     {
       "source": "/editor/shader-graph/compiler/subgraph-compiler.ts",
-      "target": "/editor/shader-graph/compiler/graph-compiler.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shader-graph/compiler/subgraph-compiler.ts",
-      "target": "/editor/shader-graph/model/graph-types.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shader-graph/compiler/subgraph-compiler.ts",
-      "target": "/editor/shader-graph/nodes/node-definition.md",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shader-graph/compiler/subgraph-compiler.ts",
-      "target": "/editor/shader-graph/nodes/node-registry.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shader-graph/compiler/subgraph-compiler.ts",
-      "target": "/editor/shader-graph/nodes/output-node.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shader-graph/compiler/subgraph-compiler.ts",
-      "target": "/editor/shader-graph/nodes/subgraph-nodes.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shader-graph/compiler/subgraph-compiler.ts",
-      "target": "/editor/shader-graph/compiler/graph-order.ts",
-      "relation": "imports"
-    },
-    {
-      "source": "/editor/shader-graph/compiler/subgraph-compiler.ts",
-      "target": "/editor/shader-graph/compiler/graph-stages.ts",
+      "target": "/editor/shader-graph/compiler/subgraph-compiler.json",
       "relation": "imports"
     }
   ],

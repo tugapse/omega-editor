@@ -7,7 +7,7 @@
       "name": "Status",
       "parent": "",
       "signature": "type Status = 'loading' | 'ready' | 'saving' | 'failed';",
-      "description": "Defines the possible states for the UserNodeWindow component, tracking its lifecycle from initial load to saving.",
+      "description": "Defines the possible operational states for the UserNodeWindow component.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,51 +21,7 @@
       "name": "UserNodeWindow",
       "parent": "",
       "signature": "export class UserNodeWindow implements OnInit, OnDestroy {",
-      "description": "Manages the UI window for editing a user-defined shader node. It handles loading the node, providing a live preview, managing saving operations, and triggering graph recompilations when changes occur.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "Mutates internal state (status, node, saved, notice) and interacts with external services for file I/O and window management.",
-      "calls": [
-        "WindowService.openOnceWhere"
-      ],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shader-graph/user-nodes/window/user-node-window.ts#UserNodeWindow.tr",
-      "label": "Property",
-      "name": "UserNodeWindow.tr",
-      "parent": "UserNodeWindow",
-      "signature": "protected readonly tr = tr;",
-      "description": "Provides access to the internationalization translation function for displaying localized strings within the window.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shader-graph/user-nodes/window/user-node-window.ts#UserNodeWindow.nodes",
-      "label": "Property",
-      "name": "UserNodeWindow.nodes",
-      "parent": "UserNodeWindow",
-      "signature": "private readonly nodes = inject(UserNodesService);",
-      "description": "Injects the UserNodesService, which is responsible for reading and saving user-defined node data across the project.",
-      "params": {},
-      "returns": "",
-      "raises": [],
-      "side_effects": "",
-      "calls": [],
-      "docstring_drift": ""
-    },
-    {
-      "id": "/editor/shader-graph/user-nodes/window/user-node-window.ts#UserNodeWindow.graphFiles",
-      "label": "Property",
-      "name": "UserNodeWindow.graphFiles",
-      "parent": "UserNodeWindow",
-      "signature": "private readonly graphFiles = inject(ShaderGraphFilesService);",
-      "description": "Injects the ShaderGraphFilesService, used here to load binary data (blobs) required for the live preview.",
+      "description": "Manages the UI and lifecycle for displaying and editing a user-defined node within a shader graph window. It handles loading, previewing, and saving changes to the node data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -79,10 +35,8 @@
       "name": "UserNodeWindow.projectId",
       "parent": "UserNodeWindow",
       "signature": "readonly projectId = input.required<string>();",
-      "description": "Receives the ID of the current project context in which the node is being edited.",
-      "params": {
-        "projectId": "The ID of the project."
-      },
+      "description": "Provides the unique identifier for the project context in which the node window is displayed.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -95,10 +49,8 @@
       "name": "UserNodeWindow.file",
       "parent": "UserNodeWindow",
       "signature": "readonly file = input.required<UserNodeFileRef>();",
-      "description": "Receives the reference object identifying the specific user node file being edited.",
-      "params": {
-        "file": "The reference to the user node file."
-      },
+      "description": "Provides the reference object for the specific node file being edited in the window.",
+      "params": {},
       "returns": "",
       "raises": [],
       "side_effects": "",
@@ -111,7 +63,7 @@
       "name": "UserNodeWindow.status",
       "parent": "UserNodeWindow",
       "signature": "protected readonly status = signal<Status>('loading');",
-      "description": "Holds the current operational state of the window, initialized to 'loading'.",
+      "description": "Tracks the current operational state of the window, initialized to 'loading'.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -125,7 +77,7 @@
       "name": "UserNodeWindow.node",
       "parent": "UserNodeWindow",
       "signature": "protected readonly node = signal<UserNode | null>(null);",
-      "description": "Stores the currently loaded UserNode object, which is null until successfully loaded.",
+      "description": "Holds the current state of the user node being edited, which is null until loaded.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -139,7 +91,7 @@
       "name": "UserNodeWindow.saved",
       "parent": "UserNodeWindow",
       "signature": "private readonly saved = signal('');",
-      "description": "Tracks the serialized state of the node as it was last successfully saved, used to detect unsaved changes.",
+      "description": "Stores the serialized string representation of the node data as it was last successfully saved.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -153,7 +105,7 @@
       "name": "UserNodeWindow.shown",
       "parent": "UserNodeWindow",
       "signature": "protected readonly shown = signal('');",
-      "description": "Tracks the ID of the output port currently selected for the live preview.",
+      "description": "Tracks the ID of the output port currently selected for preview rendering.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -167,7 +119,7 @@
       "name": "UserNodeWindow.notice",
       "parent": "UserNodeWindow",
       "signature": "protected readonly notice = signal<string | null>(null);",
-      "description": "Holds a temporary notification message to display to the user, such as success or error messages after an action.",
+      "description": "Holds a temporary notification message displayed to the user.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -181,11 +133,11 @@
       "name": "UserNodeWindow.gl",
       "parent": "UserNodeWindow",
       "signature": "private readonly gl = document.createElement('canvas').getContext('webgl2');",
-      "description": "Holds the WebGL2 rendering context used internally by the component for compiling and previewing the shader node.",
+      "description": "Obtains and stores the WebGL2 rendering context used for compiling and previewing the node's GLSL code.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Creates and holds a WebGL2 context.",
+      "side_effects": "creates a canvas element and retrieves its webgl2 context",
       "calls": [],
       "docstring_drift": ""
     },
@@ -195,9 +147,9 @@
       "name": "UserNodeWindow.dirty",
       "parent": "UserNodeWindow",
       "signature": "protected readonly dirty = computed(() => !!this.node() && UserNodeFile.write(this.node()!) !== this.saved());",
-      "description": "Computes whether the current node state differs from the last saved state. It returns true if the node exists and its current serialized form does not match the saved state.",
+      "description": "Determines if the current node state differs from the last saved state by comparing the serialized node against the saved string.",
       "params": {},
-      "returns": "boolean",
+      "returns": "a boolean indicating if the node has unsaved changes",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -211,9 +163,9 @@
       "name": "UserNodeWindow.output",
       "parent": "UserNodeWindow",
       "signature": "protected readonly output = computed(() => {",
-      "description": "Determines which output port ID should be used for the live preview. It prioritizes the port specified in the 'shown' state, falling back to the first available output if none is explicitly shown.",
+      "description": "Calculates the ID of the output port that should be used for the preview. It prioritizes the port matching the currently shown ID, falling back to the first output if no specific ID is shown.",
       "params": {},
-      "returns": "string",
+      "returns": "the ID of the selected or first output port, or an empty string",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -225,9 +177,9 @@
       "name": "UserNodeWindow.trial",
       "parent": "UserNodeWindow",
       "signature": "protected readonly trial = computed(() => {",
-      "description": "Computes the result of attempting to compile the node using the current state and the selected output. It returns null if the node is not loaded.",
+      "description": "Executes the user node compilation check using the current GL context, file ID, node data, and the selected output ID. Returns null if the node is not yet loaded.",
       "params": {},
-      "returns": "null | {problems: Array<any>, errors: Array<any>}",
+      "returns": "the result of the compilation trial, or null if the node is null",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -241,14 +193,14 @@
       "name": "UserNodeWindow.problems",
       "parent": "UserNodeWindow",
       "signature": "protected readonly problems = computed(() => {",
-      "description": "Aggregates all validation and compilation errors for the node. It first checks for internal node problems; if none exist, it incorporates problems and errors returned from the live trial compilation.",
+      "description": "Aggregates all compilation and internal node errors. It first checks for internal node errors using userNodeProblems; if none exist, it reports GLSL errors and general errors from the compilation trial.",
       "params": {},
-      "returns": "Array<string>",
+      "returns": "an array of localized error messages",
       "raises": [],
       "side_effects": "",
       "calls": [
         "userNodeProblems",
-        "UserNodeWindow.trial"
+        "tryUserNode"
       ],
       "docstring_drift": ""
     },
@@ -258,9 +210,9 @@
       "name": "UserNodeWindow.signature",
       "parent": "UserNodeWindow",
       "signature": "protected readonly signature = computed(() => {",
-      "description": "Generates a string representation of the node's function signature based on its inputs and outputs, which is used for display purposes.",
+      "description": "Generates a string representation of the node's function signature based on its inputs and outputs, detailing the types and IDs of the ports.",
       "params": {},
-      "returns": "string",
+      "returns": "a string representing the function signature",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -272,11 +224,11 @@
       "name": "UserNodeWindow.loadImage",
       "parent": "UserNodeWindow",
       "signature": "protected readonly loadImage: PreviewImageLoader = (uri) => this.graphFiles.blob(this.projectId(), uri);",
-      "description": "A method wrapper that uses the injected ShaderGraphFilesService to load a blob resource from a given URI within the current project context.",
+      "description": "Provides a function to load a blob resource from the file service using the project ID and a URI.",
       "params": {
-        "uri": "The URI of the resource to load."
+        "uri": "the URI of the resource to load"
       },
-      "returns": "Promise<Blob>",
+      "returns": "a Promise resolving to the loaded blob",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -290,15 +242,15 @@
       "name": "UserNodeWindow.open",
       "parent": "UserNodeWindow",
       "signature": "static open(windows: WindowService, projectId: string, file: UserNodeFileRef): void",
-      "description": "Opens the user node window or brings it to the front if it is already open. It uses the WindowService to manage window instances based on project and file ID.",
+      "description": "Launches or focuses the user node window. It uses the WindowService to check if a window already exists for the given node file and project, opening it if not found.",
       "params": {
-        "windows": "The editor's window management service.",
-        "projectId": "The ID of the project.",
-        "file": "The node's file reference."
+        "windows": "The editor's window management service",
+        "projectId": "The ID of the project context",
+        "file": "The reference object for the node file"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Triggers the opening or focusing of a UI window via WindowService.",
+      "side_effects": "",
       "calls": [
         "WindowService.openOnceWhere"
       ],
@@ -310,7 +262,7 @@
       "name": "UserNodeWindow.ngOnInit",
       "parent": "UserNodeWindow",
       "signature": "ngOnInit(): void",
-      "description": "Initializes the component by immediately calling the load method to fetch the node data from the service.",
+      "description": "Initializes the component by asynchronously calling the load method to fetch the node data.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -326,11 +278,11 @@
       "name": "UserNodeWindow.ngOnDestroy",
       "parent": "UserNodeWindow",
       "signature": "ngOnDestroy(): void",
-      "description": "Cleans up resources when the component is destroyed. It cancels any pending notification timers and explicitly releases the WebGL context.",
+      "description": "Cleans up resources when the component is destroyed, specifically clearing the notice timer and losing the WebGL context.",
       "params": {},
       "returns": "",
       "raises": [],
-      "side_effects": "Clears timers and releases the WebGL context.",
+      "side_effects": "clears the notice timer, loses the webgl2 context",
       "calls": [],
       "docstring_drift": ""
     },
@@ -340,11 +292,11 @@
       "name": "UserNodeWindow.canClose",
       "parent": "UserNodeWindow",
       "signature": "canClose(): boolean",
-      "description": "Determines if the window can be closed. It returns false if there are unsaved changes, prompting the user to discard them via a confirmation dialog.",
+      "description": "Determines if the window can be closed. It returns false if the node is dirty (unsaved changes exist) and the user cancels the confirmation prompt.",
       "params": {},
-      "returns": "boolean",
+      "returns": "true if the window can be closed, false otherwise",
       "raises": [],
-      "side_effects": "Triggers a browser confirmation dialog.",
+      "side_effects": "blocks execution via confirm()",
       "calls": [],
       "docstring_drift": ""
     },
@@ -354,14 +306,13 @@
       "name": "UserNodeWindow.load",
       "parent": "UserNodeWindow",
       "signature": "private async load(): Promise<void>",
-      "description": "Asynchronously loads the user node data. It attempts to read the node using the UserNodesService; upon success, it sets the node and updates the saved state; otherwise, it sets the status to 'failed'.",
+      "description": "Asynchronously loads the node data by reading it from the nodes service using the provided project and file IDs. Sets the node state to 'ready' on success or 'failed' on error.",
       "params": {},
-      "returns": "Promise<void>",
+      "returns": "a Promise that resolves when loading is complete",
       "raises": [],
-      "side_effects": "Reads node data from the service and updates internal state.",
+      "side_effects": "",
       "calls": [
-        "UserNodesService.read",
-        "UserNodeFile.write"
+        "UserNodesService.read"
       ],
       "docstring_drift": ""
     },
@@ -371,13 +322,13 @@
       "name": "UserNodeWindow.edit",
       "parent": "UserNodeWindow",
       "signature": "protected edit(change: Partial<UserNode>): void",
-      "description": "Updates the current node state by merging provided changes into the existing node object. This triggers recalculations for derived state like 'dirty' and 'problems'.",
+      "description": "Updates the state of the current node by merging the provided partial changes into the existing node object.",
       "params": {
-        "change": "A partial object containing properties to update on the UserNode."
+        "change": "A partial object containing the properties to update on the UserNode"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal node signal.",
+      "side_effects": "mutates the internal node state",
       "calls": [],
       "docstring_drift": ""
     },
@@ -387,14 +338,14 @@
       "name": "UserNodeWindow.setPorts",
       "parent": "UserNodeWindow",
       "signature": "protected setPorts(side: 'inputs' | 'outputs', ports: UserPort[]): void",
-      "description": "Updates the port array (either inputs or outputs) of the node by calling the internal edit method.",
+      "description": "Updates either the input or output ports of the current node by calling the edit method with the specified port array.",
       "params": {
-        "side": "Indicates whether to update 'inputs' or 'outputs'.",
-        "ports": "The array of UserPort objects to set."
+        "side": "Indicates whether to update 'inputs' or 'outputs'",
+        "ports": "An array of UserPort objects representing the new port configuration"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal node signal via edit().",
+      "side_effects": "mutates the internal node state",
       "calls": [
         "UserNodeWindow.edit"
       ],
@@ -406,11 +357,11 @@
       "name": "UserNodeWindow.save",
       "parent": "UserNodeWindow",
       "signature": "protected async save(): Promise<void>",
-      "description": "Persists the current node state to storage and triggers graph recompilation for dependent graphs. It first checks if the node is ready to save, updates the status to 'saving', calls the service to save, and then resets the status upon completion.",
+      "description": "Persists the current node state by calling the nodes service to save it. It updates the saved state upon success and notifies the user of the outcome.",
       "params": {},
-      "returns": "Promise<void>",
+      "returns": "a Promise that resolves when saving is complete",
       "raises": [],
-      "side_effects": "Writes the node to storage via UserNodesService.save and updates internal state.",
+      "side_effects": "writes the node data to storage, updates internal state",
       "calls": [
         "UserNodesService.save",
         "UserNodeFile.write"
@@ -423,13 +374,13 @@
       "name": "UserNodeWindow.show",
       "parent": "UserNodeWindow",
       "signature": "protected show(text: string): void",
-      "description": "Displays a temporary notification message to the user. It sets the notice text and schedules a timer to clear the message after 3.5 seconds.",
+      "description": "Displays a temporary notification message to the user by setting the notice signal and scheduling its automatic clearing after 3.5 seconds.",
       "params": {
-        "text": "The string content of the notification."
+        "text": "The string content of the notification message"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Mutates the internal notice signal and sets a timeout.",
+      "side_effects": "mutates the notice signal, sets a timeout",
       "calls": [],
       "docstring_drift": ""
     },
@@ -439,13 +390,13 @@
       "name": "UserNodeWindow.onKey",
       "parent": "UserNodeWindow",
       "signature": "protected onKey(event: KeyboardEvent): void",
-      "description": "Handles keyboard events, specifically checking for Ctrl+S or Meta+S combinations. If detected, it prevents default propagation and triggers the save operation.",
+      "description": "Handles keyboard events, specifically triggering the save operation when Ctrl+S (or Cmd+S) is pressed.",
       "params": {
-        "event": "The KeyboardEvent object."
+        "event": "The keyboard event object"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Triggers UserNodeWindow.save() upon key combination detection.",
+      "side_effects": "calls UserNodeWindow.save() if the key combination matches",
       "calls": [
         "UserNodeWindow.save"
       ],
