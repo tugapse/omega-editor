@@ -1,5 +1,5 @@
 <div class="library">
-  <p class="hint small">{{ tr(entries.length ? 'info.prop_library' : 'info.prop_library_empty') }}</p>
+  <p class="hint small">{{ tr(entries.length ? 'info.prop_library' : simpleTrees ? 'info.simple_trees' : 'info.prop_library_empty') }}</p>
   @for (e of entries; track $index; let i = $index) {
     <div class="entry" [class.open]="open === i" [class.off]="!e.enabled">
       <div class="entry-head">
@@ -53,6 +53,11 @@
         <p class="hint small">{{ tr('info.prop_layers') }}</p>
         <editor-chip-toggle-list [items]="layerItems(e)" (toggleIndex)="toggleLayer(i, $event)"></editor-chip-toggle-list>
       }
+    </div>
+  }
+  @if (simpleTrees) {
+    <div class="actions">
+      <button type="button" (click)="useStarters()">{{ tr('button.use_real_trees') }}</button>
     </div>
   }
   @if (entries.length < max) {

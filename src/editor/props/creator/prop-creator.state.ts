@@ -12,7 +12,7 @@ import { ModelFile, PropFile, PropFilesService } from './prop-files.service';
 import { tr } from './prop-creator.utils';
 import { PropDefaults } from '@editor/props/prop-defaults';
 import { PropBake } from '@editor/props/bake/prop-bake';
-import { PropBinWriter } from '@editor/props/format/prop-bin-writer';
+import { PropBaker } from '@editor/props/bake/prop-baker';
 import { ImageCodec } from './image-codec';
 import { SaveProgress } from './saving-box/saving-box';
 
@@ -263,9 +263,8 @@ export class PropCreatorState implements OnDestroy {
       const lost = loaded.filter((i) => !i).length;
       if (lost) throw new Error(tr('error.images_not_loaded', { count: lost }));
       const made = this.compose(doc);
-      const [albedo, normal] = await Promise.all([PropCreatorState.encoded(made.albedo), made.normal ? PropCreatorState.encoded(made.normal) : undefined]);
       // Read again: the models may have finished loading while this waited.
-      const bytes = PropBinWriter.write(PropBake.binInput(doc, this.geometry() ?? geometry, { albedo, normal, cutout: made.cutout }));
+      const bytes = await PropBaker.write(doc, this.geometry() ?? geometry, made);
       await this.files.save(projectId, file, doc, bytes);
       this.saved.set(JSON.stringify(doc));
       await seen;
@@ -436,10 +435,4 @@ export class PropCreatorState implements OnDestroy {
       setTimeout(done, 100);
     });
   }
-
-  /** Pixels as the bake stores them. */
-  private static async encoded(pixels: TexturePixels) {
-    return { bytes: await ImageCodec.encodePng(pixels), width: pixels.width, height: pixels.height };
-  }
 }
-

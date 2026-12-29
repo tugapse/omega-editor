@@ -35,6 +35,8 @@ Start from a kind such as {{editor.prop_creator.label.preset_meadow}} or {{edito
 
 You can also limit it to some slopes, heights and layers.
 
+A terrain's trees start as three of these: a broadleaf, a conifer and a birch. They are made in `Props/Trees` the first time, and are yours to change. A terrain with the simple trees of before keeps them until you choose {{editor.inspectors.terrain_inspector.button.use_real_trees}}.
+
 ## Use it away from a terrain
 
 Choose {{editor.prop_creator.button.make_prefab}} at the top of the {{editor.prop_creator.label.prop_creator}}, or in the menu of the file in the Asset Explorer. The prefab is made beside it, as big as on a terrain and with its collision. Drag it into the scene as any other [prefab](../scene/prefabs.md). In the inspector of a copy you can pick its {{editor.inspectors.engine_behaviour_inspector.label.variant}} and its {{editor.inspectors.engine_behaviour_inspector.label.wind_strength}}.
