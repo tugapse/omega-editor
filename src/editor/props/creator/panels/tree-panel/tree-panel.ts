@@ -34,6 +34,8 @@ export class TreePanel {
   /** The leaves come from a project image, not from the recipe. */
   readonly leavesGiven = input(false);
   readonly changed = output<Partial<TreeRecipe>>();
+  /** Another tree to start from. */
+  readonly started = output<TreeRecipe>();
 
   private readonly picked = signal(0);
   /** The chosen function, kept inside the stack. */
@@ -78,7 +80,7 @@ export class TreePanel {
     const preset = this.presets[Number(select.value)];
     select.value = '';
     if (!preset) return;
-    this.changed.emit(structuredClone(preset.recipe));
+    this.started.emit(structuredClone(preset.recipe));
     this.picked.set(0);
   }
 

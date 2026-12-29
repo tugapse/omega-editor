@@ -39,6 +39,19 @@ export interface TreeSkeleton {
 
 /** Reads branches. */
 export class TreeBranches {
+  /**
+   * How far from the tree's axis its trunk reaches at a height, or at the
+   * trunk's end when it parts lower.
+   * @param tree The tree.
+   * @param height The height.
+   */
+  static trunkReach(tree: TreeSkeleton, height: number): number {
+    const trunk = tree.branches[0];
+    if (!trunk) return 0;
+    const i = trunk.points.findIndex((p) => p[1] >= height), k = i < 0 ? trunk.points.length - 1 : i;
+    return Math.hypot(trunk.points[k][0], trunk.points[k][2]) + trunk.radii[k];
+  }
+
   /** The point, radius, wind and direction of a branch at t (0 foot, 1 tip). */
   static at(b: TreeBranch, t: number): { at: V3; radius: number; wind: number; along: V3 } {
     const last = b.points.length - 1;

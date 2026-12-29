@@ -61,7 +61,7 @@ export class PropBake {
     }
     const finest = meshes.filter((m) => m.lod === 0).map((m) => m.mesh);
     const { height, radius } = MeshBake.bounds(finest);
-    const { trunk, sink } = generator.rooting(doc.recipe as never, height, finest);
+    const { trunk, sink } = generator.rooting(doc.recipe as never, height, finest, doc.seed);
     const footprint: PropFootprint = { height: PropBake.round(height), radius: PropBake.round(radius), trunk: PropBake.round(trunk), sink: PropBake.round(sink) };
     const kind = doc.collision.kind;
     const collision: PropCollision = {
