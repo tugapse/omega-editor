@@ -11,6 +11,7 @@ import { PropGenerator, GeometryRequest } from './generator';
 import { TREE_DETAIL, TreeMeshBuilder } from './tree/tree-mesh-builder';
 import { TexturePixels } from '../textures/texture-noise';
 import { TexturePart } from '../textures/texture-parts';
+import { BARK_GUTTER } from './tree/bark-uvs';
 import { TreeGrower } from './tree/tree-grower';
 import { TreeTexture } from '../textures/tree-texture';
 
@@ -27,6 +28,8 @@ export const LEAF_CUTOFF = 0.5;
 export class TreeGenerator implements PropGenerator<'tree'> {
   readonly id = 'tree' as const;
   readonly categories: readonly PropCategory[] = ['tree'];
+  /** The bark repeats up the branches. */
+  readonly repeatsUp = true;
 
   doubleSided(recipe: TreeRecipe): boolean {
     return recipe.leafShape === 'cards';
@@ -39,7 +42,7 @@ export class TreeGenerator implements PropGenerator<'tree'> {
   geometry(recipe: TreeRecipe, request: GeometryRequest): RawMesh {
     const skeleton = TreeGrower.grow(recipe, request.seed + request.variant * VARIANT_STEP);
     const detail = TREE_DETAIL[Math.min(request.lod, TREE_DETAIL.length - 1)];
-    const { mesh, extra } = TreeMeshBuilder.build(skeleton, recipe.leafShape, detail);
+    const { mesh, extra } = TreeMeshBuilder.build(skeleton, recipe.leafShape, detail, { around: recipe.barkRepeat, stretch: recipe.barkStretch });
     EXTRAS.set(mesh, extra);
     return mesh;
   }
@@ -60,8 +63,7 @@ export class TreeGenerator implements PropGenerator<'tree'> {
 
   parts(recipe: TreeRecipe): TexturePart[] {
     return [
-      // The bark goes once round and up the whole branch: without repeating it would be stretched long.
-      { id: 'bark', rect: [0, 0, 0.5, 1], upright: true, repeat: 'along', defaultRepeat: 4, holes: false },
+      { id: 'bark', rect: [0, 0, 0.5, 1], upright: true, repeat: 'none', defaultRepeat: 1, holes: false, gutter: BARK_GUTTER },
       { id: 'leaves', rect: [0.5, 0, 1, 1], upright: false, repeat: 'none', defaultRepeat: 1, holes: recipe.leafShape === 'cards' },
     ];
   }

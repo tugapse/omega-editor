@@ -231,6 +231,8 @@ export class PropDocumentFile {
       nodes,
       leafShape: raw?.leafShape === 'cards' ? 'cards' : 'clumps',
       foliage: PropDocumentFile.foliage(raw?.foliage),
+      barkRepeat: Math.round(PropDocumentFile.number(raw?.barkRepeat, d.barkRepeat, 1, 6)),
+      barkStretch: PropDocumentFile.number(raw?.barkStretch, d.barkStretch, 0.25, 4),
       barkColor: PropDocumentFile.color(raw?.barkColor, d.barkColor),
       barkDark: PropDocumentFile.color(raw?.barkDark, d.barkDark),
       leafColor: PropDocumentFile.color(raw?.leafColor, d.leafColor),

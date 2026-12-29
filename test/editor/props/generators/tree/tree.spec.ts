@@ -102,7 +102,7 @@ describe('tree clumps', () => {
   };
   for (const coarseClumps of [false, true]) {
     it(`${coarseClumps ? 'far' : 'near'}: every face looks out and has its share of the texture`, () => {
-      const { mesh } = TreeMeshBuilder.build(skeleton, 'clumps', { trunkSides: 6, branchSides: 4, pointStep: 1, minRadius: 0, leafKeep: 1, coarseClumps });
+      const { mesh } = TreeMeshBuilder.build(skeleton, 'clumps', { trunkSides: 6, branchSides: 4, pointStep: 1, minRadius: 0, leafKeep: 1, coarseClumps }, { around: 1, stretch: 1 });
       const p = (i: number) => mesh.positions.slice(i * 3, i * 3 + 3), uv = (i: number) => mesh.uvs.slice(i * 2, i * 2 + 2);
       for (let t = 0; t < mesh.indices.length; t += 3) {
         const [a, b, c] = mesh.indices.slice(t, t + 3);

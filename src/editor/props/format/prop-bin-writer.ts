@@ -22,6 +22,8 @@ export interface PropBinInput {
   doubleSided: boolean;
   /** Alpha below which texels are not drawn; 0: opaque. */
   alphaCutoff?: number;
+  /** The textures repeat past their top and bottom. */
+  repeatsUp?: boolean;
   lod: number[];
   meshes: { variant: number; lod: number; mesh: BakedMesh }[];
   textures: { albedo?: TextureInput; normal?: TextureInput };
@@ -65,6 +67,7 @@ export class PropBinWriter {
       shadows: input.shadows,
       doubleSided: input.doubleSided,
       alphaCutoff: input.alphaCutoff ?? 0,
+      ...(input.repeatsUp && { repeatsUp: true }),
       lod: input.lod,
       variants,
       levels,

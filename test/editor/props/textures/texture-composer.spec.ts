@@ -35,14 +35,19 @@ describe('prop textures from images', () => {
     expect(made.cutout).toBeFalse();
   });
 
-  it('puts the bark image on the bark only, upright and repeated up the branch', () => {
+  it('puts the bark image on the bark only, upright, going on round its gutters', () => {
     const doc = PropDefaults.create('tree');
-    doc.material.parts = { bark: { albedo: 'asset://b', strength: 1, flipGreen: false, repeat: 2 } };
+    doc.material.parts = { bark: { albedo: 'asset://b', strength: 1, flipGreen: false } };
     const made = TextureComposer.compose(generated(doc), part(doc), doc.material, new Map([['asset://b', halves(64, RED, BLUE)]]));
-    // v = 0 is the foot: the image's bottom (blue), then its top (red), then again.
-    expect(at(made.albedo, 0.2, 0.1)).toEqual(BLUE);
-    expect(at(made.albedo, 0.2, 0.4)).toEqual(RED);
-    expect(at(made.albedo, 0.2, 0.6)).toEqual(BLUE);
+    // v = 0 is the foot: the image's bottom (blue), then its top (red).
+    expect(at(made.albedo, 0.2, 0.2)).toEqual(BLUE);
+    expect(at(made.albedo, 0.2, 0.7)).toEqual(RED);
+    // The gutters show the image's other side.
+    const across = { ...halves(64, RED, RED), pixels: Uint8ClampedArray.from({ length: 64 * 64 * 4 }, (_, i) => (((i >> 2) % 64 < 32 ? RED : BLUE)[i % 4])) };
+    const round = TextureComposer.compose(generated(doc), part(doc), doc.material, new Map([['asset://b', across]]));
+    expect(at(round.albedo, 0.002, 0.5)).toEqual(BLUE);
+    expect(at(round.albedo, 0.03, 0.5)).toEqual(RED);
+    expect(at(round.albedo, 0.498, 0.5)).toEqual(RED);
     const leaves = generated(doc)();
     expect(at(made.albedo, 0.75, 0.3)).toEqual(at(leaves, 0.75, 0.3));
     expect(made.normal).toBeNull();

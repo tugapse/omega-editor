@@ -27,6 +27,8 @@ export class PropPreview implements AfterViewInit, OnDestroy {
   readonly aoOnly = input(false);
   readonly doubleSided = input(false);
   readonly alphaCutoff = input(0);
+  /** The textures repeat past their top and bottom. */
+  readonly repeatsUp = input(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly failed = signal(false);
@@ -44,13 +46,13 @@ export class PropPreview implements AfterViewInit, OnDestroy {
       this.redraw();
     });
     effect(() => {
-      const texture = this.texture();
-      if (this.renderer && texture) this.renderer.setTexture(texture);
+      const texture = this.texture(), repeatsUp = this.repeatsUp();
+      if (this.renderer && texture) this.renderer.setTexture(texture, repeatsUp);
       this.redraw();
     });
     effect(() => {
-      const normal = this.normal();
-      this.renderer?.setNormal(normal);
+      const normal = this.normal(), repeatsUp = this.repeatsUp();
+      this.renderer?.setNormal(normal, repeatsUp);
       this.redraw();
     });
     effect(() => {
@@ -76,8 +78,8 @@ export class PropPreview implements AfterViewInit, OnDestroy {
     const mesh = this.mesh();
     if (mesh) this.renderer.setMesh(mesh, this.doubleSided());
     const texture = this.texture();
-    if (texture) this.renderer.setTexture(texture);
-    this.renderer.setNormal(this.normal());
+    if (texture) this.renderer.setTexture(texture, this.repeatsUp());
+    this.renderer.setNormal(this.normal(), this.repeatsUp());
     this.renderer.aoOnly = this.aoOnly();
     this.renderer.alphaCutoff = this.alphaCutoff();
     this.resize = new ResizeObserver(() => this.redraw());

@@ -7,6 +7,7 @@
 import { RawMesh } from '../../bake/mesh-bake';
 import { TreeLeafShape } from '../../prop-types';
 import { TreeBranch, TreeLeaf, TreeSkeleton } from './tree-grower';
+import { BarkTiling, BarkUvs } from './bark-uvs';
 import { V3 } from './tree-math';
 import { Vec } from './vec';
 
@@ -38,8 +39,7 @@ export interface TreeMesh {
   extra: Float32Array;
 }
 
-/** The bark's and the leaves' inner parts of the atlas (a margin keeps neighbours from bleeding in). */
-const BARK_U0 = 2 / 512, BARK_U1 = 0.5 - 2 / 512;
+/** The leaves' inner part of the atlas (a margin keeps neighbours from bleeding in). */
 const LEAF_U0 = 0.5 + 2 / 512, LEAF_U1 = 1 - 2 / 512, LEAF_V0 = 2 / 256, LEAF_V1 = 1 - 2 / 256;
 
 /** Builds the meshes of a grown tree: bark tubes and leaf clumps or cards. */
@@ -49,16 +49,18 @@ export class TreeMeshBuilder {
    * @param skeleton The tree.
    * @param shape Clumps or cards.
    * @param detail How coarse.
+   * @param bark How the bark is laid out.
    */
-  static build(skeleton: TreeSkeleton, shape: TreeLeafShape, detail: TreeDetail): TreeMesh {
+  static build(skeleton: TreeSkeleton, shape: TreeLeafShape, detail: TreeDetail, bark: BarkTiling): TreeMesh {
     const mesh: RawMesh = { positions: [], normals: [], uvs: [], indices: [] };
     const extra: number[] = [];
     const crown = TreeMeshBuilder.crown(skeleton.leaves);
+    const trunkRadius = skeleton.branches[0]?.radii[0] ?? 0;
     for (const b of skeleton.branches) {
       if (b.level > 0 && b.radii[0] < detail.minRadius) continue;
       // Twigs are thin: fewer sides than the branches they grow on.
       const sides = b.level === 0 ? detail.trunkSides : b.level === 1 ? detail.branchSides : Math.max(3, detail.branchSides - 2);
-      TreeMeshBuilder.tube(b, sides, detail.pointStep, mesh, extra);
+      TreeMeshBuilder.tube(b, sides, detail.pointStep, BarkUvs.tilesAround(b, trunkRadius, bark), bark.stretch, mesh, extra);
     }
     const boost = Math.pow(1 / detail.leafKeep, 0.4);
     for (const leaf of skeleton.leaves) {
@@ -88,10 +90,13 @@ export class TreeMeshBuilder {
     return out;
   }
 
-  private static tube(b: TreeBranch, sides: number, step: number, mesh: RawMesh, extra: number[]): void {
+  private static tube(b: TreeBranch, sides: number, step: number, tiles: number, stretch: number, mesh: RawMesh, extra: number[]): void {
     const idx = TreeMeshBuilder.kept(b.points.length, Math.max(1, step));
     if (idx.length < 2) return;
     const first = mesh.positions.length / 3;
+    const columns = BarkUvs.columns(sides, tiles);
+    // From every point, so all levels of detail have the bark in the same place.
+    const heights = BarkUvs.along(b, tiles, stretch);
     let u: V3 | null = null;
     idx.forEach((i, k) => {
       const prev = b.points[idx[Math.max(k - 1, 0)]], next = b.points[idx[Math.min(k + 1, idx.length - 1)]];
@@ -101,8 +106,7 @@ export class TreeMeshBuilder {
       else u = Vec.normalize(Vec.sub(u, Vec.scale(t, Vec.dot(u, t))));
       const v = Vec.cross(t, u);
       const along = i / (b.points.length - 1);
-      for (let s = 0; s <= sides; s++) {
-        const a = (s / sides) * Math.PI * 2;
+      for (const { angle: a, u: across } of columns) {
         const n = Vec.add(Vec.scale(u, Math.cos(a)), Vec.scale(v, Math.sin(a)));
         let r = b.radii[i];
         if (b.flare && b.flare.amount[i] > 0) {
@@ -112,15 +116,17 @@ export class TreeMeshBuilder {
         const p = Vec.add(b.points[i], Vec.scale(n, r));
         mesh.positions.push(p[0], p[1], p[2]);
         mesh.normals.push(n[0], n[1], n[2]);
-        mesh.uvs.push(BARK_U0 + (s / sides) * (BARK_U1 - BARK_U0), along);
+        mesh.uvs.push(across, heights[i]);
         // Darker low on the trunk and where branches are deep in the crown.
         const ao = b.level === 0 ? 0.5 + 0.5 * Math.min(1, p[1] * 2.5) : 0.62 + 0.3 * along;
         extra.push(b.wind[i], b.phase, ao);
       }
     });
     for (let k = 0; k + 1 < idx.length; k++) {
-      for (let s = 0; s < sides; s++) {
-        const a = first + k * (sides + 1) + s, c = a + sides + 1;
+      for (let s = 0; s + 1 < columns.length; s++) {
+        // Between two tiles the columns are in the same place: no face there.
+        if (columns[s + 1].u < columns[s].u) continue;
+        const a = first + k * columns.length + s, c = a + columns.length;
         mesh.indices.push(a, a + 1, c, a + 1, c + 1, c);
       }
     }
