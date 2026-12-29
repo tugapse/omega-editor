@@ -1,35 +1,36 @@
 # TerrainInspector (`src/editor/terrain/inspector/terrain-inspector.ts`)
 
-This component acts as the shell for terrain inspection, managing the tab bar and hosting domain-specific state services for various terrain properties.
+This component acts as the shell for the terrain inspector, managing the tab navigation and providing scoped state services for the various terrain inspection domains.
 
 ## Look here to
-- How to initialize the `TerrainInspectorStateService` with the current `TerrainBehaviour` object.
-- Where to define or modify the list of available inspection tabs (`tabs`).
-- How to ensure state cleanup when the component is destroyed (`ngOnDestroy`).
-- Which components are responsible for specific terrain domains (e.g., caves, layers).
+- How do I change which tabs are available in the terrain inspector?
+- Where should I initialize the state service with the current terrain object?
+- How do I ensure the state service is cleaned up when the inspector is removed?
+- Which components are responsible for rendering the specific terrain data views (e.g., caves, layers)?
 
 ## Not here
-- The implementation details of individual tab components (e.g., `TerrainCavesTab`).
-- The definition of the `TerrainBehaviour` object itself.
-- The logic for the state management within `TerrainInspectorStateService` or `ReliefRecipeState`.
+- The specific logic for how terrain data is managed within the state service ([editor/terrain/inspector/terrain-inspector.state.md]).
+- The implementation details of the panel folding behavior ([editor/inspectors/behaviour-panel/panel-folds.service.md]).
+- The rendering logic for individual tabs (e.g., [src/editor/components/caves-tab/terrain-caves-tab.ts](/src/editor/components/caves-tab/terrain-caves-tab.md)).
 
 ## How it works
-### Component Initialization Flow
-1. The `TerrainInspector` component is instantiated, receiving `TerrainInspectorStateService` and `ChangeDetectorRef`.
-2. In `ngOnInit`, `this.state.init(this.terrain, () => this.cdr.detectChanges())` is called, initializing the state service using the input `terrain` object and scheduling a change detection cycle upon completion.
-3. The component renders its template, which uses `InpectorTogglePanel` and various tab components, leveraging the provided `TerrainInspectorStateService` and `ReliefRecipeState` providers.
-4. In `ngOnDestroy`, `this.state.destroy()` is called to clean up the state service.
+### Initialization Flow
+1. The `TerrainInspector` component receives a `TerrainBehaviour` object via the `@Input() terrain`.
+2. Upon `ngOnInit`, the `state.init(this.terrain, ...)` method is called, passing the terrain object to initialize the `TerrainInspectorStateService`.
+3. The component's change detector is manually triggered via `cdr.detectChanges()` after state initialization.
+4. Upon `ngOnDestroy`, `state.destroy()` is called to clean up the state service.
 
 ## Changing it
 ### Adding a new terrain inspection tab
-1. Add the new tab component to the `imports` array in the `@Component` decorator.
-2. Add a new entry to the `tabs` array, specifying its `id` (a `TerrainTab`) and `labelKey`.
-3. Ensure the new tab component is registered/used within the `terrain-inspector.html` template.
+1. Define the new tab component and its corresponding state logic.
+2. Add a new entry to the `tabs` array in `TerrainInspector` with the correct `TerrainTab` ID and label key.
+3. Import the new tab component into the `@Component` imports array.
+4. Ensure the new tab component is registered within the overall editor structure if necessary.
 
 ## Contracts & pitfalls
 - The `terrain` input must be a valid `TerrainBehaviour` object for `ngOnInit` to initialize the state correctly.
-- The component relies on `TerrainInspectorStateService` and `ReliefRecipeState` being provided in the component's providers array.
-- State cleanup is mandatory via `ngOnDestroy` calling `this.state.destroy()`.
+- The `TerrainInspectorStateService` relies on `cdr.detectChanges()` being called after `init` to reflect state changes immediately.
+- The `tabs` array defines the fixed set of available inspection domains; modifying this array changes the component's visible structure.
 
 ## Configuration
 No configuration.

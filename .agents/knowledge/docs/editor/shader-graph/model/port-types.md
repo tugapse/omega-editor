@@ -1,66 +1,64 @@
 # Port Types (`src/editor/shader-graph/model/port-types.ts`)
 
-This file defines utility functions for mapping between internal shader graph port types and their corresponding GLSL representations, handling type conversions and literal generation.
+This file provides utility functions for determining properties, conversions, and representations of different port types within the shader graph context, particularly relating to GLSL types.
 
 ## Look here to
-- determine the size (number of components) of a specific `PortType`
-- find the corresponding GLSL type string for a given `PortType`
-- implement logic for safely casting an expression from one `PortType` to another in GLSL
-- generate a GLSL literal string from a given `PortType` and an array of numbers
-- check if two ports can be connected based on their types
-- find the widest encompassing `PortType` from a set of input types
+- determine the size (number of components) associated with a given `PortType`
+- check if a `PortType` represents a sampler (texture or cubemap)
+- convert a numerical size (1-4) back into its corresponding `PortType`
+- find the GLSL string representation for a specific `PortType`
+- determine the widest numerical type when given an array of `PortType`s
+- check if a connection between two ports is valid based on their types
+- generate a GLSL expression string when casting one number type to another
+- create a GLSL literal string from a given `PortType` and an array of numbers
 
 ## Not here
-- The definition of `PortType` itself, which is imported from [./graph-types.md](/src/editor/shader-graph/model/graph-types.md).
+- The definition of `PortType` itself, which is imported from `./graph-types` ([./graph-types.md](/editor/shader-graph/model/graph-types.md)).
+- The logic for how nodes connect or execute, which relies on these port types.
 
 ## How it works
-### Determining Port Size
-1. Call `portSize(type)`: A switch statement maps the input `PortType` ('float', 'vec2', 'vec3', 'vec4', 'texture') to its component count (1, 2, 3, 4, 0 respectively).
+### Calculating Port Size
+The `portSize` function takes a `PortType` and returns its component count: 1 for 'float', 2 for 'vec2', 3 for 'vec3', 4 for 'vec4', and 0 for 'texture'/'cubemap'.
 
-### Mapping Size to Type
-1. Call `typeOfSize(size)`: This function takes a size (1-4) and maps it back to a `PortType` ('float', 'vec2', 'vec3', 'vec4') by clamping the input size between 1 and 4.
+### Determining Sampler Status
+The `isSampler` function checks if a `PortType` is 'texture' or 'cubemap'.
 
-### GLSL Type Conversion
-1. Call `glslType(type)`: Checks if the input `PortType` is 'texture'; if so, returns 'sampler2D', otherwise returns the `PortType` string itself.
+### Converting Size to Type
+The `typeOfSize` function takes a numerical size (1-4) and maps it back to the corresponding `PortType` ('float' through 'vec4').
+
+### Generating GLSL Type String
+The `glslType` function translates a `PortType` into its corresponding GLSL type string ('sampler2D' or 'samplerCube' for samplers).
 
 ### Finding Widest Type
-1. Call `widest(types)`: It maps all input `types` to their sizes using `portSize`, finds the maximum size (ensuring it is at least 1), and then uses `typeOfSize` to return the corresponding `PortType`.
+The `widest` function calculates the maximum component size among an array of `PortType`s and returns the corresponding `PortType`.
 
-### Checking Connection Compatibility
-1. Call `canConnect(from, to)`: Returns true if and only if both the `from` and `to` ports are both 'texture' or both are not 'texture'.
+### Checking Connection Validity
+The `canConnect` function determines if a connection is valid: if either port is a sampler, they must match exactly; otherwise, any connection is allowed.
 
 ### Casting Expressions
-1. Call `castExpr(expr, from, to)`:
-    a. Checks for early exit if `from === to`, or if either type is 'texture'.
-    b. Determines sizes `a` and `b` using `portSize`.
-    c. If `a === 1` (float to anything), it wraps the expression in `to(...)`.
-    d. If `b === 1` (anything to float), it returns the `.x` component of the expression.
-    e. If `b < a` (wider to narrower), it slices the expression components using `.xyzw`.
-    f. Otherwise (wider to wider, or specific vector conversions), it appends a fill value (e.g., ', 0.0' or ', 1.0') to the expression before wrapping it in `to(...)`.
+The `castExpr` function generates a GLSL expression string to convert from `from` type to `to` type, handling component spreading, truncation, and padding with zeros/ones based on the size difference.
 
-### Generating Literals
-1. Call `floatLiteral(n)`: Checks if the input number `n` is finite; if not, returns '0.0', otherwise formats the number to ensure it has a decimal point if it lacks one.
-2. Call `literal(type, numbers)`:
-    a. Determines the required size using `portSize(type)`.
-    b. Maps each required component to a GLSL float literal using `floatLiteral`, defaulting missing numbers to 0.
-    c. If the size is 1, returns only the single float literal; otherwise, returns the type wrapped around the comma-separated components.
+### Creating Number Literals
+The `floatLiteral` function converts a standard JavaScript number into a valid GLSL float literal string, ensuring proper formatting for integers or decimals.
+
+### Creating Type Literals
+The `literal` function constructs a GLSL literal string for a given `PortType` and an array of numbers, using `floatLiteral` for each component, defaulting missing values to 0.
 
 ## Changing it
-### Modifying GLSL Type Mapping
-1. Update `portSize`: Change the return value for a specific `PortType` in the `switch` statement.
-2. Update `typeOfSize`: Adjust the array mapping or the clamping logic if new sizes are introduced.
+### Modifying Sampler Detection
+To change which types are considered samplers, modify the `isSampler` function by altering the condition checking for 'texture' or 'cubemap'.
 
-### Changing Connection Rules
-1. Modify `canConnect`: Adjust the boolean logic to allow or disallow connections between specific combinations of `PortType`s.
+### Adjusting Type Size Mapping
+To change the component size associated with a type, update the `portSize` function's switch statement for the relevant `PortType`.
 
-### Altering Expression Casting Behavior
-1. Modify `castExpr`: Change the logic within the `if/else` blocks to alter how components are sliced (`.xyzw`) or how fill values are generated for different size mismatches.
+### Changing GLSL Type Names
+To use different GLSL names for samplers, update the `glslType` function's return values for 'texture' and 'cubemap'.
 
 ## Contracts & pitfalls
-- `portSize` assumes 'texture' maps to 0, which is used as a special case in `canConnect` and `castExpr`.
-- `typeOfSize` relies on the input `size` being within the range [1, 4] for predictable output; inputs outside this range are clamped.
-- `castExpr` relies on the string literal `'xyzw'` being the correct sequence for component access when slicing.
-- `literal` assumes that if `numbers` array is shorter than `portSize(type)`, the missing values should default to 0.
+- `portSize` returns 0 for 'texture' and 'cubemap', which is used in `canConnect` logic.
+- `canConnect` logic: If either port is a sampler, they must be identical (`from === to`); otherwise, connections are always allowed (`true`).
+- `castExpr` relies on the specific component ordering ('xyzw') when truncating wider vectors.
+- `literal` assumes that if `numbers` array is shorter than `portSize(type)`, missing values should default to 0.
 
 ## Configuration
 No configuration.

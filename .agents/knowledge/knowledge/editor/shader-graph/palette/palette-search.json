@@ -1,0 +1,28 @@
+{
+  "component": {
+    "name": "palette-search",
+    "source_path": "/editor/shader-graph/palette/palette-search.ts",
+    "doc_path": "/editor/shader-graph/palette/palette-search.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility module provides core functionality for searching and ranking node definitions within the shader graph palette based on user input. It features a text normalization function, `searchable`, which handles case-insensitivity and accent removal. The primary ranking logic, `matchOf`, scores nodes by checking if query words match label, type/keywords, or description, with a lower score indicating a better match. Finally, `searchNodes` applies this scoring to filter and sort the input node definitions."
+  },
+  "graph_edges": [
+    {
+      "source": "/editor/shader-graph/palette/palette-search.ts",
+      "target": "/editor/shader-graph/palette/nodes/node-definition.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/editor/shader-graph/palette/palette-search.ts",
+      "target": "/editor/shader-graph/palette/nodes/node-description.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

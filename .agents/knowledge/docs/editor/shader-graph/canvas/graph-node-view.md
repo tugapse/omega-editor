@@ -1,49 +1,47 @@
 # GraphNodeView (`src/editor/shader-graph/canvas/graph-node-view.ts`)
 
-This component renders a single node on the shader graph canvas, displaying its header, input/output ports, and any associated compiler problems. It reports user interactions like port presses and node grabbing to the canvas manager.
+This component renders a single node on the shader graph canvas, displaying its header, input/output ports, and any associated preview information, while reporting user interactions like port presses or node grabs to the canvas controller.
 
 ## Look here to
-- How do I display the node's title, especially when it's a 'property' type?
-- Where is the logic to determine if a port should show a value hint when it is unlinked?
-- Which inputs control the visual state of the node, such as selection or compiler errors?
-- How should I trigger an event when a user clicks a node's port to start linking?
-- How is the node's height calculated based on its internal definition?
+- How to display the node's title, especially when the node definition is missing or is a property node.
+- Where to find the calculated list of visible inputs and outputs for a given node.
+- How to determine if a node should be rendered as a small reroute dot or a full node.
+- What data structure (`PortView`) is used to represent a port as seen by the view.
+- How to emit a `PortPress` event when a user clicks a port.
 
 ## Not here
-- The definition of a node's structure or its available ports: defined in `../model/graph-types`.
-- The logic for determining if a node is a preview node: handled by `../nodes/preview-node`.
-- The registry lookup for node definitions: handled by `../nodes/node-registry`.
-- The specific visual styling of the node: defined in `./graph-node-view.scss`.
+- The logic for calculating node dimensions (width/height): handled by `nodeWidth` and `nodeHeight` functions in `./node-layout`.
+- The definition of node types or their properties: referenced via `GraphNode` and `NodeRegistry`.
+- The logic for link creation and movement: handled by the canvas component that consumes the `grab` and `portPress` outputs.
+- The specific structure of the compiler problem: referenced by the `problem` input, which is provided externally.
 
 ## How it works
 ### Rendering the Node View
 1. The `GraphNodeView` component receives a `GraphNode` via the `node` input.
-2. It computes the node's display properties (like `title`, `inputs`, `outputs`) using computed properties based on the `node` input and the `NodeRegistry`.
-3. The component renders its HTML template, binding positional styles (`left`, `top`, `width`, `height`) to values derived from the `node` input.
-4. It emits `grab` when the header is pressed (left click), `portPress` when a port is pressed, and `fold` when a preview node's fold button is pressed.
+2. It computes derived states like `width`, `height`, `title`, `inputs`, and `outputs` based on the `node` input and external definitions via `NodeRegistry.forNode(this.node())`.
+3. The template renders the node, applying styles based on computed values like `selected()` or `problem()`.
+4. The component exposes outputs (`grab`, `portPress`, `fold`) which are triggered by user interactions handled in methods like `grabHeader`, `press`, and `pressFold`.
 
-### Determining Port Display
-1. The `view` method is called to generate a `PortView` for each port.
-2. It checks `portTypes` to resolve the correct `PortType` for the port.
-3. It checks `linkedInputs` to determine if the input port is connected.
-4. If an input port is unlinked, not implicit, and not a 'texture' type, it calculates a `hint` string using `formatValue` based on the node's values or the port's default.
+### Handling Port Interaction
+1. When a user clicks a port, the `press` method checks if the event button is the left mouse button (button 0).
+2. If valid, it calls `event.stopPropagation()` and emits a `PortPress` event containing the event, node ID, port ID, and side ('in' or 'out').
 
 ## Changing it
-### Modifying Node Title Logic
-1. Update the logic within the `title` computed property in `GraphNodeView`.
-2. If changing how 'property' nodes are named, ensure the logic accessing `this.node().values['name']` is correct.
-3. No other files appear to require changes based on this component's internal logic.
+### Modifying Port Hint Calculation
+1. Locate the `view` method within `GraphNodeView`.
+2. Adjust the condition for calculating the `hint` string, specifically the check `side === 'in' && !linked && !port.implicit && !isSampler(port.type)`.
+3. If changing the logic, ensure the `formatValue` function in `../properties/value-format` can handle the new data structure being passed to it.
 
-### Changing Port Hint Calculation
-1. Modify the `view` method in `GraphNodeView`.
-2. Adjust the condition `side === 'in' && !linked && !port.implicit && port.type !== 'texture'` to change when a hint is displayed.
-3. If the value formatting needs changing, update the usage of `formatValue` from `../properties/value-format`.
+### Changing Node Title Presentation
+1. Modify the `title` computed property.
+2. Alter the logic inside the `if (!def) return tr(...)` block or the subsequent string concatenation to change how the node label or name is constructed.
+3. If changing how property names are extracted, verify the structure of `this.node().values`.
 
 ## Contracts & pitfalls
-- The component relies on `node()` providing a valid `GraphNode` object; if `def` is null, fallback behavior is used.
-- The `linkedInputs` input must contain port IDs that correspond to the ports defined in the node's definition for correct linking visualization.
-- The `portPress` output emits a `PortPress` structure which the canvas layer must correctly interpret to initiate linking actions.
-- The `ChangeDetectionStrategy.OnPush` requires that all inputs (`node`, `selected`, `problem`, `linkedInputs`, `portTypes`) are correctly updated by the parent component to trigger a re-render.
+- The component relies on `node()` providing a valid `GraphNode` object; if `node()` is undefined, the component will fall back to using the unknown node label.
+- The `linkedInputs` input must contain the correct set of port IDs for the node's inputs to display link indicators correctly.
+- The `portTypes` input must correctly map "node:port" strings to `PortType` for the `view` method to assign the correct color via `PORT_COLORS`.
+- The `changeDetection: ChangeDetectionStrategy.OnPush` means that any change to the inputs (`node`, `linkedInputs`, etc.) must trigger a re-render; side effects must be managed via outputs.
 
 ## Configuration
 No configuration.

@@ -1,42 +1,44 @@
 # ScriptRegistration (`src/code-editor/script-registration.ts`)
 
-This file is responsible for automatically discovering and registering all project scripts into the game engine's dependency system using metadata present on script classes.
+This file is responsible for automatically discovering and registering all project scripts into the main application's dependency system by leveraging static metadata present on script classes.
 
 ## Look here to
-- How do I include a new set of scripts in the build process?
-- Where is the entry point script name defined for the bundle?
-- How can I ensure my script class is correctly picked up by the registration logic?
-- What happens if two scripts share the same metadata name?
+- How do I include a new script in the dependency registration process?
+- Where is the entry point script defined for the bundle?
+- How can I check if a compiled code string contains specific package script paths?
+- What is the order in which scripts are registered (project vs. package)?
+- How is the `Game` class extended to include script registrations?
 
 ## Not here
-- The definition of `Game` class structure: see [main.md](/main.md).
-- The specific implementation of `EntityBehaviour` or `RendererBehaviour`: these are assumed to be available from `omega-game-engine`.
+- The definition of script paths: handled by [code-editor/script-paths.ts](/src/code-editor/script-paths.md).
+- The source of script metadata: handled by [code-editor/script-metadata-source.ts](/src/code-editor/script-metadata-source.md).
+- The main application entry point: defined in [main.ts](/main.md).
 
 ## How it works
-### Building the script module code
-1. `ScriptRegistration.withEntry` takes a map of script paths and an optional entry script path.
-2. It constructs a new Map by adding the special `REGISTRATION_SCRIPT` pointing to the generated module code.
-3. `ScriptRegistration.module` generates the content of the starting module file:
-    a. It filters the input files to find those containing `ScriptMetadataSource.has(source)`.
-    b. It imports all necessary scripts (`import * as scriptX from ...`).
-    c. It iterates over all imported modules, collecting types that are instances of `EntityBehaviour` and possess a `metadata` object.
-    d. It checks for and logs errors if metadata is missing or if the name conflicts with an existing engine class.
-    e. It populates a `scripts` Map using the metadata name as the key.
-    f. It defines a `register` function which uses `ObjectInstanciator.addDependency` to register the script type, correctly setting the dependency type (`ClassType.RenderBehaviour` or `ClassType.EntityBehaviour`) based on the prototype instance.
-    g. It defines the exported `Game` class, which overrides `registerDependencies` to iterate over the collected `scripts` Map and call `register` for each.
-    h. It exports `scriptNames` containing all registered names.
+### Building the Registration Bundle
+1. `ScriptRegistration.withEntry` takes a map of script files and an optional entry script name, returning a new Map that includes the registration module (`REGISTRATION_SCRIPT`).
+2. `ScriptRegistration.module` generates the source code string for the module that starts the bundle.
+3. It filters all provided scripts to find those with metadata using `ScriptMetadataSource.has`.
+4. It iterates over all imported modules, extracts all types, and filters them to only include types that are functions, possess a `metadata` property, and whose prototype is an instance of `EntityBehaviour`.
+5. For each valid type, it checks for a `name` in its metadata; if present and unique, it stores the type in the `scripts` Map.
+6. The `register` function is called for each script type, which uses `ObjectInstanciator.addDependency` to register the script's dependency with the appropriate class type (`ClassType.RenderBehaviour` or `ClassType.EntityBehaviour`).
+7. Finally, the `Game` class is exported, which extends the base `Game` from `main.ts` and overrides `registerDependencies` to iterate over the collected `scripts` and call `register` for each.
+
+### Checking Package Inclusion
+1. `ScriptRegistration.hasPackages` checks if every path provided in `paths` is included within the `code` string after URL encoding.
 
 ## Changing it
-### Adding a new script type to be registered
-1. Ensure the script class has a `static metadata` property containing a `name`.
-2. Verify the script class prototype is an instance of `EntityBehaviour` or `RendererBehaviour`.
-3. If the script is intended to be the main entry point, ensure its path is correctly provided to `ScriptRegistration.withEntry`.
+### Adding a new script to dependency registration
+1. Ensure the new script class has a `static metadata` containing a `name`.
+2. Update the `files` map passed to `ScriptRegistration.withEntry` to include the new script's path.
+3. If the script is part of a package, ensure its path is correctly listed in the package paths used by `ScriptRegistration.hasPackages`.
 
 ## Contracts & pitfalls
-- Scripts must have a `static metadata` object containing a `name` for registration to occur.
-- If a script's metadata name matches an existing engine class name, it will be ignored and logged as an error.
-- If two scripts share the same metadata name, only the last one processed will be registered, and a warning will be logged.
-- The generated module relies on `omega-game-engine` providing `ClassType`, `EntityBehaviour`, `ObjectInstanciator`, and `RendererBehaviour`.
+- The registration relies on script classes having a `static metadata` object containing a `name`.
+- If a script's metadata lacks a `name`, it will be logged as an error and not registered.
+- If a script's name matches an existing engine class name, it will be logged as an error and not registered.
+- If two scripts share the same name, only the last one encountered during iteration will be used.
+- The registration order prioritizes project scripts over package scripts due to `packagesFirst` logic.
 
 ## Configuration
 No configuration.

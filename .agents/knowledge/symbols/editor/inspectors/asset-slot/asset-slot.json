@@ -1,0 +1,292 @@
+{
+  "source_path": "/editor/inspectors/asset-slot/asset-slot.ts",
+  "symbols": [
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot",
+      "label": "Class",
+      "name": "AssetSlot",
+      "parent": "",
+      "signature": "export class AssetSlot {",
+      "description": "Component that renders a field for holding a project file, allowing selection via a modal or by dropping an asset from the Asset Explorer. It emits the URI of the selected asset or an empty string if none is picked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.tr",
+      "label": "Property",
+      "name": "AssetSlot.tr",
+      "parent": "AssetSlot",
+      "signature": "protected readonly tr = tr;",
+      "description": "Provides access to the internationalization function scoped for this component.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.explorer",
+      "label": "Property",
+      "name": "AssetSlot.explorer",
+      "parent": "AssetSlot",
+      "signature": "private readonly explorer = inject(AssetsExplorerService);",
+      "description": "Injects the AssetsExplorerService to interact with the project file system and asset listings.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.uri",
+      "label": "Property",
+      "name": "AssetSlot.uri",
+      "parent": "AssetSlot",
+      "signature": "readonly uri = input('');",
+      "description": "Input binding that provides the URI of the asset currently held by this slot, defaulting to an empty string.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.accepts",
+      "label": "Property",
+      "name": "AssetSlot.accepts",
+      "parent": "AssetSlot",
+      "signature": "readonly accepts = input.required<AssetSlotKind>();",
+      "description": "Required input binding specifying the kind of asset this slot accepts, which determines validation criteria.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.noneLabel",
+      "label": "Property",
+      "name": "AssetSlot.noneLabel",
+      "parent": "AssetSlot",
+      "signature": "readonly noneLabel = input('');",
+      "description": "Optional input binding providing a custom label to display when the slot contains no asset, falling back to a default translation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.picked",
+      "label": "Property",
+      "name": "AssetSlot.picked",
+      "parent": "AssetSlot",
+      "signature": "readonly picked = output<string>();",
+      "description": "Output event emitter that signals the URI of the asset selected by the user. Emits an empty string if no asset is picked.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.isOpen",
+      "label": "Property",
+      "name": "AssetSlot.isOpen",
+      "parent": "AssetSlot",
+      "signature": "readonly isOpen = signal(false);",
+      "description": "A signal tracking whether the asset selection modal is currently open.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.isDragOver",
+      "label": "Property",
+      "name": "AssetSlot.isDragOver",
+      "parent": "AssetSlot",
+      "signature": "readonly isDragOver = signal(false);",
+      "description": "A signal tracking whether a drag operation is currently hovering over the component area.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.search",
+      "label": "Property",
+      "name": "AssetSlot.search",
+      "parent": "AssetSlot",
+      "signature": "readonly search = signal('');",
+      "description": "A signal holding the current search query entered by the user to filter available assets.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.kind",
+      "label": "Property",
+      "name": "AssetSlot.kind",
+      "parent": "AssetSlot",
+      "signature": "protected readonly kind = computed(() => ASSET_SLOT_KINDS[this.accepts()]);",
+      "description": "Computes and returns the specific kind object associated with the slot's accepted asset type.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.none",
+      "label": "Property",
+      "name": "AssetSlot.none",
+      "parent": "AssetSlot",
+      "signature": "protected readonly none = computed(() => this.noneLabel() || tr('label.none'));",
+      "description": "Computes the display label for the slot when it is empty, prioritizing the provided noneLabel or falling back to a translated default.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.name",
+      "label": "Property",
+      "name": "AssetSlot.name",
+      "parent": "AssetSlot",
+      "signature": "readonly name = computed(() => {",
+      "description": "Computes the display name of the asset in the slot. It attempts to find the asset's name using its ID derived from the current URI; if the ID is missing, it returns the URI or the configured 'none' label.",
+      "params": {},
+      "returns": "the asset's name, or the URI, or the error message if the file is missing from the explorer service",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.files",
+        "TextureRefs.assetId",
+        "tr"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.choices",
+      "label": "Property",
+      "name": "AssetSlot.choices",
+      "parent": "AssetSlot",
+      "signature": "readonly choices = computed(() => {",
+      "description": "Computes the list of assets available for selection in the dropdown. It filters all files from the explorer based on two criteria: the slot's acceptance criteria and whether the file path matches the current search query.",
+      "params": {},
+      "returns": "an array of matching and sorted asset objects",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AssetsExplorerService.files",
+        "slotTakes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.toggle",
+      "label": "Method",
+      "name": "AssetSlot.toggle",
+      "parent": "AssetSlot",
+      "signature": "toggle(event: MouseEvent): void",
+      "description": "Toggles the visibility state of the asset selection modal. When called, it prevents default and stop propagation events, resets the search input to empty, and inverts the current open state.",
+      "params": {
+        "event": "The mouse event triggering the toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isOpen signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.choose",
+      "label": "Method",
+      "name": "AssetSlot.choose",
+      "parent": "AssetSlot",
+      "signature": "choose(id: string | null): void",
+      "description": "Sets the modal to closed and emits the URI corresponding to the provided asset ID. If the ID is null, it emits an empty string.",
+      "params": {
+        "id": "The ID of the asset to select, or null if none is selected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isOpen signal and emits via picked output",
+      "calls": [
+        "TextureRefs.uri"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.close",
+      "label": "Method",
+      "name": "AssetSlot.close",
+      "parent": "AssetSlot",
+      "signature": "@HostListener('document:click') close(): void",
+      "description": "Closes the asset selection modal when a click event occurs anywhere on the document.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isOpen signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.onDragOver",
+      "label": "Method",
+      "name": "AssetSlot.onDragOver",
+      "parent": "AssetSlot",
+      "signature": "onDragOver(event: DragEvent): void",
+      "description": "Handles drag over events on the component. It checks if the drag type is OMEGA_ASSET_DRAG_TYPE; if so, it prevents default behavior, sets the drop effect to 'copy', and sets the internal isDragOver signal to true.",
+      "params": {
+        "event": "The drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isDragOver signal",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/editor/inspectors/asset-slot/asset-slot.ts#AssetSlot.onDrop",
+      "label": "Method",
+      "name": "AssetSlot.onDrop",
+      "parent": "AssetSlot",
+      "signature": "onDrop(event: DragEvent): void",
+      "description": "Handles asset drop events on the component. It first sets isDragOver to false, extracts the asset using AssetDrag.asset(event), and if an asset is found, it checks if the slot accepts it. If valid, it calls choose(asset.id); otherwise, it notifies the explorer service of an error.",
+      "params": {
+        "event": "The drag event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal isDragOver signal, calls choose, and calls explorer.notify",
+      "calls": [
+        "AssetDrag.asset",
+        "AssetSlot.choose",
+        "AssetsExplorerService.notify"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

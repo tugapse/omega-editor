@@ -2,28 +2,25 @@
   "source_path": "/editor/shader-graph/compiler/graph-order.ts",
   "symbols": [
     {
-      "id": "/editor/shader-graph/compiler/graph-order.ts#linksByInput",
+      "id": "src/editor/shader-graph/compiler/graph-order.ts#linksByInput",
       "label": "Function",
       "name": "linksByInput",
-      "parent": "",
-      "signature": "export function linksByInput(graph: ShaderGraph): Map<string, GraphLink>",
-      "description": "Creates a map where keys are formatted as \"node:port\" and values are the corresponding GraphLink objects. This allows for quick lookup of all links feeding into a specific input port.",
       "params": {
-        "graph": "The ShaderGraph object containing all links and nodes."
+        "graph": "The ShaderGraph object containing the graph structure"
       },
-      "returns": "A Map where keys are input identifiers (e.g., \"nodeA:portB\") and values are the GraphLink objects feeding into that input.",
+      "returns": "A Map where keys are 'node:port' strings and values are the corresponding GraphLink objects.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/compiler/graph-order.ts#NodeOrder",
-      "label": "Type",
+      "id": "src/editor/shader-graph/compiler/graph-order.ts#NodeOrder",
+      "label": "Interface",
       "name": "NodeOrder",
       "parent": "",
-      "signature": "export interface NodeOrder { order: GraphNode[]; cycle: string[]; }",
-      "description": "Defines the structure for the result of a graph traversal, containing the determined execution order of nodes and any detected cycle nodes.",
+      "signature": "interface NodeOrder { order: GraphNode[]; cycle: string[]; }",
+      "description": "Defines the structure returned when calculating node execution order, containing the ordered nodes and any detected cycle path.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -32,35 +29,29 @@
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/compiler/graph-order.ts#orderFrom",
+      "id": "src/editor/shader-graph/compiler/graph-order.ts#orderFrom",
       "label": "Function",
       "name": "orderFrom",
-      "parent": "",
-      "signature": "export function orderFrom(graph: ShaderGraph, rootId: string): NodeOrder",
-      "description": "Determines a topological execution order for nodes reachable from a specified root node. It performs a depth-first traversal, ensuring that every node appears after all nodes it reads. If a cycle is detected, the returned order is empty.",
       "params": {
-        "graph": "The ShaderGraph object to analyze.",
-        "rootId": "The ID of the node from which to start the traversal (the output node)."
+        "graph": "The ShaderGraph object from which to derive the execution order.",
+        "rootIds": "One or more node IDs (strings) from which to start the backward traversal (the outputs)."
       },
-      "returns": "A NodeOrder object containing the ordered list of nodes or an empty order if a cycle exists.",
+      "returns": "A NodeOrder object containing the topologically sorted nodes reachable from the roots, or an empty order if a cycle is found.",
       "raises": [],
       "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
     {
-      "id": "/editor/shader-graph/compiler/graph-order.ts#wouldCycle",
+      "id": "src/editor/shader-graph/compiler/graph-order.ts#wouldCycle",
       "label": "Function",
       "name": "wouldCycle",
-      "parent": "",
-      "signature": "export function wouldCycle(graph: ShaderGraph, from: string, to: string): boolean",
-      "description": "Checks if establishing a link from the 'from' node to the 'to' node would result in a cycle within the graph. This delegates the check to an external function.",
       "params": {
-        "graph": "The ShaderGraph object.",
+        "graph": "The ShaderGraph object representing the graph.",
         "from": "The ID of the node whose output would be linked.",
-        "to": "The ID of the node whose input would take the link."
+        "to": "The ID of the node whose input would receive the link."
       },
-      "returns": "A boolean indicating whether adding the link would create a cycle.",
+      "returns": "A boolean indicating whether adding a link from 'from' to 'to' would create a cycle.",
       "raises": [],
       "side_effects": "",
       "calls": [

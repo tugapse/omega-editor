@@ -7,7 +7,7 @@
       "name": "VSCRIPT_DEBUG_DIR",
       "parent": "",
       "signature": "export const VSCRIPT_DEBUG_DIR = 'Build/vscript-debug/';",
-      "description": "Defines the folder path under Build/ where debug TypeScript files are written when the debug flag is enabled.",
+      "description": "Defines the directory path under Build/ where debug TypeScript files are written when the debug flag is enabled.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -17,11 +17,11 @@
     },
     {
       "id": "/editor/visual-script/files/visual-script-files.service.ts#VisualScriptFile",
-      "label": "Type",
+      "label": "Interface",
       "name": "VisualScriptFile",
       "parent": "",
       "signature": "export interface VisualScriptFile { id: string; path: string; }",
-      "description": "Represents a visual script file within a project, containing its unique ID and virtual path.",
+      "description": "Represents a .vscript file within a project, containing its unique ID and virtual path.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -31,11 +31,11 @@
     },
     {
       "id": "/editor/visual-script/files/visual-script-files.service.ts#CompiledVisualScript",
-      "label": "Type",
+      "label": "Interface",
       "name": "CompiledVisualScript",
       "parent": "",
       "signature": "export interface CompiledVisualScript { path: string; sourcePath: string; code: string | null; }",
-      "description": "Represents a visual script after it has been compiled into TypeScript, including its path, original source path, and emitted code.",
+      "description": "Represents a visual script that has been compiled into TypeScript, containing its paths and the resulting code.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -48,8 +48,8 @@
       "label": "Class",
       "name": "VisualScriptFilesService",
       "parent": "",
-      "signature": "@Injectable({ providedIn: 'root' }) export class VisualScriptFilesService {",
-      "description": "Service that manages the lifecycle of .vscript assets, handling reading, writing, compilation into TypeScript, and synchronization of debug output files within a project.",
+      "signature": "@Injectable({ providedIn: 'root' }) export class VisualScriptFilesService { private readonly api = inject(AssetService, { optional: true }); }",
+      "description": "Service that manages the lifecycle of .vscript assets, including reading, writing, compiling them into TypeScript, and handling debug script synchronization.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -63,11 +63,11 @@
       "name": "VisualScriptFilesService.isVisualScript",
       "parent": "VisualScriptFilesService",
       "signature": "static isVisualScript(asset: { virtualPath: string }): boolean",
-      "description": "Checks if a given asset is a .vscript file by testing its virtual path against a regex matching '.vscript' case-insensitively.",
+      "description": "Checks if a given asset's virtual path ends with the .vscript extension, case-insensitively.",
       "params": {
-        "asset": "An object containing the virtualPath of an asset"
+        "asset": "An object containing the virtualPath of the asset."
       },
-      "returns": "boolean indicating if the asset is a visual script",
+      "returns": "true if the asset is a .vscript file, false otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -79,17 +79,14 @@
       "name": "VisualScriptFilesService.defaultClassName",
       "parent": "VisualScriptFilesService",
       "signature": "static defaultClassName(virtualPath: string): string",
-      "description": "Derives the default PascalCase class name from a .vscript virtual path by replacing the extension and using ScriptPaths utility.",
+      "description": "Derives the default PascalCase class name from a given .vscript virtual path by replacing the extension and transforming the path structure.",
       "params": {
-        "virtualPath": "The virtual path of the .vscript file"
+        "virtualPath": "The virtual path of the .vscript file."
       },
-      "returns": "The derived class name string",
+      "returns": "The derived PascalCase class name string.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ScriptPaths.className",
-        "ScriptPaths.fromVirtual"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -98,16 +95,14 @@
       "name": "VisualScriptFilesService.virtualScriptPath",
       "parent": "VisualScriptFilesService",
       "signature": "static virtualScriptPath(virtualPath: string): string",
-      "description": "Generates the virtual .ts path relative to Scripts/ for bundling purposes by replacing the .vscript extension with .vscript.ts.",
+      "description": "Calculates the virtual .ts path relative to Scripts/ for bundling purposes, ensuring it does not collide with manually created .ts files.",
       "params": {
-        "virtualPath": "The original .vscript virtual path"
+        "virtualPath": "The original virtual path of the .vscript file."
       },
-      "returns": "The resulting virtual .ts path string",
+      "returns": "The calculated virtual .ts path string.",
       "raises": [],
       "side_effects": "",
-      "calls": [
-        "ScriptPaths.fromVirtual"
-      ],
+      "calls": [],
       "docstring_drift": ""
     },
     {
@@ -116,20 +111,18 @@
       "name": "VisualScriptFilesService.load",
       "parent": "VisualScriptFilesService",
       "signature": "async load(projectId: string, file: VisualScriptFile): Promise<VisualScriptGraph>",
-      "description": "Loads the raw text content of a specific .vscript file by retrieving it via AssetService and then parsing the text into a VisualScriptGraph.",
+      "description": "Loads the text content of a specific .vscript file from the asset service and parses it into a VisualScriptGraph object.",
       "params": {
-        "projectId": "The ID of the project",
-        "file": "The VisualScriptFile object containing the asset ID and path"
+        "projectId": "The ID of the project.",
+        "file": "The VisualScriptFile object containing the file's ID and path."
       },
-      "returns": "A Promise resolving to the VisualScriptGraph object",
+      "returns": "A promise resolving to the VisualScriptGraph object.",
       "raises": [
-        "Error when AssetService is not available"
+        "Error when AssetService is not available."
       ],
       "side_effects": "",
       "calls": [
-        "this.api.getTextAssetContent",
-        "firstValueFrom",
-        "VisualScriptDocumentFile.read"
+        "AssetService.getTextAssetContent"
       ],
       "docstring_drift": ""
     },
@@ -139,23 +132,22 @@
       "name": "VisualScriptFilesService.create",
       "parent": "VisualScriptFilesService",
       "signature": "async create(projectId: string, folder: string, name: string): Promise<VisualScriptFile>",
-      "description": "Creates a new .vscript file asset within a project by generating default content, creating a File object, and uploading it via AssetService.",
+      "description": "Creates a new .vscript file within a specified project structure by generating a default graph and uploading it as an asset.",
       "params": {
-        "projectId": "The ID of the project",
-        "folder": "Optional folder path for the new asset",
-        "name": "The desired name for the new .vscript file"
+        "projectId": "The ID of the project.",
+        "folder": "Optional folder path where the file should be created.",
+        "name": "The desired name for the new .vscript file."
       },
-      "returns": "A Promise resolving to the newly created VisualScriptFile object",
+      "returns": "A promise resolving to the newly created VisualScriptFile object.",
       "raises": [
-        "Error when AssetService is not available"
+        "Error when AssetService is not available."
       ],
-      "side_effects": "Uploads a new asset to the project via AssetService",
+      "side_effects": "Uploads a new asset to the project.",
       "calls": [
         "AssetKinds.ofType",
         "ScriptPaths.className",
         "VisualScriptDocumentFile.write",
-        "this.api.uploadAsset",
-        "firstValueFrom"
+        "AssetService.uploadAsset"
       ],
       "docstring_drift": ""
     },
@@ -165,21 +157,20 @@
       "name": "VisualScriptFilesService.save",
       "parent": "VisualScriptFilesService",
       "signature": "async save(projectId: string, file: VisualScriptFile, graph: VisualScriptGraph): Promise<void>",
-      "description": "Saves an existing visual script by writing the provided VisualScriptGraph to text and updating the asset content using AssetService.",
+      "description": "Updates the content of an existing .vscript asset by serializing the provided VisualScriptGraph into text and updating the asset.",
       "params": {
-        "projectId": "The ID of the project",
-        "file": "The VisualScriptFile object representing the asset to save",
-        "graph": "The VisualScriptGraph object containing the content to save"
+        "projectId": "The ID of the project.",
+        "file": "The VisualScriptFile object representing the asset to update.",
+        "graph": "The VisualScriptGraph object containing the new content."
       },
-      "returns": "void",
+      "returns": "A promise that resolves when the update is complete.",
       "raises": [
-        "Error when AssetService is not available"
+        "Error when AssetService is not available."
       ],
-      "side_effects": "Mutates the content of an existing asset in the project",
+      "side_effects": "Mutates the content of an existing asset in the project.",
       "calls": [
-        "VisualScriptDocumentFile.write",
-        "this.api.updateRawAssetContent",
-        "firstValueFrom"
+        "AssetService.updateRawAssetContent",
+        "VisualScriptDocumentFile.write"
       ],
       "docstring_drift": ""
     },
@@ -189,21 +180,20 @@
       "name": "VisualScriptFilesService.convertToScript",
       "parent": "VisualScriptFilesService",
       "signature": "async convertToScript(projectId: string, file: VisualScriptFile, code: string): Promise<{ id: string; path: string }>",
-      "description": "Converts an existing .vscript file into a standalone .ts script asset by uploading the provided code content to the appropriate folder.",
+      "description": "Generates a standalone editable .ts script adjacent to the source .vscript file by uploading the provided code as a new asset.",
       "params": {
-        "projectId": "The ID of the project",
-        "file": "The VisualScriptFile object representing the source asset",
-        "code": "The TypeScript source code to be written"
+        "projectId": "The ID of the project.",
+        "file": "The VisualScriptFile object corresponding to the source .vscript.",
+        "code": "The TypeScript source code content to be written."
       },
-      "returns": "A Promise resolving to an object containing the new asset's ID and path",
+      "returns": "A promise resolving to an object containing the new asset's ID and path.",
       "raises": [
-        "Error when AssetService is not available"
+        "Error when AssetService is not available."
       ],
-      "side_effects": "Uploads a new asset (the .ts file) to the project",
+      "side_effects": "Uploads a new asset to the project.",
       "calls": [
         "AssetPaths.parent",
-        "this.api.uploadAsset",
-        "firstValueFrom"
+        "AssetService.uploadAsset"
       ],
       "docstring_drift": ""
     },
@@ -213,21 +203,20 @@
       "name": "VisualScriptFilesService.readCompiledScripts",
       "parent": "VisualScriptFilesService",
       "signature": "async readCompiledScripts(projectId: string): Promise<CompiledVisualScript[]>",
-      "description": "Reads every .vscript asset in the project, retrieves its content, compiles the graph into TypeScript, and returns an array of compiled script objects.",
+      "description": "Reads all .vscript assets within a project, compiles each graph into TypeScript code in memory, and returns an array of compiled script objects.",
       "params": {
-        "projectId": "The ID of the project"
+        "projectId": "The ID of the project."
       },
-      "returns": "A Promise resolving to an array of CompiledVisualScript objects",
+      "returns": "A promise resolving to an array of CompiledVisualScript objects.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "this.api.listAssets",
-        "firstValueFrom",
+        "AssetService.listAssets",
+        "AssetService.getTextAssetContent",
         "VisualScriptDocumentFile.read",
         "compileVisualScript",
         "VisualScriptFilesService.defaultClassName",
-        "VisualScriptFilesService.virtualScriptPath",
-        "Promise.all"
+        "VisualScriptFilesService.virtualScriptPath"
       ],
       "docstring_drift": ""
     },
@@ -239,20 +228,18 @@
       "signature": "async syncDebugScripts(projectId: string, scripts: readonly CompiledVisualScript[], enabled: boolean): Promise<void>",
       "description": "Synchronizes debug TypeScript files by either writing them under VSCRIPT_DEBUG_DIR if enabled, or deleting all existing debug assets if disabled.",
       "params": {
-        "projectId": "The ID of the project",
-        "scripts": "A read-only array of CompiledVisualScript objects to sync",
-        "enabled": "A boolean flag indicating whether to enable or disable debug synchronization"
+        "projectId": "The ID of the project.",
+        "scripts": "A read-only array of CompiledVisualScript objects to be synced.",
+        "enabled": "A boolean flag indicating whether debug scripts should be written."
       },
-      "returns": "void",
+      "returns": "A promise that resolves when synchronization is complete.",
       "raises": [],
-      "side_effects": "Reads and potentially deletes/uploads assets in the project",
+      "side_effects": "Reads and potentially deletes/writes assets in the project.",
       "calls": [
-        "this.api.listAssets",
-        "firstValueFrom",
-        "AssetPaths.parent",
-        "this.api.uploadAsset",
-        "this.api.deleteAsset",
-        "Promise.all"
+        "AssetService.listAssets",
+        "AssetService.deleteAsset",
+        "AssetService.uploadAsset",
+        "AssetPaths.parent"
       ],
       "docstring_drift": ""
     },
@@ -262,15 +249,15 @@
       "name": "VisualScriptFilesService.cleanDebugScripts",
       "parent": "VisualScriptFilesService",
       "signature": "async cleanDebugScripts(projectId: string): Promise<void>",
-      "description": "Cleans up all temporary debug files located in the VSCRIPT_DEBUG_DIR by calling syncDebugScripts with enabled set to false.",
+      "description": "Forces the deletion of all temporary debug files located in the VSCRIPT_DEBUG_DIR by calling syncDebugScripts with the disabled flag.",
       "params": {
-        "projectId": "The ID of the project"
+        "projectId": "The ID of the project."
       },
-      "returns": "void",
+      "returns": "A promise that resolves when cleanup is complete.",
       "raises": [],
-      "side_effects": "Deletes assets from the project",
+      "side_effects": "Deletes assets from the project.",
       "calls": [
-        "this.syncDebugScripts"
+        "VisualScriptFilesService.syncDebugScripts"
       ],
       "docstring_drift": ""
     },
@@ -280,14 +267,16 @@
       "name": "VisualScriptFilesService.displayPath",
       "parent": "VisualScriptFilesService",
       "signature": "static displayPath(relPath: string): string",
-      "description": "Ensures a relative path starts with SCRIPTS_DIR by prepending it if necessary, aiding in error message clarity.",
+      "description": "Ensures a relative path string is correctly prefixed with Scripts/ if it does not already start with SCRIPTS_DIR, otherwise it converts it to a virtual path.",
       "params": {
-        "relPath": "The relative path string"
+        "relPath": "The relative path string to check and potentially modify."
       },
-      "returns": "The path string prefixed with SCRIPTS_DIR if it was missing",
+      "returns": "The standardized path string.",
       "raises": [],
       "side_effects": "",
-      "calls": [],
+      "calls": [
+        "ScriptPaths.toVirtual"
+      ],
       "docstring_drift": ""
     }
   ]

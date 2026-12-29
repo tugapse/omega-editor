@@ -1,60 +1,77 @@
 # EntityInspector (`src/editor/inspectors/entity-inspector/entity-inspector.ts`)
 
-This component is responsible for displaying and managing all properties and attached behaviours of a selected `SceneEntity` within the editor interface.
+This component is responsible for displaying and managing the properties and attached behaviours of a selected `SceneEntity` within the editor interface.
 
 ## Look here to
-- How to change the list of properties displayed in the inspector for a given entity.
-- How to implement custom logic for a new type of entity property or behaviour.
-- Where to find the logic for applying or reverting entity overrides when dealing with prefabs.
-- How to add a new behaviour to an entity via the context menu.
-- What properties are automatically excluded from the inspector display.
+- How do I change the list of properties that are hidden from the inspector?
+- Where is the logic to count prefab overrides for a specific instance?
+- How can I programmatically trigger the selection of the prefab file in the Asset Explorer?
+- What happens when I change the entity's name or tag via the inspector?
+- How is the list of properties prepared for display based on the entity's structure?
+- Which behaviours are considered physics-related or terrain parts?
 
 ## Not here
-- The definition or implementation of individual behaviours (e.g., `TerrainBehaviour`, `ColliderBehaviour`). These are defined in `omega-game-engine`.
-- The specific UI components used for editing properties (e.g., `TextInputInspector`, `ColorInspector`). These are imported components.
-- The logic for asset file navigation or selection, which is handled by `AssetsExplorerService` ([editor/assets/explorer/assets-explorer.service.md]).
+- The definition of individual behaviours (e.g., `ColliderBehaviour`, `AudioEmitterBehaviour`): These are defined in `omega-game-engine`.
+- The UI components used for displaying properties (e.g., `TextInputInspector`): These are imported components.
+- The specific logic for rendering the inspector panel: Handled by `InpectorTogglePanel` ([editor/inspectors/inpector-toggle-panel/inpector-toggle-panel.md]).
 
 ## How it works
-### Initializing and Preparing Properties
-1. The component is initialized, setting up default exclusions in `excludeProperties` and initializing injected services.
-2. When `targetEntity` is set via the `@Input()`, `_isScene` is determined, and `prepareProperties(entity)` is called.
-3. `prepareProperties` iterates over `Object.keys(entity)`, filters keys using `isPropertyValid` (checking for non-private status and exclusion), and maps valid keys to `ITargetProperty` objects via `mapProperty`.
+### Setting the Target Entity
+1. The `targetEntity` setter is called with a `SceneEntity`.
+2. `this.countedFor` is reset to `null`.
+3. `this._isScene` is set based on whether `entity.className` is 'Scene'.
+4. `prepareProperties(entity)` is called to populate `objectsToshow`.
+5. `this.entity` is set to the provided entity.
+
+### Preparing Properties for Display
+1. `prepareProperties(entity)` is called.
+2. It retrieves all keys from `EntitySections.keys(entity)` (own properties).
+3. It filters all keys of `entity` that are not in `own` and pass `isPropertyValid(key)`.
+4. Each valid key is mapped to an `ITargetProperty` via `mapProperty(entity, key)`.
 
 ### Handling Property Changes
-1. When a property value changes via a generic control, `onValueChanged` is called, which directly sets the value on `this.entity[entityProperty.key]` and updates the property model.
-2. When an enum changes, `onEnumChange` updates the entity property and requests a canvas resize.
-3. When a default property changes, `onDefaultChanged` updates the entity property and requests a canvas resize.
+1. If `onValueChanged` is called, the value is applied directly to `this.entity[entityProperty.key]` and the property model is updated.
+2. If `onColorChanged` is called, the color is applied directly to `this.entity[entityProperty.key]`.
+3. If `onEnumChange` is called, the entity's property is set to the `menuItem.value`, and `editorService.requestCanvasResize()` is called.
+4. If `onDefaultChanged` is called, the value is applied directly to `this.entity![item.key]`.
 
-### Prefab Interaction Flow
-1. To count overrides, `countOverrides()` is called, which calls `links.overrideCount(root)` on the instance root to determine `prefabOverrideCount`.
-2. To show the prefab asset, `showPrefab()` uses `prefabFile` (derived from `prefabRoot?.prefabUri`) to navigate and select the file in the Asset Explorer.
-3. To revert overrides, `revertPrefab()` calls `links.revert(root)` within the protected `run` method, which manages `prefabBusy` state.
-4. To apply overrides, `applyToPrefab()` calls `links.applyToPrefab(root)` within the protected `run` method.
+### Prefab Override Management
+1. `countOverrides()` is called to check if the current entity instance root (`instanceRoot`) has been counted.
+2. If not counted, `this.countedFor` is set to the root.
+3. `this.links.overrideCount(root)` is called asynchronously.
+4. Upon success, `this.prefabOverrideCount` is set, and `cdrPrefab.markForCheck()` is called.
+5. `revertPrefab()` calls `this.links.revert(root)` to revert overrides.
+6. `applyToPrefab()` calls `this.links.applyToPrefab(root)` to push overrides.
 
-### Adding Behaviours Flow
-1. When `onAddBehaviourRequested` is triggered, the component retrieves available behaviours using `behaviourCreator.kinds()` and sets `isAddBehaviourMenuOpen` to true.
-2. When a behaviour is selected via `onBehaviourSelected`, `behaviourCreator.add([this.entity], behaviour)` is called to attach the behaviour to the entity.
+### Adding Behaviours
+1. `onAddBehaviourRequested(event)` is triggered on click.
+2. It calculates menu position (`menuX`, `menuY`) relative to the click target.
+3. `this.availableBehaviours` is populated by calling `this.behaviourCreator.kinds()`.
+4. `this.isAddBehaviourMenuOpen` is set to true.
+5. `onBehaviourSelected(behaviour)` calls `this.behaviourCreator.add([this.entity], behaviour)` to add the behaviour to the entity.
 
 ## Changing it
-### Modifying Property Display Logic
-1. Update `isPropertyValid(key)` if new properties need to be shown or hidden based on criteria other than the exclusion list.
-2. Modify `mapProperty` if a new type of property requires different structuring in the resulting `ITargetProperty`.
+### Modifying Property Visibility
+1. Update the `excludeProperties` array in the constructor or directly in the class definition.
+2. Ensure that any new properties you wish to hide are added to this list.
 
-### Implementing a New Behaviour Inspector
-1. Define the new behaviour type in `omega-game-engine` (external to this file).
-2. Add the new behaviour type to the `TERRAIN_PARTS` array if it is a terrain part, or add specific checks (e.g., `isAudio`, `isRenderer`) if it requires a dedicated inspector.
-3. Ensure the new behaviour is registered with `BehaviourCreatorService` so it appears in the menu accessible via `onAddBehaviourRequested`.
+### Changing the Property Mapping Logic
+1. Modify `mapProperty(entity: SceneEntity, key: string)` to alter how a raw entity property is transformed into an `ITargetProperty`.
+2. If the logic depends on external state, ensure that `this._enums` is correctly populated in the constructor.
 
-### Changing Prefab Override Behavior
-1. Modify the `run` method to incorporate new error handling or state management logic around the asynchronous prefab operations.
-2. Adjust the logic within `countOverrides` if the definition of "instance root" or "override count" needs refinement.
+### Implementing a Custom Change Handler
+1. Override `onDefaultChange()` if you need custom logic for a specific property type change, replacing the current implementation which throws an error.
+
+### Altering Prefab Linking Behavior
+1. To change how prefab overrides are applied or reverted, modify the logic within `run()` or the calls to `this.links.revert(root)` and `this.links.applyToPrefab(root)`.
+2. If the error handling needs adjustment, modify the `catch` block within `run()`, potentially changing the notification call to `this.explorer.notify(...)`.
 
 ## Contracts & pitfalls
-- The component relies on `this.entity` being correctly set via the `targetEntity` input to function; if `entity` is null, property preparation and change handling will fail or do nothing.
-- Prefab operations (`revertPrefab`, `applyToPrefab`) are asynchronous and rely on the state managed by `PrefabLinkService` ([editor/assets/explorer/prefab-link.service.md]).
-- The `run` method handles errors from prefab operations by notifying the user via `AssetsExplorerService` ([editor/assets/explorer/assets-explorer.service.md]) using the translated error message.
-- `onValueChanged` and `onColorChanged` both call `editorService.requestCanvasResize()`, meaning any change to a primitive property triggers a UI redraw request.
-- The `excludeProperties` list must be kept in sync with any properties that should never be exposed in the inspector.
+- The `targetEntity` setter relies on `entity.className` to determine if it is a 'Scene' entity, which affects internal state (`_isScene`).
+- `countOverrides()` must only be called once per `instanceRoot` to prevent redundant API calls; this is managed by `this.countedFor`.
+- `onValueChanged` and `onColorChanged` directly mutate the underlying `SceneEntity` instance (`this.entity[key] = value`), meaning external systems relying on immutable state must account for direct mutation.
+- The `run` helper manages `prefabBusy` state; if an asynchronous action fails, `this.countedFor` is reset in the `finally` block.
+- `isTerrainPart(behaviour)` relies on the external function `isTerrainPart(this.entity, behaviour)` from `[editor/scene/entities/terrain-parts.ts]`.
 
 ## Configuration
 No configuration.

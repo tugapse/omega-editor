@@ -1,57 +1,52 @@
 # Graph Compiler (`src/editor/shader-graph/compiler/graph-compiler.ts`)
 
-This file is responsible for traversing a `ShaderGraph`, resolving node dependencies, and generating the final GLSL code structure (`CompiledShaderGraph`) by emitting node logic into a body writer.
+This file is responsible for traversing a `ShaderGraph`, resolving dependencies, and generating the final GLSL code structure (`CompiledShaderGraph`) by emitting GLSL statements from each node in the correct execution order.
 
 ## Look here to
-- check if a graph has exactly one output node before compilation begins
-- determine the compilation order of nodes starting from the graph's output
-- find out why a node fails to compile (e.g., type mismatch, cycle detection)
-- see how GLSL declarations (properties/globals) are collected during compilation
-- understand how vertex shader generation is handled when the output node specifies vertex reach
-- find the function to compile a graph given a custom node lookup mechanism
+- How to check if a graph has zero or multiple output nodes before compilation starts?
+- Where to find the execution order of nodes when compiling a `ShaderGraph`?
+- How to handle type mismatches during input resolution for a node?
+- What to check for if the graph contains a cycle?
+- How to modify the GLSL output by injecting custom statements via `GlslSink`?
+- How to determine if a node is restricted to vertex or pixel stages?
 
 ## Not here
-- The definition of a node's kind, which is found in the node registry ([../nodes/node-registry.md](../nodes/node-registry.md)).
-- The structure of the final compiled graph, which is defined in `omega-game-engine`.
-- The specific logic for how individual nodes emit GLSL, which is provided by the node definition itself (via `def.emit`).
+- The definition of a `ShaderGraph` or its constituent nodes ([../model/graph-types.md]).
+- The specific implementation details of individual node logic (e.g., how a specific node calculates its output) ([../nodes/node-definition.md]).
+- The structure of the engine's compiled shader representation ([omega-game-engine.md]).
 
 ## How it works
-### Initial Validation and Setup
-1. Check if the `ShaderGraph` has zero output nodes; if so, compilation fails with 'no_output'.
-2. Check if the `ShaderGraph` has more than one output node; if so, compilation fails with 'many_outputs'.
-3. Determine the compilation order using `orderFrom(graph, output.id)` and check for cycles; if a cycle exists, compilation fails with 'cycle'.
-4. Initialize `BodyWriter`, `PropertyTable`, and `GlobalTable`.
-5. Determine `mode` ('unlit' or 'lit') based on the output node's 'mode' value.
-6. Determine the set of nodes that read scene data (`readsScene`) and the stages (vertex/fragment) involved using `stagesOf(graph, output.id)`.
-7. Iterate through nodes in the determined `order`:
-    a. Retrieve the node's definition using `defOf(node, lookup)`. If missing, record an unknown node problem.
-    b. Check for compile-time constraints: `def.readsScene` combined with fragment stage check sets `readsScene` to true. Check for 'lit_only' or 'pixel_only' violations.
-    c. Call `emitNode(node, def, env, ...)` to generate GLSL for the node.
-8. After iteration, check if the number of texture properties exceeds `GRAPH_TEXTURE_UNITS.length`; if so, record 'too_many_textures'.
-9. If no problems exist, construct the `CompiledShaderGraph`, including vertex shader details if the output node has a vertex reach offset.
+### Compiling a Shader Graph
+1. The function `compileShaderGraph` is called with a `ShaderGraph` and a `NodeLookup`.
+2. It first checks for the presence of exactly one output node using `outputNodeOf`. If zero or more than one exists, compilation fails immediately with a specific problem.
+3. It determines the execution order using `orderFrom`, which also detects cycles. If a cycle exists, compilation fails.
+4. The graph is processed sequentially according to the determined execution `order`.
+5. For each node in `order`, `defOf` retrieves its definition, and checks are run for stage restrictions (`lit_only`, `pixel_only`) and scene reading (`readsScene`).
+6. `emitNode` is called for each node, which resolves inputs using `resolveInputs`, creates an `EmitContext`, calls the node's emission logic (`def.emit`), and records the resulting values and types in the `EmitEnv`.
+7. After all nodes are processed, checks are performed for texture unit limits.
+8. If successful, the final `CompiledShaderGraph` is constructed, including vertex stage compilation if vertex nodes exist, using `writer.body('vertex', ...)` and `writer.body('fragment', ...)`.
 
-### Emitting a Single Node
-1. Call `resolveInputs(node, def, ...)` to determine the resolved types for all inputs.
-2. Create an `EmitContext` using `contextFor(node, def, types, env, report)`, which provides methods to access inputs, settings, and sink GLSL functions.
-3. Execute the node's emission function: `emit.call(def, ctx)`.
-4. For each output port, record the resolved type in `env.portTypes`.
-5. If the output expression is defined, store it in `env.values`, using `env.sink.temp` if the value is complex (not simple) and the output is not a texture.
+### Determining Vertex Shader Structure
+1. If vertex stages exist (`stages.vertex.size`), the code checks for links to the output node's vertex port.
+2. It checks if the shape node (`shaped`) is present and if there are links to its position or offset ports.
+3. The vertex body is constructed using `writer.body('vertex', ...)` and includes logic to apply offsets if links exist.
 
 ## Changing it
-### Modifying the compilation flow for a specific stage
-1. Locate the main loop in `compileShaderGraph` where nodes are iterated over using `order`.
-2. Insert logic before `emitNode` to conditionally skip processing for certain node types or stages.
-3. Ensure any new conditional logic correctly interacts with the `readsScene` flag if scene reading is involved.
+### Changing Shader Graph Compilation Flow
+1. Modify the logic within `compileShaderGraph` to alter the sequence of checks (e.g., moving the texture unit check before cycle detection).
+2. If changing the flow, ensure that the resulting `CompileResult` structure remains compatible with consumers.
+3. If altering the order or dependency resolution, review `orderFrom` and `linksByInput` to ensure correctness.
 
-### Altering how input values are resolved for a node
-1. Modify the `contextFor` function to change how `input(id)` resolves values.
-2. If changing input resolution, you must also update `resolveInputs` to ensure the new logic correctly determines `types.byPort` and `types.dynamicType`.
+### Modifying Node Emission Behavior
+1. To change how a node emits GLSL, modify the specific emission function provided to `emitNode` (which defaults to `def.emit`).
+2. If you need to alter how values are kept across nodes, adjust the logic inside `emitNode` concerning `env.used.has(...)` and `!isSimple(expr)`.
+3. If you need to change how inputs are resolved, modify `resolveInputs` to alter how `canConnect` or `typeOfSize` are used.
 
 ## Contracts & pitfalls
-- The compilation relies heavily on the `orderFrom` function to guarantee topological sorting; cycles will halt compilation.
-- `emitNode` assumes that if a value is complex (not simple), it must be materialized into a temporary variable using `env.sink.temp` if it's not a texture.
-- The vertex shader generation is conditional on finding a specific offset on the output node (`vertex_reach`).
-- `resolveInputs` relies on `portTypes` being populated correctly by preceding nodes; type mismatches are reported but do not halt the entire compilation unless they are critical.
+- The compilation relies heavily on the `NodeRegistry` being complete for all node types present in the graph. If a node type is missing, it results in a `missing_user_node` or `unknown_node` problem.
+- The `compileShaderGraph` function assumes the output node is the sole determinant of the graph's primary output structure.
+- The `GlslSink` contract must be strictly adhered to; attempting to use `property` or `global` with conflicting names will result in a conflict problem.
+- The vertex shader construction relies on specific link patterns (e.g., `position`, `offset`) from the shape node to correctly generate the vertex body.
 
 ## Configuration
 No configuration.

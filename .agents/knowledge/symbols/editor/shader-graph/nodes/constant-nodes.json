@@ -7,18 +7,18 @@
       "name": "constant",
       "parent": "",
       "signature": "function constant(name: string, type: PortType, kind: 'number' | 'vector' | 'color', value: number[]): NodeDef",
-      "description": "Constructs a NodeDef object representing a constant node in the shader graph. It defines the node's type, category, and output port type, while setting the default value via the 'value' setting.",
+      "description": "Constructs a NodeDef object representing a constant node within the shader graph. It sets the node's type to a specific constant identifier, defines its output port, and configures its settings to hold a default value array.",
       "params": {
-        "name": "The name of the constant.",
-        "type": "The PortType associated with the constant's output.",
-        "kind": "The kind of the constant ('number', 'vector', or 'color').",
-        "value": "The default array of numbers for the constant's value."
+        "name": "A unique name for the constant node.",
+        "type": "The PortType associated with the constant node's output.",
+        "kind": "The type category of the constant ('number', 'vector', or 'color').",
+        "value": "The default value array for the constant."
       },
       "returns": "A NodeDef object.",
       "raises": [],
       "side_effects": "",
       "calls": [
-        "literal"
+        "literal.literal"
       ],
       "docstring_drift": ""
     },
@@ -28,7 +28,7 @@
       "name": "CONSTANT_NODES",
       "parent": "",
       "signature": "export const CONSTANT_NODES: readonly NodeDef[] = [...]",
-      "description": "An array containing predefined NodeDef objects for common constant types used in the shader graph, such as float, vec2, vec3, and color.",
+      "description": "Aggregates all predefined constant node definitions for use throughout the shader graph system. This array is read-only and contains default instances for common constant types.",
       "params": {},
       "returns": "",
       "raises": [],

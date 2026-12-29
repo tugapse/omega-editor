@@ -1,0 +1,112 @@
+{
+  "source_path": "/editor/scene/entities/behaviour-order.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/behaviour-order.service.ts#MoveStep",
+      "label": "Type",
+      "name": "MoveStep",
+      "parent": "",
+      "signature": "export type MoveStep = -1 | 1;",
+      "description": "Defines a step value used to indicate movement direction, either up (-1) or down (1) in the inspector view.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-order.service.ts#BehaviourOrderService",
+      "label": "Class",
+      "name": "BehaviourOrderService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class BehaviourOrderService {",
+      "description": "Service that manages the ordered list of EntityBehaviour instances attached to an entity, controlling both the inspector display order and the runtime execution order.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-order.service.ts#BehaviourOrderService.canMove",
+      "label": "Method",
+      "name": "BehaviourOrderService.canMove",
+      "parent": "BehaviourOrderService",
+      "signature": "canMove(behaviour: EntityBehaviour, step: MoveStep): boolean",
+      "description": "Checks if a specific EntityBehaviour has an adjacent behaviour on the given side (up or down) in the inspector view.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to check",
+        "step": "The direction of movement (-1 for up, 1 for down)"
+      },
+      "returns": "boolean indicating if an adjacent behaviour exists",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "BehaviourOrderService.beside"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-order.service.ts#BehaviourOrderService.move",
+      "label": "Method",
+      "name": "BehaviourOrderService.move",
+      "parent": "BehaviourOrderService",
+      "signature": "move(behaviour: EntityBehaviour, step: MoveStep, name: string): void",
+      "description": "Initiates the movement of a behaviour past an adjacent one, ensuring the change is recorded for undo/redo functionality. It calculates the new order, arranges the behaviours, and records the transaction.",
+      "params": {
+        "behaviour": "The EntityBehaviour instance to be moved",
+        "step": "The direction of movement (-1 or 1)",
+        "name": "The name used by the inspector for the move label"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the entity's behaviour list via arrange; records history action.",
+      "calls": [
+        "BehaviourOrderService.beside",
+        "BehaviourOrderService.arrange",
+        "SceneHistoryService.record"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-order.service.ts#BehaviourOrderService.beside",
+      "label": "Method",
+      "name": "BehaviourOrderService.beside",
+      "parent": "BehaviourOrderService",
+      "signature": "private beside(behaviour: EntityBehaviour, step: MoveStep): EntityBehaviour | undefined",
+      "description": "Finds the next or previous behaviour adjacent to the input behaviour based on the specified step. It filters out terrain parts when determining adjacency.",
+      "params": {
+        "behaviour": "The behaviour whose neighbor is sought",
+        "step": "The direction to look (e.g., 1 for next)"
+      },
+      "returns": "The adjacent EntityBehaviour, or undefined if none is found",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "isTerrainPart"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/behaviour-order.service.ts#BehaviourOrderService.arrange",
+      "label": "Method",
+      "name": "BehaviourOrderService.arrange",
+      "parent": "BehaviourOrderService",
+      "signature": "private arrange(entityId: string, order: readonly string[]): void",
+      "description": "Enforces a specific order on an entity's behaviours based on a provided array of UUIDs. It sorts the entity's behaviours and emits a scene update event.",
+      "params": {
+        "entityId": "The UUID of the entity whose behaviours are to be ordered",
+        "order": "A read-only array of UUIDs defining the desired execution order"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the entity's behaviour list; emits onSceneUpdated event on EditorService.",
+      "calls": [
+        "EditorService.onSceneUpdated.emit"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

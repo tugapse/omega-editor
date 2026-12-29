@@ -1,0 +1,66 @@
+{
+  "source_path": "/editor/inspectors/asset-slot/asset-slot-kinds.ts",
+  "symbols": [
+    {
+      "id": "/editor/inspectors/asset-slot/asset-slot-kinds.ts#AssetSlotKind",
+      "label": "Type",
+      "name": "AssetSlotKind",
+      "parent": "",
+      "signature": "export type AssetSlotKind = 'image' | 'cubemap' | 'sky';",
+      "description": "Defines the possible kinds for an asset slot, which include 'image', 'cubemap', or 'sky'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/asset-slot/asset-slot-kinds.ts#SlotKind",
+      "label": "Interface",
+      "name": "SlotKind",
+      "parent": "",
+      "signature": "interface SlotKind { files: RegExp; icon: string; titleKey: string; emptyKey: string; wrongKey: string; }",
+      "description": "Describes the metadata associated with a specific asset slot kind, including file acceptance criteria, icon name, and localized keys for titles and errors.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/asset-slot/asset-slot-kinds.ts#ASSET_SLOT_KINDS",
+      "label": "Constant",
+      "name": "ASSET_SLOT_KINDS",
+      "parent": "",
+      "signature": "export const ASSET_SLOT_KINDS: Readonly<Record<AssetSlotKind, SlotKind>> = { ... };",
+      "description": "Maps each defined AssetSlotKind ('image', 'cubemap', 'sky') to its corresponding SlotKind metadata object. This object contains the regex for file acceptance, an icon identifier, and localization keys.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/inspectors/asset-slot/asset-slot-kinds.ts#slotTakes",
+      "label": "Function",
+      "name": "slotTakes",
+      "parent": "",
+      "signature": "export function slotTakes(kind: AssetSlotKind, file: { name: string }): boolean",
+      "description": "Determines if a given asset slot kind accepts a file based on its name. It retrieves the file acceptance regular expression from ASSET_SLOT_KINDS for the provided kind and tests it against the input file's name.",
+      "params": {
+        "kind": "The specific AssetSlotKind being checked",
+        "file": "An object containing the file's name property"
+      },
+      "returns": "A boolean indicating whether the file name matches the criteria for the given slot kind",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "ASSET_SLOT_KINDS[kind].files.test"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

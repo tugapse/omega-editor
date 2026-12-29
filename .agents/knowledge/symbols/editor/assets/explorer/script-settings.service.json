@@ -7,7 +7,7 @@
       "name": "ScriptSettings",
       "parent": "",
       "signature": "export interface ScriptSettings { file: FileEntry; state: ScriptMetadataState; }",
-      "description": "A structure that holds the file entry of a script and its associated metadata state.",
+      "description": "A structure that pairs a file entry with the script's metadata state, representing a script and what its code says about its class.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,11 +35,11 @@
       "name": "ScriptSettingsService.applies",
       "parent": "ScriptSettingsService",
       "signature": "static applies(entry: AssetEntry): entry is FileEntry",
-      "description": "Determines if a given asset entry qualifies as a script that possesses settings. It checks if the asset kind is 'file', type is 'code', its path starts with SCRIPTS_DIR, and it is not the entry script itself.",
+      "description": "Checks if a given asset entry qualifies as a script with settings. It verifies if the entry is a file, has 'code' type, its path matches a script location defined in ScriptPaths, and it is not the main entry script.",
       "params": {
         "entry": "The asset entry to check"
       },
-      "returns": "true if the entry is a FileEntry, false otherwise",
+      "returns": "true if the entry is a FileEntry (i.e., qualifies as a script with settings), false otherwise",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -51,12 +51,12 @@
       "name": "ScriptSettingsService.load",
       "parent": "ScriptSettingsService",
       "signature": "async load(projectId: string, file: FileEntry): Promise<ScriptSettings>",
-      "description": "Loads a script's settings by first reading the raw asset content and then parsing the metadata from it. It wraps the resulting state with the provided file entry.",
+      "description": "Loads a script's settings by reading its metadata from the saved code. It first fetches the raw text content of the file and then parses it using ScriptMetadataSource.read to create a ScriptSettings object.",
       "params": {
         "projectId": "The project identifier",
         "file": "The script file entry"
       },
-      "returns": "A ScriptSettings object containing the file and its metadata state",
+      "returns": "A ScriptSettings object containing the file entry and the parsed ScriptMetadataState",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -71,15 +71,15 @@
       "name": "ScriptSettingsService.save",
       "parent": "ScriptSettingsService",
       "signature": "async save(projectId: string, file: FileEntry, metadata: ScriptMetadata): Promise<boolean>",
-      "description": "Writes the provided metadata into the script's code content. It first reads the current content, attempts to write the metadata using ScriptMetadataSource.write (only if the file does not end in '.js'), and persists the result if successful.",
+      "description": "Writes the provided metadata into the script's code content. It first reads the current raw text, then attempts to write the metadata using ScriptMetadataSource.write, and finally updates the asset content if the write is successful and the file is not a .js file.",
       "params": {
         "projectId": "The project identifier",
         "file": "The script file entry",
-        "metadata": "The new metadata to write"
+        "metadata": "The new metadata to be embedded"
       },
-      "returns": "true if the content was successfully updated, false otherwise (if metadata writing failed or content update failed)",
+      "returns": "true if the metadata was successfully written and the asset updated, false if ScriptMetadataSource.write returns null",
       "raises": [],
-      "side_effects": "Mutates the raw asset content in the backend via AssetService.updateRawAssetContent",
+      "side_effects": "mutates the asset content via AssetService.updateRawAssetContent",
       "calls": [
         "ScriptMetadataSource.write",
         "ScriptSettingsService.read",
@@ -93,10 +93,10 @@
       "name": "ScriptSettingsService.isTaken",
       "parent": "ScriptSettingsService",
       "signature": "isTaken(name: string, own: string): boolean",
-      "description": "Checks if a specified name is already in use by another instantiated class. This is true if the name differs from the script's own name, a dependency for that name exists via ObjectInstanciator, and the registry confirms the name is not gone.",
+      "description": "Determines if a specified class name is already in use by another instantiated class. It checks if the name is different from the provided 'own' name, if the name is registered in ObjectInstanciator, and if the registry confirms the name is not gone.",
       "params": {
-        "name": "The name to check for existence",
-        "own": "The name the script currently possesses"
+        "name": "The class name to check for usage",
+        "own": "The name the script currently has"
       },
       "returns": "true if the name is taken by another class, false otherwise",
       "raises": [],
@@ -113,12 +113,12 @@
       "name": "ScriptSettingsService.read",
       "parent": "ScriptSettingsService",
       "signature": "private read(projectId: string, file: FileEntry): Promise<string>",
-      "description": "Reads the raw text content of a specified asset file from the backend service. It wraps the call to getTextAssetContent in firstValueFrom to resolve the observable.",
+      "description": "Fetches the raw text content of a specified asset file using the AssetService. This is an internal helper method.",
       "params": {
         "projectId": "The project identifier",
         "file": "The file entry"
       },
-      "returns": "A promise resolving to the raw string content of the file",
+      "returns": "A Promise resolving to the raw string content of the file",
       "raises": [],
       "side_effects": "",
       "calls": [

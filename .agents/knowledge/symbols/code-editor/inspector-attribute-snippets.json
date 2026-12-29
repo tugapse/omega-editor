@@ -6,8 +6,8 @@
       "label": "Interface",
       "name": "InspectorAttributeSnippet",
       "parent": "",
-      "signature": "export interface InspectorAttributeSnippet {",
-      "description": "Defines the structure for an inspector attribute snippet, holding its name, the Monaco snippet text to insert, and a catalog key for documentation.",
+      "signature": "export interface InspectorAttributeSnippet { name: string; insert: string; info: string; shown?: string; }",
+      "description": "Defines the structure for an inspector attribute snippet as presented to Monaco. It holds the engine's export name, the raw snippet text, the catalog key for its description, and an optional display name.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -20,8 +20,8 @@
       "label": "Constant",
       "name": "INSPECTOR_ATTRIBUTE_SNIPPETS",
       "parent": "",
-      "signature": "export const INSPECTOR_ATTRIBUTE_SNIPPETS: readonly InspectorAttributeSnippet[] = [",
-      "description": "A readonly array containing predefined inspector attribute snippets, each mapping an attribute name to its insertion text and info key.",
+      "signature": "export const INSPECTOR_ATTRIBUTE_SNIPPETS: readonly InspectorAttributeSnippet[] = [...]",
+      "description": "A read-only array containing all predefined inspector attribute snippets available for use in the code editor. Each entry specifies an attribute's name, its insertion text, and its documentation key.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -34,8 +34,22 @@
       "label": "Interface",
       "name": "ImportEdit",
       "parent": "",
-      "signature": "export interface ImportEdit {",
-      "description": "Defines the structure for an edit operation used to manage imports in the source code.",
+      "signature": "export interface ImportEdit { line: number; replaces: number; text: string; }",
+      "description": "Defines the structure for an edit operation required by Monaco to modify import statements in the source code.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/inspector-attribute-snippets.ts#IMPORT",
+      "label": "Constant",
+      "name": "IMPORT",
+      "parent": "",
+      "signature": "const IMPORT = /^[ \t]*import\b(?!\\s*[(.])[^'\"']*['\"]([^'\"+)['\"][ \t]*;?/gm;",
+      "description": "A regular expression used to match existing import statements within the source code, allowing for both single-line and multi-line imports.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,14 +63,33 @@
       "name": "engineImportEdit",
       "parent": "",
       "signature": "export function engineImportEdit(source: string, name: string): ImportEdit | null",
-      "description": "Determines the necessary import edit for a given attribute name. It checks existing named imports from 'omega-game-engine'; if found and the name is missing, it returns an edit to modify the existing import line. Otherwise, it returns an edit to insert a new import after the last existing import statement.",
+      "description": "Determines the necessary edit to ensure a specific attribute 'name' is imported from the engine module. It checks existing imports; if found, it modifies the existing import statement to include the name; otherwise, it returns an edit to insert a new import statement after the last existing one.",
       "params": {
-        "source": "The source code string.",
-        "name": "The name of the attribute to check for import."
+        "source": "The entire source code string to analyze",
+        "name": "The name of the attribute to check for import"
       },
       "returns": "An ImportEdit object describing the required change, or null if the name is already imported.",
       "raises": [],
-      "side_effects": "reads the structure of the source code string to determine import locations.",
+      "side_effects": "Reads the source code string to check for existing imports and calculates line/column positions.",
+      "calls": [
+        "withName"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/inspector-attribute-snippets.ts#withName",
+      "label": "Function",
+      "name": "withName",
+      "parent": "",
+      "signature": "function withName(names: string, name: string): string",
+      "description": "Modifies a string of imported names to include a new name, correctly formatting the syntax whether the existing names are on one line or span multiple lines. It handles comma separation and indentation for multi-line additions.",
+      "params": {
+        "names": "The existing comma-separated list of imported names within braces",
+        "name": "The new name to be added to the import list"
+      },
+      "returns": "The modified string of imported names.",
+      "raises": [],
+      "side_effects": "",
       "calls": [],
       "docstring_drift": ""
     },
@@ -66,16 +99,34 @@
       "name": "registerInspectorAttributeSnippets",
       "parent": "",
       "signature": "export function registerInspectorAttributeSnippets(monaco: any): void",
-      "description": "Registers a completion item provider for the 'typescript' language in the Monaco editor instance. This provider triggers when '@' is typed, filters available snippets based on the typed prefix, and uses engineImportEdit to attach necessary text edits for automatic import insertion.",
+      "description": "Registers a completion item provider for TypeScript files that triggers when the '@' character is typed. This provider filters predefined snippets based on the typed prefix and uses engineImportEdit to generate necessary import edits for Monaco.",
       "params": {
-        "monaco": "The Monaco editor instance."
+        "monaco": "The Monaco editor object instance"
       },
       "returns": "",
       "raises": [],
-      "side_effects": "Registers a completion item provider with the provided Monaco instance, potentially modifying the editor's behavior.",
+      "side_effects": "Registers a completion item provider on the Monaco editor instance.",
       "calls": [
-        "engineImportEdit"
+        "engineImportEdit",
+        "importTextEdit"
       ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/code-editor/inspector-attribute-snippets.ts#importTextEdit",
+      "label": "Function",
+      "name": "importTextEdit",
+      "parent": "",
+      "signature": "function importTextEdit(model: any, edit: ImportEdit): { range: object; text: string }",
+      "description": "Converts an internal ImportEdit structure into the format required by Monaco for applying text edits. It handles cases where the edit replaces existing lines or inserts a new import at the end of the file.",
+      "params": {
+        "model": "The Monaco editor model instance",
+        "edit": "The ImportEdit object detailing the required change"
+      },
+      "returns": "An object containing the range and text for the Monaco edit.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
       "docstring_drift": ""
     }
   ]

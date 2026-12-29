@@ -7,9 +7,9 @@
       "name": "SPLIT",
       "parent": "",
       "signature": "const SPLIT: NodeDef = { ... }",
-      "description": "Defines a vector splitting node that takes a single vec4 input and outputs its components (x, y, z, w) as individual float values. It allows users to decompose a vector into its constituent parts within the shader graph.",
+      "description": "Defines a vector splitting node that takes a vec4 input and outputs its four components (x, y, z, w) as individual float values.",
       "params": {
-        "in": "The input vector (vec4) to be split"
+        "in": "The input vector (vec4), with a default of [0, 0, 0, 0]."
       },
       "returns": "",
       "raises": [],
@@ -23,12 +23,12 @@
       "name": "COMBINE",
       "parent": "",
       "signature": "const COMBINE: NodeDef = { ... }",
-      "description": "Defines a vector combining node that accepts four float inputs (x, y, z, w) and reconstructs them into various vector types (vec4, vec3, vec2). It is used to reassemble components into a single vector.",
+      "description": "Defines a vector combining node that takes four float inputs (x, y, z, w) and constructs three different vector outputs: vec4, vec3, and vec2.",
       "params": {
-        "x": "The first component value",
-        "y": "The second component value",
-        "z": "The third component value",
-        "w": "The fourth component value"
+        "x": "The first float input, with a default of 0.",
+        "y": "The second float input, with a default of 0.",
+        "z": "The third float input, with a default of 0.",
+        "w": "The fourth float input, with a default of 1."
       },
       "returns": "",
       "raises": [],
@@ -42,10 +42,9 @@
       "name": "NORMALIZE",
       "parent": "",
       "signature": "const NORMALIZE: NodeDef = { ... }",
-      "description": "Defines a vector normalization node that takes a vec3 input and outputs a normalized vec3 result. It ensures the output vector has a unit length.",
+      "description": "Defines a vector normalization node that takes a vec3 input and outputs a normalized vec3 result.",
       "params": {
-        "in": "The input vector (vec3) to normalize",
-        "default": "The default input vector is [0, 1, 0]"
+        "in": "The input vector (vec3), with a default of [0, 1, 0]."
       },
       "returns": "",
       "raises": [],
@@ -59,10 +58,10 @@
       "name": "REFLECT",
       "parent": "",
       "signature": "const REFLECT: NodeDef = { ... }",
-      "description": "Defines a vector reflection node that calculates the reflection vector based on an incident direction and a surface normal. It implicitly relies on external context variables i.viewDir and i.normal.",
+      "description": "Defines a vector reflection node that calculates the reflection direction. It implicitly uses the view direction as the input direction and the scene's normal.",
       "params": {
-        "in": "The incident direction vector (implicitly derived from -i.viewDir)",
-        "normal": "The surface normal vector (implicitly i.normal)"
+        "in": "The input direction (vec3), implicitly derived from -i.viewDir.",
+        "normal": "The surface normal vector (vec3), implicitly available as i.normal."
       },
       "returns": "",
       "raises": [],
@@ -76,10 +75,10 @@
       "name": "CROSS",
       "parent": "",
       "signature": "const CROSS: NodeDef = { ... }",
-      "description": "Defines a vector cross product node that calculates the cross product between two input vectors (a and b). The result is a new vector perpendicular to both inputs.",
+      "description": "Defines a vector cross product node that calculates the cross product between two input vec3 vectors.",
       "params": {
-        "a": "The first input vector (vec3)",
-        "b": "The second input vector (vec3)"
+        "a": "The first vector input (vec3), with a default of [1, 0, 0].",
+        "b": "The second vector input (vec3), with a default of [0, 1, 0]."
       },
       "returns": "",
       "raises": [],
@@ -93,11 +92,29 @@
       "name": "ROTATE",
       "parent": "",
       "signature": "const ROTATE: NodeDef = { ... }",
-      "description": "Defines a 2D rotation node that transforms a 2D point (uv or world xz) around a specified center by a given angle in radians. It uses matrix operations (mat2, cos, sin) in the shader code.",
+      "description": "Defines a 2D rotation node that rotates a 2D point (uv or world xz) around a specified center by a given angle in radians.",
       "params": {
-        "uv": "The 2D point to rotate (implicitly i.uv)",
-        "angle": "The rotation angle in radians (default 0)",
-        "center": "The center point of rotation (default [0.5, 0.5])"
+        "uv": "The 2D point to rotate (vec2), implicitly derived from i.uv.",
+        "angle": "The rotation angle in radians (float), with a default of 0.",
+        "center": "The center point of rotation (vec2), with a default of [0.5, 0.5]."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/shader-graph/nodes/vector-nodes.ts#REFRACT",
+      "label": "Constant",
+      "name": "REFRACT",
+      "parent": "",
+      "signature": "const REFRACT: NodeDef = { ... }",
+      "description": "Defines a vector refraction node that bends a direction vector as it enters a medium. It uses a default refraction index of 1.33 and safeguards against division by zero.",
+      "params": {
+        "in": "The input direction (vec3), implicitly derived from -i.viewDir.",
+        "normal": "The surface normal vector (vec3), implicitly available as i.normal.",
+        "index": "The refraction index (float), with a default of 1.33."
       },
       "returns": "",
       "raises": [],
@@ -110,8 +127,8 @@
       "label": "Constant",
       "name": "VECTOR_NODES",
       "parent": "",
-      "signature": "export const VECTOR_NODES: readonly NodeDef[] = [SPLIT, COMBINE, NORMALIZE, REFLECT, CROSS, ROTATE];",
-      "description": "Exports a read-only array containing all predefined vector operation node definitions available in the shader graph editor. This array serves as a catalog of available vector nodes.",
+      "signature": "export const VECTOR_NODES: readonly NodeDef[] = [SPLIT, COMBINE, NORMALIZE, REFLECT, CROSS, REFRACT, ROTATE];",
+      "description": "Exports a read-only array containing all predefined vector operation node definitions available in the shader graph system.",
       "params": {},
       "returns": "",
       "raises": [],

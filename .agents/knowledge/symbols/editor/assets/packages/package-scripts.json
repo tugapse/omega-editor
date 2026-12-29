@@ -6,8 +6,8 @@
       "label": "Constant",
       "name": "IMPORT",
       "parent": "",
-      "signature": "const IMPORT = /\b(?:from|import)\\s*\\(?\\s*(['\"])([^\\'\"]*)\\1/g;",
-      "description": "Regular expression used to find import statements within source code strings.",
+      "signature": "const IMPORT = /\b(?:from|import)\\s*\\(?\\s*(['\"])([^\\\"\\n]*)\\1/g;",
+      "description": "Regular expression used to find various import statements within script source code, such as 'import … from './x', 'export … from '../x', 'import './x' and 'import('./x').",
       "params": {},
       "returns": "",
       "raises": [],
@@ -21,7 +21,7 @@
       "name": "CLASS_NAME",
       "parent": "",
       "signature": "const CLASS_NAME = /\"className\"\\s*:\\s*\"([^\"]+)\"/g;",
-      "description": "Regular expression used to find class names defined in the format '\"className\": \"...\"' within text.",
+      "description": "Regular expression used to scan text for patterns matching \"className\": \"...\", which captures defined class names.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -35,7 +35,7 @@
       "name": "PackageScripts",
       "parent": "",
       "signature": "export class PackageScripts {",
-      "description": "Utility class providing static methods to analyze script dependencies and metadata from project scripts.",
+      "description": "Utility class that provides static methods for parsing script source code to extract import dependencies, registered class names, and mapping class names back to their originating script paths.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -49,13 +49,13 @@
       "name": "PackageScripts.imports",
       "parent": "PackageScripts",
       "signature": "static imports(source: string, path: string, all: Map<string, string>): string[]",
-      "description": "Resolves all script imports found within a given source code string. It matches import patterns and resolves them against the project's script map, filtering out null results.",
+      "description": "Calculates the array of script paths that a given script imports. It finds all import statements in the source code, resolves each dependency path using ScriptBundling.resolve, and returns a unique list of valid, resolved paths.",
       "params": {
-        "source": "The code content to analyze",
-        "path": "The path of the current script relative to Scripts/.",
-        "all": "A map containing every script in the project, keyed by its path relative to Scripts/."
+        "source": "The source code of the script",
+        "path": "The script's path, relative to Scripts/.",
+        "all": "A map containing every script of the project, keyed by its path relative to Scripts/."
       },
-      "returns": "An array of unique, resolved script paths.",
+      "returns": "An array of resolved script paths.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -69,11 +69,11 @@
       "name": "PackageScripts.classNames",
       "parent": "PackageScripts",
       "signature": "static classNames(text: string): Set<string>",
-      "description": "Extracts all defined class names from a given text string by matching a specific pattern.",
+      "description": "Extracts all defined class names from a block of text by scanning for patterns matching \"className\": \"...\" within the provided text.",
       "params": {
-        "text": "The text content to search for class names."
+        "text": "The text content to scan for class names."
       },
-      "returns": "A Set containing all found class names.",
+      "returns": "A Set containing all extracted class names.",
       "raises": [],
       "side_effects": "",
       "calls": [],
@@ -85,11 +85,11 @@
       "name": "PackageScripts.byClassName",
       "parent": "PackageScripts",
       "signature": "static byClassName(all: ReadonlyMap<string, string>): Map<string, string>",
-      "description": "Creates a map where keys are class names and values are the paths of the scripts that register those classes. It iterates over all project scripts, reads their metadata, and populates the map with both 'none' and 'ready' kind entries.",
+      "description": "Generates a map linking every registered class name to the script path that registered it. It iterates over all scripts, reads their metadata using ScriptMetadataSource.read, and populates the map based on the script's state kind ('none' or 'ready').",
       "params": {
-        "all": "A read-only map of all scripts in the project, keyed by their path relative to Scripts/."
+        "all": "A read-only map of all scripts in the project, keyed by path relative to Scripts/."
       },
-      "returns": "A map from class name to the path of the script that registered it.",
+      "returns": "A Map where keys are class names and values are the registering script paths.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -103,11 +103,11 @@
       "name": "PackageScripts.pathOf",
       "parent": "PackageScripts",
       "signature": "static pathOf(virtualPath: string): string | null",
-      "description": "Determines the script path relative to Scripts/ for a given virtual path. It checks if the virtual path is recognized as a script path using ScriptPaths.isScript, and if so, converts it using ScriptPaths.fromVirtual.",
+      "description": "Resolves a virtual script path to its corresponding physical path within the project structure. It first checks if the path is valid using ScriptPaths.isScript, and if so, retrieves the physical path using ScriptPaths.fromVirtual.",
       "params": {
-        "virtualPath": "The virtual path to check."
+        "virtualPath": "The virtual path to check and resolve."
       },
-      "returns": "The script path relative to Scripts/, or null if the path is not recognized as a script.",
+      "returns": "The physical path if the virtual path is valid, or null otherwise.",
       "raises": [],
       "side_effects": "",
       "calls": [

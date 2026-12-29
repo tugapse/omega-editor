@@ -6,10 +6,10 @@
   <title>Scripts · Editor Guide</title>
   <meta name="description" content="A script is a behaviour you write yourself, in TypeScript. Use one for the rules of your game: how the player moves, what a coin does, when a door opens.">
   <link rel="icon" href="../../favicon.svg">
-  <link rel="stylesheet" href="../../help.css?v=d3153b5d53">
-  <script src="../../help.js?v=d3153b5d53" defer></script>
+  <link rel="stylesheet" href="../../help.css?v=48344a0167">
+  <script src="../../help.js?v=48344a0167" defer></script>
 </head>
-<body data-search="../search.json?v=d3153b5d53" data-no-results="Nothing found.">
+<body data-search="../search.json?v=48344a0167" data-no-results="Nothing found.">
   <script>try { document.body.className = localStorage.getItem('omg_theme') || ''; if (self !== top) document.body.classList.add('embedded'); } catch {}</script>
   <header>
     <button type="button" class="menu" aria-expanded="false" aria-controls="contents" title="Contents">☰</button>
@@ -69,6 +69,7 @@
       <h2>Code</h2>
       <ul>
         <li><a href="../code/scripts.html" aria-current="page">Scripts</a></li>
+        <li><a href="../code/decorators.html">Decorators</a></li>
         <li><a href="../code/input.html">Keys and controllers</a></li>
         <li><a href="../code/code-editor.html">The code editor</a></li>
         <li><a href="../code/ai-assistants.html">Work with an AI assistant</a></li>
@@ -106,7 +107,7 @@ override update(elapsed: number): void {
 <p><code>elapsed</code> is the time since the last frame, in seconds. Multiply by it, and the speed is the same on every computer.</p>
 <h2 id="settings-in-the-inspector"><a class="anchor" href="#settings-in-the-inspector">Settings in the inspector</a></h2>
 <p>Every public field of the script, such as <code>speed</code>, shows in the inspector. Each entity can have its own value, saved with the scene. Fields that start with <code>_</code> do not show.</p>
-<p>To shape how a field looks, write one of these above it. Type <code>@</code> in the code editor to see them all.</p>
+<p>To shape how a field looks, write a <a href="decorators.html">decorator</a> above it. These are the most used; type <code>@</code> in the code editor to see them all.</p>
 <table>
 <thead>
 <tr>
@@ -125,6 +126,10 @@ override update(elapsed: number): void {
 <tr>
 <td><code>@tooltip(&quot;…&quot;)</code></td>
 <td>Explain the field when the mouse is over it</td>
+</tr>
+<tr>
+<td><code>@entity</code></td>
+<td>Choose an entity of the scene</td>
 </tr>
 <tr>
 <td><code>@hidden</code></td>
@@ -146,7 +151,7 @@ override update(elapsed: number): void {
 <li>How to do things with code, with examples: <b class="ui">Help</b> ▸ <b class="ui">Engine Guide</b>. Everything there is to use: <b class="ui">Help</b> ▸ <b class="ui">Engine Documentation</b>.</li>
 </ul>
     </article>
-    <nav class="around"><a class="previous" href="../two-d/interface.html"><small>Previous</small>Menus and on-screen text</a><a class="next" href="../code/input.html"><small>Next</small>Keys and controllers</a></nav>
+    <nav class="around"><a class="previous" href="../two-d/interface.html"><small>Previous</small>Menus and on-screen text</a><a class="next" href="../code/decorators.html"><small>Next</small>Decorators</a></nav>
   </main>
   <aside>
     <h2>On this page</h2>

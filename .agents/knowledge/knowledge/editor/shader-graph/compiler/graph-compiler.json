@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component is the core compiler for a ShaderGraph, responsible for transforming a graph structure into executable GLSL code. It performs critical validation, including checking for single output nodes, detecting compilation cycles, and verifying node constraints like scene reading and texture limits. The compilation process involves topological sorting to determine node execution order, followed by iterating through nodes to emit GLSL statements into a body writer, managing types, and collecting properties and globals."
+    "semantic_summary": "This component is the core compiler for a ShaderGraph, responsible for transforming a graph structure into executable GLSL code. It validates the graph by checking for single output nodes, detecting execution cycles, and resolving input dependencies. It sequentially processes nodes in topological order, emitting GLSL statements via a GlslSink to construct the final CompiledShaderGraph, handling vertex and fragment stages separately."
   },
   "graph_edges": [
     {

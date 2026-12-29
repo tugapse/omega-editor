@@ -1,0 +1,158 @@
+{
+  "source_path": "/editor/shader-graph/compiler/body-writer.ts",
+  "symbols": [
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#Stage",
+      "label": "Type",
+      "name": "Stage",
+      "parent": "",
+      "signature": "export type Stage = 'vertex' | 'fragment';",
+      "description": "Defines the possible stages for a shader, which are either 'vertex' or 'fragment'.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#BodyWriter",
+      "label": "Class",
+      "name": "BodyWriter",
+      "parent": "",
+      "signature": "export class BodyWriter {",
+      "description": "Manages the construction and tracking of GLSL code statements and declarations for a shader, distinguishing between 'vertex' and 'fragment' stages.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#BodyWriter.at",
+      "label": "Method",
+      "name": "BodyWriter.at",
+      "parent": "BodyWriter",
+      "signature": "at(nodeId: string): void",
+      "description": "Sets the internal node identifier to the provided nodeId, which is used for subsequent writing operations.",
+      "params": {
+        "nodeId": "The ID of the node whose GLSL code is being written next"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'node' state",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#BodyWriter.temp",
+      "label": "Method",
+      "name": "BodyWriter.temp",
+      "parent": "BodyWriter",
+      "signature": "temp(type: PortType, expr: string): string",
+      "description": "Generates a unique temporary variable name (e.g., t0, t1) and records the corresponding GLSL assignment statement. It returns the generated name for use in subsequent expressions.",
+      "params": {
+        "type": "The type of the port",
+        "expr": "The expression whose result will be assigned to the temporary variable"
+      },
+      "returns": "the generated temporary variable name",
+      "raises": [],
+      "side_effects": "mutates the internal 'count' state and records a line in 'lines'",
+      "calls": [
+        "glslType"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#BodyWriter.line",
+      "label": "Method",
+      "name": "BodyWriter.line",
+      "parent": "BodyWriter",
+      "signature": "line(statement: string, only?: Stage): void",
+      "description": "Records a specific line of GLSL code statement, associating it with the current node and optionally restricting it to a single shader stage.",
+      "params": {
+        "statement": "The GLSL statement string to record",
+        "only": "Optional stage ('vertex' or 'fragment') that this statement belongs to"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'lines' array",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#BodyWriter.declare",
+      "label": "Method",
+      "name": "BodyWriter.declare",
+      "parent": "BodyWriter",
+      "signature": "declare(key: string, glsl: string, only?: Stage): void",
+      "description": "Registers a declaration key, storing its GLSL definition and tracking which nodes have requested it. If the key already exists, the current node is added to the existing set of nodes.",
+      "params": {
+        "key": "The unique key for the declaration",
+        "glsl": "The GLSL declaration string",
+        "only": "Optional stage ('vertex' or 'fragment') for the declaration"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "mutates the internal 'declared' Map",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#BodyWriter.interpolate",
+      "label": "Method",
+      "name": "BodyWriter.interpolate",
+      "parent": "BodyWriter",
+      "signature": "interpolate(type: PortType, expr: string): string",
+      "description": "Creates a shared variable that is written by the vertex stage and read by the fragment stage. It declares the variable using 'out' for vertex and 'in' for fragment, records the vertex assignment, and returns the shared variable name.",
+      "params": {
+        "type": "The type of the port",
+        "expr": "The expression whose result will be assigned to the shared variable"
+      },
+      "returns": "the shared variable name",
+      "raises": [],
+      "side_effects": "mutates the internal 'handed' state and calls 'declare' twice, and records a line in 'lines'",
+      "calls": [
+        "BodyWriter.declare",
+        "BodyWriter.line"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#BodyWriter.declarations",
+      "label": "Method",
+      "name": "BodyWriter.declarations",
+      "parent": "BodyWriter",
+      "signature": "declarations(stage: Stage, nodes: ReadonlySet<string>): string[]",
+      "description": "Retrieves all GLSL declarations that were requested by nodes belonging to the specified stage and present in the input set of nodes. It filters declarations based on the stage and node membership.",
+      "params": {
+        "stage": "The shader stage to filter declarations for",
+        "nodes": "A set of node IDs to check against"
+      },
+      "returns": "an array of GLSL declaration strings",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/editor/shader-graph/compiler/body-writer.ts#BodyWriter.body",
+      "label": "Method",
+      "name": "BodyWriter.body",
+      "parent": "BodyWriter",
+      "signature": "body(stage: Stage, nodes: ReadonlySet<string>, after: readonly string[] = []): string",
+      "description": "Compiles the statements for a given shader stage and set of nodes. It filters internal lines to include only those belonging to the specified stage or those without a stage restriction, and prepends any provided 'after' statements, formatting them with 4-space indentation.",
+      "params": {
+        "stage": "The shader stage to compile statements for",
+        "nodes": "A set of node IDs whose statements should be included",
+        "after": "An array of additional statements to prepend to the compiled body"
+      },
+      "returns": "a string containing the formatted GLSL body content",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

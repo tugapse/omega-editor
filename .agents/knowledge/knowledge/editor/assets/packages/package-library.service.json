@@ -6,28 +6,33 @@
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the local state of available packages from a central library and tracks which packages are installed within the current project context. It provides core logic for refreshing package lists, determining if installed versions are outdated, and handling the saving or publishing of project contents as new packages. It orchestrates interactions between API services, asset explorers, and project synchronization mechanisms to maintain a consistent view of package availability and installation status."
+    "semantic_summary": "This service manages the state synchronization between a central package library and the packages installed within a specific project context. It handles core operations such as refreshing the package catalog, determining if installed packages are outdated, and calculating the file contents of a package based on selected assets. It provides methods for saving new packages or installing existing ones into the active project environment."
   },
   "graph_edges": [
     {
       "source": "/editor/assets/packages/package-library.service.ts",
       "target": "/app/api/services/package.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/assets/packages/package-library.service.ts",
       "target": "/app/api/services/asset.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/assets/packages/package-library.service.ts",
       "target": "/editor/core/project-sync.service.json",
-      "relation": "imports"
+      "relation": "depends_on"
     },
     {
       "source": "/editor/assets/packages/package-library.service.ts",
       "target": "/app/api/models/package.models.json",
-      "relation": "imports"
+      "relation": "depends_on"
+    },
+    {
+      "source": "/editor/assets/packages/package-library.service.ts",
+      "target": "/code-editor/script-paths.json",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

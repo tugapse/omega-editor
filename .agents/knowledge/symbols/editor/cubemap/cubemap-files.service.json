@@ -1,0 +1,120 @@
+{
+  "source_path": "/editor/cubemap/cubemap-files.service.ts",
+  "symbols": [
+    {
+      "id": "/editor/cubemap/cubemap-files.service.ts#CubemapFileRef",
+      "label": "Type",
+      "name": "CubemapFileRef",
+      "parent": "",
+      "signature": "export interface CubemapFileRef { id: string; path: string; }",
+      "description": "Represents a reference to a .cubemap file within the project, containing its unique identifier and virtual path.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-files.service.ts#CubemapFilesService",
+      "label": "Class",
+      "name": "CubemapFilesService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class CubemapFilesService { private readonly api = inject(AssetService); private readonly explorer = inject(AssetsExplorerService); }",
+      "description": "Service that manages the lifecycle of .cubemap files, providing methods to create, load, and save cubemap data using the asset API.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-files.service.ts#CubemapFilesService.create",
+      "label": "Method",
+      "name": "CubemapFilesService.create",
+      "parent": "CubemapFilesService",
+      "signature": "async create(projectId: string, folder: string, name: string): Promise<CubemapFileRef>",
+      "description": "Creates a new, empty cubemap file. It determines the target folder, generates a unique file name, creates an empty file object, uploads it via the asset API, and refreshes the asset explorer.",
+      "params": {
+        "projectId": "The ID of the project where the file should be created",
+        "folder": "The target folder for the cubemap; if empty, it defaults to the cubemap kind's folder.",
+        "name": "The name of the cubemap without the extension"
+      },
+      "returns": "A CubemapFileRef containing the asset ID and virtual path of the newly created file.",
+      "raises": [],
+      "side_effects": "Uploads a new asset to the project and refreshes the asset explorer state.",
+      "calls": [
+        "AssetKinds.ofType",
+        "AssetPaths.free",
+        "this.api.uploadAsset",
+        "this.explorer.refresh"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-files.service.ts#CubemapFilesService.load",
+      "label": "Method",
+      "name": "CubemapFilesService.load",
+      "parent": "CubemapFilesService",
+      "signature": "async load(projectId: string, file: CubemapFileRef): Promise<CubemapImages>",
+      "description": "Loads the image data from an existing cubemap file reference. It retrieves the raw text content of the file using the asset ID and then parses this content into a CubemapImages structure.",
+      "params": {
+        "projectId": "The ID of the project containing the file",
+        "file": "The CubemapFileRef pointing to the file to be loaded"
+      },
+      "returns": "The parsed CubemapImages object.",
+      "raises": [
+        "Error when the file is not a cubemap this editor reads"
+      ],
+      "side_effects": "",
+      "calls": [
+        "this.api.getTextAssetContent",
+        "CubemapFile.read"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-files.service.ts#CubemapFilesService.save",
+      "label": "Method",
+      "name": "CubemapFilesService.save",
+      "parent": "CubemapFilesService",
+      "signature": "async save(projectId: string, file: CubemapFileRef, images: CubemapImages): Promise<void>",
+      "description": "Persists changes to a cubemap file. It serializes the provided CubemapImages into raw asset content, updates the asset via the API, and triggers a cubemap reload in the resources system.",
+      "params": {
+        "projectId": "The ID of the project containing the file",
+        "file": "The CubemapFileRef pointing to the file to be saved",
+        "images": "The CubemapImages data structure containing the updated image information"
+      },
+      "returns": "A Promise that resolves when the save operation is complete.",
+      "raises": [],
+      "side_effects": "Updates the raw asset content on the server and triggers a resource reload.",
+      "calls": [
+        "this.api.updateRawAssetContent",
+        "Resources.reloadCubemap",
+        "CubemapFile.write"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/cubemap-files.service.ts#CubemapFilesService.image",
+      "label": "Method",
+      "name": "CubemapFilesService.image",
+      "parent": "CubemapFilesService",
+      "signature": "image(projectId: string, uri: string): Promise<Blob>",
+      "description": "Retrieves the raw image bytes for a specific side of a cubemap. It first resolves the asset ID from the provided URI and then fetches the raw asset content as a Blob.",
+      "params": {
+        "projectId": "The ID of the project",
+        "uri": "The URI of the cubemap side"
+      },
+      "returns": "A Promise resolving to the Blob containing the raw image data.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TextureRefs.assetId",
+        "this.api.getRawAssetContent"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

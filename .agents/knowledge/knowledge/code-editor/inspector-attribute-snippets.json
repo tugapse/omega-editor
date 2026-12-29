@@ -3,10 +3,10 @@
     "name": "inspector-attribute-snippets",
     "source_path": "/code-editor/inspector-attribute-snippets.ts",
     "doc_path": "/code-editor/inspector-attribute-snippets.json",
-    "type": "utility"
+    "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This utility module manages and registers predefined snippets for inspector attributes within a code editor environment, specifically targeting TypeScript language completion. It provides logic to automatically determine and insert necessary imports from the 'omega-game-engine' module when a user selects a snippet. The core functionality involves parsing the source code to check for existing imports or calculating the correct insertion point for new imports, ensuring code integrity during snippet usage."
+    "semantic_summary": "This module defines and registers completion item providers for TypeScript files within the code editor, specifically targeting the '@' character for inspector attributes. It manages the automatic insertion of necessary imports from 'omega-game-engine' when a snippet is selected. The core logic determines if an import already exists and modifies it or inserts a new one, ensuring proper syntax for both single-line and multi-line imports."
   },
   "graph_edges": [
     {
@@ -17,7 +17,9 @@
   ],
   "metadata": {
     "environment_variables": [],
-    "external_dependencies": [],
+    "external_dependencies": [
+      "monaco"
+    ],
     "has_side_effects": true
   }
 }

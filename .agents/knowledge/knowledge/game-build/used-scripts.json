@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "UsedScripts",
+    "source_path": "/game-build/used-scripts.ts",
+    "doc_path": "/game-build/used-scripts.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, UsedScripts, is responsible for determining the complete set of scripts required for a game build by analyzing project files and external package dependencies. It implements a graph traversal algorithm, starting with project files and package scripts, to find all transitively used scripts. The logic traces inclusions based on direct imports and class name references found within script source code. It effectively separates project-specific scripts from those sourced from packages."
+  },
+  "graph_edges": [
+    {
+      "source": "/game-build/used-scripts.ts",
+      "target": "/editor/assets/packages/package-scripts.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/used-scripts.ts",
+      "target": "/code-editor/script-metadata-source.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/game-build/used-scripts.ts",
+      "target": "/code-editor/script-paths.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

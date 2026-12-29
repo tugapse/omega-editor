@@ -1,0 +1,38 @@
+{
+  "source_path": "/editor/scene/entities/terrain-parts.ts",
+  "symbols": [
+    {
+      "id": "/editor/scene/entities/terrain-parts.ts#TERRAIN_PARTS",
+      "label": "Constant",
+      "name": "TERRAIN_PARTS",
+      "parent": "",
+      "signature": "const TERRAIN_PARTS = [TerrainVegetationBehaviour, TerrainGrassBehaviour, TerrainPebblesBehaviour, TerrainOutcropsBehaviour, TerrainErosionBehaviour];",
+      "description": "A list containing all the specific behaviour types that are classified as terrain parts, such as vegetation, grass, and erosion.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/scene/entities/terrain-parts.ts#isTerrainPart",
+      "label": "Function",
+      "name": "isTerrainPart",
+      "parent": "",
+      "signature": "export function isTerrainPart(entity: SceneEntity | null | undefined, behaviour: EntityBehaviour): boolean",
+      "description": "Checks if a given behaviour is considered a terrain part of its entity. It returns true only if the behaviour is an instance of one of the types listed in TERRAIN_PARTS and the entity possesses a TerrainBehaviour.",
+      "params": {
+        "entity": "The entity to check, which may be null or undefined.",
+        "behaviour": "The behaviour instance to test against the terrain part criteria."
+      },
+      "returns": "A boolean indicating whether the behaviour is a terrain part of the entity.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TERRAIN_PARTS.some"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

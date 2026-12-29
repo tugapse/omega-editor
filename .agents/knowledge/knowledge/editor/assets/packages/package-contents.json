@@ -1,22 +1,22 @@
 {
   "component": {
-    "name": "PackageContentsFinder",
+    "name": "package-contents.ts",
     "source_path": "/editor/assets/packages/package-contents.ts",
     "doc_path": "/editor/assets/packages/package-contents.json",
-    "type": "class"
+    "type": "script"
   },
   "vector_memory": {
-    "semantic_summary": "This component implements PackageContentsFinder, a core utility for analyzing project assets to determine package contents. It traverses files to identify required assets, distinguishing between those owned by the package, those needed externally, and those excluded as project internals. It manages dependency resolution by concurrently processing file contents and script imports, ensuring a complete map of asset relationships for packaging purposes."
+    "semantic_summary": "This component defines the PackageContents structure and the PackageContentsFinder class, which is responsible for analyzing a project's assets to determine which files are included, needed, or excluded from a final package. It iteratively traverses assets, extracting references from text content up to a defined byte limit. The finder distinguishes between project-internal files and external dependencies, managing a queue of files to process to build a complete content manifest."
   },
   "graph_edges": [
     {
       "source": "/editor/assets/packages/package-contents.ts",
-      "target": "/game-build/asset-refs.json",
+      "target": "/game-build/asset-refs.ts",
       "relation": "imports"
     },
     {
       "source": "/editor/assets/packages/package-contents.ts",
-      "target": "/code-editor/script-paths.json",
+      "target": "/code-editor/script-paths.ts",
       "relation": "imports"
     },
     {

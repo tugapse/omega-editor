@@ -1,32 +1,31 @@
-# Constant Nodes (`src/editor/shader-graph/nodes/constant-nodes.ts`)
+# Constant Nodes (`editor/shader-graph/nodes/constant-nodes.ts`)
 
-This file defines and exports a set of predefined constant node definitions used within the shader graph editor.
+This file defines the structure and default instances for constant nodes within the shader graph system.
 
 ## Look here to
-- Define a new built-in constant node type (e.g., a new vector size).
-- Change the default values for existing constant nodes like 'float' or 'color'.
-- Understand the structure of a constant node definition used in the graph.
+- Define a new type of constant node (e.g., a new scalar type).
+- Change the default values for existing constant nodes like `float` or `vec3`.
+- Add a new constant node type to the available graph elements.
 
 ## Not here
-- The definition of `literal` used to create node outputs ([../model/port-types](/src/editor/shader-graph/nodes/constant-nodes.ts#literal)).
-- The definition of `NodeDef` or `PortType` ([./node-definition](/src/editor/shader-graph/nodes/constant-nodes.ts#NodeDef) or [../model/graph-types](/src/editor/shader-graph/nodes/constant-nodes.ts#PortType)).
+- The definition of `NodeDef` structure: located in [./node-definition.md](/editor/shader-graph/nodes/node-definition.md).
+- The definition of `PortType` or `literal`: located in [../model/graph-types.md](/editor/shader-graph/nodes/../model/graph-types.md) or [../model/port-types.md](/editor/shader-graph/nodes/../model/port-types.md).
 
 ## How it works
-### Defining Constant Nodes
-1. The `constant` function is called for each desired constant type (e.g., 'float', 'vec2').
-2. This function constructs a `NodeDef` object specifying the node's type, category, and output port type.
-3. The `settings` array is populated, defining the 'value' setting which holds the default input array.
-4. The `emit` function is defined to return a `literal` based on the stored 'value' setting when the node is evaluated.
-5. The resulting `NodeDef` objects are collected into the exported `CONSTANT_NODES` array.
+### Defining a Constant Node
+1. Call the `constant` function, providing a unique `name`, the output `type` (`PortType`), the `kind` ('number', 'vector', or 'color'), and a default `value` array.
+2. The `constant` function constructs a `NodeDef` object, setting its type to `constant.<name>` and defining its output port.
+3. The `emit` function within the `NodeDef` is defined to return a literal value based on the stored setting.
+4. The `CONSTANT_NODES` export aggregates these definitions into a read-only array.
 
 ## Changing it
 ### Adding a new constant node type
-1. Call the `constant` function with the desired name, `PortType`, `kind`, and default `value` array.
-2. Ensure the new node type is added to the `CONSTANT_NODES` array export.
+1. Call the `constant` function with the desired `name`, `PortType`, `kind`, and default `value`.
+2. Add the resulting object to the `CONSTANT_NODES` array export.
 
 ## Contracts & pitfalls
+- The `kind` parameter ('number', 'vector', 'color') must match the expected structure of the `value` array passed to `constant`.
 - The `emit` function relies on `ctx.setting('value')` returning an array matching the expected `PortType`.
-- The `kind` parameter ('number', 'vector', 'color') must correspond to how the `value` array is structured and interpreted by the rendering backend.
 
 ## Configuration
 No configuration.

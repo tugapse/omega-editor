@@ -1,12 +1,12 @@
 {
   "component": {
-    "name": "model-import.service.ts",
+    "name": "ModelImportService",
     "source_path": "/editor/assets/explorer/model-import.service.ts",
     "doc_path": "/editor/assets/explorer/model-import.service.json",
     "type": "service"
   },
   "vector_memory": {
-    "semantic_summary": "This service manages the entire lifecycle of importing 3D model files (FBX, DAE, OBJ) into the editor environment as prefab assets. It handles both the creation of new prefabs and the updating of existing ones, ensuring continuity for scene instances. Key responsibilities include checking for existing prefabs, resolving texture paths against project assets, and aggregating detailed import reports containing mesh and material counts."
+    "semantic_summary": "This service is responsible for the core logic of importing 3D model files (like FBX, GLB) into the editor environment, converting them into usable prefab assets. It manages the workflow, including checking for existing prefabs, reading asset data, and either updating existing assets or uploading new ones via the AssetService. It relies on the EditorService for context (like GL context) and the AssetsExplorerService for file system interactions and project state."
   },
   "graph_edges": [
     {
@@ -21,17 +21,20 @@
     },
     {
       "source": "/editor/assets/explorer/model-import.service.ts",
-      "target": "/i18n/i18n.json",
+      "target": "/editor/assets/explorer/assets-explorer.service.json",
       "relation": "depends_on"
+    },
+    {
+      "source": "/editor/assets/explorer/model-import.service.ts",
+      "target": "/i18n/i18n.json",
+      "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [
-      "AUTO_IMPORT_KEY"
+      "omega.assetExplorer.autoImportModels"
     ],
-    "external_dependencies": [
-      "omega-game-engine"
-    ],
+    "external_dependencies": [],
     "has_side_effects": true
   }
 }

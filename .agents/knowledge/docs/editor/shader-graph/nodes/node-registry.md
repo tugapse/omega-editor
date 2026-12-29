@@ -1,56 +1,56 @@
 # NodeRegistry (`src/editor/shader-graph/nodes/node-registry.ts`)
 
-This file manages the collection and retrieval of all available nodes within the shader graph editor, distinguishing between built-in nodes and user-defined project nodes.
+This file manages the central registry of all available nodes for the shader graph editor, combining built-in nodes with user-defined project nodes.
 
 ## Look here to
-- How do I get a list of all nodes, including custom ones, sorted by label?
-- Where do I register or update the set of custom nodes defined in a project?
-- How can I find a specific node definition by its type string?
+- How to retrieve the complete list of all known nodes, including user-defined ones?
+- Where do I register or update the set of custom nodes for the current project?
+- How do I find a specific node definition by its type string?
 - How is a node definition specialized based on an instance of `GraphNode`?
-- What is the definitive order of node categories used in the editor palette?
+- What is the predefined order of node categories?
 
 ## Not here
-- The definition of a node type itself: found in [editor/shader-graph/nodes/node-definition.md](/editor/shader-graph/nodes/node-definition.md).
-- The structure of a node instance: defined in [../model/graph-types.md](/../model/graph-types.md).
-- The specific node definitions for categories like input or math: found in respective files (e.g., [./input-nodes.md](/./input-nodes.md)).
+- The definition of a node type: found in `editor/shader-graph/nodes/node-definition.ts` (NodeDef).
+- The structure of a graph node instance: found in `../model/graph-types.ts` (GraphNode).
+- The specific list of built-in nodes: these are imported from various specific node files (e.g., `editor/shader-graph/nodes/input-nodes.ts`).
 
 ## How it works
-### Retrieving all nodes
+### Retrieving All Nodes
 1. `NodeRegistry.all()` is called.
 2. It checks the `USER` signal for custom nodes.
-3. If custom nodes exist, it combines the built-in `ALL` nodes with the custom nodes, sorts the combined list by node label, and returns the result.
-4. If no custom nodes exist, it returns only the built-in `ALL` nodes.
+3. If `USER` contains nodes, it returns an array combining all built-in nodes (`ALL`) and the user nodes, sorted by label.
+4. If `USER` is empty, it returns only the built-in nodes (`ALL`).
 
-### Getting a node by type
+### Getting a Node by Type
 1. `NodeRegistry.get(type)` is called.
 2. It first attempts to retrieve the definition from the static `BY_TYPE` map (built-in nodes).
 3. If not found, it attempts to retrieve the definition from the current state of the `USER` signal (project nodes).
 
-### Specializing a node definition
+### Specializing a Node Definition
 1. `NodeRegistry.forNode(node)` is called with a `GraphNode` instance.
-2. It first calls `NodeRegistry.get(node.type)` to find the base definition.
-3. If the base definition has a `specialize` function, it executes `def.specialize(node)` to get the specialized definition; otherwise, it returns the base definition.
+2. It first retrieves the base definition using `NodeRegistry.get(node.type)`.
+3. If the retrieved definition has a `specialize` function, that function is executed with the `node` instance to return a specialized definition; otherwise, the base definition is returned.
 
-### Setting user nodes
-1. `NodeRegistry.setUserNodes(defs)` is called to completely replace the project's node definitions.
-2. The provided array of `NodeDef` is converted into a `Map` keyed by node type and stored in the `USER` signal.
+### Registering User Nodes
+1. `NodeRegistry.setUserNodes(defs)` replaces the entire set of user nodes by updating the `USER` signal with a new `Map` derived from the provided `defs`.
+2. `NodeRegistry.putUserNode(def)` adds or overwrites a single user node definition by updating the `USER` signal map.
+3. `NodeRegistry.removeUserNode(type)` deletes a specific node type from the `USER` signal map.
 
 ## Changing it
 ### Adding a new built-in node type
-1. Define the new node in its respective category file (e.g., `math-nodes.ts`).
-2. Add the new node definition to the `ALL` array in `node-registry.ts`.
-3. Ensure the corresponding category array (e.g., `MATH_NODES`) is imported and included in the `ALL` spread.
+1. Create the new node definition file (e.g., `new-nodes.ts`).
+2. Export the node definitions from this new file.
+3. Update the `ALL` constant by adding the new import and spreading the new node definitions into the array concatenation.
+4. Update `BY_TYPE` initialization logic if necessary to include the new types.
 
-### Implementing node specialization logic
-1. Modify the `NodeDef` for a specific type to include a `specialize` function.
-2. Ensure the logic within `specialize` correctly accesses properties from the input `GraphNode` instance.
-3. No other files need modification unless the specialization logic requires new data structures.
+### Implementing a custom node type for a project
+1. Define the new node definition (`NodeDef`) in the project's custom node source.
+2. Call `NodeRegistry.putUserNode(newDef)` at the appropriate initialization point in the application lifecycle.
 
 ## Contracts & pitfalls
-- The `USER` signal holds the current state of project nodes; changes to this state must be done via `setUserNodes`, `putUserNode`, or `removeUserNode` to trigger graph recompilation.
-- `NodeRegistry.all()` returns a sorted list only if custom nodes are present; otherwise, the built-in list order is used.
-- `NodeRegistry.get(type)` prioritizes built-in nodes (`BY_TYPE`) over user nodes (`USER()`).
-- The `specialize` function must handle cases where the input `GraphNode` might be incomplete or unexpected, as it is called directly on the node instance.
+- The `USER` signal must be updated atomically when modifying user nodes to prevent race conditions during graph compilation.
+- `NodeRegistry.all()` relies on the sorting logic (`localeCompare`) for consistent ordering when user nodes are present.
+- `NodeRegistry.forNode` assumes that if a node type exists in `BY_TYPE`, it is the base definition, and specialization is only applied if `def.specialize` is present.
 
 ## Configuration
 No configuration.

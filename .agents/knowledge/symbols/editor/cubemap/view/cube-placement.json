@@ -1,0 +1,103 @@
+{
+  "source_path": "/editor/cubemap/view/cube-placement.ts",
+  "symbols": [
+    {
+      "id": "/editor/cubemap/view/cube-placement.ts#CubeLook",
+      "label": "Interface",
+      "name": "CubeLook",
+      "parent": "",
+      "signature": "export interface CubeLook { yaw: number; pitch: number; }",
+      "description": "Defines the viewing angles for the cube, specifying orientation in degrees.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cube-placement.ts#onPage",
+      "label": "Function",
+      "name": "onPage",
+      "parent": "",
+      "signature": "const onPage = (v: readonly number[]): number[] => [v[0]! + 0, -v[1]! + 0, v[2]! + 0];",
+      "description": "Transforms a 3D vector from world coordinates to page coordinates, inverting the Y-axis as per the coordinate system mapping.",
+      "params": {
+        "v": "A readonly array of numbers representing a 3D vector."
+      },
+      "returns": "A new array of numbers representing the vector in page coordinates.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cube-placement.ts#sideTransform",
+      "label": "Function",
+      "name": "sideTransform",
+      "parent": "",
+      "signature": "export function sideTransform(side: CubemapSideInfo, size: number): string",
+      "description": "Calculates the CSS 3D transformation matrix required to position and orient a specific side of the cube on the page. It computes coordinates using the onPage transformation and derives a cross product to form the matrix.",
+      "params": {
+        "side": "The CubemapSideInfo containing the side's directional vectors.",
+        "size": "The width of the side in pixels, which dictates the scale of the transformation."
+      },
+      "returns": "A CSS matrix3d transform string.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "onPage"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cube-placement.ts#lookTransform",
+      "label": "Function",
+      "name": "lookTransform",
+      "parent": "",
+      "signature": "export function lookTransform(look: CubeLook, perspective: number): string",
+      "description": "Generates a CSS transform string that rotates and translates the cube to match the specified viewing angles. It applies translation along the Z-axis and rotations around the X and Y axes based on the input CubeLook.",
+      "params": {
+        "look": "The CubeLook object defining the yaw and pitch angles.",
+        "perspective": "The perspective value used for translation along the Z-axis."
+      },
+      "returns": "A CSS transform string combining translateZ, rotateX, and rotateY.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cube-placement.ts#lookDirection",
+      "label": "Function",
+      "name": "lookDirection",
+      "parent": "",
+      "signature": "export function lookDirection(look: CubeLook): [number, number, number]",
+      "description": "Converts the yaw and pitch angles from degrees into radians and then calculates the corresponding 3D viewing direction vector. This vector represents the direction the view is looking in world space.",
+      "params": {
+        "look": "The CubeLook object containing the yaw and pitch angles in degrees."
+      },
+      "returns": "A tuple [number, number, number] representing the normalized 3D viewing direction vector.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/editor/cubemap/view/cube-placement.ts#lookAtSide",
+      "label": "Function",
+      "name": "lookAtSide",
+      "parent": "",
+      "signature": "export function lookAtSide(side: CubemapSideInfo): CubeLook",
+      "description": "Derives the necessary viewing angles (yaw and pitch) required to center a specific cube side in the view. It extracts the forward vector from the side info and uses trigonometric functions to calculate the corresponding angles.",
+      "params": {
+        "side": "The CubemapSideInfo whose forward vector is used to determine the view orientation."
+      },
+      "returns": "A CubeLook object containing the calculated yaw and pitch in degrees.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

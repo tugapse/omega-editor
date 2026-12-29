@@ -6,7 +6,7 @@
     "type": "utility"
   },
   "vector_memory": {
-    "semantic_summary": "This component, ModelReader, is responsible for transforming raw, parsed 3D model data (like FBX or COLLADA) into structured, bake-ready arrays of meshes and materials. It calculates world matrices for all nodes in the model hierarchy and aggregates mesh data into RawMesh structures, grouping them by material index. It also generates the final list of ModelSourceMaterial objects, handling material fallbacks and image association for the baking pipeline."
+    "semantic_summary": "The ModelReader class is responsible for transforming raw, parsed 3D model data (like FBX or GLB) into simplified, bake-ready arrays suitable for engine processing. It calculates world matrices for all nodes and aggregates mesh data based on material indices. Its core functions, parts() and materials(), prepare the necessary geometry and material definitions for the baking pipeline."
   },
   "graph_edges": [
     {

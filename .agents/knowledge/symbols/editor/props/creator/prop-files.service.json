@@ -2,7 +2,7 @@
   "source_path": "/editor/props/creator/prop-files.service.ts",
   "symbols": [
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#PropFile",
+      "id": "/editor/props/creator/prop-files.service.ts#PropFile",
       "label": "Type",
       "name": "PropFile",
       "parent": "",
@@ -16,12 +16,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#ModelFile",
+      "id": "/editor/props/creator/prop-files.service.ts#ModelFile",
       "label": "Type",
       "name": "ModelFile",
       "parent": "",
       "signature": "export interface ModelFile { ref: string; path: string; }",
-      "description": "Represents a model file that a prop can utilize, containing its reference URI and path.",
+      "description": "Represents a model file available in the project that a prop can reference, containing its reference string and path.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -30,12 +30,12 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#PropFilesService",
+      "id": "/editor/props/creator/prop-files.service.ts#PropFilesService",
       "label": "Class",
       "name": "PropFilesService",
       "parent": "",
       "signature": "@Injectable({ providedIn: 'root' }) export class PropFilesService { private readonly api = inject(AssetService); private readonly explorer = inject(AssetsExplorerService); }",
-      "description": "Service that manages the reading and writing of project prop files (.prop) and their corresponding binary baked files (.prop.bin) by interacting with the underlying asset API.",
+      "description": "Service that manages the reading, writing, and retrieval of project prop files (.prop) and their corresponding binary baked files (.prop.bin) using the underlying asset API.",
       "params": {},
       "returns": "",
       "raises": [],
@@ -44,17 +44,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#PropFilesService.load",
+      "id": "/editor/props/creator/prop-files.service.ts#PropFilesService.load",
       "label": "Method",
       "name": "PropFilesService.load",
       "parent": "PropFilesService",
       "signature": "async load(projectId: string, file: PropFile): Promise<PropDocument>",
-      "description": "Reads a prop file by first fetching its raw text content via the asset API, and then parsing that text content into a structured PropDocument.",
+      "description": "Reads a prop file by fetching its raw text content via the asset API and then processing that content to return a PropDocument.",
       "params": {
-        "projectId": "The identifier for the project.",
+        "projectId": "The identifier of the project.",
         "file": "The PropFile object containing the file's ID and path."
       },
-      "returns": "the PropDocument representing the file's recipe.",
+      "returns": "A Promise resolving to the PropDocument recipe.",
       "raises": [
         "DocumentError when the file is not a prop this editor can read."
       ],
@@ -65,43 +65,45 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#PropFilesService.create",
+      "id": "/editor/props/creator/prop-files.service.ts#PropFilesService.create",
       "label": "Method",
       "name": "PropFilesService.create",
       "parent": "PropFilesService",
       "signature": "async create(projectId: string, category: PropCategory, name: string): Promise<PropFile>",
-      "description": "Creates a new prop file within the category's designated folder by uploading a new asset. It uses default values to generate the initial content and refreshes the explorer state upon success.",
+      "description": "Creates a new prop file within a specific category by generating default data, serializing it, and uploading it to the asset system. It then refreshes the explorer state.",
       "params": {
-        "projectId": "The identifier for the project.",
-        "category": "The category for the new prop.",
-        "name": "The name of the prop without the extension."
+        "projectId": "The identifier of the project.",
+        "category": "The category for the new prop file.",
+        "name": "The name of the prop file without the extension."
       },
-      "returns": "the newly created PropFile object.",
+      "returns": "A Promise resolving to the newly created PropFile object.",
       "raises": [],
-      "side_effects": "Uploads a new asset to the project's storage.",
+      "side_effects": "Uploads a new asset to the project's asset storage and updates the explorer state.",
       "calls": [
-        "AssetKinds.ofType('prop').folder",
+        "AssetKinds.ofType",
+        "PropDefaults.create",
+        "PropDocumentFile.write",
         "AssetService.uploadAsset",
         "AssetsExplorerService.refresh"
       ],
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#PropFilesService.save",
+      "id": "/editor/props/creator/prop-files.service.ts#PropFilesService.save",
       "label": "Method",
       "name": "PropFilesService.save",
       "parent": "PropFilesService",
       "signature": "async save(projectId: string, file: PropFile, prop: PropDocument, baked: Uint8Array): Promise<void>",
-      "description": "Saves both the prop recipe content and its corresponding baked binary data. It first updates the raw asset content for the recipe and then uploads the baked bytes to the correct location, refreshing the explorer view afterward.",
+      "description": "Writes both the prop recipe and its corresponding baked binary file by updating the existing .prop asset content and uploading the binary asset.",
       "params": {
-        "projectId": "The identifier for the project.",
+        "projectId": "The identifier of the project.",
         "file": "The PropFile object representing the file to save.",
-        "prop": "The PropDocument containing the recipe data.",
+        "prop": "The PropDocument containing the recipe data to write.",
         "baked": "The Uint8Array containing the binary data for the baked file."
       },
-      "returns": "void.",
+      "returns": "A Promise that resolves when both assets have been successfully updated/uploaded.",
       "raises": [],
-      "side_effects": "Updates existing asset content and uploads a new binary asset.",
+      "side_effects": "Updates the content of an existing asset and uploads a new asset to the project's asset storage, updating the explorer state.",
       "calls": [
         "AssetService.updateRawAssetContent",
         "AssetPaths.parent",
@@ -112,16 +114,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#PropFilesService.models",
+      "id": "/editor/props/creator/prop-files.service.ts#PropFilesService.models",
       "label": "Method",
       "name": "PropFilesService.models",
       "parent": "PropFilesService",
       "signature": "async models(projectId: string): Promise<ModelFile[]>",
-      "description": "Retrieves a list of all model files within a project that the engine is capable of reading (such as FBX or COLLADA). It filters the project's assets using a specific importability check and sorts the results by path.",
+      "description": "Fetches all assets in the project, filters them to include only importable model files (FBX, GLB, COLLADA), and returns them as an array of ModelFile objects, sorted by path.",
       "params": {
-        "projectId": "The identifier for the project."
+        "projectId": "The identifier of the project."
       },
-      "returns": "an array of ModelFile objects.",
+      "returns": "A Promise resolving to an array of ModelFile objects.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -131,17 +133,17 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#PropFilesService.assetBytes",
+      "id": "/editor/props/creator/prop-files.service.ts#PropFilesService.assetBytes",
       "label": "Method",
       "name": "PropFilesService.assetBytes",
       "parent": "PropFilesService",
       "signature": "async assetBytes(projectId: string, ref: string): Promise<Uint8Array>",
-      "description": "Fetches the raw byte content of a specified asset. It extracts the asset ID from the provided reference URI prefix and retrieves the raw content from the asset service.",
+      "description": "Retrieves the raw byte content of an asset given its reference string, by first extracting the ID from the reference.",
       "params": {
-        "projectId": "The identifier for the project.",
-        "ref": "The reference URI, expected to start with 'asset://'."
+        "projectId": "The identifier of the project.",
+        "ref": "The asset reference string, expected to start with 'asset://<id>'."
       },
-      "returns": "a Uint8Array containing the asset's raw bytes.",
+      "returns": "A Promise resolving to the asset's content as a Uint8Array.",
       "raises": [],
       "side_effects": "",
       "calls": [
@@ -150,16 +152,16 @@
       "docstring_drift": ""
     },
     {
-      "id": "src/editor/props/creator/prop-files.service.ts#PropFilesService.bakedPath",
+      "id": "/editor/props/creator/prop-files.service.ts#PropFilesService.bakedPath",
       "label": "Method",
       "name": "PropFilesService.bakedPath",
       "parent": "PropFilesService",
       "signature": "bakedPath(file: PropFile): string",
-      "description": "Calculates the full path where the baked binary file corresponding to a given prop file is expected to reside.",
+      "description": "Calculates and returns the full file path for the baked binary file associated with a given prop file.",
       "params": {
         "file": "The PropFile object."
       },
-      "returns": "the calculated file path string.",
+      "returns": "The calculated string path to the baked file.",
       "raises": [],
       "side_effects": "",
       "calls": [
