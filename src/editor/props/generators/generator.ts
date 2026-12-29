@@ -45,6 +45,6 @@ export interface PropGenerator<G extends GeneratorId = GeneratorId> {
   relief?(recipe: GeneratorRecipes[G], seed: number): TexturePixels;
   /** The parts images can be given to, and where each is in the texture `texture` makes. */
   parts(recipe: GeneratorRecipes[G], sources: ModelSources): TexturePart[];
-  /** Trunk radius and how deep it is planted, in prop units, from the measured height (and the finest meshes). */
-  rooting(recipe: GeneratorRecipes[G], height: number, meshes: BakedMesh[]): { trunk: number; sink: number };
+  /** Trunk radius and how deep it is planted, in prop units, from the measured height (and the finest meshes, one a variant, grown from `seed`). */
+  rooting(recipe: GeneratorRecipes[G], height: number, meshes: BakedMesh[], seed: number): { trunk: number; sink: number };
 }

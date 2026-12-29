@@ -13,11 +13,13 @@
   - **Sprays**, a new kind of leaves: twigs full of leaves that bend and hang, each with its own shade.
   - The bark is cracked in plates, and bark and leaves have relief that takes the light.
   - The broadleaf, conifer and birch to start from are made with all of it. Trees saved before keep their shape.
+  - New trees, and those started from another, change to simpler meshes from 12 m on, which is much lighter in a wood.
 
 ### Fixed
 
 - **Bark of generated trees**: it was stretched once round and once up every branch, whatever its size. It now keeps its proportions and repeats up the branches, thin ones take fewer turns of it, and the generated bark joins itself without a seam. The Prop Creator has two settings for it: how many times it goes round the trunk, and its height. Trees saved before change when they are saved again.
 - The selection box appears around a model that is still loading, as after undoing a deletion.
+- The collision of a tree's trunk counted its low branches and leaves as trunk: players were stopped far from it. Save the tree again to correct it.
 
 ### Changed
 

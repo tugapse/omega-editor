@@ -5,7 +5,7 @@
  * branches and leaves from the same skeleton.
  */
 import { RawMesh, ExtraFn } from '../bake/mesh-bake';
-import { VERTEX_FLOATS, BakedMesh } from '../format/prop-vertices';
+import { BakedMesh } from '../format/prop-vertices';
 import { TreeRecipe, PropCategory } from '../prop-types';
 import { PropGenerator, GeometryRequest } from './generator';
 import { TREE_DETAIL, TreeMeshBuilder } from './tree/tree-mesh-builder';
@@ -13,10 +13,14 @@ import { TexturePixels } from '../textures/texture-noise';
 import { TexturePart } from '../textures/texture-parts';
 import { BARK_GUTTER } from './tree/bark-uvs';
 import { TreeGrower } from './tree/tree-grower';
+import { TreeBranches } from './tree/tree-skeleton';
 import { TreeTexture } from '../textures/tree-texture';
 
 /** Seeds of variants are this far apart. */
 const VARIANT_STEP = 101;
+
+/** Where the trunk is measured, in tree heights: above the roots, which players walk over. */
+const TRUNK_HEIGHT = 0.15;
 
 /** Wind, phase, AO and tint per vertex of the meshes this generator made. */
 const EXTRAS = new WeakMap<RawMesh, Float32Array>();
@@ -72,16 +76,9 @@ export class TreeGenerator implements PropGenerator<'tree'> {
     ];
   }
 
-  rooting(recipe: TreeRecipe, height: number, meshes: BakedMesh[]): { trunk: number; sink: number } {
-    const trunk = recipe.nodes[0]?.kind === 'trunk' ? recipe.nodes[0].radius : 0;
-    // The trunk's radius at the foot, without the root flare (players walk over the roots).
-    let measured = 0;
-    for (const m of meshes) {
-      for (let o = 0; o < m.vertices.length; o += VERTEX_FLOATS) {
-        const y = m.vertices[o + 1];
-        if (y > height * 0.12 && y < height * 0.18) measured = Math.max(measured, Math.hypot(m.vertices[o], m.vertices[o + 2]));
-      }
-    }
-    return { trunk: measured || trunk, sink: height * 0.02 };
+  rooting(recipe: TreeRecipe, height: number, meshes: BakedMesh[], seed: number): { trunk: number; sink: number } {
+    // From the skeleton: low branches and leaves are at the same height in the meshes.
+    const trunks = meshes.map((_, variant) => TreeBranches.trunkReach(TreeGrower.grow(recipe, seed + variant * VARIANT_STEP), height * TRUNK_HEIGHT));
+    return { trunk: Math.max(0, ...trunks), sink: height * 0.02 };
   }
 }

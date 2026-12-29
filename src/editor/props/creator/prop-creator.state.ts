@@ -185,6 +185,14 @@ export class PropCreatorState implements OnDestroy {
   }
 
   /**
+   * Starts from another tree, with the levels of detail of a new one.
+   * @param recipe The tree.
+   */
+  startTree(recipe: TreeRecipe): void {
+    this.update({ recipe, lod: PropDefaults.create('tree').lod });
+  }
+
+  /**
    * Changes fields of the model recipe.
    * @param patch The fields.
    */

@@ -48,6 +48,8 @@ describe('tree generator', () => {
     expect(g.footprint.height).toBeGreaterThan(0.8);
     expect(g.footprint.height).toBeLessThan(1.4);
     expect(g.footprint.trunk).toBeGreaterThan(0);
+    // Low branches are not its trunk.
+    for (const { id, recipe } of TREE_PRESETS) expect(PropBake.geometry(treeDoc(recipe)).footprint.trunk).withContext(id).toBeLessThan(0.1);
     const [l0, l1, l2] = PropBake.stats(g).levels;
     expect(l1.triangles).toBeLessThan(l0.triangles);
     expect(l2.triangles).toBeLessThan(l1.triangles);
