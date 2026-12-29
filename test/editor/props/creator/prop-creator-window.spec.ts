@@ -62,6 +62,12 @@ describe('PropCreatorComponent, in a window', () => {
     expect(box()).toBeNull();
   });
 
+  it('turns the preview with the right button, without the menu of the browser', () => {
+    const menu = new MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true });
+    page().querySelector('editor-prop-preview canvas')!.dispatchEvent(menu);
+    expect(menu.defaultPrevented).toBeTrue();
+  });
+
   it('opens each prop once', () => {
     const windows = jasmine.createSpyObj<WindowService>('WindowService', ['openOnceWhere']);
     PropCreatorComponent.open(windows, FILE);

@@ -5,13 +5,13 @@ import { tr } from '../prop-creator.utils';
 
 /**
  * The Prop Creator's preview: the baked mesh on its own canvas, turned by
- * dragging and zoomed with the wheel. Draws only when something changed.
+ * dragging with any button and zoomed with the wheel. Draws only when something changed.
  */
 @Component({
   selector: 'editor-prop-preview',
   template: `
     <canvas #canvas (pointerdown)="onDown($event)" (pointermove)="onMove($event)" (pointerup)="onUp($event)"
-      (pointercancel)="onUp($event)" (wheel)="onWheel($event)"></canvas>
+      (pointercancel)="onUp($event)" (wheel)="onWheel($event)" (contextmenu)="$event.preventDefault()"></canvas>
     @if (failed()) {
       <p class="failed">{{ tr('error.no_webgl') }}</p>
     }

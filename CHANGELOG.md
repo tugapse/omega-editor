@@ -23,7 +23,7 @@
 
 ### Changed
 
-- The **Prop Creator** opens in a window: it can be docked, minimized or taken out of the page, several props can be open at once, and the scene stays in view. While a prop is saved, a box in the middle says so, then that it is saved, or why it could not be.
+- The **Prop Creator** opens in a window: it can be docked, minimized or taken out of the page, several props can be open at once, and the scene stays in view. While a prop is saved, a box in the middle says so, then that it is saved, or why it could not be. The preview turns with the right button too, without the browser's menu.
 - Needs omega-game-engine 10: each renderer has its own mesh on the GPU, texts and interfaces have none, and the depth settings are spelt right (`depthMode`, `enableDepthTest`, `writeToDepthBuffer`). Scenes, prefabs and animations saved before open as they were; scripts that use the old names have to be changed.
 
 ## 0.38.0 (2026-12-29)
