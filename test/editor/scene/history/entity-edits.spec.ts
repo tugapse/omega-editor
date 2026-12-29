@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  BuiltinTextures, Camera, ClassType, Color, DirectionalLight, EntityBehaviour, LitMaterial, LitShader, MeshRendererBehaviour, ObjectInstanciator, ParticleBlending, ParticleSystemBehaviour, PointLight, RendererBehaviour, Scene, SceneEntity, ScriptBehaviour, SpatialIndexMode, Texture,
+  BuiltinTextures, Camera, ClassType, Color, DependencyManager, DirectionalLight, EntityBehaviour, LitMaterial, LitShader, MeshRendererBehaviour, ObjectInstanciator, ParticleBlending, ParticleSystemBehaviour, PointLight, RendererBehaviour, Scene, SceneEntity, ScriptBehaviour, SpatialIndexMode, Texture,
 } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
 import { ParticleEntities } from '@editor/scene/entities/particle-entities';
@@ -19,6 +19,9 @@ const gl = document.createElement('canvas').getContext('webgl2')!;
 const press = () => window.dispatchEvent(new Event('pointerdown')), release = () => window.dispatchEvent(new Event('pointerup'));
 
 describe('EntityStates and EntityRestorer', () => {
+  // Not left to a test that happens to run before.
+  beforeAll(() => new DependencyManager().registerDependencies());
+
   it('every behaviour reads the same twice, and is made anew as it was', () => {
     const kinds = ObjectInstanciator.getMetadata([ClassType.EntityBehaviour, ClassType.RenderBehaviour]).filter((k) => k.name !== 'TerrainChunkRenderer');
     const wrong: string[] = [];
