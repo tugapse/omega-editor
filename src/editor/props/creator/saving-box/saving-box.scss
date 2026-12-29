@@ -1,0 +1,64 @@
+@use '../../../shared/styles/inspector-controls' as controls;
+
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+button {
+  @include controls.button;
+  margin-top: 6px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 260px;
+  max-width: min(420px, 90%);
+  padding: 24px 32px;
+  background: var(--editor-panel-background);
+  border: var(--editor-panel-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  text-align: center;
+
+  i {
+    font-size: 32px;
+    color: var(--editor-panel-chevron-color);
+  }
+
+  strong {
+    font-size: 18px;
+  }
+
+  span {
+    font-size: 13px;
+    opacity: 0.8;
+    overflow-wrap: anywhere;
+  }
+
+  &.saving i {
+    animation: turn 1s linear infinite;
+  }
+
+  &.saved i {
+    color: #5fc77a;
+  }
+
+  &.failed i {
+    color: #ff6b5a;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,21 @@
+@let p = progress();
+<div class="box" [class]="p.phase" [attr.role]="p.phase === 'failed' ? 'alert' : 'status'">
+  @switch (p.phase) {
+    @case ('saving') {
+      <i class="fa-solid fa-circle-notch"></i>
+      <strong>{{ tr('title.saving') }}</strong>
+    }
+    @case ('saved') {
+      <i class="fa-solid fa-circle-check"></i>
+      <strong>{{ tr('title.saved') }}</strong>
+    }
+    @case ('failed') {
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <strong>{{ tr('title.save_failed') }}</strong>
+    }
+  }
+  <span>{{ p.text }}</span>
+  @if (p.phase === 'failed') {
+    <button type="button" (click)="closed.emit()">{{ tr('button.close') }}</button>
+  }
+</div>

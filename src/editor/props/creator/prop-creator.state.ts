@@ -13,9 +13,14 @@ import { PropDefaults } from '@editor/props/prop-defaults';
 import { PropBake } from '@editor/props/bake/prop-bake';
 import { PropBinWriter } from '@editor/props/format/prop-bin-writer';
 import { ImageCodec } from './image-codec';
+import { SaveProgress } from './saving-box/saving-box';
 
 /** How long the generated texture waits after the last change before it is redrawn. */
 const TEXTURE_DELAY_MS = 180;
+/** The box of a save is seen at least this long, however fast it is. */
+const SAVING_MIN_MS = 500;
+/** How long it then says that it is saved. */
+const SAVED_MS = 1400;
 
 /**
  * The prop being edited in the Prop Creator: its recipe, the bake the preview
@@ -34,6 +39,10 @@ export class PropCreatorState implements OnDestroy {
   readonly dirty = computed(() => !!this.doc() && JSON.stringify(this.doc()) !== this.saved());
   readonly busy = signal(false);
   readonly message = signal<{ text: string; error?: boolean } | null>(null);
+
+  /** How the last save is going; null when there is nothing to tell. */
+  readonly saving = signal<SaveProgress | null>(null);
+  private savedTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** What the preview shows. */
   readonly variant = signal(0);
@@ -236,9 +245,13 @@ export class PropCreatorState implements OnDestroy {
     const file = this.file();
     const doc = this.doc();
     const geometry = this.geometry();
-    if (!projectId || !file || !doc || !geometry) return false;
+    if (this.busy() || !projectId || !file || !doc || !geometry) return false;
     this.busy.set(true);
+    this.tellSave({ phase: 'saving', text: file.path });
+    const seen = new Promise((done) => setTimeout(done, SAVING_MIN_MS));
     try {
+      // The bake holds the page: the box has to be on screen before it.
+      await PropCreatorState.painted();
       if (doc.generator === 'model') {
         await this.modelsLoaded(doc.recipe as ModelRecipe);
         const missing = (doc.recipe as ModelRecipe).models.filter((m) => !this.sources().has(m));
@@ -253,23 +266,27 @@ export class PropCreatorState implements OnDestroy {
       const bytes = PropBinWriter.write(PropBake.binInput(doc, this.geometry() ?? geometry, { albedo, normal, cutout: made.cutout }));
       await this.files.save(projectId, file, doc, bytes);
       this.saved.set(JSON.stringify(doc));
-      this.message.set({ text: tr('status.saved', { path: file.path, size: (bytes.length / 1024).toFixed(1) }) });
+      await seen;
+      this.tellSave({ phase: 'saved', text: tr('status.saved', { path: file.path, size: (bytes.length / 1024).toFixed(1) }) });
       return true;
     } catch (err) {
-      this.message.set({ text: tr('error.save_failed', { reason: (err as Error).message }), error: true });
+      this.tellSave({ phase: 'failed', text: (err as Error).message });
       return false;
     } finally {
       this.busy.set(false);
     }
   }
 
-  /** Back to the scene. */
-  close(): void {
-    this.editorState.setCentralView('canvas');
+  /** Shows how a save is going; once saved, it goes by itself. */
+  tellSave(progress: SaveProgress | null): void {
+    if (this.savedTimer) clearTimeout(this.savedTimer);
+    this.savedTimer = progress?.phase === 'saved' ? setTimeout(() => this.saving.set(null), SAVED_MS) : null;
+    this.saving.set(progress);
   }
 
   ngOnDestroy(): void {
     if (this.textureTimer) clearTimeout(this.textureTimer);
+    if (this.savedTimer) clearTimeout(this.savedTimer);
   }
 
   /** The prop's textures from what is loaded. */
@@ -394,6 +411,14 @@ export class PropCreatorState implements OnDestroy {
   private static colourKey(recipe: object): string {
     const r = recipe as Record<string, unknown>;
     return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify(r['foliage'] ?? '');
+  }
+
+  /** After what changed is on screen; soon anyway when the page is not (no frames are drawn then). */
+  private static painted(): Promise<void> {
+    return new Promise((done) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => done()));
+      setTimeout(done, 100);
+    });
   }
 
   /** Pixels as the bake stores them. */

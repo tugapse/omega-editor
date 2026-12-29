@@ -142,18 +142,6 @@
   }
 }
 
-// The Prop Creator covers the whole editor while the scene waits behind it.
-.code-view {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: block;
-}
-
-editor-prop-creator.code-view {
-  display: flex;
-}
-
 .scene-view {
   display: contents;
   // The room for the minimized windows, which a maximized one leaves free too.
@@ -161,11 +149,6 @@ editor-prop-creator.code-view {
 
   &.has-docked {
     --window-dock-height: 32px;
-  }
-
-  // Hidden but laid out, so the canvas keeps its size.
-  &.behind-code {
-    visibility: hidden;
   }
 }
 
