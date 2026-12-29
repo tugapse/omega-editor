@@ -6,8 +6,9 @@
  */
 import { RawMesh } from '../../bake/mesh-bake';
 import { TreeLeafShape } from '../../prop-types';
-import { TreeBranch, TreeLeaf, TreeSkeleton } from './tree-grower';
+import { TreeBranch, TreeLeaf, TreeSkeleton } from './tree-skeleton';
 import { BarkTiling, BarkUvs } from './bark-uvs';
+import { LeafSprays } from './leaf-sprays';
 import { V3 } from './tree-math';
 import { Vec } from './vec';
 
@@ -24,16 +25,19 @@ export interface TreeDetail {
   leafKeep: number;
   /** Clumps with fewer faces. */
   coarseClumps: boolean;
+  /** Cards in a spray, and rows of vertices in each. */
+  sprayCards: number;
+  sprayRows: number;
 }
 
 export const TREE_DETAIL: readonly TreeDetail[] = [
-  { pointStep: 1, trunkSides: 10, branchSides: 6, minRadius: 0, leafKeep: 1, coarseClumps: false },
-  { pointStep: 2, trunkSides: 7, branchSides: 4, minRadius: 0.0012, leafKeep: 0.5, coarseClumps: false },
-  { pointStep: 3, trunkSides: 5, branchSides: 3, minRadius: 0.0025, leafKeep: 0.25, coarseClumps: true },
-  { pointStep: 5, trunkSides: 4, branchSides: 3, minRadius: 0.005, leafKeep: 0.12, coarseClumps: true },
+  { pointStep: 1, trunkSides: 10, branchSides: 6, minRadius: 0, leafKeep: 1, coarseClumps: false, sprayCards: 2, sprayRows: 3 },
+  { pointStep: 2, trunkSides: 7, branchSides: 4, minRadius: 0.0012, leafKeep: 0.5, coarseClumps: false, sprayCards: 2, sprayRows: 2 },
+  { pointStep: 3, trunkSides: 5, branchSides: 3, minRadius: 0.0025, leafKeep: 0.25, coarseClumps: true, sprayCards: 2, sprayRows: 2 },
+  { pointStep: 5, trunkSides: 4, branchSides: 3, minRadius: 0.005, leafKeep: 0.12, coarseClumps: true, sprayCards: 1, sprayRows: 2 },
 ];
 
-/** The mesh and, per vertex, [windLevel, windPhase, ao]. */
+/** The mesh and, per vertex, [windLevel, windPhase, ao, tint]. */
 export interface TreeMesh {
   mesh: RawMesh;
   extra: Float32Array;
@@ -41,6 +45,9 @@ export interface TreeMesh {
 
 /** The leaves' inner part of the atlas (a margin keeps neighbours from bleeding in). */
 const LEAF_U0 = 0.5 + 2 / 512, LEAF_U1 = 1 - 2 / 512, LEAF_V0 = 2 / 256, LEAF_V1 = 1 - 2 / 256;
+
+/** The tint that leaves the texture as it is. */
+const NO_TINT = 0.5;
 
 /** Builds the meshes of a grown tree: bark tubes and leaf clumps or cards. */
 export class TreeMeshBuilder {
@@ -66,6 +73,7 @@ export class TreeMeshBuilder {
     for (const leaf of skeleton.leaves) {
       if (leaf.rank >= detail.leafKeep) continue;
       if (shape === 'cards') TreeMeshBuilder.card(leaf, leaf.size * boost * 1.6, crown, mesh, extra);
+      else if (shape === 'sprays') TreeMeshBuilder.spray(leaf, leaf.size * boost * 1.6, crown, detail, mesh, extra);
       else TreeMeshBuilder.clump(leaf, leaf.size * boost, crown, detail.coarseClumps, mesh, extra);
     }
     return { mesh, extra: Float32Array.from(extra) };
@@ -119,7 +127,7 @@ export class TreeMeshBuilder {
         mesh.uvs.push(across, heights[i]);
         // Darker low on the trunk and where branches are deep in the crown.
         const ao = b.level === 0 ? 0.5 + 0.5 * Math.min(1, p[1] * 2.5) : 0.62 + 0.3 * along;
-        extra.push(b.wind[i], b.phase, ao);
+        extra.push(b.wind[i], b.phase, ao, NO_TINT);
       }
     });
     for (let k = 0; k + 1 < idx.length; k++) {
@@ -135,6 +143,12 @@ export class TreeMeshBuilder {
   /** A leaf's normal: mostly away from the crown's middle, so the crown shades as one volume. */
   private static leafNormal(p: V3, own: V3, crown: { center: V3 }): V3 {
     return Vec.normalize(Vec.add(Vec.scale(Vec.normalize(Vec.sub(p, crown.center)), 0.7), Vec.scale(own, 0.3)));
+  }
+
+  /** A spray's normal: out of the crown and to the sky, whichever side of the card is up. */
+  private static sprayNormal(p: V3, own: V3, crown: { center: V3 }): V3 {
+    const out = Vec.normalize(Vec.sub(p, crown.center));
+    return Vec.normalize(Vec.add(Vec.add(Vec.scale(out, 0.6), [0, 0.45, 0]), Vec.scale(own, own[1] < 0 ? -0.35 : 0.35)));
   }
 
   /** Darker inside the crown and underneath. */
@@ -165,9 +179,26 @@ export class TreeMeshBuilder {
       mesh.normals.push(n[0], n[1], n[2]);
       const [cu, cv] = TreeMeshBuilder.clumpUv(v);
       mesh.uvs.push(LEAF_U0 + (LEAF_U1 - LEAF_U0) * (0.5 + cu * 0.5), LEAF_V0 + (LEAF_V1 - LEAF_V0) * (0.5 + cv * 0.5));
-      extra.push(leaf.wind, leaf.phase, TreeMeshBuilder.leafAo(p, crown));
+      extra.push(leaf.wind, leaf.phase, TreeMeshBuilder.leafAo(p, crown), NO_TINT);
     }
     for (const i of shape.f) mesh.indices.push(first + i);
+  }
+
+  private static spray(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number }, detail: TreeDetail, mesh: RawMesh, extra: number[]): void {
+    const outward = Vec.normalize(Vec.sub(leaf.at, crown.center));
+    // Each a little lighter or darker than the next, or the crown looks like one piece.
+    const tint = NO_TINT + (((leaf.rank * 7) % 1) - 0.5) * 0.2;
+    for (const card of LeafSprays.cards(leaf, size, outward, detail.sprayCards, detail.sprayRows)) {
+      const first = mesh.positions.length / 3;
+      for (const v of card) {
+        const n = TreeMeshBuilder.sprayNormal(v.at, v.normal, crown);
+        mesh.positions.push(v.at[0], v.at[1], v.at[2]);
+        mesh.normals.push(n[0], n[1], n[2]);
+        mesh.uvs.push(LEAF_U0 + (LEAF_U1 - LEAF_U0) * v.across, LEAF_V1 - (LEAF_V1 - LEAF_V0) * v.up);
+        extra.push(leaf.wind + v.up * 0.06, leaf.phase, 0.2 + 0.8 * TreeMeshBuilder.leafAo(v.at, crown), tint);
+      }
+      for (let i = first; i + 3 < first + card.length; i += 2) mesh.indices.push(i, i + 1, i + 3, i, i + 3, i + 2);
+    }
   }
 
   private static card(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number }, mesh: RawMesh, extra: number[]): void {
@@ -185,7 +216,7 @@ export class TreeMeshBuilder {
         mesh.positions.push(p[0], p[1], p[2]);
         mesh.normals.push(n[0], n[1], n[2]);
         mesh.uvs.push(LEAF_U0 + (LEAF_U1 - LEAF_U0) * (x + 0.5), LEAF_V1 - (LEAF_V1 - LEAF_V0) * y);
-        extra.push(leaf.wind + y * 0.05, leaf.phase, TreeMeshBuilder.leafAo(p, crown));
+        extra.push(leaf.wind + y * 0.05, leaf.phase, TreeMeshBuilder.leafAo(p, crown), NO_TINT);
       }
       mesh.indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
     }

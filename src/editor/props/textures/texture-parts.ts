@@ -21,6 +21,8 @@ export interface TexturePart {
   defaultRepeat: number;
   /** Transparent texels are holes; otherwise they show the generated texture. */
   holes: boolean;
+  /** The generated relief (a normal map) is of this part: given an image, it no longer fits. */
+  relief?: boolean;
   /** Part of its width, at each side, that goes on with its other side; none: 0. */
   gutter?: number;
 }

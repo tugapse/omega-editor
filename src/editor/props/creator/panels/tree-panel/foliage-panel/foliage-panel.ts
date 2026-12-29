@@ -19,7 +19,7 @@ interface FoliageSlider {
 }
 
 const SLIDERS: readonly FoliageSlider[] = [
-  { key: 'count', min: 1, max: 80, step: 1, format: 'count' },
+  { key: 'count', min: 1, max: 160, step: 1, format: 'count' },
   { key: 'length', min: 0.04, max: 0.9, step: 0.01, format: 'percent' },
   { key: 'width', min: 0.3, max: 2.5, step: 0.05, format: 'percent' },
   { key: 'spread', min: 0, max: 1, step: 0.01, format: 'percent', twigOnly: true },

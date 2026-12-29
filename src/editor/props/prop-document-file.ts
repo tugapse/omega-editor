@@ -8,6 +8,10 @@ import {
   DEFAULT_MODEL_RECIPE,
   DEFAULT_ROCK_RECIPE,
   DEFAULT_TREE_RECIPE,
+  FREE_CROWN,
+  TREE_CROWN_SHAPES,
+  TREE_LEAF_SHAPES,
+  TreeCrown,
   DEFAULT_TRUNK,
   GeneratorId,
   GeneratorRecipes,
@@ -172,13 +176,16 @@ export class PropDocumentFile {
         flare: PropDocumentFile.number(raw.flare, d.flare, 0, 2),
         rootHeight: PropDocumentFile.number(raw.rootHeight, d.rootHeight, 0, 0.4),
         flareCount: Math.round(PropDocumentFile.number(raw.flareCount, d.flareCount, 0, 12)),
+        fork: Math.round(PropDocumentFile.number(raw.fork, 0, 0, 5)),
+        forkHeight: PropDocumentFile.number(raw.forkHeight, d.forkHeight, 0.05, 0.9),
+        forkSpread: PropDocumentFile.number(raw.forkSpread, d.forkSpread, 0, 80),
       };
     }
     if (raw?.kind === 'branch') {
       const d = DEFAULT_BRANCH;
       return {
         kind: 'branch',
-        count: Math.round(PropDocumentFile.number(raw.count, d.count, 0, 60)),
+        count: Math.round(PropDocumentFile.number(raw.count, d.count, 0, 120)),
         start: PropDocumentFile.number(raw.start, d.start, 0, 1),
         end: PropDocumentFile.number(raw.end, d.end, 0, 1),
         length: PropDocumentFile.number(raw.length, d.length, 0.02, 1.5),
@@ -188,6 +195,7 @@ export class PropDocumentFile {
         randomness: PropDocumentFile.number(raw.randomness, d.randomness, 0, 1),
         gravity: PropDocumentFile.number(raw.gravity, d.gravity, -1, 1),
         spin: PropDocumentFile.number(raw.spin, d.spin, 0, 360),
+        flatness: PropDocumentFile.number(raw.flatness, 0, 0, 1),
       };
     }
     if (raw?.kind === 'leaf') {
@@ -208,7 +216,7 @@ export class PropDocumentFile {
       onClumps: raw?.onClumps === true,
       form: oneOf(raw?.form, LEAF_FORMS, d.form),
       layout: oneOf(raw?.layout, LEAF_LAYOUTS, d.layout),
-      count: Math.round(PropDocumentFile.number(raw?.count, d.count, 1, 80)),
+      count: Math.round(PropDocumentFile.number(raw?.count, d.count, 1, 160)),
       length: PropDocumentFile.number(raw?.length, d.length, 0.04, 0.9),
       width: PropDocumentFile.number(raw?.width, d.width, 0.3, 2.5),
       spread: PropDocumentFile.number(raw?.spread, d.spread, 0, 1),
@@ -217,6 +225,17 @@ export class PropDocumentFile {
       veins: PropDocumentFile.number(raw?.veins, d.veins, 0, 1),
       variation: PropDocumentFile.number(raw?.variation, d.variation, 0, 1),
       twig: PropDocumentFile.number(raw?.twig, d.twig, 0, 1),
+    };
+  }
+
+  /** Trees saved before crowns had shapes keep the one their branches make. */
+  private static crown(raw: any): TreeCrown {
+    const d = FREE_CROWN;
+    return {
+      shape: oneOf(raw?.shape, TREE_CROWN_SHAPES, d.shape),
+      base: PropDocumentFile.number(raw?.base, d.base, 0, 0.9),
+      width: PropDocumentFile.number(raw?.width, d.width, 0.05, 1),
+      unevenness: PropDocumentFile.number(raw?.unevenness, d.unevenness, 0, 1),
     };
   }
 
@@ -229,7 +248,8 @@ export class PropDocumentFile {
     const nodes = read.length ? [trunk, ...rest] : structuredClone(d.nodes);
     return {
       nodes,
-      leafShape: raw?.leafShape === 'cards' ? 'cards' : 'clumps',
+      crown: read.length ? PropDocumentFile.crown(raw?.crown) : { ...d.crown },
+      leafShape: oneOf(raw?.leafShape, TREE_LEAF_SHAPES, 'clumps'),
       foliage: PropDocumentFile.foliage(raw?.foliage),
       barkRepeat: Math.round(PropDocumentFile.number(raw?.barkRepeat, d.barkRepeat, 1, 6)),
       barkStretch: PropDocumentFile.number(raw?.barkStretch, d.barkStretch, 0.25, 4),

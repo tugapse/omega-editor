@@ -3,7 +3,7 @@
  * and as many up it as keep them in proportion, whatever its girth and length.
  * Pure.
  */
-import type { TreeBranch } from './tree-grower';
+import type { TreeBranch } from './tree-skeleton';
 import { Vec } from './vec';
 
 /** Part of the bark's half of the atlas that repeats its other side, so neighbours do not bleed in. */

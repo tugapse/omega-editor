@@ -1,7 +1,8 @@
 import { VERTEX_FLOATS, VERTEX_LAYOUT, EXTRA } from 'src/editor/props/format/prop-vertices';
 import { DEFAULT_TREE_RECIPE, PropDocument, TreeRecipe } from 'src/editor/props/prop-types';
 import { TREE_PRESETS } from 'src/editor/props/generators/tree/tree-presets';
-import { TreeSkeleton, TreeGrower } from 'src/editor/props/generators/tree/tree-grower';
+import { TreeGrower } from 'src/editor/props/generators/tree/tree-grower';
+import { TreeSkeleton } from 'src/editor/props/generators/tree/tree-skeleton';
 import { PropDefaults } from 'src/editor/props/prop-defaults';
 import { PropDocumentFile } from 'src/editor/props/prop-document-file';
 import { PropBake } from 'src/editor/props/bake/prop-bake';
@@ -32,11 +33,11 @@ describe('tree generator', () => {
     const s = TreeGrower.grow(DEFAULT_TREE_RECIPE, 3);
     const levels = new Set(s.branches.map((b) => b.level));
     expect([...levels].sort()).toEqual([0, 1, 2]);
-    expect(s.branches.filter((b) => b.level === 1).length).toBeLessThanOrEqual(DEFAULT_TREE_RECIPE.nodes[1].kind === 'branch' ? 9 : 0);
+    expect(s.branches.filter((b) => b.level === 1).length).toBeGreaterThan(8);
     expect(s.leaves.length).toBeGreaterThan(20);
     // Without branch functions the leaves grow on the trunk.
     const bare = TreeGrower.grow({ ...DEFAULT_TREE_RECIPE, nodes: [DEFAULT_TREE_RECIPE.nodes[0], DEFAULT_TREE_RECIPE.nodes[3]] }, 3);
-    expect(bare.branches.length).toBe(1);
+    expect(bare.branches.every((b) => b.level === 0)).toBeTrue();
     expect(bare.leaves.length).toBeGreaterThan(0);
   });
 
@@ -74,7 +75,8 @@ describe('tree generator', () => {
     for (let y = 0; y < 32; y++) for (let x = 32; x < 64; x++) alphas.add(tex.pixels[(y * 64 + x) * 4 + 3]);
     expect(alphas.has(0)).toBeTrue();
     expect(alphas.has(255)).toBeTrue();
-    expect(PropBake.binInput(treeDoc(), PropBake.geometry(treeDoc())).alphaCutoff).toBe(0);
+    const clumps = treeDoc({ ...structuredClone(DEFAULT_TREE_RECIPE), leafShape: 'clumps' });
+    expect(PropBake.binInput(clumps, PropBake.geometry(clumps)).alphaCutoff).toBe(0);
   });
 
   it('round-trips and repairs tree recipes', () => {
@@ -102,7 +104,7 @@ describe('tree clumps', () => {
   };
   for (const coarseClumps of [false, true]) {
     it(`${coarseClumps ? 'far' : 'near'}: every face looks out and has its share of the texture`, () => {
-      const { mesh } = TreeMeshBuilder.build(skeleton, 'clumps', { trunkSides: 6, branchSides: 4, pointStep: 1, minRadius: 0, leafKeep: 1, coarseClumps }, { around: 1, stretch: 1 });
+      const { mesh } = TreeMeshBuilder.build(skeleton, 'clumps', { trunkSides: 6, branchSides: 4, pointStep: 1, minRadius: 0, leafKeep: 1, coarseClumps, sprayCards: 2, sprayRows: 3 }, { around: 1, stretch: 1 });
       const p = (i: number) => mesh.positions.slice(i * 3, i * 3 + 3), uv = (i: number) => mesh.uvs.slice(i * 2, i * 2 + 2);
       for (let t = 0; t < mesh.indices.length; t += 3) {
         const [a, b, c] = mesh.indices.slice(t, t + 3);

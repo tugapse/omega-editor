@@ -18,7 +18,7 @@ import { TreeTexture } from '../textures/tree-texture';
 /** Seeds of variants are this far apart. */
 const VARIANT_STEP = 101;
 
-/** Wind, phase and AO per vertex of the meshes this generator made. */
+/** Wind, phase, AO and tint per vertex of the meshes this generator made. */
 const EXTRAS = new WeakMap<RawMesh, Float32Array>();
 
 /** Alpha below which leaf cards are cut out. */
@@ -32,11 +32,11 @@ export class TreeGenerator implements PropGenerator<'tree'> {
   readonly repeatsUp = true;
 
   doubleSided(recipe: TreeRecipe): boolean {
-    return recipe.leafShape === 'cards';
+    return recipe.leafShape !== 'clumps';
   }
 
   alphaCutoff(recipe: TreeRecipe): number {
-    return recipe.leafShape === 'cards' ? LEAF_CUTOFF : 0;
+    return recipe.leafShape !== 'clumps' ? LEAF_CUTOFF : 0;
   }
 
   geometry(recipe: TreeRecipe, request: GeometryRequest): RawMesh {
@@ -50,10 +50,10 @@ export class TreeGenerator implements PropGenerator<'tree'> {
   extra(_recipe: TreeRecipe, _request: GeometryRequest, mesh: RawMesh): ExtraFn {
     const extra = EXTRAS.get(mesh);
     return (_p, _n, _uv, i) => ({
-      tint: 0.5,
-      windLevel: extra ? extra[i * 3] : 0,
-      windPhase: extra ? extra[i * 3 + 1] : 0,
-      ao: extra ? extra[i * 3 + 2] : 1,
+      tint: extra ? extra[i * 4 + 3] : 0.5,
+      windLevel: extra ? extra[i * 4] : 0,
+      windPhase: extra ? extra[i * 4 + 1] : 0,
+      ao: extra ? extra[i * 4 + 2] : 1,
     });
   }
 
@@ -61,10 +61,14 @@ export class TreeGenerator implements PropGenerator<'tree'> {
     return TreeTexture.draw(recipe, seed);
   }
 
+  relief(_recipe: TreeRecipe, seed: number): TexturePixels {
+    return TreeTexture.relief(seed);
+  }
+
   parts(recipe: TreeRecipe): TexturePart[] {
     return [
-      { id: 'bark', rect: [0, 0, 0.5, 1], upright: true, repeat: 'none', defaultRepeat: 1, holes: false, gutter: BARK_GUTTER },
-      { id: 'leaves', rect: [0.5, 0, 1, 1], upright: false, repeat: 'none', defaultRepeat: 1, holes: recipe.leafShape === 'cards' },
+      { id: 'bark', rect: [0, 0, 0.5, 1], upright: true, repeat: 'none', defaultRepeat: 1, holes: false, gutter: BARK_GUTTER, relief: true },
+      { id: 'leaves', rect: [0.5, 0, 1, 1], upright: false, repeat: 'none', defaultRepeat: 1, holes: recipe.leafShape !== 'clumps' },
     ];
   }
 

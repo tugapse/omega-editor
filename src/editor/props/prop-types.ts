@@ -146,6 +146,12 @@ export interface TreeTrunkNode {
   flare: number;
   rootHeight: number;
   flareCount: number;
+  /** With a crown shape: how many leaders the trunk parts into (0 or 1: it goes on to the top). */
+  fork: number;
+  /** Height where it parts, in tree heights. */
+  forkHeight: number;
+  /** How far the leaders lean apart, in degrees. */
+  forkSpread: number;
 }
 
 /** Branches grown on every branch the function before made (the trunk, for the first). */
@@ -169,6 +175,8 @@ export interface TreeBranchNode {
   gravity: number;
   /** Turn from one branch to the next around the parent, in degrees (137.5: the golden angle). */
   spin: number;
+  /** With a crown shape: branches of branches to the left and right, level with the ground, as a fir's (1), or all round (0). */
+  flatness: number;
 }
 
 /** Leaves on every branch the function before made. */
@@ -184,15 +192,31 @@ export interface TreeLeafNode {
 
 export type TreeNode = TreeTrunkNode | TreeBranchNode | TreeLeafNode;
 
-/** How leaves are drawn: opaque clumps, or cards with cut-out leaves (both sides). */
-export type TreeLeafShape = 'clumps' | 'cards';
+/** How leaves are drawn: opaque clumps, pairs of crossed cards with cut-out leaves, or sprays of bent ones (both sides). */
+export const TREE_LEAF_SHAPES = ['clumps', 'cards', 'sprays'] as const;
+export type TreeLeafShape = (typeof TREE_LEAF_SHAPES)[number];
+
+/** The space the crown fills; "free": whatever the branch functions make. */
+export const TREE_CROWN_SHAPES = ['round', 'oval', 'dome', 'cone', 'column', 'umbrella', 'free'] as const;
+export type TreeCrownShape = (typeof TREE_CROWN_SHAPES)[number];
+
+/** A tree's crown. */
+export interface TreeCrown {
+  shape: TreeCrownShape;
+  /** Height of its bottom, in tree heights. */
+  base: number;
+  /** Its radius where it is widest, in tree heights. */
+  width: number;
+  /** How uneven its outline is, 0 to 1. */
+  unevenness: number;
+}
 
 /** The outline of a drawn leaf. */
 export const LEAF_FORMS = ['oval', 'pointed', 'heart', 'lobed', 'maple', 'needle'] as const;
 export type LeafForm = (typeof LEAF_FORMS)[number];
 
-/** How leaves sit in the texture: round a twig, in pairs along it, or spread from one point. */
-export const LEAF_LAYOUTS = ['scattered', 'pairs', 'fan'] as const;
+/** How leaves sit in the texture: on a sprig with twigs of its own, round a twig, in pairs along it, or spread from one point. */
+export const LEAF_LAYOUTS = ['sprig', 'scattered', 'pairs', 'fan'] as const;
 export type LeafLayout = (typeof LEAF_LAYOUTS)[number];
 
 /** The leaves drawn in a tree's generated texture. */
@@ -224,6 +248,7 @@ export interface Foliage {
 /** The tree generator's recipe: a stack of functions, trunk first. */
 export interface TreeRecipe {
   nodes: TreeNode[];
+  crown: TreeCrown;
   leafShape: TreeLeafShape;
   foliage: Foliage;
   /** Times the bark's texture goes round the foot of the trunk; thinner branches take fewer. */
@@ -306,6 +331,9 @@ export const DEFAULT_TRUNK: TreeTrunkNode = {
   flare: 0.6,
   rootHeight: 0.08,
   flareCount: 5,
+  fork: 0,
+  forkHeight: 0.4,
+  forkSpread: 30,
 };
 
 export const DEFAULT_BRANCH: TreeBranchNode = {
@@ -320,6 +348,7 @@ export const DEFAULT_BRANCH: TreeBranchNode = {
   randomness: 0.3,
   gravity: 0.15,
   spin: 137.5,
+  flatness: 0,
 };
 
 export const DEFAULT_TWIGS: TreeBranchNode = {
@@ -357,17 +386,26 @@ export const DEFAULT_FOLIAGE: Foliage = {
   twig: 0,
 };
 
-/** A broadleaf: trunk, branches, twigs, leaves. */
+/** The crown of trees saved before crowns had shapes: the one their branches make. */
+export const FREE_CROWN: TreeCrown = { shape: 'free', base: 0.3, width: 0.4, unevenness: 0.5 };
+
+/** A broadleaf: a trunk that parts, branches, twigs, sprays of leaves. */
 export const DEFAULT_TREE_RECIPE: TreeRecipe = {
-  nodes: [DEFAULT_TRUNK, DEFAULT_BRANCH, DEFAULT_TWIGS, DEFAULT_LEAVES],
-  leafShape: 'clumps',
-  foliage: DEFAULT_FOLIAGE,
+  nodes: [
+    { ...DEFAULT_TRUNK, radius: 0.032, radiusCurve: [[0, 1], [0.4, 0.78], [1, 0.15]], randomness: 0.3, upAttraction: 0.4, flare: 0.7, rootHeight: 0.07, fork: 3, forkHeight: 0.36, forkSpread: 34 },
+    { ...DEFAULT_BRANCH, count: 11, start: 0.12, end: 0.97, length: 1, lengthCurve: [[0, 1], [1, 0.8]], angle: 52, radius: 0.62, randomness: 0.45, gravity: -0.1 },
+    { ...DEFAULT_TWIGS, count: 8, start: 0.25, end: 0.98, length: 0.5, angle: 48, radius: 0.55, randomness: 0.5, gravity: 0.05 },
+    { ...DEFAULT_LEAVES, count: 9, start: 0.15, size: 0.07 },
+  ],
+  crown: { shape: 'round', base: 0.26, width: 0.42, unevenness: 0.6 },
+  leafShape: 'sprays',
+  foliage: { ...DEFAULT_FOLIAGE, layout: 'sprig', form: 'lobed', count: 75, length: 0.17, width: 1.15, spread: 0.8, veins: 0.6, twig: 0.4 },
   barkRepeat: 2,
-  barkStretch: 1,
-  barkColor: '#6b5442',
-  barkDark: '#3a2c22',
-  leafColor: '#4f7a2e',
-  leafColor2: '#7fa046',
+  barkStretch: 1.6,
+  barkColor: '#75655a',
+  barkDark: '#2f2620',
+  leafColor: '#3f5f26',
+  leafColor2: '#6b8a3a',
 };
 
 export const DEFAULT_MODEL_RECIPE: ModelRecipe = {

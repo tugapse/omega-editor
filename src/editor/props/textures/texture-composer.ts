@@ -33,9 +33,10 @@ export class TextureComposer {
    * @param parts The generator's parts.
    * @param material What the document gives them.
    * @param images The decoded images; parts whose images are missing stay generated.
+   * @param relief Makes the normal map of the generated atlas, when it has one.
    * @returns The textures.
    */
-  static compose(generated: () => TexturePixels, parts: readonly TexturePart[], material: PropMaterial, images: ImagePixels): PropTextures {
+  static compose(generated: () => TexturePixels, parts: readonly TexturePart[], material: PropMaterial, images: ImagePixels, relief?: () => TexturePixels): PropTextures {
     const whole = material.parts[WHOLE_PART];
     const cover = whole?.albedo ? images.get(whole.albedo) : undefined;
     if (cover) return TextureComposer.whole(cover, whole, images);
@@ -46,7 +47,8 @@ export class TextureComposer {
       .filter((g) => !!g.set)
       .map((g) => ({ ...g, albedo: TextureComposer.image(images, g.set.albedo), normal: TextureComposer.image(images, g.set.normal), repeat: TextureComposer.repeat(g.part, g.set) }))
       .filter((g) => g.albedo || g.normal);
-    if (!given.length) return { albedo: base, normal: null, cutout: false };
+    const own = given.some((g) => g.part.relief) ? null : (relief?.() ?? null);
+    if (!given.length) return { albedo: base, normal: own, cutout: false };
 
     // Enlarged (by a power of two) until the parts with images have the room they need.
     let k = 1;
@@ -58,7 +60,7 @@ export class TextureComposer {
     while (k > 1 && Math.max(base.width, base.height) * k > TEXTURE_MAX) k /= 2;
     const width = base.width * k, height = base.height * k;
     const albedo: TexturePixels = k === 1 ? { ...base, pixels: base.pixels.slice() } : PixelResizer.fit(base, width, height);
-    const normal = given.some((g) => g.normal) ? TextureComposer.flatNormal(width, height) : null;
+    const normal = given.some((g) => g.normal) ? (own ? TextureComposer.copy(PixelResizer.fit(own, width, height)) : TextureComposer.flatNormal(width, height)) : own;
 
     let cutout = false;
     for (const g of given) {
@@ -91,6 +93,10 @@ export class TextureComposer {
       TextureComposer.drawNormal(normal, { x: 0, y: 0, w: map.width, h: map.height }, map, { repeat: 'none', upright: false }, 1, set);
     }
     return { albedo: cover, normal, cutout: TextureComposer.hasHoles(cover) };
+  }
+
+  private static copy(p: TexturePixels): TexturePixels {
+    return { ...p, pixels: p.pixels.slice() };
   }
 
   private static hasHoles(src: TexturePixels): boolean {
