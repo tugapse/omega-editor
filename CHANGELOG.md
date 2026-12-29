@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- A mesh's **Drawing** settings have four more: whether it shows its colour (off, it only hides what is behind it), its order among transparent ones, and its depth offset, which keeps faces in the same place from flickering.
+- Interfaces that stand in the world are picked with a click in the Scene view, and assets can be dropped on them.
+
+### Fixed
+
+- The selection box appears around a model that is still loading, as after undoing a deletion.
+
+### Changed
+
+- Needs omega-game-engine 10: each renderer has its own mesh on the GPU, texts and interfaces have none, and the depth settings are spelt right (`depthMode`, `enableDepthTest`, `writeToDepthBuffer`). Scenes, prefabs and animations saved before open as they were; scripts that use the old names have to be changed.
+
 ## 0.38.0 (2026-12-29)
 
 ### Added

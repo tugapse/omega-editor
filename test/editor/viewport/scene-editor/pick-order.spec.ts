@@ -1,4 +1,4 @@
-import { LitMaterial, LitShader, MeshRendererBehaviour, RendererBehaviour, SortingLayers, SpriteRendererBehaviour, TilemapBehaviour } from 'omega-game-engine';
+import { LitMaterial, LitShader, MeshRendererBehaviour, RendererBehaviour, SortingLayers, SpriteRendererBehaviour, TextBehaviour, TilemapBehaviour } from 'omega-game-engine';
 import { PickOrder } from 'src/editor/viewport/scene-editor/pick-order';
 
 describe('pick order', () => {
@@ -24,6 +24,11 @@ describe('pick order', () => {
   it('draws 3D first with the depth test, and leaves out what has no renderer', () => {
     const items = PickOrder.of(['hero', 'rock', 'empty'], (name) => ({ hero: sprite('Default', 0), rock: new MeshRendererBehaviour(gl) } as Record<string, RendererBehaviour>)[name]);
     expect(items.map((item) => [item.entity, item.id, item.flat])).toEqual([['rock', 2, false], ['hero', 1, true]]);
+  });
+
+  it('takes texts, which have no mesh, with the 3D ones', () => {
+    const [item] = PickOrder.of(['sign'], () => new TextBehaviour(gl));
+    expect([item.id, item.flat, item.alphaTest]).toEqual([1, false, false]);
   });
 
   it('lets clear pixels through on a mesh whose material is cut out', () => {

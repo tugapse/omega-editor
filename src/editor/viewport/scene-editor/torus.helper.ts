@@ -98,9 +98,9 @@ export class TorusHelper {
    * @param shader The Shader object containing the necessary program and uniforms.
    */
   public draw(shader: Shader) {
-    if (!shader._shaderProgram) return;
+    if (!shader.shaderProgram) return;
     const posLoc = this.gl.getAttribLocation(
-      shader._shaderProgram,
+      shader.shaderProgram,
       ShaderUniformsEnum.A_POSITION,
     );
     if (posLoc === -1) return;

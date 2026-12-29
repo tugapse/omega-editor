@@ -1,16 +1,17 @@
 import {
+  DrawableBehaviour,
   RendererBehaviour,
   SpriteRendererBehaviour,
   SpriteShapeBehaviour,
   TilemapBehaviour,
 } from "omega-game-engine";
 
-/** One renderer of the picking pass, with the index the pick reads back. */
+/** One renderer (or text, or canvas) of the picking pass, with the index the pick reads back. */
 export interface PickItem<T> {
   /** 1-based index into the objects the pass was drawn from. */
   id: number;
   entity: T;
-  renderer: RendererBehaviour;
+  renderer: DrawableBehaviour;
   /**
    * Drawn as the game draws 2D: by sorting layer and order in layer, the later
    * over the earlier whatever their depth (it does not write depth).
@@ -27,11 +28,11 @@ export interface PickItem<T> {
  * would otherwise hide every sprite on it). Pure.
  */
 export class PickOrder {
-  static isFlat(renderer: RendererBehaviour): boolean {
+  static isFlat(renderer: DrawableBehaviour): boolean {
     return renderer instanceof SpriteRendererBehaviour || renderer instanceof TilemapBehaviour || renderer instanceof SpriteShapeBehaviour;
   }
 
-  static of<T>(objects: readonly T[], rendererOf: (entity: T) => RendererBehaviour | undefined): PickItem<T>[] {
+  static of<T>(objects: readonly T[], rendererOf: (entity: T) => DrawableBehaviour | undefined): PickItem<T>[] {
     const solid: PickItem<T>[] = [], flat: PickItem<T>[] = [];
     objects.forEach((entity, index) => {
       const renderer = rendererOf(entity);
@@ -39,7 +40,7 @@ export class PickOrder {
       const isFlat = PickOrder.isFlat(renderer);
       const item = {
         id: index + 1, entity, renderer, flat: isFlat,
-        alphaTest: renderer instanceof SpriteRendererBehaviour || renderer instanceof TilemapBehaviour || renderer.alphaThreshold > 0,
+        alphaTest: renderer instanceof SpriteRendererBehaviour || renderer instanceof TilemapBehaviour || (renderer instanceof RendererBehaviour && renderer.alphaThreshold > 0),
       };
       (isFlat ? flat : solid).push(item);
     });

@@ -1,7 +1,7 @@
 import { INSPECTED_BEHAVIOUR } from './inspected-behaviour';
 import { Component, Input, ChangeDetectionStrategy, forwardRef } from "@angular/core";
 import { TextInputInspector } from "@editor/inspectors/controls/text-input-inspector/text-input-inspector";
-import { Color, EntityBehaviour, EntityRefs, getInspectorSpec, InspectorReference, NumberRange, RendererBehaviour } from "omega-game-engine";
+import { Color, DrawableBehaviour, EntityBehaviour, EntityRefs, getInspectorSpec, InspectorReference, NumberRange } from "omega-game-engine";
 import type { Shader } from "omega-game-engine";
 import { BehaviourPanel } from "@editor/inspectors/behaviour-panel/behaviour-panel";
 import { DefaultInspector } from "../default-inspector/default-inspector";
@@ -130,12 +130,12 @@ export class BehaviourInspector extends ObjectInspector {
 
   /**
    * A field every behaviour gets from its base classes and that is no setting of its own: the
-   * serializer's `name`, and the `renderLayer` of a behaviour that draws nothing (only renderers
-   * are drawn by layer).
+   * serializer's `name`, and the `renderLayer` of a behaviour that draws nothing (only what is
+   * drawn has a layer).
    */
   static baseField(behaviour: EntityBehaviour | undefined, key: string): boolean {
     if (key === "name") return true;
-    return key === "renderLayer" && !(behaviour instanceof RendererBehaviour);
+    return key === "renderLayer" && !(behaviour instanceof DrawableBehaviour);
   }
 
   /**

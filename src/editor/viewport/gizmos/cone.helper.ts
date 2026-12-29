@@ -75,12 +75,12 @@ export class ConeHelper {
    * @param {Shader} shader The shader object containing the necessary program and uniforms.
    */
   public draw(shader: Shader) {
-    if (!shader?._shaderProgram) return;
+    if (!shader?.shaderProgram) return;
 
     shader.use();
 
     const positionAttributeLocation = this._gl.getAttribLocation(
-      shader._shaderProgram,
+      shader.shaderProgram,
       ShaderUniformsEnum.A_POSITION,
     );
     this._gl.bindBuffer(this._gl.ARRAY_BUFFER, this.vertexBuffer);
