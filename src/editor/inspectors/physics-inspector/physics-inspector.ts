@@ -2,6 +2,7 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviourPanel } from '@editor/inspectors/behaviour-panel/behaviour-panel';
 import { EditorService } from '@editor/core/editor.service';
 import { ColliderBehaviour, ColliderShape, MeshData, MeshRendererBehaviour, RigidBodyBehaviour, RigidBodyType } from 'omega-game-engine';
+import { MeshPoints } from '@editor/viewport/gizmos/mesh-points';
 import { AxisChecks } from './axis-checks/axis-checks';
 import { scoped } from '../../../i18n/i18n';
 
@@ -179,7 +180,7 @@ export class PhysicsInspector {
    */
   private fit(c: ColliderBehaviour): void {
     const mesh = PhysicsInspector.meshOf(c);
-    const b = mesh && MeshData.getBoundingBox(mesh.vertices);
+    const b = mesh && MeshData.getBoundingBox(MeshPoints.of(mesh));
     if (!b) return;
     const x = (b.max_x - b.min_x) / 2, y = (b.max_y - b.min_y) / 2, z = (b.max_z - b.min_z) / 2;
     c.offset = [(b.max_x + b.min_x) / 2, (b.max_y + b.min_y) / 2, (b.max_z + b.min_z) / 2];

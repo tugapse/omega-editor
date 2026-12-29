@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { Resources } from 'omega-game-engine';
 import { firstValueFrom } from 'rxjs';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
@@ -61,7 +62,7 @@ export class PropFilesService {
   }
 
   /**
-   * Writes a prop's recipe and its baked file.
+   * Writes a prop's recipe and its baked file; what draws it in the open scene shows the new one.
    * @param projectId The project.
    * @param file The .prop file.
    * @param prop The recipe.
@@ -71,10 +72,11 @@ export class PropFilesService {
     await firstValueFrom(this.api.updateRawAssetContent(projectId, file.id, { text: PropDocumentFile.write(prop) }));
     const folder = AssetPaths.parent(file.path);
     const name = PropDocumentFile.bakedName(file.path.split('/').pop()!);
-    await firstValueFrom(this.api.uploadAsset(
+    const written = await firstValueFrom(this.api.uploadAsset(
       projectId, new File([baked as Uint8Array<ArrayBuffer>], name, { type: 'application/octet-stream' }),
       folder ? `${folder}/` : '', undefined, 'replace',
     ));
+    Resources.reloadProp(`${ASSET_URI_PREFIX}${written.id}`);
     void this.explorer.refresh();
   }
 

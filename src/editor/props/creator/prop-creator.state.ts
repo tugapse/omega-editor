@@ -6,6 +6,7 @@ import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRe
 import { PropTextures, TEXTURE_MAX, TextureComposer } from '@editor/props/textures/texture-composer';
 import { ImagePixels, TextureParts } from '@editor/props/textures/texture-parts';
 import { TexturePixels } from '@editor/props/textures/texture-noise';
+import { PropPrefabService } from '@editor/props/prefab/prop-prefab.service';
 import { ModelLoaderService } from './model-loader.service';
 import { ModelFile, PropFile, PropFilesService } from './prop-files.service';
 import { tr } from './prop-creator.utils';
@@ -32,6 +33,7 @@ export class PropCreatorState implements OnDestroy {
   private readonly files = inject(PropFilesService);
   private readonly editorState = inject(EditorStateService);
   private readonly loader = inject(ModelLoaderService);
+  private readonly prefabs = inject(PropPrefabService);
 
   readonly file = signal<PropFile | null>(null);
   readonly doc = signal<PropDocument | null>(null);
@@ -274,6 +276,20 @@ export class PropCreatorState implements OnDestroy {
       return false;
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  /** Makes a prefab of the prop, saved first when it has changes. */
+  async makePrefab(): Promise<void> {
+    const projectId = this.projectId, file = this.file();
+    if (this.busy() || !projectId || !file || (this.dirty() && !(await this.save()))) return;
+    try {
+      let made = await this.prefabs.create(projectId, file);
+      // Never baked.
+      if (!made && (await this.save())) made = await this.prefabs.create(projectId, file);
+      if (made) this.tellSave({ phase: 'saved', text: tr('status.prefab_made', { path: made.path }) });
+    } catch (err) {
+      this.tellSave({ phase: 'failed', text: (err as Error).message });
     }
   }
 

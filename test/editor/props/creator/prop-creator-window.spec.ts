@@ -3,6 +3,7 @@ import { EditorStateService } from 'src/editor/core/editor-state.service';
 import { ModelLoaderService } from 'src/editor/props/creator/model-loader.service';
 import { PropCreatorComponent } from 'src/editor/props/creator/prop-creator.component';
 import { PropFilesService } from 'src/editor/props/creator/prop-files.service';
+import { PropPrefabService } from 'src/editor/props/prefab/prop-prefab.service';
 import { PropDefaults } from 'src/editor/props/prop-defaults';
 import { WindowService } from 'src/editor/shell/window/window.service';
 import { testProviders } from '../../../testing/test-providers';
@@ -66,6 +67,21 @@ describe('PropCreatorComponent, in a window', () => {
     const menu = new MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true });
     page().querySelector('editor-prop-preview canvas')!.dispatchEvent(menu);
     expect(menu.defaultPrevented).toBeTrue();
+  });
+
+  it('makes a prefab of what is saved: first it saves the changes', async () => {
+    const create = spyOn(TestBed.inject(PropPrefabService), 'create').and.resolveTo({ id: 'f1', path: 'Props/Boulder.prefab' });
+    const button = () => page().querySelectorAll<HTMLButtonElement>('.bar button')[1];
+    button().click();
+    await until(() => !!box()?.textContent?.includes('Props/Boulder.prefab'));
+    expect(save).not.toHaveBeenCalled();
+    fixture.componentInstance['state'].update({ seed: 9 });
+    fixture.detectChanges();
+    button().click();
+    await until(() => save.calls.count() === 1);
+    expect(create).toHaveBeenCalledTimes(1);
+    finish.resolve();
+    await until(() => create.calls.count() === 2);
   });
 
   it('opens each prop once', () => {
