@@ -37,6 +37,7 @@ import {
 } from "omega-game-engine";
 import { Subject, Subscription } from "rxjs";
 import { TerrainTab, TerrainLabels } from "./terrain-labels";
+import { PlantKinds, PlantSource } from "./components/shared/terrain-plant-kinds/plant-kinds";
 import { BIOME_COLORS, BiomeEditor } from "@editor/terrain/relief/biome-editor";
 import { HeightmapTerrainOptions, heightmapSources } from "@editor/terrain/heightmap/heightmap-terrain";
 import { LoadedHeightmap } from "@editor/terrain/heightmap/heightmap-file.service";
@@ -53,6 +54,7 @@ export interface InspectorMemory {
   biomes: BiomeOptions | null;
   growRelief: boolean;
   plantMode: PlantPaintMode;
+  plantKinds: Partial<Record<PlantChannel, number>>;
   folded: string[];
   /** The biomes shown in full. */
   openBiomes: number[];
@@ -102,6 +104,8 @@ export class TerrainInspectorStateService {
   biomes: BiomeOptions | null = null;
   plantMode: PlantPaintMode = "draw";
   plantChannel: PlantChannel = "trees";
+  /** What each channel's brush draws by itself: a mark, or none for any. */
+  private plantKinds: Partial<Record<PlantChannel, number>> = {};
   folded = new Set<string>(["generator", "recipe"]);
   openBiomes = new Set<number>();
   growRelief = true;
@@ -212,6 +216,7 @@ export class TerrainInspectorStateService {
       this.biomes = m.biomes ? Biomes.clone(m.biomes) : null;
       this.growRelief = m.growRelief;
       this.plantMode = m.plantMode;
+      this.plantKinds = { ...m.plantKinds };
       this.folded = new Set(m.folded);
       const count = this.biomes?.biomes.length ?? 0;
       this.openBiomes = new Set(m.openBiomes.filter((k) => k < count));
@@ -255,6 +260,7 @@ export class TerrainInspectorStateService {
         biomes: this.biomes ? Biomes.clone(this.biomes) : null,
         growRelief: this.growRelief,
         plantMode: this.plantMode,
+        plantKinds: { ...this.plantKinds },
         folded: [...this.folded],
         openBiomes: [...this.openBiomes],
         biomeBrush: this.biomeBrush,
@@ -568,7 +574,7 @@ export class TerrainInspectorStateService {
             step: this.step,
             stampShape: this.stampShape,
             cave: this.cave,
-            plants: { channel: this.plantChannel, mode: this.plantMode },
+            plants: { channel: this.plantChannel, mode: this.plantMode, kind: this.plantKindOf(this.plantChannel) },
             chunks: this.chunkTool,
             mask: this.maskTool,
             shape: this.shapeTool,
@@ -729,9 +735,9 @@ export class TerrainInspectorStateService {
   /**
    * Retrieves the specific plant behaviour for a given channel.
    * @param channel The PlantChannel to query.
-   * @returns An object containing autoFill status, or undefined if the behaviour is not present.
+   * @returns Its auto-fill and what it grows, or undefined if the behaviour is not present.
    */
-  plantsOf(channel: PlantChannel): { autoFill: boolean } | undefined {
+  plantsOf(channel: PlantChannel): ({ autoFill: boolean } & PlantSource) | undefined {
     switch (channel) {
       case "trees":
         return this.trees;
@@ -776,6 +782,25 @@ export class TerrainInspectorStateService {
     this.plantMode = mode;
     this.tool = same ? null : "plants";
     this.publish();
+  }
+
+  /** What a channel's brush draws by itself: its mark, or 0 for any (also when it is no longer there). */
+  plantKindOf(channel: PlantChannel): number {
+    const mark = this.plantKinds[channel];
+    return mark && PlantKinds.of(channel, this.plantsOf(channel)).some((k) => k.mark === mark) ? mark : 0;
+  }
+
+  /**
+   * Sets what a channel's brush draws, and takes that brush.
+   * @param index One of `PlantKinds.of`, or -1 for any.
+   */
+  setPlantKind(channel: PlantChannel, index: number): void {
+    const source = this.plantsOf(channel);
+    if (!source) return;
+    this.plantKinds[channel] = index < 0 ? 0 : PlantKinds.markOf(source, index);
+    this.tool = null;
+    this.setPlantBrush(channel, "draw");
+    this.notifySceneEdited();
   }
 
   /**

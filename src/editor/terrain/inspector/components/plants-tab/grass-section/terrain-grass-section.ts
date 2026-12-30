@@ -4,6 +4,7 @@ import { Icon } from 'src/app/components/icon/icon';
 import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { tr } from '../../../terrain-labels';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
+import { TerrainPlantKinds } from '../../shared/terrain-plant-kinds/terrain-plant-kinds';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
@@ -20,7 +21,7 @@ import { HexColor } from '../../../../../../shared/hex-color';
  */
 @Component({
   selector: 'editor-terrain-grass-section',
-  imports: [ChipToggleList, ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPropLibrary],
+  imports: [ChipToggleList, ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPlantKinds, TerrainPropLibrary],
   templateUrl: './terrain-grass-section.html',
   styleUrl: './terrain-grass-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

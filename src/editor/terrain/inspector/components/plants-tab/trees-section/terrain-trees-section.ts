@@ -4,6 +4,7 @@ import { StarterTreesService } from '@editor/props/starters/starter-trees.servic
 import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { tr } from '../../../terrain-labels';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
+import { TerrainPlantKinds } from '../../shared/terrain-plant-kinds/terrain-plant-kinds';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
@@ -17,7 +18,7 @@ import type { TerrainPropEntry } from 'omega-game-engine';
  */
 @Component({
   selector: 'editor-terrain-trees-section',
-  imports: [RangeFillDirective, InpectorTogglePanel, TerrainPlantBrush, TerrainPropLibrary],
+  imports: [RangeFillDirective, InpectorTogglePanel, TerrainPlantBrush, TerrainPlantKinds, TerrainPropLibrary],
   templateUrl: './terrain-trees-section.html',
   styleUrl: './terrain-trees-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
