@@ -44,11 +44,11 @@
           }
           @case ('color') {
             <span class="color">
-              <input type="color" [value]="hex(numbers(s))" (input)="setHex(s.id, numbers(s), $any($event.target).value)" />
+              <input type="color" [value]="settingHex(s.id, numbers(s))" (input)="setHex(s.id, numbers(s), $any($event.target).value)" />
               <input type="number" min="0" max="1" step="0.05" [value]="numbers(s)[3] ?? 1" [attr.aria-label]="tr('label.alpha')"
                 [attr.title]="tr('label.alpha')" (input)="setNumber(s.id, numbers(s), 3, $any($event.target).value)" />
               @if (isHdrColor()) {
-                <input type="number" min="0" step="0.1" [value]="intensity(numbers(s))" [attr.aria-label]="tr('label.intensity')"
+                <input type="number" min="0" step="0.1" [value]="intensity(s.id, numbers(s))" [attr.aria-label]="tr('label.intensity')"
                   [attr.title]="tr('label.intensity')" (input)="setIntensity(s.id, numbers(s), $any($event.target).value)" />
               }
             </span>

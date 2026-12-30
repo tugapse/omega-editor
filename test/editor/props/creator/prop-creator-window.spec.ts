@@ -7,6 +7,7 @@ import { PropPrefabService } from 'src/editor/props/prefab/prop-prefab.service';
 import { PropDefaults } from 'src/editor/props/prop-defaults';
 import { WorkspaceLayoutService } from 'src/editor/shell/docking/workspace-layout.service';
 import { WindowService } from 'src/editor/shell/window/window.service';
+import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { testProviders } from '../../../testing/test-providers';
 
 const FILE = { id: 'p1', path: 'Props/Boulder.prop' };
@@ -52,6 +53,13 @@ describe('PropCreatorComponent, in a window', () => {
     expect(fixture.componentInstance.canClose()).toBeTrue();
     await until(() => box() === null);
     expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks in the editor before it closes with unsaved changes', async () => {
+    const ask = spyOn(TestBed.inject(ConfirmationService), 'confirmDiscard').and.resolveTo(false);
+    fixture.componentInstance['state'].update({ seed: 9 });
+    expect(await fixture.componentInstance.canClose()).toBeFalse();
+    expect(ask.calls.mostRecent().args[0]).toContain(FILE.path);
   });
 
   it('keeps the box of a failure, with the reason, until it is closed', async () => {

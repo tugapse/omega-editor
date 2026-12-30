@@ -1,7 +1,7 @@
-import { addNodeAndConnect } from './graph-edits';
-import { ShaderGraph } from './graph-types';
-import { PendingWire, incompatibleNodeTypes, matchingPort } from './port-match';
-import { NodeRegistry } from '../nodes/node-registry';
+import { addNodeAndConnect } from 'src/editor/shader-graph/model/graph-edits';
+import { ShaderGraph } from 'src/editor/shader-graph/model/graph-types';
+import { PendingWire, incompatibleNodeTypes, matchingPort } from 'src/editor/shader-graph/model/port-match';
+import { NodeRegistry } from 'src/editor/shader-graph/nodes/node-registry';
 
 describe('port-match & addNodeAndConnect', () => {
   it('picks the first compatible input when dropping a wire from an output', () => {
