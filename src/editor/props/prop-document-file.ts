@@ -7,6 +7,7 @@ import {
   DEFAULT_LEAVES,
   DEFAULT_MODEL_RECIPE,
   DEFAULT_ROCK_RECIPE,
+  BARK_KINDS,
   DEFAULT_TREE_RECIPE,
   FREE_CROWN,
   TREE_CROWN_SHAPES,
@@ -193,7 +194,7 @@ export class PropDocumentFile {
         angle: PropDocumentFile.number(raw.angle, d.angle, 0, 150),
         radius: PropDocumentFile.number(raw.radius, d.radius, 0.05, 1),
         randomness: PropDocumentFile.number(raw.randomness, d.randomness, 0, 1),
-        gravity: PropDocumentFile.number(raw.gravity, d.gravity, -1, 1),
+        gravity: PropDocumentFile.number(raw.gravity, d.gravity, -1, 2),
         spin: PropDocumentFile.number(raw.spin, d.spin, 0, 360),
         flatness: PropDocumentFile.number(raw.flatness, 0, 0, 1),
       };
@@ -247,10 +248,12 @@ export class PropDocumentFile {
     const trunk = read.find((n: TreeNode) => n.kind === 'trunk') ?? PropDocumentFile.node(DEFAULT_TRUNK)!;
     const nodes = read.length ? [trunk, ...rest] : structuredClone(d.nodes);
     return {
+      height: PropDocumentFile.number(raw?.height, d.height, 0.3, 60),
       nodes,
       crown: read.length ? PropDocumentFile.crown(raw?.crown) : { ...d.crown },
       leafShape: oneOf(raw?.leafShape, TREE_LEAF_SHAPES, 'clumps'),
       foliage: PropDocumentFile.foliage(raw?.foliage),
+      barkKind: oneOf(raw?.barkKind, BARK_KINDS, d.barkKind),
       barkRepeat: Math.round(PropDocumentFile.number(raw?.barkRepeat, d.barkRepeat, 1, 6)),
       barkStretch: PropDocumentFile.number(raw?.barkStretch, d.barkStretch, 0.25, 4),
       barkColor: PropDocumentFile.color(raw?.barkColor, d.barkColor),

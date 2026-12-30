@@ -171,7 +171,7 @@ export interface TreeBranchNode {
   /** Radius at the foot over the parent's radius there. */
   radius: number;
   randomness: number;
-  /** Pull down (positive) or up (negative), -1 to 1. */
+  /** Pull down (positive) or up (negative), -1 to 2; from about 1.5 branches hang, as a willow's. */
   gravity: number;
   /** Turn from one branch to the next around the parent, in degrees (137.5: the golden angle). */
   spin: number;
@@ -192,9 +192,13 @@ export interface TreeLeafNode {
 
 export type TreeNode = TreeTrunkNode | TreeBranchNode | TreeLeafNode;
 
-/** How leaves are drawn: opaque clumps, pairs of crossed cards with cut-out leaves, or sprays of bent ones (both sides). */
-export const TREE_LEAF_SHAPES = ['clumps', 'cards', 'sprays'] as const;
+/** How leaves are drawn: opaque clumps, pairs of crossed cards with cut-out leaves, sprays of bent ones, or a palm's long fronds (both sides). */
+export const TREE_LEAF_SHAPES = ['clumps', 'cards', 'sprays', 'fronds'] as const;
 export type TreeLeafShape = (typeof TREE_LEAF_SHAPES)[number];
+
+/** The generated bark: in plates, an oak's ridges, a pine's scales, smooth, a birch's paper, a palm's rings, or bare dead wood. */
+export const BARK_KINDS = ['plates', 'ridges', 'scales', 'smooth', 'paper', 'rings', 'bare'] as const;
+export type BarkKind = (typeof BARK_KINDS)[number];
 
 /** The space the crown fills; "free": whatever the branch functions make. */
 export const TREE_CROWN_SHAPES = ['round', 'oval', 'dome', 'cone', 'column', 'umbrella', 'free'] as const;
@@ -247,10 +251,13 @@ export interface Foliage {
 
 /** The tree generator's recipe: a stack of functions, trunk first. */
 export interface TreeRecipe {
+  /** How tall it is at size 1, in metres. */
+  height: number;
   nodes: TreeNode[];
   crown: TreeCrown;
   leafShape: TreeLeafShape;
   foliage: Foliage;
+  barkKind: BarkKind;
   /** Times the bark's texture goes round the foot of the trunk; thinner branches take fewer. */
   barkRepeat: number;
   /** Height of the bark's texture over its width, on the tree. */
@@ -391,6 +398,7 @@ export const FREE_CROWN: TreeCrown = { shape: 'free', base: 0.3, width: 0.4, une
 
 /** A broadleaf: a trunk that parts, branches, twigs, sprays of leaves. */
 export const DEFAULT_TREE_RECIPE: TreeRecipe = {
+  height: 9,
   nodes: [
     { ...DEFAULT_TRUNK, radius: 0.032, radiusCurve: [[0, 1], [0.4, 0.78], [1, 0.15]], randomness: 0.3, upAttraction: 0.4, flare: 0.7, rootHeight: 0.07, fork: 3, forkHeight: 0.36, forkSpread: 34 },
     { ...DEFAULT_BRANCH, count: 11, start: 0.12, end: 0.97, length: 1, lengthCurve: [[0, 1], [1, 0.8]], angle: 52, radius: 0.62, randomness: 0.45, gravity: -0.1 },
@@ -400,6 +408,7 @@ export const DEFAULT_TREE_RECIPE: TreeRecipe = {
   crown: { shape: 'round', base: 0.26, width: 0.42, unevenness: 0.6 },
   leafShape: 'sprays',
   foliage: { ...DEFAULT_FOLIAGE, layout: 'sprig', form: 'lobed', count: 75, length: 0.17, width: 1.15, spread: 0.8, veins: 0.6, twig: 0.4 },
+  barkKind: 'plates',
   barkRepeat: 2,
   barkStretch: 1.6,
   barkColor: '#75655a',

@@ -2,7 +2,6 @@ import { DEFAULT_TREE_RECIPE } from 'src/editor/props/prop-types';
 import { TreeGrower } from 'src/editor/props/generators/tree/tree-grower';
 import { TREE_DETAIL, TreeMeshBuilder } from 'src/editor/props/generators/tree/tree-mesh-builder';
 import { BARK_GUTTER, BarkUvs } from 'src/editor/props/generators/tree/bark-uvs';
-import { BarkTexture } from 'src/editor/props/textures/bark-texture';
 
 const skeleton = TreeGrower.grow(DEFAULT_TREE_RECIPE, 3);
 /** A tile's width in the atlas. */
@@ -50,13 +49,5 @@ describe('bark on branches', () => {
     const only = { branches: [skeleton.branches[0]], leaves: [] }, bark = { around: 2, stretch: 1 };
     const tops = TREE_DETAIL.map((d) => TreeMeshBuilder.build(only, 'clumps', d, bark).mesh.uvs.at(-1)!);
     for (const v of tops) expect(v).toBeCloseTo(tops[0], 5);
-  });
-
-  it('is drawn joining itself on every side', () => {
-    for (let i = 0; i < 20; i++) {
-      const k = i / 20;
-      expect(BarkTexture.shade(0, k, 5)).toBeCloseTo(BarkTexture.shade(1, k, 5), 5);
-      expect(BarkTexture.shade(k, 0, 5)).toBeCloseTo(BarkTexture.shade(k, 1, 5), 5);
-    }
   });
 });

@@ -1,5 +1,6 @@
 import { DEFAULT_TREE_RECIPE, TREE_CROWN_SHAPES, TreeCrown, TreeRecipe, TreeTrunkNode } from 'src/editor/props/prop-types';
 import { CrownShape } from 'src/editor/props/generators/tree/crown-shape';
+import { LeafFronds } from 'src/editor/props/generators/tree/leaf-fronds';
 import { LeafSprays } from 'src/editor/props/generators/tree/leaf-sprays';
 import { TreeGrower } from 'src/editor/props/generators/tree/tree-grower';
 import { TREE_PRESETS } from 'src/editor/props/generators/tree/tree-presets';
@@ -38,7 +39,7 @@ describe('tree crowns', () => {
 
   it('are filled by the tree: wider when wider, and every branch ends in leaves', () => {
     expect(spread(recipe({ crown: crown({ width: 0.5 }) }))).toBeGreaterThan(spread(recipe({ crown: crown({ width: 0.2 }) })) * 1.4);
-    for (const preset of TREE_PRESETS) {
+    for (const preset of TREE_PRESETS.filter((p) => p.recipe.nodes.some((n) => n.kind === 'leaf'))) {
       const s = TreeGrower.grow(preset.recipe, 4);
       const tips = s.branches.filter((b) => b.level > 0).map((b) => b.points[b.points.length - 1]);
       const bare = tips.filter((t) => !s.leaves.some((l) => Math.hypot(l.at[0] - t[0], l.at[1] - t[1], l.at[2] - t[2]) < 0.02));
@@ -56,6 +57,24 @@ describe('tree crowns', () => {
     expect(TreeGrower.grow(r, 2).branches.filter((b) => b.level === 0).length).toBe(1);
   });
 
+  it('are reached by every leader, also from far under them', () => {
+    const r = recipe({ crown: crown({ shape: 'umbrella', base: 0.7, width: 0.5 }) });
+    Object.assign(r.nodes[0], { fork: 4, forkHeight: 0.2, forkSpread: 70 });
+    const stems = TreeGrower.grow(r, 2).branches.filter((b) => b.level === 0);
+    expect(stems.length).toBe(5);
+  });
+
+  it('let branches hang when they are pulled down enough', () => {
+    const ends = (gravity: number): number => {
+      const r = recipe();
+      Object.assign(r.nodes[2], { gravity, length: 1.2, randomness: 0 });
+      const twigs = TreeGrower.grow(r, 2).branches.filter((b) => b.level === 2);
+      return twigs.reduce((sum, b) => sum + (b.points.at(-1)![1] - b.points.at(-2)![1]) / Math.hypot(...b.points.at(-1)!.map((v, k) => v - b.points.at(-2)![k])), 0) / twigs.length;
+    };
+    expect(ends(2)).toBeLessThan(-0.8);
+    expect(ends(0)).toBeGreaterThan(-0.4);
+  });
+
   it('grow the same tree from the same seed', () => {
     expect(TreeGrower.grow(recipe(), 8)).toEqual(TreeGrower.grow(recipe(), 8));
   });
@@ -67,6 +86,22 @@ describe('tree crowns', () => {
     expect(old.leafShape).toBe('clumps');
     const odd = PropDocumentFile.from({ category: 'tree', generator: 'tree', recipe: { nodes: [{ kind: 'trunk' }], crown: { shape: 'cone', base: 7, width: -1 } } }).recipe as TreeRecipe;
     expect(odd.crown).toEqual({ shape: 'cone', base: 0.9, width: 0.05, unevenness: 0.5 });
+  });
+});
+
+describe('palm fronds', () => {
+  it('go round the top, folded along the middle, the old ones lower', () => {
+    const leaf = { at: [0, 1, 0] as [number, number, number], along: [0, 1, 0] as [number, number, number], size: 1, wind: 0, phase: 0, rank: 0, turn: 0 };
+    const tips = Array.from({ length: 30 }, (_, i) => {
+      const [left, right] = LeafFronds.halves(leaf, i, 0.4, 6);
+      expect(left.length).toBe(12);
+      expect(right[0].at).toEqual(left[1].at);
+      return left.at(-1)!.at;
+    });
+    const quarters = new Set(tips.map((t) => `${t[0] > 0}:${t[2] > 0}`)), heights = tips.map((t) => t[1]);
+    expect(quarters.size).toBe(4);
+    expect(Math.max(...heights)).toBeGreaterThan(1.1);
+    expect(Math.min(...heights)).toBeLessThan(0.85);
   });
 });
 

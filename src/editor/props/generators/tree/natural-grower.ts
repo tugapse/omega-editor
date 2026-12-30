@@ -91,8 +91,7 @@ export class NaturalGrower {
       const a = turn + ((i + (rnd() - 0.5) * 0.5) / node.fork) * Math.PI * 2;
       const tilt = ((node.forkSpread * Math.PI) / 180) * (i === 0 ? 0.45 : 0.75 + rnd() * 0.5);
       const side = Vec.add(Vec.scale(u, Math.cos(a)), Vec.scale(v, Math.sin(a)));
-      const dir = Vec.normalize(Vec.add(Vec.scale(foot.along, Math.cos(tilt)), Vec.scale(side, Math.sin(tilt))));
-      const length = this.crown.reach(foot.at, dir);
+      const { dir, length } = this.leader(foot.at, foot.along, side, tilt);
       if (length < 0.05) continue;
       const line = this.path(foot.at, dir, length, Math.max(3, Math.round(length / TRUNK_STEP)), { randomness: node.randomness, pull: Vec.scale(UP, node.upAttraction * 0.25) }, true);
       const radius = foot.radius * share * (i === 0 ? 1.08 : 0.85 + rnd() * 0.2);
@@ -106,6 +105,18 @@ export class NaturalGrower {
       });
     }
     return [trunk, ...leaders];
+  }
+
+  /** The way a leader goes: as far to its side as asked, or less when the crown is high over it and it would pass by. */
+  private leader(from: V3, along: V3, side: V3, tilt: number): { dir: V3; length: number } {
+    let dir = along, length = 0;
+    for (let k = 1; k > -0.05 && length < 0.05; k -= 0.2) {
+      // Less to the side, and straighter up when the trunk leans.
+      const on = Vec.lerp(UP, along, Math.max(k, 0));
+      dir = Vec.normalize(Vec.add(Vec.scale(on, Math.cos(tilt * k)), Vec.scale(side, Math.sin(tilt * k))));
+      length = this.crown.reach(from, dir);
+    }
+    return { dir, length };
   }
 
   private branches(node: TreeBranchNode, parents: TreeBranch[], first: boolean, room: number): TreeBranch[] {

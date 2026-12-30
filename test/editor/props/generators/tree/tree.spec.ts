@@ -81,6 +81,17 @@ describe('tree generator', () => {
     expect(PropBake.binInput(clumps, PropBake.geometry(clumps)).alphaCutoff).toBe(0);
   });
 
+  it('tells its height, and draws a bare tree solid', () => {
+    const of = (id: string) => treeDoc(structuredClone(TREE_PRESETS.find((p) => p.id === id)!.recipe));
+    const bush = PropBake.binInput(of('bush'), PropBake.geometry(of('bush')));
+    expect(bush.metres).toBe(1.6);
+    expect(bush.alphaCutoff).toBe(0.5);
+    const dead = PropBake.binInput(of('dead'), PropBake.geometry(of('dead')));
+    expect([dead.doubleSided, dead.alphaCutoff]).toEqual([false, 0]);
+    const old = PropDocumentFile.from({ category: 'tree', generator: 'tree', recipe: { nodes: [{ kind: 'trunk' }] } }).recipe as TreeRecipe;
+    expect([old.height, old.barkKind]).toEqual([9, 'plates']);
+  });
+
   it('round-trips and repairs tree recipes', () => {
     const doc = treeDoc(structuredClone(TREE_PRESETS[1].recipe));
     expect(PropDocumentFile.read(PropDocumentFile.write(doc))).toEqual(doc);
@@ -106,7 +117,7 @@ describe('tree clumps', () => {
   };
   for (const coarseClumps of [false, true]) {
     it(`${coarseClumps ? 'far' : 'near'}: every face looks out and has its share of the texture`, () => {
-      const { mesh } = TreeMeshBuilder.build(skeleton, 'clumps', { trunkSides: 6, branchSides: 4, pointStep: 1, minRadius: 0, leafKeep: 1, coarseClumps, sprayCards: 2, sprayRows: 3 }, { around: 1, stretch: 1 });
+      const { mesh } = TreeMeshBuilder.build(skeleton, 'clumps', { trunkSides: 6, branchSides: 4, pointStep: 1, minRadius: 0, leafKeep: 1, coarseClumps, sprayCards: 2, sprayRows: 3, frondRows: 3 }, { around: 1, stretch: 1 });
       const p = (i: number) => mesh.positions.slice(i * 3, i * 3 + 3), uv = (i: number) => mesh.uvs.slice(i * 2, i * 2 + 2);
       for (let t = 0; t < mesh.indices.length; t += 3) {
         const [a, b, c] = mesh.indices.slice(t, t + 3);

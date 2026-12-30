@@ -425,7 +425,7 @@ export class PropCreatorState implements OnDestroy {
   /** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
   private static colourKey(recipe: object): string {
     const r = recipe as Record<string, unknown>;
-    return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify(r['foliage'] ?? '');
+    return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkKind', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify(r['foliage'] ?? '');
   }
 
   /** After what changed is on screen; soon anyway when the page is not (no frames are drawn then). */

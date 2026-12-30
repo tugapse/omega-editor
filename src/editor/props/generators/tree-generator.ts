@@ -36,11 +36,20 @@ export class TreeGenerator implements PropGenerator<'tree'> {
   readonly repeatsUp = true;
 
   doubleSided(recipe: TreeRecipe): boolean {
-    return recipe.leafShape !== 'clumps';
+    return TreeGenerator.cutOut(recipe);
   }
 
   alphaCutoff(recipe: TreeRecipe): number {
-    return recipe.leafShape !== 'clumps' ? LEAF_CUTOFF : 0;
+    return TreeGenerator.cutOut(recipe) ? LEAF_CUTOFF : 0;
+  }
+
+  metres(recipe: TreeRecipe): number {
+    return recipe.height;
+  }
+
+  /** Whether it has leaves cut out of the texture; a bare tree has none. */
+  private static cutOut(recipe: TreeRecipe): boolean {
+    return recipe.leafShape !== 'clumps' && recipe.nodes.some((n) => n.kind === 'leaf');
   }
 
   geometry(recipe: TreeRecipe, request: GeometryRequest): RawMesh {
@@ -65,8 +74,8 @@ export class TreeGenerator implements PropGenerator<'tree'> {
     return TreeTexture.draw(recipe, seed);
   }
 
-  relief(_recipe: TreeRecipe, seed: number): TexturePixels {
-    return TreeTexture.relief(seed);
+  relief(recipe: TreeRecipe, seed: number): TexturePixels {
+    return TreeTexture.relief(recipe.barkKind, seed);
   }
 
   parts(recipe: TreeRecipe): TexturePart[] {

@@ -16,7 +16,7 @@ const PROFILES: Record<Exclude<TreeCrownShape, 'free'>, (h: number) => number> =
   oval: (h) => Math.sin(Math.PI * h ** 0.75) ** 0.75,
   cone: (h) => Math.min(1, h * 9 + 0.35) * (1 - h) ** 0.85,
   column: (h) => Math.min(1, h * 5 + 0.3) * Math.sqrt(Math.max(0, 1 - h ** 3)),
-  umbrella: (h) => (h < 0.62 ? 0.25 + 0.75 * (h / 0.62) ** 1.6 : Math.sqrt(Math.max(0, 1 - ((h - 0.62) / 0.38) ** 2))),
+  umbrella: (h) => (h < 0.35 ? 0.6 + 0.4 * (h / 0.35) : Math.sqrt(Math.max(0, 1 - ((h - 0.35) / 0.65) ** 2))),
   dome: (h) => Math.min(1, h * 4 + 0.6) * Math.sqrt(Math.max(0, 1 - h ** 2.4)),
 };
 

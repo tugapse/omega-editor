@@ -30,6 +30,8 @@ export interface PropGenerator<G extends GeneratorId = GeneratorId> {
   doubleSided(recipe: GeneratorRecipes[G]): boolean;
   /** Alpha below which the albedo is cut out (leaf cards); absent: opaque. */
   alphaCutoff?(recipe: GeneratorRecipes[G]): number;
+  /** Height in metres at size 1, when the recipe tells it. */
+  metres?(recipe: GeneratorRecipes[G]): number;
   /** How many variants the recipe makes, when the recipe decides it (otherwise the document's count). */
   variants?(recipe: GeneratorRecipes[G]): number;
   /**
