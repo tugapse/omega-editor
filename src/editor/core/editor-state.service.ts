@@ -3,7 +3,7 @@ import { IProject } from './project.interface';
 import { IAsset } from '@editor/assets/asset.interface';
 
 /** What fills the central panel. */
-export type CentralView = 'canvas' | 'assets' | 'code' | 'prop';
+export type CentralView = 'canvas' | 'assets' | 'code';
 
 /**
  * @description Manages the global state of the editor application, including the active project,
@@ -23,7 +23,7 @@ export class EditorStateService {
   public openedFiles = signal<IAsset[]>([]);
   /** Indicates whether any unsaved changes exist in the current state. */
   public isDirty = signal<boolean>(false);
-  /** Defines the primary view displayed in the central panel ('canvas', 'assets', 'code' or the Prop Creator). */
+  /** Defines the primary view displayed in the central panel ('canvas', 'assets' or 'code'). */
   public centralView = signal<CentralView>('canvas');
   /** Tab of the bottom panel; null until the panel reads the saved choice. */
   public footerTab = signal<'console' | 'assets' | 'animation' | null>(null);
@@ -41,19 +41,6 @@ export class EditorStateService {
   public openRelief(id: string, path: string): void {
     this.requestedRelief.set({ id, path });
     this.centralView.set('canvas');
-  }
-
-  /** A prop asked to open in the Prop Creator (consumed by it). */
-  public requestedProp = signal<{ id: string; path: string } | null>(null);
-
-  /**
-   * Shows the Prop Creator with a prop.
-   * @param id The prop's asset id.
-   * @param path Its virtual path.
-   */
-  public openProp(id: string, path: string): void {
-    this.requestedProp.set({ id, path });
-    this.centralView.set('prop');
   }
 
   /**

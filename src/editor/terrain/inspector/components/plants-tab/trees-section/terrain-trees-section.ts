@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TerrainVegetationBehaviour } from 'omega-game-engine';
+import { StarterTreesService } from '@editor/props/starters/starter-trees.service';
 import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { tr } from '../../../terrain-labels';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
+import { TerrainPlantKinds } from '../../shared/terrain-plant-kinds/terrain-plant-kinds';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
@@ -16,13 +18,14 @@ import type { TerrainPropEntry } from 'omega-game-engine';
  */
 @Component({
   selector: 'editor-terrain-trees-section',
-  imports: [RangeFillDirective, InpectorTogglePanel, TerrainPlantBrush, TerrainPropLibrary],
+  imports: [RangeFillDirective, InpectorTogglePanel, TerrainPlantBrush, TerrainPlantKinds, TerrainPropLibrary],
   templateUrl: './terrain-trees-section.html',
   styleUrl: './terrain-trees-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class TerrainTreesSection {
   protected readonly tr = tr;
+  private readonly starters = inject(StarterTreesService);
 
   /**
    * @param state The service managing the overall terrain inspector state.
@@ -40,17 +43,21 @@ export class TerrainTreesSection {
   /**
    * Toggles the presence of the TerrainVegetationBehaviour on the terrain entity.
    * If trees are present, they are removed; otherwise, a new behaviour is added,
-   * configured to only grow where painted (autoFill = false).
+   * with the starter trees, configured to only grow where painted (autoFill = false).
    */
-  toggleTrees(): void {
+  async toggleTrees(): Promise<void> {
     const entity = this.state.terrain.parent;
     if (!entity) return;
     const had = this.trees;
     if (had) entity.removeBehaviour(had);
     else {
       // New trees grow only where they are painted; Auto-fill grows them over the layers.
+      const entries = await this.starters.entries();
+      // Turned on twice meanwhile.
+      if (this.trees) return;
       const t = new TerrainVegetationBehaviour(this.state.terrain.gl);
       t.autoFill = false;
+      t.entries = entries ?? [];
       entity.addBehaviour(t);
     }
     this.state.notifySceneUpdated();

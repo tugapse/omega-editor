@@ -14,8 +14,8 @@ export const PROP_CATEGORIES: readonly PropCategory[] = ['tree', 'grass', 'stone
 /** How a prop bends in the wind (the engine picks the shader path from it). */
 export type PropWind = 'none' | 'grass' | 'tree';
 
-/** How a placed prop collides: none, a trunk to push out of, or a sphere. */
-export type PropCollisionKind = 'none' | 'trunk' | 'sphere';
+/** How a placed prop collides: none, a trunk to push out of, a sphere, or the convex hull of its simplest mesh. */
+export type PropCollisionKind = 'none' | 'trunk' | 'sphere' | 'hull';
 
 /** Collision written in the baked header. Sizes are in prop units (1 = the instance's width). */
 export interface PropCollision {
@@ -65,37 +65,75 @@ export interface PropMaterial {
   size: number;
 }
 
-/** The rock generator's recipe (stones and rocks). */
+/** What a rock is made of: its pattern and tones. */
+export const STONE_KINDS = ['granite', 'limestone', 'sandstone', 'slate', 'basalt'] as const;
+export type StoneKind = (typeof STONE_KINDS)[number];
+
+/** The rock generator's recipe (stones and rocks). Lengths in metres. */
 export interface RockRecipe {
-  /** Icosphere subdivisions of the finest level of detail: 1 to 3. */
+  /** One rock's size. */
+  width: number;
+  height: number;
+  depth: number;
+  /** Stones in one prop, and how wide they lie. */
+  count: number;
+  spread: number;
+  /** How fine the mesh is, 1 to 4: what is smaller is in the normal map. */
   detail: number;
-  /** Big lumps, 0 to 0.5. */
+  /** From a block (0) to a ball (1). */
+  roundness: number;
+  /** How much narrower the top is, 0 to 0.9. */
+  taper: number;
+  /** Big lumps, 0 to 1. */
   lumps: number;
-  /** Small chips, 0 to 0.3. */
-  chips: number;
-  /** Bottom cut flat: 0 cuts half off, 1 none. */
-  flatBottom: number;
-  /** Hard edges (rough rock) or smooth (river stones). */
-  faceted: boolean;
-  /** Height over width: 1 is as tall as wide. */
-  squash: number;
-  /** Length over width, 1 to 2.5: long rocks lie along slopes as outcrops. */
-  stretch: number;
-  /** Main colour of the generated texture, "#rrggbb". */
+  /** Flat faces where pieces broke off, and how deep. */
+  cuts: number;
+  cutDepth: number;
+  /** Layers lying on each other: how much they stand out (0 to 1), and how thick they are. */
+  layers: number;
+  layerSize: number;
+  /** Cracks: how deep (0 to 1), how big the blocks between them are (a share of the rock), and how much taller than wide (below 1). */
+  cracks: number;
+  blocks: number;
+  upright: number;
+  /** Small relief, 0 to 1. */
+  roughness: number;
+  stone: StoneKind;
+  /** Colours are "#rrggbb"; the dark one is that of hollows and grain. */
   color: string;
-  /** Colour of the cracks and grain. */
   darkColor: string;
-  /** Moss on top, 0 to 1. */
+  /** Lichen, moss on what faces the sky, and earth at the foot: 0 to 1. */
+  lichen: number;
   moss: number;
-  /** Moss colour. */
   mossColor: string;
+  earth: number;
+  earthColor: string;
+}
+
+/** What grows on the stems of a grass. */
+export const GRASS_HEADS = ['none', 'ears', 'flowers', 'clover'] as const;
+export type GrassHeadKind = (typeof GRASS_HEADS)[number];
+
+/** Stems among the blades, with something on them. */
+export interface GrassHeads {
+  kind: GrassHeadKind;
+  /** Stems in a tuft. */
+  count: number;
+  /** An ear's length, or how wide a flower or a clover is (m). */
+  size: number;
+  /** "#rrggbb". */
+  color: string;
 }
 
 /** The grass generator's recipe: one tuft of blades. */
 export interface GrassRecipe {
-  /** How many blades. */
+  /** The tallest blades, and how wide the tuft is (m). */
+  height: number;
+  width: number;
+  /** How many blades, and how wide each one is (m). */
   blades: number;
-  /** Pieces a blade is made of, 2 to 6 (at the finest level of detail). */
+  blade: number;
+  /** Pieces a blade is made of, 1 to 6 (at the finest level of detail). */
   segments: number;
   /** How far from the middle the blades stand, 0 to 1. */
   spread: number;
@@ -103,12 +141,8 @@ export interface GrassRecipe {
   lean: number;
   /** How far the tips droop back down, 0 to 1. */
   droop: number;
-  /** A blade's width at its foot, in tuft heights. */
-  bladeWidth: number;
   /** How much shorter some blades are, 0 to 1. */
   heightVariation: number;
-  /** The tuft's width over its height. */
-  width: number;
   /** Blade colour, "#rrggbb". */
   color: string;
   /** How much darker the foot is, 0 to 1. */
@@ -116,6 +150,9 @@ export interface GrassRecipe {
   /** The colour the tips turn towards, and how much. */
   tipColor: string;
   tipAmount: number;
+  /** How many of the blades are dry, 0 to 1. */
+  dry: number;
+  heads: GrassHeads;
 }
 
 /** The model generator's recipe: model files of the project, one per variant. */
@@ -146,6 +183,12 @@ export interface TreeTrunkNode {
   flare: number;
   rootHeight: number;
   flareCount: number;
+  /** With a crown shape: how many leaders the trunk parts into (0 or 1: it goes on to the top). */
+  fork: number;
+  /** Height where it parts, in tree heights. */
+  forkHeight: number;
+  /** How far the leaders lean apart, in degrees. */
+  forkSpread: number;
 }
 
 /** Branches grown on every branch the function before made (the trunk, for the first). */
@@ -165,10 +208,12 @@ export interface TreeBranchNode {
   /** Radius at the foot over the parent's radius there. */
   radius: number;
   randomness: number;
-  /** Pull down (positive) or up (negative), -1 to 1. */
+  /** Pull down (positive) or up (negative), -1 to 2; from about 1.5 branches hang, as a willow's. */
   gravity: number;
   /** Turn from one branch to the next around the parent, in degrees (137.5: the golden angle). */
   spin: number;
+  /** With a crown shape: branches of branches to the left and right, level with the ground, as a fir's (1), or all round (0). */
+  flatness: number;
 }
 
 /** Leaves on every branch the function before made. */
@@ -184,15 +229,35 @@ export interface TreeLeafNode {
 
 export type TreeNode = TreeTrunkNode | TreeBranchNode | TreeLeafNode;
 
-/** How leaves are drawn: opaque clumps, or cards with cut-out leaves (both sides). */
-export type TreeLeafShape = 'clumps' | 'cards';
+/** How leaves are drawn: opaque clumps, pairs of crossed cards with cut-out leaves, sprays of bent ones, or a palm's long fronds (both sides). */
+export const TREE_LEAF_SHAPES = ['clumps', 'cards', 'sprays', 'fronds'] as const;
+export type TreeLeafShape = (typeof TREE_LEAF_SHAPES)[number];
+
+/** The generated bark: in plates, an oak's ridges, a pine's scales, smooth, a birch's paper, a palm's rings, or bare dead wood. */
+export const BARK_KINDS = ['plates', 'ridges', 'scales', 'smooth', 'paper', 'rings', 'bare'] as const;
+export type BarkKind = (typeof BARK_KINDS)[number];
+
+/** The space the crown fills; "free": whatever the branch functions make. */
+export const TREE_CROWN_SHAPES = ['round', 'oval', 'dome', 'cone', 'column', 'umbrella', 'free'] as const;
+export type TreeCrownShape = (typeof TREE_CROWN_SHAPES)[number];
+
+/** A tree's crown. */
+export interface TreeCrown {
+  shape: TreeCrownShape;
+  /** Height of its bottom, in tree heights. */
+  base: number;
+  /** Its radius where it is widest, in tree heights. */
+  width: number;
+  /** How uneven its outline is, 0 to 1. */
+  unevenness: number;
+}
 
 /** The outline of a drawn leaf. */
 export const LEAF_FORMS = ['oval', 'pointed', 'heart', 'lobed', 'maple', 'needle'] as const;
 export type LeafForm = (typeof LEAF_FORMS)[number];
 
-/** How leaves sit in the texture: round a twig, in pairs along it, or spread from one point. */
-export const LEAF_LAYOUTS = ['scattered', 'pairs', 'fan'] as const;
+/** How leaves sit in the texture: on a sprig with twigs of its own, round a twig, in pairs along it, or spread from one point. */
+export const LEAF_LAYOUTS = ['sprig', 'scattered', 'pairs', 'fan'] as const;
 export type LeafLayout = (typeof LEAF_LAYOUTS)[number];
 
 /** The leaves drawn in a tree's generated texture. */
@@ -223,9 +288,17 @@ export interface Foliage {
 
 /** The tree generator's recipe: a stack of functions, trunk first. */
 export interface TreeRecipe {
+  /** How tall it is at size 1, in metres. */
+  height: number;
   nodes: TreeNode[];
+  crown: TreeCrown;
   leafShape: TreeLeafShape;
   foliage: Foliage;
+  barkKind: BarkKind;
+  /** Times the bark's texture goes round the foot of the trunk; thinner branches take fewer. */
+  barkRepeat: number;
+  /** Height of the bark's texture over its width, on the tree. */
+  barkStretch: number;
   barkColor: string;
   barkDark: string;
   leafColor: string;
@@ -263,34 +336,32 @@ export interface PropDocument<G extends GeneratorId = GeneratorId> {
   shadows: boolean;
 }
 
+/** A boulder about as tall as a person. */
 export const DEFAULT_ROCK_RECIPE: RockRecipe = {
-  detail: 2,
-  lumps: 0.28,
-  chips: 0.1,
-  flatBottom: 0.45,
-  faceted: false,
-  squash: 0.7,
-  stretch: 1,
-  color: '#8a847a',
-  darkColor: '#4a453f',
-  moss: 0,
-  mossColor: '#5b6b34',
+  width: 2.3, height: 1.7, depth: 1.9, count: 1, spread: 0.5, detail: 3,
+  roundness: 0.62, taper: 0.12, lumps: 0.55, cuts: 11, cutDepth: 0.3, layers: 0, layerSize: 0.35, cracks: 0.22, blocks: 0.6, upright: 0.8, roughness: 0.5,
+  stone: 'granite', color: '#a39d92', darkColor: '#3d3a36', lichen: 0.35, moss: 0, mossColor: '#56662f', earth: 0.35, earthColor: '#5d4c38',
 };
+
+export const NO_HEADS: GrassHeads = { kind: 'none', count: 4, size: 0.05, color: '#f4f1e6' };
 
 /** The engine's Meadow grass kind. */
 export const DEFAULT_GRASS_RECIPE: GrassRecipe = {
-  blades: 5,
-  segments: 3,
-  spread: 0.7,
-  lean: 0.7,
-  droop: 0,
-  bladeWidth: 0.14,
-  heightVariation: 0.35,
-  width: 0.67,
-  color: '#5c8f33',
-  tipShade: 0.55,
-  tipColor: '#bfd966',
-  tipAmount: 0.15,
+  height: 0.42,
+  width: 0.68,
+  blade: 0.02,
+  blades: 11,
+  segments: 4,
+  spread: 0.85,
+  lean: 0.75,
+  droop: 0.35,
+  heightVariation: 0.55,
+  color: '#4d7524',
+  tipShade: 0.35,
+  tipColor: '#85a342',
+  tipAmount: 0.5,
+  dry: 0.07,
+  heads: NO_HEADS,
 };
 
 export const DEFAULT_TRUNK: TreeTrunkNode = {
@@ -302,6 +373,9 @@ export const DEFAULT_TRUNK: TreeTrunkNode = {
   flare: 0.6,
   rootHeight: 0.08,
   flareCount: 5,
+  fork: 0,
+  forkHeight: 0.4,
+  forkSpread: 30,
 };
 
 export const DEFAULT_BRANCH: TreeBranchNode = {
@@ -316,6 +390,7 @@ export const DEFAULT_BRANCH: TreeBranchNode = {
   randomness: 0.3,
   gravity: 0.15,
   spin: 137.5,
+  flatness: 0,
 };
 
 export const DEFAULT_TWIGS: TreeBranchNode = {
@@ -353,15 +428,28 @@ export const DEFAULT_FOLIAGE: Foliage = {
   twig: 0,
 };
 
-/** A broadleaf: trunk, branches, twigs, leaves. */
+/** The crown of trees saved before crowns had shapes: the one their branches make. */
+export const FREE_CROWN: TreeCrown = { shape: 'free', base: 0.3, width: 0.4, unevenness: 0.5 };
+
+/** A broadleaf: a trunk that parts, branches, twigs, sprays of leaves. */
 export const DEFAULT_TREE_RECIPE: TreeRecipe = {
-  nodes: [DEFAULT_TRUNK, DEFAULT_BRANCH, DEFAULT_TWIGS, DEFAULT_LEAVES],
-  leafShape: 'clumps',
-  foliage: DEFAULT_FOLIAGE,
-  barkColor: '#6b5442',
-  barkDark: '#3a2c22',
-  leafColor: '#4f7a2e',
-  leafColor2: '#7fa046',
+  height: 9,
+  nodes: [
+    { ...DEFAULT_TRUNK, radius: 0.032, radiusCurve: [[0, 1], [0.4, 0.78], [1, 0.15]], randomness: 0.3, upAttraction: 0.4, flare: 0.7, rootHeight: 0.07, fork: 3, forkHeight: 0.36, forkSpread: 34 },
+    { ...DEFAULT_BRANCH, count: 11, start: 0.12, end: 0.97, length: 1, lengthCurve: [[0, 1], [1, 0.8]], angle: 52, radius: 0.62, randomness: 0.45, gravity: -0.1 },
+    { ...DEFAULT_TWIGS, count: 8, start: 0.25, end: 0.98, length: 0.5, angle: 48, radius: 0.55, randomness: 0.5, gravity: 0.05 },
+    { ...DEFAULT_LEAVES, count: 9, start: 0.15, size: 0.07 },
+  ],
+  crown: { shape: 'round', base: 0.26, width: 0.42, unevenness: 0.6 },
+  leafShape: 'sprays',
+  foliage: { ...DEFAULT_FOLIAGE, layout: 'sprig', form: 'lobed', count: 75, length: 0.17, width: 1.15, spread: 0.8, veins: 0.6, twig: 0.4 },
+  barkKind: 'plates',
+  barkRepeat: 2,
+  barkStretch: 1.6,
+  barkColor: '#75655a',
+  barkDark: '#2f2620',
+  leafColor: '#3f5f26',
+  leafColor2: '#6b8a3a',
 };
 
 export const DEFAULT_MODEL_RECIPE: ModelRecipe = {

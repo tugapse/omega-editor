@@ -5,9 +5,10 @@ import { PropCategory, PropCollision, PropFootprint, PropWind } from '../prop-ty
 import { PROP_BIN_MAGIC, PROP_BIN_VERSION, PropBinHeader, PropBinMesh, PropBinTexture } from './prop-bin-reader';
 import { BakedMesh, VERTEX_FLOATS, PropVertices } from './prop-vertices';
 
-/** A texture to store: PNG bytes and their size in pixels. */
+/** A texture to store: the bytes of an image (a PNG when `mime` does not say) and its size in pixels. */
 export interface TextureInput {
   bytes: Uint8Array;
+  mime?: string;
   width: number;
   height: number;
 }
@@ -22,6 +23,12 @@ export interface PropBinInput {
   doubleSided: boolean;
   /** Alpha below which texels are not drawn; 0: opaque. */
   alphaCutoff?: number;
+  /** The textures repeat past their top and bottom. */
+  repeatsUp?: boolean;
+  /** Height in metres at size 1, when the prop tells. */
+  metres?: number;
+  /** Average colour (sRGB, 0 to 1), when the prop tells. */
+  tint?: [number, number, number];
   lod: number[];
   meshes: { variant: number; lod: number; mesh: BakedMesh }[];
   textures: { albedo?: TextureInput; normal?: TextureInput };
@@ -65,6 +72,9 @@ export class PropBinWriter {
       shadows: input.shadows,
       doubleSided: input.doubleSided,
       alphaCutoff: input.alphaCutoff ?? 0,
+      ...(input.repeatsUp && { repeatsUp: true }),
+      ...(input.metres && { metres: input.metres }),
+      ...(input.tint && { tint: input.tint }),
       lod: input.lod,
       variants,
       levels,
@@ -82,7 +92,7 @@ export class PropBinWriter {
       for (const name of TEXTURES) {
         const t = input.textures[name];
         if (!t) continue;
-        textures[name] = { offset: end, length: t.bytes.length, mime: 'image/png', width: t.width, height: t.height } as PropBinTexture;
+        textures[name] = { offset: end, length: t.bytes.length, mime: t.mime ?? 'image/png', width: t.width, height: t.height } as PropBinTexture;
         end = PropBinWriter.align4(end + t.bytes.length);
       }
       return { vertexOffset, indexOffset, textures, end };

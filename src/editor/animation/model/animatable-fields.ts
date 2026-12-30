@@ -8,7 +8,7 @@ export interface AnimatableField {
 
 /** Drawing and bookkeeping: changing them over time makes no sense, or fights the editor. */
 const NOT_ANIMATED = new Set([
-  'renderLayer', 'drawPrimitiveType', 'cullFace', 'dephMode', 'faceWinding', 'blendMode', 'statsGroup', 'entityType',
+  'renderLayer', 'drawPrimitiveType', 'cullFace', 'depthMode', 'faceWinding', 'blendMode', 'statsGroup', 'entityType',
   'playInEditor', 'updateInEditor', 'transient', 'destroyed', 'isMain', 'cameraType', 'show', 'columns', 'rows',
   'space', 'type', 'seed', 'maxParticles',
 ]);

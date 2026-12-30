@@ -2,7 +2,8 @@ import { vec3 } from 'gl-matrix';
 import {
   Color,
   ColorMaterial,
-  DephFunction,
+  DepthFunction,
+  DrawTools,
   Mesh,
   MeshData,
   RendererBehaviour,
@@ -30,6 +31,7 @@ export class EditorGridBehaviour extends RendererBehaviour {
    * @property {'xz' | 'xy'} plane - Defines the plane the grid is drawn upon ('xz' for ground, 'xy' for top-down view).
    */
   public plane: 'xz' | 'xy' = 'xz';
+  private readonly tools: DrawTools;
 
   /**
    * @constructor
@@ -37,10 +39,11 @@ export class EditorGridBehaviour extends RendererBehaviour {
    */
   constructor(gl: WebGL2RenderingContext) {
     super(gl);
+    this.tools = new DrawTools(gl);
     const material = new ColorMaterial();
     this.shader = new Shader(this._gl, material);
     this.shader.initialize();
-    this.dephMode = DephFunction.Less;
+    this.depthMode = DepthFunction.Less;
     this.renderLayer = RenderLayer.POST_SCENE;
     this.createMesh();
     this._gl.lineWidth(10.0);
@@ -71,7 +74,7 @@ export class EditorGridBehaviour extends RendererBehaviour {
    * @description Renders the grid lines if the behaviour is active and the shader is initialized.
    */
   override draw(): void {
-    if (!this.shader?._shaderProgram || !this.active) return;
+    if (!this.shader?.shaderProgram || !this.active) return;
     if (!this._initialized) {
       this.initialize();
     }
@@ -95,7 +98,7 @@ export class EditorGridBehaviour extends RendererBehaviour {
     for (let x = -count; x <= count; x++) {
       this.setPoint(fromV, x, -count);
       this.setPoint(toV, x, count);
-      this.drawLine(fromV, toV);
+      this.tools.line(this, fromV.vector, toV.vector);
     }
   }
 
@@ -110,7 +113,7 @@ export class EditorGridBehaviour extends RendererBehaviour {
     for (let z = -count; z <= count; z++) {
       this.setPoint(fromH, -count, z);
       this.setPoint(toH, count, z);
-      this.drawLine(fromH, toH);
+      this.tools.line(this, fromH.vector, toH.vector);
     }
   }
 

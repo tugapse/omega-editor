@@ -45,13 +45,19 @@ export interface PropBinTexture {
 export interface PropBinHeader {
   category: 'tree' | 'grass' | 'stone' | 'rock';
   footprint: { height: number; radius: number; trunk: number; sink: number };
-  collision: { kind: 'none' | 'trunk' | 'sphere'; radius: number; minSize: number };
+  collision: { kind: 'none' | 'trunk' | 'sphere' | 'hull'; radius: number; minSize: number };
   wind: 'none' | 'grass' | 'tree';
   shadows: boolean;
   /** Draw both sides of every triangle (blades, leaves). */
   doubleSided: boolean;
   /** Texels with alpha below this are not drawn (leaf cards); 0 (or absent): opaque. */
   alphaCutoff?: number;
+  /** The uvs go past the top and bottom of the textures, which repeat there (bark up a tree); absent: they end at their edges. */
+  repeatsUp?: boolean;
+  /** Height in metres at size 1, of trees and grass; absent: the terrain's own. */
+  metres?: number;
+  /** The average colour of grass (sRGB, 0 to 1), for the short grass around it. */
+  tint?: [number, number, number];
   /** Start distance (metres) of levels of detail 1… */
   lod: number[];
   variants: number;

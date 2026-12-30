@@ -6,11 +6,13 @@ import {
   Color,
   ColorMaterial,
   Colors,
-  DephFunction,
+  DepthFunction,
+  DrawTools,
   SceneEntity,
   Keybord,
   MeshData,
   Mouse,
+  OffscreenPass,
   RendererBehaviour,
   Shader,
   ShaderSources,
@@ -22,7 +24,6 @@ import {
 } from "omega-game-engine";
 import { mat4, vec3 } from "gl-matrix";
 import { ConeHelper } from "./cone.helper";
-import { CubeHelper } from "./cube.helper";
 import { GizmoMode } from "./gizmo-mode.enum";
 import { EditorService } from "@editor/core/editor.service";
 import { AsyncPixelReader } from "../scene-editor/async-pixel-reader";
@@ -52,6 +53,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   public selectedBoundingBoxColor: Color = Colors.gray;
   public selectedBoundingBoxLineWidth = 3.0;
   public selectedBoundingBox!: BoundingBox | null;
+  /** The mesh that box was measured from. */
+  private boxedMesh: MeshData | null = null;
   private selectedEntity!: SceneEntity;
 
   /** The steps of a drag while Ctrl is held. */
@@ -81,13 +84,14 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   private handlePointSize = 30.0;
 
   private coneHelper: ConeHelper;
-  private cubeHelper: CubeHelper;
   private planeHelper: PlaneHelper;
 
   private visualTorusHelper: TorusHelper;
   private pickingTorusHelper: TorusHelper;
   private scaleBoxHelper: ScaleBoxHelper;
 
+  private readonly tools: DrawTools;
+  private readonly pickingPass: OffscreenPass;
   private pickingTexture: Texture;
   private pickingShader: Shader;
 
@@ -156,6 +160,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     private editorService: EditorService,
   ) {
     super(gl);
+    this.tools = new DrawTools(gl);
+    this.pickingPass = new OffscreenPass(gl);
     const material = new ColorMaterial();
     this.shader = new Shader(this._gl, material);
     this.shader!.initialize();
@@ -175,7 +181,6 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     );
 
     this.coneHelper = new ConeHelper(gl);
-    this.cubeHelper = new CubeHelper(gl, this.shader, this.pickingShader);
     this.planeHelper = new PlaneHelper(gl);
 
     // Thin tube for elegant rendering, very fat tube for foolproof mouse picking
@@ -183,7 +188,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.pickingTorusHelper = new TorusHelper(gl, 1.0, 0.08);
     this.scaleBoxHelper = new ScaleBoxHelper(gl);
 
-    this.dephMode = DephFunction.LessOrEqual;
+    this.depthMode = DepthFunction.LessOrEqual;
 
     this.createMesh();
     SnapKey.listen();
@@ -215,9 +220,14 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.activeHandle = null;
       return;
     }
-    const box = MeshData.getBoundingBox(GizmoTarget.vertices(entity));
-    this.selectedBoundingBox = box;
     this.selectedEntity = entity;
+    this.boxSelected();
+  }
+
+  /** Measures the box of the selected entity. */
+  private boxSelected(): void {
+    this.boxedMesh = GizmoTarget.mesh(this.selectedEntity);
+    this.selectedBoundingBox = MeshData.getBoundingBox(GizmoTarget.vertices(this.selectedEntity));
   }
 
   /**
@@ -243,7 +253,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
    * the gizmo for the selected entity, and the bounding box for the hovered entity.
    */
   public override draw(): void {
-    if (!this.shader?._shaderProgram) return;
+    if (!this.shader?.shaderProgram) return;
     if (!this._initialized) super.initialize();
 
     this.handleGizmoInteraction();
@@ -251,6 +261,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.shader!.use();
     this.setShaderVariables();
 
+    // Its mesh may come after it is selected (undoing a deletion), or be another since (a prop saved again).
+    if (this.selectedEntity && (!this.selectedBoundingBox || GizmoTarget.mesh(this.selectedEntity) !== this.boxedMesh)) this.boxSelected();
     if (this.selectedBoundingBox && this.selectedEntity) {
       this._gl.lineWidth(this.selectedBoundingBoxLineWidth);
       this.shader!.material.color.set(
@@ -320,7 +332,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
    * @param {mat4} gizmoTransform The transformation matrix for the gizmo.
    */
   private drawGizmo() {
-    if (!this.shader?._shaderProgram) return;
+    if (!this.shader?.shaderProgram) return;
     this._gl.lineWidth(3);
     this._gl.clear(this._gl.DEPTH_BUFFER_BIT);
 
@@ -368,7 +380,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._xEnd.x = this.gizmoSize;
     this._xEnd.y = 0;
     this._xEnd.z = 0;
-    this.drawLine(origin, this._xEnd);
+    this.tools.line(this, origin.vector, this._xEnd.vector);
     mat4.copy(this._tempMatrix1, gizmoTransform);
     mat4.translate(this._tempMatrix1, this._tempMatrix1, this._xEndVec);
     mat4.rotateZ(this._tempMatrix1, this._tempMatrix1, -Math.PI / 2);
@@ -399,7 +411,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._yEnd.x = 0;
     this._yEnd.y = this.gizmoSize;
     this._yEnd.z = 0;
-    this.drawLine(origin, this._yEnd);
+    this.tools.line(this, origin.vector, this._yEnd.vector);
     mat4.copy(this._tempMatrix1, gizmoTransform);
     mat4.translate(this._tempMatrix1, this._tempMatrix1, this._yEndVec);
     mat4.scale(this._tempMatrix1, this._tempMatrix1, [
@@ -429,7 +441,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._zEnd.x = 0;
     this._zEnd.y = 0;
     this._zEnd.z = this.gizmoSize;
-    this.drawLine(origin, this._zEnd);
+    this.tools.line(this, origin.vector, this._zEnd.vector);
     mat4.copy(this._tempMatrix1, gizmoTransform);
     mat4.translate(this._tempMatrix1, this._tempMatrix1, this._zEndVec);
     mat4.rotateX(this._tempMatrix1, this._tempMatrix1, Math.PI / 2);
@@ -577,7 +589,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._xEnd.x = this.gizmoSize;
     this._xEnd.y = 0;
     this._xEnd.z = 0;
-    this.drawLine(origin, this._xEnd);
+    this.tools.line(this, origin.vector, this._xEnd.vector);
 
     mat4.copy(this._tempMatrix1, gizmoTransform);
     mat4.translate(this._tempMatrix1, this._tempMatrix1, this._xEndVec);
@@ -609,7 +621,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._yEnd.x = 0;
     this._yEnd.y = this.gizmoSize;
     this._yEnd.z = 0;
-    this.drawLine(origin, this._yEnd);
+    this.tools.line(this, origin.vector, this._yEnd.vector);
 
     mat4.copy(this._tempMatrix1, gizmoTransform);
     mat4.translate(this._tempMatrix1, this._tempMatrix1, this._yEndVec);
@@ -641,7 +653,7 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._zEnd.x = 0;
     this._zEnd.y = 0;
     this._zEnd.z = this.gizmoSize;
-    this.drawLine(origin, this._zEnd);
+    this.tools.line(this, origin.vector, this._zEnd.vector);
 
     mat4.copy(this._tempMatrix1, gizmoTransform);
     mat4.translate(this._tempMatrix1, this._tempMatrix1, this._zEndVec);
@@ -750,20 +762,17 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
 
     if (!this.activeHandle && mouseMoved && !this.pixelReader?.busy) {
       this.refreshTexture();
-      this.startPass(
+      this.pickingPass.begin(
         this.pickingTexture.glTexture!,
         this.pickingTexture.width,
         this.pickingTexture.height,
       );
 
-      this._gl.clearColor(0, 0, 0, 0);
-      this._gl.clear(this._gl.COLOR_BUFFER_BIT | this._gl.DEPTH_BUFFER_BIT);
-
       this.pickingShader.use();
       this.updateGizmoTransform();
 
       this.drawPickingGizmo(this._gizmoTransform);
-      this.endPass();
+      this.pickingPass.end();
 
       this.lastHoverMouseX = Mouse.mousePosition.x;
       this.lastHoverMouseY = Mouse.mousePosition.y;
@@ -1298,10 +1307,10 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._bbBottomLeftNear.y = min_y - spacing;
     this._bbBottomLeftNear.z = max_z + spacing;
 
-    this.drawLine(this._bbTopLeftFar, this._bbTopLeftNear);
-    this.drawLine(this._bbBottomLeftFar, this._bbBottomLeftNear);
-    this.drawLine(this._bbTopLeftFar, this._bbBottomLeftFar);
-    this.drawLine(this._bbTopLeftNear, this._bbBottomLeftNear);
+    this.tools.line(this, this._bbTopLeftFar.vector, this._bbTopLeftNear.vector);
+    this.tools.line(this, this._bbBottomLeftFar.vector, this._bbBottomLeftNear.vector);
+    this.tools.line(this, this._bbTopLeftFar.vector, this._bbBottomLeftFar.vector);
+    this.tools.line(this, this._bbTopLeftNear.vector, this._bbBottomLeftNear.vector);
 
     this._bbTopRightFar.x = max_x + spacing;
     this._bbTopRightFar.y = max_y + spacing;
@@ -1316,15 +1325,15 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this._bbBottomRightNear.y = min_y - spacing;
     this._bbBottomRightNear.z = max_z + spacing;
 
-    this.drawLine(this._bbTopRightFar, this._bbTopRightNear);
-    this.drawLine(this._bbBottomRightFar, this._bbBottomRightNear);
-    this.drawLine(this._bbTopRightFar, this._bbBottomRightFar);
-    this.drawLine(this._bbTopRightNear, this._bbBottomRightNear);
+    this.tools.line(this, this._bbTopRightFar.vector, this._bbTopRightNear.vector);
+    this.tools.line(this, this._bbBottomRightFar.vector, this._bbBottomRightNear.vector);
+    this.tools.line(this, this._bbTopRightFar.vector, this._bbBottomRightFar.vector);
+    this.tools.line(this, this._bbTopRightNear.vector, this._bbBottomRightNear.vector);
 
-    this.drawLine(this._bbTopLeftFar, this._bbTopRightFar);
-    this.drawLine(this._bbTopLeftNear, this._bbTopRightNear);
-    this.drawLine(this._bbBottomLeftFar, this._bbBottomRightFar);
-    this.drawLine(this._bbBottomLeftNear, this._bbBottomRightNear);
+    this.tools.line(this, this._bbTopLeftFar.vector, this._bbTopRightFar.vector);
+    this.tools.line(this, this._bbTopLeftNear.vector, this._bbTopRightNear.vector);
+    this.tools.line(this, this._bbBottomLeftFar.vector, this._bbBottomRightFar.vector);
+    this.tools.line(this, this._bbBottomLeftNear.vector, this._bbBottomRightNear.vector);
   }
 
   /**

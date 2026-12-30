@@ -1,0 +1,48 @@
+@let r = recipe();
+<editor-inpector-toggle-panel [title]="tr('title.tree')">
+  <label class="row" [title]="tr('title.tree_height')">
+    {{ tr('label.tree_height') }}
+    <span class="inline"><input type="number" min="0.3" max="60" step="0.1" [value]="r.height" (change)="setHeight($event)"> m</span>
+  </label>
+  <label class="row" [title]="tr('title.trunk_width')">
+    {{ tr('label.trunk_width') }}
+    <input type="range" min="0.005" max="0.12" step="0.001" [value]="trunk()" (input)="setTrunk($event)">
+    <span>{{ (trunk() * 200).toFixed(1) }}%</span>
+  </label>
+  @if (hasCrown()) {
+    <label class="row" [title]="tr('title.crown_width')">
+      {{ tr('label.crown_size') }}
+      <input type="range" min="0.05" max="1" step="0.01" [value]="r.crown.width" (input)="setCrown('width', $event)">
+      <span>{{ (r.crown.width * 100).toFixed(0) }}%</span>
+    </label>
+    <label class="row" [title]="tr('title.crown_base')">
+      {{ tr('label.crown_from') }}
+      <input type="range" min="0" max="0.9" step="0.01" [value]="r.crown.base" (input)="setCrown('base', $event)">
+      <span>{{ (r.crown.base * 100).toFixed(0) }}%</span>
+    </label>
+  }
+  @if (leaves(); as count) {
+    <label class="row" [title]="tr('title.leaf_amount')">
+      {{ tr('label.leaf_amount') }}
+      <input type="range" min="1" [max]="maxLeaves" step="1" [value]="count" (input)="setLeaves($event)">
+      <span>{{ count }}</span>
+    </label>
+  }
+  @if (leaves() && !leavesGiven()) {
+    <div class="row">
+      {{ tr('label.leaf_colours') }}
+      <span class="inline">
+        <input type="color" [value]="r.leafColor" (input)="setColour('leafColor', $event)" [title]="tr('label.leaf_colour')" [attr.aria-label]="tr('label.leaf_colour')">
+        <input type="color" [value]="r.leafColor2" (input)="setColour('leafColor2', $event)" [title]="tr('label.leaf_colour_2')" [attr.aria-label]="tr('label.leaf_colour_2')">
+      </span>
+    </div>
+  }
+  <div class="row">
+    {{ tr('label.bark_colours') }}
+    <span class="inline">
+      <input type="color" [value]="r.barkColor" (input)="setColour('barkColor', $event)" [title]="tr('label.bark_colour')" [attr.aria-label]="tr('label.bark_colour')">
+      <input type="color" [value]="r.barkDark" (input)="setColour('barkDark', $event)" [title]="tr('label.bark_dark')" [attr.aria-label]="tr('label.bark_dark')">
+    </span>
+  </div>
+  <button class="another" (click)="another.emit()" [title]="tr('title.another_tree')"><i class="fa-solid fa-dice"></i> {{ tr('button.another_tree') }}</button>
+</editor-inpector-toggle-panel>

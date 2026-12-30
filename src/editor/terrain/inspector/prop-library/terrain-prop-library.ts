@@ -4,6 +4,8 @@ import { Icon } from 'src/app/components/icon/icon';
 import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { PropCategory } from '@editor/props/prop-types';
+import { StarterTrees } from '@editor/props/starters/starter-trees';
+import { StarterTreesService } from '@editor/props/starters/starter-trees.service';
 import { tr } from '../terrain-labels';
 import { MAX_ENTRIES, PropChoice, PropLibrary } from './prop-library.utils';
 import { TerrainPropCatalogService } from './terrain-prop-catalog.service';
@@ -25,6 +27,7 @@ export class TerrainPropLibrary {
   protected readonly tr = tr;
   protected readonly max = MAX_ENTRIES;
   private readonly catalog = inject(TerrainPropCatalogService);
+  private readonly starters = inject(StarterTreesService);
   private readonly category$ = signal<PropCategory>('tree');
   protected readonly props = computed(() => this.catalog.of(this.category$())());
 
@@ -59,8 +62,21 @@ export class TerrainPropLibrary {
     return this.layers.map((name, i) => ({ label: name, active: entry.layers.includes(i) }));
   }
 
+  /** Its trees are the engine's simple ones: realistic ones can take their place. */
+  protected get simpleTrees(): boolean {
+    return this.category === 'tree' && !this.entries.some((e) => !e.asset.startsWith('builtin:'));
+  }
+
+  /** Puts the starter trees in the place of the simple ones. */
+  protected async useStarters(): Promise<void> {
+    const starters = await this.starters.entries();
+    if (starters) this.emit(StarterTrees.into(this.entries, starters, MAX_ENTRIES));
+  }
+
   protected add(): void {
     if (this.entries.length >= MAX_ENTRIES) return;
+    // No tree of the project to add yet.
+    if (this.category === 'tree' && !this.props().length) return void this.useStarters();
     this.open = this.entries.length;
     this.emit([...this.entries, PropLibrary.newEntry(this.category, this.props()[0]?.asset)]);
   }

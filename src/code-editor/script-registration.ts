@@ -33,7 +33,7 @@ export class ScriptRegistration {
 ${files.has(entry) ? `import * as main from ${from(entry)};` : 'const main = { Game: engine.Engine };'}
 ${described.map((path, i) => `import * as script${i} from ${from(path)};`).join('\n')}
 
-const { ClassType, EntityBehaviour, ObjectInstanciator, RendererBehaviour } = engine as any;
+const { ClassType, DrawableBehaviour, EntityBehaviour, ObjectInstanciator } = engine as any;
 const modules: any[] = [${described.map((_, i) => `script${i}`).join(', ')}];
 const scripts = new Map<string, any>();
 
@@ -49,7 +49,7 @@ for (const type of new Set<any>(modules.flatMap((module) => Object.values(module
 }
 
 function register(name: string, type: any): void {
-    const renders = type.prototype instanceof RendererBehaviour;
+    const renders = type.prototype instanceof DrawableBehaviour;
     const create = (...args: any[]) => {
         const behaviour = renders ? new type(...args) : new type();
         // Scenes find the class again by this name.

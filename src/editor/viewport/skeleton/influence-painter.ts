@@ -70,8 +70,8 @@ export class InfluencePainter {
   }
 
   private mesh(program: WebGLProgram, skin: SkinnedMeshRendererBehaviour, { own, carried }: JointInfluence): void {
-    const { shader, jointTexture, parent } = skin, data = skin.mesh?.meshData, buffers = shader?.buffers;
-    if (!jointTexture || !data || !buffers?.position || !buffers.joints || !buffers.weights || !buffers.indices || buffers.interleaved) return;
+    const { jointTexture, parent, gpuMesh } = skin, { buffers } = gpuMesh;
+    if (!jointTexture || !buffers.position || !buffers.joints || !buffers.weights || !buffers.indices || buffers.interleaved) return;
     if (!parent?.show || !parent.active) return;
     const gl = this.gl;
     const attribute = (name: string, buffer: WebGLBuffer, whole = false) => {
@@ -90,8 +90,7 @@ export class InfluencePainter {
     gl.uniformMatrix4fv(this.at('u_world'), false, parent.transform.modelMatrix);
     gl.uniform1i(this.at('u_own'), own);
     gl.uniform1uiv(this.at('u_carried'), carried);
-    // As the engine makes them: 32-bit indices only for bigger meshes.
-    gl.drawElements(gl.TRIANGLES, data.indices.length, data.vertices.length > 0xffff ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+    gl.drawElements(gl.TRIANGLES, skin.indexCount, gpuMesh.indexType, 0);
   }
 
   private at(name: string): WebGLUniformLocation | null {

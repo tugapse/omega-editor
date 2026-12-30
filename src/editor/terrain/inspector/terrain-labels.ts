@@ -1,4 +1,4 @@
-import { GROUND_KINDS, GroundKind, PlantChannel, TerrainMaterial } from 'omega-game-engine';
+import { GROUND_KINDS, GroundKind, MEASURE_GRID_METRES, PlantChannel, TerrainLayer, TerrainLayers, TerrainMaterial } from 'omega-game-engine';
 import { scoped } from '../../../i18n/i18n';
 
 /**
@@ -31,6 +31,12 @@ export const GROUND_NAMES: Record<GroundKind, string> = {
   get sand() { return tr('ground.sand'); },
   /** @description Gravel ground texture name. */
   get gravel() { return tr('ground.gravel'); },
+  /** @description Forest floor texture name. */
+  get forest() { return tr('ground.forest'); },
+  /** @description Cobbles texture name. */
+  get cobble() { return tr('ground.cobble'); },
+  /** @description The grid that measures. */
+  get grid() { return tr('ground.grid'); },
 };
 
 /** Texts and swatches of the terrain inspector. */
@@ -41,6 +47,21 @@ export class TerrainLabels {
    */
   static groundOptions(): { id: GroundKind; label: string }[] {
     return GROUND_KINDS.map((k) => ({ id: k, label: GROUND_NAMES[k] }));
+  }
+
+  /**
+   * Gives a layer another kind of ground. Its name follows when it was that of the ground, and the grid
+   * comes and goes with the tiling that makes its metres true.
+   * @param layer The layer.
+   * @param kind The ground.
+   */
+  static changeGround(layer: TerrainLayer, kind: GroundKind): void {
+    if (layer.name === GROUND_NAMES[layer.ground]) layer.name = GROUND_NAMES[kind];
+    if (kind === 'grid') layer.tiling = MEASURE_GRID_METRES;
+    else if (layer.ground === 'grid') layer.tiling = TerrainLayers.make('', kind).tiling;
+    // A depth set by hand stays, and so does a flat layer of a scene from before there was one.
+    if (layer.depth === TerrainLayers.depthOf(layer.ground)) layer.depth = TerrainLayers.depthOf(kind);
+    layer.ground = kind;
   }
 
   /**

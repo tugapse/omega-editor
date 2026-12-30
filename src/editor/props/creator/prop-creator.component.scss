@@ -1,8 +1,19 @@
 @use '../../shared/styles/inspector-controls' as controls;
 
+/** What lies over the preview, whose day is bright in every theme. */
+@mixin over-the-view {
+  padding: 4px 6px;
+  background: color-mix(in srgb, var(--editor-panel-background) 82%, transparent);
+}
+
 :host {
+  position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  outline: none;
   background: var(--global-background-color);
   color: var(--editor-panel-color);
   font-size: 12px;
@@ -20,20 +31,12 @@ button {
   background: var(--editor-panel-background);
   border-bottom: var(--editor-panel-border);
 
-  .name {
-    font-weight: 600;
-  }
-
   .category {
     opacity: 0.7;
   }
 
   .dirty {
     color: #ffaa3c;
-  }
-
-  .spacer {
-    flex: 1;
   }
 
   .message {
@@ -48,11 +51,11 @@ button {
 .body {
   flex: 1;
   min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 320px;
+  display: flex;
 }
 
 .view {
+  flex: 1;
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -70,6 +73,7 @@ button {
   display: flex;
   gap: 10px;
   align-items: center;
+  @include over-the-view;
 
   .group {
     display: flex;
@@ -96,13 +100,16 @@ button {
   flex-direction: column;
   gap: 2px;
   pointer-events: none;
+  @include over-the-view;
 
   .hint {
-    opacity: 0.6;
+    opacity: 0.75;
   }
 }
 
 .panels {
+  flex: none;
+  box-sizing: border-box;
   overflow-y: auto;
   background: var(--editor-panel-background);
   border-left: var(--editor-panel-border);
@@ -113,4 +120,11 @@ button {
   display: grid;
   place-items: center;
   opacity: 0.7;
+}
+
+.advanced {
+  @include controls.button;
+  width: calc(100% - 8px);
+  margin: 4px;
+  text-align: left;
 }

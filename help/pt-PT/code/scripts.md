@@ -42,6 +42,30 @@ Para mudares o aspeto de um campo, escreve um [decorator](decorators.md) por cim
 - `update` corre em todos os fotogramas.
 - `onStop` corre quando o jogo para, ou quando a entidade é retirada.
 
+## Desenhar ajudas na vista Cena
+
+Um script pode desenhar o que te ajuda a editar, como o alcance de uma torre ou um caminho. Estes desenhos chamam-se gizmos.
+
+```ts
+import { ClassMetadata, ClassType, Color, GizmoHelper, ScriptBehaviour } from "omega-game-engine";
+
+export class Turret extends ScriptBehaviour {
+    static metadata: ClassMetadata = { name: "Turret", type: ClassType.EntityBehaviour, path: "Scripts" };
+
+    range = 8;
+
+    override onDrawGizmosSelected(gizmos: GizmoHelper): void {
+        gizmos.color = new Color(1, 0.8, 0.2);
+        gizmos.drawWireSphere(this.transform.worldPosition, this.range);
+    }
+}
+```
+
+- `onDrawGizmosSelected` desenha enquanto a entidade, ou uma onde ela esteja dentro, está selecionada.
+- `onDrawGizmos` desenha sempre.
+
+O botão com um polígono, na barra da vista, esconde-os e mostra-os. O jogo não tem os desenhos nem o código destes dois métodos.
+
 ## Quando alguma coisa falha
 
 Se o script tiver um erro, é guardado mas não compilado, e uma mensagem mostra o ficheiro e a linha. O que falha com o jogo a correr está na aba {{editor.footer_panel.label.console}} do painel inferior.

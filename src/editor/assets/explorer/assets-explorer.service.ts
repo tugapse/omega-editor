@@ -22,6 +22,7 @@ import { ScriptTemplates } from 'src/code-editor/script-templates';
 import { ScriptBuildService } from 'src/code-editor/script-build.service';
 import { ScriptWindow } from 'src/code-editor/script-window/script-window';
 import { WindowService } from '@editor/shell/window/window.service';
+import { PropCreatorComponent } from '@editor/props/creator/prop-creator.component';
 import { AssetKinds } from './asset-kinds';
 import { ErrorText } from '../../../shared/error-text';
 import { DefaultScene } from '@editor/scene/default-scene';
@@ -740,7 +741,7 @@ export class AssetsExplorerService {
       if (this.currentFolder() !== folder) this.navigate(folder);
       await this.refresh();
       this.select(created.id);
-      this.editorState.openProp(created.id, created.virtualPath);
+      PropCreatorComponent.open(this.windows, { id: created.id, path: created.virtualPath });
     } catch (err) {
       this.fail(err, tr('error.create_asset_failed', { name: file.name }));
     }
@@ -818,11 +819,11 @@ export class AssetsExplorerService {
   }
 
   /**
-   * Opens a prop in the Prop Creator.
+   * Opens a prop in the Prop Creator, in a window of its own.
    * @param entry The prop file entry.
    */
   openProp(entry: FileEntry): void {
-    this.editorState.openProp(entry.id, entry.path);
+    PropCreatorComponent.open(this.windows, { id: entry.id, path: entry.path });
   }
 
   /**

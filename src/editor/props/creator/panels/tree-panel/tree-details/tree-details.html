@@ -1,0 +1,62 @@
+@let r = recipe();
+<editor-inpector-toggle-panel [title]="tr('title.functions')">
+  <div class="stack" role="listbox" [attr.aria-label]="tr('title.functions')">
+    @for (n of r.nodes; track $index; let i = $index) {
+      <div class="node" role="option" [class.on]="i === selected()" [class.depth-1]="i > 0" [attr.aria-selected]="i === selected()" (click)="select(i)">
+        <i class="fa-solid" [class.fa-tree]="n.kind === 'trunk'" [class.fa-code-branch]="n.kind === 'branch'" [class.fa-leaf]="n.kind === 'leaf'"></i>
+        <span class="name">{{ nodeLabel(n) }}</span>
+        @if (i > 0) {
+          <button class="delete" (click)="remove(i, $event)" [title]="tr('title.remove_function')"><i class="fa-solid fa-xmark"></i></button>
+        }
+      </div>
+    }
+  </div>
+  <div class="adds">
+    <button (click)="add('branch')" [disabled]="full()" [title]="tr('title.add_branches')"><i class="fa-solid fa-code-branch"></i> {{ tr('button.add_branches') }}</button>
+    <button (click)="add('leaf')" [disabled]="full()" [title]="tr('title.add_leaves')"><i class="fa-solid fa-leaf"></i> {{ tr('button.add_leaves') }}</button>
+  </div>
+  <p class="hint">{{ tr('info.tree_stack') }}</p>
+</editor-inpector-toggle-panel>
+
+<editor-prop-crown-panel [crown]="r.crown" (changed)="changed.emit({ crown: $event })"></editor-prop-crown-panel>
+
+@if (node(); as n) {
+  <editor-prop-tree-node-editor [node]="n" [shaped]="r.crown.shape !== 'free'" (changed)="setNode($event)"></editor-prop-tree-node-editor>
+}
+
+<editor-inpector-toggle-panel [title]="tr('title.tree_look')">
+  <label class="row" [title]="tr('title.leaf_shape')">
+    {{ tr('label.leaf_shape') }}
+    <select (change)="setShape($event)">
+      @for (id of leafShapes; track id) {
+        <option [value]="id" [selected]="id === r.leafShape">{{ tr('label.leaf_shape_' + id) }}</option>
+      }
+    </select>
+  </label>
+  <label class="row" [title]="tr('title.bark_kind')">
+    {{ tr('label.bark_kind') }}
+    <select (change)="setBarkKind($event)">
+      @for (id of barkKinds; track id) {
+        <option [value]="id" [selected]="id === r.barkKind">{{ barkName(id) }}</option>
+      }
+    </select>
+  </label>
+  <label class="row" [title]="tr('title.bark_repeat')">
+    {{ tr('label.bark_repeat') }}
+    <input type="range" min="1" max="6" step="1" [value]="r.barkRepeat" (input)="setBark('barkRepeat', $event)">
+    <span>{{ r.barkRepeat }}×</span>
+  </label>
+  <label class="row" [title]="tr('title.bark_stretch')">
+    {{ tr('label.bark_stretch') }}
+    <input type="range" min="0.25" max="4" step="0.05" [value]="r.barkStretch" (input)="setBark('barkStretch', $event)">
+    <span>{{ (r.barkStretch * 100).toFixed(0) }}%</span>
+  </label>
+</editor-inpector-toggle-panel>
+
+<editor-prop-foliage-panel
+  [foliage]="r.foliage"
+  [cards]="r.leafShape !== 'clumps'"
+  [texture]="texture()"
+  [given]="leavesGiven()"
+  (changed)="changed.emit({ foliage: $event })"
+></editor-prop-foliage-panel>
