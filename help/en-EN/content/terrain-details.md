@@ -31,6 +31,10 @@ Choose a kind, such as {{editor.prop_creator.label.grass_kind_meadow}}, {{editor
 
 On a terrain the foot of the grass takes the colour of the ground, and the short grass between the tufts takes the colour of the grass.
 
+### Rocks and stones
+
+Choose a kind. Rocks go from a {{editor.prop_creator.label.rock_kind_boulder}} the size of a person to a {{editor.prop_creator.label.rock_kind_cliff}}, a {{editor.prop_creator.label.rock_kind_canyon}} and a {{editor.prop_creator.label.rock_kind_spire}}. Small stones have their own kinds, such as {{editor.prop_creator.label.rock_kind_pebbles}}, {{editor.prop_creator.label.rock_kind_gravel}} and {{editor.prop_creator.label.rock_kind_flat}}. Then set the width, the height and the depth, what it is made of ({{editor.prop_creator.label.stone_kind}}), how deep its {{editor.prop_creator.label.rock_layers}} and {{editor.prop_creator.label.rock_cracks}} are, and how much {{editor.prop_creator.label.rock_moss}} it has. {{editor.prop_creator.button.another_rock}} makes a different one with the same settings.
+
 ## Put it on the terrain
 
 1. Select the terrain, and open the {{editor.inspectors.terrain_inspector.button.plants}} tab.
@@ -40,6 +44,16 @@ On a terrain the foot of the grass takes the colour of the ground, and the short
 You can also limit it to some slopes, heights and layers.
 
 A terrain's trees start as six of these: a broadleaf, a conifer, a birch, an oak, a pine and a bush. They are made in `Props/Trees` the first time, and are yours to change. A terrain with the simple trees of before keeps them until you choose {{editor.inspectors.terrain_inspector.button.use_real_trees}}.
+
+### Paint only one of them
+
+The brush draws any of the section's details, mixed by their weight. To draw only one, such as an oak, clover or a cliff, pick it above the brush. It grows where you draw, whatever the ground is. Pick {{editor.inspectors.terrain_inspector.label.paint_any}} to have them all again.
+
+Give a detail a weight of 0 to see it only where you paint it.
+
+### Make a cliff
+
+Make a rock of the kind {{editor.prop_creator.label.rock_kind_cliff}} or {{editor.prop_creator.label.rock_kind_canyon}}, add it to the rocks of the terrain, and paint it over a steep slope. The rocks lie along the wall and stand out of it, one over another.
 
 ## Use it away from a terrain
 

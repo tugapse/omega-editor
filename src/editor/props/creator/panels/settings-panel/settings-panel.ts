@@ -17,7 +17,7 @@ export class SettingsPanel {
   protected readonly tr = tr;
   protected readonly maxVariants = MAX_VARIANTS;
   protected readonly maxLevels = MAX_LEVELS;
-  protected readonly collisions: PropCollisionKind[] = ['none', 'trunk', 'sphere'];
+  protected readonly collisions: PropCollisionKind[] = ['none', 'trunk', 'sphere', 'hull'];
 
   readonly prop = input.required<PropDocument>();
   readonly changed = output<Partial<PropDocument>>();

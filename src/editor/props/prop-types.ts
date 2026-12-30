@@ -14,8 +14,8 @@ export const PROP_CATEGORIES: readonly PropCategory[] = ['tree', 'grass', 'stone
 /** How a prop bends in the wind (the engine picks the shader path from it). */
 export type PropWind = 'none' | 'grass' | 'tree';
 
-/** How a placed prop collides: none, a trunk to push out of, or a sphere. */
-export type PropCollisionKind = 'none' | 'trunk' | 'sphere';
+/** How a placed prop collides: none, a trunk to push out of, a sphere, or the convex hull of its simplest mesh. */
+export type PropCollisionKind = 'none' | 'trunk' | 'sphere' | 'hull';
 
 /** Collision written in the baked header. Sizes are in prop units (1 = the instance's width). */
 export interface PropCollision {
@@ -65,30 +65,49 @@ export interface PropMaterial {
   size: number;
 }
 
-/** The rock generator's recipe (stones and rocks). */
+/** What a rock is made of: its pattern and tones. */
+export const STONE_KINDS = ['granite', 'limestone', 'sandstone', 'slate', 'basalt'] as const;
+export type StoneKind = (typeof STONE_KINDS)[number];
+
+/** The rock generator's recipe (stones and rocks). Lengths in metres. */
 export interface RockRecipe {
-  /** Icosphere subdivisions of the finest level of detail: 1 to 3. */
+  /** One rock's size. */
+  width: number;
+  height: number;
+  depth: number;
+  /** Stones in one prop, and how wide they lie. */
+  count: number;
+  spread: number;
+  /** How fine the mesh is, 1 to 4: what is smaller is in the normal map. */
   detail: number;
-  /** Big lumps, 0 to 0.5. */
+  /** From a block (0) to a ball (1). */
+  roundness: number;
+  /** How much narrower the top is, 0 to 0.9. */
+  taper: number;
+  /** Big lumps, 0 to 1. */
   lumps: number;
-  /** Small chips, 0 to 0.3. */
-  chips: number;
-  /** Bottom cut flat: 0 cuts half off, 1 none. */
-  flatBottom: number;
-  /** Hard edges (rough rock) or smooth (river stones). */
-  faceted: boolean;
-  /** Height over width: 1 is as tall as wide. */
-  squash: number;
-  /** Length over width, 1 to 2.5: long rocks lie along slopes as outcrops. */
-  stretch: number;
-  /** Main colour of the generated texture, "#rrggbb". */
+  /** Flat faces where pieces broke off, and how deep. */
+  cuts: number;
+  cutDepth: number;
+  /** Layers lying on each other: how much they stand out (0 to 1), and how thick they are. */
+  layers: number;
+  layerSize: number;
+  /** Cracks: how deep (0 to 1), how big the blocks between them are (a share of the rock), and how much taller than wide (below 1). */
+  cracks: number;
+  blocks: number;
+  upright: number;
+  /** Small relief, 0 to 1. */
+  roughness: number;
+  stone: StoneKind;
+  /** Colours are "#rrggbb"; the dark one is that of hollows and grain. */
   color: string;
-  /** Colour of the cracks and grain. */
   darkColor: string;
-  /** Moss on top, 0 to 1. */
+  /** Lichen, moss on what faces the sky, and earth at the foot: 0 to 1. */
+  lichen: number;
   moss: number;
-  /** Moss colour. */
   mossColor: string;
+  earth: number;
+  earthColor: string;
 }
 
 /** What grows on the stems of a grass. */
@@ -317,18 +336,11 @@ export interface PropDocument<G extends GeneratorId = GeneratorId> {
   shadows: boolean;
 }
 
+/** A boulder about as tall as a person. */
 export const DEFAULT_ROCK_RECIPE: RockRecipe = {
-  detail: 2,
-  lumps: 0.28,
-  chips: 0.1,
-  flatBottom: 0.45,
-  faceted: false,
-  squash: 0.7,
-  stretch: 1,
-  color: '#8a847a',
-  darkColor: '#4a453f',
-  moss: 0,
-  mossColor: '#5b6b34',
+  width: 2.3, height: 1.7, depth: 1.9, count: 1, spread: 0.5, detail: 3,
+  roundness: 0.62, taper: 0.12, lumps: 0.55, cuts: 11, cutDepth: 0.3, layers: 0, layerSize: 0.35, cracks: 0.22, blocks: 0.6, upright: 0.8, roughness: 0.5,
+  stone: 'granite', color: '#a39d92', darkColor: '#3d3a36', lichen: 0.35, moss: 0, mossColor: '#56662f', earth: 0.35, earthColor: '#5d4c38',
 };
 
 export const NO_HEADS: GrassHeads = { kind: 'none', count: 4, size: 0.05, color: '#f4f1e6' };

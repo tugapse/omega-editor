@@ -23,7 +23,7 @@ const at = (t: TexturePixels, u: number, v: number): number[] => {
 };
 const RED = [255, 0, 0, 255], BLUE = [0, 0, 255, 255], CLEAR = [0, 0, 0, 0];
 const part = (doc: PropDocument): TexturePart[] => PropGenerators.get(doc.generator).parts(doc.recipe as never, new Map());
-const generated = (doc: PropDocument) => () => PropGenerators.get(doc.generator).texture(doc.recipe as never, doc.seed, new Map());
+const generated = (doc: PropDocument) => () => PropGenerators.get(doc.generator).texture(doc.recipe as never, doc.seed, new Map(), PropBake.textureRequest(doc));
 
 describe('prop textures from images', () => {
   it('keeps the generated texture where no image is given', () => {
@@ -105,10 +105,11 @@ describe('prop textures from images', () => {
     expect(TextureComposer.compose(generated(doc), part(doc), { ...doc.material, size: 1024 }, images).albedo.height).toBe(1024);
   });
 
-  it('gives the moss its own images only when there is moss', () => {
+  it('takes one image for the whole of a rock: its moss is drawn on the skin', () => {
     const doc = PropDefaults.create('rock');
-    expect(part(doc).map((p) => p.id)).toEqual(['stone', 'moss']);
-    expect(part({ ...doc, recipe: { ...(doc.recipe as any), moss: 0 } }).map((p) => p.id)).toEqual(['stone']);
+    for (const moss of [0, 0.5]) {
+      expect(part({ ...doc, recipe: { ...(doc.recipe as any), moss } }).map((p) => [p.id, p.rect])).toEqual([['stone', [0, 0, 1, 1]]]);
+    }
   });
 
   it('gives a model one part per material, with room in the atlas for its image', () => {
@@ -124,7 +125,7 @@ describe('prop textures from images', () => {
     const sources = TextureParts.withGivenImages(new Map([['asset://m', model]]), doc, images);
     const parts = PropGenerators.get('model').parts(doc.recipe as never, sources);
     expect(parts.map((p) => p.label)).toEqual(['Bark', '#2']);
-    const made = TextureComposer.compose(() => PropGenerators.get('model').texture(doc.recipe as never, 1, sources), parts, doc.material, images);
+    const made = TextureComposer.compose(() => PropGenerators.get('model').texture(doc.recipe as never, 1, sources, { variants: 1, size: 0 }), parts, doc.material, images);
     const [x0, y0, x1, y1] = parts[1].rect;
     expect(at(made.albedo, (x0 + x1) / 2, y0 + (y1 - y0) * 0.2)).toEqual(RED);
     expect(TextureParts.withGivenImages(new Map([['asset://m', model]]), PropDefaults.create('tree'), images).get('asset://m')).toBe(model);

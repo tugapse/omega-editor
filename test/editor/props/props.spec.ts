@@ -3,13 +3,11 @@ import { RawMesh, MeshBake } from 'src/editor/props/bake/mesh-bake';
 import { PropBinError, PropBinReader } from 'src/editor/props/format/prop-bin-reader';
 import { EXTRA, VERTEX_FLOATS, VERTEX_LAYOUT } from 'src/editor/props/format/prop-vertices';
 import { PropGenerators } from 'src/editor/props/generators/prop-generators';
-import { RockGenerator } from 'src/editor/props/generators/rock-generator';
 import { PropDefaults } from 'src/editor/props/prop-defaults';
 import { PropDocumentFile } from 'src/editor/props/prop-document-file';
 import { PropBake } from 'src/editor/props/bake/prop-bake';
 import { PropBinWriter } from 'src/editor/props/format/prop-bin-writer';
 import { TextureNoise } from 'src/editor/props/textures/texture-noise';
-import { RockTexture } from 'src/editor/props/textures/rock-texture';
 
 const quad = (): RawMesh => ({
   positions: [-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0],
@@ -114,36 +112,6 @@ describe('props', () => {
       expect(stats.map((s) => s.lod)).toEqual([0, 1, 2]);
       expect(stats[0].triangles).toBeGreaterThan(stats[1].triangles);
       expect(stats[1].triangles).toBeGreaterThan(stats[2].triangles);
-      expect(RockGenerator.detail(doc.recipe as any, 9)).toBe(0);
-    });
-
-    it('measures the footprint and sizes the stone sphere from it', () => {
-      const doc = PropDefaults.create('stone');
-      const g = PropBake.geometry(doc);
-      expect(g.footprint.height).toBeCloseTo((doc.recipe as any).squash, 2);
-      expect(g.footprint.radius).toBeGreaterThan(0.3);
-      expect(g.footprint.radius).toBeLessThanOrEqual(0.51);
-      expect(g.collision.kind).toBe('sphere');
-      expect(g.collision.radius).toBeCloseTo(Math.min(g.footprint.radius, g.footprint.height / 2), 3);
-      expect(g.footprint.sink).toBeGreaterThan(0);
-    });
-
-    it('puts upward faces on the moss tile only with a generated texture', () => {
-      const doc = PropDefaults.create('rock');
-      const mossUvs = (generated: boolean) => {
-        const m = PropBake.geometry(doc, generated).meshes[0].mesh;
-        let right = 0;
-        for (let o = 0; o < m.vertices.length; o += VERTEX_FLOATS) if (m.vertices[o + VERTEX_LAYOUT.uv.offset] > 0.5) right++;
-        return right;
-      };
-      expect(mossUvs(true)).toBeGreaterThan(0);
-      expect(mossUvs(false)).toBeGreaterThanOrEqual(0);
-      const png = { ...doc, material: { size: 512, parts: { all: { albedo: 'asset://x', strength: 1, flipGreen: false } } } };
-      const m = PropBake.geometry(png).meshes[0].mesh;
-      // One tile: uvs span the whole width again.
-      let maxU = 0;
-      for (let o = 0; o < m.vertices.length; o += VERTEX_FLOATS) maxU = Math.max(maxU, m.vertices[o + VERTEX_LAYOUT.uv.offset]);
-      expect(maxU).toBeGreaterThan(0.9);
     });
 
     it('lists the rock generator for stones and rocks only, models for every category', () => {
@@ -153,28 +121,10 @@ describe('props', () => {
     });
   });
 
-  describe('rock stretch', () => {
-    it('makes long rocks with the texture still inside the tile', () => {
-      const doc = PropDefaults.create('rock');
-      const g = PropBake.geometry({ ...doc, recipe: { ...(doc.recipe as any), stretch: 2, moss: 0 } });
-      expect(g.footprint.radius).toBeGreaterThan(0.8);
-      const m = g.meshes[0].mesh;
-      for (let o = 0; o < m.vertices.length; o += VERTEX_FLOATS) {
-        expect(m.vertices[o + VERTEX_LAYOUT.uv.offset]).toBeLessThanOrEqual(1);
-      }
-    });
-  });
-
   describe('generated textures', () => {
     it('tiles without a seam', () => {
       expect(TextureNoise.tile(0, 0.3, 4, 5)).toBeCloseTo(TextureNoise.tile(1, 0.3, 4, 5), 6);
       expect(TextureNoise.tile(0.2, 0, 4, 5)).toBeCloseTo(TextureNoise.tile(0.2, 1, 4, 5), 6);
-    });
-
-    it('adds a moss tile only when the rock has moss', () => {
-      const doc = PropDefaults.create('stone');
-      expect(RockTexture.draw(doc.recipe as any, 1, 16).width).toBe(16);
-      expect(RockTexture.draw({ ...(doc.recipe as any), moss: 0.5 }, 1, 16).width).toBe(32);
     });
   });
 
@@ -191,7 +141,7 @@ describe('props', () => {
       expect(p.variants).toBe(8);
       expect(p.lod.levels).toBe(4);
       expect(p.lod.distances[0]).toBe(1);
-      expect((p.recipe as any).lumps).toBe(0.5);
+      expect((p.recipe as any).lumps).toBe(1);
       expect((p.recipe as any).color).toMatch(/^#/);
     });
 

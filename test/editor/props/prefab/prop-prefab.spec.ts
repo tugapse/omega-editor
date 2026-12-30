@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { ColliderBehaviour, DependencyManager, PackedMeshData, PrefabData, Prefabs, PropBinHeader, PropRendererBehaviour, Resources, Scene } from 'omega-game-engine';
+import { ColliderBehaviour, DependencyManager, PackedMeshData, PrefabData, Prefabs, PropBinHeader, PropRendererBehaviour, Resources, Scene, PropHull } from 'omega-game-engine';
 import { AssetService } from 'src/app/api/services/asset.service';
 import { PropPrefab } from 'src/editor/props/prefab/prop-prefab';
 import { PropFilesService } from 'src/editor/props/creator/prop-files.service';
@@ -46,8 +46,8 @@ describe('PropPrefab', () => {
     expect(PropPrefab.metres(stone)).toBe(0.25);
     // A tree that tells its height has it, whatever the mesh measures.
     expect(PropPrefab.metres(header({ category: 'tree', metres: 1.5, footprint: { height: 0.75, radius: 0.5, trunk: 0, sink: 0 } }))).toBe(2);
-    expect(PropPrefab.collider(stone)?.shape).toEqual({ type: 'sphere', radius: 0.4 });
-    expect(PropPrefab.collider(header({ collision: { kind: 'none', radius: 1, minSize: 0 } }))).toBeNull();
+    expect(PropHull.collider(stone, null)?.shape).toEqual({ type: 'sphere', radius: 0.4 });
+    expect(PropHull.collider(header({ collision: { kind: 'none', radius: 1, minSize: 0 } }), null)).toBeNull();
   });
 
   it('boxes a packed mesh by its corners', () => {

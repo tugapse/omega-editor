@@ -6,7 +6,7 @@ import { PropGenerator } from './generator';
 import { GrassGenerator } from './grass/grass-generator';
 import { ModelGenerator } from './model-generator';
 import { TreeGenerator } from './tree-generator';
-import { RockGenerator } from './rock-generator';
+import { RockGenerator } from './rock/rock-generator';
 
 /** The prop generators. */
 export class PropGenerators {

@@ -7,6 +7,7 @@ import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
 import { GrassDetails } from './panels/grass-panel/grass-details/grass-details';
 import { GrassPanel } from './panels/grass-panel/grass-panel';
 import { ModelPanel } from './panels/model-panel/model-panel';
+import { RockDetails } from './panels/rock-panel/rock-details/rock-details';
 import { RockPanel } from './panels/rock-panel/rock-panel';
 import { SettingsPanel } from './panels/settings-panel/settings-panel';
 import { SourcePanel } from './panels/source-panel/source-panel';
@@ -29,7 +30,7 @@ const VIEW_WIDTH = 160;
  */
 @Component({
   selector: 'editor-prop-creator',
-  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, GrassDetails, ModelPanel, TreePanel, TreeDetails, TexturesPanel, SettingsPanel, SavingBox, PaneResizer],
+  imports: [PropPreview, SourcePanel, RockPanel, RockDetails, GrassPanel, GrassDetails, ModelPanel, TreePanel, TreeDetails, TexturesPanel, SettingsPanel, SavingBox, PaneResizer],
   templateUrl: './prop-creator.component.html',
   styleUrl: './prop-creator.component.scss',
   providers: [PropCreatorState],
@@ -54,8 +55,8 @@ export class PropCreatorComponent implements OnInit {
   protected readonly tree = computed(() => (this.state.doc()?.generator === 'tree' ? (this.state.doc()!.recipe as TreeRecipe) : null));
   protected readonly model = computed(() => (this.state.doc()?.generator === 'model' ? (this.state.doc()!.recipe as ModelRecipe) : null));
   protected readonly advanced = new RememberedFlag('omg_prop_advanced', false);
-  /** Trees and grass have their simple settings first. */
-  protected readonly hasSimple = computed(() => !!this.tree() || !!this.grass());
+  /** What is generated has its simple settings first. */
+  protected readonly hasSimple = computed(() => !this.model());
   /** Whether every setting shows. */
   protected readonly everything = computed(() => !this.hasSimple() || this.advanced.on());
   protected readonly person = new RememberedFlag('omg_prop_person', true);

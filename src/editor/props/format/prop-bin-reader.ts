@@ -45,7 +45,7 @@ export interface PropBinTexture {
 export interface PropBinHeader {
   category: 'tree' | 'grass' | 'stone' | 'rock';
   footprint: { height: number; radius: number; trunk: number; sink: number };
-  collision: { kind: 'none' | 'trunk' | 'sphere'; radius: number; minSize: number };
+  collision: { kind: 'none' | 'trunk' | 'sphere' | 'hull'; radius: number; minSize: number };
   wind: 'none' | 'grass' | 'tree';
   shadows: boolean;
   /** Draw both sides of every triangle (blades, leaves). */

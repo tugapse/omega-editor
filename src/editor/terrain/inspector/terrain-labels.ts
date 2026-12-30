@@ -31,6 +31,10 @@ export const GROUND_NAMES: Record<GroundKind, string> = {
   get sand() { return tr('ground.sand'); },
   /** @description Gravel ground texture name. */
   get gravel() { return tr('ground.gravel'); },
+  /** @description Forest floor texture name. */
+  get forest() { return tr('ground.forest'); },
+  /** @description Cobbles texture name. */
+  get cobble() { return tr('ground.cobble'); },
   /** @description The grid that measures. */
   get grid() { return tr('ground.grid'); },
 };
