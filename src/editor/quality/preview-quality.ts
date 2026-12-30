@@ -27,6 +27,7 @@ export class PreviewQuality {
       terrainDetailDistance: p.pipeline.terrainDetailDistance,
       terrainLodBias: ratio(p.terrain.lodBias, h.terrain.lodBias),
       triplanar: p.terrain.triplanar,
+      parallax: p.terrain.parallax,
       grassRadius: ratio(p.terrain.grassRadius, h.terrain.grassRadius),
       grassDensity: ratio(p.terrain.grassDensity, h.terrain.grassDensity),
       treeShadows: p.terrain.treeShadows,

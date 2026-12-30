@@ -33,6 +33,7 @@ export class SceneQualityEditor {
     switch (key) {
       case 'lodBias': return p.terrain.lodBias;
       case 'triplanar': return p.terrain.triplanar;
+      case 'parallax': return p.terrain.parallax;
       case 'grassRadius': return p.terrain.grassRadius;
       case 'grassDensity': return p.terrain.grassDensity;
       case 'treeShadows': return p.terrain.treeShadows;
@@ -88,6 +89,7 @@ export class SceneQualityEditor {
       antiAliasing: s.antiAliasing,
       lodBias: SceneQualityEditor.common(terrains.map((t) => t.lodBias)),
       triplanar: SceneQualityEditor.common(terrains.map((t) => t.material.triplanar)),
+      parallax: SceneQualityEditor.common(terrains.map((t) => t.material.parallax)),
       grassRadius: SceneQualityEditor.common(grass.map((g) => g.radius)),
       grassDensity: SceneQualityEditor.common(grass.map((g) => g.density)),
       treeDensity: SceneQualityEditor.common(trees.map((t) => t.density)),
@@ -123,6 +125,7 @@ export class SceneQualityEditor {
       case 'terrainDetailDistance': s.terrainDetailDistance.value = n; break;
       case 'lodBias': for (const t of terrains) { t.lodBias = n; t.applyLod(); } break;
       case 'triplanar': for (const t of terrains) t.material.triplanar = b; break;
+      case 'parallax': for (const t of terrains) t.material.parallax = b; break;
       case 'grassRadius': for (const g of grass) g.radius = n; break;
       case 'grassDensity': for (const g of grass) g.density = n; break;
       case 'treeDensity': for (const t of trees) t.density = Math.min(Math.max(n, 0), 1); break;
@@ -167,6 +170,7 @@ export class SceneQualityEditor {
     for (const t of terrains) {
       if (o.terrainLodBias !== undefined) { t.lodBias = QualityValue.round(t.lodBias * o.terrainLodBias); t.applyLod(); }
       if (o.triplanar !== undefined) t.material.triplanar = o.triplanar;
+      if (o.parallax !== undefined) t.material.parallax = o.parallax;
     }
     for (const g of grass) {
       if (o.grassRadius !== undefined) g.radius = Math.round(g.radius * o.grassRadius);

@@ -201,6 +201,11 @@ export const QUALITY_GROUPS: QualityGroup[] = [
         get hint() { return tr('group.triplanar_hint'); },
         scene: { key: 'triplanar' }, preview: { key: 'triplanar' },
       },
+      {
+        get label() { return tr('group.parallax'); }, cost: 'GPU', kind: 'toggle',
+        get hint() { return tr('group.parallax_hint'); },
+        scene: { key: 'parallax' }, preview: { key: 'parallax' },
+      },
     ],
   },
   {

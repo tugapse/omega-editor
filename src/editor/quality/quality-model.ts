@@ -49,6 +49,7 @@ export interface SceneQuality {
   terrainDetailDistance: number;
   lodBias?: number | 'mixed';
   triplanar?: boolean | 'mixed';
+  parallax?: boolean | 'mixed';
   grassRadius?: number | 'mixed';
   grassDensity?: number | 'mixed';
   treeDensity?: number | 'mixed';

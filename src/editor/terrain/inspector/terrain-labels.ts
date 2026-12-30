@@ -59,6 +59,8 @@ export class TerrainLabels {
     if (layer.name === GROUND_NAMES[layer.ground]) layer.name = GROUND_NAMES[kind];
     if (kind === 'grid') layer.tiling = MEASURE_GRID_METRES;
     else if (layer.ground === 'grid') layer.tiling = TerrainLayers.make('', kind).tiling;
+    // A depth set by hand stays, and so does a flat layer of a scene from before there was one.
+    if (layer.depth === TerrainLayers.depthOf(layer.ground)) layer.depth = TerrainLayers.depthOf(kind);
     layer.ground = kind;
   }
 
