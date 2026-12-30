@@ -345,7 +345,7 @@ export class Canvas implements OnDestroy, AfterViewInit {
           this.uiStage.draw(this.gl);
         } else if (!this.gameCameraMissing()) {
           this.editorService.onBeforeRender.next(this.gl);
-          this.editorService.gameEngine?.render();
+          this.editorService.gameEngine?.render([color.r, color.g, color.b, color.a]);
         }
       } catch (error) {
         console.log("Error on User code", error);
