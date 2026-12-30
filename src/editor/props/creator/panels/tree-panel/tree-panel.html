@@ -9,6 +9,10 @@
       }
     </select>
   </label>
+  <label class="row" [title]="tr('title.tree_height')">
+    {{ tr('label.tree_height') }}
+    <span class="inline"><input type="number" min="0.3" max="60" step="0.1" [value]="r.height" (change)="setHeight($event)"> m</span>
+  </label>
   <div class="stack" role="listbox" [attr.aria-label]="tr('title.functions')">
     @for (n of r.nodes; track $index; let i = $index) {
       <div class="node" role="option" [class.on]="i === selected()" [class.depth-1]="i > 0" [attr.aria-selected]="i === selected()" (click)="select(i)">
@@ -39,6 +43,14 @@
     <select (change)="setShape($event)">
       @for (id of leafShapes; track id) {
         <option [value]="id" [selected]="id === r.leafShape">{{ tr('label.leaf_shape_' + id) }}</option>
+      }
+    </select>
+  </label>
+  <label class="row" [title]="tr('title.bark_kind')">
+    {{ tr('label.bark_kind') }}
+    <select (change)="setBarkKind($event)">
+      @for (id of barkKinds; track id) {
+        <option [value]="id" [selected]="id === r.barkKind">{{ barkName(id) }}</option>
       }
     </select>
   </label>

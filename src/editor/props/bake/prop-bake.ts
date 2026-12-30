@@ -95,6 +95,7 @@ export class PropBake {
       doubleSided: PropGenerators.get(doc.generator).doubleSided(doc.recipe as never),
       alphaCutoff: PropBake.alphaCutoff(doc, !!textures.cutout),
       repeatsUp: !!PropGenerators.get(doc.generator).repeatsUp,
+      metres: PropGenerators.get(doc.generator).metres?.(doc.recipe as never),
       lod,
       meshes: geometry.meshes,
       textures: { ...(textures.albedo && { albedo: textures.albedo }), ...(textures.normal && { normal: textures.normal }) },

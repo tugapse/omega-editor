@@ -24,6 +24,8 @@ export interface PropBinInput {
   alphaCutoff?: number;
   /** The textures repeat past their top and bottom. */
   repeatsUp?: boolean;
+  /** Height in metres at size 1, when the prop tells. */
+  metres?: number;
   lod: number[];
   meshes: { variant: number; lod: number; mesh: BakedMesh }[];
   textures: { albedo?: TextureInput; normal?: TextureInput };
@@ -68,6 +70,7 @@ export class PropBinWriter {
       doubleSided: input.doubleSided,
       alphaCutoff: input.alphaCutoff ?? 0,
       ...(input.repeatsUp && { repeatsUp: true }),
+      ...(input.metres && { metres: input.metres }),
       lod: input.lod,
       variants,
       levels,

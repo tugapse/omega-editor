@@ -44,6 +44,8 @@ describe('PropPrefab', () => {
   it('gives a stone a ball, and what nothing bumps into no collider', () => {
     const stone = header({ category: 'stone', footprint: { height: 0.6, radius: 0.5, trunk: 0, sink: 0 }, collision: { kind: 'sphere', radius: 0.4, minSize: 0.6 } });
     expect(PropPrefab.metres(stone)).toBe(0.25);
+    // A tree that tells its height has it, whatever the mesh measures.
+    expect(PropPrefab.metres(header({ category: 'tree', metres: 1.5, footprint: { height: 0.75, radius: 0.5, trunk: 0, sink: 0 } }))).toBe(2);
     expect(PropPrefab.collider(stone)?.shape).toEqual({ type: 'sphere', radius: 0.4 });
     expect(PropPrefab.collider(header({ collision: { kind: 'none', radius: 1, minSize: 0 } }))).toBeNull();
   });

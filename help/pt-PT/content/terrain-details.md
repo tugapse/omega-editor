@@ -21,7 +21,7 @@ Os detalhes do terreno são as plantas e as pedras que um terreno espalha pelo c
 
 ### Árvores
 
-Uma árvore é construída passo a passo. Começa com um {{editor.prop_creator.label.node_trunk}}. Os ramos de {{editor.prop_creator.button.add_branches}} crescem no tronco, outros crescem desses, e {{editor.prop_creator.button.add_leaves}} é o último passo. Começa por um tipo pronto, como {{editor.prop_creator.label.tree_preset_broadleaf}} ou {{editor.prop_creator.label.tree_preset_conifer}}, e muda-o.
+Uma árvore é construída passo a passo. Começa com um {{editor.prop_creator.label.node_trunk}}. Os ramos de {{editor.prop_creator.button.add_branches}} crescem no tronco, outros crescem desses, e {{editor.prop_creator.button.add_leaves}} é o último passo. Começa por um tipo pronto, como {{editor.prop_creator.label.tree_preset_oak}}, {{editor.prop_creator.label.tree_preset_pine}} ou {{editor.prop_creator.label.tree_preset_palm}}, e muda-o. Cada tipo tem a sua casca ({{editor.prop_creator.label.bark_kind}}) e a sua {{editor.prop_creator.label.tree_height}} em metros.
 
 ### Relva
 

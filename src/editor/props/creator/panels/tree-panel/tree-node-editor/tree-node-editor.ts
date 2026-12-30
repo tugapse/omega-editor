@@ -38,7 +38,7 @@ const SLIDERS: Record<TreeNode['kind'], NodeSlider[]> = {
     { key: 'angle', min: 0, max: 150, step: 1, format: 'degrees' },
     { key: 'radius', min: 0.05, max: 1, step: 0.01, format: 'percent' },
     { key: 'randomness', min: 0, max: 1, step: 0.01, format: 'percent' },
-    { key: 'gravity', min: -1, max: 1, step: 0.01, format: 2 },
+    { key: 'gravity', min: -1, max: 2, step: 0.01, format: 2 },
     { key: 'spin', min: 0, max: 360, step: 0.5, format: 'degrees' },
     { key: 'flatness', min: 0, max: 1, step: 0.01, format: 'percent', shaped: true },
   ],

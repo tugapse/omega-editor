@@ -4,7 +4,7 @@ import { RangeFillDirective } from '@editor/shared/directives/range-fill.directi
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { MAX_TREE_NODES } from '@editor/props/prop-document-file';
 import { TREE_PRESETS } from '@editor/props/generators/tree/tree-presets';
-import { DEFAULT_LEAVES, DEFAULT_TWIGS, TREE_LEAF_SHAPES, TreeLeafShape, TreeNode, TreeRecipe } from '@editor/props/prop-types';
+import { BARK_KINDS, BarkKind, DEFAULT_LEAVES, DEFAULT_TWIGS, TREE_LEAF_SHAPES, TreeLeafShape, TreeNode, TreeRecipe } from '@editor/props/prop-types';
 import { tr } from '../../prop-creator.utils';
 import { CrownPanel } from './crown-panel/crown-panel';
 import { FoliagePanel } from './foliage-panel/foliage-panel';
@@ -28,6 +28,7 @@ export class TreePanel {
   protected readonly tr = tr;
   protected readonly presets = TREE_PRESETS;
   protected readonly leafShapes = TREE_LEAF_SHAPES;
+  protected readonly barkKinds = BARK_KINDS;
   readonly recipe = input.required<TreeRecipe>();
   /** The prop's texture as it is, to show its leaves. */
   readonly texture = input<ImageData | null>(null);
@@ -90,6 +91,20 @@ export class TreePanel {
 
   protected setShape(e: Event): void {
     this.changed.emit({ leafShape: (e.target as HTMLSelectElement).value as TreeLeafShape });
+  }
+
+  protected setHeight(e: Event): void {
+    const field = e.target as HTMLInputElement, metres = field.valueAsNumber;
+    if (Number.isFinite(metres)) this.changed.emit({ height: Math.min(Math.max(metres, 0.3), 60) });
+    else field.value = String(this.recipe().height);
+  }
+
+  protected barkName(kind: BarkKind): string {
+    return tr(`label.bark_kind_${kind}`);
+  }
+
+  protected setBarkKind(e: Event): void {
+    this.changed.emit({ barkKind: (e.target as HTMLSelectElement).value as BarkKind });
   }
 
   protected setBark(key: 'barkRepeat' | 'barkStretch', e: Event): void {

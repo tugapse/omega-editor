@@ -14,8 +14,11 @@
   - A **Crown** gives the tree its outline: round, oval, dome, cone, column or umbrella, with its width, where it starts and how uneven it is. The branches grow to its edge and end in leaves.
   - The trunk can part into several **leaders**, and branches can grow flat, as a fir's.
   - **Sprays**, a new kind of leaves: twigs full of leaves that bend and hang, each with its own shade.
-  - The bark is cracked in plates, and bark and leaves have relief that takes the light.
-  - The broadleaf, conifer and birch to start from are made with all of it. Trees saved before keep their shape.
+  - **Species** to start from: broadleaf, oak, maple, birch, willow, acacia, conifer, pine, cypress, palm, bush and a dead tree. Each has its own bark, of seven kinds: plates, ridges, scales, smooth, paper, rings and bare wood.
+  - Each tree has its **height** in metres, on terrains and as a prefab: a bush is no longer as tall as an oak. Trees saved before stay 9 m tall.
+  - **Fronds**, a palm's leaves, and branches that hang as a willow's.
+  - Bark and leaves have relief that takes the light.
+  - Trees saved before keep their shape.
   - New trees, and those started from another, change to simpler meshes from 12 m on, which is much lighter in a wood.
 
 ### Fixed
