@@ -61,7 +61,6 @@ export class TerrainGrassSection {
       this.openKind = -1;
     } else {
       const g = new TerrainGrassBehaviour(this.state.terrain.gl);
-      g.kinds = [structuredClone(GRASS_PRESETS[0])];
       g.autoFill = false;
       entity.addBehaviour(g);
     }
@@ -69,12 +68,12 @@ export class TerrainGrassSection {
   }
 
   /**
-   * Sets a specific property of the grass behaviour (density, radius, or patches) based on the input event.
-   * @param {'density' | 'radius' | 'patches'} key - The property key to set.
+   * Sets a specific property of the grass behaviour (density, radius, patches or short grass) based on the input event.
+   * @param {'density' | 'radius' | 'patches' | 'carpet'} key - The property key to set.
    * @param {Event} e - The DOM event from the input element.
    * @returns {void}
    */
-  setGrass(key: 'density' | 'radius' | 'patches', e: Event): void {
+  setGrass(key: 'density' | 'radius' | 'patches' | 'carpet', e: Event): void {
     const g = this.grass;
     if (g) g[key] = Number((e.target as HTMLInputElement).value);
   }
