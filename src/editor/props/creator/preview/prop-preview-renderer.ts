@@ -6,25 +6,25 @@
  * beside it for the scale, and the wind of a scene.
  */
 import { mat4 } from 'gl-matrix';
-import { AlphaCoverage, TerrainMaterial } from 'omega-game-engine';
+import { AlphaCoverage } from 'omega-game-engine';
 import { BakedMesh } from '@editor/props/format/prop-vertices';
 import { PERSON_HEIGHT, PersonMesh } from './person-mesh';
+import { FieldShape, PreviewCopy, PreviewField } from './preview-field';
+import { PreviewGround } from './preview-ground';
 import { PreviewMesh } from './preview-mesh';
 import { PreviewProgram } from './preview-program';
 import { PreviewShadow } from './preview-shadow';
 import { PROP_FS, PROP_VS, SHADOW_FS, SHADOW_VS, SKY_FS, SKY_VS } from './preview-shaders';
 
-/** The wind of a new PropRendererBehaviour: direction (x, z), strength (m) and speed. */
-const WIND = [Math.cos((37 * Math.PI) / 180), Math.sin((37 * Math.PI) / 180), 0.25, 0.9];
+/** The winds of a new PropRendererBehaviour and of a terrain's grass: direction (x, z), strength (m) and speed. */
+const WIND = [Math.cos((37 * Math.PI) / 180), Math.sin((37 * Math.PI) / 180), 0.25, 0.9], GRASS_WIND = [0.8, 0.6, 0.12, 1.6];
 const STILL = [0, 0, 0, 0];
-const AT_ORIGIN = [0, 0, 0, 1];
+const AT_ORIGIN: PreviewCopy[] = [{ place: [0, 0, 0, 1], turn: 0 }];
 /** Where the person stands: to the right of the first view, this far from the edge of the prop, and under a wide crown (m). */
 const PERSON_SIDE = [Math.cos(0.6), -Math.sin(0.6)], PERSON_GAP = 0.7, PERSON_UNDER = 2;
 const PERSON_COLOR = [0.36, 0.3, 0.26];
 /** Side of the ground, in sizes of the prop. */
 const GROUND = 60;
-/** Texels along the picture of the grid. */
-const GRID_SIZE = 1024;
 
 /** The camera around the prop. */
 export interface OrbitView {
@@ -44,7 +44,7 @@ export class PropPreviewRenderer {
   private readonly shadow: PreviewShadow;
   private readonly texture: WebGLTexture;
   private readonly normalTexture: WebGLTexture;
-  private readonly grid: WebGLTexture;
+  private readonly grounds: PreviewGround;
   private hasNormal = false;
   private doubleSided = false;
   /** Shows the baked AO alone instead of the lit texture. */
@@ -57,6 +57,12 @@ export class PropPreviewRenderer {
   metres = 1;
   /** A person stands beside it. */
   person = false;
+  /** A bit of field of it, on grass, in place of one alone on the grid; true for the usual one. */
+  field: boolean | FieldShape = false;
+  /** Whether it has a shadow. */
+  shadows = true;
+  /** It is grass: short blades hardly bend. */
+  grass = false;
   /** Seconds the wind has blown, or null for none. */
   windTime: number | null = null;
 
@@ -76,7 +82,7 @@ export class PropPreviewRenderer {
     this.ground = new PreviewMesh(gl).set(PropPreviewRenderer.square());
     this.shadow = new PreviewShadow(gl);
     this.normalTexture = gl.createTexture()!;
-    this.grid = this.gridTexture();
+    this.grounds = new PreviewGround(gl);
     this.texture = gl.createTexture()!;
     this.setTexture(new ImageData(new Uint8ClampedArray([200, 200, 200, 255]), 1, 1));
   }
@@ -119,10 +125,11 @@ export class PropPreviewRenderer {
    * @param view The orbit camera; its distance is in prop heights.
    */
   draw(view: OrbitView): void {
-    const gl = this.gl, place = this.personPlace();
+    const gl = this.gl;
     this.fit();
+    const copies = this.copies(), place = this.personPlace();
     gl.enable(gl.DEPTH_TEST);
-    if (this.outdoors && !this.aoOnly) this.takeShadow(place);
+    if (this.outdoors && !this.aoOnly) this.takeShadow(place, copies);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -140,14 +147,17 @@ export class PropPreviewRenderer {
     p.int('uNormalMap', 1);
     p.int('uShadow', 2);
     p.int('uGrid', 3);
-    this.bind(3, this.grid);
+    const ground = this.grounds.of(this.field ? 'grass' : 'grid');
+    this.bind(3, ground.texture);
+    p.float('uGridMetres', ground.metres);
+    p.vector('uFoot', [...ground.color, this.field ? 1 : 0]);
     p.int('uHasNormal', this.hasNormal ? 1 : 0);
     this.bind(1, this.hasNormal ? this.normalTexture : null);
     this.bind(2, this.shadow.texture);
     this.bind(0, this.texture);
     if (this.outdoors) {
       p.int('uMode', 1);
-      p.vector('uPlace', [0, 0, 0, (size * GROUND) / 2]);
+      this.stand(p, { place: [0, 0, 0, (size * GROUND) / 2], turn: 0 });
       this.blow(p, false);
       this.ground.draw();
     }
@@ -155,14 +165,13 @@ export class PropPreviewRenderer {
       p.int('uMode', this.aoOnly ? 2 : 3);
       p.float('uCutoff', 0);
       p.vector('uPlain', PERSON_COLOR);
-      p.vector('uPlace', place);
+      this.stand(p, { place, turn: 0 });
       this.figure.draw();
     }
     p.int('uMode', this.aoOnly ? 2 : 0);
     p.float('uCutoff', this.alphaCutoff);
-    p.vector('uPlace', AT_ORIGIN);
     this.blow(p, true);
-    this.drawProp();
+    this.drawProp(p, copies);
     gl.bindVertexArray(null);
   }
 
@@ -171,7 +180,7 @@ export class PropPreviewRenderer {
     for (const thing of [this.prop, this.figure, this.ground, this.shadow, this.lit, this.depth, this.sky]) thing.destroy();
     this.gl.deleteTexture(this.texture);
     this.gl.deleteTexture(this.normalTexture);
-    this.gl.deleteTexture(this.grid);
+    this.grounds.destroy();
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
@@ -196,18 +205,29 @@ export class PropPreviewRenderer {
   }
 
   /** Where the person stands and the size of a metre there, or null for none. */
-  private personPlace(): number[] | null {
+  private personPlace(): PreviewCopy['place'] | null {
     if (!this.person || !this.outdoors) return null;
-    const away = (Math.min(this.prop.radius * this.metres, PERSON_UNDER) + PERSON_GAP) / this.metres;
+    const away = ((this.fieldShape?.reach ?? Math.min(this.prop.radius * this.metres, PERSON_UNDER)) + PERSON_GAP) / this.metres;
     return [PERSON_SIDE[0] * away, 0, PERSON_SIDE[1] * away, 1 / this.metres];
+  }
+
+  private get fieldShape(): FieldShape | null {
+    return this.field === true ? PreviewField.of(this.prop.height * this.metres) : this.field || null;
+  }
+
+  /** Where there is one of it. */
+  private copies(): PreviewCopy[] {
+    const field = this.fieldShape;
+    return field ? PreviewField.copies(field, this.metres) : AT_ORIGIN;
   }
 
   /** How far what stands there goes from the middle. */
   private reach(place: number[] | null): number {
-    return Math.max(this.prop.radius, place ? Math.hypot(place[0], place[2]) + 0.4 / this.metres : 0);
+    const field = this.fieldShape;
+    return Math.max(field ? field.reach / this.metres : this.prop.radius, place ? Math.hypot(place[0], place[2]) + 0.4 / this.metres : 0);
   }
 
-  private takeShadow(place: number[] | null): void {
+  private takeShadow(place: PreviewCopy['place'] | null, copies: PreviewCopy[]): void {
     const height = Math.max(this.prop.height, place ? PERSON_HEIGHT / this.metres : 0);
     this.shadow.take(height, this.reach(place), () => {
       const p = this.depth.use();
@@ -216,14 +236,14 @@ export class PropPreviewRenderer {
       this.bind(0, this.texture);
       if (place) {
         p.float('uCutoff', 0);
-        p.vector('uPlace', place);
+        this.stand(p, { place, turn: 0 });
         this.blow(p, false);
         this.figure.draw();
       }
+      if (!this.shadows) return;
       p.float('uCutoff', this.alphaCutoff);
-      p.vector('uPlace', AT_ORIGIN);
       this.blow(p, true);
-      this.drawProp();
+      this.drawProp(p, copies);
     });
   }
 
@@ -236,15 +256,30 @@ export class PropPreviewRenderer {
     gl.enable(gl.DEPTH_TEST);
   }
 
-  private drawProp(): void {
+  private stand(p: PreviewProgram, { place, turn }: PreviewCopy): void {
+    p.vector('uPlace', place);
+    p.pair('uTurn', Math.cos(turn), Math.sin(turn));
+  }
+
+  private drawProp(p: PreviewProgram, copies: PreviewCopy[]): void {
     const gl = this.gl;
     if (!this.doubleSided) gl.enable(gl.CULL_FACE);
-    this.prop.draw();
+    for (const copy of copies) {
+      this.stand(p, copy);
+      this.prop.draw();
+    }
     gl.disable(gl.CULL_FACE);
   }
 
+  /** As the terrain's shader bends grass. */
+  private get wind(): readonly number[] {
+    if (!this.grass) return WIND;
+    const [x, z, strength, speed] = GRASS_WIND;
+    return [x, z, strength * Math.min(this.prop.height * this.metres * 2, 1.2), speed];
+  }
+
   private blow(p: PreviewProgram, on: boolean): void {
-    p.vector('uWind', on && this.windTime !== null ? WIND : STILL);
+    p.vector('uWind', on && this.windTime !== null ? this.wind : STILL);
     p.float('uTime', this.windTime ?? 0);
     p.float('uMetres', this.metres);
   }
@@ -264,16 +299,6 @@ export class PropPreviewRenderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeatsUp ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-  }
-
-  /** The grid of metres that new terrains have. */
-  private gridTexture(): WebGLTexture {
-    const gl = this.gl, texture = gl.createTexture()!, { size, albedo } = TerrainMaterial.groundTexture('grid', GRID_SIZE);
-    this.upload(texture, new ImageData(new Uint8ClampedArray(albedo), size, size), true);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
-    if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    return texture;
   }
 
   /** The ground: a square of side 2 at y = 0. */

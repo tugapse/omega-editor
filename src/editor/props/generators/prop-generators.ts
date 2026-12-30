@@ -3,7 +3,7 @@
  */
 import { GeneratorId, PropCategory } from '../prop-types';
 import { PropGenerator } from './generator';
-import { GrassGenerator } from './grass-generator';
+import { GrassGenerator } from './grass/grass-generator';
 import { ModelGenerator } from './model-generator';
 import { TreeGenerator } from './tree-generator';
 import { RockGenerator } from './rock-generator';

@@ -4,6 +4,7 @@ import { PropDefaults } from '@editor/props/prop-defaults';
 import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
 import { WindowService } from '@editor/shell/window/window.service';
 import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
+import { GrassDetails } from './panels/grass-panel/grass-details/grass-details';
 import { GrassPanel } from './panels/grass-panel/grass-panel';
 import { ModelPanel } from './panels/model-panel/model-panel';
 import { RockPanel } from './panels/rock-panel/rock-panel';
@@ -28,7 +29,7 @@ const VIEW_WIDTH = 160;
  */
 @Component({
   selector: 'editor-prop-creator',
-  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, ModelPanel, TreePanel, TreeDetails, TexturesPanel, SettingsPanel, SavingBox, PaneResizer],
+  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, GrassDetails, ModelPanel, TreePanel, TreeDetails, TexturesPanel, SettingsPanel, SavingBox, PaneResizer],
   templateUrl: './prop-creator.component.html',
   styleUrl: './prop-creator.component.scss',
   providers: [PropCreatorState],
@@ -53,12 +54,17 @@ export class PropCreatorComponent implements OnInit {
   protected readonly tree = computed(() => (this.state.doc()?.generator === 'tree' ? (this.state.doc()!.recipe as TreeRecipe) : null));
   protected readonly model = computed(() => (this.state.doc()?.generator === 'model' ? (this.state.doc()!.recipe as ModelRecipe) : null));
   protected readonly advanced = new RememberedFlag('omg_prop_advanced', false);
-  /** Whether every setting shows: a tree has its simple ones first. */
-  protected readonly everything = computed(() => !this.tree() || this.advanced.on());
+  /** Trees and grass have their simple settings first. */
+  protected readonly hasSimple = computed(() => !!this.tree() || !!this.grass());
+  /** Whether every setting shows. */
+  protected readonly everything = computed(() => !this.hasSimple() || this.advanced.on());
   protected readonly person = new RememberedFlag('omg_prop_person', true);
+  /** Beside grass it stands only when asked: most grass is small next to it. */
+  private readonly personInGrass = new RememberedFlag('omg_prop_grass_person', false);
+  protected readonly field = new RememberedFlag('omg_prop_field', true);
   protected readonly wind = new RememberedFlag('omg_prop_wind', !matchMedia('(prefers-reduced-motion: reduce)').matches);
-  /** Grass has no size of its own to compare: each terrain gives it one. */
-  protected readonly hasScale = computed(() => this.state.doc()?.category !== 'grass');
+  protected readonly standing = computed(() => (this.state.doc()?.category === 'grass' ? this.personInGrass : this.person));
+  protected readonly inField = computed(() => !!this.grass() && this.field.on());
   protected readonly hasWind = computed(() => {
     const doc = this.state.doc();
     return !!doc && PropDefaults.wind(doc.category) !== 'none';

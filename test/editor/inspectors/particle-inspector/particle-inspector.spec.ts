@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LitMaterial, ParticleDefaults, ParticleGround, ParticleKind, ParticleMoment, Scene, ParticleSystemBehaviour, ParticleValueMode, ParticleValues, SceneEntity } from 'omega-game-engine';
+import { DependencyManager, LitMaterial, ParticleDefaults, ParticleGround, ParticleKind, ParticleMoment, Scene, ParticleSystemBehaviour, ParticleValueMode, ParticleValues, SceneEntity } from 'omega-game-engine';
 import { AnimatableFields } from '@editor/animation/model/animatable-fields';
 import { EditorService } from '@editor/core/editor.service';
 import { ParticleInspector } from '@editor/inspectors/particle-inspector/particle-inspector';
@@ -138,6 +138,9 @@ describe('ParticleInspector', () => {
 });
 
 describe('ParticlePresets', () => {
+  // What is read back from a file is made by its name.
+  beforeAll(() => new DependencyManager().registerDependencies());
+
   it('each makes particles, and is the same after it is saved', async () => {
     for (const preset of PARTICLE_PRESETS) {
       const system = ParticleEntities.create(gl, preset.key, preset, false).getBehaviour(ParticleSystemBehaviour)!;

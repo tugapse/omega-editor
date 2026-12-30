@@ -32,6 +32,8 @@ export interface PropGenerator<G extends GeneratorId = GeneratorId> {
   alphaCutoff?(recipe: GeneratorRecipes[G]): number;
   /** Height in metres at size 1, when the recipe tells it. */
   metres?(recipe: GeneratorRecipes[G]): number;
+  /** Its average colour (sRGB, 0 to 1), when what is around it takes it. */
+  tint?(recipe: GeneratorRecipes[G]): [number, number, number];
   /** How many variants the recipe makes, when the recipe decides it (otherwise the document's count). */
   variants?(recipe: GeneratorRecipes[G]): number;
   /**

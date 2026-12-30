@@ -13,6 +13,9 @@ import {
 /** The levels of detail of a new tree: the engine draws a picture of it from the last distance on. */
 export const TREE_LEVELS = { levels: 3, distances: [12, 30] };
 
+/** Those of grass: where the terrain's own blades change. */
+export const GRASS_LEVELS = { levels: 3, distances: [9, 24] };
+
 /** What new props start with, per category. */
 export class PropDefaults {
   /**
@@ -30,7 +33,7 @@ export class PropDefaults {
    */
   static recipe(generator: GeneratorId, category: PropCategory): GeneratorRecipes[GeneratorId] {
     const big = category === 'rock';
-    if (generator === 'grass') return { ...DEFAULT_GRASS_RECIPE };
+    if (generator === 'grass') return structuredClone(DEFAULT_GRASS_RECIPE);
     if (generator === 'tree') return structuredClone(DEFAULT_TREE_RECIPE);
     if (generator === 'model') return { ...DEFAULT_MODEL_RECIPE, models: [], doubleSided: category === 'tree' || category === 'grass' };
     return { ...DEFAULT_ROCK_RECIPE, faceted: big, moss: big ? 0.25 : 0, stretch: big ? 1.5 : 1 };
@@ -50,10 +53,10 @@ export class PropDefaults {
       generator,
       recipe: PropDefaults.recipe(generator, category),
       seed: 1,
-      variants: grass ? 4 : category === 'tree' ? 2 : 3,
+      variants: grass || category === 'tree' ? 2 : 3,
       material: { parts: {}, size: 512 },
       collision: { kind: category === 'stone' ? 'sphere' : category === 'tree' ? 'trunk' : 'none', minSize: category === 'stone' ? 0.6 : 0 },
-      lod: category === 'tree' ? { levels: TREE_LEVELS.levels, distances: [...TREE_LEVELS.distances] } : { levels: 2, distances: [big ? 60 : grass ? 15 : 25] },
+      lod: grass || category === 'tree' ? structuredClone(grass ? GRASS_LEVELS : TREE_LEVELS) : { levels: 2, distances: [big ? 60 : 25] },
       shadows: !grass,
     };
   }

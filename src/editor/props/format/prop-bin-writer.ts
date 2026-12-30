@@ -26,6 +26,8 @@ export interface PropBinInput {
   repeatsUp?: boolean;
   /** Height in metres at size 1, when the prop tells. */
   metres?: number;
+  /** Average colour (sRGB, 0 to 1), when the prop tells. */
+  tint?: [number, number, number];
   lod: number[];
   meshes: { variant: number; lod: number; mesh: BakedMesh }[];
   textures: { albedo?: TextureInput; normal?: TextureInput };
@@ -71,6 +73,7 @@ export class PropBinWriter {
       alphaCutoff: input.alphaCutoff ?? 0,
       ...(input.repeatsUp && { repeatsUp: true }),
       ...(input.metres && { metres: input.metres }),
+      ...(input.tint && { tint: input.tint }),
       lod: input.lod,
       variants,
       levels,

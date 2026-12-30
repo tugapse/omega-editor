@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 import { EditorStateService } from '@editor/core/editor-state.service';
+import { GrassKinds } from '@editor/props/generators/grass/grass-kinds';
 import { TreeSpecies } from '@editor/props/generators/tree/tree-species';
 import { PropGenerators } from '@editor/props/generators/prop-generators';
 import { ModelSource, ModelSources } from '@editor/props/models/model-reader';
@@ -44,8 +45,8 @@ export class PropCreatorState implements OnDestroy {
   readonly busy = signal(false);
   readonly message = signal<{ text: string; error?: boolean } | null>(null);
 
-  /** The tree the last species took the place of, when it had changes to lose. */
-  readonly replacedTree = signal<Pick<PropDocument<'tree'>, 'recipe' | 'lod'> | null>(null);
+  /** The tree or grass the last species or kind took the place of, when it had changes to lose. */
+  readonly replaced = signal<Pick<PropDocument, 'recipe' | 'lod'> | null>(null);
 
   /** How the last save is going; null when there is nothing to tell. */
   readonly saving = signal<SaveProgress | null>(null);
@@ -151,7 +152,7 @@ export class PropCreatorState implements OnDestroy {
       for (const ref of this.modelErrors().keys()) this.modelLoads.delete(ref);
       this.modelErrors.set(new Map());
       this.file.set(file);
-      this.replacedTree.set(null);
+      this.replaced.set(null);
       this.saved.set(JSON.stringify(doc));
       this.variant.set(0);
       this.lod.set(0);
@@ -193,7 +194,7 @@ export class PropCreatorState implements OnDestroy {
   setGenerator(generator: GeneratorId): void {
     const doc = this.doc();
     if (!doc || doc.generator === generator) return;
-    this.replacedTree.set(null);
+    this.replaced.set(null);
     // Its parts are others: the images go too.
     this.update({ generator, recipe: PropDefaults.recipe(generator, doc.category), material: { ...doc.material, parts: {} } });
   }
@@ -209,22 +210,23 @@ export class PropCreatorState implements OnDestroy {
   }
 
   /**
-   * Starts from another tree, with the levels of detail of a new one.
-   * @param recipe The tree.
+   * Starts from another tree or grass, with the levels of detail of a new one.
+   * @param recipe The tree or grass.
    */
-  startTree(recipe: TreeRecipe): void {
-    const doc = this.doc() as PropDocument<'tree'> | null;
+  start(recipe: TreeRecipe | GrassRecipe): void {
+    const doc = this.doc();
     if (!doc) return;
-    if (!TreeSpecies.isUntouched(doc.recipe)) this.replacedTree.set({ recipe: doc.recipe, lod: doc.lod });
-    this.update({ recipe, lod: PropDefaults.create('tree').lod });
+    const isUntouched = doc.generator === 'tree' ? TreeSpecies.isUntouched(doc.recipe as TreeRecipe) : GrassKinds.isUntouched(doc.recipe as GrassRecipe);
+    if (!isUntouched) this.replaced.set({ recipe: doc.recipe, lod: doc.lod });
+    this.update({ recipe, lod: PropDefaults.create(doc.category).lod });
   }
 
-  /** Goes back to the tree that the last species took the place of. */
-  bringTreeBack(): void {
-    const tree = this.replacedTree();
-    if (!tree) return;
-    this.replacedTree.set(null);
-    this.update(tree);
+  /** Goes back to the one that the last species or kind took the place of. */
+  bringBack(): void {
+    const before = this.replaced();
+    if (!before) return;
+    this.replaced.set(null);
+    this.update(before);
   }
 
   /**
@@ -449,7 +451,7 @@ export class PropCreatorState implements OnDestroy {
   /** The recipe's colour fields, as a key: a change to one of them redraws the texture. */
   private static colourKey(recipe: object): string {
     const r = recipe as Record<string, unknown>;
-    return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkKind', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify(r['foliage'] ?? '');
+    return ['color', 'darkColor', 'moss', 'mossColor', 'tipColor', 'tipShade', 'tipAmount', 'barkKind', 'barkColor', 'barkDark', 'leafColor', 'leafColor2', 'leafShape'].map((k) => String(r[k] ?? '')).join(':') + JSON.stringify([r['foliage'] ?? '', r['heads'] ?? '']);
   }
 
   /** After what changed is on screen; soon anyway when the page is not (no frames are drawn then). */

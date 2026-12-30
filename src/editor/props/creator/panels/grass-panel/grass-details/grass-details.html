@@ -1,0 +1,10 @@
+@let g = recipe();
+<editor-inpector-toggle-panel [title]="tr('title.tuft')">
+  @for (s of settings; track s.key) {
+    <label class="row" [title]="tr('title.' + s.name)">
+      {{ tr('label.' + s.name) }}
+      <input type="range" [min]="s.min" [max]="s.max" [step]="s.step" [value]="g[s.key]" (input)="set(s.key, $event)">
+      <span>{{ s.step < 1 ? (g[s.key] * 100).toFixed(0) + '%' : g[s.key] }}</span>
+    </label>
+  }
+</editor-inpector-toggle-panel>

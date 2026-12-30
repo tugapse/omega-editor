@@ -125,12 +125,12 @@ export class TextureComposer {
 
   /** Calls `put` for every texel of a rectangle with the image's texel there (byte offsets). */
   private static fill(
-    out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright' | 'gutter'>, repeat: number,
+    out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright' | 'gutter' | 'across'>, repeat: number,
     put: (o: number, s: number, from: Uint8ClampedArray) => void,
   ): void {
     const times = part.repeat === 'none' ? 1 : repeat;
     const gutter = Math.round(rect.w * (part.gutter ?? 0));
-    const tile = TextureComposer.fitted(src, Math.max(1, Math.round((rect.w - 2 * gutter) / times)), Math.max(1, Math.round(rect.h / times)));
+    const tile = TextureComposer.fitted(src, Math.max(1, Math.round((rect.w - 2 * gutter) / times / (part.across ?? 1))), Math.max(1, Math.round(rect.h / times)));
     for (let y = 0; y < rect.h; y++) {
       const up = part.upright ? rect.h - 1 - y : y;
       const ty = up % tile.height;
@@ -150,7 +150,7 @@ export class TextureComposer {
     });
   }
 
-  private static drawNormal(out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright' | 'gutter'>, repeat: number, set: PartTextures): void {
+  private static drawNormal(out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright' | 'gutter' | 'across'>, repeat: number, set: PartTextures): void {
     const px = out.pixels;
     // Turning the image over turns its "up" over too.
     const up = (part.upright ? -1 : 1) * (set.flipGreen ? -1 : 1) * set.strength;

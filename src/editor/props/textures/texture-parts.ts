@@ -19,6 +19,8 @@ export interface TexturePart {
   /** Whether images may repeat in it: not at all, or both ways. */
   repeat: 'none' | 'both';
   defaultRepeat: number;
+  /** Copies of an image side by side across it, whatever it repeats; none: 1. */
+  across?: number;
   /** Transparent texels are holes; otherwise they show the generated texture. */
   holes: boolean;
   /** The generated relief (a normal map) is of this part: given an image, it no longer fits. */
