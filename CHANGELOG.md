@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.39.0 (2026-12-30)
 
 ### Added
 
+- **Smaller scenes with terrains**: what is painted on a terrain is saved without its repeats, 5.6 MB as 0.7 MB in a large painted world. Scenes saved before open as they did; save one to make it smaller.
 - **Depth of the ground**: near the camera, cobbles and stones of a terrain stand out and hide each other. Each layer has its **Depth**, in metres. Layers of saved terrains stay flat until they are given one.
 - **Own light of materials**: a colour and how strong it is, for flames and lit windows that are seen in the dark.
 - **Realistic rocks and stones in the Prop Creator**: fifteen kinds with a picture each. Rocks: boulder, granite, mossy, slab, sandstone, basalt, cliff, canyon wall and spire. Stones: pebbles, gravel, river stones, chips, flat stones and fieldstone. They are made in **metres**, from a pebble to a cliff 14 m wide that stands on the wall of a gorge, with their cracks, layers, lichen, moss and earth where the shape has them, in the colour and in the relief. Terrains draw them at that size, seated on the ground, and they collide by their shape. Rocks saved before open in metres, with a similar shape; the moss is now drawn on the rock, and no longer takes images of its own.
