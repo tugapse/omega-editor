@@ -5,6 +5,7 @@ import { PropCreatorComponent } from 'src/editor/props/creator/prop-creator.comp
 import { PropFilesService } from 'src/editor/props/creator/prop-files.service';
 import { PropPrefabService } from 'src/editor/props/prefab/prop-prefab.service';
 import { PropDefaults } from 'src/editor/props/prop-defaults';
+import { WorkspaceLayoutService } from 'src/editor/shell/docking/workspace-layout.service';
 import { WindowService } from 'src/editor/shell/window/window.service';
 import { testProviders } from '../../../testing/test-providers';
 
@@ -82,6 +83,15 @@ describe('PropCreatorComponent, in a window', () => {
     expect(create).toHaveBeenCalledTimes(1);
     finish.resolve();
     await until(() => create.calls.count() === 2);
+  });
+
+  it('has its settings as wide as they are made', () => {
+    const layout = TestBed.inject(WorkspaceLayoutService), before = layout.sizes().propSide;
+    layout.resize('propSide', 410);
+    fixture.detectChanges();
+    expect(page().querySelector<HTMLElement>('.panels')!.style.width).toBe('410px');
+    expect(page().querySelector('editor-pane-resizer')).not.toBeNull();
+    layout.resize('propSide', before);
   });
 
   it('opens each prop once', () => {

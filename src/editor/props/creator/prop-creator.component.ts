@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { GrassRecipe, ModelRecipe, RockRecipe, TreeRecipe } from '@editor/props/prop-types';
+import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
 import { WindowService } from '@editor/shell/window/window.service';
+import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
 import { GrassPanel } from './panels/grass-panel/grass-panel';
 import { ModelPanel } from './panels/model-panel/model-panel';
 import { RockPanel } from './panels/rock-panel/rock-panel';
@@ -14,13 +16,16 @@ import { PropFile } from './prop-files.service';
 import { SavingBox } from './saving-box/saving-box';
 import { tr } from './prop-creator.utils';
 
+/** Room (px) the settings always leave to the preview. */
+const VIEW_WIDTH = 160;
+
 /**
  * The Prop Creator: a prop in a window, its recipe on the right and its bake in
  * the preview on the left. Saving bakes and writes the .prop and the .prop.bin.
  */
 @Component({
   selector: 'editor-prop-creator',
-  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, ModelPanel, TreePanel, TexturesPanel, SettingsPanel, SavingBox],
+  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, ModelPanel, TreePanel, TexturesPanel, SettingsPanel, SavingBox, PaneResizer],
   templateUrl: './prop-creator.component.html',
   styleUrl: './prop-creator.component.scss',
   providers: [PropCreatorState],
@@ -31,6 +36,8 @@ import { tr } from './prop-creator.utils';
 export class PropCreatorComponent implements OnInit {
   protected readonly tr = tr;
   protected readonly state = inject(PropCreatorState);
+  protected readonly layout = inject(WorkspaceLayoutService);
+  protected readonly viewWidth = VIEW_WIDTH;
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly file = input.required<PropFile>();
