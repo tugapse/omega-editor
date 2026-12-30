@@ -8,6 +8,8 @@ import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plan
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
+import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
+import { PropLibrary } from '../../../prop-library/prop-library.utils';
 import { TerrainPropLibrary } from '../../../prop-library/terrain-prop-library';
 import type { TerrainPropEntry } from 'omega-game-engine';
 import { HexColor } from '../../../../../../shared/hex-color';
@@ -18,7 +20,7 @@ import { HexColor } from '../../../../../../shared/hex-color';
  */
 @Component({
   selector: 'editor-terrain-grass-section',
-  imports: [ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPropLibrary],
+  imports: [ChipToggleList, ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPropLibrary],
   templateUrl: './terrain-grass-section.html',
   styleUrl: './terrain-grass-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -139,6 +141,19 @@ export class TerrainGrassSection {
   setKindName(i: number, e: Event): void {
     const g = this.grass;
     if (g?.kinds[i]) g.kinds[i] = { ...g.kinds[i], name: (e.target as HTMLInputElement).value };
+  }
+
+  /** The layer chips of a grass kind; none picked, it grows on the grass's own. */
+  protected layerItems(kind: GrassKind): ChipToggleItem[] {
+    return this.layerNames.map((label, i) => ({ label, active: !!kind.layers?.includes(i) }));
+  }
+
+  /** Puts a layer in a grass kind's own, or takes it out. */
+  toggleKindLayer(i: number, layer: number): void {
+    const g = this.grass;
+    if (!g?.kinds[i]) return;
+    const layers = PropLibrary.toggleLayer(g.kinds[i].layers ?? [], layer);
+    g.kinds = g.kinds.map((k, n) => (n === i ? { ...k, layers: layers.length ? layers : undefined } : k));
   }
 
   /**

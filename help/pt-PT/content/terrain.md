@@ -41,7 +41,7 @@ Para retocar à mão, abre a aba {{editor.inspectors.terrain_inspector.button.pa
 
 ## Relva, árvores e pedras
 
-Na aba {{editor.inspectors.terrain_inspector.button.plants}}, marca o que deve crescer e define a densidade e até que distância é desenhado. {{editor.inspectors.terrain_inspector.label.short_grass}} enche o chão entre os tufos de relva. Para escolher onde, pinta com {{editor.inspectors.terrain_inspector.plant.draw}} e {{editor.inspectors.terrain_inspector.plant.erase}}. As tuas próprias plantas vêm dos [detalhes de terreno](terrain-details.md).
+Na aba {{editor.inspectors.terrain_inspector.button.plants}}, marca o que deve crescer e define a densidade e até que distância é desenhado. {{editor.inspectors.terrain_inspector.label.short_grass}} enche o chão entre os tufos de relva. Cada tipo de relva pode ter camadas próprias, como um relvado baixo numa e um prado noutra. Para escolher onde, pinta com {{editor.inspectors.terrain_inspector.plant.draw}} e {{editor.inspectors.terrain_inspector.plant.erase}}. As tuas próprias plantas vêm dos [detalhes de terreno](terrain-details.md).
 
 ## Grutas e mais chão
 

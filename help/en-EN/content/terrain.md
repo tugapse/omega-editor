@@ -41,7 +41,7 @@ To touch it up by hand, open the {{editor.inspectors.terrain_inspector.button.pa
 
 ## Grass, trees and stones
 
-In the {{editor.inspectors.terrain_inspector.button.plants}} tab, tick what should grow, and set how dense it is and how far away it is drawn. {{editor.inspectors.terrain_inspector.label.short_grass}} fills the ground between the tufts of grass. To choose where, paint with {{editor.inspectors.terrain_inspector.plant.draw}} and {{editor.inspectors.terrain_inspector.plant.erase}}. Plants of your own come from [terrain details](terrain-details.md).
+In the {{editor.inspectors.terrain_inspector.button.plants}} tab, tick what should grow, and set how dense it is and how far away it is drawn. {{editor.inspectors.terrain_inspector.label.short_grass}} fills the ground between the tufts of grass. Each kind of grass can have layers of its own, such as a low lawn on one and a meadow on another. To choose where, paint with {{editor.inspectors.terrain_inspector.plant.draw}} and {{editor.inspectors.terrain_inspector.plant.erase}}. Plants of your own come from [terrain details](terrain-details.md).
 
 ## Caves and more ground
 
