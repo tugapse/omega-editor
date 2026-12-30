@@ -2274,6 +2274,7 @@ export const BUILT_IN: Record<string, string> = {
   "editor.inspectors.terrain_inspector.label.height_to": "Height to",
   "editor.inspectors.terrain_inspector.info.soft_edge": "How soft the edges of the rules are",
   "editor.inspectors.terrain_inspector.label.soft_edge": "Soft edge",
+  "editor.inspectors.terrain_inspector.info.grass_kind_layers": "Only on these layers (none picked: where the rest of the grass grows):",
   "editor.inspectors.terrain_inspector.info.layers_available": "On the layers (none picked: any):",
   "editor.inspectors.terrain_inspector.info.biomes_available": "In the biomes (none picked: any):",
   "editor.inspectors.terrain_inspector.info.after_generate": "Erode by these rules right after Generate (the same undo step)",
