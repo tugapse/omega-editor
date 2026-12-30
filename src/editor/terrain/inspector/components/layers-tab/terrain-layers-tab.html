@@ -43,6 +43,8 @@
         <input type="number" step="0.5" [value]="l.tiling" (change)="setLayerNumber(l, 'tiling', $event)"><span class="u">{{ tr('label.m') }}</span>
         <span class="k">{{ tr('label.bumpiness') }}</span>
         <input type="number" min="0" step="0.1" [value]="l.normalStrength" (change)="setLayerNumber(l, 'normalStrength', $event)"><span></span>
+        <span class="k" [title]="tr('info.relief_depth')">{{ tr('label.relief_depth') }}</span>
+        <input type="number" min="0" max="0.5" step="0.01" [value]="l.depth ?? 0" (change)="setLayerNumber(l, 'depth', $event)"><span class="u">{{ tr('label.m') }}</span>
         <span class="k">{{ tr('label.roughness') }}</span>
         <input type="number" min="0" max="2" step="0.05" [value]="l.roughness" (change)="setLayerNumber(l, 'roughness', $event)"><span></span>
         <span class="k">{{ tr('label.tint') }}</span>
@@ -81,3 +83,4 @@
 <label class="row">{{ tr('label.height_blending') }} <input type="range" min="0" max="1" step="0.05" [value]="material.heightBlend" (input)="setMaterialNumber('heightBlend', $event)"></label>
 <label class="row">{{ tr('label.large_variation') }} <input type="range" min="0" max="1" step="0.05" [value]="material.macroVariation" (input)="setMaterialNumber('macroVariation', $event)"></label>
 <label class="row check">{{ tr('label.triplanar_on_slopes') }} <input type="checkbox" [checked]="material.triplanar" (change)="toggleTriplanar()"></label>
+<label class="row check" [title]="tr('info.relief_depth')">{{ tr('label.depth_near_the_camera') }} <input type="checkbox" [checked]="material.parallax" (change)="toggleParallax()"></label>

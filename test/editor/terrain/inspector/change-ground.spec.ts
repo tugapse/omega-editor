@@ -15,4 +15,11 @@ describe('Another ground for a terrain layer', () => {
     TerrainLabels.changeGround(layer, 'dirt');
     expect([layer.name, layer.tiling]).toEqual(['Meadow', 9]);
   });
+
+  it('takes the depth of the new ground, but keeps one set by hand', () => {
+    const made = TerrainLayers.make('Path', 'dirt'), own = TerrainLayers.make('Path', 'dirt', { depth: 0.2 });
+    TerrainLabels.changeGround(made, 'cobble');
+    TerrainLabels.changeGround(own, 'cobble');
+    expect([made.depth, own.depth]).toEqual([TerrainLayers.depthOf('cobble'), 0.2]);
+  });
 });
