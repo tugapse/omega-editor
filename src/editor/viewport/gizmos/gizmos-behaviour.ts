@@ -53,6 +53,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
   public selectedBoundingBoxColor: Color = Colors.gray;
   public selectedBoundingBoxLineWidth = 3.0;
   public selectedBoundingBox!: BoundingBox | null;
+  /** The mesh that box was measured from. */
+  private boxedMesh: MeshData | null = null;
   private selectedEntity!: SceneEntity;
 
   /** The steps of a drag while Ctrl is held. */
@@ -218,9 +220,14 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
       this.activeHandle = null;
       return;
     }
-    const box = MeshData.getBoundingBox(GizmoTarget.vertices(entity));
-    this.selectedBoundingBox = box;
     this.selectedEntity = entity;
+    this.boxSelected();
+  }
+
+  /** Measures the box of the selected entity. */
+  private boxSelected(): void {
+    this.boxedMesh = GizmoTarget.mesh(this.selectedEntity);
+    this.selectedBoundingBox = MeshData.getBoundingBox(GizmoTarget.vertices(this.selectedEntity));
   }
 
   /**
@@ -254,8 +261,8 @@ export class GizmosBoxBehaviour extends RendererBehaviour {
     this.shader!.use();
     this.setShaderVariables();
 
-    // The mesh of a model file may come after the entity is selected (undoing a deletion).
-    if (this.selectedEntity) this.selectedBoundingBox ??= MeshData.getBoundingBox(GizmoTarget.vertices(this.selectedEntity));
+    // Its mesh may come after it is selected (undoing a deletion), or be another since (a prop saved again).
+    if (this.selectedEntity && (!this.selectedBoundingBox || GizmoTarget.mesh(this.selectedEntity) !== this.boxedMesh)) this.boxSelected();
     if (this.selectedBoundingBox && this.selectedEntity) {
       this._gl.lineWidth(this.selectedBoundingBoxLineWidth);
       this.shader!.material.color.set(

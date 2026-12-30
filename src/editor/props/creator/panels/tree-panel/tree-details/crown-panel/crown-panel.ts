@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { TREE_CROWN_SHAPES, TreeCrown, TreeCrownShape } from '@editor/props/prop-types';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
-import { tr } from '../../../prop-creator.utils';
+import { tr } from '../../../../prop-creator.utils';
 
 type CrownNumber = 'base' | 'width' | 'unevenness';
 
@@ -11,7 +11,7 @@ type CrownNumber = 'base' | 'width' | 'unevenness';
   selector: 'editor-prop-crown-panel',
   imports: [InpectorTogglePanel, RangeFillDirective],
   templateUrl: './crown-panel.html',
-  styleUrl: '../../panels.scss',
+  styleUrl: '../../../panels.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CrownPanel {

@@ -3,7 +3,7 @@ import { CurveEditor, CurvePoint } from '@editor/shared/curve-editor/curve-edito
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { TreeNode } from '@editor/props/prop-types';
-import { tr } from '../../../prop-creator.utils';
+import { tr } from '../../../../prop-creator.utils';
 
 /** A slider of a function: which field, its range and how its value reads. */
 interface NodeSlider {
@@ -54,7 +54,7 @@ const SLIDERS: Record<TreeNode['kind'], NodeSlider[]> = {
   selector: 'editor-prop-tree-node-editor',
   imports: [InpectorTogglePanel, RangeFillDirective, CurveEditor],
   templateUrl: './tree-node-editor.html',
-  styleUrl: '../../panels.scss',
+  styleUrl: '../../../panels.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TreeNodeEditor {

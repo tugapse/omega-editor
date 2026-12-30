@@ -21,7 +21,9 @@ Terrain details are the plants and stones that a terrain spreads over the ground
 
 ### Trees
 
-A tree is built step by step. It starts with a {{editor.prop_creator.label.node_trunk}}. {{editor.prop_creator.button.add_branches}} grow on the trunk, more branches grow on those, and {{editor.prop_creator.button.add_leaves}} come last. Start from a ready-made kind, such as {{editor.prop_creator.label.tree_preset_oak}}, {{editor.prop_creator.label.tree_preset_pine}} or {{editor.prop_creator.label.tree_preset_palm}}, and change it. Each kind has its own bark ({{editor.prop_creator.label.bark_kind}}) and its {{editor.prop_creator.label.tree_height}} in metres.
+Choose a {{editor.prop_creator.title.species}}, such as {{editor.prop_creator.label.tree_preset_oak}}, {{editor.prop_creator.label.tree_preset_pine}} or {{editor.prop_creator.label.tree_preset_palm}}. Then set its {{editor.prop_creator.label.tree_height}} in metres, its {{editor.prop_creator.label.trunk_width}}, its crown, its {{editor.prop_creator.label.leaf_amount}} and its colours. {{editor.prop_creator.button.another_tree}} grows a different one with the same settings. If you choose another species by mistake, {{editor.prop_creator.button.previous_tree}} brings yours back.
+
+{{editor.prop_creator.button.advanced}} shows everything else. There, a tree is built step by step. It starts with a {{editor.prop_creator.label.node_trunk}}. {{editor.prop_creator.button.add_branches}} grow on the trunk, more branches grow on those, and {{editor.prop_creator.button.add_leaves}} come last. Each species has its own {{editor.prop_creator.label.bark_kind}}.
 
 ### Grass
 

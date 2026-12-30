@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy, computed, inject, signal } from '@angular/core';
 import { EditorStateService } from '@editor/core/editor-state.service';
+import { TreeSpecies } from '@editor/props/generators/tree/tree-species';
 import { PropGenerators } from '@editor/props/generators/prop-generators';
 import { ModelSource, ModelSources } from '@editor/props/models/model-reader';
 import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRecipe } from '@editor/props/prop-types';
@@ -41,6 +42,9 @@ export class PropCreatorState implements OnDestroy {
   readonly dirty = computed(() => !!this.doc() && JSON.stringify(this.doc()) !== this.saved());
   readonly busy = signal(false);
   readonly message = signal<{ text: string; error?: boolean } | null>(null);
+
+  /** The tree the last species took the place of, when it had changes to lose. */
+  readonly replacedTree = signal<Pick<PropDocument<'tree'>, 'recipe' | 'lod'> | null>(null);
 
   /** How the last save is going; null when there is nothing to tell. */
   readonly saving = signal<SaveProgress | null>(null);
@@ -140,6 +144,7 @@ export class PropCreatorState implements OnDestroy {
       for (const ref of this.modelErrors().keys()) this.modelLoads.delete(ref);
       this.modelErrors.set(new Map());
       this.file.set(file);
+      this.replacedTree.set(null);
       this.saved.set(JSON.stringify(doc));
       this.variant.set(0);
       this.lod.set(0);
@@ -181,6 +186,7 @@ export class PropCreatorState implements OnDestroy {
   setGenerator(generator: GeneratorId): void {
     const doc = this.doc();
     if (!doc || doc.generator === generator) return;
+    this.replacedTree.set(null);
     // Its parts are others: the images go too.
     this.update({ generator, recipe: PropDefaults.recipe(generator, doc.category), material: { ...doc.material, parts: {} } });
   }
@@ -200,7 +206,18 @@ export class PropCreatorState implements OnDestroy {
    * @param recipe The tree.
    */
   startTree(recipe: TreeRecipe): void {
+    const doc = this.doc() as PropDocument<'tree'> | null;
+    if (!doc) return;
+    if (!TreeSpecies.isUntouched(doc.recipe)) this.replacedTree.set({ recipe: doc.recipe, lod: doc.lod });
     this.update({ recipe, lod: PropDefaults.create('tree').lod });
+  }
+
+  /** Goes back to the tree that the last species took the place of. */
+  bringTreeBack(): void {
+    const tree = this.replacedTree();
+    if (!tree) return;
+    this.replacedTree.set(null);
+    this.update(tree);
   }
 
   /**

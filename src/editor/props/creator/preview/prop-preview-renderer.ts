@@ -101,6 +101,8 @@ export class PropPreviewRenderer {
   private doubleSided = false;
   /** Shows the baked AO alone instead of the lit texture. */
   aoOnly = false;
+  /** Draws the ground under it. */
+  ground = true;
   /** Alpha below which texels are cut out, as the bake's header says. */
   alphaCutoff = 0;
 
@@ -244,7 +246,7 @@ export class PropPreviewRenderer {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.bindVertexArray(this.groundVao);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    if (this.ground) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.enable(gl.CULL_FACE);

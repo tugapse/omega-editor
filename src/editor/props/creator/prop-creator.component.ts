@@ -9,6 +9,7 @@ import { RockPanel } from './panels/rock-panel/rock-panel';
 import { SettingsPanel } from './panels/settings-panel/settings-panel';
 import { SourcePanel } from './panels/source-panel/source-panel';
 import { TexturesPanel } from './panels/textures-panel/textures-panel';
+import { TreeDetails } from './panels/tree-panel/tree-details/tree-details';
 import { TreePanel } from './panels/tree-panel/tree-panel';
 import { PropPreview } from './preview/prop-preview';
 import { PropCreatorState } from './prop-creator.state';
@@ -18,6 +19,8 @@ import { tr } from './prop-creator.utils';
 
 /** Room (px) the settings always leave to the preview. */
 const VIEW_WIDTH = 160;
+/** Remembers whether a tree's advanced settings are open. */
+const ADVANCED_KEY = 'omg_prop_advanced';
 
 /**
  * The Prop Creator: a prop in a window, its recipe on the right and its bake in
@@ -25,7 +28,7 @@ const VIEW_WIDTH = 160;
  */
 @Component({
   selector: 'editor-prop-creator',
-  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, ModelPanel, TreePanel, TexturesPanel, SettingsPanel, SavingBox, PaneResizer],
+  imports: [PropPreview, SourcePanel, RockPanel, GrassPanel, ModelPanel, TreePanel, TreeDetails, TexturesPanel, SettingsPanel, SavingBox, PaneResizer],
   templateUrl: './prop-creator.component.html',
   styleUrl: './prop-creator.component.scss',
   providers: [PropCreatorState],
@@ -49,6 +52,13 @@ export class PropCreatorComponent implements OnInit {
   protected readonly grass = computed(() => (this.state.doc()?.generator === 'grass' ? (this.state.doc()!.recipe as GrassRecipe) : null));
   protected readonly tree = computed(() => (this.state.doc()?.generator === 'tree' ? (this.state.doc()!.recipe as TreeRecipe) : null));
   protected readonly model = computed(() => (this.state.doc()?.generator === 'model' ? (this.state.doc()!.recipe as ModelRecipe) : null));
+  /** Whether every setting shows: a tree has its simple ones first. */
+  private readonly advanced = signal(localStorage.getItem(ADVANCED_KEY) === '1');
+  protected readonly everything = computed(() => !this.tree() || this.advanced());
+  protected readonly leavesGiven = computed(() => {
+    const parts = this.state.doc()?.material.parts;
+    return !!(parts?.['leaves']?.albedo || parts?.['all']?.albedo);
+  });
   protected readonly shown = computed(() => {
     const s = this.state.stats();
     return s?.levels.find((l) => l.lod === this.state.lod()) ?? null;
@@ -72,6 +82,11 @@ export class PropCreatorComponent implements OnInit {
   canClose(): boolean {
     if (this.state.saving()?.phase === 'saving') return false;
     return !this.state.dirty() || confirm(tr('question.discard', { name: this.file().path }));
+  }
+
+  protected toggleAdvanced(): void {
+    this.advanced.set(!this.advanced());
+    localStorage.setItem(ADVANCED_KEY, this.advanced() ? '1' : '0');
   }
 
   protected categoryLabel(): string {
