@@ -9,6 +9,7 @@
 - Interfaces that stand in the world are picked with a click in the Scene view, and assets can be dropped on them.
 - **Realistic trees on terrains from the start**: turning on a terrain's trees makes a broadleaf, a conifer and a birch in `Props/Trees`, to change as any other, in place of the two simple trees of the engine. Terrains that have those keep them; a button swaps them.
 - **Prefabs of terrain details**: a tree or a stone of the Prop Creator becomes a prefab, with a button there or from its menu in the Asset Explorer, to use away from terrains. It has its levels of detail, wind and collision, and each copy can have another of its variants.
+- Trees stay full with distance: their simpler meshes keep more leaves, some of them on edge, and their crowns are lighter. The Prop Creator's preview has the light of a scene. Save a tree again for its new meshes.
 - Saving a prop changes the ones already in the open scene, on terrains and in prefabs, without opening it again.
 - **Realistic trees** in the Prop Creator:
   - A **Crown** gives the tree its outline: round, oval, dome, cone, column or umbrella, with its width, where it starts and how uneven it is. The branches grow to its edge and end in leaves.

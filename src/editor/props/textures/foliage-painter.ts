@@ -62,7 +62,7 @@ export class FoliagePainter {
     const bark = TextureColor.parse(recipe.barkDark).map((c, i) => (c + TextureColor.parse(recipe.barkColor)[i]) / 2);
     const drawn = leaves.map((l, i) => {
       const look = FoliagePainter.shade(f, i, seed), depth = i / leaves.length;
-      return FoliagePainter.leafFrom(l.x, l.y, l.angle, l.length / 2, { ...look, light: look.light * (0.55 + 0.5 * depth) });
+      return FoliagePainter.leafFrom(l.x, l.y, l.angle, l.length / 2, { ...look, light: look.light * (0.76 + 0.3 * depth) });
     });
     const under = Math.floor(drawn.length * 0.6);
     FoliagePainter.draw(tile, recipe, drawn.slice(0, under), false, true);
