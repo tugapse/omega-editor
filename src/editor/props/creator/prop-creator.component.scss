@@ -1,5 +1,11 @@
 @use '../../shared/styles/inspector-controls' as controls;
 
+/** What lies over the preview, whose day is bright in every theme. */
+@mixin over-the-view {
+  padding: 4px 6px;
+  background: color-mix(in srgb, var(--editor-panel-background) 82%, transparent);
+}
+
 :host {
   position: relative;
   display: flex;
@@ -67,6 +73,7 @@ button {
   display: flex;
   gap: 10px;
   align-items: center;
+  @include over-the-view;
 
   .group {
     display: flex;
@@ -93,9 +100,10 @@ button {
   flex-direction: column;
   gap: 2px;
   pointer-events: none;
+  @include over-the-view;
 
   .hint {
-    opacity: 0.6;
+    opacity: 0.75;
   }
 }
 

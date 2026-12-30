@@ -158,7 +158,7 @@ export class EntityCreatorService {
   private async flatTerrain(): Promise<SceneEntity | null> {
     const options = await this.terrainDialog.ask();
     if (!options) return null;
-    return this.besideOthers(TerrainFactory.createEntity(this.editor.gl, this.freeName(tr('label.terrain')), TerrainFactory.flatGrid(options)));
+    return this.besideOthers(TerrainFactory.createFlat(this.editor.gl, this.freeName(tr('label.terrain')), options));
   }
 
   private async heightmapTerrain(): Promise<SceneEntity | null> {

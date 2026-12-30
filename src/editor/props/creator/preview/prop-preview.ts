@@ -1,11 +1,11 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, input, signal, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, input, signal, untracked, viewChild } from '@angular/core';
 import { BakedMesh } from '@editor/props/format/prop-vertices';
 import { OrbitView, PropPreviewRenderer } from './prop-preview-renderer';
 import { tr } from '../prop-creator.utils';
 
 /**
  * The Prop Creator's preview: the baked mesh on its own canvas, turned by
- * dragging with any button and zoomed with the wheel. Draws only when something changed.
+ * dragging with any button and zoomed with the wheel. Draws only when something changed, or the wind blows.
  */
 @Component({
   selector: 'editor-prop-preview',
@@ -27,71 +27,62 @@ export class PropPreview implements AfterViewInit, OnDestroy {
   readonly aoOnly = input(false);
   readonly doubleSided = input(false);
   readonly alphaCutoff = input(0);
+  /** Metres of one unit of the prop. */
+  readonly metres = input(1);
+  /** A person stands beside it, for the scale. */
+  readonly person = input(false);
+  /** The wind blows. */
+  readonly wind = input(false);
   /** The textures repeat past their top and bottom. */
   readonly repeatsUp = input(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   protected readonly failed = signal(false);
-  private renderer: PropPreviewRenderer | null = null;
-  private view: OrbitView = { yaw: 0.6, pitch: 0.35, distance: 2.6 };
+  private readonly renderer = signal<PropPreviewRenderer | null>(null);
+  private view: OrbitView = { yaw: 0.6, pitch: 0.12, distance: 2.1 };
   private drag: { id: number; x: number; y: number } | null = null;
   private frame = 0;
   private resize?: ResizeObserver;
 
+  /** When the wind began (ms). */
+  private readonly began = performance.now();
+
   constructor() {
-    effect(() => {
-      const mesh = this.mesh();
-      const doubleSided = this.doubleSided();
-      if (this.renderer && mesh) this.renderer.setMesh(mesh, doubleSided);
-      this.redraw();
+    this.follow((r) => {
+      const mesh = this.mesh(), doubleSided = this.doubleSided();
+      if (mesh) r.setMesh(mesh, doubleSided);
     });
-    effect(() => {
-      const texture = this.texture(), repeatsUp = this.repeatsUp();
-      if (this.renderer && texture) this.renderer.setTexture(texture, repeatsUp);
-      this.redraw();
+    this.follow((r) => {
+      const texture = this.texture(), repeatsUp = this.repeatsUp(), cutoff = this.alphaCutoff();
+      if (texture) r.setTexture(texture, repeatsUp, cutoff);
+      r.alphaCutoff = cutoff;
     });
-    effect(() => {
-      const normal = this.normal(), repeatsUp = this.repeatsUp();
-      this.renderer?.setNormal(normal, repeatsUp);
-      this.redraw();
+    this.follow((r) => r.setNormal(this.normal(), this.repeatsUp()));
+    this.follow((r) => {
+      r.aoOnly = this.aoOnly();
+      r.metres = this.metres();
+      r.person = this.person();
     });
-    effect(() => {
-      const ao = this.aoOnly();
-      if (this.renderer) this.renderer.aoOnly = ao;
-      this.redraw();
-    });
-    effect(() => {
-      const cutoff = this.alphaCutoff();
-      if (this.renderer) this.renderer.alphaCutoff = cutoff;
-      this.redraw();
-    });
+    this.follow(() => this.wind());
   }
 
   ngAfterViewInit(): void {
     const canvas = this.canvas().nativeElement;
     try {
-      this.renderer = new PropPreviewRenderer(canvas);
+      this.renderer.set(new PropPreviewRenderer(canvas));
     } catch {
       this.failed.set(true);
       return;
     }
-    const mesh = this.mesh();
-    if (mesh) this.renderer.setMesh(mesh, this.doubleSided());
-    const texture = this.texture();
-    if (texture) this.renderer.setTexture(texture, this.repeatsUp());
-    this.renderer.setNormal(this.normal(), this.repeatsUp());
-    this.renderer.aoOnly = this.aoOnly();
-    this.renderer.alphaCutoff = this.alphaCutoff();
     this.resize = new ResizeObserver(() => this.redraw());
     this.resize.observe(canvas);
-    this.redraw();
   }
 
   ngOnDestroy(): void {
     cancelAnimationFrame(this.frame);
     this.resize?.disconnect();
-    this.renderer?.destroy();
-    this.renderer = null;
+    this.renderer()?.destroy();
+    this.renderer.set(null);
   }
 
   protected onDown(e: PointerEvent): void {
@@ -118,11 +109,26 @@ export class PropPreview implements AfterViewInit, OnDestroy {
     this.redraw();
   }
 
+  /** Tells the renderer something now, and again when what it reads changes. */
+  private follow(tell: (renderer: PropPreviewRenderer) => void): void {
+    effect(() => {
+      const renderer = this.renderer();
+      if (!renderer) return;
+      tell(renderer);
+      this.redraw();
+    });
+  }
+
   private redraw(): void {
-    if (!this.renderer || this.frame) return;
-    this.frame = requestAnimationFrame(() => {
+    if (this.frame) return;
+    this.frame = requestAnimationFrame((now) => {
       this.frame = 0;
-      this.renderer?.draw(this.view);
+      const renderer = untracked(this.renderer), wind = untracked(this.wind);
+      if (!renderer) return;
+      renderer.windTime = wind ? (now - this.began) / 1000 : null;
+      // Not while its window is hidden.
+      if (this.canvas().nativeElement.clientWidth) renderer.draw(this.view);
+      if (wind) this.redraw();
     });
   }
 }

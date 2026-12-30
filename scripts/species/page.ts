@@ -31,7 +31,7 @@ function picture(id: string, size: number): string {
   view.style.cssText = `width:${large}px;height:${large}px`;
   document.body.append(view);
   const renderer = new PropPreviewRenderer(view);
-  renderer.ground = false;
+  renderer.outdoors = false;
   renderer.setMesh(PropBake.geometry(doc).meshes[0].mesh, true);
   renderer.setTexture(pixels(TreeTexture.draw(recipe, doc.seed)), true);
   renderer.setNormal(pixels(TreeTexture.relief(recipe.barkKind, doc.seed)), true);

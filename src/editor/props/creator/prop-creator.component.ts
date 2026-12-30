@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { GrassRecipe, ModelRecipe, RockRecipe, TreeRecipe } from '@editor/props/prop-types';
+import { PropDefaults } from '@editor/props/prop-defaults';
 import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
 import { WindowService } from '@editor/shell/window/window.service';
 import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
@@ -13,14 +14,13 @@ import { TreeDetails } from './panels/tree-panel/tree-details/tree-details';
 import { TreePanel } from './panels/tree-panel/tree-panel';
 import { PropPreview } from './preview/prop-preview';
 import { PropCreatorState } from './prop-creator.state';
+import { RememberedFlag } from './remembered-flag';
 import { PropFile } from './prop-files.service';
 import { SavingBox } from './saving-box/saving-box';
 import { tr } from './prop-creator.utils';
 
 /** Room (px) the settings always leave to the preview. */
 const VIEW_WIDTH = 160;
-/** Remembers whether a tree's advanced settings are open. */
-const ADVANCED_KEY = 'omg_prop_advanced';
 
 /**
  * The Prop Creator: a prop in a window, its recipe on the right and its bake in
@@ -52,9 +52,17 @@ export class PropCreatorComponent implements OnInit {
   protected readonly grass = computed(() => (this.state.doc()?.generator === 'grass' ? (this.state.doc()!.recipe as GrassRecipe) : null));
   protected readonly tree = computed(() => (this.state.doc()?.generator === 'tree' ? (this.state.doc()!.recipe as TreeRecipe) : null));
   protected readonly model = computed(() => (this.state.doc()?.generator === 'model' ? (this.state.doc()!.recipe as ModelRecipe) : null));
+  protected readonly advanced = new RememberedFlag('omg_prop_advanced', false);
   /** Whether every setting shows: a tree has its simple ones first. */
-  private readonly advanced = signal(localStorage.getItem(ADVANCED_KEY) === '1');
-  protected readonly everything = computed(() => !this.tree() || this.advanced());
+  protected readonly everything = computed(() => !this.tree() || this.advanced.on());
+  protected readonly person = new RememberedFlag('omg_prop_person', true);
+  protected readonly wind = new RememberedFlag('omg_prop_wind', !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /** Grass has no size of its own to compare: each terrain gives it one. */
+  protected readonly hasScale = computed(() => this.state.doc()?.category !== 'grass');
+  protected readonly hasWind = computed(() => {
+    const doc = this.state.doc();
+    return !!doc && PropDefaults.wind(doc.category) !== 'none';
+  });
   protected readonly leavesGiven = computed(() => {
     const parts = this.state.doc()?.material.parts;
     return !!(parts?.['leaves']?.albedo || parts?.['all']?.albedo);
@@ -82,11 +90,6 @@ export class PropCreatorComponent implements OnInit {
   canClose(): boolean {
     if (this.state.saving()?.phase === 'saving') return false;
     return !this.state.dirty() || confirm(tr('question.discard', { name: this.file().path }));
-  }
-
-  protected toggleAdvanced(): void {
-    this.advanced.set(!this.advanced());
-    localStorage.setItem(ADVANCED_KEY, this.advanced() ? '1' : '0');
   }
 
   protected categoryLabel(): string {

@@ -7,6 +7,7 @@ import { GeneratorId, GrassRecipe, ModelRecipe, PropDocument, RockRecipe, TreeRe
 import { PropTextures, TEXTURE_MAX, TextureComposer } from '@editor/props/textures/texture-composer';
 import { ImagePixels, TextureParts } from '@editor/props/textures/texture-parts';
 import { TexturePixels } from '@editor/props/textures/texture-noise';
+import { PropPrefab } from '@editor/props/prefab/prop-prefab';
 import { PropPrefabService } from '@editor/props/prefab/prop-prefab.service';
 import { ModelLoaderService } from './model-loader.service';
 import { ModelFile, PropFile, PropFilesService } from './prop-files.service';
@@ -94,6 +95,12 @@ export class PropCreatorState implements OnDestroy {
     const g = this.geometry();
     if (!g) return null;
     return (g.meshes.find((m) => m.variant === this.variant() && m.lod === this.lod()) ?? g.meshes[0])?.mesh ?? null;
+  });
+
+  /** Metres of one unit of the prop, as a terrain or a prefab shows it at size 1. */
+  readonly metres = computed(() => {
+    const doc = this.doc(), g = this.geometry();
+    return doc && g ? PropPrefab.metres({ category: doc.category, footprint: g.footprint, metres: PropGenerators.get(doc.generator).metres?.(doc.recipe as never) }) : 1;
   });
 
   /** Whether the prop's triangles are seen from both sides. */

@@ -121,7 +121,7 @@ export class TerrainLayersTab {
     this.customLayers.delete(l);
     delete l.albedoUri;
     delete l.normalUri;
-    l.ground = value as GroundKind;
+    TerrainLabels.changeGround(l, value as GroundKind);
     this.layerChanged(true);
   }
 

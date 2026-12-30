@@ -11,6 +11,8 @@
 - **Prefabs of terrain details**: a tree or a stone of the Prop Creator becomes a prefab, with a button there or from its menu in the Asset Explorer, to use away from terrains. It has its levels of detail, wind and collision, and each copy can have another of its variants.
 - Trees stay full with distance: their simpler meshes keep more leaves, some of them on edge, and their crowns are lighter. The Prop Creator's preview has the light of a scene. Save a tree again for its new meshes.
 - Saving a prop changes the ones already in the open scene, on terrains and in prefabs, without opening it again.
+- New flat terrains start with a **grid** as their first texture: a line each metre, with the metres written, to lay out a scene to scale. It is one more kind of ground in the Layers tab, to change for grass or another when the scene has a shape.
+- The Prop Creator's preview is **outdoors**: a clear day, a ground with a grid of metres, the shadow of what you make, a person beside it for the scale, and trees and grass in the wind. Two buttons hide the person and stop the wind.
 - **Simple settings for trees** in the Prop Creator: the species with a picture each, and the few settings that make most trees. The rest is under **Advanced**. Choosing another species by mistake no longer loses your tree: a button brings it back.
 - **Realistic trees** in the Prop Creator:
   - A **Crown** gives the tree its outline: round, oval, dome, cone, column or umbrella, with its width, where it starts and how uneven it is. The branches grow to its edge and end in leaves.
