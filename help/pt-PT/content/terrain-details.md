@@ -5,7 +5,7 @@ Os detalhes do terreno são as plantas e as pedras que um terreno espalha pelo c
 ## Criar um
 
 1. No Explorador de Recursos, escolhe {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.prop}}, e escolhe uma árvore, relva, uma pedra ou uma rocha.
-2. O {{editor.prop_creator.label.prop_creator}} abre numa janela, que podes encaixar ao lado da cena. Arrasta para rodar a pré-visualização, e usa a roda do rato para aproximar.
+2. O {{editor.prop_creator.label.prop_creator}} abre numa janela, que podes encaixar ao lado da cena. Arrasta para rodar a pré-visualização, e usa a roda do rato para aproximar. Dois botões por cima mostram uma pessoa com 1,75 m, para dar a escala, e o vento.
 3. Muda a forma e as cores.
 4. Prime <kbd>Ctrl</kbd>+<kbd>S</kbd> para guardar. Uma caixa avisa quando estiver guardado.
 

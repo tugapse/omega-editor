@@ -19,7 +19,7 @@
 @if (state.doc(); as doc) {
   <div class="body">
     <section class="view">
-      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [normal]="state.normal()" [aoOnly]="aoOnly()" [doubleSided]="state.doubleSided()" [alphaCutoff]="state.alphaCutoff()" [repeatsUp]="state.repeatsUp()"></editor-prop-preview>
+      <editor-prop-preview [mesh]="state.mesh()" [texture]="state.texture()" [normal]="state.normal()" [aoOnly]="aoOnly()" [doubleSided]="state.doubleSided()" [alphaCutoff]="state.alphaCutoff()" [repeatsUp]="state.repeatsUp()" [metres]="state.metres()" [person]="person.on() && hasScale()" [wind]="wind.on() && hasWind()"></editor-prop-preview>
       <div class="toolbar">
         <span class="group" [title]="tr('title.variant')">
           <span>{{ tr('label.variant') }}</span>
@@ -34,6 +34,12 @@
           }
         </span>
         <button [class.on]="aoOnly()" (click)="aoOnly.set(!aoOnly())" [title]="tr('title.ao_only')">{{ tr('button.ao') }}</button>
+        @if (hasScale()) {
+          <button [class.on]="person.on()" [attr.aria-pressed]="person.on()" (click)="person.toggle()" [title]="tr('title.person')" [attr.aria-label]="tr('title.person')"><i class="fa-solid fa-person"></i></button>
+        }
+        @if (hasWind()) {
+          <button [class.on]="wind.on()" [attr.aria-pressed]="wind.on()" (click)="wind.toggle()" [title]="tr('title.wind')" [attr.aria-label]="tr('title.wind')"><i class="fa-solid fa-wind"></i></button>
+        }
       </div>
       <div class="stats">
         @if (shown(); as s) {
@@ -56,7 +62,7 @@
       }
       @if (tree(); as t) {
         <editor-prop-tree-panel [recipe]="t" [leavesGiven]="leavesGiven()" [canGoBack]="!!state.replacedTree()" (changed)="state.updateTree($event)" (started)="state.startTree($event)" (back)="state.bringTreeBack()" (another)="state.randomize()"></editor-prop-tree-panel>
-        <button class="advanced" [attr.aria-expanded]="everything()" [title]="tr('title.advanced')" (click)="toggleAdvanced()">
+        <button class="advanced" [attr.aria-expanded]="everything()" [title]="tr('title.advanced')" (click)="advanced.toggle()">
           <i class="fa-solid" [class.fa-chevron-down]="everything()" [class.fa-chevron-right]="!everything()"></i> {{ tr('button.advanced') }}
         </button>
         @if (everything()) {

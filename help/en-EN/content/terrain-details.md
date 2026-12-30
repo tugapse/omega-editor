@@ -5,7 +5,7 @@ Terrain details are the plants and stones that a terrain spreads over the ground
 ## Make one
 
 1. In the Asset Explorer, choose {{editor.asset_explorer.assets_explorer.button.new_menu_label}} ▸ {{editor.asset_explorer.assets_explorer.list.prop}}, and pick a tree, grass, a stone or a rock.
-2. The {{editor.prop_creator.label.prop_creator}} opens in a window, which you can dock beside the scene. Drag to turn the preview, and use the wheel to zoom.
+2. The {{editor.prop_creator.label.prop_creator}} opens in a window, which you can dock beside the scene. Drag to turn the preview, and use the wheel to zoom. Two buttons over it show a person 1.75 m tall, for the scale, and the wind.
 3. Change the shape and the colours.
 4. Press <kbd>Ctrl</kbd>+<kbd>S</kbd> to save it. A box tells when it is saved.
 
