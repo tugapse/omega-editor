@@ -29,15 +29,16 @@ export class LeafSprays {
    * @param outward The direction out of the crown there.
    * @param cards How many.
    * @param rows Rows of vertices in each, 2 or more: how smoothly it bends.
+   * @param standing Every second one stands on its edge: few cards that all lie flat are hardly seen from the side.
    */
-  static cards(leaf: TreeLeaf, size: number, outward: V3, cards: number, rows: number): SprayCard[] {
+  static cards(leaf: TreeLeaf, size: number, outward: V3, cards: number, rows: number, standing = false): SprayCard[] {
     const [a, b] = Vec.basis(leaf.along);
     return Array.from({ length: cards }, (_, k) => {
       const turn = leaf.turn + (k / cards) * Math.PI * 2;
       const side = Vec.add(Vec.scale(a, Math.cos(turn)), Vec.scale(b, Math.sin(turn)));
       // On with the twig, to a side of it, and out of the crown.
       const grow = Vec.normalize(Vec.add(Vec.add(Vec.scale(leaf.along, 0.75), Vec.scale(side, 0.75)), Vec.scale(outward, 0.45)));
-      const light = Vec.add(Vec.add([0, 0.75, 0], Vec.scale(outward, 0.5)), Vec.scale(side, k % 2 ? 0.7 : -0.7));
+      const light = standing && k % 2 ? Vec.cross(grow, [0, 1, 0]) : Vec.add(Vec.add([0, 0.75, 0], Vec.scale(outward, 0.5)), Vec.scale(side, k % 2 ? 0.7 : -0.7));
       let across = Vec.cross(grow, light);
       if (Vec.magnitude(across) < 1e-3) across = a;
       return LeafSprays.card(leaf.at, grow, Vec.normalize(across), size, rows);

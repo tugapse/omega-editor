@@ -35,9 +35,9 @@ export interface TreeDetail {
 
 export const TREE_DETAIL: readonly TreeDetail[] = [
   { pointStep: 1, trunkSides: 10, branchSides: 6, minRadius: 0, leafKeep: 1, coarseClumps: false, sprayCards: 2, sprayRows: 3, frondRows: 8 },
-  { pointStep: 2, trunkSides: 7, branchSides: 4, minRadius: 0.0012, leafKeep: 0.5, coarseClumps: false, sprayCards: 2, sprayRows: 2, frondRows: 5 },
-  { pointStep: 3, trunkSides: 5, branchSides: 3, minRadius: 0.0025, leafKeep: 0.25, coarseClumps: true, sprayCards: 2, sprayRows: 2, frondRows: 4 },
-  { pointStep: 5, trunkSides: 4, branchSides: 3, minRadius: 0.005, leafKeep: 0.12, coarseClumps: true, sprayCards: 1, sprayRows: 2, frondRows: 3 },
+  { pointStep: 2, trunkSides: 7, branchSides: 4, minRadius: 0.0012, leafKeep: 0.6, coarseClumps: false, sprayCards: 2, sprayRows: 2, frondRows: 5 },
+  { pointStep: 3, trunkSides: 5, branchSides: 3, minRadius: 0.0025, leafKeep: 0.4, coarseClumps: true, sprayCards: 2, sprayRows: 2, frondRows: 4 },
+  { pointStep: 5, trunkSides: 4, branchSides: 3, minRadius: 0.005, leafKeep: 0.2, coarseClumps: true, sprayCards: 2, sprayRows: 2, frondRows: 3 },
 ];
 
 /** The mesh and, per vertex, [windLevel, windPhase, ao, tint]. */
@@ -72,7 +72,7 @@ export class TreeMeshBuilder {
       const sides = b.level === 0 ? detail.trunkSides : b.level === 1 ? detail.branchSides : Math.max(3, detail.branchSides - 2);
       TreeMeshBuilder.tube(b, sides, detail.pointStep, BarkUvs.tilesAround(b, trunkRadius, bark), bark.stretch, mesh, extra);
     }
-    const boost = Math.pow(1 / detail.leafKeep, 0.4);
+    const boost = Math.pow(1 / detail.leafKeep, 0.5);
     // Fronds are few and big: most stay, and stay as long as they are.
     const keep = shape === 'fronds' ? Math.min(1, detail.leafKeep * 1.6) : detail.leafKeep;
     for (const [index, leaf] of skeleton.leaves.entries()) {
@@ -192,7 +192,7 @@ export class TreeMeshBuilder {
 
   private static spray(leaf: TreeLeaf, size: number, crown: { center: V3; radius: number }, detail: TreeDetail, mesh: RawMesh, extra: number[]): void {
     const outward = Vec.normalize(Vec.sub(leaf.at, crown.center));
-    TreeMeshBuilder.sheets(leaf, LeafSprays.cards(leaf, size, outward, detail.sprayCards, detail.sprayRows), crown, mesh, extra);
+    TreeMeshBuilder.sheets(leaf, LeafSprays.cards(leaf, size, outward, detail.sprayCards, detail.sprayRows, detail.leafKeep < 1), crown, mesh, extra);
   }
 
   /** Cards of rows of two vertices, from the twig out. */
@@ -206,7 +206,7 @@ export class TreeMeshBuilder {
         mesh.positions.push(v.at[0], v.at[1], v.at[2]);
         mesh.normals.push(n[0], n[1], n[2]);
         mesh.uvs.push(LEAF_U0 + (LEAF_U1 - LEAF_U0) * v.across, LEAF_V1 - (LEAF_V1 - LEAF_V0) * v.up);
-        extra.push(leaf.wind + v.up * 0.06, leaf.phase, 0.2 + 0.8 * TreeMeshBuilder.leafAo(v.at, crown), tint);
+        extra.push(leaf.wind + v.up * 0.06, leaf.phase, 0.55 + 0.45 * TreeMeshBuilder.leafAo(v.at, crown), tint);
       }
       for (let i = first; i + 3 < first + card.length; i += 2) mesh.indices.push(i, i + 1, i + 3, i, i + 3, i + 2);
     }

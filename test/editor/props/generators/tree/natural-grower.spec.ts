@@ -118,6 +118,13 @@ describe('leaf sprays', () => {
     }
   });
 
+  it('stand on edge every second one when they are few, to be seen from the side', () => {
+    const leaf = { at: [0, 1, 0] as [number, number, number], along: [1, 0, 0] as [number, number, number], size: 1, wind: 0, phase: 0, rank: 0, turn: 0.4 };
+    const flat = (standing: boolean) => LeafSprays.cards(leaf, 0.2, [1, 0, 0], 2, 2, standing).map((c) => Math.abs(c[0].normal[1]));
+    expect(flat(true)[1]).toBeLessThan(0.1);
+    expect(flat(true)[0]).toBe(flat(false)[0]);
+  });
+
   it('are drawn as a sprig: every leaf joined to a twig', () => {
     const { twigs, leaves } = SprigLayout.make({ ...DEFAULT_FOLIAGE, count: 60 }, 5);
     expect(leaves.length).toBeGreaterThan(50);

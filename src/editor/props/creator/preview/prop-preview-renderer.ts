@@ -63,13 +63,14 @@ void main() {
   vec3 sun = normalize(vec3(0.5, 0.8, 0.35));
   vec4 texel = texture(uAlbedo, vUv);
   if (texel.a < uCutoff) discard;
-  vec3 albedo = texel.rgb;
-  albedo *= vExtra.x * 2.0;
-  float diffuse = max(dot(n, sun), 0.0) * 0.85;
-  vec3 sky = mix(vec3(0.22, 0.21, 0.20), vec3(0.32, 0.37, 0.45), n.y * 0.5 + 0.5);
+  // As in a scene: light adds up in linear colour, and goes on round leaves (leafLight in light.frag).
+  vec3 albedo = pow(texel.rgb, vec3(2.2)) * vExtra.x * 2.0;
+  float wrap = uCutoff > 0.0 ? 0.5 : 0.0;
+  float diffuse = max((dot(n, sun) + wrap) / (1.0 + wrap), 0.0);
+  vec3 sky = mix(vec3(0.24, 0.23, 0.22), vec3(0.34, 0.42, 0.55), n.y * 0.5 + 0.5);
   vec3 color = albedo * (diffuse * vec3(1.0, 0.96, 0.88) + sky) * vExtra.w;
   if (uMode == 2) color = vec3(vExtra.w);
-  outColor = vec4(pow(color, vec3(1.0 / 1.15)), 1.0);
+  outColor = vec4(uMode == 2 ? color : pow(color * 0.75, vec3(1.0 / 2.2)), 1.0);
 }`;
 
 /** The camera around the prop. */

@@ -20,8 +20,8 @@ const conifer: TreePreset = {
     barkStretch: 1.2,
     barkColor: '#6a5445',
     barkDark: '#2b211a',
-    leafColor: '#2a4a2b',
-    leafColor2: '#527843',
+    leafColor: '#3a5f36',
+    leafColor2: '#6b9050',
   },
 };
 
@@ -44,8 +44,8 @@ const pine: TreePreset = {
     barkStretch: 1.3,
     barkColor: '#a8714a',
     barkDark: '#3a2519',
-    leafColor: '#2f4d33',
-    leafColor2: '#5f8050',
+    leafColor: '#44683f',
+    leafColor2: '#7a9c5c',
   },
 };
 
@@ -68,8 +68,8 @@ const cypress: TreePreset = {
     barkStretch: 2,
     barkColor: '#7b6a5a',
     barkDark: '#362b22',
-    leafColor: '#274429',
-    leafColor2: '#4d6e3c',
+    leafColor: '#375c30',
+    leafColor2: '#678c48',
   },
 };
 
