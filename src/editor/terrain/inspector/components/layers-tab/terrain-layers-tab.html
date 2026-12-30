@@ -18,6 +18,9 @@
           @for (g of grounds; track g.id) {
             <option [value]="g.id" [selected]="textureSelectValue(l) === g.id">{{ g.label }}</option>
           }
+          @if (l.ground === 'grid') {
+            <option value="grid" [selected]="textureSelectValue(l) === 'grid'">{{ tr('ground.grid') }}</option>
+          }
           <option value="custom" [selected]="isCustomTexture(l)">{{ tr('button.custom') }}</option>
         </select><span></span>
         @if (isCustomTexture(l)) {

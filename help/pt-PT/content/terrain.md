@@ -35,7 +35,7 @@ Se tiveres um mapa de alturas, uma imagem em que o branco é alto e o preto é b
 
 ## Dar cor ao chão
 
-O chão é coberto por camadas, como relva, terra e rocha. Na aba {{editor.inspectors.terrain_inspector.button.layers}} cada uma tem uma textura e regras: em que alturas e inclinações aparece. A rocha nas encostas íngremes e a relva no plano aparecem sozinhas. Um terreno plano novo começa com uma grelha que tem uma linha a cada metro, para montares a cena à escala: troca-a por relva ou outro chão na primeira camada quando quiseres.
+O chão é coberto por camadas, como relva, terra e rocha. Na aba {{editor.inspectors.terrain_inspector.button.layers}} cada uma tem uma textura e regras: em que alturas e inclinações aparece. A rocha nas encostas íngremes e a relva no plano aparecem sozinhas. O primeiro terreno de uma cena mostra uma grelha com uma linha a cada metro, como guia para montares a cena à escala. O botão da régua, ao lado da vista da cena, troca entre a grelha e as texturas; o jogo mostra sempre as texturas.
 
 Para retocar à mão, abre a aba {{editor.inspectors.terrain_inspector.button.paint}}, escolhe uma camada e pinta. {{editor.inspectors.terrain_inspector.button.erase}} devolve as regras.
 

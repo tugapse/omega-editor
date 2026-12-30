@@ -35,7 +35,7 @@ If you have a height map, a picture where white is high and black is low, choose
 
 ## Colour the ground
 
-The ground is covered by layers, such as grass, dirt and rock. In the {{editor.inspectors.terrain_inspector.button.layers}} tab each one has a texture and rules: at which heights and slopes it appears. Rock on steep slopes and grass on flat ground come out by themselves. A new flat terrain starts with a grid that has a line each metre, to lay out the scene to scale: change it for grass or another ground in the first layer when you like.
+The ground is covered by layers, such as grass, dirt and rock. In the {{editor.inspectors.terrain_inspector.button.layers}} tab each one has a texture and rules: at which heights and slopes it appears. Rock on steep slopes and grass on flat ground come out by themselves. The first terrain of a scene shows a grid with a line each metre, as a guide to lay out the scene to scale. The ruler button beside the Scene view changes between the grid and the textures; the game always shows the textures.
 
 To touch it up by hand, open the {{editor.inspectors.terrain_inspector.button.paint}} tab, pick a layer and paint. {{editor.inspectors.terrain_inspector.button.erase}} brings the rules back.
 

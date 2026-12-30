@@ -1,7 +1,4 @@
-import { DEFAULT_TERRAIN_SETTINGS, MEASURE_GRID_METRES, SceneEntity, TerrainBehaviour, TerrainGrid, TerrainLayers } from 'omega-game-engine';
-import { scoped } from '../../../i18n/i18n';
-
-const tr = scoped('editor.scene.terrain_factory');
+import { DEFAULT_TERRAIN_SETTINGS, SceneEntity, TerrainBehaviour, TerrainGrid } from 'omega-game-engine';
 
 /** A new flat terrain: its blocks' size and detail, and how many across and deep. */
 export interface NewTerrainOptions {
@@ -76,19 +73,6 @@ export class TerrainFactory {
     const terrain = new TerrainBehaviour(gl, grid ? grid.settings : undefined);
     if (grid) terrain.grid = grid;
     entity.addBehaviour(terrain);
-    return entity;
-  }
-
-  /**
-   * A new flat terrain, whose first layer is a grid with its metres: it is changed for grass or another once the scene has a shape.
-   *
-   * @param gl The WebGL2 rendering context.
-   * @param name The name to assign to the entity.
-   * @param options Its blocks.
-   */
-  static createFlat(gl: WebGL2RenderingContext, name: string, options: NewTerrainOptions): SceneEntity {
-    const entity = TerrainFactory.createEntity(gl, name, TerrainFactory.flatGrid(options)), material = entity.getBehaviour(TerrainBehaviour)!.material;
-    material.layers[0] = TerrainLayers.make(tr('label.grid_layer'), 'grid', { tiling: MEASURE_GRID_METRES });
     return entity;
   }
 
