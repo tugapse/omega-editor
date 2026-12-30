@@ -31,7 +31,7 @@ const tr = scoped('editor.sound_mixer.sound_designer');
   imports: [DecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="designer-modal-backdrop" (click)="close.emit()">
+    <div class="designer-modal-backdrop">
       <div class="designer-modal-content" (click)="$event.stopPropagation()">
         <div class="designer-header">
           <h3 class="designer-title">{{ title }}</h3>

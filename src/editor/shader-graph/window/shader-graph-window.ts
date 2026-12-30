@@ -1,5 +1,6 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, OnDestroy, computed, inject, input, signal, viewChild } from '@angular/core';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
 import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
 import { EditorService } from '@editor/core/editor.service';
@@ -45,6 +46,7 @@ export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
   private readonly thumbnails = inject(ShaderGraphThumbnails);
   private readonly userNodes = inject(UserNodesService);
   private readonly editor = inject(EditorService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly projectId = input.required<string>();
   readonly file = input.required<ShaderGraphFile>();
@@ -97,8 +99,8 @@ export class ShaderGraphWindow implements AfterViewInit, OnDestroy {
   }
 
   /** Whether the window may close; asks first when there are unsaved changes. */
-  canClose(): boolean {
-    return !this.state.dirty() || confirm(tr('question.discard_changes', { path: this.file().path }));
+  canClose(): boolean | Promise<boolean> {
+    return !this.state.dirty() || this.confirmation.confirmDiscard(tr('question.discard_changes', { path: this.file().path }));
   }
 
   private async load(): Promise<void> {

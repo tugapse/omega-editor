@@ -1,6 +1,6 @@
 @if (open()) {
   @let o = options();
-  <div class="backdrop" (mousedown)="cancel()">
+  <div class="backdrop">
     <div class="window" role="dialog" [attr.aria-label]="tr('title.new_terrain')" (mousedown)="$event.stopPropagation()">
       <h3>{{ tr('title.new_terrain') }}</h3>
       <div class="body">

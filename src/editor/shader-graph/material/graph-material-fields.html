@@ -21,7 +21,11 @@
         <span class="values">
           <input type="color" [value]="hex(p)" (input)="setHex(p, $any($event.target).value)" />
           <input type="number" min="0" max="1" step="0.05" [value]="numbers(p)[3]" [attr.aria-label]="tr('label.alpha')"
-            (input)="setNumber(p, 3, $any($event.target).value)" />
+            [attr.title]="tr('label.alpha')" (input)="setNumber(p, 3, $any($event.target).value)" />
+          @if (isHdr(p)) {
+            <input type="number" min="0" step="0.1" [value]="intensity(p)" [attr.aria-label]="tr('label.intensity')"
+              [attr.title]="tr('label.intensity')" (input)="setIntensity(p, $any($event.target).value)" />
+          }
         </span>
       } @else if (p.control?.kind === 'switch') {
         <span class="values">

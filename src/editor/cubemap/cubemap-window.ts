@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, input, signal, viewChild } from '@angular/core';
 import { CUBEMAP_SIDES, CubemapFile, CubemapImages, CubemapSide } from 'omega-game-engine';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { CubemapFileRef, CubemapFilesService } from './cubemap-files.service';
 import { CubemapSideTile } from './side/cubemap-side-tile';
 import { sideName } from './side-names';
@@ -24,6 +25,7 @@ type Status = 'loading' | 'ready' | 'saving' | 'failed';
 export class CubemapWindow implements OnInit, OnDestroy {
   protected readonly tr = tr;
   private readonly files = inject(CubemapFilesService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly projectId = input.required<string>();
   readonly file = input.required<CubemapFileRef>();
@@ -75,8 +77,8 @@ export class CubemapWindow implements OnInit, OnDestroy {
   }
 
   /** Whether the window may close; asks first when there are unsaved changes. */
-  canClose(): boolean {
-    return !this.dirty() || confirm(tr('question.discard_changes', { path: this.file().path }));
+  canClose(): boolean | Promise<boolean> {
+    return !this.dirty() || this.confirmation.confirmDiscard(tr('question.discard_changes', { path: this.file().path }));
   }
 
   protected choose(side: CubemapSide, uri: string): void {

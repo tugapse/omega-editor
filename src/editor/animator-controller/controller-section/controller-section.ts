@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, Input, signal } from '@angu
 import { Animator, AnimatorControllers } from 'omega-game-engine';
 import { EditorService } from '@editor/core/editor.service';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { scoped } from '../../../i18n/i18n';
 import { AnimatorControllerWindow } from '../controller-window/controller-window';
 
@@ -20,6 +21,7 @@ export class AnimatorControllerSection {
   protected readonly tr = tr;
   private editor = inject(EditorService);
   private windows = inject(WindowService);
+  private confirmation = inject(ConfirmationService);
 
   protected animator!: Animator;
   /** "3 states · 4 transitions · 2 parameters", or empty without a controller. */
@@ -42,8 +44,8 @@ export class AnimatorControllerSection {
     AnimatorControllerWindow.open(this.windows, this.animator.uuid, this.animator.parent?.name ?? '');
   }
 
-  remove(): void {
-    if (!confirm(tr('question.remove_controller'))) return;
+  async remove(): Promise<void> {
+    if (!(await this.confirmation.confirmAction(tr('question.remove_controller')))) return;
     this.animator.useController(null);
     this.changed();
   }

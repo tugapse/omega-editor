@@ -1,12 +1,13 @@
 import { previewCollapsed } from '../nodes/preview-node';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
-import { PortRef } from '../model/graph-types';
+import { PortRef, PortType } from '../model/graph-types';
+import { PendingWire, incompatibleNodeTypes } from '../model/port-match';
 import { NodeRegistry } from '../nodes/node-registry';
 import { ShaderGraphState } from '../state/shader-graph.state';
 import { tr } from '../shader-graph.i18n';
 import { NodePalette } from '../palette/node-palette';
 import { GraphNodeView, PortPress } from './graph-node-view';
-import { boxBetween, graphBounds, groupBox, linkPath, nodesIn, portPosition } from './node-layout';
+import { HEADER_HEIGHT, NODE_WIDTH, boxBetween, graphBounds, groupBox, linkPath, nodesIn, portPosition } from './node-layout';
 import { GraphGroupView } from './graph-group-view';
 import { CanvasMenu, MenuItem } from './canvas-menu';
 import { PORT_COLORS } from './port-colors';
@@ -23,7 +24,7 @@ type Gesture =
   | { kind: 'pan'; id: number; x: number; y: number; moved: boolean; button: number }
   | { kind: 'box'; id: number; x: number; y: number; add: boolean; moved: boolean }
   | { kind: 'move'; id: number; x: number; y: number; drag: string }
-  | { kind: 'link'; id: number; from: PortRef };
+  | { kind: 'link'; id: number; side: 'in' | 'out'; ref: PortRef; x: number; y: number; moved: boolean };
 
 let drags = 0;
 
@@ -68,7 +69,7 @@ export class GraphCanvas {
   readonly notice = output<string>();
 
   protected readonly view = signal<View>({ x: 0, y: 0, zoom: 1 });
-  protected readonly palette = signal<{ x: number; y: number; at: { x: number; y: number } } | null>(null);
+  protected readonly palette = signal<{ x: number; y: number; at: { x: number; y: number }; wire?: PendingWire } | null>(null);
   /** The link being dragged, from its output to the pointer (canvas units). */
   protected readonly loose = signal<{ path: string; color: string } | null>(null);
   protected readonly menu = signal<MenuState | null>(null);
@@ -114,11 +115,16 @@ export class GraphCanvas {
 
   protected readonly unavailable = computed(() => {
     const own = this.state.subgraphType();
-    return new Set(NodeRegistry.all().filter((d) => {
+    const blocked = new Set(NodeRegistry.all().filter((d) => {
       // A subgraph has Inputs and Outputs instead of the surface, and is no node of its own.
       if (own) return d.type === own || d.category === 'output' || !!d.graphOnly;
       return d.category === 'subgraph' || (d.single && this.state.graph().nodes.some((n) => n.type === d.type));
     }).map((d) => d.type));
+    const wire = this.palette()?.wire;
+    if (wire) {
+      for (const type of incompatibleNodeTypes(NodeRegistry.all(), wire)) blocked.add(type);
+    }
+    return blocked;
   });
 
   protected readonly noLinks: ReadonlySet<string> = new Set();
@@ -174,15 +180,23 @@ export class GraphCanvas {
     return { x: (clientX - rect.left - v.x) / v.zoom, y: (clientY - rect.top - v.y) / v.zoom };
   }
 
-  private openPalette(clientX: number, clientY: number): void {
+  private openPalette(clientX: number, clientY: number, wire?: PendingWire): void {
     const rect = this.host.nativeElement.getBoundingClientRect();
-    this.palette.set({ x: clientX - rect.left, y: clientY - rect.top, at: this.toCanvas(clientX, clientY) });
+    this.palette.set({ x: clientX - rect.left, y: clientY - rect.top, at: this.toCanvas(clientX, clientY), ...(wire ? { wire } : {}) });
   }
 
   protected addFromPalette(type: string): void {
-    const at = this.palette()?.at ?? { x: 0, y: 0 };
-    this.state.addNode(type, at.x, at.y);
+    const p = this.palette();
+    const at = p?.at ?? { x: 0, y: 0 };
+    if (p?.wire) {
+      const x = p.wire.side === 'in' ? at.x - NODE_WIDTH : at.x;
+      const y = at.y - HEADER_HEIGHT;
+      this.state.addNodeAndConnect(type, x, y, p.wire);
+    } else {
+      this.state.addNode(type, at.x, at.y);
+    }
     this.palette.set(null);
+    this.loose.set(null);
     this.host.nativeElement.focus();
   }
 
@@ -231,7 +245,10 @@ export class GraphCanvas {
   }
 
   private closePopups(): void {
-    if (this.palette()) this.palette.set(null);
+    if (this.palette()) {
+      this.palette.set(null);
+      this.loose.set(null);
+    }
     if (this.menu()) this.menu.set(null);
   }
 
@@ -248,6 +265,7 @@ export class GraphCanvas {
 
   protected closePalette(): void {
     this.palette.set(null);
+    this.loose.set(null);
     this.host.nativeElement.focus();
   }
 
@@ -284,16 +302,20 @@ export class GraphCanvas {
   protected onPortPress(press: PortPress): void {
     this.host.nativeElement.focus();
     this.palette.set(null);
-    let from: PortRef = { node: press.node, port: press.port };
+    let side: 'in' | 'out' = press.side;
+    let ref: PortRef = { node: press.node, port: press.port };
     if (press.side === 'in') {
-      // Dragging a linked input picks its link up from the output it comes from.
+      // Dragging a linked input picks its link up from the output it comes from;
+      // dragging an unlinked input starts a reverse wire to connect or create a source node.
       const link = this.state.graph().links.find((l) => l.to.node === press.node && l.to.port === press.port);
-      if (!link) return;
-      from = link.from;
-      this.state.disconnect(link.to);
+      if (link) {
+        side = 'out';
+        ref = link.from;
+        this.state.disconnect(link.to);
+      }
     }
     this.capture(press.event);
-    this.gesture = { kind: 'link', id: press.event.pointerId, from };
+    this.gesture = { kind: 'link', id: press.event.pointerId, side, ref, x: press.event.clientX, y: press.event.clientY, moved: false };
     this.updateLoose(press.event);
   }
 
@@ -319,6 +341,7 @@ export class GraphCanvas {
       g.x = event.clientX;
       g.y = event.clientY;
     } else {
+      if (!g.moved && Math.abs(event.clientX - g.x) + Math.abs(event.clientY - g.y) > 4) g.moved = true;
       this.updateLoose(event);
     }
   }
@@ -340,11 +363,24 @@ export class GraphCanvas {
     }
     if (g.kind === 'pan' && !g.moved && g.button === 2) this.openMenu(event.clientX, event.clientY);
     if (g.kind === 'link') {
-      this.loose.set(null);
+      if (event.type === 'pointercancel') {
+        this.loose.set(null);
+        return;
+      }
       const target = this.portAt(event.clientX, event.clientY);
-      if (target?.side === 'in') {
-        const refused = this.state.connect(g.from, { node: target.node, port: target.port });
+      if (g.side === 'out' && target?.side === 'in') {
+        this.loose.set(null);
+        const refused = this.state.connect(g.ref, { node: target.node, port: target.port });
         if (refused) this.notice.emit(tr(`status.link_refused_${refused}`));
+      } else if (g.side === 'in' && target?.side === 'out') {
+        this.loose.set(null);
+        const refused = this.state.connect({ node: target.node, port: target.port }, g.ref);
+        if (refused) this.notice.emit(tr(`status.link_refused_${refused}`));
+      } else if (!target && g.moved && !this.nodeAt(event.clientX, event.clientY)) {
+        // Dropped onto empty workspace: keep the wire visible and open the node palette to auto-connect.
+        this.openPalette(event.clientX, event.clientY, { side: g.side, ref: g.ref, type: this.portType(g.side, g.ref) });
+      } else {
+        this.loose.set(null);
       }
     }
   }
@@ -394,10 +430,28 @@ export class GraphCanvas {
     const g = this.gesture;
     if (g?.kind !== 'link') return;
     const graph = this.state.graph();
-    const a = portPosition(graph, g.from, 'out');
-    if (!a) return;
-    const type = this.state.result().portTypes.get(`${g.from.node}:${g.from.port}`) ?? 'float';
-    this.loose.set({ path: linkPath(a, this.toCanvas(event.clientX, event.clientY)), color: PORT_COLORS[type] });
+    const anchor = portPosition(graph, g.ref, g.side);
+    if (!anchor) return;
+    const tip = this.toCanvas(event.clientX, event.clientY);
+    const path = g.side === 'out' ? linkPath(anchor, tip) : linkPath(tip, anchor);
+    this.loose.set({ path, color: PORT_COLORS[this.portType(g.side, g.ref)] });
+  }
+
+  /** Resolved type of a port, falling back to its declared type when not reached by the compiler. */
+  private portType(side: 'in' | 'out', ref: PortRef): PortType {
+    const resolved = this.state.result().portTypes.get(`${ref.node}:${ref.port}`);
+    if (resolved) return resolved;
+    const node = this.state.graph().nodes.find((n) => n.id === ref.node);
+    const def = node && NodeRegistry.forNode(node);
+    const list = side === 'out' ? def?.outputs : def?.inputs;
+    const declared = list?.find((p) => p.id === ref.port)?.type;
+    return !declared || declared === 'dynamic' ? 'float' : declared;
+  }
+
+  /** The node under a screen point, if any. */
+  private nodeAt(clientX: number, clientY: number): string | null {
+    const el = (this.host.nativeElement.ownerDocument.elementFromPoint(clientX, clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-node-id]');
+    return el?.dataset['nodeId'] ?? null;
   }
 
   /** The port dot under a screen point. */

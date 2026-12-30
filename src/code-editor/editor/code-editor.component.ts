@@ -25,6 +25,7 @@ import { LoadingService } from "src/app/services/loading.service";
 import { ActivatedRoute, Router } from "@angular/router";
 import { EditorReuseStrategy } from "src/app/routing/editor-reuse.strategy";
 import { WindowService } from "@editor/shell/window/window.service";
+import { ConfirmationService } from "src/app/services/confirmation.service";
 import { PopOutService } from "@editor/shell/pop-out/pop-out.service";
 import { WorkspaceLayoutService } from "@editor/shell/docking/workspace-layout.service";
 import { PaneResizer } from "@editor/shell/workspace/pane-resizer";
@@ -91,6 +92,7 @@ export class CodeWorkspaceComponent
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private windows = inject(WindowService);
+  private confirmation = inject(ConfirmationService);
   private popOut = inject(PopOutService);
   protected layout = inject(WorkspaceLayoutService);
   private parkedEditor = inject(EditorReuseStrategy);
@@ -399,17 +401,18 @@ export class CodeWorkspaceComponent
    * @param event The mouse event to stop propagation.
    * @param tabToClose The tab instance to close.
    */
-  public closeTab(event: MouseEvent, tabToClose: EditorTab): void {
+  public async closeTab(event: MouseEvent, tabToClose: EditorTab): Promise<void> {
     event.stopPropagation();
 
     if (tabToClose.isDirty) {
-      const confirmClose = confirm(
+      const confirmClose = await this.confirmation.confirmDiscard(
         tr('question.discard_changes', { path: tabToClose.file.path }),
       );
       if (!confirmClose) return;
     }
 
     this.forceCloseTab(tabToClose);
+    this.cdr.markForCheck();
   }
 
   /**
@@ -467,13 +470,13 @@ export class CodeWorkspaceComponent
   }
 
   /** Whether the page may be left; asks first when there are unsaved scripts. */
-  public canLeave(): boolean {
-    return !this.hasUnsavedChanges() || confirm(tr('question.unsaved_changes_go_back'));
+  public canLeave(): boolean | Promise<boolean> {
+    return !this.hasUnsavedChanges() || this.confirmation.confirmDiscard(tr('question.unsaved_changes_go_back'));
   }
 
   /** A window asks before it closes. */
-  public canClose(): boolean {
-    return !this.hasUnsavedChanges() || confirm(tr('question.unsaved_changes_close'));
+  public canClose(): boolean | Promise<boolean> {
+    return !this.hasUnsavedChanges() || this.confirmation.confirmDiscard(tr('question.unsaved_changes_close'));
   }
 
   /** Opens the code editor in a browser window of its own, beside the scene. Call it from a click. */
@@ -588,7 +591,7 @@ export class CodeWorkspaceComponent
       ? this.scripts.filter((f) => f.path.startsWith(node.relativePath ? `${node.relativePath}/` : ""))
       : this.scripts.filter((f) => f.path === node.relativePath);
     if (doomed.length === 0) return;
-    if (!confirm(tr('question.delete_node_confirmation', { value1: doomed.length === 1 ? ScriptPaths.toVirtual(doomed[0].path) : `${doomed.length} scripts in ${node.name}` }))) return;
+    if (!(await this.confirmation.confirmAction(tr('question.delete_node_confirmation', { value1: doomed.length === 1 ? ScriptPaths.toVirtual(doomed[0].path) : `${doomed.length} scripts in ${node.name}` })))) return;
 
     try {
       for (const script of doomed) {
