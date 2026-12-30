@@ -1,6 +1,6 @@
 @if (open()) {
   @let o = options();
-  <div class="backdrop" (mousedown)="cancel()">
+  <div class="backdrop">
     <div class="window wide" role="dialog" [attr.aria-label]="tr('title.terrain_from_heightmap')" (mousedown)="$event.stopPropagation()">
       <h3>{{ tr('title.terrain_from_heightmap') }}</h3>
       <div class="body">

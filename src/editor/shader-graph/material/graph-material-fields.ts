@@ -9,6 +9,7 @@ import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { ShaderGraphWindow } from '../window/shader-graph-window';
 import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
 import { colorToHex, hexToColor } from '@editor/shared/color-hex';
+import { decomposeHdrColor, withHdrHex, withHdrIntensity } from '@editor/shared/hdr-color';
 import { shaderGraphsRefreshed } from '../scene/shader-graph-scene';
 import { tr } from '../shader-graph.i18n';
 
@@ -85,8 +86,17 @@ export class GraphMaterialFields {
     return this.material().numbersOf(p);
   }
 
+  protected isHdr(p: GraphProperty): boolean {
+    return p.control?.kind === 'hdr';
+  }
+
   protected hex(p: GraphProperty): string {
-    return colorToHex(this.numbers(p));
+    const n = this.numbers(p);
+    return this.isHdr(p) ? decomposeHdrColor(n).hex : colorToHex(n);
+  }
+
+  protected intensity(p: GraphProperty): number {
+    return decomposeHdrColor(this.numbers(p)).intensity;
   }
 
   protected setNumber(p: GraphProperty, index: number, raw: string): void {
@@ -98,7 +108,14 @@ export class GraphMaterialFields {
   }
 
   protected setHex(p: GraphProperty, hex: string): void {
-    this.set(p, hexToColor(hex, this.numbers(p)[3] ?? 1));
+    const n = this.numbers(p);
+    this.set(p, this.isHdr(p) ? withHdrHex(n, hex) : hexToColor(hex, n[3] ?? 1));
+  }
+
+  protected setIntensity(p: GraphProperty, raw: string): void {
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return;
+    this.set(p, withHdrIntensity(this.numbers(p), n));
   }
 
   protected reset(p: GraphProperty): void {

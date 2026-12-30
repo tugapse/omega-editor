@@ -7,7 +7,7 @@ export const WINDOW_CONTENT_ATTRIBUTE = 'data-window-content';
 
 /** A component shown in a window may refuse to close (unsaved changes). */
 interface Closable {
-  canClose?(): boolean;
+  canClose?(): boolean | Promise<boolean>;
 }
 
 /**
@@ -21,6 +21,7 @@ export class WindowContents {
   private readonly injector = inject(EnvironmentInjector);
   private readonly windows = inject(WindowService);
   private readonly refs = new Map<string, ComponentRef<unknown>>();
+  private readonly closing = new Set<string>();
 
   constructor() {
     this.windows.windows$.subscribe((open) => this.sync(open));
@@ -45,14 +46,24 @@ export class WindowContents {
   }
 
   /** Closes a window, unless what it shows asks to stay. */
-  close(id: string): void {
+  async close(id: string): Promise<void> {
+    if (this.closing.has(id)) return;
     const content = this.refs.get(id)?.instance as Closable | undefined;
-    if (content?.canClose?.() === false) return;
+    const check = content?.canClose?.();
+    if (check === false) return;
+    if (check instanceof Promise) {
+      this.closing.add(id);
+      try {
+        if (!(await check)) return;
+      } finally {
+        this.closing.delete(id);
+      }
+    }
     this.windows.close(id);
   }
 
-  closeAll(): void {
-    for (const id of [...this.refs.keys()]) this.close(id);
+  async closeAll(): Promise<void> {
+    for (const id of [...this.refs.keys()]) await this.close(id);
   }
 
   private sync(open: readonly WindowConfig[]): void {

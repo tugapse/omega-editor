@@ -1,4 +1,4 @@
-<div class="backdrop" (mousedown)="close()">
+<div class="backdrop">
   <form class="dialog wide" role="dialog" aria-labelledby="bd-title" (mousedown)="$event.stopPropagation()" (submit)="$event.preventDefault(); build()" (keydown.escape)="close()">
     <header>
       <h3 id="bd-title"><i class="fa-solid fa-rocket"></i> {{ tr('title.build', { name: project().name }) }}</h3>

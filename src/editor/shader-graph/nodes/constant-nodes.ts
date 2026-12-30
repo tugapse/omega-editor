@@ -2,6 +2,7 @@
 import { literal } from '../model/port-types';
 import { NodeDef } from './node-definition';
 import { PortType } from '../model/graph-types';
+import { COLOR_MODE_SETTING } from './property-nodes';
 
 function constant(name: string, type: PortType, kind: 'number' | 'vector' | 'color', value: number[]): NodeDef {
   return {
@@ -10,7 +11,10 @@ function constant(name: string, type: PortType, kind: 'number' | 'vector' | 'col
     labelKey: `node.constant_${name}`,
     inputs: [],
     outputs: [{ id: 'out', labelKey: 'port.value', type }],
-    settings: [{ id: 'value', labelKey: 'setting.value', kind, default: value }],
+    settings: [
+      ...(kind === 'color' ? [COLOR_MODE_SETTING] : []),
+      { id: 'value', labelKey: 'setting.value', kind, default: value },
+    ],
     emit: (ctx) => ({ out: literal(type, ctx.setting('value') as number[]) }),
   };
 }

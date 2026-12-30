@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { firstValueFrom, Observable, Subject } from 'rxjs';
 import { scoped } from '../../i18n/i18n';
 
 const tr = scoped('app.services.confirmation');
@@ -56,6 +56,26 @@ export class ConfirmationService {
       cancelText: request.cancelText || tr('button.cancel'),
     });
     return this.currentResultSubject.asObservable();
+  }
+
+  /** Opens the confirmation modal and resolves to true if confirmed, false if cancelled. */
+  public ask(request: ConfirmationRequest): Promise<boolean> {
+    return firstValueFrom(this.confirm(request), { defaultValue: false });
+  }
+
+  /** Asks the user to confirm discarding unsaved changes. */
+  public confirmDiscard(message: string): Promise<boolean> {
+    return this.ask({
+      title: tr('title.unsaved_changes'),
+      message,
+      confirmText: tr('button.discard'),
+      cancelText: tr('button.cancel'),
+    });
+  }
+
+  /** Asks the user to confirm a destructive or irreversible action. */
+  public confirmAction(message: string, title = tr('title.confirm')): Promise<boolean> {
+    return this.ask({ title, message });
   }
 
   /**

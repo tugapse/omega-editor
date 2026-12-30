@@ -8,6 +8,7 @@ import { NodeRegistry } from '../nodes/node-registry';
 import { wouldCycle } from '../compiler/graph-order';
 import { groupsWithout } from './graph-groups';
 import { freshId } from './fresh-id';
+import { PendingWire, matchingPort } from './port-match';
 
 export { freshId };
 
@@ -18,6 +19,24 @@ export function addNode(graph: ShaderGraph, type: string, x: number, y: number):
   const id = freshId('n', graph.nodes.map((n) => n.id));
   const node: GraphNode = { id, type, x: Math.round(x), y: Math.round(y), values: {} };
   return { graph: { ...graph, nodes: [...graph.nodes, node] }, id };
+}
+
+/**
+ * Adds a node and immediately links it to a dropped wire (first compatible port).
+ * Returns the updated graph as a single atomic edit, or null when the node cannot be added.
+ */
+export function addNodeAndConnect(
+  graph: ShaderGraph, type: string, x: number, y: number, wire: PendingWire, types: ReadonlyMap<string, PortType>,
+): { graph: ShaderGraph; id: string } | null {
+  const added = addNode(graph, type, x, y);
+  if (!added) return null;
+  const def = NodeRegistry.get(type);
+  const port = def ? matchingPort(def, wire) : null;
+  if (!port) return added;
+  const from = wire.side === 'out' ? wire.ref : { node: added.id, port };
+  const to = wire.side === 'out' ? { node: added.id, port } : wire.ref;
+  const linked = connect(added.graph, from, to, types);
+  return 'graph' in linked ? { graph: linked.graph, id: added.id } : added;
 }
 
 /** Moves nodes by an offset. */

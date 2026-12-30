@@ -17,7 +17,7 @@ const tr = scoped('app.home.project_dialogs.delete_project_dialog');
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="backdrop" (mousedown)="close()">
+    <div class="backdrop">
       <form class="dialog" role="alertdialog" aria-labelledby="dp-title" (mousedown)="$event.stopPropagation()" (ngSubmit)="confirm()" (keydown.escape)="close()">
         <header>
           <h3 id="dp-title" class="danger"><i class="fa-solid fa-trash"></i> {{ tr('title.delete_project_question', { name: project().name }) }}</h3>

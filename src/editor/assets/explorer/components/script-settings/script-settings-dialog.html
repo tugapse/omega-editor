@@ -1,4 +1,4 @@
-<div class="backdrop" (mousedown)="$event.target === $event.currentTarget && !busy() && closed.emit()">
+<div class="backdrop">
   <form class="dialog" role="dialog" aria-labelledby="script-settings-title" (submit)="submit($event)">
     <header>
       <h3 id="script-settings-title"><i class="fa-solid fa-file-code"></i> {{ tr('title.script_settings', { name: settings().file.name }) }}</h3>

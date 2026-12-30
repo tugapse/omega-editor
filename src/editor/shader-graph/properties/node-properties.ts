@@ -13,6 +13,7 @@ import { visibleInputs } from '../canvas/node-layout';
 import { ShaderGraphState } from '../state/shader-graph.state';
 import { tr } from '../shader-graph.i18n';
 import { colorToHex, hexToColor } from '@editor/shared/color-hex';
+import { clampSdrColor, decomposeHdrColor, withHdrHex, withHdrIntensity } from '@editor/shared/hdr-color';
 
 /** A texture a property may default to. */
 export interface TextureOption {
@@ -98,13 +99,26 @@ export class NodeProperties {
     return String(this.setting(def));
   }
 
+  protected isHdrColor(): boolean {
+    return this.node()?.values['mode'] === 'hdr';
+  }
+
   protected hex(numbers: readonly number[]): string {
-    return colorToHex(numbers);
+    return this.isHdrColor() ? decomposeHdrColor(numbers).hex : colorToHex(numbers);
+  }
+
+  protected intensity(numbers: readonly number[]): number {
+    return decomposeHdrColor(numbers).intensity;
   }
 
   protected set(key: string, value: NodeValue): void {
     const node = this.node();
-    if (node) this.state.setValue(node.id, key, value);
+    if (!node) return;
+    this.state.setValue(node.id, key, value);
+    // Leaving HDR mode clamps RGB back to 0..1 so the colour matches the picker.
+    if (key === 'mode' && value === 'default' && Array.isArray(node.values['value'])) {
+      this.state.setValue(node.id, 'value', clampSdrColor(node.values['value']));
+    }
   }
 
   protected setNumber(key: string, numbers: readonly number[], index: number, raw: string): void {
@@ -116,7 +130,13 @@ export class NodeProperties {
   }
 
   protected setHex(key: string, numbers: readonly number[], hex: string): void {
-    this.set(key, hexToColor(hex, numbers[3] ?? 1));
+    this.set(key, this.isHdrColor() ? withHdrHex(numbers, hex) : hexToColor(hex, numbers[3] ?? 1));
+  }
+
+  protected setIntensity(key: string, numbers: readonly number[], raw: string): void {
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return;
+    this.set(key, withHdrIntensity(numbers, n));
   }
 
   /** A colour picked for an unlinked input, with as many numbers as it takes. */

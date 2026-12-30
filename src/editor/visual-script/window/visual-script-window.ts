@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, OnDestroy, computed,
 import { AssetsExplorerService } from '@editor/assets/explorer/assets-explorer.service';
 import { EditorSettingsService } from '@editor/core/editor.settings';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { ScriptBuildService } from 'src/code-editor/script-build.service';
 import { NodeGraphCanvas } from '../../node-graph/canvas/graph-canvas';
 import { GRAPH_CANVAS_HOST } from '../../node-graph/canvas/graph-canvas-host';
@@ -33,6 +34,7 @@ export class VisualScriptWindow implements AfterViewInit, OnDestroy {
   private readonly explorer = inject(AssetsExplorerService);
   private readonly builds = inject(ScriptBuildService);
   private readonly editorSettings = inject(EditorSettingsService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly projectId = input.required<string>();
   readonly file = input.required<VisualScriptFile>();
@@ -68,8 +70,8 @@ export class VisualScriptWindow implements AfterViewInit, OnDestroy {
     clearTimeout(this.noticeTimer);
   }
 
-  canClose(): boolean {
-    return !this.state.dirty() || confirm(tr('question.discard_changes', { path: this.file().path }));
+  canClose(): boolean | Promise<boolean> {
+    return !this.state.dirty() || this.confirmation.confirmDiscard(tr('question.discard_changes', { path: this.file().path }));
   }
 
   private async load(): Promise<void> {

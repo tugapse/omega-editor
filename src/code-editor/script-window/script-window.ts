@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { scoped } from '../../i18n/i18n';
 import { VisualScriptFilesService } from '@editor/visual-script/files/visual-script-files.service';
 import { AssetCodeService, ScriptFile } from '../asset-code.service';
@@ -48,6 +49,7 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
   private readonly monaco = inject(MonacoService);
   private readonly code = inject(AssetCodeService);
   private readonly visualScripts = inject(VisualScriptFilesService);
+  private readonly confirmation = inject(ConfirmationService);
   private readonly builds = inject(ScriptBuildService);
 
   protected readonly status = signal<ScriptWindowStatus>('loading');
@@ -79,8 +81,8 @@ export class ScriptWindow implements AfterViewInit, OnDestroy {
   }
 
   /** Whether the window may close; asks first when there are unsaved changes. */
-  canClose(): boolean {
-    return !this.dirty() || confirm(tr('question.discard_changes', { path: this.path }));
+  canClose(): boolean | Promise<boolean> {
+    return !this.dirty() || this.confirmation.confirmDiscard(tr('question.discard_changes', { path: this.path }));
   }
 
   /** Saves the script, checks the project's types and compiles it. */
