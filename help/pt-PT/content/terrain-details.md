@@ -37,7 +37,7 @@ Começa por um tipo como {{editor.prop_creator.label.preset_meadow}} ou {{editor
 
 Também podes limitá-lo a certas inclinações, alturas e camadas.
 
-As árvores de um terreno começam por ser três destes: uma folhosa, uma conífera e uma bétula. São criadas em `Props/Trees` da primeira vez, e podes mudá-las. Um terreno com as árvores simples de antes fica com elas até escolheres {{editor.inspectors.terrain_inspector.button.use_real_trees}}.
+As árvores de um terreno começam por ser seis destes: uma folhosa, uma conífera, uma bétula, um carvalho, um pinheiro e um arbusto. São criadas em `Props/Trees` da primeira vez, e podes mudá-las. Um terreno com as árvores simples de antes fica com elas até escolheres {{editor.inspectors.terrain_inspector.button.use_real_trees}}.
 
 ## Usar fora de um terreno
 

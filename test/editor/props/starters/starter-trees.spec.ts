@@ -24,7 +24,8 @@ describe('StarterTrees', () => {
 
   it('makes only those the project does not have, baked', async () => {
     const sent: { file: File; path?: string }[] = [];
-    const have = [{ id: 'c1', virtualPath: 'Props/Trees/Conifer.prop' }, { id: 'c2', virtualPath: 'Props/Trees/Conifer.prop.bin' }, { id: 'b1', virtualPath: 'Props/Trees/Birch.prop' }, { id: 'b2', virtualPath: 'Props/Trees/Birch.prop.bin' }];
+const others = STARTER_TREES.slice(1);
+    const have = others.flatMap(({ file }) => ['prop', 'prop.bin'].map((end) => ({ id: `${file}.${end}`, virtualPath: `Props/Trees/${file}.${end}` })));
     const api = {
       listAssets: () => of({ assets: have }), updateRawAssetContent: () => of({}),
       uploadAsset: (_: string, file: File, folder?: string) => { sent.push({ file, path: `${folder}${file.name}` }); return of({ id: `n${sent.length}`, virtualPath: `${folder}${file.name}` }); },
@@ -34,7 +35,7 @@ describe('StarterTrees', () => {
     explorer.projectId.set('p');
     spyOn(explorer, 'refresh').and.resolveTo();
     const entries = await TestBed.inject(StarterTreesService).entries();
-    expect(entries?.map((e) => e.asset)).toEqual(['asset://n2', 'asset://c2', 'asset://b2']);
+    expect(entries?.map((e) => e.asset)).toEqual(['asset://n2', ...others.map(({ file }) => `asset://${file}.prop.bin`)]);
     expect(sent.map((s) => s.path)).toEqual(['Props/Trees/Broadleaf.prop', 'Props/Trees/Broadleaf.prop.bin']);
     const { header } = PropBinFile.read(new Uint8Array(await sent[1].file.arrayBuffer()));
     expect([header.category, header.levels, !!header.textures.albedo]).toEqual(['tree', 3, true]);

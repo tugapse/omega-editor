@@ -37,7 +37,7 @@ Start from a kind such as {{editor.prop_creator.label.preset_meadow}} or {{edito
 
 You can also limit it to some slopes, heights and layers.
 
-A terrain's trees start as three of these: a broadleaf, a conifer and a birch. They are made in `Props/Trees` the first time, and are yours to change. A terrain with the simple trees of before keeps them until you choose {{editor.inspectors.terrain_inspector.button.use_real_trees}}.
+A terrain's trees start as six of these: a broadleaf, a conifer, a birch, an oak, a pine and a bush. They are made in `Props/Trees` the first time, and are yours to change. A terrain with the simple trees of before keeps them until you choose {{editor.inspectors.terrain_inspector.button.use_real_trees}}.
 
 ## Use it away from a terrain
 
