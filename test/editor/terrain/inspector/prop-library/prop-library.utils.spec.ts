@@ -25,7 +25,7 @@ describe('prop library utils', () => {
 
   it('lists the built-ins, the project props and a missing current one', () => {
     const props = [{ asset: 'asset://1', label: 'Props/Oak' }];
-    expect(PropLibrary.choices('tree', props, 'asset://1', '?').map((c) => c.asset)).toEqual(['builtin:broadleaf', 'builtin:pine', 'asset://1']);
+    expect(PropLibrary.choices('stone', props, 'asset://1', '?').map((c) => c.asset)).toEqual(['builtin:pebble', 'asset://1']);
     expect(PropLibrary.choices('rock', props, 'asset://7', '?').at(-1)).toEqual({ asset: 'asset://7', label: '?' });
   });
 });

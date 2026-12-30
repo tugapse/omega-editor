@@ -35,6 +35,8 @@ Começa por um tipo como {{editor.prop_creator.label.preset_meadow}} ou {{editor
 
 Também podes limitá-lo a certas inclinações, alturas e camadas.
 
+As árvores de um terreno começam por ser três destes: uma folhosa, uma conífera e uma bétula. São criadas em `Props/Trees` da primeira vez, e podes mudá-las. Um terreno com as árvores simples de antes fica com elas até escolheres {{editor.inspectors.terrain_inspector.button.use_real_trees}}.
+
 ## Usar fora de um terreno
 
 Escolhe {{editor.prop_creator.button.make_prefab}} no topo do {{editor.prop_creator.label.prop_creator}}, ou no menu do ficheiro no Explorador de Assets. O prefab é criado ao lado, com o tamanho que tem num terreno e com a sua colisão. Arrasta-o para a cena como qualquer outro [prefab](../scene/prefabs.md). No inspetor de uma cópia podes escolher a {{editor.inspectors.engine_behaviour_inspector.label.variant}} e a {{editor.inspectors.engine_behaviour_inspector.label.wind_strength}}.

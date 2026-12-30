@@ -67,8 +67,9 @@ export class PropFilesService {
    * @param file The .prop file.
    * @param prop The recipe.
    * @param baked The .prop.bin bytes.
+   * @returns The baked file: `asset://<id>`.
    */
-  async save(projectId: string, file: PropFile, prop: PropDocument, baked: Uint8Array): Promise<void> {
+  async save(projectId: string, file: PropFile, prop: PropDocument, baked: Uint8Array): Promise<string> {
     await firstValueFrom(this.api.updateRawAssetContent(projectId, file.id, { text: PropDocumentFile.write(prop) }));
     const folder = AssetPaths.parent(file.path);
     const name = PropDocumentFile.bakedName(file.path.split('/').pop()!);
@@ -76,8 +77,10 @@ export class PropFilesService {
       projectId, new File([baked as Uint8Array<ArrayBuffer>], name, { type: 'application/octet-stream' }),
       folder ? `${folder}/` : '', undefined, 'replace',
     ));
-    Resources.reloadProp(`${ASSET_URI_PREFIX}${written.id}`);
+    const uri = `${ASSET_URI_PREFIX}${written.id}`;
+    Resources.reloadProp(uri);
     void this.explorer.refresh();
+    return uri;
   }
 
   /**

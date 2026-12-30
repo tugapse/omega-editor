@@ -15,7 +15,7 @@ export interface PropChoice {
   labelKey?: string;
 }
 
-/** The engine's built-in looks, as entries name them, per category. */
+/** The engine's built-in looks, as entries name them, per category. Its trees are only for the terrains that have them. */
 export const BUILTIN_CHOICES: Record<PropCategory, PropChoice[]> = {
   tree: [{ asset: 'builtin:broadleaf', labelKey: 'label.builtin_broadleaf' }, { asset: 'builtin:pine', labelKey: 'label.builtin_pine' }],
   grass: [{ asset: 'builtin:grass', labelKey: 'label.builtin_grass' }],
@@ -88,7 +88,7 @@ export class PropLibrary {
   }
 
   /**
-   * The choices of an entry's prop list: the category's built-in looks, its
+   * The choices of an entry's prop list: the category's built-in looks (of trees, the entry's own only), its
    * project props, and the entry's own prop when it is no longer there.
    * @param category The category.
    * @param props The project's props of the category.
@@ -96,7 +96,8 @@ export class PropLibrary {
    * @param missingLabel The label of a prop that is gone.
    */
   static choices(category: PropCategory, props: readonly PropChoice[], current: string, missingLabel: string): PropChoice[] {
-    const all = [...BUILTIN_CHOICES[category], ...props];
+    const builtin = category === 'tree' ? BUILTIN_CHOICES.tree.filter((c) => c.asset === current) : BUILTIN_CHOICES[category];
+    const all = [...builtin, ...props];
     return all.some((c) => c.asset === current) ? all : [...all, { asset: current, label: missingLabel }];
   }
 }
