@@ -21,7 +21,7 @@ export class GrassPresets {
       spread: t.spread ?? d.spread,
       lean: t.lean ?? d.lean,
       droop: t.droop ?? d.droop,
-      bladeWidth: t.bladeWidth ?? d.bladeWidth,
+      bladeWidth: kind.blade ? Math.round((kind.blade / kind.width) * 1000) / 1000 : t.bladeWidth ?? d.bladeWidth,
       heightVariation: t.heightVariation ?? d.heightVariation,
       width: kind.height > 0 ? Math.round((kind.width / kind.height) * 100) / 100 : d.width,
       color: GrassPresets.hex(kind.color),

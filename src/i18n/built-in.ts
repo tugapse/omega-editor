@@ -2531,6 +2531,8 @@ export const BUILT_IN: Record<string, string> = {
   "editor.inspectors.terrain_inspector.button.use_real_trees": "Use realistic trees",
   "editor.inspectors.terrain_inspector.info.simple_trees": "These are the simple trees of the engine. Realistic ones are made in the project, in Props/Trees, and you can change them.",
   "editor.inspectors.terrain_inspector.ground.grid": "Grid",
+  "editor.inspectors.terrain_inspector.label.short_grass": "Short grass",
+  "editor.inspectors.terrain_inspector.title.short_grass": "Short, thin grass that fills the ground between the tufts, near the camera",
   "editor.inspectors.texture_inspector.label.filter_mode": "Filter Mode",
   "editor.inspectors.texture_inspector.label.wrap_mode": "Wrap Mode",
   "editor.inspectors.texture_sampling.button.sampling": "Filter and repeat",
