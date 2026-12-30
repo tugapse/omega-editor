@@ -113,6 +113,7 @@ import { MaterialFilesService } from "@editor/materials/material-files.service";
 import { applyMaterialAsset } from "@editor/materials/material-scene";
 import { SceneRaycast } from "@editor/assets/explorer/scene-raycast";
 import { DefaultScene } from "./scene/default-scene";
+import { TerrainGuideService } from "@editor/terrain/guide/terrain-guide.service";
 import { EditorViews } from "@editor/viewport/camera/editor-views";
 import { ViewportPace } from "@editor/viewport/canvas/viewport-pace.service";
 import { ThumbnailCapture } from "@editor/viewport/camera/thumbnail-capture";
@@ -157,6 +158,7 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
 })
 export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   /** Lets the menu bar call the editor. */
+  private readonly terrainGuide = inject(TerrainGuideService);
   protected readonly menuHost = inject(EditorHostService);
   protected readonly tr = tr;
 
@@ -885,6 +887,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     view: ReturnType<typeof EditorViews.newer>,
   ): void {
     this.viewAssetId = assetId;
+    this.terrainGuide.open(assetId);
     if (view) {
       this.editorService.applyView(view);
       return;
@@ -1327,6 +1330,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param {number} ellapsed - The time elapsed since the last frame in milliseconds.
    */
   private onUpdateFrame(ellapsed: number): void {
+    this.terrainGuide.apply(this.scene, !this.outOfSceneView);
     ViewQuality.hideEffects(!this.outOfSceneView && !this.editorSettings.settings.viewport.isPostEffectsVisible);
     if (this.outOfSceneView !== this.wasOutOfSceneView)
       this.onViewModeChanged(this.outOfSceneView);
