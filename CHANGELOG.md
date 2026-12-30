@@ -11,6 +11,7 @@
 - **Prefabs of terrain details**: a tree or a stone of the Prop Creator becomes a prefab, with a button there or from its menu in the Asset Explorer, to use away from terrains. It has its levels of detail, wind and collision, and each copy can have another of its variants.
 - Trees stay full with distance: their simpler meshes keep more leaves, some of them on edge, and their crowns are lighter. The Prop Creator's preview has the light of a scene. Save a tree again for its new meshes.
 - Saving a prop changes the ones already in the open scene, on terrains and in prefabs, without opening it again.
+- **Simple settings for trees** in the Prop Creator: the species with a picture each, and the few settings that make most trees. The rest is under **Advanced**. Choosing another species by mistake no longer loses your tree: a button brings it back.
 - **Realistic trees** in the Prop Creator:
   - A **Crown** gives the tree its outline: round, oval, dome, cone, column or umbrella, with its width, where it starts and how uneven it is. The branches grow to its edge and end in leaves.
   - The trunk can part into several **leaders**, and branches can grow flat, as a fir's.
@@ -24,6 +25,7 @@
 
 ### Fixed
 
+- The box of a selected object follows its mesh when that changes, as when its prop is saved again.
 - **Bark of generated trees**: it was stretched once round and once up every branch, whatever its size. It now keeps its proportions and repeats up the branches, thin ones take fewer turns of it, and the generated bark joins itself without a seam. The Prop Creator has two settings for it: how many times it goes round the trunk, and its height. Trees saved before change when they are saved again.
 - The selection box appears around a model that is still loading, as after undoing a deletion.
 - The collision of a tree's trunk counted its low branches and leaves as trunk: players were stopped far from it. Save the tree again to correct it.

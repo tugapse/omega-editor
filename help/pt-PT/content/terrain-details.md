@@ -21,7 +21,9 @@ Os detalhes do terreno são as plantas e as pedras que um terreno espalha pelo c
 
 ### Árvores
 
-Uma árvore é construída passo a passo. Começa com um {{editor.prop_creator.label.node_trunk}}. Os ramos de {{editor.prop_creator.button.add_branches}} crescem no tronco, outros crescem desses, e {{editor.prop_creator.button.add_leaves}} é o último passo. Começa por um tipo pronto, como {{editor.prop_creator.label.tree_preset_oak}}, {{editor.prop_creator.label.tree_preset_pine}} ou {{editor.prop_creator.label.tree_preset_palm}}, e muda-o. Cada tipo tem a sua casca ({{editor.prop_creator.label.bark_kind}}) e a sua {{editor.prop_creator.label.tree_height}} em metros.
+Escolhe a {{editor.prop_creator.title.species}}, como {{editor.prop_creator.label.tree_preset_oak}}, {{editor.prop_creator.label.tree_preset_pine}} ou {{editor.prop_creator.label.tree_preset_palm}}. Depois define a {{editor.prop_creator.label.tree_height}} em metros, o {{editor.prop_creator.label.trunk_width}}, a copa, as {{editor.prop_creator.label.leaf_amount}} e as cores. {{editor.prop_creator.button.another_tree}} faz crescer uma diferente com as mesmas definições. Se escolheres outra espécie por engano, {{editor.prop_creator.button.previous_tree}} recupera a tua.
+
+{{editor.prop_creator.button.advanced}} mostra tudo o resto. Aí, uma árvore é construída passo a passo. Começa com um {{editor.prop_creator.label.node_trunk}}. Os ramos de {{editor.prop_creator.button.add_branches}} crescem no tronco, outros crescem desses, e {{editor.prop_creator.button.add_leaves}} é o último passo. Cada espécie tem a sua casca ({{editor.prop_creator.label.bark_kind}}).
 
 ### Relva
 

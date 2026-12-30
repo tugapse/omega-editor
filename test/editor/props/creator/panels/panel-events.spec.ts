@@ -7,14 +7,14 @@ import { DEFAULT_TREE_RECIPE, GeneratorId, PropMaterial, TreeRecipe } from '@edi
 import { TreeGenerator } from '@editor/props/generators/tree-generator';
 import { SourcePanel } from 'src/editor/props/creator/panels/source-panel/source-panel';
 import { TexturesPanel } from 'src/editor/props/creator/panels/textures-panel/textures-panel';
-import { TreePanel } from 'src/editor/props/creator/panels/tree-panel/tree-panel';
+import { TreeDetails } from 'src/editor/props/creator/panels/tree-panel/tree-details/tree-details';
 
 /** The Prop Creator's use of the panels, without its state and preview. */
 @Component({
-  imports: [TreePanel, SourcePanel, TexturesPanel],
+  imports: [TreeDetails, SourcePanel, TexturesPanel],
   template: `
     <editor-prop-source-panel category="tree" generator="tree" (changed)="generators.push($event)"></editor-prop-source-panel>
-    <editor-prop-tree-panel [recipe]="recipe()" (changed)="patch($event)"></editor-prop-tree-panel>
+    <editor-prop-tree-details [recipe]="recipe()" (changed)="patch($event)"></editor-prop-tree-details>
     <editor-prop-textures-panel [material]="material()" [parts]="parts" (changed)="material.set($event)"></editor-prop-textures-panel>
   `,
 })

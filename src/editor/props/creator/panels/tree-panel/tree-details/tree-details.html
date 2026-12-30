@@ -1,18 +1,5 @@
 @let r = recipe();
-<editor-inpector-toggle-panel [title]="tr('title.tree')">
-  <label class="row" [title]="tr('title.preset')">
-    {{ tr('label.preset') }}
-    <select (change)="applyPreset($event)">
-      <option value="" selected>{{ tr('label.choose') }}</option>
-      @for (p of presets; track p.id) {
-        <option [value]="$index">{{ presetLabel(p.id) }}</option>
-      }
-    </select>
-  </label>
-  <label class="row" [title]="tr('title.tree_height')">
-    {{ tr('label.tree_height') }}
-    <span class="inline"><input type="number" min="0.3" max="60" step="0.1" [value]="r.height" (change)="setHeight($event)"> m</span>
-  </label>
+<editor-inpector-toggle-panel [title]="tr('title.functions')">
   <div class="stack" role="listbox" [attr.aria-label]="tr('title.functions')">
     @for (n of r.nodes; track $index; let i = $index) {
       <div class="node" role="option" [class.on]="i === selected()" [class.depth-1]="i > 0" [attr.aria-selected]="i === selected()" (click)="select(i)">
@@ -54,8 +41,6 @@
       }
     </select>
   </label>
-  <label class="row">{{ tr('label.bark_colour') }}<input type="color" [value]="r.barkColor" (input)="setColour('barkColor', $event)"></label>
-  <label class="row">{{ tr('label.bark_dark') }}<input type="color" [value]="r.barkDark" (input)="setColour('barkDark', $event)"></label>
   <label class="row" [title]="tr('title.bark_repeat')">
     {{ tr('label.bark_repeat') }}
     <input type="range" min="1" max="6" step="1" [value]="r.barkRepeat" (input)="setBark('barkRepeat', $event)">
@@ -66,8 +51,6 @@
     <input type="range" min="0.25" max="4" step="0.05" [value]="r.barkStretch" (input)="setBark('barkStretch', $event)">
     <span>{{ (r.barkStretch * 100).toFixed(0) }}%</span>
   </label>
-  <label class="row">{{ tr('label.leaf_colour') }}<input type="color" [value]="r.leafColor" (input)="setColour('leafColor', $event)"></label>
-  <label class="row">{{ tr('label.leaf_colour_2') }}<input type="color" [value]="r.leafColor2" (input)="setColour('leafColor2', $event)"></label>
 </editor-inpector-toggle-panel>
 
 <editor-prop-foliage-panel

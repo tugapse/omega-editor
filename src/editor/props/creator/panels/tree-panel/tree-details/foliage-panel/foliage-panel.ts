@@ -3,7 +3,7 @@ import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/in
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
 import { FOLIAGE_PRESETS } from '@editor/props/generators/tree/foliage-presets';
 import { Foliage, LEAF_FORMS, LEAF_LAYOUTS } from '@editor/props/prop-types';
-import { tr } from '../../../prop-creator.utils';
+import { tr } from '../../../../prop-creator.utils';
 
 /** The settings that are numbers. */
 type FoliageNumber = { [K in keyof Foliage]: Foliage[K] extends number ? K : never }[keyof Foliage];
@@ -35,7 +35,7 @@ const SLIDERS: readonly FoliageSlider[] = [
   selector: 'editor-prop-foliage-panel',
   imports: [InpectorTogglePanel, RangeFillDirective],
   templateUrl: './foliage-panel.html',
-  styleUrls: ['../../panels.scss', './foliage-panel.scss'],
+  styleUrls: ['../../../panels.scss', './foliage-panel.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoliagePanel {
