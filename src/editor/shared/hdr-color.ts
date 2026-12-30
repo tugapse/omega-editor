@@ -1,53 +1,71 @@
 import { colorToHex, hexToColor } from './color-hex';
 
-/** An HDR sRGB colour split into a 0..1 base hex, alpha, and intensity multiplier (>= 1 when bright). */
+/** An HDR sRGB colour split into a base colour (0..1, as a picker shows it), an intensity multiplier and an alpha. */
 export interface HdrColorParts {
-  hex: string;
-  alpha: number;
+  base: number[];
   intensity: number;
+  alpha: number;
 }
 
-const round2 = (n: number): number => Math.round(n * 100) / 100;
-
-/** Splits an unclamped sRGB vec4 into a 0..1 picker hex, alpha and intensity multiplier. */
+/** Splits an unclamped sRGB vec4: its peak is the intensity when it is over 1. */
 export function decomposeHdrColor(numbers: readonly number[]): HdrColorParts {
-  const r = Math.max(numbers[0] ?? 0, 0);
-  const g = Math.max(numbers[1] ?? 0, 0);
-  const b = Math.max(numbers[2] ?? 0, 0);
-  const alpha = numbers[3] ?? 1;
-  const peak = Math.max(r, g, b);
-  if (peak > 1) {
-    return { hex: colorToHex([r / peak, g / peak, b / peak, alpha]), alpha, intensity: round2(peak) };
-  }
-  return { hex: colorToHex([r, g, b, alpha]), alpha, intensity: 1 };
+  const rgb = [0, 1, 2].map((i) => Math.max(numbers[i] ?? 0, 0));
+  const intensity = Math.max(...rgb, 1);
+  return { base: rgb.map((n) => n / intensity), intensity, alpha: numbers[3] ?? 1 };
 }
 
-/** Replaces the base hue of an HDR vec4 while keeping its intensity and alpha. */
-export function withHdrHex(numbers: readonly number[], hex: string): number[] {
-  const { intensity, alpha } = decomposeHdrColor(numbers);
-  const [r, g, b] = hexToColor(hex, alpha);
-  return [r * intensity, g * intensity, b * intensity, alpha];
-}
-
-/** Replaces the intensity multiplier of an HDR vec4 while keeping its normalized base colour and alpha. */
-export function withHdrIntensity(numbers: readonly number[], intensity: number): number[] {
-  const r = Math.max(numbers[0] ?? 0, 0);
-  const g = Math.max(numbers[1] ?? 0, 0);
-  const b = Math.max(numbers[2] ?? 0, 0);
-  const alpha = numbers[3] ?? 1;
-  const scale = Math.max(0, intensity);
-  const peak = Math.max(r, g, b);
-  if (peak <= 0) return [0, 0, 0, alpha];
-  const base = peak > 1 ? [r / peak, g / peak, b / peak] : [r, g, b];
-  return [base[0]! * scale, base[1]! * scale, base[2]! * scale, alpha];
+/** The unclamped sRGB vec4 of the parts. */
+export function composeHdrColor({ base, intensity, alpha }: HdrColorParts): number[] {
+  return [...base.map((n) => n * intensity), alpha];
 }
 
 /** Clamps an HDR vec4 back into the 0..1 sRGB range (when leaving HDR mode). */
 export function clampSdrColor(numbers: readonly number[]): number[] {
-  return [
-    Math.min(Math.max(numbers[0] ?? 0, 0), 1),
-    Math.min(Math.max(numbers[1] ?? 0, 0), 1),
-    Math.min(Math.max(numbers[2] ?? 0, 0), 1),
-    Math.min(Math.max(numbers[3] ?? 1, 0), 1),
-  ];
+  return [0, 1, 2, 3].map((i) => Math.min(Math.max(numbers[i] ?? (i === 3 ? 1 : 0), 0), 1));
+}
+
+/**
+ * HDR colours while they are edited. A vec4 alone does not say which base and
+ * intensity made it (black at any intensity, a dark colour made bright), so what
+ * was picked is remembered for as long as the colour is still that one.
+ */
+export class HdrColorEdits {
+  private readonly picked = new Map<string, HdrColorParts>();
+
+  /** The base colour for a picker ("#rrggbb"). */
+  hex(key: string, numbers: readonly number[]): string {
+    return colorToHex(this.parts(key, numbers).base);
+  }
+
+  intensity(key: string, numbers: readonly number[]): number {
+    return Math.round(this.parts(key, numbers).intensity * 1000) / 1000;
+  }
+
+  /** The colour with another base, at the same intensity. */
+  withHex(key: string, numbers: readonly number[], hex: string): number[] {
+    return this.pick(key, { ...this.parts(key, numbers), base: hexToColor(hex).slice(0, 3) });
+  }
+
+  /** The colour at another intensity, or null when the text is not one (an empty field, being typed). */
+  withIntensity(key: string, numbers: readonly number[], raw: string): number[] | null {
+    const intensity = Number(raw);
+    if (!raw.trim() || !Number.isFinite(intensity)) return null;
+    return this.pick(key, { ...this.parts(key, numbers), intensity: Math.max(0, intensity) });
+  }
+
+  /** Forgets what was picked: the keys are now of other colours. */
+  clear(): void {
+    this.picked.clear();
+  }
+
+  private pick(key: string, parts: HdrColorParts): number[] {
+    this.picked.set(key, parts);
+    return composeHdrColor(parts);
+  }
+
+  private parts(key: string, numbers: readonly number[]): HdrColorParts {
+    const picked = this.picked.get(key);
+    const same = picked && composeHdrColor(picked).slice(0, 3).every((n, i) => n === numbers[i]);
+    return same ? { ...picked, alpha: numbers[3] ?? 1 } : decomposeHdrColor(numbers);
+  }
 }

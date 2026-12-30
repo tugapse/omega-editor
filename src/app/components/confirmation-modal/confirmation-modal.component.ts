@@ -1,7 +1,9 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { Subscription } from 'rxjs';
 import { ConfirmationService, ConfirmationRequest } from '../../services/confirmation.service';
+
+import { PageInUse } from './page-in-use';
 
 /**
  * @description Component responsible for displaying a confirmation modal to the user.
@@ -20,6 +22,7 @@ export class ConfirmationModalComponent implements OnInit, OnDestroy {
   public request: ConfirmationRequest | null = null;
   /** Subscription object to manage the stream listener lifecycle. */
   private subscription: Subscription | null = null;
+  private readonly page = new PageInUse(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, () => this.cancel());
 
   /**
    * @param confirmationService Service responsible for managing confirmation requests and responses.
@@ -33,6 +36,7 @@ export class ConfirmationModalComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.subscription = this.confirmationService.confirmationRequest$.subscribe(request => {
       this.request = request;
+      this.page.enter();
     });
   }
 
@@ -41,6 +45,7 @@ export class ConfirmationModalComponent implements OnInit, OnDestroy {
    * Unsubscribes from the confirmation request stream to prevent memory leaks.
    */
   ngOnDestroy(): void {
+    this.page.leave();
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
@@ -69,5 +74,6 @@ export class ConfirmationModalComponent implements OnInit, OnDestroy {
    */
   close(): void {
     this.request = null;
+    this.page.leave();
   }
 }

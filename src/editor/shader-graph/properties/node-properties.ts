@@ -13,7 +13,7 @@ import { visibleInputs } from '../canvas/node-layout';
 import { ShaderGraphState } from '../state/shader-graph.state';
 import { tr } from '../shader-graph.i18n';
 import { colorToHex, hexToColor } from '@editor/shared/color-hex';
-import { clampSdrColor, decomposeHdrColor, withHdrHex, withHdrIntensity } from '@editor/shared/hdr-color';
+import { HdrColorEdits, clampSdrColor } from '@editor/shared/hdr-color';
 
 /** A texture a property may default to. */
 export interface TextureOption {
@@ -80,6 +80,7 @@ export class NodeProperties {
   });
 
   protected readonly builtins = BUILTINS;
+  private readonly hdr = new HdrColorEdits();
 
   protected readonly problems = computed(() => this.state.result().problems.map((p) => ({
     nodeId: p.nodeId,
@@ -103,12 +104,22 @@ export class NodeProperties {
     return this.node()?.values['mode'] === 'hdr';
   }
 
+  /** The colour of an unlinked input, for its picker. */
   protected hex(numbers: readonly number[]): string {
-    return this.isHdrColor() ? decomposeHdrColor(numbers).hex : colorToHex(numbers);
+    return colorToHex(numbers);
   }
 
-  protected intensity(numbers: readonly number[]): number {
-    return decomposeHdrColor(numbers).intensity;
+  /** The colour of a setting, for its picker. */
+  protected settingHex(key: string, numbers: readonly number[]): string {
+    return this.isHdrColor() ? this.hdr.hex(this.hdrKey(key), numbers) : colorToHex(numbers);
+  }
+
+  protected intensity(key: string, numbers: readonly number[]): number {
+    return this.hdr.intensity(this.hdrKey(key), numbers);
+  }
+
+  private hdrKey(key: string): string {
+    return `${this.node()?.id}:${key}`;
   }
 
   protected set(key: string, value: NodeValue): void {
@@ -130,13 +141,12 @@ export class NodeProperties {
   }
 
   protected setHex(key: string, numbers: readonly number[], hex: string): void {
-    this.set(key, this.isHdrColor() ? withHdrHex(numbers, hex) : hexToColor(hex, numbers[3] ?? 1));
+    this.set(key, this.isHdrColor() ? this.hdr.withHex(this.hdrKey(key), numbers, hex) : hexToColor(hex, numbers[3] ?? 1));
   }
 
   protected setIntensity(key: string, numbers: readonly number[], raw: string): void {
-    const n = Number(raw);
-    if (!Number.isFinite(n)) return;
-    this.set(key, withHdrIntensity(numbers, n));
+    const next = this.hdr.withIntensity(this.hdrKey(key), numbers, raw);
+    if (next) this.set(key, next);
   }
 
   /** A colour picked for an unlinked input, with as many numbers as it takes. */

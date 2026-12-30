@@ -3,6 +3,7 @@ import { GrassRecipe, ModelRecipe, RockRecipe, TreeRecipe } from '@editor/props/
 import { PropDefaults } from '@editor/props/prop-defaults';
 import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
 import { GrassDetails } from './panels/grass-panel/grass-details/grass-details';
 import { GrassPanel } from './panels/grass-panel/grass-panel';
@@ -43,6 +44,7 @@ export class PropCreatorComponent implements OnInit {
   protected readonly state = inject(PropCreatorState);
   protected readonly layout = inject(WorkspaceLayoutService);
   protected readonly viewWidth = VIEW_WIDTH;
+  private readonly confirmation = inject(ConfirmationService);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly file = input.required<PropFile>();
@@ -94,9 +96,9 @@ export class PropCreatorComponent implements OnInit {
   }
 
   /** Whether the window may close: not while it saves, and it asks first when there are unsaved changes. */
-  canClose(): boolean {
+  canClose(): boolean | Promise<boolean> {
     if (this.state.saving()?.phase === 'saving') return false;
-    return !this.state.dirty() || confirm(tr('question.discard', { name: this.file().path }));
+    return !this.state.dirty() || this.confirmation.confirmDiscard(tr('question.discard', { name: this.file().path }));
   }
 
   protected categoryLabel(): string {
