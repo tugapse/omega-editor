@@ -1,0 +1,13 @@
+<editor-inpector-toggle-panel [title]="title()">
+  <div class="kinds" role="group" [attr.aria-label]="title()">
+    @for (k of kinds(); track k.id) {
+      <button class="kind" [class.on]="k.id === current()" [attr.aria-pressed]="k.id === current()" [title]="hint()" (click)="picked.emit(k.id)">
+        <img [src]="k.picture" alt="" width="64" height="64" draggable="false">
+        <span>{{ k.name }}</span>
+      </button>
+    }
+  </div>
+  @if (backLabel(); as label) {
+    <button class="back" (click)="back.emit()" [title]="backHint()"><i class="fa-solid fa-rotate-left"></i> {{ label }}</button>
+  }
+</editor-inpector-toggle-panel>

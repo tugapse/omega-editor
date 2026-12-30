@@ -1,10 +1,12 @@
 /** The page `species-images.mjs` takes its pictures in. */
 import { PropBake } from '@editor/props/bake/prop-bake';
 import { PropPreviewRenderer } from '@editor/props/creator/preview/prop-preview-renderer';
+import { GRASS_STARTS } from '@editor/props/generators/grass/grass-kinds';
+import { PropGenerators } from '@editor/props/generators/prop-generators';
 import { TREE_PRESETS } from '@editor/props/generators/tree/tree-presets';
+import { PropPrefab } from '@editor/props/prefab/prop-prefab';
 import { PropDefaults } from '@editor/props/prop-defaults';
 import { PropDocument } from '@editor/props/prop-types';
-import { TreeTexture } from '@editor/props/textures/tree-texture';
 
 /** Drawn this many times larger, for smooth edges. */
 const LARGER = 4;
@@ -23,20 +25,29 @@ function filled(canvas: HTMLCanvasElement): [number, number, number, number] {
   return [left, top, right - left, bottom - top];
 }
 
-/** A species as a square picture on nothing, in a data URL. */
+/** What each picture is of: a tree of a species, or a bit of field of a kind of grass. */
+const DOCS: Record<string, () => PropDocument> = Object.fromEntries([
+  ...TREE_PRESETS.map(({ id, recipe }) => [id, () => ({ ...PropDefaults.create('tree'), recipe, variants: 1 })]),
+  ...GRASS_STARTS.map(({ id, recipe }) => [`grass-${id}`, () => ({ ...PropDefaults.create('grass'), recipe, variants: 1 })]),
+]);
+
+/** A square picture on nothing, in a data URL. */
 function picture(id: string, size: number): string {
-  const { recipe } = TREE_PRESETS.find((p) => p.id === id)!;
-  const doc = { ...PropDefaults.create('tree'), recipe, seed: 1, variants: 1 } as PropDocument;
+  const doc = DOCS[id](), generator = PropGenerators.get(doc.generator), recipe = doc.recipe as never, geometry = PropBake.geometry(doc), isGrass = doc.category === 'grass';
   const large = size * LARGER, view = document.createElement('canvas');
   view.style.cssText = `width:${large}px;height:${large}px`;
   document.body.append(view);
   const renderer = new PropPreviewRenderer(view);
   renderer.outdoors = false;
-  renderer.setMesh(PropBake.geometry(doc).meshes[0].mesh, true);
-  renderer.setTexture(pixels(TreeTexture.draw(recipe, doc.seed)), true);
-  renderer.setNormal(pixels(TreeTexture.relief(recipe.barkKind, doc.seed)), true);
-  renderer.alphaCutoff = recipe.nodes.some((n) => n.kind === 'leaf') ? 0.5 : 0;
-  renderer.draw({ yaw: 0.6, pitch: 0.08, distance: 2.1 });
+  renderer.metres = PropPrefab.metres({ category: doc.category, footprint: geometry.footprint, metres: generator.metres?.(recipe) });
+  const tall = geometry.footprint.height * renderer.metres;
+  // Close together: a clump of it.
+  if (isGrass) renderer.field = { reach: 0.12 + tall * 0.4, density: 40 + 14 / tall };
+  renderer.setMesh(geometry.meshes[0].mesh, true);
+  renderer.setTexture(pixels(generator.texture(recipe, doc.seed, new Map())), true);
+  renderer.setNormal(generator.relief ? pixels(generator.relief(recipe, doc.seed)) : null, true);
+  renderer.alphaCutoff = generator.alphaCutoff?.(recipe) ?? 0;
+  renderer.draw(isGrass ? { yaw: 0.6, pitch: 0.3, distance: 3.2 } : { yaw: 0.6, pitch: 0.08, distance: 2.1 });
   const drawn = Object.assign(document.createElement('canvas'), { width: large, height: large });
   drawn.getContext('2d')!.drawImage(view, 0, 0);
   renderer.destroy();
@@ -49,4 +60,4 @@ function picture(id: string, size: number): string {
   return out.toDataURL('image/webp', 0.85);
 }
 
-Object.assign(window, { species: TREE_PRESETS.map((p) => p.id), picture });
+Object.assign(window, { species: Object.keys(DOCS), picture });

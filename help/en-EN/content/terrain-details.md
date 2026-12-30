@@ -27,7 +27,9 @@ Choose a {{editor.prop_creator.title.species}}, such as {{editor.prop_creator.la
 
 ### Grass
 
-Start from a kind such as {{editor.prop_creator.label.preset_meadow}} or {{editor.prop_creator.label.preset_dry}}. Then set the number of {{editor.prop_creator.label.blades}}, how much they {{editor.prop_creator.label.lean}}, and their colours.
+Choose a kind, such as {{editor.prop_creator.label.grass_kind_meadow}}, {{editor.prop_creator.label.grass_kind_lawn}} or {{editor.prop_creator.label.grass_kind_clover}}. Then set its {{editor.prop_creator.label.grass_height}} in centimetres, how many {{editor.prop_creator.label.blades}} a tuft has and how wide they are, and the colours. {{editor.prop_creator.label.on_stems}} there can be {{editor.prop_creator.label.stems_ears}}, {{editor.prop_creator.label.stems_flowers}} or {{editor.prop_creator.label.stems_clover}}. The preview shows a bit of field, as a terrain grows it; a button shows one tuft alone.
+
+On a terrain the foot of the grass takes the colour of the ground, and the short grass between the tufts takes the colour of the grass.
 
 ## Put it on the terrain
 

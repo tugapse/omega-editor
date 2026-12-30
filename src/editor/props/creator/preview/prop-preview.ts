@@ -31,6 +31,12 @@ export class PropPreview implements AfterViewInit, OnDestroy {
   readonly metres = input(1);
   /** A person stands beside it, for the scale. */
   readonly person = input(false);
+  /** It is grass, which has a wind of its own. */
+  readonly grass = input(false);
+  /** A bit of field of it, on grass. */
+  readonly field = input(false);
+  /** It has a shadow. */
+  readonly shadows = input(true);
   /** The wind blows. */
   readonly wind = input(false);
   /** The textures repeat past their top and bottom. */
@@ -62,6 +68,9 @@ export class PropPreview implements AfterViewInit, OnDestroy {
       r.aoOnly = this.aoOnly();
       r.metres = this.metres();
       r.person = this.person();
+      r.grass = this.grass();
+      r.field = this.field();
+      r.shadows = this.shadows();
     });
     this.follow(() => this.wind());
   }

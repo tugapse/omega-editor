@@ -1,0 +1,57 @@
+@let g = recipe();
+<editor-inpector-toggle-panel [title]="tr('title.grass')">
+  <label class="row" [title]="tr('title.grass_height')">
+    {{ tr('label.grass_height') }}
+    <input type="range" min="0.03" max="1.5" step="0.01" [value]="g.height" (input)="setNumber('height', $event)">
+    <span>{{ (g.height * 100).toFixed(0) }} cm</span>
+  </label>
+  <label class="row" [title]="tr('title.grass_width')">
+    {{ tr('label.tuft_width') }}
+    <input type="range" min="0.1" max="1.5" step="0.02" [value]="g.width" (input)="setNumber('width', $event)">
+    <span>{{ (g.width * 100).toFixed(0) }} cm</span>
+  </label>
+  <label class="row">
+    {{ tr('label.blades') }}
+    <input type="range" min="0" max="30" step="1" [value]="g.blades" (input)="setNumber('blades', $event)">
+    <span>{{ g.blades }}</span>
+  </label>
+  <label class="row">
+    {{ tr('label.blade_width') }}
+    <input type="range" min="0.004" max="0.05" step="0.001" [value]="g.blade" (input)="setNumber('blade', $event)">
+    <span>{{ (g.blade * 1000).toFixed(0) }} mm</span>
+  </label>
+  <div class="row" [title]="tr('title.grass_colours')">
+    {{ tr('label.grass_colours') }}
+    <span class="inline">
+      <input type="color" [value]="g.color" (input)="setColour('color', $event)" [title]="tr('label.blade_colour')" [attr.aria-label]="tr('label.blade_colour')">
+      <input type="color" [value]="g.tipColor" (input)="setColour('tipColor', $event)" [title]="tr('label.tip_colour')" [attr.aria-label]="tr('label.tip_colour')">
+    </span>
+  </div>
+  <label class="row" [title]="tr('title.dry_blades')">
+    {{ tr('label.dry_blades') }}
+    <input type="range" min="0" max="1" step="0.01" [value]="g.dry" (input)="setNumber('dry', $event)">
+    <span>{{ (g.dry * 100).toFixed(0) }}%</span>
+  </label>
+  <label class="row" [title]="tr('title.on_stems')">
+    {{ tr('label.on_stems') }}
+    <select (change)="setHeads($event)">
+      @for (kind of headKinds; track kind) {
+        <option [value]="kind" [selected]="kind === g.heads.kind">{{ tr('label.stems_' + kind) }}</option>
+      }
+    </select>
+  </label>
+  @if (g.heads.kind !== 'none') {
+    <label class="row" [title]="tr('title.stem_count')">
+      {{ tr('label.stem_count') }}
+      <input type="range" min="1" max="24" step="1" [value]="g.heads.count" (input)="setHead('count', $event)">
+      <span>{{ g.heads.count }}</span>
+    </label>
+    <label class="row">
+      {{ tr('label.stem_size') }}
+      <input type="range" min="0.01" max="0.25" step="0.005" [value]="g.heads.size" (input)="setHead('size', $event)">
+      <span>{{ (g.heads.size * 100).toFixed(1) }} cm</span>
+    </label>
+    <label class="row">{{ tr('label.stem_colour') }} <input type="color" [value]="g.heads.color" (input)="setHeadColour($event)"></label>
+  }
+  <button class="another" (click)="another.emit()" [title]="tr('title.another_grass')"><i class="fa-solid fa-dice"></i> {{ tr('button.another_grass') }}</button>
+</editor-inpector-toggle-panel>

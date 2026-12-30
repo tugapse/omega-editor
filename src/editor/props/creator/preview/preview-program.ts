@@ -30,6 +30,10 @@ export class PreviewProgram {
     this.gl.uniform1f(this.at(name), v);
   }
 
+  pair(name: string, x: number, y: number): void {
+    this.gl.uniform2f(this.at(name), x, y);
+  }
+
   vector(name: string, v: readonly number[]): void {
     if (v.length === 3) this.gl.uniform3fv(this.at(name), v);
     else this.gl.uniform4fv(this.at(name), v);

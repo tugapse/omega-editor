@@ -3,6 +3,7 @@ import { PropGenerators } from './generators/prop-generators';
 import {
   DEFAULT_BRANCH,
   DEFAULT_GRASS_RECIPE,
+  GRASS_HEADS,
   DEFAULT_FOLIAGE,
   DEFAULT_LEAVES,
   DEFAULT_MODEL_RECIPE,
@@ -126,21 +127,36 @@ export class PropDocumentFile {
   }
 
   private static grass(raw: any): GrassRecipe {
-    const d = DEFAULT_GRASS_RECIPE;
+    const d = DEFAULT_GRASS_RECIPE, { number, color } = PropDocumentFile, from = typeof raw?.height === 'number' ? raw : PropDocumentFile.grassInMetres(raw);
     return {
-      blades: Math.round(PropDocumentFile.number(raw?.blades, d.blades, 1, 24)),
-      segments: Math.round(PropDocumentFile.number(raw?.segments, d.segments, 2, 6)),
-      spread: PropDocumentFile.number(raw?.spread, d.spread, 0, 1),
-      lean: PropDocumentFile.number(raw?.lean, d.lean, 0, 1.5),
-      droop: PropDocumentFile.number(raw?.droop, d.droop, 0, 1),
-      bladeWidth: PropDocumentFile.number(raw?.bladeWidth, d.bladeWidth, 0.02, 0.4),
-      heightVariation: PropDocumentFile.number(raw?.heightVariation, d.heightVariation, 0, 1),
-      width: PropDocumentFile.number(raw?.width, d.width, 0.1, 3),
-      color: PropDocumentFile.color(raw?.color, d.color),
-      tipShade: PropDocumentFile.number(raw?.tipShade, d.tipShade, 0, 1),
-      tipColor: PropDocumentFile.color(raw?.tipColor, d.tipColor),
-      tipAmount: PropDocumentFile.number(raw?.tipAmount, d.tipAmount, 0, 1),
+      height: number(from?.height, d.height, 0.02, 2.5),
+      width: number(from?.width, d.width, 0.05, 2),
+      blade: number(from?.blade, d.blade, 0.002, 0.1),
+      blades: Math.round(number(from?.blades, d.blades, 0, 40)),
+      segments: Math.round(number(from?.segments, d.segments, 1, 6)),
+      spread: number(from?.spread, d.spread, 0, 1),
+      lean: number(from?.lean, d.lean, 0, 1.5),
+      droop: number(from?.droop, d.droop, 0, 1),
+      heightVariation: number(from?.heightVariation, d.heightVariation, 0, 1),
+      color: color(from?.color, d.color),
+      tipShade: number(from?.tipShade, d.tipShade, 0, 1),
+      tipColor: color(from?.tipColor, d.tipColor),
+      tipAmount: number(from?.tipAmount, d.tipAmount, 0, 1),
+      dry: number(from?.dry, d.dry, 0, 1),
+      heads: {
+        kind: GRASS_HEADS.includes(from?.heads?.kind) ? from.heads.kind : d.heads.kind,
+        count: Math.round(number(from?.heads?.count, d.heads.count, 0, 30)),
+        size: number(from?.heads?.size, d.heads.size, 0.005, 0.5),
+        color: color(from?.heads?.color, d.heads.color),
+      },
     };
+  }
+
+  /** Grass from before it had its size in metres: its widths were shares of its height, and terrains made it 45 cm tall. */
+  private static grassInMetres(raw: any): any {
+    if (!raw || (typeof raw.width !== 'number' && typeof raw.bladeWidth !== 'number')) return raw;
+    const height = 0.45, width = (raw.width ?? 0.67) * height;
+    return { ...raw, height, width, blade: (raw.bladeWidth ?? 0.14) * width, dry: 0 };
   }
 
   private static model(raw: any): ModelRecipe {

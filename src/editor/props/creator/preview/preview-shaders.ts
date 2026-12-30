@@ -19,7 +19,13 @@ layout(location = 2) in vec2 aUv;
 layout(location = 3) in vec4 aExtra;
 uniform mat4 uViewProj;
 uniform vec4 uPlace; // where it stands, and its size
-${WIND}`;
+uniform vec2 uTurn; // cosine and sine of its turn about y
+vec3 turned(vec3 v) { return vec3(v.x * uTurn.x - v.z * uTurn.y, v.y, v.x * uTurn.y + v.z * uTurn.x); }
+${WIND}
+vec3 placed(vec3 p, vec4 extra) {
+  // The wind comes from where it comes, whatever the turn.
+  return blown(turned(p) * uPlace.w + uPlace.xyz, extra.y, extra.z + uTurn.x * 3.0);
+}`;
 
 export const PROP_VS = `${ATTRIBUTES}
 out vec3 vNormal;
@@ -27,10 +33,10 @@ out vec2 vUv;
 out vec4 vExtra;
 out vec3 vPos;
 void main() {
-  vNormal = aNormal;
+  vNormal = turned(aNormal);
   vUv = aUv;
   vExtra = aExtra;
-  vPos = blown(aPos, aExtra.y, aExtra.z) * uPlace.w + uPlace.xyz;
+  vPos = placed(aPos, aExtra);
   gl_Position = uViewProj * vec4(vPos, 1.0);
 }`;
 
@@ -49,7 +55,9 @@ in vec4 vExtra;
 in vec3 vPos;
 uniform sampler2D uAlbedo;
 uniform sampler2D uNormalMap;
-uniform sampler2D uGrid; // ten metres of ground
+uniform sampler2D uGrid; // the ground
+uniform float uGridMetres; // how much of it the picture shows
+uniform vec4 uFoot; // the ground's colour, and whether what grows starts in it
 uniform sampler2DShadow uShadow;
 uniform mat4 uSunViewProj;
 uniform float uShadowTexel; // of the shadow map, in units
@@ -100,7 +108,8 @@ void main() {
     return;
   }
   // As in a scene: light adds up in linear colour, and goes on round leaves (leafLight in light.frag).
-  vec3 albedo = ground ? pow(texture(uGrid, vPos.xz * uMetres / 10.0).rgb, vec3(2.2)) : uMode == 3 ? uPlain : pow(texel.rgb, vec3(2.2)) * vExtra.x * 2.0;
+  vec3 albedo = ground ? pow(texture(uGrid, vPos.xz * uMetres / uGridMetres).rgb, vec3(2.2)) : uMode == 3 ? uPlain : pow(texel.rgb, vec3(2.2)) * vExtra.x * 2.0;
+  if (uMode == 0 && uFoot.a > 0.0) albedo = mix(uFoot.rgb, albedo, smoothstep(0.0, 0.65, sqrt(max(vExtra.y, 0.0))));
   float wrap = uMode == 0 && uCutoff > 0.0 ? 0.5 : 0.0;
   float diffuse = max((dot(n, SUN) + wrap) / (1.0 + wrap), 0.0) * sunlit(n);
   vec3 sky = mix(vec3(0.24, 0.23, 0.22), vec3(0.34, 0.42, 0.55), n.y * 0.5 + 0.5);
@@ -114,7 +123,7 @@ export const SHADOW_VS = `${ATTRIBUTES}
 out vec2 vUv;
 void main() {
   vUv = aUv;
-  gl_Position = uViewProj * vec4(blown(aPos, aExtra.y, aExtra.z) * uPlace.w + uPlace.xyz, 1.0);
+  gl_Position = uViewProj * vec4(placed(aPos, aExtra), 1.0);
 }`;
 
 export const SHADOW_FS = `#version 300 es

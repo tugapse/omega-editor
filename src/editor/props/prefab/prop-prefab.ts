@@ -21,7 +21,7 @@ export class PropPrefab {
 
   /** Metres of one unit of the prop: what a terrain gives it at size 1. */
   static metres({ category, metres, footprint: { height, radius } }: Pick<PropBinHeader, 'category' | 'footprint' | 'metres'>): number {
-    const size = category === 'tree' && height > 0 ? (metres ?? PROP_METRES.tree) / height : category === 'stone' && radius > 0 ? PROP_METRES.stone / (radius * 2) : 1;
+    const size = height > 0 && (metres || category === 'tree') ? (metres ?? PROP_METRES.tree) / height : category === 'stone' && radius > 0 ? PROP_METRES.stone / (radius * 2) : 1;
     return +size.toFixed(3);
   }
 

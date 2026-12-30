@@ -91,11 +91,30 @@ export interface RockRecipe {
   mossColor: string;
 }
 
+/** What grows on the stems of a grass. */
+export const GRASS_HEADS = ['none', 'ears', 'flowers', 'clover'] as const;
+export type GrassHeadKind = (typeof GRASS_HEADS)[number];
+
+/** Stems among the blades, with something on them. */
+export interface GrassHeads {
+  kind: GrassHeadKind;
+  /** Stems in a tuft. */
+  count: number;
+  /** An ear's length, or how wide a flower or a clover is (m). */
+  size: number;
+  /** "#rrggbb". */
+  color: string;
+}
+
 /** The grass generator's recipe: one tuft of blades. */
 export interface GrassRecipe {
-  /** How many blades. */
+  /** The tallest blades, and how wide the tuft is (m). */
+  height: number;
+  width: number;
+  /** How many blades, and how wide each one is (m). */
   blades: number;
-  /** Pieces a blade is made of, 2 to 6 (at the finest level of detail). */
+  blade: number;
+  /** Pieces a blade is made of, 1 to 6 (at the finest level of detail). */
   segments: number;
   /** How far from the middle the blades stand, 0 to 1. */
   spread: number;
@@ -103,12 +122,8 @@ export interface GrassRecipe {
   lean: number;
   /** How far the tips droop back down, 0 to 1. */
   droop: number;
-  /** A blade's width at its foot, in tuft heights. */
-  bladeWidth: number;
   /** How much shorter some blades are, 0 to 1. */
   heightVariation: number;
-  /** The tuft's width over its height. */
-  width: number;
   /** Blade colour, "#rrggbb". */
   color: string;
   /** How much darker the foot is, 0 to 1. */
@@ -116,6 +131,9 @@ export interface GrassRecipe {
   /** The colour the tips turn towards, and how much. */
   tipColor: string;
   tipAmount: number;
+  /** How many of the blades are dry, 0 to 1. */
+  dry: number;
+  heads: GrassHeads;
 }
 
 /** The model generator's recipe: model files of the project, one per variant. */
@@ -313,20 +331,25 @@ export const DEFAULT_ROCK_RECIPE: RockRecipe = {
   mossColor: '#5b6b34',
 };
 
+export const NO_HEADS: GrassHeads = { kind: 'none', count: 4, size: 0.05, color: '#f4f1e6' };
+
 /** The engine's Meadow grass kind. */
 export const DEFAULT_GRASS_RECIPE: GrassRecipe = {
-  blades: 5,
-  segments: 3,
-  spread: 0.7,
-  lean: 0.7,
-  droop: 0,
-  bladeWidth: 0.14,
-  heightVariation: 0.35,
-  width: 0.67,
-  color: '#5c8f33',
-  tipShade: 0.55,
-  tipColor: '#bfd966',
-  tipAmount: 0.15,
+  height: 0.42,
+  width: 0.68,
+  blade: 0.02,
+  blades: 11,
+  segments: 4,
+  spread: 0.85,
+  lean: 0.75,
+  droop: 0.35,
+  heightVariation: 0.55,
+  color: '#4d7524',
+  tipShade: 0.35,
+  tipColor: '#85a342',
+  tipAmount: 0.5,
+  dry: 0.07,
+  heads: NO_HEADS,
 };
 
 export const DEFAULT_TRUNK: TreeTrunkNode = {

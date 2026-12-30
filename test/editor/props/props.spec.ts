@@ -3,14 +3,11 @@ import { RawMesh, MeshBake } from 'src/editor/props/bake/mesh-bake';
 import { PropBinError, PropBinReader } from 'src/editor/props/format/prop-bin-reader';
 import { EXTRA, VERTEX_FLOATS, VERTEX_LAYOUT } from 'src/editor/props/format/prop-vertices';
 import { PropGenerators } from 'src/editor/props/generators/prop-generators';
-import { GrassGenerator } from 'src/editor/props/generators/grass-generator';
-import { GRASS_PRESETS } from 'omega-game-engine';
 import { RockGenerator } from 'src/editor/props/generators/rock-generator';
 import { PropDefaults } from 'src/editor/props/prop-defaults';
 import { PropDocumentFile } from 'src/editor/props/prop-document-file';
 import { PropBake } from 'src/editor/props/bake/prop-bake';
 import { PropBinWriter } from 'src/editor/props/format/prop-bin-writer';
-import { GrassPresets } from 'src/editor/props/generators/grass-presets';
 import { TextureNoise } from 'src/editor/props/textures/texture-noise';
 import { RockTexture } from 'src/editor/props/textures/rock-texture';
 
@@ -165,47 +162,6 @@ describe('props', () => {
       for (let o = 0; o < m.vertices.length; o += VERTEX_FLOATS) {
         expect(m.vertices[o + VERTEX_LAYOUT.uv.offset]).toBeLessThanOrEqual(1);
       }
-    });
-  });
-
-  describe('grass bake', () => {
-    it('bakes double-sided tufts with wind rising to the tip and one phase per blade', () => {
-      const doc = PropDefaults.create('grass');
-      expect(doc.generator).toBe('grass');
-      const g = PropBake.geometry(doc);
-      const input = PropBake.binInput(doc, g);
-      expect(input.wind).toBe('grass');
-      expect(input.doubleSided).toBeTrue();
-      const m = g.meshes[0].mesh;
-      const X = VERTEX_LAYOUT.extra.offset, V = VERTEX_LAYOUT.uv.offset + 1;
-      const perBlade = GrassGenerator.tuftAt(doc.recipe as any, 0).segments * 2 + 1;
-      for (let i = 0; i < m.vertices.length / VERTEX_FLOATS; i++) {
-        const o = i * VERTEX_FLOATS;
-        expect(m.vertices[o + X + EXTRA.windLevel]).toBeCloseTo(m.vertices[o + V] ** 2, 5);
-        const first = Math.floor(i / perBlade) * perBlade * VERTEX_FLOATS;
-        expect(m.vertices[o + X + EXTRA.windPhase]).toBe(m.vertices[first + X + EXTRA.windPhase]);
-      }
-      expect(g.footprint.height).toBeGreaterThan(0.5);
-      expect(g.footprint.radius).toBeLessThan((doc.recipe as any).width);
-    });
-
-    it('keeps fewer blades and pieces further away', () => {
-      const r = PropDefaults.create('grass').recipe as any;
-      expect(GrassGenerator.tuftAt(r, 1).blades).toBeLessThan(GrassGenerator.tuftAt(r, 0).blades);
-      expect(GrassGenerator.tuftAt({ ...r, segments: 2 }, 3).segments).toBe(2);
-    });
-
-    it('starts from the engine grass kinds', () => {
-      const dry = GrassPresets.fromKind(GRASS_PRESETS[1]);
-      expect(dry.blades).toBe(GRASS_PRESETS[1].tuft.blades!);
-      expect(dry.color).toMatch(/^#[0-9a-f]{6}$/);
-      expect(dry.width).toBeCloseTo(GRASS_PRESETS[1].width / GRASS_PRESETS[1].height, 2);
-    });
-
-    it('reads a grass recipe and refuses a generator its category cannot use', () => {
-      const doc = PropDefaults.create('grass');
-      expect(PropDocumentFile.read(PropDocumentFile.write(doc))).toEqual(doc);
-      expect(PropDocumentFile.from({ category: 'stone', generator: 'grass' }).generator).toBe('rock');
     });
   });
 

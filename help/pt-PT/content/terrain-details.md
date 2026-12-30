@@ -27,7 +27,9 @@ Escolhe a {{editor.prop_creator.title.species}}, como {{editor.prop_creator.labe
 
 ### Relva
 
-Começa por um tipo como {{editor.prop_creator.label.preset_meadow}} ou {{editor.prop_creator.label.preset_dry}}. Depois, define o número de {{editor.prop_creator.label.blades}}, a {{editor.prop_creator.label.lean}}, e as cores.
+Escolhe um tipo, como {{editor.prop_creator.label.grass_kind_meadow}}, {{editor.prop_creator.label.grass_kind_lawn}} ou {{editor.prop_creator.label.grass_kind_clover}}. Depois define a {{editor.prop_creator.label.grass_height}} em centímetros, quantas {{editor.prop_creator.label.blades}} tem um tufo e a largura delas, e as cores. {{editor.prop_creator.label.on_stems}} pode haver {{editor.prop_creator.label.stems_ears}}, {{editor.prop_creator.label.stems_flowers}} ou {{editor.prop_creator.label.stems_clover}}. A pré-visualização mostra um bocado de campo, como um terreno o faz crescer; um botão mostra um só tufo.
+
+Num terreno, a base da relva fica com a cor do chão, e a relva curta entre os tufos fica com a cor da relva.
 
 ## Pôr no terreno
 
