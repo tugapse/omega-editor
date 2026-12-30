@@ -112,6 +112,8 @@ export interface ChunkToolState {
 export interface PlantToolState {
   channel: PlantChannel;
   mode: PlantPaintMode;
+  /** Only this one: its mark, or 0 for any. */
+  kind: number;
 }
 
 /**
@@ -362,7 +364,7 @@ export class TerrainEditBehaviour {
     if (s.tool === "paint") s.terrain.paintAt(s.layer, p, s.brush, dt);
     else if (s.tool === "erase") s.terrain.paintAt(0, p, s.brush, dt, true);
     else if (s.tool === "plants")
-      s.terrain.paintPlantsAt(s.plants.channel, p, s.brush, dt, s.plants.mode);
+      s.terrain.paintPlantsAt(s.plants.channel, p, s.brush, dt, s.plants.mode, s.plants.kind);
     else if (s.tool === "terrace") s.terrain.terraceAt(p, s.brush, dt, s.step);
     else if (s.tool === "erode") s.terrain.erodeAt(p, s.brush, dt);
     else if (

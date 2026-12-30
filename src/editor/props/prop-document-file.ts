@@ -1,3 +1,4 @@
+import { PROP_METRES } from 'omega-game-engine';
 import { MAX_LEVELS, MAX_VARIANTS } from './bake/prop-bake';
 import { PropGenerators } from './generators/prop-generators';
 import {
@@ -7,7 +8,6 @@ import {
   DEFAULT_FOLIAGE,
   DEFAULT_LEAVES,
   DEFAULT_MODEL_RECIPE,
-  DEFAULT_ROCK_RECIPE,
   BARK_KINDS,
   DEFAULT_TREE_RECIPE,
   FREE_CROWN,
@@ -29,6 +29,7 @@ import {
   PropDocument,
   PropMaterial,
   RockRecipe,
+  STONE_KINDS,
   TEXTURE_SIZES,
   TreeCurve,
   TreeNode,
@@ -40,7 +41,9 @@ import { EditorDocuments } from '@editor/assets/documents/editor-document';
 import { AssetKinds } from '@editor/assets/explorer/asset-kinds';
 
 const FORMAT = AssetKinds.ofType('prop').document!;
-const COLLISIONS: PropCollisionKind[] = ['none', 'trunk', 'sphere'];
+const COLLISIONS: PropCollisionKind[] = ['none', 'trunk', 'sphere', 'hull'];
+
+type RockNumber = { [K in keyof RockRecipe]: RockRecipe[K] extends number ? K : never }[keyof RockRecipe];
 
 /** Reads and writes .prop documents. */
 export class PropDocumentFile {
@@ -61,7 +64,7 @@ export class PropDocumentFile {
     return {
       category,
       generator,
-      recipe: PropDocumentFile.recipe(generator, raw?.recipe),
+      recipe: PropDocumentFile.recipe(generator, raw?.recipe, category),
       seed: Math.round(PropDocumentFile.number(raw?.seed, d.seed, 0, 1e9)),
       variants: Math.round(PropDocumentFile.number(raw?.variants, d.variants, 1, MAX_VARIANTS)),
       material: PropDocumentFile.material(raw?.material),
@@ -109,20 +112,25 @@ export class PropDocumentFile {
     return (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : fallback);
   }
 
-  private static rock(raw: any): RockRecipe {
-    const d = DEFAULT_ROCK_RECIPE;
+  private static rock(raw: any, category: PropCategory): RockRecipe {
+    const { number, color } = PropDocumentFile, d = PropDefaults.recipe('rock', category) as RockRecipe, from = typeof raw?.squash === 'number' ? PropDocumentFile.rockInMetres(raw, category) : raw;
+    const read = (key: RockNumber, min: number, max: number) => number(from?.[key], d[key], min, max);
     return {
-      detail: Math.round(PropDocumentFile.number(raw?.detail, d.detail, 1, 3)),
-      lumps: PropDocumentFile.number(raw?.lumps, d.lumps, 0, 0.5),
-      chips: PropDocumentFile.number(raw?.chips, d.chips, 0, 0.3),
-      flatBottom: PropDocumentFile.number(raw?.flatBottom, d.flatBottom, 0, 1),
-      faceted: typeof raw?.faceted === 'boolean' ? raw.faceted : d.faceted,
-      squash: PropDocumentFile.number(raw?.squash, d.squash, 0.2, 2),
-      stretch: PropDocumentFile.number(raw?.stretch, d.stretch, 1, 2.5),
-      color: PropDocumentFile.color(raw?.color, d.color),
-      darkColor: PropDocumentFile.color(raw?.darkColor, d.darkColor),
-      moss: PropDocumentFile.number(raw?.moss, d.moss, 0, 1),
-      mossColor: PropDocumentFile.color(raw?.mossColor, d.mossColor),
+      width: read('width', 0.02, 40), height: read('height', 0.02, 40), depth: read('depth', 0.02, 40),
+      count: Math.round(read('count', 1, 24)), spread: read('spread', 0.05, 4), detail: Math.round(read('detail', 1, 4)),
+      roundness: read('roundness', 0, 1), taper: read('taper', 0, 0.9), lumps: read('lumps', 0, 1), cuts: Math.round(read('cuts', 0, 24)), cutDepth: read('cutDepth', 0, 0.6),
+      layers: read('layers', 0, 1), layerSize: read('layerSize', 0.01, 5), cracks: read('cracks', 0, 1), blocks: read('blocks', 0.15, 1.5), upright: read('upright', 0.2, 2),
+      roughness: read('roughness', 0, 1), stone: oneOf(from?.stone, STONE_KINDS, d.stone), color: color(from?.color, d.color), darkColor: color(from?.darkColor, d.darkColor),
+      lichen: read('lichen', 0, 1), moss: read('moss', 0, 1), mossColor: color(from?.mossColor, d.mossColor), earth: read('earth', 0, 1), earthColor: color(from?.earthColor, d.earthColor),
+    };
+  }
+
+  /** Rocks from before they had their size in metres: about 1 across, as big as a terrain made them. */
+  private static rockInMetres(raw: any, category: PropCategory): any {
+    const across = category === 'rock' ? 6 : PROP_METRES.stone;
+    return {
+      ...raw, width: across * (raw.stretch ?? 1), height: across * raw.squash, depth: across, detail: Math.min((raw.detail ?? 2) + 1, 3), roundness: raw.faceted ? 0.3 : 0.85,
+      lumps: (raw.lumps ?? 0.28) * 2, cuts: raw.faceted ? 12 : 2, cutDepth: 0.3, roughness: 0.2 + (raw.chips ?? 0.1) * 2,
     };
   }
 
@@ -279,11 +287,11 @@ export class PropDocumentFile {
     };
   }
 
-  private static recipe(generator: GeneratorId, raw: any): GeneratorRecipes[GeneratorId] {
+  private static recipe(generator: GeneratorId, raw: any, category: PropCategory): GeneratorRecipes[GeneratorId] {
     if (generator === 'grass') return PropDocumentFile.grass(raw);
     if (generator === 'model') return PropDocumentFile.model(raw);
     if (generator === 'tree') return PropDocumentFile.tree(raw);
-    return PropDocumentFile.rock(raw);
+    return PropDocumentFile.rock(raw, category);
   }
 
   private static part(raw: any): PartTextures | null {

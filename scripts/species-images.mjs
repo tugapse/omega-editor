@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Takes the pictures of the tree species and kinds of grass the Prop Creator offers (assets/species/<id>.webp, grass-<id>.webp).
+ * Takes the pictures of the tree species and kinds of grass and rock the Prop Creator offers (assets/species/<id>.webp, grass-<id>.webp, rock-<id>.webp).
  * By hand, when one is new or changed; never part of the build.
  *
  *   node scripts/species-images.mjs [id…]

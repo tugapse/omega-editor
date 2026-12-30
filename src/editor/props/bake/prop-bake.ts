@@ -6,7 +6,7 @@
 import { PropBinInput, TextureInput } from '../format/prop-bin-writer';
 import { BakedMesh, PropVertices } from '../format/prop-vertices';
 import { PropGenerators } from '../generators/prop-generators';
-import { GeometryRequest } from '../generators/generator';
+import { GeometryRequest, TextureRequest } from '../generators/generator';
 import { ModelSources } from '../models/model-reader';
 import { PropCollision, PropDocument, PropFootprint, WHOLE_PART } from '../prop-types';
 import { PropDefaults } from '../prop-defaults';
@@ -54,7 +54,7 @@ export class PropBake {
     const meshes: BakedGeometry['meshes'] = [];
     for (let variant = 0; variant < variants; variant++) {
       for (let lod = 0; lod < levels; lod++) {
-        const request: GeometryRequest = { seed: doc.seed, variant, lod, generatedAtlas, sources };
+        const request: GeometryRequest = { seed: doc.seed, variant, variants, lod, generatedAtlas, sources };
         const raw = generator.geometry(doc.recipe as never, request);
         meshes.push({ variant, lod, mesh: MeshBake.bake(raw, generator.extra(doc.recipe as never, request, raw)) });
       }
@@ -112,6 +112,15 @@ export class PropBake {
    */
   static alphaCutoff(doc: PropDocument, cutout: boolean): number {
     return PropGenerators.get(doc.generator).alphaCutoff?.(doc.recipe as never) || (cutout ? 0.5 : 0);
+  }
+
+  /**
+   * How a prop's textures are asked for when it is baked.
+   * @param doc The recipe.
+   */
+  static textureRequest(doc: PropDocument): TextureRequest {
+    const variants = PropBake.variantCount(doc);
+    return { variants, size: PropGenerators.get(doc.generator).textureSize?.(doc.recipe as never, variants) ?? 0 };
   }
 
   /**

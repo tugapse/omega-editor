@@ -2,6 +2,7 @@
 import { PropBake } from '@editor/props/bake/prop-bake';
 import { PropPreviewRenderer } from '@editor/props/creator/preview/prop-preview-renderer';
 import { GRASS_STARTS } from '@editor/props/generators/grass/grass-kinds';
+import { ROCK_STARTS } from '@editor/props/generators/rock/rock-kinds';
 import { PropGenerators } from '@editor/props/generators/prop-generators';
 import { TREE_PRESETS } from '@editor/props/generators/tree/tree-presets';
 import { PropPrefab } from '@editor/props/prefab/prop-prefab';
@@ -25,15 +26,16 @@ function filled(canvas: HTMLCanvasElement): [number, number, number, number] {
   return [left, top, right - left, bottom - top];
 }
 
-/** What each picture is of: a tree of a species, or a bit of field of a kind of grass. */
+/** What each picture is of: a tree of a species, a bit of field of a kind of grass, or a rock or a few stones. */
 const DOCS: Record<string, () => PropDocument> = Object.fromEntries([
   ...TREE_PRESETS.map(({ id, recipe }) => [id, () => ({ ...PropDefaults.create('tree'), recipe, variants: 1 })]),
   ...GRASS_STARTS.map(({ id, recipe }) => [`grass-${id}`, () => ({ ...PropDefaults.create('grass'), recipe, variants: 1 })]),
+  ...ROCK_STARTS.map(({ id, category, recipe }) => [`rock-${id}`, () => ({ ...PropDefaults.create(category), recipe, variants: 1 })]),
 ]);
 
 /** A square picture on nothing, in a data URL. */
 function picture(id: string, size: number): string {
-  const doc = DOCS[id](), generator = PropGenerators.get(doc.generator), recipe = doc.recipe as never, geometry = PropBake.geometry(doc), isGrass = doc.category === 'grass';
+  const doc = DOCS[id](), generator = PropGenerators.get(doc.generator), recipe = doc.recipe as never, geometry = PropBake.geometry(doc), isGrass = doc.category === 'grass', isRock = doc.generator === 'rock', request = { variants: 1, size: 512 };
   const large = size * LARGER, view = document.createElement('canvas');
   view.style.cssText = `width:${large}px;height:${large}px`;
   document.body.append(view);
@@ -44,10 +46,10 @@ function picture(id: string, size: number): string {
   // Close together: a clump of it.
   if (isGrass) renderer.field = { reach: 0.12 + tall * 0.4, density: 40 + 14 / tall };
   renderer.setMesh(geometry.meshes[0].mesh, true);
-  renderer.setTexture(pixels(generator.texture(recipe, doc.seed, new Map())), true);
-  renderer.setNormal(generator.relief ? pixels(generator.relief(recipe, doc.seed)) : null, true);
+  renderer.setTexture(pixels(generator.texture(recipe, doc.seed, new Map(), request)), true);
+  renderer.setNormal(generator.relief ? pixels(generator.relief(recipe, doc.seed, request)) : null, true);
   renderer.alphaCutoff = generator.alphaCutoff?.(recipe) ?? 0;
-  renderer.draw(isGrass ? { yaw: 0.6, pitch: 0.3, distance: 3.2 } : { yaw: 0.6, pitch: 0.08, distance: 2.1 });
+  renderer.draw(isGrass ? { yaw: 0.6, pitch: 0.3, distance: 3.2 } : isRock ? { yaw: 0.6, pitch: doc.category === 'stone' ? 0.6 : 0.16, distance: 2.6 } : { yaw: 0.6, pitch: 0.08, distance: 2.1 });
   const drawn = Object.assign(document.createElement('canvas'), { width: large, height: large });
   drawn.getContext('2d')!.drawImage(view, 0, 0);
   renderer.destroy();

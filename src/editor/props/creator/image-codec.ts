@@ -11,11 +11,25 @@ export class ImageCodec {
    * @returns The PNG's bytes.
    */
   static async encodePng(texture: TexturePixels): Promise<Uint8Array> {
+    return (await ImageCodec.encode(texture)).bytes;
+  }
+
+  /**
+   * Encodes pixels as WebP, about a tenth of a PNG for a texture full of grain. Not for images with
+   * transparency: the colour under it would be lost.
+   * @param quality 0 to 1.
+   * @returns The bytes and their type: a PNG where the browser cannot write WebP.
+   */
+  static encodeWebp(texture: TexturePixels, quality: number): Promise<{ bytes: Uint8Array; mime: string }> {
+    return ImageCodec.encode(texture, 'image/webp', quality);
+  }
+
+  private static async encode(texture: TexturePixels, type = 'image/png', quality?: number): Promise<{ bytes: Uint8Array; mime: string }> {
     const canvas = new OffscreenCanvas(texture.width, texture.height);
     const ctx = canvas.getContext('2d')!;
     ctx.putImageData(new ImageData(new Uint8ClampedArray(texture.pixels), texture.width, texture.height), 0, 0);
-    const blob = await canvas.convertToBlob({ type: 'image/png' });
-    return new Uint8Array(await blob.arrayBuffer());
+    const blob = await canvas.convertToBlob({ type, quality });
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), mime: blob.type };
   }
 
   /**

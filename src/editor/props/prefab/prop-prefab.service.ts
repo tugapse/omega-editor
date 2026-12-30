@@ -28,8 +28,8 @@ export class PropPrefabService {
     const baked = (await firstValueFrom(this.api.listAssets(projectId))).assets.find((a) => a.virtualPath === path);
     if (!baked) return null;
     const uri = `${ASSET_URI_PREFIX}${baked.id}`, name = file.path.split('/').pop()!.replace(/\.prop$/i, '');
-    const { header } = PropBinFile.read(await this.files.assetBytes(projectId, uri));
-    const text = JSON.stringify(PropPrefab.of(this.editor.gl!, name, uri, header));
+    const bin = PropBinFile.read(await this.files.assetBytes(projectId, uri));
+    const text = JSON.stringify(PropPrefab.of(this.editor.gl!, name, uri, bin.header, bin.mesh(0, bin.header.levels - 1)?.vertices));
     const folder = AssetPaths.parent(file.path);
     const made = await firstValueFrom(this.api.uploadAsset(
       projectId, new File([text], `${name}.prefab`, { type: 'application/json' }), folder ? `${folder}/` : '', 'prefab', 'rename',

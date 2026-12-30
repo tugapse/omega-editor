@@ -58,7 +58,7 @@
     <aside class="panels" [style.width.px]="layout.sizes().propSide" [style.max-width]="'calc(100% - ' + viewWidth + 'px)'">
       <editor-prop-source-panel [category]="doc.category" [generator]="doc.generator" [collapsed]="hasSimple()" (changed)="state.setGenerator($event)"></editor-prop-source-panel>
       @if (rock(); as r) {
-        <editor-prop-rock-panel [recipe]="r" (changed)="state.updateRock($event)"></editor-prop-rock-panel>
+        <editor-prop-rock-panel [recipe]="r" [category]="doc.category" [canGoBack]="!!state.replaced()" (changed)="state.updateRock($event)" (started)="state.start($event)" (back)="state.bringBack()" (another)="state.randomize()"></editor-prop-rock-panel>
       }
       @if (grass(); as g) {
         <editor-prop-grass-panel [recipe]="g" [canGoBack]="!!state.replaced()" (changed)="state.updateGrass($event)" (started)="state.start($event)" (back)="state.bringBack()" (another)="state.randomize()"></editor-prop-grass-panel>
@@ -72,6 +72,9 @@
         </button>
       }
       @if (everything()) {
+        @if (rock(); as r) {
+          <editor-prop-rock-details [recipe]="r" (changed)="state.updateRock($event)"></editor-prop-rock-details>
+        }
         @if (tree(); as t) {
           <editor-prop-tree-details [recipe]="t" [texture]="state.texture()" [leavesGiven]="leavesGiven()" (changed)="state.updateTree($event)"></editor-prop-tree-details>
         }

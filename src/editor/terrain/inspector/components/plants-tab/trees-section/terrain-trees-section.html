@@ -36,6 +36,7 @@
       <input type="range" min="0" max="2000" step="50" [value]="t.drawDistance" (input)="setTrees('drawDistance', $event)">
       <span>{{ t.drawDistance ? tr('label.draw_distance_value', { metres: t.drawDistance }) : tr('label.no_limit') }}</span>
     </label>
+    <editor-terrain-plant-kinds channel="trees"></editor-terrain-plant-kinds>
     <editor-terrain-plant-brush
       channel="trees"
       [autoFill]="state.autoFillOn('trees')"

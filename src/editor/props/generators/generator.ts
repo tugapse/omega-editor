@@ -14,10 +14,22 @@ export interface GeometryRequest {
   seed: number;
   variant: number;
   lod: number;
+  /** How many variants there are: they share the texture. */
+  variants: number;
   /** True when the parts share an atlas; false with one image over the whole prop (one tile). */
   generatedAtlas: boolean;
   /** Model files already loaded, for generators that read them. */
   sources: ModelSources;
+}
+
+/** How the textures are asked for. */
+export interface TextureRequest {
+  /** How many variants share them. */
+  variants: number;
+  /** Texels across the place of one variant, for the generators that can draw it at any size. */
+  size: number;
+  /** Only this variant's place, the rest left plain: enough to look at it. */
+  only?: number;
 }
 
 export interface PropGenerator<G extends GeneratorId = GeneratorId> {
@@ -44,9 +56,13 @@ export interface PropGenerator<G extends GeneratorId = GeneratorId> {
   /** Extra values per vertex (tint, wind, AO) of a mesh made by `geometry`. */
   extra(recipe: GeneratorRecipes[G], request: GeometryRequest, mesh: RawMesh): ExtraFn;
   /** The generated albedo. */
-  texture(recipe: GeneratorRecipes[G], seed: number, sources: ModelSources): TexturePixels;
+  texture(recipe: GeneratorRecipes[G], seed: number, sources: ModelSources, request: TextureRequest): TexturePixels;
   /** The relief of the generated albedo as a normal map laid out like it, at any size. */
-  relief?(recipe: GeneratorRecipes[G], seed: number): TexturePixels;
+  relief?(recipe: GeneratorRecipes[G], seed: number, request: TextureRequest): TexturePixels;
+  /** Draws the textures beside the page, for the ones that take long: `texture` and `relief` then have them ready. */
+  prepare?(recipe: GeneratorRecipes[G], seed: number, request: TextureRequest): Promise<void>;
+  /** Texels across one variant's place in the baked texture, when it is drawn at the size asked for. */
+  textureSize?(recipe: GeneratorRecipes[G], variants: number): number;
   /** The parts images can be given to, and where each is in the texture `texture` makes. */
   parts(recipe: GeneratorRecipes[G], sources: ModelSources): TexturePart[];
   /** Trunk radius and how deep it is planted, in prop units, from the measured height (and the finest meshes, one a variant, grown from `seed`). */

@@ -27,7 +27,7 @@ export const BUILTIN_CHOICES: Record<PropCategory, PropChoice[]> = {
 const NEW_SIZE: Record<PropCategory, [number, number]> = { tree: [0.8, 1.2], grass: [0.7, 1.3], stone: [0.5, 1.5], rock: [0.8, 1.2] };
 
 /** Most entries a library holds (the engine's MAX_PROP_ENTRIES). */
-export const MAX_ENTRIES = 8;
+export const MAX_ENTRIES = 16;
 
 /** Edits of a terrain behaviour's library of props. Each returns a new array. */
 export class PropLibrary {

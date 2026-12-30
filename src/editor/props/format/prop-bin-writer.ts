@@ -5,9 +5,10 @@ import { PropCategory, PropCollision, PropFootprint, PropWind } from '../prop-ty
 import { PROP_BIN_MAGIC, PROP_BIN_VERSION, PropBinHeader, PropBinMesh, PropBinTexture } from './prop-bin-reader';
 import { BakedMesh, VERTEX_FLOATS, PropVertices } from './prop-vertices';
 
-/** A texture to store: PNG bytes and their size in pixels. */
+/** A texture to store: the bytes of an image (a PNG when `mime` does not say) and its size in pixels. */
 export interface TextureInput {
   bytes: Uint8Array;
+  mime?: string;
   width: number;
   height: number;
 }
@@ -91,7 +92,7 @@ export class PropBinWriter {
       for (const name of TEXTURES) {
         const t = input.textures[name];
         if (!t) continue;
-        textures[name] = { offset: end, length: t.bytes.length, mime: 'image/png', width: t.width, height: t.height } as PropBinTexture;
+        textures[name] = { offset: end, length: t.bytes.length, mime: t.mime ?? 'image/png', width: t.width, height: t.height } as PropBinTexture;
         end = PropBinWriter.align4(end + t.bytes.length);
       }
       return { vertexOffset, indexOffset, textures, end };
