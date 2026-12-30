@@ -24,6 +24,11 @@ describe('ScriptRegistration', () => {
     expect(code).toContain('Game: engine.Engine');
   });
 
+  it('gives the WebGL context to every script that draws, texts and interfaces included', () => {
+    const code = ScriptRegistration.module(new Map([['main.ts', game]]));
+    expect(code).toContain('type.prototype instanceof DrawableBehaviour');
+  });
+
   it('tells which scripts of Packages/ were compiled', () => {
     const paths = ['/Packages/Herói 1/Player.ts', '/Packages/Hero/legs.ts'];
     const code = ScriptRegistration.module(new Map([[paths[0], player], ['main.ts', game]]));

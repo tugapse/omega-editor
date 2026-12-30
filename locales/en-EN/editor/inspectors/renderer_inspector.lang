@@ -46,6 +46,18 @@ Drawn when its depth is
 @[label.depth_write]
 Hides what is behind
 
+@[label.writes_color]
+Shows its colour
+
+@[label.sort_order]
+Order among transparent ones
+
+@[label.offset_slope]
+Depth offset by slope
+
+@[label.offset]
+Depth offset
+
 @[label.fragment_shader]
 Fragment shader
 
@@ -123,3 +135,15 @@ Off: drawn over everything
 
 @[info.depth_write]
 Off: what is drawn later shows through it
+
+@[info.writes_color]
+Off: it is not seen, but still hides what is behind it
+
+@[info.sort_order]
+The lower is drawn first; with the same number, the farthest first
+
+@[info.offset_slope]
+Pushes its faces back (forward, below 0), more the more they are seen from the side. Keeps faces in the same place from flickering
+
+@[info.offset]
+Pushes its faces back (forward, below 0) by the same small step everywhere

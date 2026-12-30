@@ -18,7 +18,11 @@
       <small>{{ isOrbit() ? tr('label.orbit') : tr('label.fly') }}</small>
     </button>
     <button type="button" class="skeleton" [class.on]="skeletonVisible" [attr.aria-pressed]="skeletonVisible" (click)="toggleSkeleton()" [title]="tr('title.skeleton')" [attr.aria-label]="tr('title.skeleton')"><i class="fa-solid fa-bone"></i></button>
+    <button type="button" class="gizmos" [class.on]="gizmosVisible" [attr.aria-pressed]="gizmosVisible" (click)="toggleGizmos()" [title]="tr('title.gizmos')" [attr.aria-label]="tr('title.gizmos')"><i class="fa-solid fa-draw-polygon"></i></button>
     <button type="button" class="effects" [class.on]="effectsVisible" [attr.aria-pressed]="effectsVisible" (click)="toggleEffects()" [title]="tr('title.effects')" [attr.aria-label]="tr('title.effects')"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+    @if (guide.hasTerrain()) {
+      <button type="button" class="terrain-guide" [class.on]="guide.on()" [attr.aria-pressed]="guide.on()" (click)="guide.set(!guide.on())" [title]="tr('title.terrain_guide')" [attr.aria-label]="tr('title.terrain_guide')"><i class="fa-solid fa-ruler-combined"></i></button>
+    }
   </div>
 } @else if (viewMode() === "ui") {
   <div class="group">

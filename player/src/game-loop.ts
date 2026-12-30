@@ -51,7 +51,7 @@ export class GameLoop {
     const { gl } = this;
     gl.clearColor(...this.background);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    this.engine.render();
+    this.engine.render(this.background);
   }
 
   /** An error in a script does not stop the game; the same one is logged once, not every frame. */

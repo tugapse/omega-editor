@@ -1,5 +1,6 @@
 import { vec3 } from 'gl-matrix';
 import { Camera, CameraType, Light, ParticleSystemBehaviour, PostProcessVolume, ReflectionProbe, RendererBehaviour, Scene, SceneEntity, TerrainBehaviour, TextBehaviour, UiCanvas, WaterBehaviour } from 'omega-game-engine';
+import { MeshPoints } from '@editor/viewport/gizmos/mesh-points';
 import { SceneRaycast } from '@editor/assets/explorer/scene-raycast';
 import { ParticleEntities } from './particle-entities';
 import { Viewport2D } from '@editor/viewport/camera/viewport-2d';
@@ -88,8 +89,8 @@ export class FrontPlacement {
     if (entity.getBehaviour(ReflectionProbe) || entity.getBehaviour(PostProcessVolume)?.isGlobal === false) return entity.transform.localScale[1] / 2;
     const particles = entity.getBehaviour(ParticleSystemBehaviour);
     if (particles) return ParticleEntities.lift(particles);
-    const vertices = entity.getBehaviour(RendererBehaviour)?.mesh?.meshData?.vertices;
-    if (!vertices?.length) return 0;
+    const vertices = MeshPoints.of(entity.getBehaviour(RendererBehaviour)?.mesh?.meshData);
+    if (!vertices.length) return 0;
     const m = entity.transform.modelMatrix;
     let lowest = Infinity;
     for (const v of vertices) lowest = Math.min(lowest, m[1] * v[0] + m[5] * v[1] + m[9] * v[2]);

@@ -73,12 +73,12 @@ export class TerrainLayersTab {
   /**
    * Sets a specific numeric property on a terrain layer.
    * @param l The terrain layer to modify.
-   * @param key The property key ('tiling', 'normalStrength', 'roughness', 'heightBlend', 'slopeBlend', 'noise').
+   * @param key The property key ('tiling', 'normalStrength', 'depth', 'roughness', 'heightBlend', 'slopeBlend', 'noise').
    * @param e The DOM event from the input element.
    */
   setLayerNumber(
     l: TerrainLayer,
-    key: 'tiling' | 'normalStrength' | 'roughness' | 'heightBlend' | 'slopeBlend' | 'noise',
+    key: 'tiling' | 'normalStrength' | 'depth' | 'roughness' | 'heightBlend' | 'slopeBlend' | 'noise',
     e: Event,
   ): void {
     l[key] = Number((e.target as HTMLInputElement).value);
@@ -121,7 +121,7 @@ export class TerrainLayersTab {
     this.customLayers.delete(l);
     delete l.albedoUri;
     delete l.normalUri;
-    l.ground = value as GroundKind;
+    TerrainLabels.changeGround(l, value as GroundKind);
     this.layerChanged(true);
   }
 
@@ -207,5 +207,11 @@ export class TerrainLayersTab {
   toggleTriplanar(): void {
     this.material.triplanar = !this.material.triplanar;
     this.state.terrain.recompile();
+  }
+
+  /** Turns the depth of every layer's relief on or off. */
+  toggleParallax(): void {
+    this.material.parallax = !this.material.parallax;
+    this.layerChanged();
   }
 }

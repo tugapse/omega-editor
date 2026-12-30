@@ -60,6 +60,8 @@ export class ${className} extends ScriptBehaviour {
     protected override onStop(): void {
     }
 
+    // To draw helpers in the Scene view, write onDrawGizmos(gizmos: GizmoHelper) or onDrawGizmosSelected: games leave them out.
+
 }
 `;
       case "class":

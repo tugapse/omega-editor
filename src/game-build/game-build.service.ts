@@ -26,6 +26,7 @@ import { BuildAsset, GameAssets } from './game-assets';
 import { PROJECT_SOUND_PATH } from './project-sound-file';
 import { SoundSettings, SoundSettingsReader } from '../runtime/sound-settings-reader';
 import { GAME_DIR, SCRIPTS_FILE } from './game-format';
+import { EditorOnlyCode } from './editor-only-code';
 import { GameZip, GamePackager } from './game-packager';
 import { AppUrl } from 'src/app/app-url';
 
@@ -167,7 +168,7 @@ export class GameBuildService {
       return {
         zip: blob,
         files: zip.size,
-        warnings: this.warnings(options, closure),
+        warnings: this.warnings(options, closure, scripts),
         unused: files.filter((f) => !inGame.has(f.id) && !GameAssets.isScene(f) && !GameAssets.isEditorOnly(f)).map(GameAssets.path),
       };
     } catch (error) {
@@ -202,7 +203,7 @@ export class GameBuildService {
     }
   }
 
-  /** Every script of the project, the visual ones as code. */
+  /** Every script of the project, the visual ones as code, without what only the editor runs. */
   private async readScripts(projectId: string): Promise<Map<string, string>> {
     const [scripts, vscripts] = await Promise.all([this.code.readScripts(projectId), this.visualScripts.readCompiledScripts(projectId)]);
     const files = new Map(scripts.map((s) => [s.path, s.content] as [string, string]));
@@ -215,6 +216,7 @@ export class GameBuildService {
       }
       files.set(vs.path, vs.code);
     }
+    for (const [path, code] of files) files.set(path, EditorOnlyCode.strip(code));
     return files;
   }
 
@@ -313,14 +315,15 @@ export class GameBuildService {
     }
   }
 
-  private warnings(options: GameBuildOptions, { assets, texts, missing }: AssetClosure): string[] {
+  private warnings(options: GameBuildOptions, { assets, texts, missing }: AssetClosure, scripts: string | null): string[] {
     const noCamera = assets
       .filter((a) => options.scenes.includes(a.id) && !AssetClosure.hasCamera(texts.get(a.id) ?? '{}'))
       .map((a) => tr('warn.scene_without_camera', { path: GameAssets.path(a) }));
     const gone = missing.map(({ id, usedBy }) =>
       usedBy ? tr('warn.missing_reference', { path: usedBy.replace(/^\/+/, ''), id }) : tr('warn.missing_included_file', { id }),
     );
-    return [...noCamera, ...gone];
+    const gizmos = scripts && EditorOnlyCode.isIn(scripts) ? [tr('warn.gizmos_in_game')] : [];
+    return [...noCamera, ...gone, ...gizmos];
   }
 
   /** The scenes of the game and its loading screen, which it takes also when it was not chosen. */

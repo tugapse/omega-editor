@@ -1,5 +1,5 @@
 import { vec3 } from 'gl-matrix';
-import { RendererBehaviour, Scene, SkyboxRenderer, TerrainBehaviour } from 'omega-game-engine';
+import { DrawableBehaviour, Scene, SkyboxRenderer, TerrainBehaviour } from 'omega-game-engine';
 
 /**
  * Defines the state of the editor's camera within a scene, used for persistence.
@@ -96,7 +96,7 @@ export class EditorViews {
     const max = [-Infinity, -Infinity, -Infinity];
     let any = false;
     for (const entity of scene.objects) {
-      const renderer = entity.getBehaviour(RendererBehaviour);
+      const renderer = entity.getBehaviour(DrawableBehaviour);
       if (!renderer || renderer instanceof SkyboxRenderer) continue;
       if (!renderer.worldBounds(sphere) || !Number.isFinite(sphere.radius)) continue;
       any = true;

@@ -33,9 +33,10 @@ export class TextureComposer {
    * @param parts The generator's parts.
    * @param material What the document gives them.
    * @param images The decoded images; parts whose images are missing stay generated.
+   * @param relief Makes the normal map of the generated atlas, when it has one.
    * @returns The textures.
    */
-  static compose(generated: () => TexturePixels, parts: readonly TexturePart[], material: PropMaterial, images: ImagePixels): PropTextures {
+  static compose(generated: () => TexturePixels, parts: readonly TexturePart[], material: PropMaterial, images: ImagePixels, relief?: () => TexturePixels): PropTextures {
     const whole = material.parts[WHOLE_PART];
     const cover = whole?.albedo ? images.get(whole.albedo) : undefined;
     if (cover) return TextureComposer.whole(cover, whole, images);
@@ -46,7 +47,8 @@ export class TextureComposer {
       .filter((g) => !!g.set)
       .map((g) => ({ ...g, albedo: TextureComposer.image(images, g.set.albedo), normal: TextureComposer.image(images, g.set.normal), repeat: TextureComposer.repeat(g.part, g.set) }))
       .filter((g) => g.albedo || g.normal);
-    if (!given.length) return { albedo: base, normal: null, cutout: false };
+    const own = given.some((g) => g.part.relief) ? null : (relief?.() ?? null);
+    if (!given.length) return { albedo: base, normal: own, cutout: false };
 
     // Enlarged (by a power of two) until the parts with images have the room they need.
     let k = 1;
@@ -58,7 +60,7 @@ export class TextureComposer {
     while (k > 1 && Math.max(base.width, base.height) * k > TEXTURE_MAX) k /= 2;
     const width = base.width * k, height = base.height * k;
     const albedo: TexturePixels = k === 1 ? { ...base, pixels: base.pixels.slice() } : PixelResizer.fit(base, width, height);
-    const normal = given.some((g) => g.normal) ? TextureComposer.flatNormal(width, height) : null;
+    const normal = given.some((g) => g.normal) ? (own ? TextureComposer.copy(PixelResizer.fit(own, width, height)) : TextureComposer.flatNormal(width, height)) : own;
 
     let cutout = false;
     for (const g of given) {
@@ -93,6 +95,10 @@ export class TextureComposer {
     return { albedo: cover, normal, cutout: TextureComposer.hasHoles(cover) };
   }
 
+  private static copy(p: TexturePixels): TexturePixels {
+    return { ...p, pixels: p.pixels.slice() };
+  }
+
   private static hasHoles(src: TexturePixels): boolean {
     for (let i = 3; i < src.pixels.length; i += 4) if (src.pixels[i] < HOLE_ALPHA) return true;
     return false;
@@ -119,16 +125,18 @@ export class TextureComposer {
 
   /** Calls `put` for every texel of a rectangle with the image's texel there (byte offsets). */
   private static fill(
-    out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright'>, repeat: number,
+    out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright' | 'gutter' | 'across'>, repeat: number,
     put: (o: number, s: number, from: Uint8ClampedArray) => void,
   ): void {
-    const across = part.repeat === 'both' ? repeat : 1, along = part.repeat === 'none' ? 1 : repeat;
-    const tile = TextureComposer.fitted(src, Math.max(1, Math.round(rect.w / across)), Math.max(1, Math.round(rect.h / along)));
+    const times = part.repeat === 'none' ? 1 : repeat;
+    const gutter = Math.round(rect.w * (part.gutter ?? 0));
+    const tile = TextureComposer.fitted(src, Math.max(1, Math.round((rect.w - 2 * gutter) / times / (part.across ?? 1))), Math.max(1, Math.round(rect.h / times)));
     for (let y = 0; y < rect.h; y++) {
       const up = part.upright ? rect.h - 1 - y : y;
       const ty = up % tile.height;
       for (let x = 0; x < rect.w; x++) {
-        put(((rect.y + y) * out.width + rect.x + x) * 4, (ty * tile.width + (x % tile.width)) * 4, tile.pixels);
+        const tx = (x - gutter + tile.width) % tile.width;
+        put(((rect.y + y) * out.width + rect.x + x) * 4, (ty * tile.width + tx) * 4, tile.pixels);
       }
     }
   }
@@ -142,7 +150,7 @@ export class TextureComposer {
     });
   }
 
-  private static drawNormal(out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright'>, repeat: number, set: PartTextures): void {
+  private static drawNormal(out: TexturePixels, rect: PixelRect, src: TexturePixels, part: Pick<TexturePart, 'repeat' | 'upright' | 'gutter' | 'across'>, repeat: number, set: PartTextures): void {
     const px = out.pixels;
     // Turning the image over turns its "up" over too.
     const up = (part.upright ? -1 : 1) * (set.flipGreen ? -1 : 1) * set.strength;

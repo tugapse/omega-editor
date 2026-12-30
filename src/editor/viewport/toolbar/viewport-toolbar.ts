@@ -4,6 +4,7 @@ import { TransformSpace } from "@editor/viewport/scene-editor/transform-space.en
 import { GAME_ASPECTS, GameAspectId } from "@editor/viewport/camera/game-view";
 import { EditorService } from "@editor/core/editor.service";
 import { EditorSettingsService } from "@editor/core/editor.settings";
+import { TerrainGuideService } from "@editor/terrain/guide/terrain-guide.service";
 import { SnapSettingsButton } from "./snap-settings/snap-settings";
 import { scoped } from "../../../i18n/i18n";
 import { STAGE_SCREENS } from "@editor/ui/stage/stage-screens";
@@ -80,6 +81,19 @@ export class ViewportToolbar {
   /** Whether the Scene view is drawn with the scene's effects. */
   protected get effectsVisible(): boolean {
     return this.settings.settings.viewport.isPostEffectsVisible;
+  }
+
+  /** Whether the Scene view shows what scripts draw. */
+  protected get gizmosVisible(): boolean {
+    return this.settings.settings.viewport.isGizmosVisible;
+  }
+
+  /** The grid of metres in place of the terrains' textures. */
+  protected readonly guide = inject(TerrainGuideService);
+
+  protected toggleGizmos(): void {
+    this.settings.settings.viewport.isGizmosVisible = !this.gizmosVisible;
+    this.settings.saveSettings();
   }
 
   protected toggleEffects(): void {

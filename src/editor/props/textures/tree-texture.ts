@@ -1,14 +1,17 @@
 /**
- * The generated tree atlas: bark on the left half (streaks running up the
- * trunk), leaves on the right. For clumps the leaf half is leafy noise
+ * The generated tree atlas: bark on the left half (a tile that
+ * joins itself), leaves on the right. For clumps the leaf half is leafy noise
  * (with leaves drawn on it when the recipe asks); for cards it is a cluster of leaves on transparent ground, cut out by alpha. Pure.
  */
-import { TreeRecipe } from '../prop-types';
+import { BarkKind, TreeRecipe } from '../prop-types';
 import { TexturePixels, TextureNoise } from './texture-noise';
 import { TextureColor } from './texture-color';
+import { BarkTexture } from './bark/bark-texture';
 import { FoliagePainter } from './foliage-painter';
 
-export const TREE_TILE = 256;
+export const TREE_TILE = 512;
+/** How deep the bark's relief looks. */
+const BARK_DEPTH = 1.6;
 
 /** Draws a tree's atlas: bark and leaves. */
 export class TreeTexture {
@@ -23,17 +26,11 @@ export class TreeTexture {
     const pixels = new Uint8ClampedArray(width * size * 4);
     const bark = TextureColor.parse(recipe.barkColor), dark = TextureColor.parse(recipe.barkDark);
     const leaf = TextureColor.parse(recipe.leafColor), leaf2 = TextureColor.parse(recipe.leafColor2);
+    const { lights } = BarkTexture.tile(recipe.barkKind, seed, size);
     for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const u = x / size, v = y / size;
-        // Ridges run along v (up the branch): noise stretched along it.
-        const ridge = TextureNoise.fbm(u, v * 0.15, 6, 4, seed);
-        const groove = 1 - Math.min(Math.abs(TextureNoise.tile(u, v * 0.1, 10, seed + 5) - 0.5) * 7, 1);
-        const t = Math.min(Math.max(0.2 + ridge * 0.9 - groove * 0.45, 0), 1);
-        TreeTexture.put(pixels, (y * width + x) * 4, TreeTexture.mix(dark, bark, t), 255);
-      }
+      for (let x = 0; x < size; x++) TreeTexture.put(pixels, (y * width + x) * 4, TreeTexture.mix(dark, bark, lights[y * size + x]), 255);
     }
-    if (recipe.leafShape === 'cards') {
+    if (recipe.leafShape !== 'clumps') {
       // The transparent ground keeps the leaves' colour, so filtering at their edges does not darken them.
       const ground = TreeTexture.mix(leaf, leaf2, 0.5);
       for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) TreeTexture.put(pixels, (y * width + x + size) * 4, ground, 0);
@@ -52,6 +49,29 @@ export class TreeTexture {
         }
       }
       if (recipe.foliage.onClumps) FoliagePainter.cover({ out: { pixels, width, height: size }, x: size, size }, recipe, seed);
+    }
+    return { width, height: size, pixels };
+  }
+
+  /**
+   * The relief of the bark as a normal map, laid out as the atlas and half its
+   * size; the leaves are flat.
+   * @param kind The bark.
+   * @param seed The prop's seed.
+   * @param size Side of one tile.
+   */
+  static relief(kind: BarkKind, seed: number, size = TREE_TILE / 2): TexturePixels {
+    const width = size * 2, pixels = new Uint8ClampedArray(width * size * 4);
+    new Uint32Array(pixels.buffer).fill(0xffff8080);
+    const { heights } = BarkTexture.tile(kind, seed, size);
+    for (let y = 0; y < size; y++) {
+      const above = ((y + size - 1) % size) * size, below = ((y + 1) % size) * size;
+      for (let x = 0; x < size; x++) {
+        const row = y * size, dx = heights[row + Math.max(x - 1, 0)] - heights[row + Math.min(x + 1, size - 1)];
+        // Green is towards smaller v, as in given images.
+        const n = [dx * BARK_DEPTH, (heights[below + x] - heights[above + x]) * BARK_DEPTH, 1], l = Math.hypot(...n);
+        TreeTexture.put(pixels, (row * 2 + x) * 4, n.map((c) => (c / l + 1) * 127.5), 255);
+      }
     }
     return { width, height: size, pixels };
   }

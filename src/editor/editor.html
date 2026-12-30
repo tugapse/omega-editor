@@ -1,8 +1,4 @@
-@if (editorState.centralView() == "prop") {
-  <editor-prop-creator class="code-view"></editor-prop-creator>
-}
-<!-- The scene stays alive behind the Prop Creator (same WebGL context), so it can come back. -->
-<div class="scene-view" [class.has-docked]="windowService.hasMinimized" [class.behind-code]="editorState.centralView() == 'prop'">
+<div class="scene-view" [class.has-docked]="windowService.hasMinimized">
   <editor-top-bar
     [scene]="scene"
     [isEditorPaused]="isPaused"

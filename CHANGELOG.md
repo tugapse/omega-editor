@@ -1,5 +1,50 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Depth of the ground**: near the camera, cobbles and stones of a terrain stand out and hide each other. Each layer has its **Depth**, in metres. Layers of saved terrains stay flat until they are given one.
+- **Own light of materials**: a colour and how strong it is, for flames and lit windows that are seen in the dark.
+- **Realistic rocks and stones in the Prop Creator**: fifteen kinds with a picture each. Rocks: boulder, granite, mossy, slab, sandstone, basalt, cliff, canyon wall and spire. Stones: pebbles, gravel, river stones, chips, flat stones and fieldstone. They are made in **metres**, from a pebble to a cliff 14 m wide that stands on the wall of a gorge, with their cracks, layers, lichen, moss and earth where the shape has them, in the colour and in the relief. Terrains draw them at that size, seated on the ground, and they collide by their shape. Rocks saved before open in metres, with a similar shape; the moss is now drawn on the rock, and no longer takes images of its own.
+- **Paint one kind on a terrain**: a brush for trees, grass, stones or rocks puts down the mix, or only the kind that is chosen, such as an oak or a clover. A kind can also be left out of the mix, to grow only where it is painted.
+- **New grounds for terrains**: the built-in textures are drawn blade by blade and stone by stone, with relief, and there are two more, **Forest floor** and **Cobbles**. Steep ground keeps its relief.
+- **Gizmos of scripts**: a script draws helpers in the Scene view, such as a range or a path, with `onDrawGizmos` (always) and `onDrawGizmosSelected` (while its entity, or one it is inside of, is selected). A button in the viewport's toolbar hides them. The game does not take their code.
+- A mesh's **Drawing** settings have four more: whether it shows its colour (off, it only hides what is behind it), its order among transparent ones, and its depth offset, which keeps faces in the same place from flickering.
+- Interfaces that stand in the world are picked with a click in the Scene view, and assets can be dropped on them.
+- **Realistic trees on terrains from the start**: turning on a terrain's trees makes a broadleaf, a conifer, a birch, an oak, a pine and a bush in `Props/Trees`, to change as any other, in place of the two simple trees of the engine. Terrains that have those keep them; a button swaps them.
+- **Prefabs of terrain details**: a tree or a stone of the Prop Creator becomes a prefab, with a button there or from its menu in the Asset Explorer, to use away from terrains. It has its levels of detail, wind and collision, and each copy can have another of its variants.
+- Trees stay full with distance: their simpler meshes keep more leaves, some of them on edge, and their crowns are lighter. The Prop Creator's preview has the light of a scene. Save a tree again for its new meshes.
+- Saving a prop changes the ones already in the open scene, on terrains and in prefabs, without opening it again.
+- **Grass that covers its ground**: thin blades in tufts that overlap, in the colour of the ground they grow from, with **Short grass** between them and tones and heights that change over the field. Far away it has fewer and wider blades, and it no longer ends in a line. The grass texture of terrains is made of blades too. Grass saved before keeps its shape: add one of the kinds again for the new one.
+- **Realistic grass in the Prop Creator**: nine kinds with a picture each (meadow, tall meadow, lawn, dry, rushes, moss, autumn, clover and flowers), and the few settings that make most grasses: its height in centimetres, the blades, the colours, and ears of seeds, flowers or clover leaves on the stems. The rest is under **Advanced**. The preview shows a bit of field. Terrains draw it as their own grass: at its height, in the colour of its ground at the foot, with fewer and wider blades far away. Grass saved before opens with its shape, 45 cm tall, and changes on terrains when it is saved again.
+- A kind of grass can grow on **layers of its own**, such as a low lawn (a new kind) on one and a meadow on another.
+- **Grid on terrains**, as a guide: a line each metre, with the metres written, in place of the textures, to lay out a scene to scale. A button beside the Scene view changes between the two, and a scene's first terrain starts with the grid. The game always shows the textures.
+- The Prop Creator's preview is **outdoors**: a clear day, a ground with a grid of metres, the shadow of what you make, a person beside it for the scale, and trees and grass in the wind. Two buttons hide the person and stop the wind.
+- **Simple settings for trees** in the Prop Creator: the species with a picture each, and the few settings that make most trees. The rest is under **Advanced**. Choosing another species by mistake no longer loses your tree: a button brings it back.
+- **Realistic trees** in the Prop Creator:
+  - A **Crown** gives the tree its outline: round, oval, dome, cone, column or umbrella, with its width, where it starts and how uneven it is. The branches grow to its edge and end in leaves.
+  - The trunk can part into several **leaders**, and branches can grow flat, as a fir's.
+  - **Sprays**, a new kind of leaves: twigs full of leaves that bend and hang, each with its own shade.
+  - **Species** to start from: broadleaf, oak, maple, birch, willow, acacia, conifer, pine, cypress, palm, bush and a dead tree. Each has its own bark, of seven kinds: plates, ridges, scales, smooth, paper, rings and bare wood.
+  - Each tree has its **height** in metres, on terrains and as a prefab: a bush is no longer as tall as an oak. Trees saved before stay 9 m tall.
+  - **Fronds**, a palm's leaves, and branches that hang as a willow's.
+  - Bark and leaves have relief that takes the light.
+  - Trees saved before keep their shape.
+  - New trees, and those started from another, change to simpler meshes from 12 m on, which is much lighter in a wood.
+
+### Fixed
+
+- The box of a selected object follows its mesh when that changes, as when its prop is saved again.
+- **Bark of generated trees**: it was stretched once round and once up every branch, whatever its size. It now keeps its proportions and repeats up the branches, thin ones take fewer turns of it, and the generated bark joins itself without a seam. The Prop Creator has two settings for it: how many times it goes round the trunk, and its height. Trees saved before change when they are saved again.
+- The selection box appears around a model that is still loading, as after undoing a deletion.
+- The collision of a tree's trunk counted its low branches and leaves as trunk: players were stopped far from it. Save the tree again to correct it.
+
+### Changed
+
+- The **Prop Creator** opens in a window: it can be docked, minimized or taken out of the page, several props can be open at once, and the scene stays in view. While a prop is saved, a box in the middle says so, then that it is saved, or why it could not be. The preview turns with the right button too, without the browser's menu, and the settings beside it can be made wider or narrower.
+- Needs omega-game-engine 10: each renderer has its own mesh on the GPU, texts and interfaces have none, and the depth settings are spelt right (`depthMode`, `enableDepthTest`, `writeToDepthBuffer`). Scenes, prefabs and animations saved before open as they were; scripts that use the old names have to be changed.
+
 ## 0.38.0 (2026-12-29)
 
 ### Added

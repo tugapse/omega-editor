@@ -41,7 +41,7 @@ describe('tree foliage', () => {
   });
 
   it('draws on clumps only when asked, and never cuts them', () => {
-    const make = (f: Partial<Foliage>) => TreeTexture.draw({ ...DEFAULT_TREE_RECIPE, foliage: { ...DEFAULT_FOLIAGE, ...f } }, 1, 32).pixels;
+    const make = (f: Partial<Foliage>) => TreeTexture.draw({ ...DEFAULT_TREE_RECIPE, leafShape: 'clumps', foliage: { ...DEFAULT_FOLIAGE, ...f } }, 1, 32).pixels;
     expect(make({ form: 'maple' })).toEqual(make({}));
     expect(make({ onClumps: true })).not.toEqual(make({}));
     expect(cover({ onClumps: true }, 'clumps')).toBe(1);
@@ -55,6 +55,6 @@ describe('tree foliage', () => {
     }
     expect((PropDocumentFile.from({ category: 'tree', generator: 'tree', recipe: {} }).recipe as any).foliage).toEqual(DEFAULT_FOLIAGE);
     const odd = PropDocumentFile.from({ category: 'tree', generator: 'tree', recipe: { foliage: { form: 'square', count: 1e9, lift: -400 } } });
-    expect((odd.recipe as any).foliage).toEqual({ ...DEFAULT_FOLIAGE, count: 80, lift: -90 });
+    expect((odd.recipe as any).foliage).toEqual({ ...DEFAULT_FOLIAGE, count: 160, lift: -90 });
   });
 });

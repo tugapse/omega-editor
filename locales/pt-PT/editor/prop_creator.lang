@@ -1,12 +1,6 @@
 @[label.prop_creator]
 Editor de elementos do terreno
 
-@[button.back]
-Voltar
-
-@[title.back_to_scene]
-Voltar à cena
-
 @[button.save]
 Guardar
 
@@ -16,35 +10,35 @@ Fazer o bake e guardar o elemento do terreno (Ctrl+S)
 @[title.unsaved]
 Alterações por guardar
 
-@[button.discard]
-Descartar
-
-@[question.discard_title]
-Descartar alterações?
-
 @[question.discard]
 "{name}" tem alterações por guardar. Descartá-las?
 
 @[status.loading]
 A carregar…
 
+@[title.saving]
+A guardar…
+
+@[title.saved]
+Guardado
+
+@[title.save_failed]
+Não foi possível guardar
+
+@[button.close]
+Fechar
+
 @[status.saved]
-{path} guardado ({size} KB no bake)
+{path} ({size} KB no bake)
 
 @[error.open_failed]
 Não foi possível abrir {path}: {reason}
-
-@[error.save_failed]
-Não foi possível guardar o elemento do terreno: {reason}
 
 @[error.texture_failed]
 Não foi possível carregar a textura: {reason}
 
 @[error.no_webgl]
 A pré-visualização precisa de WebGL2.
-
-@[info.nothing_open]
-Abra um elemento do terreno (.prop) nos recursos para o editar aqui.
 
 @[info.preview_controls]
 Arraste para rodar, roda do rato para aproximar
@@ -88,56 +82,11 @@ Rocha
 @[title.shape]
 Forma
 
-@[label.detail]
-Detalhe
-
-@[title.detail]
-Subdivisões do nível de detalhe mais fino
-
-@[label.lumps]
-Saliências
-
-@[title.lumps]
-Quanto saem as saliências grandes
-
-@[label.chips]
-Lascas
-
-@[title.chips]
-Quanto saem as lascas pequenas
-
-@[label.flat_bottom]
-Base plana
-
-@[title.flat_bottom]
-Quanto da base é cortado a direito, para assentar no chão
-
-@[label.height]
-Altura
-
-@[title.height]
-Altura em relação à largura
-
-@[label.faceted]
-Facetada
-
-@[title.faceted]
-Arestas vivas (rocha áspera) em vez de lisa (seixo de rio)
-
-@[title.colours]
-Cores
-
 @[label.stone_colour]
 Pedra
 
 @[label.crack_colour]
 Fendas
-
-@[label.moss]
-Musgo
-
-@[title.moss]
-Musgo nas faces viradas para cima
 
 @[label.moss_colour]
 Cor do musgo
@@ -202,38 +151,14 @@ Nível {level} a partir de (m)
 @[label.shadows]
 Projeta sombras
 
-@[label.stretch]
-Comprimento
-
-@[title.stretch]
-Comprimento em relação à largura: rochas compridas deitam-se nas encostas, como afloramentos
-
 @[title.tuft]
 Tufo
 
 @[label.preset]
 Partir de
 
-@[title.preset]
-Os tipos de relva que o terreno já tem
-
 @[label.choose]
 Escolher…
-
-@[label.preset_meadow]
-Prado
-
-@[label.preset_dry]
-Seca
-
-@[label.preset_moss]
-Musgo
-
-@[label.preset_rushes]
-Juncos
-
-@[label.preset_autumn]
-Outono
 
 @[label.blades]
 Lâminas
@@ -273,9 +198,6 @@ Quanto mais curtas são algumas lâminas
 
 @[label.tuft_width]
 Largura do tufo
-
-@[title.tuft_width]
-A largura do tufo em relação à altura
 
 @[label.blade_colour]
 Lâminas
@@ -413,7 +335,7 @@ Folhas e casca
 Folhas em
 
 @[title.leaf_shape]
-Os tufos são sólidos e leves; os planos mostram folhas soltas recortadas da textura
+Os tufos são sólidos e leves. Os planos mostram folhas recortadas da textura em planos cruzados. Os raminhos são os mais reais: planos curvos que nascem dos ramos, e mais para desenhar. As frondes são as da palmeira: compridas, arqueadas e a toda a volta do topo.
 
 @[label.leaf_shape_clumps]
 Tufos
@@ -521,7 +443,7 @@ O comprimento sobre o do ramo de baixo
 Gravidade
 
 @[title.tree_gravity]
-Puxa os ramos para baixo (positivo) ou para cima (negativo)
+Puxa os ramos para baixo (positivo) ou para cima (negativo). A partir de cerca de 1,5 ficam pendentes, como os do salgueiro.
 
 @[label.tree_spin]
 Rotação
@@ -696,3 +618,378 @@ Raminho
 
 @[info.foliage_given]
 As folhas usam uma imagem do projeto. Remova-a em Textura para as desenhar aqui.
+@[label.bark_repeat]
+Casca, voltas
+@[title.bark_repeat]
+Quantas vezes a textura da casca dá a volta ao pé do tronco. Os ramos mais finos levam menos, para a casca ter o mesmo tamanho em toda a árvore.
+@[label.bark_stretch]
+Casca, altura
+@[title.bark_stretch]
+A altura da textura da casca na árvore, em relação à largura. A 100%, uma imagem quadrada mantém as proporções.
+@[title.crown]
+Copa
+@[label.crown_shape]
+Forma
+@[title.crown_shape]
+O espaço que a copa enche. Os ramos crescem até chegar à sua borda.
+@[label.crown_shape_round]
+Redonda
+@[label.crown_shape_oval]
+Oval
+@[label.crown_shape_dome]
+Cúpula
+@[label.crown_shape_cone]
+Cone
+@[label.crown_shape_column]
+Coluna
+@[label.crown_shape_umbrella]
+Guarda-chuva
+@[label.crown_shape_free]
+Livre
+@[info.crown_free]
+A copa é o que os ramos fizerem dela, pelos seus comprimentos e ângulos.
+@[label.crown_base]
+Começa a
+@[title.crown_base]
+Altura da parte de baixo da copa, em relação à altura da árvore
+@[label.crown_width]
+Largura
+@[title.crown_width]
+Do tronco à borda, onde a copa é mais larga, em relação à altura da árvore
+@[label.crown_unevenness]
+Irregularidade
+@[title.crown_unevenness]
+Saliências e reentrâncias no contorno, diferentes em cada variante
+@[label.leaf_shape_sprays]
+Raminhos
+@[label.foliage_layout_sprig]
+Raminho ramificado
+@[label.tree_fork]
+Pernadas
+@[title.tree_fork]
+Em quantos troncos principais o tronco se divide. Com 0 ou 1, segue até ao cimo.
+@[label.tree_fork_height]
+Divide-se a
+@[title.tree_fork_height]
+Altura a que o tronco se divide, em relação à altura da árvore
+@[label.tree_fork_spread]
+Abertura das pernadas
+@[title.tree_fork_spread]
+Quanto as pernadas se afastam umas das outras
+@[label.tree_flatness]
+Na horizontal
+@[title.tree_flatness]
+Raminhos para a esquerda e para a direita, paralelos ao chão, como os de um abeto; a 0% crescem a toda a volta
+
+@[button.make_prefab]
+Criar prefab
+
+@[title.make_prefab]
+Guarda-o e cria um prefab, para o usar fora dos terrenos
+
+@[status.prefab_made]
+Prefab {path} criado
+
+@[status.making_starter]
+A criar a árvore {name}…
+
+@[error.starters_not_made]
+Não foi possível criar as árvores iniciais.
+@[label.tree_height]
+Altura
+@[title.tree_height]
+A altura da árvore num terreno ou como prefab, no tamanho 1
+@[label.bark_kind]
+Tipo de casca
+@[title.bark_kind]
+O padrão da casca desenhada e o seu relevo
+@[label.bark_kind_plates]
+Placas
+@[label.bark_kind_ridges]
+Sulcos (carvalho)
+@[label.bark_kind_scales]
+Escamas (pinheiro)
+@[label.bark_kind_smooth]
+Lisa (faia)
+@[label.bark_kind_paper]
+Papel (bétula)
+@[label.bark_kind_rings]
+Anéis (palmeira)
+@[label.bark_kind_bare]
+Madeira nua
+@[label.leaf_shape_fronds]
+Frondes
+@[label.tree_preset_oak]
+Carvalho
+@[label.tree_preset_maple]
+Bordo
+@[label.tree_preset_willow]
+Salgueiro
+@[label.tree_preset_acacia]
+Acácia
+@[label.tree_preset_pine]
+Pinheiro
+@[label.tree_preset_cypress]
+Cipreste
+@[label.tree_preset_palm]
+Palmeira
+@[label.tree_preset_bush]
+Arbusto
+@[label.tree_preset_dead]
+Árvore morta
+@[title.species]
+Espécie
+@[title.start_species]
+Recomeça a partir desta espécie, em vez da árvore que está
+@[button.previous_tree]
+Voltar à minha árvore
+@[title.previous_tree]
+Recupera a árvore que tinhas alterado, antes de escolheres esta espécie
+@[label.trunk_width]
+Tronco
+@[title.trunk_width]
+A grossura do tronco na base, em relação à altura da árvore
+@[label.crown_size]
+Largura da copa
+@[label.crown_from]
+Copa começa a
+@[label.leaf_amount]
+Folhas
+@[title.leaf_amount]
+Quantas folhas tem cada ramo: com mais, a árvore fica mais cheia e demora mais a desenhar
+@[label.leaf_colours]
+Cores das folhas
+@[label.bark_colours]
+Cores da casca
+@[button.another_tree]
+Outra parecida
+@[title.another_tree]
+Faz crescer outra árvore com as mesmas definições
+@[button.advanced]
+Avançado
+@[title.advanced]
+Todas as outras definições: ramos, folhas, casca, texturas, variantes, colisão e distância
+@[title.person]
+Uma pessoa com 1,75 m ao lado, para dar a escala
+@[title.wind]
+O vento, como numa cena nova
+@[title.grass_kinds]
+Tipo
+@[title.start_grass]
+Recomeça a partir deste tipo, em vez da relva que está
+@[button.previous_grass]
+Voltar à minha relva
+@[title.previous_grass]
+Recupera a relva que tinhas alterado, antes de escolheres este tipo
+@[label.grass_kind_meadow]
+Prado
+@[label.grass_kind_tall]
+Prado alto
+@[label.grass_kind_lawn]
+Relvado
+@[label.grass_kind_dry]
+Seca
+@[label.grass_kind_rushes]
+Juncos
+@[label.grass_kind_moss]
+Musgo
+@[label.grass_kind_autumn]
+Outono
+@[label.grass_kind_clover]
+Trevo
+@[label.grass_kind_flowers]
+Flores
+@[title.grass]
+Relva
+@[label.grass_height]
+Altura
+@[title.grass_height]
+A altura da relva num terreno, no tamanho 1
+@[title.grass_width]
+A largura de um tufo, de um lado ao outro
+@[label.grass_colours]
+Cores
+@[title.grass_colours]
+As lâminas e as pontas. A base fica com a cor do chão onde a relva cresce
+@[label.dry_blades]
+Lâminas secas
+@[title.dry_blades]
+Quantas das lâminas estão secas
+@[label.on_stems]
+Nos caules
+@[title.on_stems]
+Caules entre as lâminas, com alguma coisa neles
+@[label.stems_none]
+Nada
+@[label.stems_ears]
+Espigas
+@[label.stems_flowers]
+Flores
+@[label.stems_clover]
+Folhas de trevo
+@[label.stem_count]
+Caules
+@[title.stem_count]
+Quantos caules tem um tufo
+@[label.stem_size]
+Tamanho
+@[label.stem_colour]
+Cor
+@[button.another_grass]
+Outra parecida
+@[title.another_grass]
+Faz crescer outro tufo com as mesmas definições
+@[title.tip_amount]
+Quanto as pontas mudam para a sua cor
+@[title.field]
+Mostra um bocado de campo, ou um só tufo sobre a grelha
+@[label.part_head]
+Nos caules
+@[title.rock_kinds]
+Tipo
+@[title.start_rock]
+Recomeça a partir deste tipo, em vez da rocha que está
+@[button.previous_rock]
+Voltar à minha rocha
+@[title.previous_rock]
+Traz de volta a rocha que tinhas alterado, de antes de escolheres este tipo
+@[button.another_rock]
+Outra parecida
+@[title.another_rock]
+Faz outra forma com as mesmas definições
+@[title.rock]
+Rocha
+@[title.rock_surface]
+Superfície
+@[label.rock_colours]
+Cores
+@[title.rock_colours]
+A pedra, e os seus recantos e grãos escuros
+@[label.stone_kind]
+Feita de
+@[title.stone_kind]
+O padrão da pedra: cristais, faixas de areia, manchas ou folhas finas
+@[label.earth_colour]
+Cor da terra
+@[label.stone_granite]
+Granito
+@[label.stone_limestone]
+Calcário
+@[label.stone_sandstone]
+Arenito
+@[label.stone_slate]
+Ardósia
+@[label.stone_basalt]
+Basalto
+@[label.rock_kind_boulder]
+Pedregulho
+@[label.rock_kind_granite]
+Bloco de granito
+@[label.rock_kind_mossy]
+Com musgo
+@[label.rock_kind_slab]
+Laje
+@[label.rock_kind_sandstone]
+Arenito
+@[label.rock_kind_basalt]
+Basalto
+@[label.rock_kind_cliff]
+Falésia
+@[label.rock_kind_canyon]
+Parede de desfiladeiro
+@[label.rock_kind_spire]
+Agulha
+@[label.rock_kind_pebbles]
+Seixos
+@[label.rock_kind_gravel]
+Gravilha
+@[label.rock_kind_river]
+Pedra de rio
+@[label.rock_kind_chips]
+Pedras partidas
+@[label.rock_kind_flat]
+Pedras lisas
+@[label.rock_kind_fieldstone]
+Pedra do campo
+@[label.rock_width]
+Largura
+@[title.rock_width]
+De lado a lado, em metros no tamanho 1
+@[label.rock_height]
+Altura
+@[title.rock_height]
+A altura que tem num terreno, no tamanho 1
+@[label.rock_depth]
+Profundidade
+@[title.rock_depth]
+Da frente para trás, em metros no tamanho 1
+@[label.rock_count]
+Pedras
+@[title.rock_count]
+Quantas pedras ficam juntas
+@[label.rock_spread]
+Espalhamento
+@[title.rock_spread]
+A largura por onde as pedras se espalham
+@[label.rock_lumps]
+Irregular
+@[title.rock_lumps]
+Quanto a forma geral incha e afunda
+@[label.rock_cutDepth]
+Faces partidas
+@[title.rock_cutDepth]
+Quanto cortam as faces planas, onde se partiram pedaços
+@[label.rock_layers]
+Camadas
+@[title.rock_layers]
+Quanto as camadas da pedra se destacam umas das outras
+@[label.rock_cracks]
+Fendas
+@[title.rock_cracks]
+A profundidade das fendas entre blocos
+@[label.rock_moss]
+Musgo
+@[title.rock_moss]
+Musgo no que está virado para o céu
+@[label.rock_roundness]
+Arredondada
+@[title.rock_roundness]
+De um bloco a uma bola
+@[label.rock_taper]
+Mais estreita em cima
+@[title.rock_taper]
+Quanto o topo é mais estreito do que a base
+@[label.rock_cuts]
+Número de faces
+@[title.rock_cuts]
+Quantas faces planas ficaram de pedaços partidos
+@[label.rock_layerSize]
+Espessura das camadas
+@[title.rock_layerSize]
+A espessura de cada camada
+@[label.rock_blocks]
+Tamanho dos blocos
+@[title.rock_blocks]
+O tamanho dos blocos entre fendas, em relação à rocha
+@[label.rock_upright]
+Forma dos blocos
+@[title.rock_upright]
+Abaixo de 100% os blocos são mais altos do que largos, como colunas
+@[label.rock_roughness]
+Rugosa
+@[title.rock_roughness]
+A força do pequeno relevo
+@[label.rock_detail]
+Detalhe da malha
+@[title.rock_detail]
+Quão fina é a malha de perto. O que é mais pequeno está no mapa de normais
+@[label.rock_lichen]
+Líquenes
+@[title.rock_lichen]
+Manchas de líquenes, claras e ferrugentas
+@[label.rock_earth]
+Terra na base
+@[title.rock_earth]
+Até onde a terra a manchou
+@[label.collision_hull]
+A sua forma

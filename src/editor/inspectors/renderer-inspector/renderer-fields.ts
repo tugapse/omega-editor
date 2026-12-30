@@ -1,5 +1,5 @@
-import { CullFace, DephFunction, FaceWinding, RenderLayer } from 'omega-game-engine';
-import { choice, SettingChoice, SettingSection, toggle } from '../settings/setting-fields';
+import { CullFace, DepthFunction, FaceWinding, RenderLayer } from 'omega-game-engine';
+import { amount, choice, SettingChoice, SettingSection, toggle } from '../settings/setting-fields';
 import { ShaderFiles } from '../shader-inspector/shader-files';
 
 /** The engine's files, and the one in use when it is a project's. */
@@ -31,12 +31,16 @@ export const DRAWING_SECTIONS: readonly SettingSection[] = [
       toggle('hide_faces', 'enableCullFace', { hint: 'info.hide_faces' }),
       choice('hidden_faces', 'cullFace', [[CullFace.BACK, 'faces_back'], [CullFace.FRONT, 'faces_front'], [CullFace.NONE, 'faces_none']], { when: (r) => !!r.get('enableCullFace') }),
       choice('winding', 'faceWinding', [[FaceWinding.CounterClockwise, 'counter_clockwise'], [FaceWinding.Clockwise, 'clockwise']], { hint: 'info.winding' }),
-      toggle('depth_test', 'enableDephTest', { hint: 'info.depth_test' }),
-      choice('depth_function', 'dephMode', [
-        [DephFunction.Less, 'less'], [DephFunction.LessOrEqual, 'less_or_equal'], [DephFunction.Equal, 'equal'], [DephFunction.GreaterOrEqual, 'greater_or_equal'],
-        [DephFunction.Greater, 'greater'], [DephFunction.Always, 'always'], [DephFunction.Never, 'never'],
-      ], { when: (r) => !!r.get('enableDephTest') }),
-      toggle('depth_write', 'writeToDephBuffer', { hint: 'info.depth_write' }),
+      toggle('depth_test', 'enableDepthTest', { hint: 'info.depth_test' }),
+      choice('depth_function', 'depthMode', [
+        [DepthFunction.Less, 'less'], [DepthFunction.LessOrEqual, 'less_or_equal'], [DepthFunction.Equal, 'equal'], [DepthFunction.GreaterOrEqual, 'greater_or_equal'],
+        [DepthFunction.Greater, 'greater'], [DepthFunction.Always, 'always'], [DepthFunction.Never, 'never'],
+      ], { when: (r) => !!r.get('enableDepthTest') }),
+      toggle('depth_write', 'writeToDepthBuffer', { hint: 'info.depth_write' }),
+      toggle('writes_color', 'writeColor', { hint: 'info.writes_color' }),
+      amount('sort_order', 'sortOrder', '', 1, undefined, { hint: 'info.sort_order', when: (r) => Number(r.get('renderLayer')) === RenderLayer.TRANSPARENT }),
+      amount('offset_slope', 'depthOffsetFactor', '', 0.5, undefined, { hint: 'info.offset_slope' }),
+      amount('offset', 'depthOffsetUnits', '', 0.5, undefined, { hint: 'info.offset' }),
     ],
   },
   {

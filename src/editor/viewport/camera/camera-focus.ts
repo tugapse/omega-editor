@@ -1,5 +1,5 @@
 import { vec3 } from 'gl-matrix';
-import { RendererBehaviour, Scene, SceneEntity } from 'omega-game-engine';
+import { DrawableBehaviour, Scene, SceneEntity } from 'omega-game-engine';
 
 /**
  * Distance when the entity draws nothing (an empty, a light, a camera).
@@ -28,7 +28,7 @@ export class CameraFocus {
     let radius = 0;
     for (const e of scene?.objects ?? [entity]) {
       if (!CameraFocus.isUnder(e, entity)) continue;
-      const renderer = e.getBehaviour(RendererBehaviour);
+      const renderer = e.getBehaviour(DrawableBehaviour);
       if (!renderer?.worldBounds(sphere)) continue;
       // Around the origin (the camera looks at it), so the whole thing fits.
       radius = Math.max(radius, vec3.distance(origin, sphere.center) + sphere.radius);

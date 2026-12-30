@@ -4,6 +4,7 @@
  */
 import { Foliage, TreeRecipe } from '../prop-types';
 import { FORM_WIDTH, LeafOutline } from './leaf-outline';
+import { SprigLayout, SprigTwig } from './sprig-layout';
 import { TexturePixels, TextureNoise } from './texture-noise';
 import { TextureColor } from './texture-color';
 
@@ -29,6 +30,7 @@ export class FoliagePainter {
    */
   static twig(tile: Tile, recipe: TreeRecipe, seed: number): void {
     const f = recipe.foliage;
+    if (f.layout === 'sprig') return FoliagePainter.sprig(tile, recipe, seed);
     const origin = f.layout === 'fan' ? FAN_ORIGIN : TWIG_TOP;
     if (f.twig > 0) FoliagePainter.stem(tile, TextureColor.parse(recipe.barkColor), f.twig * 0.025, origin);
     const leaves = f.layout === 'pairs' ? FoliagePainter.pairs(f, seed) : f.layout === 'fan' ? FoliagePainter.fan(f, seed) : FoliagePainter.scattered(f, seed);
@@ -52,6 +54,39 @@ export class FoliagePainter {
       });
     }
     FoliagePainter.draw(tile, recipe, leaves, true);
+  }
+
+  /** A sprig: its twigs, then leaves joined to them; those underneath are darker. */
+  private static sprig(tile: Tile, recipe: TreeRecipe, seed: number): void {
+    const f = recipe.foliage, { twigs, leaves } = SprigLayout.make(f, seed);
+    const bark = TextureColor.parse(recipe.barkDark).map((c, i) => (c + TextureColor.parse(recipe.barkColor)[i]) / 2);
+    const drawn = leaves.map((l, i) => {
+      const look = FoliagePainter.shade(f, i, seed), depth = i / leaves.length;
+      return FoliagePainter.leafFrom(l.x, l.y, l.angle, l.length / 2, { ...look, light: look.light * (0.76 + 0.3 * depth) });
+    });
+    const under = Math.floor(drawn.length * 0.6);
+    FoliagePainter.draw(tile, recipe, drawn.slice(0, under), false, true);
+    if (f.twig > 0) for (const t of twigs) FoliagePainter.limb(tile, t, bark, 0.5 + f.twig);
+    FoliagePainter.draw(tile, recipe, drawn.slice(under), false, true);
+  }
+
+  /** A twig along its points, thinner towards its end. */
+  private static limb({ out, x: left, size }: Tile, twig: SprigTwig, colour: number[], thick: number): void {
+    const last = twig.points.length - 1;
+    for (let i = 0; i < last; i++) {
+      const [a, b] = [twig.points[i], twig.points[i + 1]];
+      const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * size * 1.5);
+      for (let s = 0; s < steps; s++) {
+        const k = s / steps, cx = (a[0] + (b[0] - a[0]) * k) * size, cy = (a[1] + (b[1] - a[1]) * k) * size;
+        const half = Math.max(0.7, (twig.width * thick * size * (1 - (0.75 * (i + k)) / last)) / 2);
+        for (let y = Math.ceil(cy - half); y <= cy + half; y++) {
+          for (let x = Math.ceil(cx - half); x <= cx + half; x++) {
+            if (x < MARGIN || y < MARGIN || x >= size - MARGIN || y >= size || Math.hypot(x - cx, y - cy) > half) continue;
+            FoliagePainter.put(out, left + x, y, colour, 1.1 - (0.4 * (x - cx + half)) / (2 * half));
+          }
+        }
+      }
+    }
   }
 
   private static radians(degrees: number): number {
@@ -121,7 +156,7 @@ export class FoliagePainter {
     return { x: x + dx * h, y: y + dy * h, half: h, angle, ...look };
   }
 
-  private static draw({ out, x: left, size }: Tile, recipe: TreeRecipe, leaves: Leaf[], wrap: boolean): void {
+  private static draw({ out, x: left, size }: Tile, recipe: TreeRecipe, leaves: Leaf[], wrap: boolean, folded = false): void {
     const f = recipe.foliage;
     const a = TextureColor.parse(recipe.leafColor), b = TextureColor.parse(recipe.leafColor2);
     const natural = FORM_WIDTH[f.form] * f.width;
@@ -150,6 +185,8 @@ export class FoliagePainter {
             const rib = k * 4 - Math.abs(w) * 1.6;
             if (rib - Math.floor(rib) < 0.14) light *= 1 - 0.28 * ribs;
           }
+          // Folded along the middle: one half catches more light; the tip hangs in a little shade.
+          if (folded) light *= (w * cos > 0 ? 1.1 : 0.88) * (1.04 - 0.1 * k);
           FoliagePainter.put(out, left + x, y, colour, light);
         }
       }

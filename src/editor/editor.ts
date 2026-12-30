@@ -35,6 +35,7 @@ import { TilePaintTool } from "@editor/sprites/tile-paint-tool";
 import { ParticleShapeTool } from '@editor/viewport/particles/particle-shape-tool';
 import { ShapeEditTool } from "@editor/sprites/shape-edit-tool";
 import { ColliderGizmo } from "@editor/viewport/scene-editor/collider-gizmo";
+import { ScriptGizmos } from "@editor/viewport/scene-editor/script-gizmos";
 import { EngineQualityService } from "@editor/quality/engine-quality.service";
 import { AssetsExplorerComponent } from "@editor/assets/explorer/assets-explorer.component";
 import { Canvas, EngineStats } from "@editor/viewport/canvas/canvas";
@@ -54,7 +55,6 @@ import { WindowService } from "@editor/shell/window/window.service";
 import { EditorMainMenu } from "@editor/shell/editor-main-menu/editor-main-menu";
 import { NewTerrainDialog } from "@editor/terrain/creation/new-terrain-dialog/new-terrain-dialog";
 import { HeightmapTerrainDialog } from "@editor/terrain/heightmap/heightmap-terrain-dialog/heightmap-terrain-dialog";
-import { PropCreatorComponent } from "@editor/props/creator/prop-creator.component";
 import {
   QualityProfiles,
   Scene,
@@ -113,6 +113,7 @@ import { MaterialFilesService } from "@editor/materials/material-files.service";
 import { applyMaterialAsset } from "@editor/materials/material-scene";
 import { SceneRaycast } from "@editor/assets/explorer/scene-raycast";
 import { DefaultScene } from "./scene/default-scene";
+import { TerrainGuideService } from "@editor/terrain/guide/terrain-guide.service";
 import { EditorViews } from "@editor/viewport/camera/editor-views";
 import { ViewportPace } from "@editor/viewport/canvas/viewport-pace.service";
 import { ThumbnailCapture } from "@editor/viewport/camera/thumbnail-capture";
@@ -147,7 +148,6 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
     EngineStatsComponent,
     WorkspaceComponent,
     EditorMainMenu,
-    PropCreatorComponent,
     Canvas,
     ParticleBar,
     EditorFooterPanelComponent,
@@ -158,6 +158,7 @@ const SCENE_LOAD_TIMEOUT_MS = 60_000;
 })
 export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   /** Lets the menu bar call the editor. */
+  private readonly terrainGuide = inject(TerrainGuideService);
   protected readonly menuHost = inject(EditorHostService);
   protected readonly tr = tr;
 
@@ -220,6 +221,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
   protected colliderGizmo?: ColliderGizmo;
   protected sceneIcons?: SceneIcons;
   protected skeletonView?: SkeletonView;
+  /** What the project's scripts draw in the Scene view. */
+  protected scriptGizmos?: ScriptGizmos;
   protected cameraPreview?: CameraPreview;
   /** The physics of the scene while it plays (made on Play when the scene has physics, gone on Stop). */
   private physics: PhysicsWorld | null = null;
@@ -884,6 +887,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     view: ReturnType<typeof EditorViews.newer>,
   ): void {
     this.viewAssetId = assetId;
+    this.terrainGuide.open(assetId);
     if (view) {
       this.editorService.applyView(view);
       return;
@@ -945,6 +949,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.editorService.shapeEdit.next(null);
     this.colliderGizmo?.destroy();
     this.skeletonView?.destroy();
+    this.scriptGizmos?.destroy();
     this.particlePreview.stop();
     this.sceneIcons?.destroy();
     this.cameraPreview?.destroy();
@@ -1307,8 +1312,10 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.cameraPreview?.end();
     // The Game view shows the game alone.
     if (this.outOfSceneView) return;
-    // Before the gizmo, which clears the depth.
+    // Before the gizmo of the selection, which clears the depth.
     this.skeletonView?.paint();
+    if (this.editorSettings.settings.viewport.isGizmosVisible) this.scriptGizmos?.draw(this.scene, this.inspectorSelectedEntity ?? null);
+    else this.scriptGizmos?.clear();
     if (!this.toolHasMouse) {
       this.gizmosBehaviour?.draw();
       if (this.particleShapeTool?.mouseClaimed) this.editorPickerBehaviour?.dropPress();
@@ -1323,6 +1330,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
    * @param {number} ellapsed - The time elapsed since the last frame in milliseconds.
    */
   private onUpdateFrame(ellapsed: number): void {
+    this.terrainGuide.apply(this.scene, !this.outOfSceneView);
     ViewQuality.hideEffects(!this.outOfSceneView && !this.editorSettings.settings.viewport.isPostEffectsVisible);
     if (this.outOfSceneView !== this.wasOutOfSceneView)
       this.onViewModeChanged(this.outOfSceneView);
@@ -1410,6 +1418,8 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.sceneIcons = new SceneIcons(this.gl);
     this.skeletonView?.destroy();
     this.skeletonView = new SkeletonView(this.gl);
+    this.scriptGizmos?.destroy();
+    this.scriptGizmos = new ScriptGizmos(this.gl);
     this.gizmosBehaviour.place = (bone, position) => this.poseTools.pull(bone, position);
     this.gizmosBehaviour.clicked = ({ x, y }) => {
       const bone = this.skeletonView?.boneAt(x, y);
@@ -1486,11 +1496,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       )
     )
       return;
-    if (
-      this.editorState.centralView() === "code" ||
-      this.editorState.centralView() === "prop"
-    )
-      return;
+    if (this.editorState.centralView() === "code") return;
     // The game has the keys while it plays: running (Shift) and jumping (Space).
     if (this.playing && !this.isPaused && el?.tagName === "CANVAS") return;
     event.preventDefault();
@@ -1516,8 +1522,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     if (
       !this.inspectorSelectedEntity ||
       this.outOfSceneView ||
-      this.editorState.centralView() === "code" ||
-      this.editorState.centralView() === "prop"
+      this.editorState.centralView() === "code"
     )
       return;
     event.preventDefault();
@@ -1536,10 +1541,9 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       event.key.toLowerCase() !== "s"
     )
       return;
-    // The Prop Creator saves its prop itself, and so do windows marked data-saves-itself (the shader graph).
-    if (this.editorState.centralView() === "prop") return;
     // The code editor has its own Save, and the scene is not on screen.
     if (this.editorState.centralView() === "code") return;
+    // Windows with a file of their own save it themselves (a shader graph, a prop).
     if ((event.target as Element | null)?.closest?.("[data-saves-itself]")) return;
     event.preventDefault();
     if ((event.target as HTMLElement | null)?.tagName === "CANVAS")
@@ -1730,6 +1734,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
       this.colliderGizmo?.update();
       this.sceneIcons?.clear();
       this.skeletonView?.clear();
+      this.scriptGizmos?.clear();
     } else {
       this.colliderGizmo?.setTarget(this.inspectorSelectedEntity ?? null);
     }

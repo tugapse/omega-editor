@@ -7,21 +7,22 @@ import { DEFAULT_TREE_RECIPE, GeneratorId, PropMaterial, TreeRecipe } from '@edi
 import { TreeGenerator } from '@editor/props/generators/tree-generator';
 import { SourcePanel } from 'src/editor/props/creator/panels/source-panel/source-panel';
 import { TexturesPanel } from 'src/editor/props/creator/panels/textures-panel/textures-panel';
-import { TreePanel } from 'src/editor/props/creator/panels/tree-panel/tree-panel';
+import { TreeDetails } from 'src/editor/props/creator/panels/tree-panel/tree-details/tree-details';
 
 /** The Prop Creator's use of the panels, without its state and preview. */
 @Component({
-  imports: [TreePanel, SourcePanel, TexturesPanel],
+  imports: [TreeDetails, SourcePanel, TexturesPanel],
   template: `
     <editor-prop-source-panel category="tree" generator="tree" (changed)="generators.push($event)"></editor-prop-source-panel>
-    <editor-prop-tree-panel [recipe]="recipe()" (changed)="patch($event)"></editor-prop-tree-panel>
+    <editor-prop-tree-details [recipe]="recipe()" (changed)="patch($event)"></editor-prop-tree-details>
     <editor-prop-textures-panel [material]="material()" [parts]="parts" (changed)="material.set($event)"></editor-prop-textures-panel>
   `,
 })
 class Host {
   readonly recipe = signal<TreeRecipe>(structuredClone(DEFAULT_TREE_RECIPE));
   readonly generators: GeneratorId[] = [];
-  readonly parts = new TreeGenerator().parts(DEFAULT_TREE_RECIPE);
+  // The bark repeats by the recipe; a part that repeats by itself has a slider.
+  readonly parts = new TreeGenerator().parts(DEFAULT_TREE_RECIPE).map((p) => (p.id === 'bark' ? { ...p, repeat: 'both' as const } : p));
   readonly material = signal<PropMaterial>({ size: 512, parts: { bark: { normal: 'asset://n', strength: 1, flipGreen: false } } });
 
   patch(p: Partial<TreeRecipe>): void {

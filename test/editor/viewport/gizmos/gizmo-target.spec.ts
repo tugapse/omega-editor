@@ -14,6 +14,6 @@ describe('GizmoTarget', () => {
   it('goes round a canvas of the world', () => {
     const sign = UiFactory.canvas(gl, 'Sign', 'world'), canvas = sign.getBehaviour(UiCanvas)!;
     Object.assign(canvas, { worldSize: { x: 400, y: 200 }, unitsPerMetre: 200 });
-    expect(GizmoTarget.vertices(sign).map((v) => [...v])).toEqual([[-1, -0.5, 0], [1, 0.5, 0]]);
+    expect(GizmoTarget.vertices(sign).map((v) => [...v])).toEqual([[-1, -0.5, 0], [1, -0.5, 0], [1, 0.5, 0], [-1, 0.5, 0]]);
   });
 });

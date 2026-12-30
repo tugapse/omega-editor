@@ -16,6 +16,8 @@ export class SourcePanel {
   protected readonly tr = tr;
   readonly category = input.required<PropCategory>();
   readonly generator = input.required<GeneratorId>();
+  /** Starts closed. */
+  readonly collapsed = input(false);
   readonly changed = output<GeneratorId>();
 
   protected readonly options = computed(() => PropGenerators.for(this.category()));

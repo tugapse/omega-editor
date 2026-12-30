@@ -16,11 +16,17 @@ export interface TexturePart {
   rect: [number, number, number, number];
   /** The uv's v goes up the shape, so images are turned over to stand upright. */
   upright: boolean;
-  /** Whether images may repeat in it: not at all, along v only, or both ways. */
-  repeat: 'none' | 'along' | 'both';
+  /** Whether images may repeat in it: not at all, or both ways. */
+  repeat: 'none' | 'both';
   defaultRepeat: number;
+  /** Copies of an image side by side across it, whatever it repeats; none: 1. */
+  across?: number;
   /** Transparent texels are holes; otherwise they show the generated texture. */
   holes: boolean;
+  /** The generated relief (a normal map) is of this part: given an image, it no longer fits. */
+  relief?: boolean;
+  /** Part of its width, at each side, that goes on with its other side; none: 0. */
+  gutter?: number;
 }
 
 /** Decoded project images by reference. */

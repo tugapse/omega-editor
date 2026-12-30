@@ -8,6 +8,7 @@ import { TerrainDialogService } from '@editor/terrain/creation/terrain-dialog.se
 import { heightmapSources, HeightmapTerrain } from '@editor/terrain/heightmap/heightmap-terrain';
 import { HeightmapFileService } from '@editor/terrain/heightmap/heightmap-file.service';
 import { TerrainFactory } from '@editor/terrain/creation/terrain-factory';
+import { TerrainGuideService } from '@editor/terrain/guide/terrain-guide.service';
 import { TerrainPlacement } from '@editor/terrain/creation/terrain-placement';
 import { AudioEntities } from '@editor/scene/entities/audio-entities';
 import { UiEntitiesService } from '@editor/ui/entities/ui-entities.service';
@@ -50,6 +51,7 @@ export class EntityCreatorService {
   private readonly editor = inject(EditorService);
   private readonly ops = inject(EntityOpsService);
   private readonly terrainDialog = inject(TerrainDialogService);
+  private readonly guide = inject(TerrainGuideService);
   private readonly files = inject(HeightmapFileService);
   private readonly ui = inject(UiEntitiesService);
   private readonly projectSettings = inject(ProjectSettingsService);
@@ -158,7 +160,11 @@ export class EntityCreatorService {
   private async flatTerrain(): Promise<SceneEntity | null> {
     const options = await this.terrainDialog.ask();
     if (!options) return null;
-    return this.besideOthers(TerrainFactory.createEntity(this.editor.gl, this.freeName(tr('label.terrain')), TerrainFactory.flatGrid(options)));
+    const first = !this.editor.scene?.objects.some((e) => e.getBehaviour(TerrainBehaviour));
+    const terrain = this.besideOthers(TerrainFactory.createEntity(this.editor.gl, this.freeName(tr('label.terrain')), TerrainFactory.flatGrid(options)));
+    // A scene is laid out to scale before its ground has a look.
+    if (first) this.guide.set(true);
+    return terrain;
   }
 
   private async heightmapTerrain(): Promise<SceneEntity | null> {

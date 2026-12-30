@@ -4,10 +4,13 @@ import { Icon } from 'src/app/components/icon/icon';
 import { TerrainInspectorStateService } from '../../../terrain-inspector.state';
 import { tr } from '../../../terrain-labels';
 import { BrushChangeEvent } from '../../shared/terrain-brush-controls/terrain-brush-controls';
+import { TerrainPlantKinds } from '../../shared/terrain-plant-kinds/terrain-plant-kinds';
 import { TerrainPlantBrush } from '../../shared/terrain-plant-brush/terrain-plant-brush';
 import { ColorFieldDirective } from '@editor/shared/directives/color-field.directive';
 import { InpectorTogglePanel } from '@editor/inspectors/inpector-toggle-panel/inpector-toggle-panel';
 import { RangeFillDirective } from '@editor/shared/directives/range-fill.directive';
+import { ChipToggleItem, ChipToggleList } from '@editor/inspectors/controls/chip-toggle-list/chip-toggle-list';
+import { PropLibrary } from '../../../prop-library/prop-library.utils';
 import { TerrainPropLibrary } from '../../../prop-library/terrain-prop-library';
 import type { TerrainPropEntry } from 'omega-game-engine';
 import { HexColor } from '../../../../../../shared/hex-color';
@@ -18,7 +21,7 @@ import { HexColor } from '../../../../../../shared/hex-color';
  */
 @Component({
   selector: 'editor-terrain-grass-section',
-  imports: [ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPropLibrary],
+  imports: [ChipToggleList, ColorFieldDirective, RangeFillDirective, InpectorTogglePanel, Icon, TerrainPlantBrush, TerrainPlantKinds, TerrainPropLibrary],
   templateUrl: './terrain-grass-section.html',
   styleUrl: './terrain-grass-section.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -61,7 +64,6 @@ export class TerrainGrassSection {
       this.openKind = -1;
     } else {
       const g = new TerrainGrassBehaviour(this.state.terrain.gl);
-      g.kinds = [structuredClone(GRASS_PRESETS[0])];
       g.autoFill = false;
       entity.addBehaviour(g);
     }
@@ -69,12 +71,12 @@ export class TerrainGrassSection {
   }
 
   /**
-   * Sets a specific property of the grass behaviour (density, radius, or patches) based on the input event.
-   * @param {'density' | 'radius' | 'patches'} key - The property key to set.
+   * Sets a specific property of the grass behaviour (density, radius, patches or short grass) based on the input event.
+   * @param {'density' | 'radius' | 'patches' | 'carpet'} key - The property key to set.
    * @param {Event} e - The DOM event from the input element.
    * @returns {void}
    */
-  setGrass(key: 'density' | 'radius' | 'patches', e: Event): void {
+  setGrass(key: 'density' | 'radius' | 'patches' | 'carpet', e: Event): void {
     const g = this.grass;
     if (g) g[key] = Number((e.target as HTMLInputElement).value);
   }
@@ -140,6 +142,19 @@ export class TerrainGrassSection {
   setKindName(i: number, e: Event): void {
     const g = this.grass;
     if (g?.kinds[i]) g.kinds[i] = { ...g.kinds[i], name: (e.target as HTMLInputElement).value };
+  }
+
+  /** The layer chips of a grass kind; none picked, it grows on the grass's own. */
+  protected layerItems(kind: GrassKind): ChipToggleItem[] {
+    return this.layerNames.map((label, i) => ({ label, active: !!kind.layers?.includes(i) }));
+  }
+
+  /** Puts a layer in a grass kind's own, or takes it out. */
+  toggleKindLayer(i: number, layer: number): void {
+    const g = this.grass;
+    if (!g?.kinds[i]) return;
+    const layers = PropLibrary.toggleLayer(g.kinds[i].layers ?? [], layer);
+    g.kinds = g.kinds.map((k, n) => (n === i ? { ...k, layers: layers.length ? layers : undefined } : k));
   }
 
   /**

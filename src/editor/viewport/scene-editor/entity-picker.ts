@@ -1,5 +1,6 @@
 import { SceneTreeService } from "@editor/scene/tree/scene-tree.service";
 import {
+  DrawableBehaviour,
   InstancedMeshRendererBehaviour,
   ParticleSystemBehaviour,
   RendererBehaviour,
@@ -9,6 +10,7 @@ import {
   ShaderSources,
   MeshData,
   Mouse,
+  OffscreenPass,
   Scene,
   Keybord,
   ShaderUniformsEnum,
@@ -21,6 +23,8 @@ import {
 import { Subscription } from "rxjs";
 import { AsyncPixelReader } from "./async-pixel-reader";
 import { GizmosBoxBehaviour } from "../gizmos/gizmos-behaviour";
+import { WorldPanel } from "../world-panel";
+import { PanelQuad } from "./panel-quad";
 import { PickItem, PickOrder } from "./pick-order";
 
 /**
@@ -49,6 +53,8 @@ export class EntityPicker extends RendererBehaviour {
 
   /** The asynchronous pixel reader instance. */
   private reader?: AsyncPixelReader;
+  private readonly pass: OffscreenPass;
+  private readonly panel: PanelQuad;
   /** What is selected now (from anywhere: the viewport, the scene tree...). */
   private current: SceneEntity | undefined;
   /** Subscription to the scene tree's entity selection events. */
@@ -82,6 +88,8 @@ export class EntityPicker extends RendererBehaviour {
     private sceneTreeService: SceneTreeService,
   ) {
     super(gl);
+    this.pass = new OffscreenPass(gl);
+    this.panel = new PanelQuad(gl);
     this.renderTexture = Texture.create(gl, 1024, 1024, null);
 
     this.shader = new Shader(
@@ -110,6 +118,8 @@ export class EntityPicker extends RendererBehaviour {
       this.onMouseDown,
     );
     this.reader?.destroy();
+    this.pass.destroy();
+    this.panel.destroy();
     super.destroy();
   }
 
@@ -194,13 +204,13 @@ export class EntityPicker extends RendererBehaviour {
     x = Mouse.mousePosition.x,
     y = Mouse.mousePosition.y,
   ): boolean {
-    if (!this.shader?._shaderProgram) return false;
+    if (!this.shader?.shaderProgram) return false;
     if (!this._initialized) super.initialize();
     this.reader ??= new AsyncPixelReader(this._gl);
     if (this.reader.busy) return false;
 
     this.refreshTexture();
-    this.startPass(this.renderTexture.glTexture!, this.width, this.height);
+    this.pass.begin(this.renderTexture.glTexture!, this.width, this.height);
     // Its own state, not what the last draw left: without the depth test the
     // last object drawn (a terrain's chunks) would win over nearer ones, and
     // blending would mix the ids.
@@ -211,34 +221,30 @@ export class EntityPicker extends RendererBehaviour {
     gl.disable(gl.BLEND);
     gl.disable(gl.CULL_FACE);
 
-    this._gl.clearColor(0, 0, 0, 0);
-    this._gl.clear(this._gl.COLOR_BUFFER_BIT | this._gl.DEPTH_BUFFER_BIT);
-
     const obs = (this.parent as Scene)?.objects;
 
     if (!obs) {
-      this.endPass();
+      this.pass.end();
       return true;
     }
     this.pickedFrom = obs.slice();
 
     const shader = this.shader;
     shader.use();
-    const attribute = (name: string) => this._gl.getAttribLocation(shader._shaderProgram!, name);
-    const posLoc = attribute(ShaderUniformsEnum.A_POSITION);
-    const uvLoc = attribute("a_uv");
 
     const pickable = PickOrder.of(obs, (ob) => {
       // Hidden and locked entities are not picked: the click goes to what is behind.
       if (!ob.show || this.skip?.(ob)) return undefined;
       const renderer = ob.getBehaviour(RendererBehaviour);
+      // Texts and interfaces in the world, by the rectangle they take.
+      if (!renderer) return WorldPanel.corners(ob) ? ob.getBehaviour(DrawableBehaviour) : undefined;
       // Trees, grass and rocks are many instances of a mesh: drawn once, without
       // them, it would be a stray one at the terrain's origin. The click goes to
       // the terrain they stand on.
       if (ob.transient && renderer instanceof InstancedMeshRendererBehaviour) return undefined;
       // Particles are picked by their icon.
       if (renderer instanceof ParticleSystemBehaviour) return undefined;
-      return renderer?.shader?._shaderProgram && renderer.shader.buffers.position ? renderer : undefined;
+      return renderer.shader?.shaderProgram && renderer.gpuMesh.ready ? renderer : undefined;
     });
 
     let flat = false;
@@ -249,7 +255,7 @@ export class EntityPicker extends RendererBehaviour {
         gl.depthFunc(flat ? gl.LEQUAL : gl.LESS);
         gl.depthMask(!flat);
       }
-      this.drawPick(item, posLoc, uvLoc);
+      this.drawPick(item);
     }
     gl.depthFunc(gl.LESS);
     gl.depthMask(true);
@@ -259,37 +265,37 @@ export class EntityPicker extends RendererBehaviour {
     // The pixel under the mouse, read without waiting for the GPU.
     this.reader.request(x, this.height - y);
 
-    this.endPass();
+    this.pass.end();
     return true;
   }
 
   /** Draws one renderer of the pass in its id's colour. */
-  private drawPick(item: PickItem<SceneEntity>, posLoc: number, uvLoc: number): void {
-    const gl = this._gl, shader = this.shader!, { renderer } = item;
-    const buffers = renderer.shader!.buffers;
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.position);
-    gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
-    gl.enableVertexAttribArray(posLoc);
+  private drawPick(item: PickItem<SceneEntity>): void {
+    const shader = this.shader!, { renderer, entity } = item;
+    shader.setFloat("u_entity_id", item.id);
+    this.setMatrices(entity.transform);
+    if (renderer instanceof RendererBehaviour) return this.drawMesh(renderer, item.alphaTest);
+    const corners = WorldPanel.corners(entity);
+    shader.setInt("u_alphaTest", 0);
+    if (corners) this.panel.draw(this._gl.getAttribLocation(shader.shaderProgram!, ShaderUniformsEnum.A_POSITION), corners);
+  }
+
+  /** Draws a renderer's mesh, but for its clear pixels when it has them. */
+  private drawMesh(renderer: RendererBehaviour, alphaTest: boolean): void {
+    const gl = this._gl, shader = this.shader!, { gpuMesh } = renderer;
     const material = renderer.shader!.material as UnlitMaterial;
-    const texture = item.alphaTest ? material?.mainTex : undefined;
-    const alphaTest = !!texture?.glTexture && !!buffers.uv && uvLoc !== -1;
-    if (alphaTest) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffers.uv!);
-      gl.vertexAttribPointer(uvLoc, 2, gl.FLOAT, false, 0, 0);
-      gl.enableVertexAttribArray(uvLoc);
-      shader.setTexture("u_mainTex", texture!, 0);
+    const texture = alphaTest && gpuMesh.buffers.uv ? material?.mainTex : undefined;
+    if (texture?.glTexture) {
+      shader.setTexture("u_mainTex", texture, 0);
       shader.setVec2("u_uvScale", [material.uvScale.x, material.uvScale.y]);
       shader.setVec2("u_uvOffset", [material.uvOffset.x, material.uvOffset.y]);
     }
-    shader.setInt("u_alphaTest", alphaTest ? 1 : 0);
-    if (buffers.indices) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers.indices);
-    shader.setFloat("u_entity_id", item.id);
-    this.setMatrices(item.entity.transform);
+    shader.setInt("u_alphaTest", texture?.glTexture ? 1 : 0);
+    gpuMesh.bind(shader.shaderProgram!);
     // The renderer's own count and index type (a terrain chunk's are
     // its level of detail's, in 32 bits).
-    gl.drawElements(gl.TRIANGLES, renderer.indexCount, renderer.shader!.indexType, 0);
-    gl.disableVertexAttribArray(posLoc);
-    if (alphaTest) gl.disableVertexAttribArray(uvLoc);
+    gl.drawElements(gl.TRIANGLES, renderer.indexCount, gpuMesh.indexType, 0);
+    gpuMesh.unbind();
   }
 
   /**

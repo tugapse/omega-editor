@@ -180,3 +180,14 @@ These hold parts of the scripts above and are not run by themselves.
 | `templates/` | `check-templates.mjs` |
 
 What the scripts write in `build/` and `dist/` is not in git and can be deleted: the next run makes it again. The exception is a draft of the guide in `build/help-drafts/` that you still want.
+
+### `species-images.mjs`
+
+Takes the pictures of the tree species and kinds of grass (`assets/species/`, grass as `grass-<id>`) that the Prop Creator offers. It needs Chrome (`CHROME_BIN` names another), and no editor running.
+
+**When:** a species is new or changed (`src/editor/props/generators/tree/presets/`), or trees are drawn another way.
+
+```bash
+node scripts/species-images.mjs            # all of them
+node scripts/species-images.mjs oak palm   # some
+```

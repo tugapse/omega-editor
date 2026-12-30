@@ -1,12 +1,6 @@
 @[label.prop_creator]
 Terrain Detail Editor
 
-@[button.back]
-Back
-
-@[title.back_to_scene]
-Back to the scene
-
 @[button.save]
 Save
 
@@ -16,35 +10,35 @@ Bake and save the terrain detail (Ctrl+S)
 @[title.unsaved]
 Unsaved changes
 
-@[button.discard]
-Discard
-
-@[question.discard_title]
-Discard changes?
-
 @[question.discard]
 "{name}" has unsaved changes. Discard them?
 
 @[status.loading]
 Loading…
 
+@[title.saving]
+Saving…
+
+@[title.saved]
+Saved
+
+@[title.save_failed]
+Could not save
+
+@[button.close]
+Close
+
 @[status.saved]
-Saved {path} ({size} KB baked)
+{path} ({size} KB baked)
 
 @[error.open_failed]
 Could not open {path}: {reason}
-
-@[error.save_failed]
-Could not save the terrain detail: {reason}
 
 @[error.texture_failed]
 Could not load the texture: {reason}
 
 @[error.no_webgl]
 The preview needs WebGL2.
-
-@[info.nothing_open]
-Open a terrain detail (.prop) from the assets to edit it here.
 
 @[info.preview_controls]
 Drag to turn, wheel to zoom
@@ -88,56 +82,11 @@ Rock
 @[title.shape]
 Shape
 
-@[label.detail]
-Detail
-
-@[title.detail]
-Subdivisions of the finest level of detail
-
-@[label.lumps]
-Lumps
-
-@[title.lumps]
-How much the big lumps push out
-
-@[label.chips]
-Chips
-
-@[title.chips]
-How much the small chips push out
-
-@[label.flat_bottom]
-Flat bottom
-
-@[title.flat_bottom]
-How much of the bottom is cut flat, so it sits on the ground
-
-@[label.height]
-Height
-
-@[title.height]
-Height over width
-
-@[label.faceted]
-Faceted
-
-@[title.faceted]
-Hard edges (rough rock) instead of smooth (river stone)
-
-@[title.colours]
-Colours
-
 @[label.stone_colour]
 Stone
 
 @[label.crack_colour]
 Cracks
-
-@[label.moss]
-Moss
-
-@[title.moss]
-Moss on the faces turned up
 
 @[label.moss_colour]
 Moss colour
@@ -202,38 +151,14 @@ Level {level} from (m)
 @[label.shadows]
 Casts shadows
 
-@[label.stretch]
-Length
-
-@[title.stretch]
-Length over width: long rocks lie along slopes, like outcrops
-
 @[title.tuft]
 Tuft
 
 @[label.preset]
 Start from
 
-@[title.preset]
-The grass kinds the terrain already has
-
 @[label.choose]
 Choose…
-
-@[label.preset_meadow]
-Meadow
-
-@[label.preset_dry]
-Dry
-
-@[label.preset_moss]
-Moss
-
-@[label.preset_rushes]
-Rushes
-
-@[label.preset_autumn]
-Autumn
 
 @[label.blades]
 Blades
@@ -273,9 +198,6 @@ How much shorter some blades are
 
 @[label.tuft_width]
 Tuft width
-
-@[title.tuft_width]
-The tuft's width over its height
 
 @[label.blade_colour]
 Blades
@@ -413,7 +335,7 @@ Leaves and bark
 Leaves as
 
 @[title.leaf_shape]
-Clumps are solid and cheap; cards show single leaves cut out of the texture
+Clumps are solid and cheap. Cards show leaves cut out of the texture on crossed planes. Sprays look the most real: bent cards that grow out of the twigs, and more of them to draw. Fronds are a palm's: long, arched, and all round the top.
 
 @[label.leaf_shape_clumps]
 Clumps
@@ -521,7 +443,7 @@ Angle from the branch below
 Gravity
 
 @[title.tree_gravity]
-Pulls the branches down (positive) or up (negative)
+Pulls the branches down (positive) or up (negative). From about 1.5 they hang, as a willow's.
 
 @[label.tree_spin]
 Spin
@@ -696,3 +618,378 @@ Twig
 
 @[info.foliage_given]
 The leaves use a project image. Remove it under Texture to draw them here.
+@[label.bark_repeat]
+Bark, times round
+@[title.bark_repeat]
+How many times the bark's texture goes round the foot of the trunk. Thinner branches take fewer, so the bark is the same size all over the tree.
+@[label.bark_stretch]
+Bark, height
+@[title.bark_stretch]
+How tall the bark's texture is on the tree, over its width. 100% keeps a square image in proportion.
+@[title.crown]
+Crown
+@[label.crown_shape]
+Shape
+@[title.crown_shape]
+The space the crown fills. Branches grow until they reach its edge.
+@[label.crown_shape_round]
+Round
+@[label.crown_shape_oval]
+Oval
+@[label.crown_shape_dome]
+Dome
+@[label.crown_shape_cone]
+Cone
+@[label.crown_shape_column]
+Column
+@[label.crown_shape_umbrella]
+Umbrella
+@[label.crown_shape_free]
+Free
+@[info.crown_free]
+The crown is whatever the branches make of it, by their lengths and angles.
+@[label.crown_base]
+Starts at
+@[title.crown_base]
+Height of the bottom of the crown, over the height of the tree
+@[label.crown_width]
+Width
+@[title.crown_width]
+From the trunk to the edge where the crown is widest, over the height of the tree
+@[label.crown_unevenness]
+Unevenness
+@[title.crown_unevenness]
+Bulges and hollows in the outline, different in each variant
+@[label.leaf_shape_sprays]
+Sprays
+@[label.foliage_layout_sprig]
+Sprig
+@[label.tree_fork]
+Leaders
+@[title.tree_fork]
+How many main stems the trunk parts into. With 0 or 1 it goes on to the top.
+@[label.tree_fork_height]
+Parts at
+@[title.tree_fork_height]
+Height where the trunk parts, over the height of the tree
+@[label.tree_fork_spread]
+Leaders apart
+@[title.tree_fork_spread]
+How far the leaders lean away from each other
+@[label.tree_flatness]
+Level
+@[title.tree_flatness]
+Twigs to the left and right, level with the ground, as a fir's; at 0% they grow all round
+
+@[button.make_prefab]
+Create prefab
+
+@[title.make_prefab]
+Saves it and makes a prefab of it, to use it away from terrains
+
+@[status.prefab_made]
+Prefab {path} created
+
+@[status.making_starter]
+Making the tree {name}…
+
+@[error.starters_not_made]
+Could not make the trees to start with.
+@[label.tree_height]
+Height
+@[title.tree_height]
+How tall the tree is on a terrain or as a prefab, at size 1
+@[label.bark_kind]
+Bark kind
+@[title.bark_kind]
+The pattern of the drawn bark and its relief
+@[label.bark_kind_plates]
+Plates
+@[label.bark_kind_ridges]
+Ridges (oak)
+@[label.bark_kind_scales]
+Scales (pine)
+@[label.bark_kind_smooth]
+Smooth (beech)
+@[label.bark_kind_paper]
+Paper (birch)
+@[label.bark_kind_rings]
+Rings (palm)
+@[label.bark_kind_bare]
+Bare wood
+@[label.leaf_shape_fronds]
+Fronds
+@[label.tree_preset_oak]
+Oak
+@[label.tree_preset_maple]
+Maple
+@[label.tree_preset_willow]
+Willow
+@[label.tree_preset_acacia]
+Acacia
+@[label.tree_preset_pine]
+Pine
+@[label.tree_preset_cypress]
+Cypress
+@[label.tree_preset_palm]
+Palm
+@[label.tree_preset_bush]
+Bush
+@[label.tree_preset_dead]
+Dead tree
+@[title.species]
+Species
+@[title.start_species]
+Starts again from this species, in place of the tree there is
+@[button.previous_tree]
+Back to my tree
+@[title.previous_tree]
+Brings back the tree you had changed, from before you chose this species
+@[label.trunk_width]
+Trunk
+@[title.trunk_width]
+How thick the trunk is at its foot, over the height of the tree
+@[label.crown_size]
+Crown width
+@[label.crown_from]
+Crown starts at
+@[label.leaf_amount]
+Leaves
+@[title.leaf_amount]
+How many leaves each branch has: more look fuller and take longer to draw
+@[label.leaf_colours]
+Leaf colours
+@[label.bark_colours]
+Bark colours
+@[button.another_tree]
+Another like it
+@[title.another_tree]
+Grows another tree with the same settings
+@[button.advanced]
+Advanced
+@[title.advanced]
+Every other setting: branches, leaves, bark, textures, variants, collision and distance
+@[title.person]
+A person 1.75 m tall beside it, for the scale
+@[title.wind]
+The wind, as in a new scene
+@[title.grass_kinds]
+Kind
+@[title.start_grass]
+Starts again from this kind, in place of the grass there is
+@[button.previous_grass]
+Back to my grass
+@[title.previous_grass]
+Brings back the grass you had changed, from before you chose this kind
+@[label.grass_kind_meadow]
+Meadow
+@[label.grass_kind_tall]
+Tall meadow
+@[label.grass_kind_lawn]
+Lawn
+@[label.grass_kind_dry]
+Dry
+@[label.grass_kind_rushes]
+Rushes
+@[label.grass_kind_moss]
+Moss
+@[label.grass_kind_autumn]
+Autumn
+@[label.grass_kind_clover]
+Clover
+@[label.grass_kind_flowers]
+Flowers
+@[title.grass]
+Grass
+@[label.grass_height]
+Height
+@[title.grass_height]
+How tall the grass is on a terrain, at size 1
+@[title.grass_width]
+How wide a tuft is, from side to side
+@[label.grass_colours]
+Colours
+@[title.grass_colours]
+The blades and their tips. The foot takes the colour of the ground it grows on
+@[label.dry_blades]
+Dry blades
+@[title.dry_blades]
+How many of the blades are dry
+@[label.on_stems]
+On the stems
+@[title.on_stems]
+Stems among the blades, with something on them
+@[label.stems_none]
+Nothing
+@[label.stems_ears]
+Ears of seeds
+@[label.stems_flowers]
+Flowers
+@[label.stems_clover]
+Clover leaves
+@[label.stem_count]
+Stems
+@[title.stem_count]
+How many stems a tuft has
+@[label.stem_size]
+Their size
+@[label.stem_colour]
+Their colour
+@[button.another_grass]
+Another like it
+@[title.another_grass]
+Grows another tuft with the same settings
+@[title.tip_amount]
+How much the tips turn towards their colour
+@[title.field]
+Shows a bit of field, or one tuft alone on the grid
+@[label.part_head]
+On the stems
+@[title.rock_kinds]
+Kind
+@[title.start_rock]
+Starts again from this kind, in place of the rock there is
+@[button.previous_rock]
+Back to my rock
+@[title.previous_rock]
+Brings back the rock you had changed, from before you chose this kind
+@[button.another_rock]
+Another like it
+@[title.another_rock]
+Makes another shape with the same settings
+@[title.rock]
+Rock
+@[title.rock_surface]
+Surface
+@[label.rock_colours]
+Colours
+@[title.rock_colours]
+The stone, and its hollows and dark grains
+@[label.stone_kind]
+Made of
+@[title.stone_kind]
+The pattern of the stone: crystals, bands of sand, stains or thin sheets
+@[label.earth_colour]
+Earth colour
+@[label.stone_granite]
+Granite
+@[label.stone_limestone]
+Limestone
+@[label.stone_sandstone]
+Sandstone
+@[label.stone_slate]
+Slate
+@[label.stone_basalt]
+Basalt
+@[label.rock_kind_boulder]
+Boulder
+@[label.rock_kind_granite]
+Granite block
+@[label.rock_kind_mossy]
+Mossy
+@[label.rock_kind_slab]
+Slab
+@[label.rock_kind_sandstone]
+Sandstone
+@[label.rock_kind_basalt]
+Basalt
+@[label.rock_kind_cliff]
+Cliff
+@[label.rock_kind_canyon]
+Canyon wall
+@[label.rock_kind_spire]
+Spire
+@[label.rock_kind_pebbles]
+Pebbles
+@[label.rock_kind_gravel]
+Gravel
+@[label.rock_kind_river]
+River stone
+@[label.rock_kind_chips]
+Broken stones
+@[label.rock_kind_flat]
+Flat stones
+@[label.rock_kind_fieldstone]
+Fieldstone
+@[label.rock_width]
+Width
+@[title.rock_width]
+From side to side, in metres at size 1
+@[label.rock_height]
+Height
+@[title.rock_height]
+How tall it is on a terrain, at size 1
+@[label.rock_depth]
+Depth
+@[title.rock_depth]
+From front to back, in metres at size 1
+@[label.rock_count]
+Stones
+@[title.rock_count]
+How many stones lie together
+@[label.rock_spread]
+Spread
+@[title.rock_spread]
+How wide the stones lie
+@[label.rock_lumps]
+Uneven
+@[title.rock_lumps]
+How much its big shape bulges and sinks
+@[label.rock_cutDepth]
+Broken faces
+@[title.rock_cutDepth]
+How deep the flat faces cut, where pieces broke off
+@[label.rock_layers]
+Layers
+@[title.rock_layers]
+How much the layers of the stone stand out from each other
+@[label.rock_cracks]
+Cracks
+@[title.rock_cracks]
+How deep the cracks between blocks are
+@[label.rock_moss]
+Moss
+@[title.rock_moss]
+Moss on what faces the sky
+@[label.rock_roundness]
+Round
+@[title.rock_roundness]
+From a block to a ball
+@[label.rock_taper]
+Narrower on top
+@[title.rock_taper]
+How much narrower the top is than the foot
+@[label.rock_cuts]
+Number of faces
+@[title.rock_cuts]
+How many flat faces pieces broke off from
+@[label.rock_layerSize]
+Layer thickness
+@[title.rock_layerSize]
+How thick each layer is
+@[label.rock_blocks]
+Block size
+@[title.rock_blocks]
+How big the blocks between cracks are, over the size of the rock
+@[label.rock_upright]
+Block shape
+@[title.rock_upright]
+Below 100% the blocks are taller than wide, as columns
+@[label.rock_roughness]
+Rough
+@[title.rock_roughness]
+How strong the small relief is
+@[label.rock_detail]
+Mesh detail
+@[title.rock_detail]
+How fine the mesh is close by. What is smaller is in the normal map
+@[label.rock_lichen]
+Lichen
+@[title.rock_lichen]
+Pale and rusty patches of lichen
+@[label.rock_earth]
+Earth at the foot
+@[title.rock_earth]
+How far up the ground has stained it
+@[label.collision_hull]
+Its shape

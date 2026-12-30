@@ -85,6 +85,8 @@ export class EditorSettings extends JsonSerializable {
     isSkeletonVisible: true,
     /** The Scene view shows bloom, colours and the other effects of the scene's volumes. */
     isPostEffectsVisible: true,
+    /** The Scene view shows what scripts draw in onDrawGizmos and onDrawGizmosSelected. */
+    isGizmosVisible: true,
   };
   /** Camera settings for the editor's viewport. */
   public viewportCamera: ViewportCameraSettings = { ...DEFAULT_VIEWPORT_CAMERA };
@@ -134,6 +136,7 @@ export class EditorSettings extends JsonSerializable {
     this.viewport.isOrbit ??= true;
     this.viewport.isSkeletonVisible ??= true;
     this.viewport.isPostEffectsVisible ??= true;
+    this.viewport.isGizmosVisible ??= true;
     this.visualScripting = { emitDebugScripts: Boolean((jsonObject['visualScripting'] as any)?.emitDebugScripts) };
     this.snap = GizmoSnap.clean(jsonObject["snap"]);
     // The automatic loading fills only the keys an object already has: the preview starts empty.

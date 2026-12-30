@@ -13,7 +13,7 @@ export interface TerrainGround {
 
 /** What its inspector sets, without the ground: a terrain saved whole is too much to read at each press. */
 type TerrainSettingsState = Pick<TerrainBehaviour, 'active' | 'castShadows' | 'colliders' | 'friction' | 'caveSpacing' | 'lodDistances' | 'relief'> & {
-  material: { layers: TerrainLayer[]; heightBlend: number; macroVariation: number; triplanar: boolean };
+  material: { layers: TerrainLayer[]; heightBlend: number; macroVariation: number; triplanar: boolean; parallax: boolean };
 };
 
 const PLAIN = ['active', 'castShadows', 'colliders', 'friction', 'caveSpacing', 'lodDistances'] as const;
@@ -22,8 +22,8 @@ const PLAIN = ['active', 'castShadows', 'colliders', 'friction', 'caveSpacing', 
 export class TerrainStates {
   static settings(terrain: TerrainBehaviour): TerrainSettingsState {
     const { active, castShadows, colliders, friction, caveSpacing, lodDistances, relief, material } = terrain;
-    const { layers, heightBlend, macroVariation, triplanar } = material;
-    return { active, castShadows, colliders, friction, caveSpacing, lodDistances, relief, material: { layers, heightBlend, macroVariation, triplanar } };
+    const { layers, heightBlend, macroVariation, triplanar, parallax } = material;
+    return { active, castShadows, colliders, friction, caveSpacing, lodDistances, relief, material: { layers, heightBlend, macroVariation, triplanar, parallax } };
   }
 
   static ground(terrain: TerrainBehaviour): TerrainGround {

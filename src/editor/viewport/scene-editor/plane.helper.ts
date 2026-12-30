@@ -85,9 +85,9 @@ export class PlaneHelper {
    * @param shader The shader program to use for rendering.
    */
   public drawSolid(shader: Shader) {
-    if (!shader._shaderProgram) return;
+    if (!shader.shaderProgram) return;
     const posLoc = this.gl.getAttribLocation(
-      shader._shaderProgram,
+      shader.shaderProgram,
       ShaderUniformsEnum.A_POSITION,
     );
     if (posLoc === -1) return;
@@ -107,9 +107,9 @@ export class PlaneHelper {
    * @param shader The shader program to use for rendering.
    */
   public drawLines(shader: Shader) {
-    if (!shader._shaderProgram) return;
+    if (!shader.shaderProgram) return;
     const posLoc = this.gl.getAttribLocation(
-      shader._shaderProgram,
+      shader.shaderProgram,
       ShaderUniformsEnum.A_POSITION,
     );
     if (posLoc === -1) return;

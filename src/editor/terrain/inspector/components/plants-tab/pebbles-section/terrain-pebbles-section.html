@@ -44,6 +44,7 @@
     <p class="hint small">{{ tr('info.on_layers') }}</p>
     <editor-chip-toggle-list [items]="layerItems(p)" (toggleIndex)="togglePebbleLayer($event)"></editor-chip-toggle-list>
     <p class="hint small">{{ tr('info.stones_drawn_near_camera', { drawn: p.drawn }) }}</p>
+    <editor-terrain-plant-kinds channel="stones"></editor-terrain-plant-kinds>
     <editor-terrain-plant-brush
       channel="stones"
       [autoFill]="state.autoFillOn('stones')"

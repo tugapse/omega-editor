@@ -110,9 +110,9 @@ export class ScaleBoxHelper {
    * @param {Shader} shader The shader object containing the necessary program and uniform information.
    */
   public draw(shader: Shader) {
-    if (!shader._shaderProgram) return;
+    if (!shader.shaderProgram) return;
     const posLoc = this.gl.getAttribLocation(
-      shader._shaderProgram,
+      shader.shaderProgram,
       ShaderUniformsEnum.A_POSITION,
     );
     if (posLoc === -1) return;

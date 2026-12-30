@@ -1,5 +1,6 @@
 import { mat4, vec3 } from 'gl-matrix';
 import { ParticleSystemBehaviour, RendererBehaviour, Scene, SceneEntity, SkyboxRenderer, TerrainBehaviour } from 'omega-game-engine';
+import { WorldPanel } from '@editor/viewport/world-panel';
 
 /**
  * @interface DropPoint
@@ -64,9 +65,10 @@ export class SceneRaycast {
       // A terrain's chunks are its own (met through the terrain above).
       if (entity.transient) continue;
       const renderer = entity.getBehaviour(RendererBehaviour);
-      const mesh = renderer?.mesh?.meshData;
+      const panel = renderer ? null : WorldPanel.corners(entity);
+      const mesh = panel ? { vertices: panel, indices: WorldPanel.INDICES } : renderer?.mesh?.meshData;
       // The sky is a box around everything, and a particle's mesh is not where its system is: never what you point at.
-      if (!renderer || renderer instanceof SkyboxRenderer || renderer instanceof ParticleSystemBehaviour || !mesh?.vertices?.length) continue;
+      if (renderer instanceof SkyboxRenderer || renderer instanceof ParticleSystemBehaviour || !mesh?.vertices?.length) continue;
       const t = SceneRaycast.mesh(mesh.vertices, mesh.indices, entity.transform.modelMatrix, origin, direction, bestT);
       if (t < bestT) {
         bestT = t;

@@ -42,6 +42,30 @@ To shape how a field looks, write a [decorator](decorators.md) above it. These a
 - `update` runs on every frame.
 - `onStop` runs when the game stops, or the entity is removed.
 
+## Draw helpers in the Scene view
+
+A script can draw what helps you edit, such as the range of a turret or a path. These drawings are called gizmos.
+
+```ts
+import { ClassMetadata, ClassType, Color, GizmoHelper, ScriptBehaviour } from "omega-game-engine";
+
+export class Turret extends ScriptBehaviour {
+    static metadata: ClassMetadata = { name: "Turret", type: ClassType.EntityBehaviour, path: "Scripts" };
+
+    range = 8;
+
+    override onDrawGizmosSelected(gizmos: GizmoHelper): void {
+        gizmos.color = new Color(1, 0.8, 0.2);
+        gizmos.drawWireSphere(this.transform.worldPosition, this.range);
+    }
+}
+```
+
+- `onDrawGizmosSelected` draws while the entity, or one it is inside of, is selected.
+- `onDrawGizmos` draws all the time.
+
+The button with a polygon, in the viewport's toolbar, hides and shows them. The game has neither the drawings nor the code of these two methods.
+
 ## When something fails
 
 If the script has an error, it is saved but not compiled, and a message shows the file and the line. What fails while the game runs is in the {{editor.footer_panel.label.console}} tab of the bottom panel.

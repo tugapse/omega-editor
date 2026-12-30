@@ -1,0 +1,22 @@
+@let c = crown();
+<editor-inpector-toggle-panel [title]="tr('title.crown')">
+  <label class="row" [title]="tr('title.crown_shape')">
+    {{ tr('label.crown_shape') }}
+    <select (change)="setShape($event)">
+      @for (id of shapes; track id) {
+        <option [value]="id" [selected]="id === c.shape">{{ shapeName(id) }}</option>
+      }
+    </select>
+  </label>
+  @if (c.shape === 'free') {
+    <p class="hint">{{ tr('info.crown_free') }}</p>
+  } @else {
+    @for (s of sliders; track s.key) {
+      <label class="row" [title]="tr('title.crown_' + s.key)">
+        {{ tr('label.crown_' + s.key) }}
+        <input type="range" [min]="s.min" [max]="s.max" step="0.01" [value]="c[s.key]" (input)="setNumber(s.key, $event)">
+        <span>{{ (c[s.key] * 100).toFixed(0) }}%</span>
+      </label>
+    }
+  }
+</editor-inpector-toggle-panel>
