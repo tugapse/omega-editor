@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Own light of materials**: a colour and how strong it is, for flames and lit windows that are seen in the dark.
 - **Realistic rocks and stones in the Prop Creator**: fifteen kinds with a picture each. Rocks: boulder, granite, mossy, slab, sandstone, basalt, cliff, canyon wall and spire. Stones: pebbles, gravel, river stones, chips, flat stones and fieldstone. They are made in **metres**, from a pebble to a cliff 14 m wide that stands on the wall of a gorge, with their cracks, layers, lichen, moss and earth where the shape has them, in the colour and in the relief. Terrains draw them at that size, seated on the ground, and they collide by their shape. Rocks saved before open in metres, with a similar shape; the moss is now drawn on the rock, and no longer takes images of its own.
 - **Paint one kind on a terrain**: a brush for trees, grass, stones or rocks puts down the mix, or only the kind that is chosen, such as an oak or a clover. A kind can also be left out of the mix, to grow only where it is painted.
 - **New grounds for terrains**: the built-in textures are drawn blade by blade and stone by stone, with relief, and there are two more, **Forest floor** and **Cobbles**. Steep ground keeps its relief.

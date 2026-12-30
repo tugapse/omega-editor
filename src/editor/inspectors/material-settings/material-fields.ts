@@ -37,5 +37,12 @@ export const SURFACE_SECTIONS: readonly SettingSection[] = [
       number('normal_strength', 'normalMapStrength', '%', 0, 3, 0.01, { hint: 'info.normal_strength' }),
     ],
   },
+  {
+    title: 'title.own_light',
+    fields: [
+      color('emissive_color', 'emissiveColor', { hint: 'info.emissive_color' }),
+      number('emissive_strength', 'emissiveStrength', '×', 0, 20, 0.1, { hint: 'info.emissive_strength' }),
+    ],
+  },
   { title: 'title.tiling', fields: [vector('uv_scale', 'uvScale', ['x', 'y'], 0.1, { hint: 'info.uv_scale' }), vector('uv_offset', 'uvOffset', ['x', 'y'], 0.05)] },
 ];
