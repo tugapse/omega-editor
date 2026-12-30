@@ -15,11 +15,14 @@ export interface StarterTree {
   grows: Pick<TerrainPropEntry, 'weight' | 'size'> & Partial<Pick<TerrainPropEntry, 'heights'>>;
 }
 
-/** Leafy trees low down, with some conifers among them that go on higher up. */
+/** Leafy trees low down, few of them oaks, with bushes among them; conifers and pines go on higher up. */
 export const STARTER_TREES: readonly StarterTree[] = [
   { id: 'broadleaf', file: 'Broadleaf', grows: { weight: 1, size: [0.8, 1.25], heights: [-1000, 25] } },
   { id: 'conifer', file: 'Conifer', grows: { weight: 0.7, size: [0.9, 1.6] } },
   { id: 'birch', file: 'Birch', grows: { weight: 0.5, size: [0.7, 1.1], heights: [-1000, 30] } },
+  { id: 'oak', file: 'Oak', grows: { weight: 0.3, size: [0.75, 1.15], heights: [-1000, 20] } },
+  { id: 'pine', file: 'Pine', grows: { weight: 0.4, size: [0.7, 1.1] } },
+  { id: 'bush', file: 'Bush', grows: { weight: 0.8, size: [0.6, 1.3], heights: [-1000, 35] } },
 ];
 
 export class StarterTrees {
