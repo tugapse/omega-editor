@@ -2,8 +2,9 @@ import { Injectable, computed, signal } from '@angular/core';
 import { compileShaderGraph } from '../compiler/graph-compiler';
 import { compileSubgraph } from '../compiler/subgraph-compiler';
 import {
-  ConnectRefusal, GraphClip, addNode, connect, copyNodes, disconnect, moveNodes, pasteClip, removeNodes, setValue,
+  ConnectRefusal, GraphClip, addNode, addNodeAndConnect, connect, copyNodes, disconnect, moveNodes, pasteClip, removeNodes, setValue,
 } from '../model/graph-edits';
+import { PendingWire } from '../model/port-match';
 import { groupNodes, renameGroup, ungroup } from '../model/graph-groups';
 import { NodeValue, PortRef, ShaderGraph } from '../model/graph-types';
 import { GraphHistory } from './graph-history';
@@ -67,6 +68,15 @@ export class ShaderGraphState {
 
   addNode(type: string, x: number, y: number): string | null {
     const added = addNode(this.graph(), type, x, y);
+    if (!added) return null;
+    this.apply(added.graph);
+    this.selection.set(new Set([added.id]));
+    return added.id;
+  }
+
+  /** Adds a node and links it to a dropped wire in one undo step. */
+  addNodeAndConnect(type: string, x: number, y: number, wire: PendingWire): string | null {
+    const added = addNodeAndConnect(this.graph(), type, x, y, wire, this.result().portTypes);
     if (!added) return null;
     this.apply(added.graph);
     this.selection.set(new Set([added.id]));

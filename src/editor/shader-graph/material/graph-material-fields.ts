@@ -9,6 +9,7 @@ import { TextureSlot } from '@editor/inspectors/texture-slot/texture-slot';
 import { ShaderGraphWindow } from '../window/shader-graph-window';
 import { ShaderGraphDocumentFile } from '../document/shader-graph-document-file';
 import { colorToHex, hexToColor } from '@editor/shared/color-hex';
+import { HdrColorEdits } from '@editor/shared/hdr-color';
 import { shaderGraphsRefreshed } from '../scene/shader-graph-scene';
 import { tr } from '../shader-graph.i18n';
 
@@ -33,6 +34,7 @@ export class GraphMaterialFields {
 
   protected readonly properties = signal<GraphProperty[]>([]);
   protected readonly failed = signal(false);
+  private readonly hdr = new HdrColorEdits();
   /** Bumped when a value changes, to read the material again. */
   protected readonly version = signal(0);
 
@@ -45,6 +47,7 @@ export class GraphMaterialFields {
       const material = this.material();
       shaderGraphsRefreshed();
       this.failed.set(false);
+      this.hdr.clear();
       material.loadGraph().then(
         (graph) => {
           if (material !== this.material()) return;
@@ -85,8 +88,17 @@ export class GraphMaterialFields {
     return this.material().numbersOf(p);
   }
 
+  protected isHdr(p: GraphProperty): boolean {
+    return p.control?.kind === 'hdr';
+  }
+
   protected hex(p: GraphProperty): string {
-    return colorToHex(this.numbers(p));
+    const n = this.numbers(p);
+    return this.isHdr(p) ? this.hdr.hex(p.name, n) : colorToHex(n);
+  }
+
+  protected intensity(p: GraphProperty): number {
+    return this.hdr.intensity(p.name, this.numbers(p));
   }
 
   protected setNumber(p: GraphProperty, index: number, raw: string): void {
@@ -98,7 +110,13 @@ export class GraphMaterialFields {
   }
 
   protected setHex(p: GraphProperty, hex: string): void {
-    this.set(p, hexToColor(hex, this.numbers(p)[3] ?? 1));
+    const n = this.numbers(p);
+    this.set(p, this.isHdr(p) ? this.hdr.withHex(p.name, n, hex) : hexToColor(hex, n[3] ?? 1));
+  }
+
+  protected setIntensity(p: GraphProperty, raw: string): void {
+    const next = this.hdr.withIntensity(p.name, this.numbers(p), raw);
+    if (next) this.set(p, next);
   }
 
   protected reset(p: GraphProperty): void {

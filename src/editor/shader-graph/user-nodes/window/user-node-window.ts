@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
 import { WindowService } from '@editor/shell/window/window.service';
+import { ConfirmationService } from 'src/app/services/confirmation.service';
 import { PaneResizer } from '@editor/shell/workspace/pane-resizer';
 import { WorkspaceLayoutService } from '@editor/shell/docking/workspace-layout.service';
 import { GraphPreview } from '../../preview/graph-preview';
@@ -34,6 +35,7 @@ export class UserNodeWindow implements OnInit, OnDestroy {
   protected readonly layout = inject(WorkspaceLayoutService);
   private readonly nodes = inject(UserNodesService);
   private readonly graphFiles = inject(ShaderGraphFilesService);
+  private readonly confirmation = inject(ConfirmationService);
 
   readonly projectId = input.required<string>();
   readonly file = input.required<UserNodeFileRef>();
@@ -104,8 +106,8 @@ export class UserNodeWindow implements OnInit, OnDestroy {
   }
 
   /** Whether the window may close; asks first when there are unsaved changes. */
-  canClose(): boolean {
-    return !this.dirty() || confirm(tr('question.discard_changes', { path: this.file().path }));
+  canClose(): boolean | Promise<boolean> {
+    return !this.dirty() || this.confirmation.confirmDiscard(tr('question.discard_changes', { path: this.file().path }));
   }
 
   private async load(): Promise<void> {

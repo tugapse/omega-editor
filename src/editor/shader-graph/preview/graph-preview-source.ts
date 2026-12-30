@@ -175,6 +175,8 @@ ${lit ? `  vec3 n = normalize(o.normal);
 #ifdef GRAPH_LIT_COLOR
   color = pow(max(o.litColor, 0.0), vec3(2.2)) + glow;
 #endif` : ''}
-  fragColor = vec4(pow(color / (1.0 + color), vec3(1.0 / 2.2)) * 1.25, clamp(o.alpha, 0.0, 1.0));
+  // Alpha-clipped surfaces (cutouts/dissolve) keep surviving pixels opaque, as the engine's opaque pass does.
+  float outAlpha = o.alphaClip > 0.0 ? 1.0 : clamp(o.alpha, 0.0, 1.0);
+  fragColor = vec4(pow(color / (1.0 + color), vec3(1.0 / 2.2)) * 1.25, outAlpha);
 }`;
 }

@@ -4,6 +4,8 @@
 
 ### Added
 
+- **HDR colours in shader graphs**: a colour property, constant or global has a mode, **Default** or **HDR**. In HDR it has an **Intensity** too, in the graph and in the material, to glow with bloom.
+- **Nodes from a wire**: drop a wire on empty canvas to open the list with the nodes that take it, and the chosen one comes linked. An input's wire can be dragged too, to make what feeds it.
 - **Smaller scenes with terrains**: what is painted on a terrain is saved without its repeats, 5.6 MB as 0.7 MB in a large painted world. Scenes saved before open as they did; save one to make it smaller.
 - **Depth of the ground**: near the camera, cobbles and stones of a terrain stand out and hide each other. Each layer has its **Depth**, in metres. Layers of saved terrains stay flat until they are given one.
 - **Own light of materials**: a colour and how strong it is, for flames and lit windows that are seen in the dark.
@@ -43,6 +45,8 @@
 
 ### Changed
 
+- Unsaved changes, and deleting a script or a controller, are asked about in a box of the editor, and no longer in one of the browser. A window in a browser window of its own asks there.
+- A click outside a dialog no longer closes it, so what was typed is not lost: close it with its button.
 - The **Prop Creator** opens in a window: it can be docked, minimized or taken out of the page, several props can be open at once, and the scene stays in view. While a prop is saved, a box in the middle says so, then that it is saved, or why it could not be. The preview turns with the right button too, without the browser's menu, and the settings beside it can be made wider or narrower.
 - Needs omega-game-engine 10: each renderer has its own mesh on the GPU, texts and interfaces have none, and the depth settings are spelt right (`depthMode`, `enableDepthTest`, `writeToDepthBuffer`). Scenes, prefabs and animations saved before open as they were; scripts that use the old names have to be changed.
 
