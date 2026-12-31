@@ -1,4 +1,4 @@
-import { GizmoHelper, Scene, SceneEntity, ScriptBehaviour } from 'omega-game-engine';
+import { Camera, GizmoHelper, GizmoRenderer, Scene, SceneEntity, ScriptBehaviour } from 'omega-game-engine';
 import { ScriptGizmos } from 'src/editor/viewport/scene-editor/script-gizmos';
 
 class Drawer extends ScriptBehaviour {
@@ -49,6 +49,25 @@ describe('ScriptGizmos', () => {
     expect(drawn(tank)).toEqual([1, 'Tank']);
     tank.behaviours[0].active = false;
     expect(drawn(tank)).toEqual([0, '']);
+  });
+
+  it('gives each entity what a click selects it by, without what is only drawn for the selection', () => {
+    const camera = new Camera();
+    // Looking at the line from its side.
+    camera.transform.setLocalPosition(0.5, 0, 5);
+    camera.transform.lookAt([0.5, 0, 0]);
+    camera.transform.updateMatrices();
+    spyOnProperty(Camera, 'mainCamera').and.returnValue(camera);
+    spyOn(GizmoRenderer.prototype, 'draw');
+    gizmos = new ScriptGizmos({ canvas: document.createElement('canvas') } as unknown as WebGL2RenderingContext);
+    // Nothing selected: a frame without texts.
+    gizmos.draw(scene, null);
+    const found = gizmos.pickable();
+    expect(found.map(({ entity }) => entity.name).sort()).toEqual(['Tank', 'Turret']);
+    // Two triangles for its line.
+    expect(found[0].corners.length).toBe(18);
+    gizmos.clear();
+    expect(gizmos.pickable()).toEqual([]);
   });
 
   it('tells of one that fails once, and goes on with the others', () => {

@@ -1,9 +1,13 @@
-import { mat4 } from 'gl-matrix';
-import { Camera, CanvasViewport, EntityBehaviour, GizmoHelper, GizmoRenderer, Scene, SceneEntity } from 'omega-game-engine';
+import { mat4, vec3 } from 'gl-matrix';
+import { Camera, CameraType, CanvasViewport, EntityBehaviour, GizmoHelper, GizmoRenderer, Scene, SceneEntity } from 'omega-game-engine';
+import { GizmoPickMesh, GizmoRange } from './gizmo-pick-mesh';
 import { TerrainOverlay } from '@editor/terrain/tools/terrain-overlay';
 
 /** How wide lines are, in the page's pixels. */
 const LINE_WIDTH = 1.5;
+
+/** What a click may hit: the triangles of an entity's gizmos, in the world. */
+export interface PickableGizmo { entity: SceneEntity; corners: Float32Array }
 
 type GizmoHook = 'onDrawGizmos' | 'onDrawGizmosSelected';
 
@@ -15,6 +19,8 @@ export class ScriptGizmos {
   private readonly viewProjection = mat4.create();
   /** Those that threw: they draw no more, until the scripts are compiled again and make new ones. */
   private readonly failed = new WeakSet<EntityBehaviour>();
+  /** What each entity drew in `onDrawGizmos`. */
+  private drawn: { entity: SceneEntity; range: GizmoRange }[] = [];
   private labelsShown = false;
   private toldOverflow = false;
 
@@ -40,12 +46,13 @@ export class ScriptGizmos {
   /** What the behaviours of the scene draw now. */
   collect(scene: Scene, selected: SceneEntity | null): GizmoHelper {
     this.gizmos.clear();
+    this.drawn = [];
     for (const entity of scene.objects) {
       if (!ScriptGizmos.isShown(entity)) continue;
       const inSelection = !!selected && ScriptGizmos.isInside(entity, selected);
       for (const behaviour of entity.behaviours) {
         if (!behaviour.active) continue;
-        this.run(behaviour, 'onDrawGizmos');
+        this.drawn.push({ entity, range: this.rangeOf(() => this.run(behaviour, 'onDrawGizmos')) });
         if (inSelection) this.run(behaviour, 'onDrawGizmosSelected');
       }
     }
@@ -56,8 +63,32 @@ export class ScriptGizmos {
     return this.gizmos;
   }
 
-  /** Takes the texts off the page: the lines go with the next frame. */
+  /**
+   * What a click selects an entity by: what it draws in `onDrawGizmos`. What is drawn only
+   * for the selection is left out, not to stand between the mouse and the scene.
+   */
+  pickable(): PickableGizmo[] {
+    const camera = Camera.mainCamera, { buffer } = this.gizmos;
+    if (!camera) return [];
+    const { viewMatrix: v, projectionMatrix } = camera;
+    const view = {
+      viewProjection: mat4.multiply(mat4.create(), projectionMatrix, v),
+      eye: camera.cameraType === CameraType.ORTHOGRAPHIC ? null : camera.transform.worldPosition,
+      forward: vec3.fromValues(-v[2], -v[6], -v[10]),
+      height: CanvasViewport.rendererHeight,
+      scale: Math.abs(projectionMatrix[5]),
+    };
+    return this.drawn.map(({ entity, range }) => ({ entity, corners: GizmoPickMesh.of(buffer, range, view) })).filter(({ corners }) => corners.length);
+  }
+
+  /** Nothing is drawn: there is nothing to click on, and the texts go. */
   clear(): void {
+    this.drawn = [];
+    this.clearLabels();
+  }
+
+  /** Takes the texts off the page: the lines go with the next frame. */
+  private clearLabels(): void {
     if (this.labelsShown) this.labels.begin();
     this.labelsShown = false;
   }
@@ -65,6 +96,13 @@ export class ScriptGizmos {
   destroy(): void {
     this.labels.destroy();
     this.renderer.dispose();
+  }
+
+  /** The rows that something adds. */
+  private rangeOf(draw: () => void): GizmoRange {
+    const { lines, vertices } = this.gizmos.buffer, line = lines.count, vertex = vertices.count;
+    draw();
+    return { lines: [line, lines.count], vertices: [vertex, vertices.count] };
   }
 
   private run(behaviour: EntityBehaviour, hook: GizmoHook): void {
@@ -80,7 +118,7 @@ export class ScriptGizmos {
 
   private drawLabels(): void {
     const { labels } = this.gizmos;
-    if (!labels.length) return this.clear();
+    if (!labels.length) return this.clearLabels();
     const ctx = this.labels.begin();
     if (!ctx) return;
     this.labelsShown = true;
