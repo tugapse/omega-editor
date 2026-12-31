@@ -10,7 +10,6 @@ import {
   ShaderSources,
   MeshData,
   Mouse,
-  OffscreenPass,
   Scene,
   Keybord,
   ShaderUniformsEnum,
@@ -20,12 +19,16 @@ import {
   PrefabInstances,
   UnlitMaterial,
 } from "omega-game-engine";
+import { mat4 } from "gl-matrix";
 import { Subscription } from "rxjs";
 import { AsyncPixelReader } from "./async-pixel-reader";
 import { GizmosBoxBehaviour } from "../gizmos/gizmos-behaviour";
 import { WorldPanel } from "../world-panel";
 import { PanelQuad } from "./panel-quad";
 import { PickItem, PickOrder } from "./pick-order";
+import { PickPass } from "./pick-pass";
+import type { PickableGizmo } from "./script-gizmos";
+import { TriangleSoup } from "./triangle-soup";
 
 /**
  * Picks the entity under the mouse when the left button goes down: the scene
@@ -46,6 +49,8 @@ export class EntityPicker extends RendererBehaviour {
   boundingBehaviour!: GizmosBoxBehaviour;
   /** An icon drawn over the view (lights, cameras) at canvas pixels (x, y): it wins over meshes. */
   iconAt?: (x: number, y: number) => SceneEntity | null;
+  /** What scripts draw to be clicked on, this frame. */
+  gizmos?: () => PickableGizmo[];
   /** If true, selection can occur without holding the control key. */
   dontNeedControlToSelect = true;
   /** Entities the pick passes through (locked in the editor). */
@@ -53,8 +58,8 @@ export class EntityPicker extends RendererBehaviour {
 
   /** The asynchronous pixel reader instance. */
   private reader?: AsyncPixelReader;
-  private readonly pass: OffscreenPass;
-  private readonly panel: PanelQuad;
+  private readonly pass: PickPass;
+  private readonly soup: TriangleSoup;
   /** What is selected now (from anywhere: the viewport, the scene tree...). */
   private current: SceneEntity | undefined;
   /** Subscription to the scene tree's entity selection events. */
@@ -88,8 +93,8 @@ export class EntityPicker extends RendererBehaviour {
     private sceneTreeService: SceneTreeService,
   ) {
     super(gl);
-    this.pass = new OffscreenPass(gl);
-    this.panel = new PanelQuad(gl);
+    this.pass = new PickPass(gl);
+    this.soup = new TriangleSoup(gl);
     this.renderTexture = Texture.create(gl, 1024, 1024, null);
 
     this.shader = new Shader(
@@ -119,7 +124,7 @@ export class EntityPicker extends RendererBehaviour {
     );
     this.reader?.destroy();
     this.pass.destroy();
-    this.panel.destroy();
+    this.soup.destroy();
     super.destroy();
   }
 
@@ -260,6 +265,7 @@ export class EntityPicker extends RendererBehaviour {
     gl.depthFunc(gl.LESS);
     gl.depthMask(true);
 
+    this.drawGizmos(obs);
     this.shader.setFloat("u_entity_id", 0);
 
     // The pixel under the mouse, read without waiting for the GPU.
@@ -277,7 +283,32 @@ export class EntityPicker extends RendererBehaviour {
     if (renderer instanceof RendererBehaviour) return this.drawMesh(renderer, item.alphaTest);
     const corners = WorldPanel.corners(entity);
     shader.setInt("u_alphaTest", 0);
-    if (corners) this.panel.draw(this._gl.getAttribLocation(shader.shaderProgram!, ShaderUniformsEnum.A_POSITION), corners);
+    if (corners) PanelQuad.draw(this.soup, this.positionAttribute(), corners);
+  }
+
+  /** Moves what is drawn next in depth, as its renderer does in the scene. */
+  private pushDepth(factor: number, units: number): void {
+    if (!factor && !units) return;
+    this._gl.enable(this._gl.POLYGON_OFFSET_FILL);
+    this._gl.polygonOffset(factor, units);
+  }
+
+  /** The gizmos of scripts, that hide and are hidden as meshes are. */
+  private drawGizmos(objects: readonly SceneEntity[]): void {
+    const gizmos = this.gizmos?.() ?? [], shader = this.shader!, world = mat4.create();
+    if (!gizmos.length) return;
+    shader.setMat4(ShaderUniformsEnum.U_MODEL_MATRIX, world);
+    shader.setMat4("u_worldMatrix", world);
+    shader.setInt("u_alphaTest", 0);
+    for (const { entity, corners } of gizmos) {
+      if (this.skip?.(entity)) continue;
+      shader.setFloat("u_entity_id", objects.indexOf(entity) + 1);
+      this.soup.draw(this.positionAttribute(), corners);
+    }
+  }
+
+  private positionAttribute(): number {
+    return this._gl.getAttribLocation(this.shader!.shaderProgram!, ShaderUniformsEnum.A_POSITION);
   }
 
   /** Draws a renderer's mesh, but for its clear pixels when it has them. */
@@ -294,7 +325,9 @@ export class EntityPicker extends RendererBehaviour {
     gpuMesh.bind(shader.shaderProgram!);
     // The renderer's own count and index type (a terrain chunk's are
     // its level of detail's, in 32 bits).
+    this.pushDepth(renderer.depthOffsetFactor, renderer.depthOffsetUnits);
     gl.drawElements(gl.TRIANGLES, renderer.indexCount, gpuMesh.indexType, 0);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
     gpuMesh.unbind();
   }
 

@@ -62,7 +62,7 @@ export class Turret extends ScriptBehaviour {
 ```
 
 - `onDrawGizmosSelected` draws while the entity, or one it is inside of, is selected.
-- `onDrawGizmos` draws all the time.
+- `onDrawGizmos` draws all the time. A click on what it draws selects the entity.
 
 The button with a polygon, in the viewport's toolbar, hides and shows them. The game has neither the drawings nor the code of these two methods.
 
