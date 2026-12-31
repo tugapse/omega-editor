@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Gizmos of scripts can be clicked**: a click on what a script draws in `onDrawGizmos` selects its entity, such as a point of a path that has no mesh. Lines are easy to hit, and what is behind something is not picked. What is drawn only for the selection (`onDrawGizmosSelected`) lets the click through.
+
+### Fixed
+
+- A click on something that lies close over a terrain, such as a road or a lawn, selected the terrain when seen from far away.
+
 ## 0.39.0 (2026-12-30)
 
 ### Added

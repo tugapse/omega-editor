@@ -62,7 +62,7 @@ export class Turret extends ScriptBehaviour {
 ```
 
 - `onDrawGizmosSelected` desenha enquanto a entidade, ou uma onde ela esteja dentro, está selecionada.
-- `onDrawGizmos` desenha sempre.
+- `onDrawGizmos` desenha sempre. Um clique no que desenha seleciona a entidade.
 
 O botão com um polígono, na barra da vista, esconde-os e mostra-os. O jogo não tem os desenhos nem o código destes dois métodos.
 

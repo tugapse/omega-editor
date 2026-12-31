@@ -1428,6 +1428,7 @@ export class Editor implements OnDestroy, AfterViewInit, OnInit, EditorHost {
     this.cameraPreview?.destroy();
     this.cameraPreview = new CameraPreview(this.gl);
     this.editorPickerBehaviour.skip = (e) => this.visibility.isLockedEntity(e);
+    this.editorPickerBehaviour.gizmos = () => this.scriptGizmos?.pickable() ?? [];
     this.editorPickerBehaviour.iconAt = (x, y) => {
       const bone = this.skeletonView?.boneAt(x, y);
       if (bone) return bone;
